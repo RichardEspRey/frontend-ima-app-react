@@ -4,10 +4,14 @@ import {
   avisosDeDocumentos,
   avisosDeProgramacion,
   avisosDeSafety,
+  avisosDeVencimientos,
   avisosSinFallas,
   avisosSinInspeccion,
   corteDiario,
+  corteSemanal,
+  documentosConVencimiento,
   recortarAvisos,
+  resumenSemanalDeDocumentos,
 } from '../utils/avisos';
 import { obtenerInspeccionesSinFallas, obtenerViajesSinInspeccion } from './mantenimiento';
 
@@ -72,6 +76,20 @@ export const crearConsultaDeDiesel = crearConsultaDiaria(async (corte) => {
 export const crearConsultaDeSafety = crearConsultaDiaria(async (corte) => {
   const data = await pedir('safety.php', { op: 'get_safety_trips' });
   return avisosDeSafety(Array.isArray(data.data) ? data.data : [], corte);
+});
+
+export const crearConsultaDeDocumentos = crearConsultaDiaria(async (corte) => {
+  const [ima, conductores, camiones, cajas] = await Promise.all([
+    pedir('IMA_Docsv2.php', { op: 'getAll' }),
+    pedir('drivers_v2.php', { op: 'getInitData' }),
+    pedir('trucks_v2.php', { op: 'getInitData' }),
+    pedir('cajas_v2.php', { op: 'getInitData' }),
+  ]);
+  const documentos = documentosConVencimiento({ ima, conductores, camiones, cajas });
+  return [
+    ...avisosDeVencimientos(documentos, corte),
+    ...resumenSemanalDeDocumentos(documentos, corteSemanal(new Date()), corte.fecha),
+  ];
 });
 
 export const consultarAvisosDeMantenimiento = async () => {

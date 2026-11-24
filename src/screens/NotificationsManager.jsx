@@ -25,6 +25,9 @@ import LocalGasStationIcon from "@mui/icons-material/LocalGasStation";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import DescriptionIcon from "@mui/icons-material/Description";
 import FactCheckIcon from "@mui/icons-material/FactCheck";
+import EventBusyIcon from "@mui/icons-material/EventBusy";
+import HourglassTopIcon from "@mui/icons-material/HourglassTop";
+import SummarizeIcon from "@mui/icons-material/Summarize";
 import SearchIcon from "@mui/icons-material/Search";
 import Flashy from "@pablotheblink/flashyjs";
 import { useAuthStore } from "../store/useAuthStore";
@@ -58,6 +61,9 @@ const DOCUMENTOS = { icono: DescriptionIcon, color: "#6d28d9", fondo: "#ede9fe" 
 const TALLER = { icono: BuildIcon, color: "#ea580c", fondo: "#ffedd5" };
 const DIESEL = { icono: LocalGasStationIcon, color: "#b45309", fondo: "#fef3c7" };
 const SAFETY = { icono: FactCheckIcon, color: "#0f766e", fondo: "#ccfbf1" };
+const VENCIDO = { icono: EventBusyIcon, color: "#b91c1c", fondo: "#fee2e2" };
+const POR_VENCER = { icono: HourglassTopIcon, color: "#b45309", fondo: "#fef3c7" };
+const SEMANAL = { icono: SummarizeIcon, color: "#334155", fondo: "#e2e8f0" };
 
 const deSafety = (categoria, nombre, corto, ejemplo) => ({
   id: categoria,
@@ -182,6 +188,39 @@ const SECCIONES = [
       deSafety(CATEGORIA.SAFETY_LIBRO, "Libro Electrónico", "Libro electrónico", 12),
       deSafety(CATEGORIA.SAFETY_DIESEL, "Reporte Diesel", "Reporte diesel", 30),
       deSafety(CATEGORIA.SAFETY_PCMILLER, "Reporte PC Miller", "PC Miller", 41),
+    ],
+  },
+  {
+    id: "documentos",
+    nombre: "Documentos",
+    categorias: [
+      {
+        id: CATEGORIA.DOC_POR_VENCER,
+        nombre: "Documento por vencer",
+        corto: "Por vencer",
+        descripcion: "Cuando a un documento de IMA, Conductores, Camiones o Cajas le falta un mes para vencer. Dice el módulo, el documento y la fecha. No avisa de documentos que no se han subido.",
+        ...POR_VENCER,
+        ejemplo: { titulo: "Documento por vencer · Fianza", subtitulo: "Cajas · Caja 104" },
+        ...suscriptoresDe(CATEGORIA.DOC_POR_VENCER),
+      },
+      {
+        id: CATEGORIA.DOC_VENCIDO,
+        nombre: "Documento vencido",
+        corto: "Vencido",
+        descripcion: "Al día siguiente de que vence un documento de IMA, Conductores, Camiones o Cajas. Dice el módulo, el documento y la fecha. No avisa de documentos que no se han subido.",
+        ...VENCIDO,
+        ejemplo: { titulo: "Documento vencido · Licencia (Documento PDF)", subtitulo: "Conductores · Alberto Cruz Galindo" },
+        ...suscriptoresDe(CATEGORIA.DOC_VENCIDO),
+      },
+      {
+        id: CATEGORIA.DOC_SEMANAL,
+        nombre: "Resumen semanal de documentos",
+        corto: "Semanal",
+        descripcion: "Cada lunes a las 10:00, con cuántos documentos están vencidos y por vencer en IMA, Conductores, Camiones y Cajas.",
+        ...SEMANAL,
+        ejemplo: { titulo: "Resumen semanal de documentos", subtitulo: "56 vencidos · 8 por vencer" },
+        ...suscriptoresDe(CATEGORIA.DOC_SEMANAL),
+      },
     ],
   },
 ];
