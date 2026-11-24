@@ -35,6 +35,9 @@ export const TIPO_AVISO = {
   DESPACHO: "despacho",
   DOCUMENTOS: "documentos",
   SAFETY: "safety",
+  DOC_POR_VENCER: "doc_por_vencer",
+  DOC_VENCIDO: "doc_vencido",
+  DOC_SEMANAL: "doc_semanal",
 }
 
 /**
@@ -56,6 +59,9 @@ export const CATEGORIA_AVISO = {
   SAFETY_LIBRO: "safety_libro",
   SAFETY_DIESEL: "safety_diesel",
   SAFETY_PCMILLER: "safety_pcmiller",
+  DOC_POR_VENCER: "doc_por_vencer",
+  DOC_VENCIDO: "doc_vencido",
+  DOC_SEMANAL: "doc_semanal",
 }
 
 /**
@@ -71,10 +77,14 @@ export const CATEGORIA_AVISO = {
  * @param {boolean} acceso.veProgramacion Si ve la pestaña Programación.
  * @param {boolean} acceso.veDespacho Si ve la pestaña Despacho.
  * @param {boolean} acceso.veSafety Si entra a Safety General.
+ * @param {boolean} [acceso.veDocumentos] Si entra a algún módulo de IMA Manager.
  * @returns {Set.<string>} Las categorías que le tocan.
  */
-export function categoriasPorDefecto({ veDiesel, recibeInspecciones, veProgramacion, veDespacho, veSafety }) {
+export function categoriasPorDefecto({ veDiesel, recibeInspecciones, veProgramacion, veDespacho, veSafety, veDocumentos }) {
   return new Set([
+    ...(veDocumentos
+      ? [CATEGORIA_AVISO.DOC_POR_VENCER, CATEGORIA_AVISO.DOC_VENCIDO, CATEGORIA_AVISO.DOC_SEMANAL]
+      : []),
     ...(veDiesel ? [CATEGORIA_AVISO.DIESEL_STATE, CATEGORIA_AVISO.DIESEL_FLEETONE] : []),
     ...(recibeInspecciones ? [CATEGORIA_AVISO.SIN_FALLAS, CATEGORIA_AVISO.SIN_INSPECCION] : []),
     ...(veProgramacion ? [CATEGORIA_AVISO.VIAJE_PROGRAMADO] : []),
@@ -266,6 +276,233 @@ export function avisosDeSafety(viajes, corte) {
       created_at: creado,
       destino: { ruta: "/safety" },
     }))
+}
+
+/**
+ * Cuántos días antes de vencer avisa un documento.
+ *
+ * Es el mismo umbral con el que las pantallas de IMA Manager pintan «Por vencer».
+ *
+ * @type {number}
+ */
+export const DIAS_POR_VENCER = 30
+
+/**
+ * Los cuatro módulos de IMA Manager que tienen documentos con vencimiento.
+ *
+ * @readonly
+ * @type {Object.<string, {nombre: string, ruta: string}>}
+ */
+export const MODULOS_DE_DOCUMENTOS = {
+  ima: { nombre: "IMA", ruta: "/ima-manager" },
+  conductores: { nombre: "Conductores", ruta: "/admin-drivers" },
+  camiones: { nombre: "Camiones", ruta: "/admin-trucks" },
+  cajas: { nombre: "Cajas", ruta: "/admin-trailers" },
+}
+
+const encendido = (valor) => valor === true || String(valor) === "1"
+
+const FECHA_VALIDA = /^\d{4}-\d{2}-\d{2}/
+
+const diaUTC = (texto) => {
+  const [anio, mes, dia] = texto.slice(0, 10).split("-").map(Number)
+  return Date.UTC(anio, mes - 1, dia)
+}
+
+const diasEntre = (desde, hasta) => Math.round((diaUTC(hasta) - diaUTC(desde)) / MILISEGUNDOS_POR_DIA)
+
+const fechaCorta = (texto) => {
+  const [anio, mes, dia] = texto.slice(0, 10).split("-")
+  return `${dia}/${mes}/${anio}`
+}
+
+/**
+ * Los documentos con vencimiento de un módulo, uno por requisito y dueño.
+ *
+ * Solo cuentan los requisitos activos con vencimiento y los documentos que
+ * tienen archivo y fecha: lo que no se ha subido no avisa.
+ *
+ * @param {string} modulo Una llave de {@link MODULOS_DE_DOCUMENTOS}.
+ * @param {Array.<object>} requisitos Los requisitos del módulo.
+ * @param {Array.<{id: (string|number), nombre: string, docs: object}>} duenos De quién es cada expediente.
+ * @returns {Array.<{modulo: string, duenoId: string, dueno: string, clave: string, documento: string, vencimiento: string}>}
+ *   Los documentos con su fecha de vencimiento.
+ */
+export function documentosDeModulo(modulo, requisitos, duenos) {
+  const conVencimiento = (requisitos ?? []).filter((r) => encendido(r.tiene_vencimiento) && encendido(r.activo ?? 1))
+  return (duenos ?? []).flatMap((dueno) =>
+    conVencimiento.flatMap((requisito) => {
+      const doc = dueno.docs?.[requisito.key_name]
+      const vencimiento = String(doc?.fecha_vencimiento ?? "")
+      if (!doc?.url_pdf || !FECHA_VALIDA.test(vencimiento) || vencimiento.startsWith("0000")) return []
+      return [
+        {
+          modulo,
+          duenoId: String(dueno.id),
+          dueno: dueno.nombre,
+          clave: requisito.key_name,
+          documento: String(requisito.label || requisito.key_name).trim(),
+          vencimiento: vencimiento.slice(0, 10),
+        },
+      ]
+    }),
+  )
+}
+
+/**
+ * Junta los documentos con vencimiento de IMA, Conductores, Camiones y Cajas.
+ *
+ * De Conductores solo entran los activos; los dados de baja no avisan.
+ *
+ * @param {object} expedientes Lo que devuelve cada módulo; cualquiera puede faltar.
+ * @param {{requisitos: Array, valores: object}} [expedientes.ima] `IMA_Docsv2.php` · getAll.
+ * @param {{requisitos: Array, unidades: Array}} [expedientes.conductores] `drivers_v2.php` · getInitData.
+ * @param {{requisitos: Array, unidades: Array}} [expedientes.camiones] `trucks_v2.php` · getInitData.
+ * @param {{requisitos: Array, unidades: Array}} [expedientes.cajas] `cajas_v2.php` · getInitData.
+ * @returns {Array.<object>} Los documentos de {@link documentosDeModulo} de los cuatro módulos.
+ */
+export function documentosConVencimiento({ ima, conductores, camiones, cajas }) {
+  return [
+    ...documentosDeModulo("ima", ima?.requisitos, ima ? [{ id: "ima", nombre: "IMA Express", docs: ima.valores }] : []),
+    ...documentosDeModulo(
+      "conductores",
+      conductores?.requisitos,
+      (conductores?.unidades ?? [])
+        .filter((d) => (d.estado || "Activo") === "Activo")
+        .map((d) => ({ id: d.driver_id, nombre: d.nombre, docs: d.docs })),
+    ),
+    ...documentosDeModulo(
+      "camiones",
+      camiones?.requisitos,
+      (camiones?.unidades ?? []).map((t) => ({ id: t.truck_id, nombre: `Camión ${t.unidad}`, docs: t.docs })),
+    ),
+    ...documentosDeModulo(
+      "cajas",
+      cajas?.requisitos,
+      (cajas?.unidades ?? []).map((c) => ({ id: c.caja_id, nombre: `Caja ${c.no_caja}`, docs: c.docs })),
+    ),
+  ]
+}
+
+/**
+ * Si un documento está vencido, por vencer o vigente en un día dado.
+ *
+ * @param {string} vencimiento `AAAA-MM-DD`.
+ * @param {string} hoy `AAAA-MM-DD`.
+ * @returns {{estado: ("vencido"|"por_vencer"|"vigente"), dias: number}} El estado y los días que le faltan (negativos si ya venció).
+ *
+ * @example
+ * estadoDeVencimiento("2026-12-24", "2026-11-24") // { estado: "por_vencer", dias: 30 }
+ */
+export function estadoDeVencimiento(vencimiento, hoy) {
+  const dias = diasEntre(hoy, vencimiento)
+  if (dias < 0) return { estado: "vencido", dias }
+  if (dias <= DIAS_POR_VENCER) return { estado: "por_vencer", dias }
+  return { estado: "vigente", dias }
+}
+
+/**
+ * Los avisos de documento por vencer y vencido.
+ *
+ * Por vencer sale el día que le falta un mes; vencido, al día siguiente de la
+ * fecha. Cada uno se queda {@link DIAS_DE_AVISO_DERIVADO} días con la fecha en
+ * que salió. Lo que venció antes de eso no sale uno por uno: lo cuenta
+ * {@link resumenSemanalDeDocumentos}.
+ *
+ * @param {Array.<object>} documentos Los de {@link documentosConVencimiento}.
+ * @param {{fecha: string, momento: Date}} corte El corte de {@link corteDiario}.
+ * @returns {Array.<object>} Un aviso por documento que entró a por vencer o venció en el periodo.
+ */
+export function avisosDeVencimientos(documentos, corte) {
+  return documentos.flatMap((doc) => {
+    const { estado, dias } = estadoDeVencimiento(doc.vencimiento, corte.fecha)
+    const diasDesdeElAviso = estado === "vencido" ? -dias - 1 : DIAS_POR_VENCER - dias
+    if (estado === "vigente" || diasDesdeElAviso >= DIAS_DE_AVISO_DERIVADO) return []
+
+    const modulo = MODULOS_DE_DOCUMENTOS[doc.modulo]
+    const vencido = estado === "vencido"
+    return [
+      {
+        id: `${vencido ? "doc-vencido" : "doc-por-vencer"}-${doc.modulo}-${doc.duenoId}-${doc.clave}-${doc.vencimiento}`,
+        categoria: vencido ? CATEGORIA_AVISO.DOC_VENCIDO : CATEGORIA_AVISO.DOC_POR_VENCER,
+        tipo: vencido ? TIPO_AVISO.DOC_VENCIDO : TIPO_AVISO.DOC_POR_VENCER,
+        titulo: `${vencido ? "Documento vencido" : "Documento por vencer"} · ${doc.documento}`,
+        subtitulo: `${modulo.nombre} · ${doc.dueno}`,
+        detalle: vencido
+          ? `Venció el ${fechaCorta(doc.vencimiento)}`
+          : `Vence el ${fechaCorta(doc.vencimiento)} (${dias === 0 ? "hoy" : `en ${contar(dias, "día", "días")}`})`,
+        created_at: fechaLocal(new Date(corte.momento.getTime() - diasDesdeElAviso * MILISEGUNDOS_POR_DIA)),
+        destino: { ruta: modulo.ruta },
+      },
+    ]
+  })
+}
+
+/**
+ * El corte semanal vigente: el último lunes a las 10:00 de Monterrey.
+ *
+ * @param {Date} ahora El momento actual.
+ * @param {{zona?: string, hora?: number}} [opciones] Las de {@link corteDiario}.
+ * @returns {{fecha: string, momento: Date}} El lunes del corte y el instante exacto.
+ *
+ * @example
+ * corteSemanal(new Date("2026-11-26T20:00:00Z")).fecha // "2026-11-23"
+ */
+export function corteSemanal(ahora, opciones) {
+  const corte = corteDiario(ahora, opciones)
+  const diasDesdeElLunes = (new Date(diaUTC(corte.fecha)).getUTCDay() + 6) % 7
+  return {
+    fecha: new Date(diaUTC(corte.fecha) - diasDesdeElLunes * MILISEGUNDOS_POR_DIA).toISOString().slice(0, 10),
+    momento: new Date(corte.momento.getTime() - diasDesdeElLunes * MILISEGUNDOS_POR_DIA),
+  }
+}
+
+/**
+ * El resumen de los lunes: cuántos documentos hay vencidos y por vencer en cada módulo.
+ *
+ * Si todo está al día no sale.
+ *
+ * @param {Array.<object>} documentos Los de {@link documentosConVencimiento}.
+ * @param {{fecha: string, momento: Date}} semana El corte de {@link corteSemanal}.
+ * @param {string} hoy Contra qué día se cuenta, `AAAA-MM-DD`.
+ * @returns {Array.<object>} Cero o un aviso.
+ */
+export function resumenSemanalDeDocumentos(documentos, semana, hoy) {
+  const conteo = Object.keys(MODULOS_DE_DOCUMENTOS).map((id) => {
+    const estados = documentos
+      .filter((d) => d.modulo === id)
+      .map((d) => estadoDeVencimiento(d.vencimiento, hoy).estado)
+    return {
+      id,
+      vencidos: estados.filter((e) => e === "vencido").length,
+      porVencer: estados.filter((e) => e === "por_vencer").length,
+    }
+  })
+  const vencidos = conteo.reduce((suma, m) => suma + m.vencidos, 0)
+  const porVencer = conteo.reduce((suma, m) => suma + m.porVencer, 0)
+  if (vencidos + porVencer === 0) return []
+
+  return [
+    {
+      id: `doc-semanal-${semana.fecha}`,
+      categoria: CATEGORIA_AVISO.DOC_SEMANAL,
+      tipo: TIPO_AVISO.DOC_SEMANAL,
+      titulo: "Resumen semanal de documentos",
+      subtitulo: `${contar(vencidos, "vencido", "vencidos")} · ${porVencer} por vencer`,
+      detalle: conteo
+        .filter((m) => m.vencidos + m.porVencer > 0)
+        .map(
+          (m) =>
+            `${MODULOS_DE_DOCUMENTOS[m.id].nombre}: ${juntar(
+              [m.vencidos ? contar(m.vencidos, "vencido", "vencidos") : "", m.porVencer ? `${m.porVencer} por vencer` : ""],
+              ", ",
+            )}`,
+        )
+        .join(" · "),
+      created_at: fechaLocal(semana.momento),
+      destino: { ruta: MODULOS_DE_DOCUMENTOS.ima.ruta },
+    },
+  ]
 }
 
 /**

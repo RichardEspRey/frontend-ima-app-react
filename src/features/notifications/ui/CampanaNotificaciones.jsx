@@ -17,12 +17,15 @@ import {
 import BuildIcon from "@mui/icons-material/Build"
 import DescriptionIcon from "@mui/icons-material/Description"
 import EventAvailableIcon from "@mui/icons-material/EventAvailable"
+import EventBusyIcon from "@mui/icons-material/EventBusy"
 import FactCheckIcon from "@mui/icons-material/FactCheck"
+import HourglassTopIcon from "@mui/icons-material/HourglassTop"
 import LocalGasStationIcon from "@mui/icons-material/LocalGasStation"
 import CloseIcon from "@mui/icons-material/Close"
 import LocalShippingIcon from "@mui/icons-material/LocalShipping"
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone"
 import SettingsIcon from "@mui/icons-material/Settings"
+import SummarizeIcon from "@mui/icons-material/Summarize"
 
 import { UNIDAD } from "../../../entities/maintenance-point"
 import { TIPO_AVISO, tiempoRelativo } from "../../../entities/notification"
@@ -47,6 +50,9 @@ const ASPECTO_POR_TIPO = {
   [TIPO_AVISO.DESPACHO]: ASPECTO_BL,
   [TIPO_AVISO.SAFETY]: { icono: FactCheckIcon, fondo: TINTE.INDIGO.fondo, texto: TINTE.INDIGO.texto },
   [TIPO_AVISO.DOCUMENTOS]: { icono: DescriptionIcon, fondo: TINTE.VIOLETA.fondo, texto: TINTE.VIOLETA.texto },
+  [TIPO_AVISO.DOC_POR_VENCER]: { icono: HourglassTopIcon, fondo: TINTE.AMBAR.fondo, texto: TINTE.AMBAR.texto },
+  [TIPO_AVISO.DOC_VENCIDO]: { icono: EventBusyIcon, fondo: COLOR.PELIGRO_FONDO, texto: COLOR.PELIGRO },
+  [TIPO_AVISO.DOC_SEMANAL]: { icono: SummarizeIcon, fondo: COLOR.RELLENO, texto: COLOR.TEXTO },
 }
 
 /**

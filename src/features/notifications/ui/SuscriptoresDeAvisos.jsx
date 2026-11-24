@@ -19,10 +19,13 @@ import {
 import BuildIcon from "@mui/icons-material/Build"
 import DescriptionIcon from "@mui/icons-material/Description"
 import EventAvailableIcon from "@mui/icons-material/EventAvailable"
+import EventBusyIcon from "@mui/icons-material/EventBusy"
 import FactCheckIcon from "@mui/icons-material/FactCheck"
+import HourglassTopIcon from "@mui/icons-material/HourglassTop"
 import LocalGasStationIcon from "@mui/icons-material/LocalGasStation"
 import LocalShippingIcon from "@mui/icons-material/LocalShipping"
 import SearchIcon from "@mui/icons-material/Search"
+import SummarizeIcon from "@mui/icons-material/Summarize"
 
 import { CATEGORIA_AVISO } from "../../../entities/notification"
 import { useSesion } from "../../../shared/auth"
@@ -49,6 +52,9 @@ const APARIENCIA = {
   [CATEGORIA_AVISO.SAFETY_LIBRO]: { Icono: FactCheckIcon, color: TINTE.INDIGO.texto, fondo: TINTE.INDIGO.fondo },
   [CATEGORIA_AVISO.SAFETY_DIESEL]: { Icono: FactCheckIcon, color: TINTE.INDIGO.texto, fondo: TINTE.INDIGO.fondo },
   [CATEGORIA_AVISO.SAFETY_PCMILLER]: { Icono: FactCheckIcon, color: TINTE.INDIGO.texto, fondo: TINTE.INDIGO.fondo },
+  [CATEGORIA_AVISO.DOC_POR_VENCER]: { Icono: HourglassTopIcon, color: TINTE.AMBAR.texto, fondo: TINTE.AMBAR.fondo },
+  [CATEGORIA_AVISO.DOC_VENCIDO]: { Icono: EventBusyIcon, color: COLOR.PELIGRO, fondo: COLOR.PELIGRO_FONDO },
+  [CATEGORIA_AVISO.DOC_SEMANAL]: { Icono: SummarizeIcon, color: COLOR.TEXTO, fondo: COLOR.RELLENO },
 }
 
 const BORDE = `1px solid ${COLOR.BORDE}`

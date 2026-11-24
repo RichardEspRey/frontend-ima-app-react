@@ -144,6 +144,36 @@ export const SECCIONES_DE_AVISO = [
       deSafety(CATEGORIA_AVISO.SAFETY_PCMILLER, "Reporte PC Miller", "PC Miller", 13),
     ],
   },
+  {
+    id: "documentos",
+    nombre: "Documentos",
+    categorias: [
+      {
+        ...deAviso(CATEGORIA_AVISO.DOC_POR_VENCER),
+        nombre: "Documento por vencer",
+        corto: "Por vencer",
+        descripcion:
+          "Cuando a un documento de IMA, Conductores, Camiones o Cajas le falta un mes para vencer. Dice el módulo, el documento y la fecha. No avisa de documentos que no se han subido.",
+        ejemplo: { titulo: "Documento por vencer · Fianza", subtitulo: "Cajas · Caja 104" },
+      },
+      {
+        ...deAviso(CATEGORIA_AVISO.DOC_VENCIDO),
+        nombre: "Documento vencido",
+        corto: "Vencido",
+        descripcion:
+          "Al día siguiente de que vence un documento de IMA, Conductores, Camiones o Cajas. Dice el módulo, el documento y la fecha. No avisa de documentos que no se han subido.",
+        ejemplo: { titulo: "Documento vencido · Licencia (Documento PDF)", subtitulo: "Conductores · Alberto Cruz Galindo" },
+      },
+      {
+        ...deAviso(CATEGORIA_AVISO.DOC_SEMANAL),
+        nombre: "Resumen semanal de documentos",
+        corto: "Semanal",
+        descripcion:
+          "Cada lunes a las 10:00, con cuántos documentos están vencidos y por vencer en IMA, Conductores, Camiones y Cajas.",
+        ejemplo: { titulo: "Resumen semanal de documentos", subtitulo: "56 vencidos · 8 por vencer" },
+      },
+    ],
+  },
 ]
 
 const diesel = hooksDeAviso(CATEGORIA_AVISO.DIESEL_STATE)

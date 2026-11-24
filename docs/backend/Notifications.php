@@ -33,6 +33,9 @@ $CATEGORIAS_DE_AVISO = [
     'safety_libro',
     'safety_diesel',
     'safety_pcmiller',
+    'doc_por_vencer',
+    'doc_vencido',
+    'doc_semanal',
 ];
 
 // Las personas que pueden recibir avisos: las cuentas de la oficina. Los operadores

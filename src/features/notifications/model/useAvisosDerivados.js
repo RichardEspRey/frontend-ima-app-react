@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useQueries, useQuery } from "@tanstack/react-query"
 
+import { obtenerDocumentos } from "../../../entities/document"
 import { TIPO_REGISTRO, llaveResumen, obtenerResumen } from "../../../entities/expense"
 import {
   LLAVE_MANTENIMIENTO,
@@ -17,17 +18,22 @@ import {
   avisosDeDocumentos,
   avisosDeProgramacion,
   avisosDeSafety,
+  avisosDeVencimientos,
   avisosSinFallas,
   avisosSinInspeccion,
   CATEGORIA_AVISO,
   categoriasPorDefecto,
   corteDiario,
+  corteSemanal,
+  documentosConVencimiento,
   recortarAvisos,
+  resumenSemanalDeDocumentos,
   useMisCategorias,
 } from "../../../entities/notification"
 import { LLAVE_SAFETY, obtenerViajesSafety } from "../../../entities/safety"
 import { LLAVE_PROGRAMACIONES, obtenerProgramaciones } from "../../../entities/schedule"
 import { PESTANA_PROGRAMACION, obtenerViajes } from "../../../entities/trip"
+import { TIPO_UNIDAD, obtenerUnidades } from "../../../entities/unit"
 import { PERMISOS, useSesion } from "../../../shared/auth"
 import { intervaloSegunVentana, sondear } from "../../../shared/lib/sondeo"
 
@@ -149,6 +155,23 @@ export async function consultarAvisosDeDespacho({ usuario, signal }) {
 }
 
 /**
+ * Trae los expedientes de IMA, Conductores, Camiones y Cajas y saca sus documentos con vencimiento.
+ *
+ * @param {object} [parametros] Datos de la consulta.
+ * @param {AbortSignal} [parametros.signal] Señal de cancelación.
+ * @returns {Promise.<Array.<object>>} Los documentos de `documentosConVencimiento`.
+ */
+export async function consultarDocumentosConVencimiento({ signal } = {}) {
+  const [ima, conductores, camiones, cajas] = await Promise.all([
+    obtenerDocumentos({ signal }),
+    obtenerUnidades({ tipo: TIPO_UNIDAD.CONDUCTOR, signal }),
+    obtenerUnidades({ tipo: TIPO_UNIDAD.CAMION, signal }),
+    obtenerUnidades({ tipo: TIPO_UNIDAD.CAJA, signal }),
+  ])
+  return documentosConVencimiento({ ima, conductores, camiones, cajas })
+}
+
+/**
  * El día del corte diario vigente, que cambia solo al dar las 10:00.
  *
  * @returns {{fecha: string, momento: Date}} El corte de `corteDiario`.
@@ -174,7 +197,7 @@ function useCorteDiario() {
 /**
  * Los avisos que se calculan en el front con datos que la API ya devuelve.
  *
- * Son cinco fuentes y diez avisos; cada aviso tiene su lista de personas en
+ * Son seis fuentes y trece avisos; cada aviso tiene su lista de personas en
  * Notificaciones manager (`Notifications.php`), y una fuente solo se consulta si la
  * persona recibe alguno de los suyos:
  *
@@ -182,6 +205,8 @@ function useCorteDiario() {
  *   las 10:00 de Monterrey.
  * - **Safety**: los viajes sin Libro Electrónico, sin Reporte Diesel y sin
  *   Reporte PC Miller, uno por columna, también a las 10:00.
+ * - **Documentos**: los de IMA, Conductores, Camiones y Cajas que entran a por
+ *   vencer (un mes antes) o vencen, y el resumen de cada lunes a las 10:00.
  * - **Mantenimiento**: las inspecciones sin fallas y los operadores con más de
  *   un viaje sin inspección.
  * - **Programación**: cada viaje programado.
@@ -213,6 +238,11 @@ export function useAvisosDerivados() {
             veProgramacion: conSesion && can(PERMISOS.VIAJES_TAB_PROGRAMACION),
             veDespacho: conSesion && can(PERMISOS.VIAJES_TAB_DESPACHO),
             veSafety: conSesion && can(PERMISOS.SAFETY_GENERAL),
+            veDocumentos:
+              conSesion &&
+              [PERMISOS.IMA_DOCUMENTOS, PERMISOS.IMA_CONDUCTORES, PERMISOS.IMA_CAMIONES, PERMISOS.IMA_CAJAS].some(
+                (permiso) => can(permiso),
+              ),
           }),
     [delServidor, conSesion, can, suscritoAInspecciones],
   )
@@ -227,6 +257,7 @@ export function useAvisosDerivados() {
     CATEGORIA_AVISO.SAFETY_DIESEL,
     CATEGORIA_AVISO.SAFETY_PCMILLER,
   )
+  const veDocumentos = recibe(CATEGORIA_AVISO.DOC_POR_VENCER, CATEGORIA_AVISO.DOC_VENCIDO, CATEGORIA_AVISO.DOC_SEMANAL)
 
   const corte = useCorteDiario()
   const diesel = useQuery({
@@ -243,6 +274,18 @@ export function useAvisosDerivados() {
     queryFn: ({ signal }) => obtenerViajesSafety({ signal }),
     select: (viajes) => avisosDeSafety(viajes, corte),
     enabled: veSafety,
+    staleTime: Infinity,
+    meta: { silencioso: true },
+  })
+
+  const documentos = useQuery({
+    queryKey: ["avisos", "documentos", corte.fecha],
+    queryFn: ({ signal }) => consultarDocumentosConVencimiento({ signal }),
+    select: (lista) => [
+      ...avisosDeVencimientos(lista, corte),
+      ...resumenSemanalDeDocumentos(lista, corteSemanal(corte.momento), corte.fecha),
+    ],
+    enabled: veDocumentos,
     staleTime: Infinity,
     meta: { silencioso: true },
   })
@@ -301,6 +344,11 @@ export function useAvisosDerivados() {
       { id: "diesel", avisos: veDiesel ? (diesel.data ?? []) : [], cargados: veDiesel && diesel.isSuccess },
       { id: "safety", avisos: veSafety ? (safety.data ?? []) : [], cargados: veSafety && safety.isSuccess },
       {
+        id: "documentos",
+        avisos: veDocumentos ? (documentos.data ?? []) : [],
+        cargados: veDocumentos && documentos.isSuccess,
+      },
+      {
         id: "mantenimiento",
         avisos: deMantenimiento,
         cargados: recibeInspecciones && sinFallas.isSuccess && sinInspeccion.isSuccess,
@@ -324,6 +372,9 @@ export function useAvisosDerivados() {
     veSafety,
     safety.data,
     safety.isSuccess,
+    veDocumentos,
+    documentos.data,
+    documentos.isSuccess,
     deMantenimiento,
     recibeInspecciones,
     sinFallas.isSuccess,
