@@ -82,7 +82,7 @@ function Contenido({ etapa, onConfirmar, onCancelar }) {
           Con esta fecha se calculan los días de crédito.
         </Typography>
       </DialogTitle>
-      <DialogContent sx={DIALOG_CONTENT_SX}>
+      <DialogContent sx={{ ...DIALOG_CONTENT_SX, "&&": { pt: { xs: 2, md: 3 } } }}>
         <Box sx={{ ...CARD_SX, bgcolor: COLOR.BLANCO, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 2 }}>
           <Dato etiqueta="INVOICE">{etapa.invoice_number || "—"}</Dato>
           <Dato etiqueta="TARIFA">{etapa.rate_tarifa != null ? moneda(etapa.rate_tarifa) : "—"}</Dato>
