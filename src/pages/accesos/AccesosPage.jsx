@@ -11,6 +11,7 @@ import { DataTable, PageHeader, notify, Pestanas } from "../../shared/ui"
 import { DARK_BTN_SX, GHOST_BTN_SX, CELL_STRONG_SX, CHIP_SX } from "../../shared/ui/estilos"
 import {
   TIPO_USUARIO_API,
+  PERMISOS_MOVILES_DE_DRIVER,
   estaActivo,
   useActualizarUsuario,
   useCambiarPermisoUsuario,
@@ -64,7 +65,12 @@ export default function AccesosPage() {
     )
   }
 
-  const alCambiarPermiso = async (userId, featureId, _plataforma, concedido) => {
+  const alCambiarPermiso = async (userId, featureId, plataforma, concedido) => {
+    const permiso = (permisos?.movil ?? []).find((p) => p.feature_id === featureId)
+    const esMovil = plataforma !== "Desktop"
+    if (esMovil && concedido && usuarioEnEdicion?.type === TIPO_USUARIO_API.DRIVER && !PERMISOS_MOVILES_DE_DRIVER.includes(permiso?.feature_key)) {
+      return notify.aviso("A los Drivers solo se les da Mis viajes y Mis pagos.")
+    }
     try {
       await cambiarPermiso.mutateAsync({ userId, featureId, concedido })
       if (String(userId) === String(usuario?.id)) await refrescarPermisosPropios(userId)

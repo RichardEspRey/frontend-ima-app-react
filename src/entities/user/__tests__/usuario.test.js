@@ -129,3 +129,27 @@ describe("validarFormularioUsuario", () => {
     expect(validarFormularioUsuario({ ...base, driver_id: "" }).valido).toBe(true)
   })
 })
+
+import { permisosMovilesPara } from "../model/usuario"
+
+describe("permisosMovilesPara", () => {
+  const moviles = [
+    { feature_id: "1", feature_key: "nuevo_gasto" },
+    { feature_id: "6", feature_key: "mis_viajes" },
+    { feature_id: "7", feature_key: "mis_pagos" },
+    { feature_id: "48", feature_key: "mobile_viajes_admin" },
+  ]
+
+  it("a un Driver solo le deja Mis viajes y Mis pagos", () => {
+    expect(permisosMovilesPara(moviles, "Driver").map((p) => p.feature_key)).toEqual(["mis_viajes", "mis_pagos"])
+  })
+
+  it("a los demás tipos les deja todos", () => {
+    expect(permisosMovilesPara(moviles, "Administrativo")).toHaveLength(4)
+    expect(permisosMovilesPara(moviles, "Admin")).toHaveLength(4)
+  })
+
+  it("sin lista devuelve vacío", () => {
+    expect(permisosMovilesPara(undefined, "Driver")).toEqual([])
+  })
+})

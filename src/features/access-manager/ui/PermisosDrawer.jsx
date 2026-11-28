@@ -8,7 +8,7 @@ import {
     InputAdornment, Autocomplete
 } from '@mui/material';
 import { useConductoresActivos } from '../../../entities/driver';
-import { TIPO_USUARIO_API } from '../../../entities/user';
+import { TIPO_USUARIO_API, permisosMovilesPara } from '../../../entities/user';
 import {
     Close as CloseIcon,
     Computer as ComputerIcon,
@@ -543,7 +543,7 @@ const PermisosDrawer = ({
                 {pestana === 'mobile' && (
                     featuresLoading
                         ? <Box sx={{ p: 2 }}><TarjetasEsqueleto cantidad={5} alto={64} conIcono={false} /></Box>
-                        : <FeatureSection features={featuresMobile} userId={user.id} onToggleFeature={onToggleFeature} />
+                        : <FeatureSection features={permisosMovilesPara(featuresMobile, user.type)} userId={user.id} onToggleFeature={onToggleFeature} />
                 )}
             </Box>
         </Drawer>

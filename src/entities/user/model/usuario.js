@@ -18,6 +18,33 @@ export const TIPO_USUARIO_API = {
   DRIVER: "Driver",
 }
 
+/**
+ * Los únicos permisos de la app móvil que se le dan a un usuario tipo Driver.
+ *
+ * Los demás permisos móviles son de la oficina (administrador de viajes,
+ * mapa, gastos…). En producción ningún Driver tenía otro encendido.
+ *
+ * @readonly
+ * @type {Array.<string>}
+ */
+export const PERMISOS_MOVILES_DE_DRIVER = ["mis_viajes", "mis_pagos"]
+
+/**
+ * Los permisos móviles que se pueden administrar para un tipo de usuario.
+ *
+ * A un Driver solo se le muestran `PERMISOS_MOVILES_DE_DRIVER`; a los demás
+ * tipos, todos.
+ *
+ * @param {Array} permisos Permisos móviles, con `feature_key`.
+ * @param {string} tipo Valor crudo de `Users_credentials.type`.
+ * @returns {Array} Los permisos que se pueden ver y cambiar.
+ */
+export function permisosMovilesPara(permisos, tipo) {
+  const lista = permisos ?? []
+  const esDriver = String(tipo ?? "").trim().toLowerCase() === TIPO_USUARIO_API.DRIVER.toLowerCase()
+  return esDriver ? lista.filter((p) => PERMISOS_MOVILES_DE_DRIVER.includes(p.feature_key)) : lista
+}
+
 const idDePhp = z.coerce.string()
 
 /**

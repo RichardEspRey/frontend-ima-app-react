@@ -4,6 +4,8 @@ export {
   normalizarUsuarios,
   estaActivo,
   validarFormularioUsuario,
+  PERMISOS_MOVILES_DE_DRIVER,
+  permisosMovilesPara,
 } from "./model/usuario"
 
 export {
