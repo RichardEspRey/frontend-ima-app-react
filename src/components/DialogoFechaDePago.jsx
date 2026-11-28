@@ -37,7 +37,7 @@ const Contenido = ({ etapa, onConfirmar, onCancelar }) => {
         <Typography variant="h6" sx={SECTION_TITLE_SX}>¿En qué fecha se hizo el pago?</Typography>
         <Typography variant="body2" color="#64748b">Con esta fecha se calculan los días de crédito.</Typography>
       </DialogTitle>
-      <DialogContent sx={DIALOG_CONTENT_SX}>
+      <DialogContent sx={{ ...DIALOG_CONTENT_SX, '&&': { pt: { xs: 2, md: 3 } } }}>
         <Box sx={{ ...CARD_SX, bgcolor: '#fff', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 2 }}>
           <Dato etiqueta="INVOICE">{etapa.invoice_number || '—'}</Dato>
           <Dato etiqueta="TARIFA">{etapa.rate_tarifa != null ? money(etapa.rate_tarifa) : '—'}</Dato>
