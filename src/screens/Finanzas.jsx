@@ -19,7 +19,7 @@ import { AlertSummaryCards } from '../components/AlertSummaryCards';
 import { getTripStatusSummary, validateStage, buildPayloadItem, collectDirtyStages, money } from '../utils/financeHelpers';
 import { STATUS_OPTIONS } from '../constants/finances'; 
 import { coincideViaje } from '../utils/buscarViaje';
-import { recortarViaje, totalesDeVentas } from '../utils/ventas';
+import { recortarViaje, totalesDeVentas, pideFechaDePago, hoyLocal, fechaDePagoValida, fechaPagoFinalLocal, fechaCorta } from '../utils/ventas';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -79,7 +79,8 @@ const Finanzas = () => {
               rate_tarifa: s.rate_tarifa != null ? Number(s.rate_tarifa) : null,
               payment_method: (s.metodo_pago ?? '').trim(),
               paid_rate: s.tarifa_pagada != null ? String(Number(String(s.tarifa_pagada).replace(',', '.'))) : '',
-              status: s.status != null ? Number(s.status) : 0, 
+              status: s.status != null ? Number(s.status) : 0,
+              status_original: s.status != null ? Number(s.status) : 0,
               invoice_number: s.invoice_number ?? '',
               moneda: s.moneda ?? 'USD', 
               company_name: s.company_name ?? '',
@@ -175,14 +176,50 @@ const Finanzas = () => {
 
   const toggleOpen = (trip_id) => setOpenMap(prev => ({ ...prev, [trip_id]: !prev[trip_id] }));
 
-  const handleStageFieldChange = (trip_id, trip_stage_id, field, value) => {
+  const actualizarEtapa = (trip_id, trip_stage_id, cambios) => {
     setTrips(prev => prev.map(t => {
       if (t.trip_id !== trip_id) return t;
       return {
         ...t,
-        stages: t.stages.map(s => s.trip_stage_id === trip_stage_id ? { ...s, [field]: value, _dirty: true } : s),
+        stages: t.stages.map(s => s.trip_stage_id === trip_stage_id ? { ...s, ...cambios, _dirty: true } : s),
       };
     }));
+  };
+
+  const cambiarStatus = async (trip_id, trip_stage_id, value) => {
+    const etapa = trips.find(t => t.trip_id === trip_id)?.stages.find(s => s.trip_stage_id === trip_stage_id);
+    if (!etapa || !pideFechaDePago(etapa, value)) {
+      actualizarEtapa(trip_id, trip_stage_id, { status: value, fecha_pago: undefined });
+      return;
+    }
+    const hoy = hoyLocal();
+    const inicio = String(etapa.fecha_inicio_cobro || '').slice(0, 10);
+    const { isConfirmed, value: fecha } = await Swal.fire({
+      icon: 'question',
+      title: '¿En qué fecha se hizo el pago?',
+      html: `Invoice <b>${String(etapa.invoice_number || '-').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)}</b>${inicio ? ` · cobrada el ${fechaCorta(inicio)}` : ''}<br/>Con esta fecha se calculan los días de crédito.`,
+      input: 'date',
+      inputValue: hoy,
+      inputAttributes: { max: hoy, ...(inicio ? { min: inicio } : {}) },
+      showCancelButton: true,
+      confirmButtonText: 'Marcar como pagada',
+      cancelButtonText: 'Cancelar',
+      inputValidator: (v) => fechaDePagoValida(v, etapa, hoy),
+    });
+    if (!isConfirmed) return;
+    actualizarEtapa(trip_id, trip_stage_id, {
+      status: value,
+      fecha_pago: fecha,
+      fecha_pago_final: fechaPagoFinalLocal(fecha, etapa),
+    });
+  };
+
+  const handleStageFieldChange = (trip_id, trip_stage_id, field, value) => {
+    if (field === 'status') {
+      cambiarStatus(trip_id, trip_stage_id, value);
+      return;
+    }
+    actualizarEtapa(trip_id, trip_stage_id, { [field]: value });
   };
 
   const saveAll = async () => {
