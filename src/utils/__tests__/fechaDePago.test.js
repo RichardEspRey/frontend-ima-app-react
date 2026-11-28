@@ -54,3 +54,27 @@ describe('buildPayloadItem con fecha de pago', () => {
     expect(buildPayloadItem({ ...naranja, status: 3 })).not.toHaveProperty('fecha_pago');
   });
 });
+
+import { tieneEstatus, diasEntre } from '../ventas';
+
+describe('tieneEstatus', () => {
+  const viaje = { stages: [{ status: 0 }, { status: 1 }, { status: null }] };
+  it('encuentra el viaje si alguna etapa tiene el estatus', () => {
+    expect(tieneEstatus(viaje, 1)).toBe(true);
+    expect(tieneEstatus(viaje, '1')).toBe(true);
+    expect(tieneEstatus(viaje, 3)).toBe(false);
+    expect(tieneEstatus({ stages: [{ status: null }] }, 0)).toBe(true);
+  });
+  it('Todos deja pasar todo', () => {
+    expect(tieneEstatus(viaje, 'All')).toBe(true);
+  });
+});
+
+describe('diasEntre', () => {
+  it('cuenta días de calendario, sin importar la hora', () => {
+    expect(diasEntre('2026-11-03 14:19:15', '2026-11-20')).toBe(17);
+    expect(diasEntre('2026-11-03', '2026-11-03')).toBe(0);
+    expect(diasEntre('2026-10-27', '2026-11-28')).toBe(32);
+    expect(diasEntre('', '2026-11-28')).toBeNull();
+  });
+});

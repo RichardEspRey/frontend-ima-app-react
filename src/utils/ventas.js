@@ -71,3 +71,18 @@ export const fechaPagoFinalLocal = (fecha, etapa) => {
   const hora = String(etapa?.fecha_inicio_cobro || '').slice(11, 19);
   return `${fecha} ${/^\d{2}:\d{2}:\d{2}$/.test(hora) ? hora : '12:00:00'}`;
 };
+
+export const tieneEstatus = (viaje, filtro) => {
+  if (filtro === 'All' || filtro === '' || filtro == null) return true;
+  return (viaje?.stages || []).some((etapa) => Number(etapa.status ?? 0) === Number(filtro));
+};
+
+export const diasEntre = (desde, hasta) => {
+  const dia = (fecha) => {
+    const [anio, mes, d] = String(fecha || '').slice(0, 10).split('-').map(Number);
+    return anio && mes && d ? Date.UTC(anio, mes - 1, d) : null;
+  };
+  const inicio = dia(desde);
+  const fin = dia(hasta);
+  return inicio == null || fin == null ? null : Math.round((fin - inicio) / 86400000);
+};

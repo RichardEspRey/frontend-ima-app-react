@@ -19,7 +19,8 @@ import { AlertSummaryCards } from '../components/AlertSummaryCards';
 import { getTripStatusSummary, validateStage, buildPayloadItem, collectDirtyStages, money } from '../utils/financeHelpers';
 import { STATUS_OPTIONS } from '../constants/finances'; 
 import { coincideViaje } from '../utils/buscarViaje';
-import { recortarViaje, totalesDeVentas, pideFechaDePago, hoyLocal, fechaDePagoValida, fechaPagoFinalLocal, fechaCorta } from '../utils/ventas';
+import { recortarViaje, totalesDeVentas, pideFechaDePago, fechaPagoFinalLocal, tieneEstatus } from '../utils/ventas';
+import { DialogoFechaDePago } from '../components/DialogoFechaDePago';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -41,6 +42,7 @@ const Finanzas = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [openMap, setOpenMap] = useState({});
   const [saving, setSaving] = useState(false);
+  const [porPagar, setPorPagar] = useState(null);
 
   const [tabValue, setTabValue] = useState(0);
 
@@ -142,7 +144,7 @@ const Finanzas = () => {
       .filter(Boolean);
 
     if (statusFilter !== 'All') {
-      result = result.filter(t => t.status_trip === Number(statusFilter));
+      result = result.filter(t => tieneEstatus(t, statusFilter));
     }
 
     // Ordenamiento
@@ -186,40 +188,17 @@ const Finanzas = () => {
     }));
   };
 
-  const cambiarStatus = async (trip_id, trip_stage_id, value) => {
-    const etapa = trips.find(t => t.trip_id === trip_id)?.stages.find(s => s.trip_stage_id === trip_stage_id);
-    if (!etapa || !pideFechaDePago(etapa, value)) {
-      actualizarEtapa(trip_id, trip_stage_id, { status: value, fecha_pago: undefined });
-      return;
-    }
-    const hoy = hoyLocal();
-    const inicio = String(etapa.fecha_inicio_cobro || '').slice(0, 10);
-    const { isConfirmed, value: fecha } = await Swal.fire({
-      icon: 'question',
-      title: '¿En qué fecha se hizo el pago?',
-      html: `Invoice <b>${String(etapa.invoice_number || '-').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)}</b>${inicio ? ` · cobrada el ${fechaCorta(inicio)}` : ''}<br/>Con esta fecha se calculan los días de crédito.`,
-      input: 'date',
-      inputValue: hoy,
-      inputAttributes: { max: hoy, ...(inicio ? { min: inicio } : {}) },
-      showCancelButton: true,
-      confirmButtonText: 'Marcar como pagada',
-      cancelButtonText: 'Cancelar',
-      inputValidator: (v) => fechaDePagoValida(v, etapa, hoy),
-    });
-    if (!isConfirmed) return;
-    actualizarEtapa(trip_id, trip_stage_id, {
-      status: value,
-      fecha_pago: fecha,
-      fecha_pago_final: fechaPagoFinalLocal(fecha, etapa),
-    });
+  const confirmarFechaDePago = (fecha) => {
+    const { trip_id, etapa, status } = porPagar;
+    actualizarEtapa(trip_id, etapa.trip_stage_id, { status, fecha_pago: fecha, fecha_pago_final: fechaPagoFinalLocal(fecha, etapa) });
+    setPorPagar(null);
   };
 
   const handleStageFieldChange = (trip_id, trip_stage_id, field, value) => {
-    if (field === 'status') {
-      cambiarStatus(trip_id, trip_stage_id, value);
-      return;
-    }
-    actualizarEtapa(trip_id, trip_stage_id, { [field]: value });
+    if (field !== 'status') return actualizarEtapa(trip_id, trip_stage_id, { [field]: value });
+    const etapa = trips.find(t => t.trip_id === trip_id)?.stages.find(s => s.trip_stage_id === trip_stage_id);
+    if (etapa && pideFechaDePago(etapa, value)) return setPorPagar({ trip_id, etapa, status: value });
+    actualizarEtapa(trip_id, trip_stage_id, { status: value, fecha_pago: undefined });
   };
 
   const saveAll = async () => {
@@ -376,7 +355,7 @@ const Finanzas = () => {
                     }}
                 >
                     <MenuItem value="All">Todos los estatus</MenuItem>
-                    {STATUS_OPTIONS.map((opt) => (
+                    {STATUS_OPTIONS.filter((opt) => opt.value !== null).map((opt) => (
                         <MenuItem key={opt.value} value={opt.value}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: opt.color }} />
@@ -521,6 +500,7 @@ const Finanzas = () => {
         onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); }}
         labelRowsPerPage="Filas:"
       />
+      <DialogoFechaDePago etapa={porPagar?.etapa ?? null} onConfirmar={confirmarFechaDePago} onCancelar={() => setPorPagar(null)} />
     </Paper>
   );
 };
