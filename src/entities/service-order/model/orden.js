@@ -291,6 +291,31 @@ export function ordenTieneReparacion(orden, buscado) {
 }
 
 /**
+ * Deja en la orden solo los servicios cuya reparación menciona lo buscado.
+ *
+ * El filtro de Tipo Reparación mostraba la orden completa aunque solo uno de
+ * sus servicios coincidiera; ahora una orden con llantas y otros tres servicios
+ * muestra solo el de llantas. `servicios_totales` guarda cuántos tenía, para
+ * decirlo en la tabla («1 de 4 servicios») y en el aviso de eliminar.
+ *
+ * @param {object} orden La orden con sus `servicios`.
+ * @param {string} buscado Lo que se escribió en el filtro.
+ * @returns {(object|null)} La orden recortada, la misma si no hay búsqueda, o `null` si ningún servicio coincide.
+ *
+ * @example
+ * recortarPorReparacion({ servicios: [{ tipo_reparacion: "Cambiar llantas" }, { tipo_reparacion: "Filtro" }] }, "llanta")
+ * // { servicios: [{ tipo_reparacion: "Cambiar llantas" }], servicios_totales: 2 }
+ */
+export function recortarPorReparacion(orden, buscado) {
+  const texto = normalizarTexto(buscado)
+  const servicios = orden?.servicios ?? []
+  if (!texto) return orden
+  const coinciden = servicios.filter((servicio) => normalizarTexto(servicio?.tipo_reparacion).includes(texto))
+  if (coinciden.length === 0) return null
+  return { ...orden, servicios: coinciden, servicios_totales: servicios.length }
+}
+
+/**
  * Los valores de «Mantenimiento realizado» (`origen_servicio`): si el servicio se
  * hizo en el taller propio o fuera.
  *

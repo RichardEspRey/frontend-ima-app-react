@@ -84,6 +84,20 @@ const totalesDe = (detalles) =>
 const estatusDe = (valor) => ESTATUS[String(valor || '').toLowerCase()];
 
 /**
+ * El texto del chip de servicios: «2 servicios», o «1 de 4 servicios» cuando
+ * el filtro de reparación dejó fuera algunos.
+ *
+ * @param {number} visibles Servicios que se muestran.
+ * @param {number} [totales] Servicios que tiene la orden, si el filtro la recortó.
+ * @returns {string} La etiqueta.
+ */
+const etiquetaServicios = (visibles, totales) => {
+    if (!visibles) return 'Sin servicios';
+    if (totales && totales > visibles) return `${visibles} de ${totales} servicios`;
+    return `${visibles} servicio${visibles > 1 ? 's' : ''}`;
+};
+
+/**
  * Un dato con su etiqueta en mayúsculas, como en las tarjetas de Viajes.
  *
  * @param {object} props Propiedades del componente.
@@ -245,9 +259,29 @@ export const FilaOrden = ({ order, onEdit, onDelete }) => {
                 <TableCell>
                     <Chip
                         size="small"
-                        label={servicios.length ? `${servicios.length} servicio${servicios.length > 1 ? 's' : ''}` : 'Sin servicios'}
+                        label={etiquetaServicios(servicios.length, order.servicios_totales)}
                         sx={CHIP_NEUTRO_SX}
                     />
+                </TableCell>
+                <TableCell sx={{ minWidth: 220, maxWidth: 340 }}>
+                    {servicios.length === 0 ? (
+                        <Typography component="span" variant="body2" color="#94a3b8">—</Typography>
+                    ) : (
+                        <Stack spacing={0.25}>
+                            {servicios.map((svc) => (
+                                <Typography
+                                    key={svc.id_servicio}
+                                    variant="body2"
+                                    sx={{ ...CELL_SX, fontSize: '0.8rem', lineHeight: 1.35 }}
+                                    noWrap
+                                    title={svc.tipo_reparacion || ''}
+                                >
+                                    {servicios.length > 1 && <Box component="span" sx={{ color: '#94a3b8', mr: 0.5 }}>•</Box>}
+                                    {svc.tipo_reparacion || 'Sin reparación indicada'}
+                                </Typography>
+                            ))}
+                        </Stack>
+                    )}
                 </TableCell>
                 <TableCell align="right" sx={{ ...CELL_SX, ...NUMERO_SX }}>{money(totalsOrder.mo)}</TableCell>
                 <TableCell align="right" sx={{ ...CELL_SX, ...NUMERO_SX }}>{money(totalsOrder.items)}</TableCell>
@@ -278,7 +312,7 @@ export const FilaOrden = ({ order, onEdit, onDelete }) => {
             </TableRow>
 
             <TableRow>
-                <TableCell sx={{ p: 0, borderBottom: open ? '1px solid #e2e8f0' : 'none' }} colSpan={11}>
+                <TableCell sx={{ p: 0, borderBottom: open ? '1px solid #e2e8f0' : 'none' }} colSpan={12}>
                     <Collapse in={open} timeout="auto" unmountOnExit>
                         <Box sx={{ bgcolor: '#f8fafc', px: 3, py: 2.5, borderTop: '1px solid #f1f5f9' }}>
                             <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, display: 'block', mb: 1.5 }}>

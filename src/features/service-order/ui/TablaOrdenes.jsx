@@ -19,7 +19,7 @@ import {
 import { COLOR } from '../../../shared/ui/tokens';
 import {
     ORIGENES_SERVICIO, conOrigenes, etiquetaUnidad, nombreUnidad, obtenerOrigenesServicio, ordenTieneOrigen,
-    ordenTieneReparacion, reparacionesDeOrdenes, useEliminarOrden,
+    recortarPorReparacion, reparacionesDeOrdenes, useEliminarOrden,
 } from '../../../entities/service-order';
 import { useSesion } from '../../../shared/auth';
 import { FilasEsqueleto, Paginacion, CampoFecha, notify } from '../../../shared/ui';
@@ -92,7 +92,7 @@ const TablaOrdenes = () => {
     const handleDeleteOrder = async (order) => {
         const confirmado = await notify.confirmar({
             titulo: `¿Eliminar la orden #${order.id_orden}?`,
-            mensaje: `Se borra la orden de ${etiquetaUnidad(order) || 'sin unidad'} con sus ${(order.servicios || []).length} servicio(s).`,
+            mensaje: `Se borra la orden de ${etiquetaUnidad(order) || 'sin unidad'} con sus ${order.servicios_totales ?? (order.servicios || []).length} servicio(s).`,
             detalle: {
                 lista: [
                     'Las reparaciones que atendía regresan a pendientes.',
@@ -113,8 +113,7 @@ const TablaOrdenes = () => {
     };
 
     const filteredOrders = useMemo(() => {
-        return orders.filter((o) => {
-            
+        return orders.map((o) => recortarPorReparacion(o, filterRepair)).filter(Boolean).filter((o) => {
             if (filterId.trim()) {
                 if (!String(o.id_orden).includes(filterId.trim())) return false;
             }
@@ -134,8 +133,6 @@ const TablaOrdenes = () => {
                 );
                 if (!hasType) return false;
             }
-
-            if (!ordenTieneReparacion(o, filterRepair)) return false;
 
             if (!ordenTieneOrigen(o, filterOrigen)) return false;
 
@@ -280,7 +277,7 @@ const TablaOrdenes = () => {
             </Paper>
 
             <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
-                <Table size="small" sx={{ minWidth: 1100 }}>
+                <Table size="small" sx={{ minWidth: 1300 }}>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
                             <TableCell sx={HEADER_CELL_SX} />
@@ -289,6 +286,7 @@ const TablaOrdenes = () => {
                             <TableCell sx={HEADER_CELL_SX}>Unidad</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Estatus</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Servicios</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Descripción</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Mano de obra</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Refacciones</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>T. cambio</TableCell>
@@ -302,7 +300,7 @@ const TablaOrdenes = () => {
                             <FilasEsqueleto columnas={10} filas={Math.min(rowsPerPage, 10)} />
                         ) : filteredOrders.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
+                                <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600}>
                                         No se encontraron órdenes.
                                     </Typography>

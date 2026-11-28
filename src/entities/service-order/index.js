@@ -14,6 +14,7 @@ export {
   todoCompletado,
   reparacionesDeOrdenes,
   ordenTieneReparacion,
+  recortarPorReparacion,
   ORIGENES_SERVICIO,
   conOrigenes,
   ordenTieneOrigen,
