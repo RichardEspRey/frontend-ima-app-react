@@ -16,7 +16,7 @@ import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 
 import {
-    ORIGENES_SERVICIO, conOrigenes, ordenTieneOrigen, ordenTieneReparacion, reparacionesDeOrdenes,
+    ORIGENES_SERVICIO, conOrigenes, ordenTieneOrigen, recortarPorReparacion, reparacionesDeOrdenes,
 } from '../utils/ordenesServicio';
 import { OrderRow } from '../components/OrderRow';
 import { useAuthStore } from '../store/useAuthStore';
@@ -89,7 +89,7 @@ const ServiceOrderAdmin = () => {
         const unidad = order.nombre_camion || (order.nombre_caja ? `caja ${order.nombre_caja}` : 'sin unidad');
         const confirmacion = await Swal.fire({
             title: `¿Eliminar la orden #${order.id_orden}?`,
-            html: `Se borra la orden de ${unidad} con sus ${(order.servicios || []).length} servicio(s).<br/>`
+            html: `Se borra la orden de ${unidad} con sus ${order.servicios_totales ?? (order.servicios || []).length} servicio(s).<br/>`
                 + 'Las reparaciones que atendía regresan a pendientes. Si generó un gasto, '
                 + 'ese se queda en el Administrador de Gastos.',
             icon: 'warning',
@@ -111,7 +111,7 @@ const ServiceOrderAdmin = () => {
 
     // --- LÓGICA DE FILTRADO ---
     const filteredOrders = useMemo(() => {
-        return orders.filter((o) => {
+        return orders.map((o) => recortarPorReparacion(o, filterRepair)).filter(Boolean).filter((o) => {
             
             if (filterId.trim()) {
                 if (!String(o.id_orden).includes(filterId.trim())) return false;
@@ -134,8 +134,6 @@ const ServiceOrderAdmin = () => {
                 );
                 if (!hasType) return false;
             }
-
-            if (!ordenTieneReparacion(o, filterRepair)) return false;
 
             if (!ordenTieneOrigen(o, filterOrigen)) return false;
 
@@ -295,7 +293,7 @@ const ServiceOrderAdmin = () => {
             </Paper>
 
             <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
-                <Table size="small" sx={{ minWidth: 1100 }}>
+                <Table size="small" sx={{ minWidth: 1300 }}>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
                             <TableCell sx={HEADER_CELL_SX} />
@@ -304,6 +302,7 @@ const ServiceOrderAdmin = () => {
                             <TableCell sx={HEADER_CELL_SX}>Unidad</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Estatus</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Servicios</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Descripción</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Mano de obra</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Refacciones</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>T. cambio</TableCell>
@@ -315,13 +314,13 @@ const ServiceOrderAdmin = () => {
                     <TableBody>
                         {loading ? (
                             <TableRow>
-                                <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
+                                <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
                                     <CircularProgress size={24} />
                                 </TableCell>
                             </TableRow>
                         ) : filteredOrders.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
+                                <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color="#64748b" fontWeight={600}>
                                         No se encontraron órdenes.
                                     </Typography>

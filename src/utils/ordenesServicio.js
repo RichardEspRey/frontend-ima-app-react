@@ -34,3 +34,12 @@ export const ordenTieneOrigen = (orden, origen) => {
   if (!buscado) return true;
   return (orden?.servicios ?? []).some((servicio) => normalizarTexto(servicio?.origen_servicio) === buscado);
 };
+
+export const recortarPorReparacion = (orden, buscado) => {
+  const texto = normalizarTexto(buscado);
+  const servicios = orden?.servicios ?? [];
+  if (!texto) return orden;
+  const coinciden = servicios.filter((servicio) => normalizarTexto(servicio?.tipo_reparacion).includes(texto));
+  if (coinciden.length === 0) return null;
+  return { ...orden, servicios: coinciden, servicios_totales: servicios.length };
+};
