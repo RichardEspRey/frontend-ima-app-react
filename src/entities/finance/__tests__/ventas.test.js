@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { recortarViaje, totalesDeVentas, finalizacionDeViaje, fechaCorta, pideFechaDePago, fechaDePagoValida, fechaPagoFinalLocal } from '../model/ventas';
+import { recortarViaje, totalesDeVentas, finalizacionDeViaje, fechaCorta, pideFechaDePago, fechaDePagoValida, fechaPagoFinalLocal, tieneEstatus, diasEntre } from '../model/ventas';
 import { buildPayloadItem } from '../../../utils/financeHelpers';
 
 const viaje = {
@@ -134,5 +134,24 @@ describe('buildPayloadItem con fecha de pago', () => {
     expect(buildPayloadItem({ ...naranja, status: 3, fecha_pago: '2026-11-20' }).fecha_pago).toBe('2026-11-20');
     expect(buildPayloadItem({ ...naranja, status: 2, fecha_pago: '2026-11-20' })).not.toHaveProperty('fecha_pago');
     expect(buildPayloadItem({ ...naranja, status: 3 })).not.toHaveProperty('fecha_pago');
+  });
+});
+
+describe('tieneEstatus', () => {
+  const conEtapas = { stages: [{ status: 0 }, { status: 1 }, { status: null }] };
+  it('encuentra el viaje si alguna etapa tiene el estatus', () => {
+    expect(tieneEstatus(conEtapas, 1)).toBe(true);
+    expect(tieneEstatus(conEtapas, '1')).toBe(true);
+    expect(tieneEstatus(conEtapas, 3)).toBe(false);
+    expect(tieneEstatus({ stages: [{ status: null }] }, 0)).toBe(true);
+    expect(tieneEstatus(conEtapas, 'All')).toBe(true);
+  });
+});
+
+describe('diasEntre', () => {
+  it('cuenta días de calendario, sin importar la hora', () => {
+    expect(diasEntre('2026-11-03 14:19:15', '2026-11-20')).toBe(17);
+    expect(diasEntre('2026-11-03', '2026-11-03')).toBe(0);
+    expect(diasEntre('', '2026-11-28')).toBeNull();
   });
 });

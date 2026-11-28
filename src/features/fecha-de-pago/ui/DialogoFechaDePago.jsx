@@ -1,14 +1,36 @@
 import { useState } from "react"
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from "@mui/material"
-import { CampoFecha, aTextoFecha } from "../../../shared/ui"
-import { fechaCorta, fechaDeFinalizacion, fechaDePagoValida } from "../../../entities/finance"
+import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from "@mui/material"
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline"
+import {
+  CampoFecha,
+  aTextoFecha,
+  CARD_SX,
+  CHIP_DANGER_SX,
+  CHIP_OK_SX,
+  CHIP_SX,
+  CHIP_WARN_SX,
+  DARK_BTN_SX,
+  DIALOG_ACTIONS_SX,
+  DIALOG_CONTENT_SX,
+  DIALOG_PAPER_SX,
+  DIALOG_TITLE_SX,
+  GHOST_BTN_SX,
+  SECTION_LABEL_SX,
+  SECTION_TITLE_SX,
+} from "../../../shared/ui"
+import { COLOR } from "../../../shared/ui/tokens"
+import { moneda } from "../../../shared/lib/formato"
+import { diasEntre, fechaCorta, fechaDeFinalizacion, fechaDePagoValida } from "../../../entities/finance"
+
+const NUMERO_SX = { fontVariantNumeric: "tabular-nums" }
 
 /**
  * Pregunta en qué fecha se hizo el pago de una etapa que pasa de naranja a verde.
  *
- * Arranca en hoy y no deja elegir fechas futuras ni anteriores al cobro. Con
- * esa fecha se calculan los días de crédito; cancelar deja el status como
- * estaba.
+ * Usa el marco de diálogos de `shared/ui` y muestra los datos de la etapa y
+ * los días de crédito que resultan de la fecha elegida, con los mismos
+ * umbrales que la tabla (30 y 45 días). Arranca en hoy y no deja elegir
+ * fechas futuras ni anteriores al cobro; cancelar deja el status como estaba.
  *
  * @param {object} props Propiedades del componente.
  * @param {(object|null)} props.etapa La etapa que se marca como pagada; `null` lo cierra.
@@ -18,10 +40,28 @@ import { fechaCorta, fechaDeFinalizacion, fechaDePagoValida } from "../../../ent
  */
 export function DialogoFechaDePago({ etapa, onConfirmar, onCancelar }) {
   return (
-    <Dialog open={Boolean(etapa)} onClose={onCancelar} maxWidth="xs" fullWidth>
+    <Dialog open={Boolean(etapa)} onClose={onCancelar} maxWidth="xs" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
       {etapa && <Contenido key={etapa.trip_stage_id} etapa={etapa} onConfirmar={onConfirmar} onCancelar={onCancelar} />}
     </Dialog>
   )
+}
+
+function Dato({ etiqueta, children }) {
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      <Typography sx={SECTION_LABEL_SX}>{etiqueta}</Typography>
+      <Typography variant="body2" sx={{ color: COLOR.TINTA, fontWeight: 600, ...NUMERO_SX }} noWrap>
+        {children}
+      </Typography>
+    </Box>
+  )
+}
+
+function chipDeDias(dias) {
+  if (dias == null) return CHIP_SX
+  if (dias > 45) return CHIP_DANGER_SX
+  if (dias > 30) return CHIP_WARN_SX
+  return CHIP_OK_SX
 }
 
 function Contenido({ etapa, onConfirmar, onCancelar }) {
@@ -29,33 +69,67 @@ function Contenido({ etapa, onConfirmar, onCancelar }) {
   const [fecha, setFecha] = useState(hoy)
   const inicio = fechaDeFinalizacion(etapa)
   const problema = fechaDePagoValida(fecha, etapa, hoy)
+  const dias = problema ? null : diasEntre(inicio, fecha)
+  const ruta = [etapa.origin, etapa.destination].filter(Boolean).join(" → ")
 
   return (
     <>
-      <DialogTitle>¿En qué fecha se hizo el pago?</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} sx={{ pt: 1 }}>
-          <Typography variant="body2" color="text.secondary">
-            Invoice <b>{etapa.invoice_number || "-"}</b>
-            {inicio ? ` · cobrada el ${fechaCorta(inicio)}` : ""}. Con esta fecha se calculan los días de crédito.
-          </Typography>
-          <CampoFecha
-            label="Fecha del pago"
-            value={fecha}
-            onChange={(valor) => setFecha(aTextoFecha(valor))}
-            min={inicio || undefined}
-            max={hoy}
-          />
-          {problema && (
-            <Typography variant="caption" color="error">
-              {problema}
-            </Typography>
+      <DialogTitle sx={DIALOG_TITLE_SX}>
+        <Typography variant="h6" sx={SECTION_TITLE_SX}>
+          ¿En qué fecha se hizo el pago?
+        </Typography>
+        <Typography variant="body2" sx={{ color: COLOR.APAGADO }}>
+          Con esta fecha se calculan los días de crédito.
+        </Typography>
+      </DialogTitle>
+      <DialogContent sx={DIALOG_CONTENT_SX}>
+        <Box sx={{ ...CARD_SX, bgcolor: COLOR.BLANCO, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 2 }}>
+          <Dato etiqueta="INVOICE">{etapa.invoice_number || "—"}</Dato>
+          <Dato etiqueta="TARIFA">{etapa.rate_tarifa != null ? moneda(etapa.rate_tarifa) : "—"}</Dato>
+          <Dato etiqueta="COMPAÑÍA">{etapa.company_name || "—"}</Dato>
+          <Dato etiqueta="COBRADA EL">{inicio ? fechaCorta(inicio) : "—"}</Dato>
+          {ruta && (
+            <Box sx={{ gridColumn: "1 / -1" }}>
+              <Dato etiqueta="RUTA">{ruta}</Dato>
+            </Box>
           )}
+        </Box>
+
+        <CampoFecha
+          label="Fecha del pago"
+          value={fecha}
+          onChange={(valor) => setFecha(aTextoFecha(valor))}
+          min={inicio || undefined}
+          max={hoy}
+          size="medium"
+          sx={{ mt: 3, "& .MuiInputBase-root": { bgcolor: COLOR.BLANCO, borderRadius: 2 } }}
+        />
+        <Typography variant="caption" color="error" sx={{ display: "block", minHeight: 20, mt: 0.5 }}>
+          {problema ?? ""}
+        </Typography>
+
+        <Stack direction="row" alignItems="center" justifyContent="space-between">
+          <Typography variant="body2" sx={{ color: COLOR.TEXTO_SUAVE }}>
+            Días de crédito
+          </Typography>
+          <Chip
+            size="small"
+            label={dias == null ? "—" : `${dias} ${dias === 1 ? "día" : "días"}`}
+            sx={{ ...chipDeDias(dias), ...NUMERO_SX }}
+          />
         </Stack>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onCancelar}>Cancelar</Button>
-        <Button variant="contained" disabled={Boolean(problema)} onClick={() => onConfirmar(fecha)}>
+      <DialogActions sx={DIALOG_ACTIONS_SX}>
+        <Button variant="outlined" onClick={onCancelar} sx={GHOST_BTN_SX}>
+          Cancelar
+        </Button>
+        <Button
+          variant="contained"
+          onClick={() => onConfirmar(fecha)}
+          disabled={Boolean(problema)}
+          startIcon={<CheckCircleOutlineIcon />}
+          sx={DARK_BTN_SX}
+        >
           Marcar como pagada
         </Button>
       </DialogActions>

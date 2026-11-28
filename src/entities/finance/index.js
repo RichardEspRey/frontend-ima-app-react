@@ -27,6 +27,8 @@ export {
   pideFechaDePago,
   fechaDePagoValida,
   fechaPagoFinalLocal,
+  tieneEstatus,
+  diasEntre,
 } from "./model/ventas"
 
 export { MESES_CORTOS, mesesMoviles, margenPorMes } from "./model/margen"

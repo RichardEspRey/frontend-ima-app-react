@@ -16,7 +16,7 @@ import BusinessIcon from '@mui/icons-material/Business';
 import { TripFinanceRow } from '../../components/TripFinanceRow';
 import { AlertSummaryCards } from '../../components/AlertSummaryCards';
 import { getTripStatusSummary, validateStage, buildPayloadItem, collectDirtyStages, money } from '../../utils/financeHelpers';
-import { recortarViaje, totalesDeVentas, pideFechaDePago, fechaPagoFinalLocal } from '../../entities/finance';
+import { recortarViaje, totalesDeVentas, pideFechaDePago, fechaPagoFinalLocal, tieneEstatus } from '../../entities/finance';
 import { DialogoFechaDePago } from '../../features/fecha-de-pago';
 import { STATUS_OPTIONS } from '../../constants/finances'; 
 import { COLOR } from '../../shared/ui/tokens';
@@ -149,7 +149,7 @@ const FinanzasPage = () => {
       .filter(Boolean);
 
     if (statusFilter !== 'All') {
-      result = result.filter(t => t.status_trip === Number(statusFilter));
+      result = result.filter(t => tieneEstatus(t, statusFilter));
     }
 
     result.sort((a, b) => {
@@ -354,7 +354,7 @@ const FinanzasPage = () => {
                     }}
                 >
                     <MenuItem value="All">Todos los estatus</MenuItem>
-                    {STATUS_OPTIONS.map((opt) => (
+                    {STATUS_OPTIONS.filter((opt) => opt.value !== null).map((opt) => (
                         <MenuItem key={opt.value} value={opt.value}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: opt.color }} />

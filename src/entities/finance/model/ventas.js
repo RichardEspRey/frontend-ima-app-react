@@ -160,3 +160,36 @@ export function fechaPagoFinalLocal(fecha, etapa) {
   const hora = String(etapa?.fecha_inicio_cobro ?? "").slice(11, 19)
   return `${fecha} ${/^\d{2}:\d{2}:\d{2}$/.test(hora) ? hora : "12:00:00"}`
 }
+
+/**
+ * Si un viaje tiene al menos una etapa con el estatus del filtro.
+ *
+ * El filtro de Ventas comparaba el estatus general del viaje, que nunca es
+ * naranja: una etapa naranja pinta el viaje de rojo. Las etapas sin estatus
+ * cuentan como 0 (pendiente de cobrar).
+ *
+ * @param {object} viaje El viaje con sus `stages`.
+ * @param {(string|number)} filtro El estatus elegido, o `'All'`.
+ * @returns {boolean} `true` si el viaje pasa el filtro.
+ */
+export function tieneEstatus(viaje, filtro) {
+  if (filtro === "All" || filtro === "" || filtro == null) return true
+  return (viaje?.stages ?? []).some((etapa) => Number(etapa.status ?? 0) === Number(filtro))
+}
+
+/**
+ * Días de calendario entre dos fechas, sin importar la hora.
+ *
+ * @param {string} desde `AAAA-MM-DD` o `AAAA-MM-DD HH:MM:SS`.
+ * @param {string} hasta `AAAA-MM-DD` o `AAAA-MM-DD HH:MM:SS`.
+ * @returns {(number|null)} Los días, o `null` si alguna fecha falta.
+ */
+export function diasEntre(desde, hasta) {
+  const dia = (fecha) => {
+    const [anio, mes, d] = String(fecha ?? "").slice(0, 10).split("-").map(Number)
+    return anio && mes && d ? Date.UTC(anio, mes - 1, d) : null
+  }
+  const inicio = dia(desde)
+  const fin = dia(hasta)
+  return inicio == null || fin == null ? null : Math.round((fin - inicio) / 86400000)
+}
