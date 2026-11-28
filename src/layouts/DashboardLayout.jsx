@@ -9,8 +9,8 @@ import { useAuthStore } from '../store/useAuthStore';
 import notiSound from '../assets/sounds/update.mp3';
 import { sondear, EVENTO_NOTIFICACIONES_NUEVAS } from '../utils/sondeo';
 
-const PERMISOS_MS = 60 * 1000;
-const PERMISOS_AL_CAMBIAR_PANTALLA_MS = 10 * 1000;
+const PERMISOS_MS = 15 * 1000;
+const PERMISOS_MINIMO_MS = 3 * 1000;
 const NOTIFICACIONES_MS = 30 * 1000;
 const NOTIFICACIONES_OCULTA_MS = 60 * 1000;
 
@@ -34,10 +34,19 @@ const DashboardLayout = () => {
     });
   }, [user?.id, refrescarPermisos]);
 
-  useEffect(() => {
-    if (Date.now() - ultimaConsultaPermisos.current < PERMISOS_AL_CAMBIAR_PANTALLA_MS) return;
+  const refrescarSiHaceRato = useCallback(() => {
+    if (Date.now() - ultimaConsultaPermisos.current < PERMISOS_MINIMO_MS) return;
     refrescarPermisos();
-  }, [pathname, refrescarPermisos]);
+  }, [refrescarPermisos]);
+
+  useEffect(() => {
+    refrescarSiHaceRato();
+  }, [pathname, refrescarSiHaceRato]);
+
+  useEffect(() => {
+    window.addEventListener('focus', refrescarSiHaceRato);
+    return () => window.removeEventListener('focus', refrescarSiHaceRato);
+  }, [refrescarSiHaceRato]);
 
   useEffect(() => {
     if (!user?.id) return;
