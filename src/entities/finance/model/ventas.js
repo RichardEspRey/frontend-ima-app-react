@@ -112,3 +112,51 @@ export function totalesDeVentas(viajes = []) {
     pagada: viajes.reduce((suma, viaje) => suma + numero(viaje.total_pagada), 0),
   }
 }
+
+/**
+ * Si al cambiar el status de una etapa hay que preguntar la fecha del pago.
+ *
+ * Solo las naranjas (cobradas, pendientes de pago) que pasan a verde: el
+ * servidor pondría como fecha de pago el momento de guardar y los días de
+ * crédito saldrían de más. Cuenta el status con que llegó del servidor
+ * (`status_original`), no el que se haya movido en pantalla antes de guardar.
+ *
+ * @param {object} etapa La etapa, con `status_original`.
+ * @param {number} nuevoStatus El status elegido.
+ * @returns {boolean} `true` si hay que pedir la fecha.
+ */
+export const pideFechaDePago = (etapa, nuevoStatus) =>
+  Number(etapa?.status_original) === 1 && Number(nuevoStatus) === 3
+
+/**
+ * Revisa la fecha de pago elegida.
+ *
+ * No puede ser futura ni anterior al día en que la etapa pasó a cobro.
+ *
+ * @param {string} fecha La fecha elegida, `AAAA-MM-DD`.
+ * @param {object} etapa La etapa, con `fecha_inicio_cobro`.
+ * @param {string} hoy El día de hoy en hora local, `AAAA-MM-DD`.
+ * @returns {(string|null)} Qué está mal, o `null` si es válida.
+ */
+export function fechaDePagoValida(fecha, etapa, hoy) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "")) return "Elige la fecha del pago"
+  if (fecha > hoy) return "La fecha del pago no puede ser futura"
+  const inicio = fechaDeFinalizacion(etapa)
+  if (inicio && fecha < inicio) return `La fecha del pago no puede ser anterior al cobro (${fechaCorta(inicio)})`
+  return null
+}
+
+/**
+ * La `fecha_pago_final` que guardará el servidor para una fecha de pago.
+ *
+ * Lleva la hora de `fecha_inicio_cobro` para que la resta dé días exactos;
+ * sirve para recalcular los días de crédito en pantalla antes de guardar.
+ *
+ * @param {string} fecha La fecha de pago, `AAAA-MM-DD`.
+ * @param {object} etapa La etapa, con `fecha_inicio_cobro`.
+ * @returns {string} `AAAA-MM-DD HH:MM:SS`.
+ */
+export function fechaPagoFinalLocal(fecha, etapa) {
+  const hora = String(etapa?.fecha_inicio_cobro ?? "").slice(11, 19)
+  return `${fecha} ${/^\d{2}:\d{2}:\d{2}$/.test(hora) ? hora : "12:00:00"}`
+}

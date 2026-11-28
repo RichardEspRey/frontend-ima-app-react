@@ -24,6 +24,9 @@ export {
   fechaDeFinalizacion,
   finalizacionDeViaje,
   fechaCorta,
+  pideFechaDePago,
+  fechaDePagoValida,
+  fechaPagoFinalLocal,
 } from "./model/ventas"
 
 export { MESES_CORTOS, mesesMoviles, margenPorMes } from "./model/margen"

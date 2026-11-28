@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { recortarViaje, totalesDeVentas, finalizacionDeViaje, fechaCorta } from '../model/ventas';
+import { recortarViaje, totalesDeVentas, finalizacionDeViaje, fechaCorta, pideFechaDePago, fechaDePagoValida, fechaPagoFinalLocal } from '../model/ventas';
+import { buildPayloadItem } from '../../../utils/financeHelpers';
 
 const viaje = {
   trip_id: 612,
@@ -89,5 +90,49 @@ describe('fecha de finalización', () => {
   it('se combina con la compañía', () => {
     expect(recortarViaje(conFechas, { compania: 'palos', desde: '2026-11-01' })).toBeNull();
     expect(recortarViaje(conFechas, { compania: 'triangle', desde: '2026-11-01' }).stages).toHaveLength(1);
+  });
+});
+
+const naranja = { trip_stage_id: 9, status: 1, status_original: 1, fecha_inicio_cobro: '2026-11-03 14:19:15', payment_method: 'ACH', paid_rate: '1500' };
+
+describe('pideFechaDePago', () => {
+  it('solo de naranja a verde', () => {
+    expect(pideFechaDePago(naranja, 3)).toBe(true);
+    expect(pideFechaDePago(naranja, 2)).toBe(false);
+    expect(pideFechaDePago({ ...naranja, status_original: 0 }, 3)).toBe(false);
+    expect(pideFechaDePago({ ...naranja, status_original: 2 }, 3)).toBe(false);
+    expect(pideFechaDePago({ ...naranja, status_original: 3 }, 3)).toBe(false);
+  });
+
+  it('cuenta el status con que llegó del servidor', () => {
+    expect(pideFechaDePago({ ...naranja, status: 2 }, 3)).toBe(true);
+  });
+});
+
+describe('fechaDePagoValida', () => {
+  const hoy = '2026-11-28';
+  it('acepta del día del cobro a hoy', () => {
+    expect(fechaDePagoValida('2026-11-03', naranja, hoy)).toBeNull();
+    expect(fechaDePagoValida('2026-11-28', naranja, hoy)).toBeNull();
+  });
+  it('rechaza vacía, futura o anterior al cobro', () => {
+    expect(fechaDePagoValida('', naranja, hoy)).toMatch(/Elige/);
+    expect(fechaDePagoValida('2026-11-29', naranja, hoy)).toMatch(/futura/);
+    expect(fechaDePagoValida('2026-11-02', naranja, hoy)).toMatch(/anterior/);
+  });
+});
+
+describe('fechaPagoFinalLocal', () => {
+  it('usa la hora del cobro para que los días salgan exactos', () => {
+    expect(fechaPagoFinalLocal('2026-11-20', naranja)).toBe('2026-11-20 14:19:15');
+    expect(fechaPagoFinalLocal('2026-11-20', {})).toBe('2026-11-20 12:00:00');
+  });
+});
+
+describe('buildPayloadItem con fecha de pago', () => {
+  it('manda fecha_pago solo si la etapa queda pagada', () => {
+    expect(buildPayloadItem({ ...naranja, status: 3, fecha_pago: '2026-11-20' }).fecha_pago).toBe('2026-11-20');
+    expect(buildPayloadItem({ ...naranja, status: 2, fecha_pago: '2026-11-20' })).not.toHaveProperty('fecha_pago');
+    expect(buildPayloadItem({ ...naranja, status: 3 })).not.toHaveProperty('fecha_pago');
   });
 });

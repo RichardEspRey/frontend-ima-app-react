@@ -16,7 +16,8 @@ import BusinessIcon from '@mui/icons-material/Business';
 import { TripFinanceRow } from '../../components/TripFinanceRow';
 import { AlertSummaryCards } from '../../components/AlertSummaryCards';
 import { getTripStatusSummary, validateStage, buildPayloadItem, collectDirtyStages, money } from '../../utils/financeHelpers';
-import { recortarViaje, totalesDeVentas } from '../../entities/finance';
+import { recortarViaje, totalesDeVentas, pideFechaDePago, fechaPagoFinalLocal } from '../../entities/finance';
+import { DialogoFechaDePago } from '../../features/fecha-de-pago';
 import { STATUS_OPTIONS } from '../../constants/finances'; 
 import { COLOR } from '../../shared/ui/tokens';
 import { Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, Paginacion, notify } from '../../shared/ui';
@@ -47,6 +48,7 @@ const FinanzasPage = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [openMap, setOpenMap] = useState({});
   const [saving, setSaving] = useState(false);
+  const [porPagar, setPorPagar] = useState(null);
 
   const [tabValue, setTabValue] = useState(0);
 
@@ -86,6 +88,7 @@ const FinanzasPage = () => {
               payment_method: (s.metodo_pago ?? '').trim(),
               paid_rate: s.tarifa_pagada != null ? String(Number(String(s.tarifa_pagada).replace(',', '.'))) : '',
               status: s.status != null ? Number(s.status) : 0, 
+              status_original: s.status != null ? Number(s.status) : 0,
               invoice_number: s.invoice_number ?? '',
               moneda: s.moneda ?? 'USD', 
               company_name: s.company_name ?? '',
@@ -179,14 +182,27 @@ const FinanzasPage = () => {
 
   const toggleOpen = (trip_id) => setOpenMap(prev => ({ ...prev, [trip_id]: !prev[trip_id] }));
 
-  const handleStageFieldChange = (trip_id, trip_stage_id, field, value) => {
+  const actualizarEtapa = (trip_id, trip_stage_id, cambios) => {
     setTrips(prev => prev.map(t => {
       if (t.trip_id !== trip_id) return t;
       return {
         ...t,
-        stages: t.stages.map(s => s.trip_stage_id === trip_stage_id ? { ...s, [field]: value, _dirty: true } : s),
+        stages: t.stages.map(s => s.trip_stage_id === trip_stage_id ? { ...s, ...cambios, _dirty: true } : s),
       };
     }));
+  };
+
+  const handleStageFieldChange = (trip_id, trip_stage_id, field, value) => {
+    if (field !== 'status') return actualizarEtapa(trip_id, trip_stage_id, { [field]: value });
+    const etapa = trips.find(t => t.trip_id === trip_id)?.stages.find(s => s.trip_stage_id === trip_stage_id);
+    if (etapa && pideFechaDePago(etapa, value)) return setPorPagar({ trip_id, etapa, status: value });
+    actualizarEtapa(trip_id, trip_stage_id, { status: value, fecha_pago: undefined });
+  };
+
+  const confirmarFechaDePago = (fecha) => {
+    const { trip_id, etapa, status } = porPagar;
+    actualizarEtapa(trip_id, etapa.trip_stage_id, { status, fecha_pago: fecha, fecha_pago_final: fechaPagoFinalLocal(fecha, etapa) });
+    setPorPagar(null);
   };
 
   const saveAll = async () => {
@@ -480,6 +496,7 @@ const FinanzasPage = () => {
         onPorPagina={(cuantas) => { setRowsPerPage(cuantas); setPage(0); }}
         tamanos={[10, 25, 50]}
       />
+      <DialogoFechaDePago etapa={porPagar?.etapa ?? null} onConfirmar={confirmarFechaDePago} onCancelar={() => setPorPagar(null)} />
     </Box>
   );
 };
