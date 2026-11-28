@@ -10,16 +10,17 @@ import { COLOR } from '../shared/ui/tokens';
 import { ErrorBoundary } from '../shared/ui';
 import { sondear } from '../shared/lib/sondeo';
 
-const PERMISOS_MS = 60 * 1000;
-const PERMISOS_AL_CAMBIAR_PANTALLA_MS = 10 * 1000;
+const PERMISOS_MS = 15 * 1000;
+const PERMISOS_MINIMO_MS = 3 * 1000;
 
 /**
  * El marco de las pantallas con sesión: menú lateral, encabezado y contenido.
  *
- * También mantiene al día los permisos de la persona: los pide cada minuto con
- * la ventana a la vista y, además, al cambiar de pantalla (si la última consulta
- * tiene más de 10 segundos). Así un permiso que se quita en el Gestor de accesos
- * se aplica en cuanto la persona se mueve, sin tener que salir y volver a entrar.
+ * También mantiene al día los permisos de la persona: los pide cada 15 segundos
+ * con la ventana a la vista, al volver a la ventana y al cambiar de pantalla (si
+ * la última consulta tiene más de 3 segundos). Así un permiso que se quita en el
+ * Gestor de accesos se aplica en segundos, aunque la persona se quede en la misma
+ * pantalla, sin tener que salir y volver a entrar.
  *
  * @returns {object} El marco renderizado.
  */
@@ -45,10 +46,19 @@ const DashboardLayout = () => {
     });
   }, [user?.id, refrescarPermisos]);
 
-  useEffect(() => {
-    if (Date.now() - ultimaConsultaPermisos.current < PERMISOS_AL_CAMBIAR_PANTALLA_MS) return;
+  const refrescarSiHaceRato = useCallback(() => {
+    if (Date.now() - ultimaConsultaPermisos.current < PERMISOS_MINIMO_MS) return;
     refrescarPermisos();
-  }, [pathname, refrescarPermisos]);
+  }, [refrescarPermisos]);
+
+  useEffect(() => {
+    refrescarSiHaceRato();
+  }, [pathname, refrescarSiHaceRato]);
+
+  useEffect(() => {
+    window.addEventListener('focus', refrescarSiHaceRato);
+    return () => window.removeEventListener('focus', refrescarSiHaceRato);
+  }, [refrescarSiHaceRato]);
 
   return (
     <Box
