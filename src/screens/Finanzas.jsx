@@ -19,7 +19,8 @@ import { AlertSummaryCards } from '../components/AlertSummaryCards';
 import { getTripStatusSummary, validateStage, buildPayloadItem, collectDirtyStages, money } from '../utils/financeHelpers';
 import { STATUS_OPTIONS } from '../constants/finances'; 
 import { coincideViaje } from '../utils/buscarViaje';
-import { recortarViaje, totalesDeVentas } from '../utils/ventas';
+import { recortarViaje, totalesDeVentas, pideFechaDePago, fechaPagoFinalLocal, tieneEstatus } from '../utils/ventas';
+import { DialogoFechaDePago } from '../components/DialogoFechaDePago';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -41,6 +42,7 @@ const Finanzas = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [openMap, setOpenMap] = useState({});
   const [saving, setSaving] = useState(false);
+  const [porPagar, setPorPagar] = useState(null);
 
   const [tabValue, setTabValue] = useState(0);
 
@@ -79,7 +81,8 @@ const Finanzas = () => {
               rate_tarifa: s.rate_tarifa != null ? Number(s.rate_tarifa) : null,
               payment_method: (s.metodo_pago ?? '').trim(),
               paid_rate: s.tarifa_pagada != null ? String(Number(String(s.tarifa_pagada).replace(',', '.'))) : '',
-              status: s.status != null ? Number(s.status) : 0, 
+              status: s.status != null ? Number(s.status) : 0,
+              status_original: s.status != null ? Number(s.status) : 0,
               invoice_number: s.invoice_number ?? '',
               moneda: s.moneda ?? 'USD', 
               company_name: s.company_name ?? '',
@@ -141,7 +144,7 @@ const Finanzas = () => {
       .filter(Boolean);
 
     if (statusFilter !== 'All') {
-      result = result.filter(t => t.status_trip === Number(statusFilter));
+      result = result.filter(t => tieneEstatus(t, statusFilter));
     }
 
     // Ordenamiento
@@ -175,14 +178,27 @@ const Finanzas = () => {
 
   const toggleOpen = (trip_id) => setOpenMap(prev => ({ ...prev, [trip_id]: !prev[trip_id] }));
 
-  const handleStageFieldChange = (trip_id, trip_stage_id, field, value) => {
+  const actualizarEtapa = (trip_id, trip_stage_id, cambios) => {
     setTrips(prev => prev.map(t => {
       if (t.trip_id !== trip_id) return t;
       return {
         ...t,
-        stages: t.stages.map(s => s.trip_stage_id === trip_stage_id ? { ...s, [field]: value, _dirty: true } : s),
+        stages: t.stages.map(s => s.trip_stage_id === trip_stage_id ? { ...s, ...cambios, _dirty: true } : s),
       };
     }));
+  };
+
+  const confirmarFechaDePago = (fecha) => {
+    const { trip_id, etapa, status } = porPagar;
+    actualizarEtapa(trip_id, etapa.trip_stage_id, { status, fecha_pago: fecha, fecha_pago_final: fechaPagoFinalLocal(fecha, etapa) });
+    setPorPagar(null);
+  };
+
+  const handleStageFieldChange = (trip_id, trip_stage_id, field, value) => {
+    if (field !== 'status') return actualizarEtapa(trip_id, trip_stage_id, { [field]: value });
+    const etapa = trips.find(t => t.trip_id === trip_id)?.stages.find(s => s.trip_stage_id === trip_stage_id);
+    if (etapa && pideFechaDePago(etapa, value)) return setPorPagar({ trip_id, etapa, status: value });
+    actualizarEtapa(trip_id, trip_stage_id, { status: value, fecha_pago: undefined });
   };
 
   const saveAll = async () => {
@@ -339,7 +355,7 @@ const Finanzas = () => {
                     }}
                 >
                     <MenuItem value="All">Todos los estatus</MenuItem>
-                    {STATUS_OPTIONS.map((opt) => (
+                    {STATUS_OPTIONS.filter((opt) => opt.value !== null).map((opt) => (
                         <MenuItem key={opt.value} value={opt.value}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: opt.color }} />
@@ -484,6 +500,7 @@ const Finanzas = () => {
         onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); }}
         labelRowsPerPage="Filas:"
       />
+      <DialogoFechaDePago etapa={porPagar?.etapa ?? null} onConfirmar={confirmarFechaDePago} onCancelar={() => setPorPagar(null)} />
     </Paper>
   );
 };

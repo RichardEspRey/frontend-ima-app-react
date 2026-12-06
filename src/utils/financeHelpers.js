@@ -71,12 +71,14 @@ export const validateStage = (stage) => {
 export const buildPayloadItem = (stage) => {
   const tarifaStr = String(stage.paid_rate ?? "").trim();
   const tarifaNum = Number(tarifaStr.replace(",", "."));
-  return {
+  const item = {
     id: String(stage.trip_stage_id),
     metodo: (stage.payment_method ?? "").trim(),
     tarifa: Number.isFinite(tarifaNum) ? tarifaNum.toFixed(2) : "0.00",
     status: String(Number(stage.status)),
   };
+  if (stage.fecha_pago && Number(stage.status) === 3) item.fecha_pago = stage.fecha_pago;
+  return item;
 };
 
 export const collectDirtyStages = (trips) => {

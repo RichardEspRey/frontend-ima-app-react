@@ -8,6 +8,7 @@ import {
     InputAdornment, Autocomplete
 } from '@mui/material';
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
+import { permisosMovilesPara } from '../utils/usuarios';
 import {
     Close as CloseIcon,
     Computer as ComputerIcon,
@@ -523,7 +524,7 @@ const AccessDrawer = ({
                 {pestana === 'mobile' && (
                     featuresLoading
                         ? <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}><CircularProgress /></Box>
-                        : <FeatureSection features={featuresMobile} userId={user.id} onToggleFeature={onToggleFeature} />
+                        : <FeatureSection features={permisosMovilesPara(featuresMobile, user.type)} userId={user.id} onToggleFeature={onToggleFeature} />
                 )}
             </Box>
         </Drawer>

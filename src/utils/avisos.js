@@ -13,10 +13,18 @@ export const CATEGORIA = {
   SAFETY_LIBRO: 'safety_libro',
   SAFETY_DIESEL: 'safety_diesel',
   SAFETY_PCMILLER: 'safety_pcmiller',
+  DOC_POR_VENCER: 'doc_por_vencer',
+  DOC_VENCIDO: 'doc_vencido',
+  DOC_SEMANAL: 'doc_semanal',
 };
+
+export const PERMISOS_DE_DOCUMENTOS = ['ima_documentos', 'ima_conductores', 'ima_camiones', 'ima_cajas'];
 
 export const categoriasPorDefecto = ({ puede, recibeInspecciones }) =>
   new Set([
+    ...(PERMISOS_DE_DOCUMENTOS.some(puede)
+      ? [CATEGORIA.DOC_POR_VENCER, CATEGORIA.DOC_VENCIDO, CATEGORIA.DOC_SEMANAL]
+      : []),
     ...(puede('gastos_diesel') ? [CATEGORIA.DIESEL_STATE, CATEGORIA.DIESEL_FLEETONE] : []),
     ...(recibeInspecciones ? [CATEGORIA.SIN_FALLAS, CATEGORIA.SIN_INSPECCION] : []),
     ...(puede('viajes_tab_programacion') ? [CATEGORIA.VIAJE_PROGRAMADO] : []),
@@ -304,6 +312,149 @@ export const avisosDeDocumentos = (viajes, base, ahora) => {
   });
 
   return { avisos, base: nuevaBase };
+};
+
+export const DIAS_POR_VENCER = 30;
+
+export const MODULOS_DE_DOCUMENTOS = {
+  ima: { nombre: 'IMA', ruta: '/ima-manager' },
+  conductores: { nombre: 'Conductores', ruta: '/admin-drivers' },
+  camiones: { nombre: 'Camiones', ruta: '/admin-trucks' },
+  cajas: { nombre: 'Cajas', ruta: '/admin-trailers' },
+};
+
+const FECHA_VALIDA = /^\d{4}-\d{2}-\d{2}/;
+
+const diaUTC = (texto) => {
+  const [anio, mes, dia] = texto.slice(0, 10).split('-').map(Number);
+  return Date.UTC(anio, mes - 1, dia);
+};
+
+const diasEntre = (desde, hasta) => Math.round((diaUTC(hasta) - diaUTC(desde)) / 86400000);
+
+const fechaCorta = (texto) => {
+  const [anio, mes, dia] = texto.slice(0, 10).split('-');
+  return `${dia}/${mes}/${anio}`;
+};
+
+export const documentosDeModulo = (modulo, requisitos, elementos) => {
+  const conVencimiento = (requisitos || []).filter(
+    (r) => String(r.tiene_vencimiento) === '1' && String(r.activo ?? '1') === '1'
+  );
+  return (elementos || []).flatMap((elemento) =>
+    conVencimiento.flatMap((requisito) => {
+      const doc = elemento.docs?.[requisito.key_name];
+      const vencimiento = String(doc?.fecha_vencimiento || '');
+      if (!doc?.url_pdf || !FECHA_VALIDA.test(vencimiento) || vencimiento.startsWith('0000')) return [];
+      return [
+        {
+          modulo,
+          duenoId: String(elemento.id),
+          dueno: elemento.nombre,
+          clave: requisito.key_name,
+          documento: String(requisito.label || requisito.key_name).trim(),
+          vencimiento: vencimiento.slice(0, 10),
+        },
+      ];
+    })
+  );
+};
+
+export const documentosConVencimiento = ({ ima, conductores, camiones, cajas }) => [
+  ...documentosDeModulo('ima', ima?.requisitos, ima ? [{ id: 'ima', nombre: 'IMA Express', docs: ima.valores }] : []),
+  ...documentosDeModulo(
+    'conductores',
+    conductores?.requisitos,
+    (conductores?.drivers || [])
+      .filter((d) => (d.estado || 'Activo') === 'Activo')
+      .map((d) => ({ id: d.driver_id, nombre: d.nombre, docs: d.docs }))
+  ),
+  ...documentosDeModulo(
+    'camiones',
+    camiones?.requisitos,
+    (camiones?.trucks || []).map((t) => ({ id: t.truck_id, nombre: `Camión ${t.unidad}`, docs: t.docs }))
+  ),
+  ...documentosDeModulo(
+    'cajas',
+    cajas?.requisitos,
+    (cajas?.cajas || []).map((c) => ({ id: c.caja_id, nombre: `Caja ${c.no_caja}`, docs: c.docs }))
+  ),
+];
+
+export const estadoDeVencimiento = (vencimiento, hoy) => {
+  const dias = diasEntre(hoy, vencimiento);
+  if (dias < 0) return { estado: 'vencido', dias };
+  if (dias <= DIAS_POR_VENCER) return { estado: 'por_vencer', dias };
+  return { estado: 'vigente', dias };
+};
+
+export const avisosDeVencimientos = (documentos, corte) =>
+  documentos.flatMap((doc) => {
+    const { estado, dias } = estadoDeVencimiento(doc.vencimiento, corte.fecha);
+    const diasDesdeElAviso = estado === 'vencido' ? -dias - 1 : DIAS_POR_VENCER - dias;
+    if (estado === 'vigente' || diasDesdeElAviso >= DIAS_DE_AVISO) return [];
+
+    const modulo = MODULOS_DE_DOCUMENTOS[doc.modulo];
+    const vencido = estado === 'vencido';
+    return [
+      {
+        id: `${vencido ? 'doc-vencido' : 'doc-por-vencer'}-${doc.modulo}-${doc.duenoId}-${doc.clave}-${doc.vencimiento}`,
+        categoria: vencido ? CATEGORIA.DOC_VENCIDO : CATEGORIA.DOC_POR_VENCER,
+        tipo: vencido ? 'doc_vencido' : 'doc_por_vencer',
+        titulo: `${vencido ? 'Documento vencido' : 'Documento por vencer'} · ${doc.documento}`,
+        subtitulo: `${modulo.nombre} · ${doc.dueno}`,
+        detalle: vencido
+          ? `Venció el ${fechaCorta(doc.vencimiento)}`
+          : `Vence el ${fechaCorta(doc.vencimiento)} (${dias === 0 ? 'hoy' : `en ${plural(dias, 'día', 'días')}`})`,
+        created_at: fechaLocal(new Date(corte.momento.getTime() - diasDesdeElAviso * 86400000)),
+        destino: { ruta: modulo.ruta },
+      },
+    ];
+  });
+
+export const corteSemanal = (ahora, opciones) => {
+  const corte = corteDiario(ahora, opciones);
+  const diasDesdeElLunes = (new Date(diaUTC(corte.fecha)).getUTCDay() + 6) % 7;
+  return {
+    fecha: new Date(diaUTC(corte.fecha) - diasDesdeElLunes * 86400000).toISOString().slice(0, 10),
+    momento: new Date(corte.momento.getTime() - diasDesdeElLunes * 86400000),
+  };
+};
+
+export const resumenSemanalDeDocumentos = (documentos, semana, hoy) => {
+  const conteo = Object.keys(MODULOS_DE_DOCUMENTOS).map((id) => {
+    const delModulo = documentos.filter((d) => d.modulo === id).map((d) => estadoDeVencimiento(d.vencimiento, hoy).estado);
+    return {
+      id,
+      vencidos: delModulo.filter((e) => e === 'vencido').length,
+      porVencer: delModulo.filter((e) => e === 'por_vencer').length,
+    };
+  });
+  const vencidos = conteo.reduce((suma, m) => suma + m.vencidos, 0);
+  const porVencer = conteo.reduce((suma, m) => suma + m.porVencer, 0);
+  if (vencidos + porVencer === 0) return [];
+
+  return [
+    {
+      id: `doc-semanal-${semana.fecha}`,
+      categoria: CATEGORIA.DOC_SEMANAL,
+      tipo: 'doc_semanal',
+      titulo: 'Resumen semanal de documentos',
+      subtitulo: `${plural(vencidos, 'vencido', 'vencidos')} · ${porVencer} por vencer`,
+      detalle: conteo
+        .filter((m) => m.vencidos + m.porVencer > 0)
+        .map((m) => {
+          const partes = [
+            m.vencidos ? plural(m.vencidos, 'vencido', 'vencidos') : '',
+            m.porVencer ? `${m.porVencer} por vencer` : '',
+          ].filter(Boolean);
+          return `${MODULOS_DE_DOCUMENTOS[m.id].nombre}: ${partes.join(', ')}`;
+        })
+        .join(' · '),
+      created_at: fechaLocal(semana.momento),
+      destino: { ruta: MODULOS_DE_DOCUMENTOS.ima.ruta },
+    },
+  ];
 };
 
 export const recortarAvisos = (avisos, ahora, maximo = 60) => {

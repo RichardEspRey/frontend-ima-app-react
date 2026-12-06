@@ -7,6 +7,7 @@ import {
   consultarAvisosDeMantenimiento,
   consultarAvisosDeProgramacion,
   crearConsultaDeDiesel,
+  crearConsultaDeDocumentos,
   crearConsultaDeSafety,
   obtenerMisCategorias,
 } from '../services/avisos';
@@ -92,6 +93,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
 
   const consultarDiesel = useMemo(() => (usuarioId ? crearConsultaDeDiesel() : null), [usuarioId]);
   const consultarSafety = useMemo(() => (usuarioId ? crearConsultaDeSafety() : null), [usuarioId]);
+  const consultarDocumentos = useMemo(() => (usuarioId ? crearConsultaDeDocumentos() : null), [usuarioId]);
   const consultarProgramacion = useCallback(() => consultarAvisosDeProgramacion(usuarioId), [usuarioId]);
   const consultarDespacho = useCallback(
     () => consultarAvisosDeDespacho({ id: usuarioId, tipo_usuario: tipoUsuario }),
@@ -108,6 +110,13 @@ export function useAvisosDerivados({ recibeInspecciones }) {
   const safety = useFuente({
     activa: recibe(CATEGORIA.SAFETY_LIBRO, CATEGORIA.SAFETY_DIESEL, CATEGORIA.SAFETY_PCMILLER),
     consultar: consultarSafety,
+    permitidas: categorias,
+    visibleMs: DIARIO_MS,
+    ocultoMs: DIARIO_MS,
+  });
+  const documentos = useFuente({
+    activa: recibe(CATEGORIA.DOC_POR_VENCER, CATEGORIA.DOC_VENCIDO, CATEGORIA.DOC_SEMANAL),
+    consultar: consultarDocumentos,
     permitidas: categorias,
     visibleMs: DIARIO_MS,
     ocultoMs: DIARIO_MS,
@@ -135,7 +144,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
   });
 
   return useMemo(
-    () => [...diesel, ...safety, ...mantenimiento, ...programacion, ...despacho],
-    [diesel, safety, mantenimiento, programacion, despacho]
+    () => [...diesel, ...safety, ...documentos, ...mantenimiento, ...programacion, ...despacho],
+    [diesel, safety, documentos, mantenimiento, programacion, despacho]
   );
 }

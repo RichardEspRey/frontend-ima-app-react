@@ -16,6 +16,11 @@ import {
   personasDeListas,
   buscarPersonas,
   avisosDeSafety,
+  documentosDeModulo,
+  documentosConVencimiento,
+  avisosDeVencimientos,
+  corteSemanal,
+  resumenSemanalDeDocumentos,
 } from '../avisos';
 
 describe('corteDiario', () => {
@@ -319,5 +324,114 @@ describe('avisosDeSafety', () => {
   it('una columna al corriente no avisa', () => {
     const avisos = avisosDeSafety([{ libro_electronico: 'a.pdf', reporte_diesel: 'b.pdf', reporte_pcmiller: null }], corte);
     expect(avisos.map((a) => a.categoria)).toEqual([CATEGORIA.SAFETY_PCMILLER]);
+  });
+});
+
+describe('avisos de documentos', () => {
+  const corteDel = (fecha) => corteDiario(new Date(`${fecha}T17:00:00Z`));
+  const doc = (vencimiento, extra = {}) => ({
+    modulo: 'cajas',
+    duenoId: '1',
+    dueno: 'Caja 104',
+    clave: 'Fianza',
+    documento: 'Fianza',
+    vencimiento,
+    ...extra,
+  });
+
+  it('solo toma requisitos con vencimiento, activos, con archivo y con fecha', () => {
+    const lista = documentosDeModulo(
+      'camiones',
+      [
+        { key_name: 'seguro', label: 'Seguro', tiene_vencimiento: '1', activo: '1' },
+        { key_name: 'TAG', label: 'TAG', tiene_vencimiento: '0', activo: '1' },
+        { key_name: 'viejo', label: 'Viejo', tiene_vencimiento: '1', activo: '0' },
+        { key_name: 'CAB', label: 'Cab Card', tiene_vencimiento: '1', activo: '1' },
+        { key_name: 'COI', label: 'COI', tiene_vencimiento: '1', activo: '1' },
+      ],
+      [
+        {
+          id: '7',
+          nombre: 'Camión 7',
+          docs: {
+            seguro: { fecha_vencimiento: '2026-12-01', url_pdf: 'a.pdf' },
+            TAG: { fecha_vencimiento: '2026-12-01', url_pdf: 'b.pdf' },
+            viejo: { fecha_vencimiento: '2026-12-01', url_pdf: 'c.pdf' },
+            CAB: { fecha_vencimiento: '2026-12-01', url_pdf: null },
+            COI: { fecha_vencimiento: '0000-00-00', url_pdf: 'd.pdf' },
+          },
+        },
+      ]
+    );
+    expect(lista).toEqual([
+      { modulo: 'camiones', duenoId: '7', dueno: 'Camión 7', clave: 'seguro', documento: 'Seguro', vencimiento: '2026-12-01' },
+    ]);
+  });
+
+  it('deja fuera a los conductores dados de baja', () => {
+    const requisitos = [{ key_name: 'Licencia', label: 'Licencia', tiene_vencimiento: '1', activo: '1' }];
+    const docs = { Licencia: { fecha_vencimiento: '2026-01-01', url_pdf: 'l.pdf' } };
+    const lista = documentosConVencimiento({
+      conductores: {
+        requisitos,
+        drivers: [
+          { driver_id: '1', nombre: 'Activo', estado: 'Activo', docs },
+          { driver_id: '2', nombre: 'De baja', estado: 'Baja', docs },
+          { driver_id: '3', nombre: 'Sin estado', docs },
+        ],
+      },
+    });
+    expect(lista.map((d) => d.dueno)).toEqual(['Activo', 'Sin estado']);
+  });
+
+  it('avisa por vencer el día que le falta un mes y lo mantiene dos semanas', () => {
+    expect(avisosDeVencimientos([doc('2026-12-24')], corteDel('2026-11-24'))).toEqual([
+      expect.objectContaining({
+        id: 'doc-por-vencer-cajas-1-Fianza-2026-12-24',
+        categoria: CATEGORIA.DOC_POR_VENCER,
+        titulo: 'Documento por vencer · Fianza',
+        subtitulo: 'Cajas · Caja 104',
+        detalle: 'Vence el 24/12/2026 (en 30 días)',
+      }),
+    ]);
+    expect(avisosDeVencimientos([doc('2026-12-25')], corteDel('2026-11-24'))).toEqual([]);
+    expect(avisosDeVencimientos([doc('2026-12-11')], corteDel('2026-11-24'))).toHaveLength(1);
+    expect(avisosDeVencimientos([doc('2026-12-10')], corteDel('2026-11-24'))).toEqual([]);
+  });
+
+  it('avisa vencido al día siguiente del vencimiento, con la fecha del aviso', () => {
+    expect(avisosDeVencimientos([doc('2026-11-24')], corteDel('2026-11-24'))).toEqual([]);
+    const [aviso] = avisosDeVencimientos([doc('2026-11-23')], corteDel('2026-11-24'));
+    expect(aviso).toMatchObject({ categoria: CATEGORIA.DOC_VENCIDO, detalle: 'Venció el 23/11/2026' });
+    expect(avisosDeVencimientos([doc('2026-11-10')], corteDel('2026-11-24'))).toHaveLength(1);
+    expect(avisosDeVencimientos([doc('2026-11-09')], corteDel('2026-11-24'))).toEqual([]);
+  });
+
+  it('el corte semanal es el lunes a las 10 de Monterrey', () => {
+    expect(corteSemanal(new Date('2026-11-23T15:59:00Z')).fecha).toBe('2026-11-16');
+    const semana = corteSemanal(new Date('2026-11-26T20:00:00Z'));
+    expect(semana.fecha).toBe('2026-11-23');
+    expect(semana.momento.toISOString()).toBe('2026-11-23T16:00:00.000Z');
+  });
+
+  it('el resumen semanal cuenta por módulo y no sale si todo está al día', () => {
+    const semana = corteSemanal(new Date('2026-11-24T17:00:00Z'));
+    const [resumen] = resumenSemanalDeDocumentos(
+      [doc('2026-01-01'), doc('2026-12-01'), doc('2025-05-05', { modulo: 'camiones' }), doc('2027-06-01', { modulo: 'ima' })],
+      semana,
+      '2026-11-24'
+    );
+    expect(resumen).toMatchObject({
+      id: 'doc-semanal-2026-11-23',
+      categoria: CATEGORIA.DOC_SEMANAL,
+      subtitulo: '2 vencidos · 1 por vencer',
+      detalle: 'Camiones: 1 vencido · Cajas: 1 vencido, 1 por vencer',
+    });
+    expect(resumenSemanalDeDocumentos([doc('2027-06-01')], semana, '2026-11-24')).toEqual([]);
+  });
+
+  it('los avisos de documentos van por defecto a quien ve algún módulo de IMA Manager', () => {
+    const con = categoriasPorDefecto({ puede: (p) => p === 'ima_cajas', recibeInspecciones: false });
+    expect([...con]).toEqual([CATEGORIA.DOC_POR_VENCER, CATEGORIA.DOC_VENCIDO, CATEGORIA.DOC_SEMANAL]);
   });
 });

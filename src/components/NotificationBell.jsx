@@ -26,6 +26,9 @@ import LocalGasStationIcon from "@mui/icons-material/LocalGasStation";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import DescriptionIcon from "@mui/icons-material/Description";
 import FactCheckIcon from "@mui/icons-material/FactCheck";
+import EventBusyIcon from "@mui/icons-material/EventBusy";
+import HourglassTopIcon from "@mui/icons-material/HourglassTop";
+import SummarizeIcon from "@mui/icons-material/Summarize";
 import { toast } from "react-toastify";
 import { useAuthStore } from "../store/useAuthStore";
 import { UNIDAD, obtenerAvisosDeInspecciones, obtenerSuscriptoresInspeccion } from "../services/mantenimiento";
@@ -92,6 +95,9 @@ const ASPECTO = {
   despacho: { icono: LocalShippingIcon, fondo: "#e0e9fd", color: "#1d4ed8" },
   documentos: { icono: DescriptionIcon, fondo: "#ede9fe", color: "#6d28d9" },
   safety: { icono: FactCheckIcon, fondo: "#ccfbf1", color: "#0f766e" },
+  doc_vencido: { icono: EventBusyIcon, fondo: "#fee2e2", color: "#b91c1c" },
+  doc_por_vencer: { icono: HourglassTopIcon, fondo: "#fef3c7", color: "#b45309" },
+  doc_semanal: { icono: SummarizeIcon, fondo: "#e2e8f0", color: "#334155" },
 };
 
 const nomenclaturaDe = (trip) => {

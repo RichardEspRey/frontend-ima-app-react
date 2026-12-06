@@ -64,3 +64,36 @@ describe('ordenTieneOrigen', () => {
     expect(ordenTieneOrigen({}, '')).toBe(true);
   });
 });
+
+import { recortarPorReparacion } from '../ordenesServicio';
+
+describe('recortarPorReparacion', () => {
+  const orden = {
+    id_orden: '389',
+    servicios: [
+      { id_servicio: '1', tipo_reparacion: 'Cambiar 2 llantas' },
+      { id_servicio: '2', tipo_reparacion: 'Cambiar filtro diesel' },
+      { id_servicio: '3', tipo_reparacion: 'Revisar LLANTAS traseras' },
+      { id_servicio: '4', tipo_reparacion: 'Patín izquierdo más bajo' },
+    ],
+  };
+
+  it('deja solo los servicios que mencionan la palabra y recuerda cuántos tenía', () => {
+    const recortada = recortarPorReparacion(orden, 'llanta');
+    expect(recortada.servicios.map((s) => s.id_servicio)).toEqual(['1', '3']);
+    expect(recortada.servicios_totales).toBe(4);
+    expect(recortada.id_orden).toBe('389');
+  });
+
+  it('ignora acentos y mayúsculas', () => {
+    expect(recortarPorReparacion(orden, 'patin').servicios).toHaveLength(1);
+  });
+
+  it('devuelve null si ningún servicio coincide', () => {
+    expect(recortarPorReparacion(orden, 'frenos')).toBeNull();
+  });
+
+  it('sin búsqueda deja la orden igual', () => {
+    expect(recortarPorReparacion(orden, '  ')).toBe(orden);
+  });
+});
