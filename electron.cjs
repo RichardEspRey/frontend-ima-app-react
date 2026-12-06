@@ -1,8 +1,124 @@
-const { app, BrowserWindow, dialog, ipcMain } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, Menu } = require("electron");
 const path = require("path");
+const fs = require("fs");
 const { autoUpdater } = require("electron-updater");
 
 let win; // ventana global
+
+// -------------------------------
+//  ZOOM DESDE EL MENÚ
+// -------------------------------
+// El zoom por gestos/atajos está bloqueado (ver createWindow); el usuario lo
+// elige desde el menú "Zoom" y se guarda en userData para mantenerlo al reiniciar.
+const ZOOM_MIN = 25;
+const ZOOM_MAX = 300;
+const ZOOM_PRESETS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200];
+const zoomFile = () => path.join(app.getPath("userData"), "zoom.json");
+
+function leerZoom() {
+  try {
+    const { percent } = JSON.parse(fs.readFileSync(zoomFile(), "utf8"));
+    if (percent >= ZOOM_MIN && percent <= ZOOM_MAX) return percent;
+  } catch {
+    // sin archivo o inválido: 100%
+  }
+  return 100;
+}
+
+let zoomPercent = 100;
+
+function aplicarZoom(percent) {
+  zoomPercent = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, percent)));
+  if (win && !win.isDestroyed()) win.webContents.setZoomFactor(zoomPercent / 100);
+  try {
+    fs.writeFileSync(zoomFile(), JSON.stringify({ percent: zoomPercent }));
+  } catch (err) {
+    console.error("[zoom]", err);
+  }
+  construirMenu(); // refresca la opción marcada y el % actual
+}
+
+// Ventana pequeña para escribir un % (Electron no tiene un prompt nativo)
+function pedirZoomPersonalizado() {
+  const prompt = new BrowserWindow({
+    parent: win,
+    modal: true,
+    width: 320,
+    height: 170,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    title: "Zoom personalizado",
+    autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, "preload.js") },
+  });
+  prompt.setMenu(null);
+
+  const html = `<!doctype html><html><head><meta charset="utf-8">
+  <style>
+    body { font-family: Segoe UI, sans-serif; margin: 16px; font-size: 14px; }
+    input { width: 80px; font-size: 14px; padding: 4px; }
+    .acciones { margin-top: 16px; text-align: right; }
+    button { font-size: 13px; padding: 4px 14px; margin-left: 6px; }
+  </style></head><body>
+  <label>Zoom (${ZOOM_MIN}% - ${ZOOM_MAX}%):
+    <input id="v" type="number" min="${ZOOM_MIN}" max="${ZOOM_MAX}" value="${zoomPercent}" autofocus> %
+  </label>
+  <div class="acciones">
+    <button id="cancelar">Cancelar</button>
+    <button id="ok">Aplicar</button>
+  </div>
+  <script>
+    const v = document.getElementById('v');
+    v.select();
+    const aplicar = () => { window.electron.zoomPersonalizado(Number(v.value)); window.close(); };
+    document.getElementById('ok').onclick = aplicar;
+    document.getElementById('cancelar').onclick = () => window.close();
+    v.addEventListener('keydown', e => {
+      if (e.key === 'Enter') aplicar();
+      if (e.key === 'Escape') window.close();
+    });
+  </script></body></html>`;
+
+  prompt.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
+}
+
+ipcMain.on("zoom-personalizado", (_e, percent) => {
+  if (Number.isFinite(percent) && percent > 0) aplicarZoom(percent);
+});
+
+function construirMenu() {
+  const template = [
+    { role: "fileMenu" },
+    { role: "editMenu" },
+    {
+      label: "Ver",
+      submenu: [
+        { role: "reload", label: "Recargar" },
+        { role: "forceReload", label: "Forzar recarga" },
+        { role: "toggleDevTools", label: "Herramientas de desarrollo" },
+        { type: "separator" },
+        { role: "togglefullscreen", label: "Pantalla completa" },
+      ],
+    },
+    {
+      label: `Zoom (${zoomPercent}%)`,
+      submenu: [
+        ...ZOOM_PRESETS.map((p) => ({
+          label: `${p}%`,
+          type: "radio",
+          checked: zoomPercent === p,
+          click: () => aplicarZoom(p),
+        })),
+        { type: "separator" },
+        { label: "Personalizado…", click: pedirZoomPersonalizado },
+        { label: "Restablecer (100%)", click: () => aplicarZoom(100) },
+      ],
+    },
+    { role: "windowMenu" },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
 
 const INTERVALO_BUSQUEDA_MS = 15 * 60 * 1000;
 let versionDisponible = null;
@@ -38,12 +154,18 @@ function createWindow() {
   // Electron habilita por defecto el pinch-to-zoom del trackpad y los atajos
   // Ctrl+Plus/Ctrl+Minus/Ctrl+0. Un gesto accidental (ej. al mover el mouse/trackpad
   // hacia el sidebar para cambiar de módulo) dispara ese zoom nativo de Chromium,
-  // recortando las tablas. Lo fijamos en 100% y desactivamos ambos mecanismos para
-  // que la app se vea igual sin importar laptop o monitor.
+  // recortando las tablas. Desactivamos ambos mecanismos y aplicamos el zoom que
+  // el usuario eligió en el menú "Zoom" (100% por defecto).
   win.webContents.on("did-finish-load", () => {
-    win.webContents.setZoomFactor(1);
+    win.webContents.setZoomFactor(zoomPercent / 100);
     win.webContents.setVisualZoomLevelLimits(1, 1); // bloquea pinch-zoom del trackpad
     avisarActualizacion();
+  });
+
+  // Si algo cambia el zoom por fuera del menú (Ctrl+rueda, atajos, etc.),
+  // se regresa al valor elegido en el menú "Zoom".
+  win.webContents.on("zoom-changed", () => {
+    win.webContents.setZoomFactor(zoomPercent / 100);
   });
 
   win.webContents.on("before-input-event", (event, input) => {
@@ -117,6 +239,8 @@ ipcMain.on("check-for-updates", () => {
 // CICLO DE VIDA DE LA APP
 // -------------------------------
 app.whenReady().then(() => {
+  zoomPercent = leerZoom();
+  construirMenu();
   createWindow();
 
   // En producción, busca actualizaciones automáticamente

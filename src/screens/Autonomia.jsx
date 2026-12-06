@@ -22,8 +22,8 @@ const RENDIMIENTO = {
 
 const rendimientoDe = (mpg) => {
   if (!mpg || mpg === 0) return RENDIMIENTO.sinDato;
-  if (mpg >= 7) return RENDIMIENTO.bueno;
-  if (mpg >= 5.5) return RENDIMIENTO.regular;
+  if (mpg > 5.5) return RENDIMIENTO.bueno;
+  if (mpg >= 4.5) return RENDIMIENTO.regular;
   return RENDIMIENTO.malo;
 };
 
@@ -76,9 +76,9 @@ export default function Autonomia() {
         </Box>
         <Stack direction="row" spacing={1} alignItems="center">
           <Chip size="small" label={`${trucks.length} unidades`} sx={CHIP_NEUTRO_SX} />
-          <Chip size="small" label="≥ 7 bueno" sx={CHIP_OK_SX} />
-          <Chip size="small" label="5.5 – 7 regular" sx={CHIP_WARN_SX} />
-          <Chip size="small" label="< 5.5 bajo" sx={CHIP_DANGER_SX} />
+          <Chip size="small" label="< 4.5 bajo" sx={CHIP_DANGER_SX} />
+          <Chip size="small" label="4.5 – 5.5 regular" sx={CHIP_WARN_SX} />
+          <Chip size="small" label="> 5.5 bueno" sx={CHIP_OK_SX} />
         </Stack>
       </Stack>
 
