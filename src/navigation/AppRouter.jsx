@@ -48,6 +48,7 @@ import ResiduoTrip from '../screens/Finanzas/ResiduosTrips.jsx';
 import ProfileAccessManager from '../screens/ProfileAccessManager.jsx';
 import AccessManager from '../screens/AccessManager.jsx';
 import Bitacora from '../screens/Bitacora.jsx';
+import Encuestas from '../screens/Encuestas.jsx';
 import Reports from '../screens/Reports.jsx';
 import Tracking from '../screens/Mapas/Tracking.jsx';
 import { Welcome } from '../screens/Welcome.jsx';
@@ -126,6 +127,7 @@ const AppRouter = () => {
               <Route path="/access-manager" element={<AccessManager />} />
               <Route path="/notifications-manager" element={<NotificationsManager />} />
               <Route path="/bitacora" element={<Bitacora />} />
+              <Route path="/encuestas" element={<Encuestas />} />
               <Route path="/ResiduoTrip" element={<ResiduoTrip />} />  
               <Route path="/reports" element={<Reports />} />
               <Route path="/safety" element={<Safety />} />  

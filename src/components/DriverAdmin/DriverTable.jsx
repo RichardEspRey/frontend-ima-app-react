@@ -7,6 +7,7 @@ import WarningIcon from '@mui/icons-material/Warning';
 import ErrorIcon from '@mui/icons-material/Error';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline'; 
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import CalificacionChip from '../Encuestas/CalificacionChip';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -57,7 +58,7 @@ const RowActions = ({ driver, openDriverEditor, handleOpenBaja }) => {
     );
 };
 
-const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openDriverEditor, handleOpenBaja }) => {
+const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openDriverEditor, handleOpenBaja, calificaciones = new Map() }) => {
     const handleChangePage = (event, newPage) => setPage(newPage);
     const handleChangeRowsPerPage = (event) => {
         setRowsPerPage(parseInt(event.target.value, 10));
@@ -73,6 +74,7 @@ const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rows
                             <TableCell sx={{ fontWeight: 700, color: '#475569' }}>#</TableCell>
                             <TableCell sx={{ fontWeight: 700, color: '#475569', minWidth: 150 }}>Nombre</TableCell>
                             <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Estado</TableCell>
+                            <TableCell sx={{ fontWeight: 700, color: '#475569', whiteSpace: 'nowrap' }}>Calificación</TableCell>
                             {visibleConfigFields.map(req => (
                                 <TableCell key={req.key_name} align="center" sx={{ fontWeight: 700, color: '#475569', whiteSpace: 'nowrap' }}>
                                     <Tooltip title={req.label}>
@@ -97,6 +99,9 @@ const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rows
                                         sx={{ fontWeight: 600 }}
                                     />
                                 </TableCell>
+                                <TableCell>
+                                    <CalificacionChip calificacion={calificaciones.get(Number(driver.driver_id))} />
+                                </TableCell>
                                 {visibleConfigFields.map(req => (
                                     <TableCell key={req.key_name} align="center" sx={{ maxWidth: 100 }}>
                                         {renderDocIcon(req, driver.docs?.[req.key_name])}
@@ -113,7 +118,7 @@ const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rows
                         ))}
                         {filteredDrivers.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={visibleConfigFields.length + 4} align="center" sx={{ py: 3 }}>
+                                <TableCell colSpan={visibleConfigFields.length + 5} align="center" sx={{ py: 3 }}>
                                     <Typography color="text.secondary">No se encontraron conductores.</Typography>
                                 </TableCell>
                             </TableRow>

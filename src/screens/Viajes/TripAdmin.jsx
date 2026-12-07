@@ -46,6 +46,8 @@ import useFetchCompanies from '../../hooks/useFetchCompanies';
 import BotonActualizar from '../../components/BotonActualizar';
 import { selectStyles } from '../../utils/tripFormConstants';
 import { HEADER_ROW_SX, HEADER_CELL_SX } from '../../styles/estilosTabla';
+import { useEncuestaEvento } from '../../hooks/useEncuestaEvento';
+import { EVENTOS_ENCUESTA, RESULTADO_ENCUESTA } from '../../utils/encuestas';
 
 // ── Map helpers (ruta camión → Nuevo Laredo) ────────────────────────────────
 
@@ -126,6 +128,7 @@ const TripAdmin = () => {
     const veColumnaAdmin = isAdmin || ADMIN_COLUMN_USERS.has(user?.name);
     const canManageInvoice = isAdmin || userPermissions?.viajes_invoice_fields === true;
     const navigate = useNavigate();
+    const { pedirEncuesta, dialogoEncuesta } = useEncuestaEvento();
 
     const apiHost = import.meta.env.VITE_API_HOST;
     const [trips, setTrips] = useState([]);
@@ -350,16 +353,28 @@ const TripAdmin = () => {
 
     const handleAlmostOverTrip = async (tripId, tripNumber) => {
         if (!tripId) return;
-        const confirmation = await Swal.fire({ title: '¿Marcar como "Casi Finalizado"?', text: `Viaje #${tripNumber} será marcado como "Casi Finalizado".`, icon: 'info', showCancelButton: true, confirmButtonText: 'Sí, continuar', cancelButtonText: 'Cancelar' });
-        if (confirmation.isConfirmed) {
-            try {
-                const formData = new FormData(); formData.append('op', 'AlmostOverTrip'); formData.append('trip_id', tripId);
-                const response = await fetch(`${apiHost}/new_trips.php`, { method: 'POST', body: formData });
-                const result = await response.json();
-                if (response.ok && result.status === 'success') { Swal.fire('¡Éxito!', result.message, 'success'); fetchTrips(); }
-                else throw new Error(result.error || result.message);
-            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        const encuesta = await pedirEncuesta({
+            evento: EVENTOS_ENCUESTA.ALMOST_OVER_VIAJE,
+            contextoId: tripId,
+            titulo: `Después del viaje · #${tripNumber}`,
+            textoConfirmar: 'Guardar y marcar Almost Over',
+        });
+        if (encuesta === RESULTADO_ENCUESTA.CANCELADA) return;
+        if (encuesta !== RESULTADO_ENCUESTA.GUARDADA) {
+            const confirmation = await Swal.fire({ title: '¿Marcar como "Casi Finalizado"?', text: `Viaje #${tripNumber} será marcado como "Casi Finalizado".`, icon: 'info', showCancelButton: true, confirmButtonText: 'Sí, continuar', cancelButtonText: 'Cancelar' });
+            if (!confirmation.isConfirmed) return;
         }
+        try {
+            const formData = new FormData(); formData.append('op', 'AlmostOverTrip'); formData.append('trip_id', tripId);
+            const response = await fetch(`${apiHost}/new_trips.php`, { method: 'POST', body: formData });
+            const result = await response.json();
+            if (response.ok && result.status === 'success') {
+                const nota = encuesta === RESULTADO_ENCUESTA.PENDIENTE ? ' La encuesta Después del viaje quedó pendiente en Encuestas.' : '';
+                Swal.fire('¡Éxito!', `${result.message || ''}${nota}`, 'success');
+                fetchTrips();
+            }
+            else throw new Error(result.error || result.message);
+        } catch (err) { Swal.fire('Error', err.message, 'error'); }
     };
 
     const handleOpenAlmostOverModal = (tripId, tripNumber, countryCode, isCajaExterna) => {
@@ -465,13 +480,26 @@ const TripAdmin = () => {
 
     const handleSalida = async (tripId, tripNumber) => {
         if (!tripId) return;
-        const confirm = await Swal.fire({ title: '¿Confirmar salida?', text: `El viaje #${tripNumber} cambiará a "In Transit".`, icon: 'question', showCancelButton: true, confirmButtonText: 'Sí, dar salida' });
-        if (!confirm.isConfirmed) return;
+        const encuesta = await pedirEncuesta({
+            evento: EVENTOS_ENCUESTA.SALIDA_VIAJE,
+            contextoId: tripId,
+            titulo: `Antes del viaje · #${tripNumber}`,
+            textoConfirmar: 'Guardar y dar salida',
+        });
+        if (encuesta === RESULTADO_ENCUESTA.CANCELADA) return;
+        if (encuesta !== RESULTADO_ENCUESTA.GUARDADA) {
+            const confirm = await Swal.fire({ title: '¿Confirmar salida?', text: `El viaje #${tripNumber} cambiará a "In Transit".`, icon: 'question', showCancelButton: true, confirmButtonText: 'Sí, dar salida' });
+            if (!confirm.isConfirmed) return;
+        }
         try {
             const formData = new FormData(); formData.append('op', 'salida_trip'); formData.append('trip_id', tripId);
             const response = await fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: formData });
             const result = await response.json();
-            if (response.ok && result.status === 'success') { Swal.fire('Salida registrada', result.message, 'success'); fetchTrips(); }
+            if (response.ok && result.status === 'success') {
+                const nota = encuesta === RESULTADO_ENCUESTA.PENDIENTE ? ' La encuesta Antes del viaje quedó pendiente en Encuestas.' : '';
+                Swal.fire('Salida registrada', `${result.message || ''}${nota}`, 'success');
+                fetchTrips();
+            }
             else throw new Error(result.message || result.error);
         } catch (err) { Swal.fire('Error', err.message, 'error'); }
     };
@@ -1437,6 +1465,8 @@ const TripAdmin = () => {
                 onCancel={handleCloseAlmostOverModal}
                 onConfirm={handleConfirmCajaStatus}
             />
+
+            {dialogoEncuesta}
         </Box>
     );
 };
