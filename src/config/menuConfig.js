@@ -188,6 +188,20 @@ export const menuItemsConfig = [
         group: "Pestañas del Administrador de Viajes",
       },
       {
+        name: "Responder encuesta Antes del viaje",
+        featureKey: "encuesta_viaje_antes_responder",
+        route: null,
+        hideInSidebar: true,
+        group: "Encuestas",
+      },
+      {
+        name: "Responder encuesta Después del viaje",
+        featureKey: "encuesta_viaje_despues_responder",
+        route: null,
+        hideInSidebar: true,
+        group: "Encuestas",
+      },
+      {
         name: "Visibilidad Global de Viajes",
         featureKey: "view_all_trips",
         route: null,
@@ -260,6 +274,11 @@ export const menuItemsConfig = [
         route: "/margen",
       },
     ],
+  },
+  {
+    name: "Encuestas",
+    featureKey: "encuestas_ver",
+    route: "/encuestas",
   },
   {
     name: "Bitácora",

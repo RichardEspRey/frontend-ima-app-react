@@ -27,6 +27,7 @@ import {
   useUnidades,
   validarUnidad,
 } from "../../../entities/unit"
+import { indicePorSujeto, useCalificaciones } from "../../../entities/survey"
 import { useSesion } from "../../../shared/auth"
 import { PageHeader, notify, PantallaEsqueleto, Pestanas } from "../../../shared/ui"
 import { ModalBaja } from "./ModalBaja"
@@ -68,6 +69,12 @@ export function AdminUnidades({ tipo }) {
   const [modalColumnas, setModalColumnas] = useState(false)
 
   const { data, isLoading, error } = useUnidades(tipo)
+  const conCalificacion = descriptor.columnas.some((columna) => columna.tipo === "calificacion")
+  const calificacionesConsulta = useCalificaciones("conductor", { habilitada: conCalificacion })
+  const calificaciones = useMemo(
+    () => indicePorSujeto(calificacionesConsulta.data ?? []),
+    [calificacionesConsulta.data],
+  )
   const requisitos = data?.requisitos ?? VACIO
   const unidades = data?.unidades ?? VACIO
 
@@ -285,6 +292,7 @@ export function AdminUnidades({ tipo }) {
         requisitos={columnas}
         onEditar={abrirEditor}
         onEliminar={eliminarUnidad}
+        calificaciones={calificaciones}
         onDarDeBaja={(conductor) => {
           setConductorEnBaja(conductor)
           setDatosBaja(BAJA_EN_BLANCO)

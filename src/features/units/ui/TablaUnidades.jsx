@@ -19,6 +19,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined"
 import MoreVertIcon from "@mui/icons-material/MoreVert"
 
 import { ESTADO_CONDUCTOR, estadoConductor } from "../../../entities/unit"
+import { ChipCalificacion } from "../../../shared/ui"
 import { EstadoDocumento } from "./EstadoDocumento"
 import { COLOR } from "../../../shared/ui/tokens"
 import { Paginacion } from "../../../shared/ui"
@@ -77,9 +78,20 @@ function AccionesConductor({ unidad, onEditar, onDarDeBaja }) {
  * @param {object} props Propiedades del componente.
  * @param {object} props.columna La columna del descriptor.
  * @param {object} props.unidad La unidad de la fila.
+ * @param {object} [props.calificacion] Su calificación de las encuestas, si la tiene.
  * @returns {object} La celda renderizada.
  */
-function CeldaFija({ columna, unidad }) {
+function CeldaFija({ columna, unidad, calificacion }) {
+  if (columna.tipo === "calificacion") {
+    return (
+      <ChipCalificacion
+        promedio={calificacion?.promedio}
+        respuestas={calificacion?.respuestas}
+        desglose={(calificacion?.categorias ?? []).map((c) => ({ etiqueta: c.categoria, promedio: c.promedio }))}
+      />
+    )
+  }
+
   if (columna.tipo === "estado") {
     const estado = estadoConductor(unidad)
     return (
@@ -118,6 +130,7 @@ function CeldaFija({ columna, unidad }) {
  * @param {Function} props.onEditar Abre el expediente de una unidad.
  * @param {Function} [props.onEliminar] Borra una unidad; camiones y cajas.
  * @param {Function} [props.onDarDeBaja] Da de baja; solo conductores.
+ * @param {Map.<number, object>} [props.calificaciones] Calificación de encuestas por id, para la columna `calificacion`.
  * @returns {object} La tabla renderizada.
  */
 export function TablaUnidades({
@@ -127,6 +140,7 @@ export function TablaUnidades({
   onEditar,
   onEliminar,
   onDarDeBaja,
+  calificaciones,
 }) {
   const [pagina, setPagina] = useState(0)
   const [porPagina, setPorPagina] = useState(10)
@@ -177,7 +191,11 @@ export function TablaUnidades({
               <TableRow key={unidad[descriptor.campoId]} hover>
                 {descriptor.columnas.map((columna) => (
                   <TableCell key={columna.clave}>
-                    <CeldaFija columna={columna} unidad={unidad} />
+                    <CeldaFija
+                      columna={columna}
+                      unidad={unidad}
+                      calificacion={calificaciones?.get(Number(unidad[descriptor.campoId]))}
+                    />
                   </TableCell>
                 ))}
 

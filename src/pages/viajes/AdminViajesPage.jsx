@@ -31,6 +31,8 @@ import {
   useAccionViaje,
   useViajes,
 } from "../../entities/trip"
+import { EVENTO_ENCUESTA, RESULTADO_ENCUESTA } from "../../entities/survey"
+import { useEncuestaEvento } from "../../features/surveys"
 import InspectionModal from "../../features/inspections/ui/InspeccionModal"
 import RoadRepairModal from "../../features/inspections/ui/ReparacionModal"
 import {
@@ -166,6 +168,7 @@ export default function AdminViajesPage() {
 
   const { data, isFetching, error, refetch } = useViajes(consulta, { habilitada: !enProgramacion })
   const accion = useAccionViaje()
+  const { pedirEncuesta, dialogoEncuesta } = useEncuestaEvento()
 
   const tablero = useTableroProgramacion(enProgramacion)
   const programaciones = useProgramaciones(enProgramacion)
@@ -207,13 +210,13 @@ export default function AdminViajesPage() {
   const reparacionInicial = useMemo(() => viajeParaModal(viajeEnReparacion), [viajeEnReparacion])
   const inspeccionInicial = useMemo(() => viajeParaModal(viajeEnInspeccion), [viajeEnInspeccion])
 
-  const ejecutar = async ({ accion: cual, tripId, extra, confirmacion, exito }) => {
+  const ejecutar = async ({ accion: cual, tripId, extra, confirmacion, exito, nota = "" }) => {
     if (!tripId) return
     if (confirmacion && !(await notify.confirmar(confirmacion))) return
 
     try {
       const respuesta = await accion.mutateAsync({ accion: cual, tripId, extra })
-      notify.exito(respuesta?.message || exito)
+      notify.exito(`${respuesta?.message || exito}${nota}`)
     } catch (fallo) {
       notify.error(fallo)
     }
@@ -236,17 +239,31 @@ export default function AdminViajesPage() {
     return marcarCasiFinalizado(tripId, numero)
   }
 
-  const marcarCasiFinalizado = (tripId, numero) =>
-    ejecutar({
+  const marcarCasiFinalizado = async (tripId, numero) => {
+    if (!tripId) return
+    const encuesta = await pedirEncuesta({
+      evento: EVENTO_ENCUESTA.ALMOST_OVER_VIAJE,
+      contextoId: tripId,
+      titulo: `Después del viaje · #${numero}`,
+      textoConfirmar: "Guardar y marcar Almost Over",
+    })
+    if (encuesta === RESULTADO_ENCUESTA.CANCELADA) return
+
+    await ejecutar({
       accion: ACCION_VIAJE.CASI_FINALIZADO,
       tripId,
-      confirmacion: {
-        titulo: '¿Marcar como "Casi Finalizado"?',
-        mensaje: `Viaje #${numero} será marcado como "Casi Finalizado".`,
-        peligroso: false,
-      },
+      confirmacion:
+        encuesta === RESULTADO_ENCUESTA.GUARDADA
+          ? null
+          : {
+              titulo: '¿Marcar como "Casi Finalizado"?',
+              mensaje: `Viaje #${numero} será marcado como "Casi Finalizado".`,
+              peligroso: false,
+            },
       exito: "Viaje marcado como casi finalizado.",
+      nota: encuesta === RESULTADO_ENCUESTA.PENDIENTE ? " La encuesta Después del viaje quedó pendiente en Encuestas." : "",
     })
+  }
 
   const finalizar = async (fechas) => {
     try {
@@ -262,17 +279,31 @@ export default function AdminViajesPage() {
     }
   }
 
-  const darSalida = (tripId, numero) =>
-    ejecutar({
+  const darSalida = async (tripId, numero) => {
+    if (!tripId) return
+    const encuesta = await pedirEncuesta({
+      evento: EVENTO_ENCUESTA.SALIDA_VIAJE,
+      contextoId: tripId,
+      titulo: `Antes del viaje · #${numero}`,
+      textoConfirmar: "Guardar y dar salida",
+    })
+    if (encuesta === RESULTADO_ENCUESTA.CANCELADA) return
+
+    await ejecutar({
       accion: ACCION_VIAJE.DAR_SALIDA,
       tripId,
-      confirmacion: {
-        titulo: "¿Confirmar salida?",
-        mensaje: `El viaje #${numero} cambiará a "In Transit".`,
-        peligroso: false,
-      },
+      confirmacion:
+        encuesta === RESULTADO_ENCUESTA.GUARDADA
+          ? null
+          : {
+              titulo: "¿Confirmar salida?",
+              mensaje: `El viaje #${numero} cambiará a "In Transit".`,
+              peligroso: false,
+            },
       exito: "Salida registrada.",
+      nota: encuesta === RESULTADO_ENCUESTA.PENDIENTE ? " La encuesta Antes del viaje quedó pendiente en Encuestas." : "",
     })
+  }
 
   const eliminarViaje = (tripId, numero) =>
     ejecutar({
@@ -670,6 +701,8 @@ export default function AdminViajesPage() {
         onCancelar={() => setViajeParaStatusCaja(null)}
         onConfirmar={registrarStatusCaja}
       />
+
+      {dialogoEncuesta}
     </Box>
   )
 }

@@ -33,6 +33,7 @@ const RUTAS = [
   "/editar-orden/1",
   "/editor-diesel/1/1",
   "/editor-gastos/1/1",
+  "/encuestas",
   "/estatus-unidades",
   "/finanzas",
   "/home",

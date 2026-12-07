@@ -28,7 +28,8 @@ export const TIPO_UNIDAD = {
  * @property {object} ops Nombre de cada operación en este endpoint.
  * @property {boolean} columnasPersistidas Si el backend guarda qué columnas se ven.
  * @property {object} etiquetas Los textos de la pantalla.
- * @property {Array} columnas Las columnas fijas de la tabla, antes de los requisitos.
+ * @property {Array} columnas Las columnas fijas de la tabla, antes de los requisitos. Las que traen
+ *   `origen` no vienen en la unidad sino de otra parte (la calificación sale de las encuestas).
  * @property {Array} campos Los campos del formulario de alta y edición.
  * @property {Array} busquedas Los buscadores de la barra de filtros.
  */
@@ -135,6 +136,7 @@ const CONDUCTOR = {
     { clave: "driver_id", etiqueta: "#" },
     { clave: "nombre", etiqueta: "Nombre", ancho: 150, principal: true },
     { clave: "estado", etiqueta: "Estado", tipo: "estado" },
+    { clave: "calificacion", etiqueta: "Calificación", tipo: "calificacion", origen: "encuestas" },
   ],
   campos: [
     { clave: "nombre", etiqueta: "Nombre Completo", requerido: true },

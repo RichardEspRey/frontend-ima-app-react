@@ -56,7 +56,7 @@ describe("descriptores de tipo", () => {
       const { campos, campoId, columnas } = descriptorDe(tipo)
       expect(real).toHaveProperty(campoId)
       for (const campo of campos) expect(real).toHaveProperty(campo.clave)
-      for (const columna of columnas) expect(real).toHaveProperty(columna.clave)
+      for (const columna of columnas.filter((c) => !c.origen)) expect(real).toHaveProperty(columna.clave)
     }
   })
 
