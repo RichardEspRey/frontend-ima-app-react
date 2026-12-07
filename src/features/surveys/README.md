@@ -6,6 +6,7 @@ El formulario de encuestas y el hook que lo pide antes de una acción.
 
 - `ui/EncuestaDialog.jsx` — `EncuestaDialog`
 - `model/useEncuestaEvento.jsx` — `useEncuestaEvento`
+- `ui/DialogoCalificacion.jsx` — `DialogoCalificacion`: calificación, radar por categoría y las evaluaciones que la forman; tocar una punta muestra sus valores.
 
 ## Cómo funciona
 
@@ -17,4 +18,5 @@ El formulario de encuestas y el hook que lo pide antes de una acción.
 ## Quién lo usa
 
 - `pages/viajes/AdminViajesPage.jsx` — SALIDA (`viaje.salida`) y Marcar Almost Over (`viaje.almost_over`).
-- `pages/encuestas/EncuestasPage.jsx` — «Responder» en Pendientes.
+- `pages/encuestas/EncuestasPage.jsx` — «Responder» en Pendientes y el detalle en Por operador.
+- `pages/unidades/ConductoresPage.jsx` — el detalle al tocar la calificación (se arma en la página porque `features/units` no puede importar esta funcionalidad).

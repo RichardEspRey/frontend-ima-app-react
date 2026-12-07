@@ -1,25 +1,40 @@
 /**
- * Una calificación de 1 a 5 con un decimal, o una raya si no hay.
+ * Sobre cuánto se califica, salvo que el servidor diga otra cosa.
  *
- * @param {?number} promedio El promedio.
+ * @type {number}
+ */
+export const BASE_CALIFICACION = 100
+
+/**
+ * Si un valor se puede tratar como número.
+ *
+ * @param {*} valor El valor.
+ * @returns {boolean} Si es un número válido.
+ */
+const esNumero = (valor) => valor !== null && valor !== undefined && valor !== "" && !Number.isNaN(Number(valor))
+
+/**
+ * Una calificación con un decimal, o una raya si no hay.
+ *
+ * @param {?number} valor La calificación.
  * @returns {string} El texto.
  */
-export function formatoCalificacion(promedio) {
-  if (promedio === null || promedio === undefined || Number.isNaN(Number(promedio))) return "—"
-  return Number(promedio).toFixed(1)
+export function formatoCalificacion(valor) {
+  return esNumero(valor) ? Number(valor).toFixed(1) : "—"
 }
 
 /**
- * En qué tramo cae un promedio de 1 a 5, para el color.
+ * En qué tramo cae una calificación, para el color.
  *
- * @param {?number} promedio El promedio.
- * @returns {string} `excelente` (≥ 4.5), `bien` (≥ 3.5), `regular` (≥ 2.5), `mal` o `sin`.
+ * @param {?number} valor La calificación.
+ * @param {number} [base] Sobre cuánto se califica.
+ * @returns {string} `excelente` (≥ 90 %), `bien` (≥ 70 %), `regular` (≥ 50 %), `mal` o `sin`.
  */
-export function nivelCalificacion(promedio) {
-  const n = Number(promedio)
-  if (promedio === null || promedio === undefined || Number.isNaN(n)) return "sin"
-  if (n >= 4.5) return "excelente"
-  if (n >= 3.5) return "bien"
-  if (n >= 2.5) return "regular"
+export function nivelCalificacion(valor, base = BASE_CALIFICACION) {
+  if (!esNumero(valor) || !base) return "sin"
+  const parte = Number(valor) / base
+  if (parte >= 0.9) return "excelente"
+  if (parte >= 0.7) return "bien"
+  if (parte >= 0.5) return "regular"
   return "mal"
 }

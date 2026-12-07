@@ -10,7 +10,9 @@
 //                  (SQL 024: «Antes del viaje» no genera; se contesta al dar salida)
 // respondidas    · lista paginada de respuestas con su promedio
 // detalle        · una respuesta, pregunta por pregunta
-// calificaciones · promedio de cada sujeto (general y por categoría)
+// calificaciones · calificación sobre 100 de cada sujeto (promedio de sus últimas N
+//                  evaluaciones) y el promedio 1–5 de cada eje del radar
+// perfil         · lo mismo para un sujeto, con sus N evaluaciones una por una
 // catalogo       · encuestas activas con sus preguntas y escala
 //
 // Cómo crece sin tocar lo que ya funciona:
@@ -20,6 +22,13 @@
 //   ContextoEncuesta y una línea en contextos().
 // · Calificar a otra cosa (camiones, proveedores…): una clase que implemente
 //   SujetoEncuesta y una línea en sujetos().
+//
+// Puntaje (SQL 025): cada pregunta vale `puntos`, cada opción da una `fraccion` de
+// ellos, y al guardar se congelan en puntos_obtenidos / puntos_posibles. Una evaluación
+// son todas las encuestas de un mismo modelo (calificacion_modelos) para un sujeto en un
+// contexto —Antes + Después de un viaje— y vale obtenidos / posibles × base. La
+// calificación es el promedio de las últimas `ventana` evaluaciones. Los ejes del radar
+// son las categorías: el promedio 1–5 de cada una en esas mismas evaluaciones.
 //
 // Permisos: responder exige el switch de la encuesta (encuestas.permiso); las consultas
 // de la pantalla exigen `encuestas_ver`; `calificaciones` y `paraEvento` son de lectura
@@ -173,6 +182,152 @@ function sujetoDe(array $encuesta) {
 }
 
 
+define('SQL_OBTENIDOS', 'COALESCE(v.puntos_obtenidos, p.puntos * o.fraccion)');
+define('SQL_POSIBLES', 'COALESCE(v.puntos_posibles, p.puntos)');
+
+function sobreBase($obtenidos, $posibles, $base) {
+    return (float)$posibles > 0 ? round((float)$obtenidos / (float)$posibles * (float)$base, 1) : null;
+}
+
+class Calificador {
+    private $db;
+    private $modelo;
+
+    private function __construct(PDO $db, array $modelo) {
+        $this->db = $db;
+        $this->modelo = $modelo;
+    }
+
+    public static function para(PDO $db, $sujetoTipo) {
+        $stmt = $db->prepare("SELECT id, clave, sujeto_tipo, contexto_tipo, base, ventana FROM calificacion_modelos WHERE sujeto_tipo = ? AND activo = 1 LIMIT 1");
+        $stmt->execute([$sujetoTipo]);
+        $modelo = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $modelo ? new self($db, $modelo) : null;
+    }
+
+    public function base() { return (float)$this->modelo['base']; }
+    public function ventana() { return max(1, (int)$this->modelo['ventana']); }
+
+    public function ejes() {
+        $stmt = $this->db->prepare("
+            SELECT DISTINCT c.id AS categoria_id, c.nombre AS categoria, c.orden
+              FROM encuesta_categorias c
+              JOIN encuesta_preguntas p ON p.categoria_id = c.id AND p.activa = 1
+              JOIN encuestas e ON e.id = p.encuesta_id AND e.activa = 1 AND e.calificacion_id = ?
+             ORDER BY c.orden, c.id
+        ");
+        $stmt->execute([(int)$this->modelo['id']]);
+        return array_map(function ($f) {
+            return ['categoria_id' => (int)$f['categoria_id'], 'categoria' => $f['categoria']];
+        }, $stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function evaluacionesPorSujeto(array $sujetoIds = null) {
+        $filtro = '';
+        $params = [(int)$this->modelo['id']];
+        if ($sujetoIds !== null) {
+            if (!$sujetoIds) return [];
+            $filtro = ' AND r.sujeto_id IN (' . marcadores($sujetoIds) . ')';
+            $params = array_merge($params, array_map('intval', $sujetoIds));
+        }
+        $desde = "
+              FROM encuesta_respuestas r
+              JOIN encuestas e ON e.id = r.encuesta_id AND e.calificacion_id = ?
+              JOIN encuesta_respuesta_valores v ON v.respuesta_id = r.id
+              JOIN encuesta_preguntas p ON p.id = v.pregunta_id
+              JOIN encuesta_escala_opciones o ON o.id = v.opcion_id
+             WHERE 1 = 1 $filtro";
+
+        $totales = $this->db->prepare("
+            SELECT r.sujeto_id, r.contexto_id, MAX(r.respondida_en) AS fecha,
+                   SUM(" . SQL_OBTENIDOS . ") AS obtenidos, SUM(" . SQL_POSIBLES . ") AS posibles,
+                   GROUP_CONCAT(DISTINCT e.nombre ORDER BY e.nombre SEPARATOR '|') AS encuestas
+            $desde
+             GROUP BY r.sujeto_id, r.contexto_id
+        ");
+        $totales->execute($params);
+
+        $porCategoria = $this->db->prepare("
+            SELECT r.sujeto_id, r.contexto_id, p.categoria_id, AVG(o.valor) AS promedio
+            $desde
+             GROUP BY r.sujeto_id, r.contexto_id, p.categoria_id
+        ");
+        $porCategoria->execute($params);
+        $categorias = [];
+        foreach ($porCategoria->fetchAll(PDO::FETCH_ASSOC) as $f) {
+            $categorias[(int)$f['sujeto_id']][(int)$f['contexto_id']][] = [
+                'categoria_id' => (int)$f['categoria_id'],
+                'promedio' => round((float)$f['promedio'], 2),
+            ];
+        }
+
+        $porSujeto = [];
+        foreach ($totales->fetchAll(PDO::FETCH_ASSOC) as $f) {
+            $sujeto = (int)$f['sujeto_id'];
+            $contexto = (int)$f['contexto_id'];
+            $porSujeto[$sujeto][] = [
+                'contexto_id' => $contexto,
+                'fecha' => $f['fecha'],
+                'obtenidos' => round((float)$f['obtenidos'], 2),
+                'posibles' => round((float)$f['posibles'], 2),
+                'calificacion' => sobreBase($f['obtenidos'], $f['posibles'], $this->base()),
+                'encuestas' => $f['encuestas'] === null ? [] : explode('|', $f['encuestas']),
+                'categorias' => $categorias[$sujeto][$contexto] ?? [],
+            ];
+        }
+
+        foreach ($porSujeto as &$lista) {
+            usort($lista, function ($a, $b) {
+                return [$b['fecha'], $b['contexto_id']] <=> [$a['fecha'], $a['contexto_id']];
+            });
+            $lista = array_slice($lista, 0, $this->ventana());
+        }
+        unset($lista);
+        return $porSujeto;
+    }
+
+    public function resumir(array $evaluaciones, array $ejes) {
+        $calificaciones = array_values(array_filter(array_column($evaluaciones, 'calificacion'), function ($c) { return $c !== null; }));
+        $salidaEjes = [];
+        foreach ($ejes as $eje) {
+            $valores = [];
+            foreach ($evaluaciones as $e) {
+                foreach ($e['categorias'] as $c) {
+                    if ($c['categoria_id'] !== $eje['categoria_id']) continue;
+                    $valores[] = [
+                        'contexto_id' => $e['contexto_id'],
+                        'contexto' => $e['contexto'] ?? null,
+                        'fecha' => $e['fecha'],
+                        'promedio' => $c['promedio'],
+                    ];
+                }
+            }
+            $promedios = array_column($valores, 'promedio');
+            $salidaEjes[] = [
+                'categoria_id' => $eje['categoria_id'],
+                'categoria' => $eje['categoria'],
+                'promedio' => $promedios ? round(array_sum($promedios) / count($promedios), 2) : null,
+                'valores' => $valores,
+            ];
+        }
+        return [
+            'calificacion' => $calificaciones ? round(array_sum($calificaciones) / count($calificaciones), 1) : null,
+            'ejes' => $salidaEjes,
+        ];
+    }
+
+    public function nombres(array $ids) {
+        $mapa = sujetos();
+        return isset($mapa[$this->modelo['sujeto_tipo']]) ? $mapa[$this->modelo['sujeto_tipo']]->nombres($this->db, $ids) : [];
+    }
+
+    public function etiquetas(array $ids) {
+        $mapa = contextos();
+        return isset($mapa[$this->modelo['contexto_tipo']]) ? $mapa[$this->modelo['contexto_tipo']]->etiquetas($this->db, array_values(array_unique($ids))) : [];
+    }
+}
+
+
 function permisosDe(PDO $db, $usuarioId) {
     if (!$usuarioId) return [];
     $stmt = $db->prepare("
@@ -211,7 +366,7 @@ function encuestaPorId(PDO $db, $id) {
 function preguntasDe(PDO $db, array $encuestaIds) {
     if (!$encuestaIds) return [];
     $stmt = $db->prepare("
-        SELECT p.id, p.encuesta_id, p.texto, p.orden, c.id AS categoria_id, c.nombre AS categoria
+        SELECT p.id, p.encuesta_id, p.texto, p.puntos, p.orden, c.id AS categoria_id, c.nombre AS categoria
           FROM encuesta_preguntas p
           JOIN encuesta_categorias c ON c.id = p.categoria_id
          WHERE p.activa = 1 AND p.encuesta_id IN (" . marcadores($encuestaIds) . ")
@@ -221,7 +376,7 @@ function preguntasDe(PDO $db, array $encuestaIds) {
     $porEncuesta = [];
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $p) {
         $porEncuesta[(int)$p['encuesta_id']][] = [
-            'id' => (int)$p['id'], 'texto' => $p['texto'],
+            'id' => (int)$p['id'], 'texto' => $p['texto'], 'puntos' => (float)$p['puntos'],
             'categoria_id' => (int)$p['categoria_id'], 'categoria' => $p['categoria'],
         ];
     }
@@ -230,11 +385,11 @@ function preguntasDe(PDO $db, array $encuestaIds) {
 
 function opcionesDe(PDO $db, array $escalaIds) {
     if (!$escalaIds) return [];
-    $stmt = $db->prepare("SELECT id, escala_id, valor, etiqueta FROM encuesta_escala_opciones WHERE escala_id IN (" . marcadores($escalaIds) . ") ORDER BY escala_id, valor");
+    $stmt = $db->prepare("SELECT id, escala_id, valor, etiqueta, fraccion FROM encuesta_escala_opciones WHERE escala_id IN (" . marcadores($escalaIds) . ") ORDER BY escala_id, valor");
     $stmt->execute(array_values($escalaIds));
     $porEscala = [];
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $o) {
-        $porEscala[(int)$o['escala_id']][] = ['id' => (int)$o['id'], 'valor' => (int)$o['valor'], 'etiqueta' => $o['etiqueta']];
+        $porEscala[(int)$o['escala_id']][] = ['id' => (int)$o['id'], 'valor' => (int)$o['valor'], 'etiqueta' => $o['etiqueta'], 'fraccion' => (float)$o['fraccion']];
     }
     return $porEscala;
 }
@@ -300,8 +455,8 @@ function opGuardar(PDO $db, array $permisos, $usuarioId) {
 
     $preguntas = preguntasDe($db, [(int)$encuesta['id']])[(int)$encuesta['id']] ?? [];
     if (!$preguntas) fallar(409, 'La encuesta no tiene preguntas activas.');
-    $opcionesValidas = [];
-    foreach (opcionesDe($db, [(int)$encuesta['escala_id']])[(int)$encuesta['escala_id']] ?? [] as $o) $opcionesValidas[$o['id']] = true;
+    $fraccionDe = [];
+    foreach (opcionesDe($db, [(int)$encuesta['escala_id']])[(int)$encuesta['escala_id']] ?? [] as $o) $fraccionDe[$o['id']] = $o['fraccion'];
 
     $filas = [];
     foreach ($envios as $envio) {
@@ -311,8 +466,12 @@ function opGuardar(PDO $db, array $permisos, $usuarioId) {
         $limpios = [];
         foreach ($preguntas as $p) {
             $opcionId = entero($valores[$p['id']] ?? ($valores[(string)$p['id']] ?? ''));
-            if (!$opcionId || !isset($opcionesValidas[$opcionId])) fallar(400, 'Faltan preguntas por contestar.');
-            $limpios[$p['id']] = $opcionId;
+            if (!$opcionId || !isset($fraccionDe[$opcionId])) fallar(400, 'Faltan preguntas por contestar.');
+            $limpios[$p['id']] = [
+                'opcion_id' => $opcionId,
+                'obtenidos' => round($p['puntos'] * $fraccionDe[$opcionId], 4),
+                'posibles' => $p['puntos'],
+            ];
         }
         $comentario = trim((string)($envio['comentario'] ?? ''));
         $filas[] = ['sujeto_id' => $sujetoId, 'valores' => $limpios, 'comentario' => $comentario === '' ? null : mb_substr($comentario, 0, 2000)];
@@ -321,12 +480,14 @@ function opGuardar(PDO $db, array $permisos, $usuarioId) {
     $db->beginTransaction();
     try {
         $insResp = $db->prepare("INSERT INTO encuesta_respuestas (encuesta_id, contexto_id, sujeto_id, usuario_id, comentario, respondida_en) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())");
-        $insValor = $db->prepare("INSERT INTO encuesta_respuesta_valores (respuesta_id, pregunta_id, opcion_id) VALUES (?, ?, ?)");
+        $insValor = $db->prepare("INSERT INTO encuesta_respuesta_valores (respuesta_id, pregunta_id, opcion_id, puntos_obtenidos, puntos_posibles) VALUES (?, ?, ?, ?, ?)");
         $ids = [];
         foreach ($filas as $f) {
             $insResp->execute([(int)$encuesta['id'], $contextoId, $f['sujeto_id'], $usuarioId, $f['comentario']]);
             $respuestaId = (int)$db->lastInsertId();
-            foreach ($f['valores'] as $preguntaId => $opcionId) $insValor->execute([$respuestaId, $preguntaId, $opcionId]);
+            foreach ($f['valores'] as $preguntaId => $v) {
+                $insValor->execute([$respuestaId, $preguntaId, $v['opcion_id'], $v['obtenidos'], $v['posibles']]);
+            }
             $ids[] = $respuestaId;
         }
         $db->commit();
@@ -379,10 +540,15 @@ function opRespondidas(PDO $db, array $permisos) {
         SELECT r.id, r.encuesta_id, e.nombre AS encuesta, e.contexto_tipo, e.sujeto_tipo,
                r.contexto_id, r.sujeto_id, r.comentario, r.respondida_en,
                uc.name AS respondio,
-               ROUND(AVG(o.valor), 2) AS promedio
+               ROUND(AVG(o.valor), 2) AS promedio,
+               SUM(" . SQL_OBTENIDOS . ") AS obtenidos,
+               SUM(" . SQL_POSIBLES . ") AS posibles,
+               COALESCE(MAX(m.base), 100) AS base
           FROM encuesta_respuestas r
           JOIN encuestas e ON e.id = r.encuesta_id
+          LEFT JOIN calificacion_modelos m ON m.id = e.calificacion_id
           JOIN encuesta_respuesta_valores v ON v.respuesta_id = r.id
+          JOIN encuesta_preguntas p ON p.id = v.pregunta_id
           JOIN encuesta_escala_opciones o ON o.id = v.opcion_id
           LEFT JOIN Users_credentials uc ON uc.id = r.usuario_id
           $sqlWhere
@@ -418,6 +584,9 @@ function opRespondidas(PDO $db, array $permisos) {
             'sujeto_id' => (int)$f['sujeto_id'],
             'sujeto' => $nombres[$f['sujeto_tipo']][(int)$f['sujeto_id']] ?? null,
             'promedio' => (float)$f['promedio'],
+            'calificacion' => sobreBase($f['obtenidos'], $f['posibles'], $f['base']),
+            'obtenidos' => round((float)$f['obtenidos'], 2),
+            'posibles' => round((float)$f['posibles'], 2),
             'comentario' => $f['comentario'],
             'respondio' => $f['respondio'],
             'respondida_en' => $f['respondida_en'],
@@ -432,7 +601,8 @@ function opDetalle(PDO $db, array $permisos) {
     $id = entero($_POST['respuesta_id'] ?? '');
     if (!$id) fallar(400, 'Falta respuesta_id.');
     $stmt = $db->prepare("
-        SELECT p.id AS pregunta_id, p.texto, c.nombre AS categoria, o.valor, o.etiqueta
+        SELECT p.id AS pregunta_id, p.texto, c.nombre AS categoria, o.valor, o.etiqueta,
+               " . SQL_OBTENIDOS . " AS obtenidos, " . SQL_POSIBLES . " AS posibles
           FROM encuesta_respuesta_valores v
           JOIN encuesta_preguntas p ON p.id = v.pregunta_id
           JOIN encuesta_categorias c ON c.id = p.categoria_id
@@ -442,53 +612,79 @@ function opDetalle(PDO $db, array $permisos) {
     ");
     $stmt->execute([$id]);
     responder(['status' => 'success', 'valores' => array_map(function ($f) {
-        return ['pregunta_id' => (int)$f['pregunta_id'], 'texto' => $f['texto'], 'categoria' => $f['categoria'], 'valor' => (int)$f['valor'], 'etiqueta' => $f['etiqueta']];
+        return [
+            'pregunta_id' => (int)$f['pregunta_id'], 'texto' => $f['texto'], 'categoria' => $f['categoria'],
+            'valor' => (int)$f['valor'], 'etiqueta' => $f['etiqueta'],
+            'obtenidos' => round((float)$f['obtenidos'], 2), 'posibles' => round((float)$f['posibles'], 2),
+        ];
     }, $stmt->fetchAll(PDO::FETCH_ASSOC))]);
 }
 
 function opCalificaciones(PDO $db) {
-    $sujetoTipo = trim((string)($_POST['sujeto_tipo'] ?? 'conductor'));
-    $general = $db->prepare("
-        SELECT r.sujeto_id, ROUND(AVG(o.valor), 2) AS promedio, COUNT(DISTINCT r.id) AS respuestas
-          FROM encuesta_respuestas r
-          JOIN encuestas e ON e.id = r.encuesta_id AND e.sujeto_tipo = ?
-          JOIN encuesta_respuesta_valores v ON v.respuesta_id = r.id
-          JOIN encuesta_escala_opciones o ON o.id = v.opcion_id
-         GROUP BY r.sujeto_id
-    ");
-    $general->execute([$sujetoTipo]);
+    $calificador = Calificador::para($db, trim((string)($_POST['sujeto_tipo'] ?? 'conductor')));
+    if (!$calificador) responder(['status' => 'success', 'base' => null, 'ventana' => null, 'ejes' => [], 'calificaciones' => []]);
 
-    $porCategoria = $db->prepare("
-        SELECT r.sujeto_id, c.nombre AS categoria, ROUND(AVG(o.valor), 2) AS promedio
-          FROM encuesta_respuestas r
-          JOIN encuestas e ON e.id = r.encuesta_id AND e.sujeto_tipo = ?
-          JOIN encuesta_respuesta_valores v ON v.respuesta_id = r.id
-          JOIN encuesta_preguntas p ON p.id = v.pregunta_id
-          JOIN encuesta_categorias c ON c.id = p.categoria_id
-          JOIN encuesta_escala_opciones o ON o.id = v.opcion_id
-         GROUP BY r.sujeto_id, c.id
-         ORDER BY c.id
-    ");
-    $porCategoria->execute([$sujetoTipo]);
-    $categorias = [];
-    foreach ($porCategoria->fetchAll(PDO::FETCH_ASSOC) as $f) {
-        $categorias[(int)$f['sujeto_id']][] = ['categoria' => $f['categoria'], 'promedio' => (float)$f['promedio']];
+    $porSujeto = $calificador->evaluacionesPorSujeto();
+    $nombres = $calificador->nombres(array_keys($porSujeto));
+    $ejes = $calificador->ejes();
+
+    $salida = [];
+    foreach ($porSujeto as $sujetoId => $evaluaciones) {
+        $resumen = $calificador->resumir($evaluaciones, $ejes);
+        $salida[] = [
+            'sujeto_id' => $sujetoId,
+            'sujeto' => $nombres[$sujetoId] ?? null,
+            'calificacion' => $resumen['calificacion'],
+            'evaluaciones' => count($evaluaciones),
+            'ejes' => array_map(function ($e) {
+                return ['categoria_id' => $e['categoria_id'], 'categoria' => $e['categoria'], 'promedio' => $e['promedio']];
+            }, $resumen['ejes']),
+        ];
     }
 
-    $filas = $general->fetchAll(PDO::FETCH_ASSOC);
-    $nombres = isset(sujetos()[$sujetoTipo])
-        ? sujetos()[$sujetoTipo]->nombres($db, array_map('intval', array_column($filas, 'sujeto_id')))
-        : [];
+    responder([
+        'status' => 'success',
+        'base' => $calificador->base(),
+        'ventana' => $calificador->ventana(),
+        'ejes' => $ejes,
+        'calificaciones' => $salida,
+    ]);
+}
 
-    responder(['status' => 'success', 'calificaciones' => array_map(function ($f) use ($categorias, $nombres) {
-        return [
-            'sujeto_id' => (int)$f['sujeto_id'],
-            'sujeto' => $nombres[(int)$f['sujeto_id']] ?? null,
-            'promedio' => (float)$f['promedio'],
-            'respuestas' => (int)$f['respuestas'],
-            'categorias' => $categorias[(int)$f['sujeto_id']] ?? [],
-        ];
-    }, $filas)]);
+function opPerfil(PDO $db) {
+    $sujetoId = entero($_POST['sujeto_id'] ?? '');
+    if (!$sujetoId) fallar(400, 'Falta sujeto_id.');
+    $calificador = Calificador::para($db, trim((string)($_POST['sujeto_tipo'] ?? 'conductor')));
+    if (!$calificador) fallar(404, 'No hay un modelo de calificación para ese tipo.');
+
+    $evaluaciones = $calificador->evaluacionesPorSujeto([$sujetoId])[$sujetoId] ?? [];
+    $etiquetas = $calificador->etiquetas(array_column($evaluaciones, 'contexto_id'));
+    foreach ($evaluaciones as &$e) $e['contexto'] = $etiquetas[$e['contexto_id']] ?? null;
+    unset($e);
+
+    $resumen = $calificador->resumir($evaluaciones, $calificador->ejes());
+
+    responder([
+        'status' => 'success',
+        'sujeto_id' => $sujetoId,
+        'sujeto' => $calificador->nombres([$sujetoId])[$sujetoId] ?? null,
+        'base' => $calificador->base(),
+        'ventana' => $calificador->ventana(),
+        'calificacion' => $resumen['calificacion'],
+        'evaluaciones' => array_map(function ($e) {
+            return [
+                'contexto_id' => $e['contexto_id'],
+                'contexto' => $e['contexto'],
+                'fecha' => $e['fecha'],
+                'calificacion' => $e['calificacion'],
+                'obtenidos' => $e['obtenidos'],
+                'posibles' => $e['posibles'],
+                'encuestas' => $e['encuestas'],
+                'categorias' => $e['categorias'],
+            ];
+        }, $evaluaciones),
+        'ejes' => $resumen['ejes'],
+    ]);
 }
 
 function opCatalogo(PDO $db) {
@@ -516,6 +712,7 @@ try {
         case 'respondidas':    opRespondidas($db, $permisos); break;
         case 'detalle':        opDetalle($db, $permisos); break;
         case 'calificaciones': opCalificaciones($db); break;
+        case 'perfil':         opPerfil($db); break;
         case 'catalogo':       opCatalogo($db); break;
         default:               fallar(400, 'Operación no válida.');
     }

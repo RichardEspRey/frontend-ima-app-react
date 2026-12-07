@@ -50,9 +50,10 @@ const VACIO = []
  *
  * @param {object} props Propiedades del componente.
  * @param {string} props.tipo Un valor de `TIPO_UNIDAD`.
+ * @param {Function} [props.onVerCalificacion] Abre el detalle de la calificación de una unidad (conductores).
  * @returns {object} La pantalla renderizada.
  */
-export function AdminUnidades({ tipo }) {
+export function AdminUnidades({ tipo, onVerCalificacion }) {
   const descriptor = descriptorDe(tipo)
   const { esTotal: esAdministrador } = useSesion()
 
@@ -293,6 +294,7 @@ export function AdminUnidades({ tipo }) {
         onEditar={abrirEditor}
         onEliminar={eliminarUnidad}
         calificaciones={calificaciones}
+        onVerCalificacion={onVerCalificacion}
         onDarDeBaja={(conductor) => {
           setConductorEnBaja(conductor)
           setDatosBaja(BAJA_EN_BLANCO)

@@ -79,15 +79,16 @@ function AccionesConductor({ unidad, onEditar, onDarDeBaja }) {
  * @param {object} props.columna La columna del descriptor.
  * @param {object} props.unidad La unidad de la fila.
  * @param {object} [props.calificacion] Su calificación de las encuestas, si la tiene.
+ * @param {Function} [props.onVerCalificacion] Abre el detalle de la calificación.
  * @returns {object} La celda renderizada.
  */
-function CeldaFija({ columna, unidad, calificacion }) {
+function CeldaFija({ columna, unidad, calificacion, onVerCalificacion }) {
   if (columna.tipo === "calificacion") {
     return (
       <ChipCalificacion
-        promedio={calificacion?.promedio}
-        respuestas={calificacion?.respuestas}
-        desglose={(calificacion?.categorias ?? []).map((c) => ({ etiqueta: c.categoria, promedio: c.promedio }))}
+        valor={calificacion?.calificacion}
+        cantidad={calificacion?.evaluaciones}
+        onClick={onVerCalificacion ? () => onVerCalificacion(unidad) : undefined}
       />
     )
   }
@@ -131,6 +132,7 @@ function CeldaFija({ columna, unidad, calificacion }) {
  * @param {Function} [props.onEliminar] Borra una unidad; camiones y cajas.
  * @param {Function} [props.onDarDeBaja] Da de baja; solo conductores.
  * @param {Map.<number, object>} [props.calificaciones] Calificación de encuestas por id, para la columna `calificacion`.
+ * @param {Function} [props.onVerCalificacion] Recibe la unidad cuyo chip de calificación se tocó.
  * @returns {object} La tabla renderizada.
  */
 export function TablaUnidades({
@@ -141,6 +143,7 @@ export function TablaUnidades({
   onEliminar,
   onDarDeBaja,
   calificaciones,
+  onVerCalificacion,
 }) {
   const [pagina, setPagina] = useState(0)
   const [porPagina, setPorPagina] = useState(10)
@@ -195,6 +198,7 @@ export function TablaUnidades({
                       columna={columna}
                       unidad={unidad}
                       calificacion={calificaciones?.get(Number(unidad[descriptor.campoId]))}
+                      onVerCalificacion={onVerCalificacion}
                     />
                   </TableCell>
                 ))}

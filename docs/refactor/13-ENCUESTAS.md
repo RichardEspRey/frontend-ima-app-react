@@ -69,6 +69,46 @@ encuesta_respuestas ── encuesta_respuesta_valores
 - Las tablas nuevas no tienen triggers de bitácora. Si se quieren, se regeneran con
   `generar-triggers-bitacora.py`.
 
+## Puntaje y radar (SQL 025, 2026-12-07)
+
+| Pregunta | Antes del viaje | Después del viaje |
+|---|---|---|
+| Puntualidad | 1 | 2 |
+| Actitud y respeto | 2 | 3 |
+| Responsabilidad | 2 | 3 |
+| Desempeño | 3 | 4 |
+| **Total** | **8** | **12** → 20 puntos = 100 |
+
+- Cada respuesta da una parte de los puntos de su pregunta: Muy malo 0, Malo 25 %,
+  Regular 50 %, Bien 75 %, Muy bien 100 % (`encuesta_escala_opciones.fraccion`).
+- **Evaluación** = Antes + Después de un mismo viaje y operador:
+  `puntos obtenidos / puntos posibles × 100`. Si solo se contestó una de las dos, se
+  califica sobre los puntos de la que sí hay (Antes sola: sobre 8) y se recalcula en
+  cuanto llegue la otra.
+- **Calificación del operador** (columna de Conductores) = promedio de sus últimas
+  **10** evaluaciones (`calificacion_modelos.ventana`), por la fecha de la última
+  respuesta de cada viaje.
+- **Radar**: un eje por categoría (`encuesta_categorias.orden`); cada punta es el
+  promedio 1–5 de esa categoría en esas mismas 10 evaluaciones. En cada evaluación la
+  categoría vale el promedio de sus preguntas (Antes y Después). Al tocar una punta se
+  ven esas 10.
+- Al guardar se congelan los puntos de cada respuesta (`puntos_obtenidos`,
+  `puntos_posibles`): cambiar el valor de una pregunta afecta solo lo que se conteste
+  después.
+
+| Quiero… | Qué se hace |
+|---|---|
+| Cambiar lo que vale una pregunta | `UPDATE encuesta_preguntas SET puntos = …` |
+| Cambiar lo que da cada respuesta | `UPDATE encuesta_escala_opciones SET fraccion = …` |
+| Otra pregunta | `INSERT` en `encuesta_preguntas` con su categoría y puntos; el total y la base 100 se ajustan solos |
+| Otro eje en el radar | Categoría nueva con `orden` y al menos una pregunta activa |
+| Promediar otras N evaluaciones / otra base | `UPDATE calificacion_modelos SET ventana = …, base = …` |
+| Calificar otra cosa (camiones…) | Fila en `calificacion_modelos` + sus encuestas con `calificacion_id` |
+
+Backend: `calificaciones` devuelve `calificacion`, `evaluaciones` y `ejes` por sujeto;
+`perfil` devuelve las evaluaciones una por una y, por eje, los valores que lo forman.
+El cálculo vive en la clase `Calificador` de `encuestas.php`.
+
 ## Backend (`encuestas.php`, nuevo)
 
 `paraEvento`, `guardar`, `pendientes`, `respondidas`, `detalle`, `calificaciones`,

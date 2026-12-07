@@ -89,17 +89,34 @@ export async function obtenerDetalle(respuestaId, opciones = {}) {
 }
 
 /**
- * El promedio de cada calificado, general y por categoría.
+ * La calificación de cada calificado: promedio de sus últimas evaluaciones.
  *
  * @endpoint POST encuestas.php · op=calificaciones
  * @param {string} sujetoTipo Por ejemplo `conductor`.
  * @param {object} [opciones] Ajustes de la petición.
  * @param {AbortSignal} [opciones.signal] Señal de cancelación.
- * @returns {Promise.<Array>} Una fila por calificado.
+ * @returns {Promise.<Array>} Una fila por calificado, con `calificacion` (sobre la base del
+ *   modelo), `evaluaciones` y `ejes` (promedio 1–5 por categoría).
  * @throws {ApiError} Si la petición falla.
  */
 export async function obtenerCalificaciones(sujetoTipo, opciones = {}) {
   return (await post(ENDPOINTS.encuestas, "calificaciones", { sujeto_tipo: sujetoTipo }, opciones)).calificaciones ?? []
+}
+
+/**
+ * La calificación de un sujeto con sus últimas evaluaciones y, por eje del radar,
+ * los valores que lo forman.
+ *
+ * @endpoint POST encuestas.php · op=perfil
+ * @param {number} sujetoId El calificado.
+ * @param {string} sujetoTipo Por ejemplo `conductor`.
+ * @param {object} [opciones] Ajustes de la petición.
+ * @param {AbortSignal} [opciones.signal] Señal de cancelación.
+ * @returns {Promise.<object>} `base`, `ventana`, `calificacion`, `evaluaciones` y `ejes`.
+ * @throws {ApiError} Si la petición falla.
+ */
+export async function obtenerPerfil(sujetoId, sujetoTipo, opciones = {}) {
+  return post(ENDPOINTS.encuestas, "perfil", { sujeto_id: sujetoId, sujeto_tipo: sujetoTipo }, opciones)
 }
 
 /**
@@ -165,6 +182,21 @@ export function useDetalleEncuesta(respuestaId, habilitada) {
     queryKey: [...LLAVE_ENCUESTAS, "detalle", respuestaId],
     queryFn: ({ signal }) => obtenerDetalle(respuestaId, { signal }),
     enabled: Boolean(habilitada),
+  })
+}
+
+/**
+ * El detalle de la calificación de un sujeto; solo se pide si hay a quién.
+ *
+ * @param {?number} sujetoId El calificado.
+ * @param {string} [sujetoTipo] Por ejemplo `conductor`.
+ * @returns {object} El resultado de `useQuery`.
+ */
+export function usePerfilCalificacion(sujetoId, sujetoTipo = "conductor") {
+  return useQuery({
+    queryKey: [...LLAVE_ENCUESTAS, "perfil", sujetoTipo, sujetoId],
+    queryFn: ({ signal }) => obtenerPerfil(sujetoId, sujetoTipo, { signal }),
+    enabled: Boolean(sujetoId),
   })
 }
 

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   RESULTADO_ENCUESTA, encuestasQuePuedeResponder, resultadoSinDialogo, generaPendientes,
   elegirValor, valorElegido, cambiarComentario, comentarioDe, faltantes, armarEnvios,
-  fechaUtcLocal, indicePorSujeto, encuestaParaPendiente,
+  fechaUtcLocal, indicePorSujeto, encuestaParaPendiente, etiquetaNivel, ejesParaRadar,
 } from '../model/encuestas';
 
 const encuesta = {
@@ -81,5 +81,19 @@ describe('encuestaParaPendiente', () => {
     expect(armada.sujetos).toEqual([{ id: 9, nombre: 'Luis' }]);
     expect(armada.puede_responder).toBe(true);
     expect(encuestaParaPendiente(catalogo, { encuesta_id: 99 })).toBeNull();
+  });
+});
+
+describe('radar', () => {
+  it('nombra el nivel más cercano', () => {
+    expect(etiquetaNivel(4.6)).toBe('Muy bien');
+    expect(etiquetaNivel(3.2)).toBe('Regular');
+    expect(etiquetaNivel(1)).toBe('Muy malo');
+    expect(etiquetaNivel(null)).toBe('—');
+  });
+
+  it('pasa los ejes del servidor a la forma de la gráfica', () => {
+    expect(ejesParaRadar([{ categoria_id: 2, categoria: 'Puntualidad', promedio: 4.5 }]))
+      .toEqual([{ clave: 2, etiqueta: 'Puntualidad', valor: 4.5 }]);
   });
 });

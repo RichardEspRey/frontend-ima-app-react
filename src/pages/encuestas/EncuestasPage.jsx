@@ -32,7 +32,7 @@ import {
   usePendientesEncuestas,
   useRespondidasEncuestas,
 } from "../../entities/survey"
-import { EncuestaDialog } from "../../features/surveys"
+import { DialogoCalificacion, EncuestaDialog } from "../../features/surveys"
 import { formatoCalificacion } from "../../shared/lib/calificacion"
 import {
   BotonActualizar,
@@ -195,7 +195,7 @@ function FilaRespondida({ fila }) {
         <TableCell sx={CELL_SX}>{fila.sujeto ?? `#${fila.sujeto_id}`}</TableCell>
         <TableCell sx={CELL_SX}>{fila.encuesta}</TableCell>
         <TableCell>
-          <ChipCalificacion promedio={fila.promedio} />
+          <ChipCalificacion valor={fila.calificacion} />
         </TableCell>
         <TableCell sx={CELL_MUTED_SX}>{fila.respondio || "—"}</TableCell>
         <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: "nowrap" }}>{fechaUtcLocal(fila.respondida_en)}</TableCell>
@@ -223,6 +223,13 @@ function FilaRespondida({ fila }) {
                       </Typography>
                       <Typography variant="body2" fontWeight={700} color={COLOR.TINTA} sx={{ whiteSpace: "nowrap" }}>
                         {v.etiqueta} ({v.valor})
+                      </Typography>
+                      <Typography
+                        variant="caption"
+                        color={COLOR.APAGADO}
+                        sx={{ whiteSpace: "nowrap", minWidth: 70, textAlign: "right" }}
+                      >
+                        {formatoCalificacion(v.obtenidos)} / {formatoCalificacion(v.posibles)} pts
                       </Typography>
                     </Stack>
                   ))}
@@ -329,56 +336,64 @@ function Respondidas({ catalogo, operadores }) {
 }
 
 function Operadores({ operadores, cargando }) {
-  const categorias = useMemo(
-    () => [...new Set(operadores.flatMap((c) => c.categorias.map((cat) => cat.categoria)))],
+  const [calificando, setCalificando] = useState(null)
+  const ejes = useMemo(() => {
+    const vistos = new Map()
+    operadores.forEach((c) => c.ejes.forEach((e) => vistos.set(e.categoria_id, e.categoria)))
+    return [...vistos].map(([categoria_id, categoria]) => ({ categoria_id, categoria }))
+  }, [operadores])
+  const ordenados = useMemo(
+    () => [...operadores].sort((a, b) => (b.calificacion ?? -1) - (a.calificacion ?? -1)),
     [operadores],
   )
-  const ordenados = useMemo(() => [...operadores].sort((a, b) => b.promedio - a.promedio), [operadores])
-  const columnas = 2 + categorias.length
+  const columnas = 2 + ejes.length
 
   return (
-    <TableContainer sx={CONTENEDOR_SX}>
-      <Table size="small">
-        <TableHead>
-          <TableRow sx={HEADER_ROW_SX}>
-            <TableCell sx={HEADER_CELL_SX}>Operador</TableCell>
-            <TableCell sx={HEADER_CELL_SX}>Calificación</TableCell>
-            {categorias.map((cat) => (
-              <TableCell key={cat} sx={HEADER_CELL_SX} align="center">
-                {cat}
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {cargando ? (
-            <Vacio columnas={columnas}>
-              <CircularProgress size={24} />
-            </Vacio>
-          ) : ordenados.length === 0 ? (
-            <Vacio columnas={columnas}>Todavía no hay operadores calificados.</Vacio>
-          ) : (
-            ordenados.map((c) => (
-              <TableRow key={c.sujeto_id} hover>
-                <TableCell sx={CELL_STRONG_SX}>{c.sujeto || `#${c.sujeto_id}`}</TableCell>
-                <TableCell>
-                  <ChipCalificacion
-                    promedio={c.promedio}
-                    respuestas={c.respuestas}
-                    desglose={c.categorias.map((cat) => ({ etiqueta: cat.categoria, promedio: cat.promedio }))}
-                  />
+    <>
+      <TableContainer sx={CONTENEDOR_SX}>
+        <Table size="small">
+          <TableHead>
+            <TableRow sx={HEADER_ROW_SX}>
+              <TableCell sx={HEADER_CELL_SX}>Operador</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Calificación</TableCell>
+              {ejes.map((e) => (
+                <TableCell key={e.categoria_id} sx={HEADER_CELL_SX} align="center">
+                  {e.categoria} (1–5)
                 </TableCell>
-                {categorias.map((cat) => (
-                  <TableCell key={cat} align="center" sx={{ ...CELL_SX, fontVariantNumeric: "tabular-nums" }}>
-                    {formatoCalificacion(c.categorias.find((x) => x.categoria === cat)?.promedio)}
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {cargando ? (
+              <Vacio columnas={columnas}>
+                <CircularProgress size={24} />
+              </Vacio>
+            ) : ordenados.length === 0 ? (
+              <Vacio columnas={columnas}>Todavía no hay operadores calificados.</Vacio>
+            ) : (
+              ordenados.map((c) => (
+                <TableRow key={c.sujeto_id} hover sx={{ cursor: "pointer" }} onClick={() => setCalificando(c)}>
+                  <TableCell sx={CELL_STRONG_SX}>{c.sujeto || `#${c.sujeto_id}`}</TableCell>
+                  <TableCell>
+                    <ChipCalificacion valor={c.calificacion} cantidad={c.evaluaciones} onClick={() => setCalificando(c)} />
                   </TableCell>
-                ))}
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-    </TableContainer>
+                  {ejes.map((e) => (
+                    <TableCell key={e.categoria_id} align="center" sx={{ ...CELL_SX, fontVariantNumeric: "tabular-nums" }}>
+                      {formatoCalificacion(c.ejes.find((x) => x.categoria_id === e.categoria_id)?.promedio)}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      <DialogoCalificacion
+        sujetoId={calificando?.sujeto_id ?? null}
+        nombre={calificando?.sujeto}
+        onCerrar={() => setCalificando(null)}
+      />
+    </>
   )
 }
 

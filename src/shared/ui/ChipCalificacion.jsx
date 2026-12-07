@@ -1,6 +1,6 @@
-import { Box, Chip, Tooltip, Typography } from "@mui/material"
+import { Chip, Tooltip } from "@mui/material"
 import StarRoundedIcon from "@mui/icons-material/StarRounded"
-import { formatoCalificacion, nivelCalificacion } from "../lib/calificacion"
+import { BASE_CALIFICACION, formatoCalificacion, nivelCalificacion } from "../lib/calificacion"
 import { COLOR } from "./tokens"
 
 const COLORES = {
@@ -12,56 +12,44 @@ const COLORES = {
 }
 
 /**
- * Una calificación de 1 a 5 con estrella, coloreada por tramo.
+ * Una calificación con estrella, coloreada por tramo.
  *
- * Al pasar el mouse muestra el desglose, si lo hay (por ejemplo, el promedio por
- * categoría de las encuestas).
+ * Con `onClick` se vuelve un botón (por ejemplo, para abrir el detalle); sin
+ * calificación dice «Sin calificar» y no responde al clic.
  *
  * @param {object} props Propiedades del componente.
- * @param {?number} [props.promedio] El promedio; sin él dice «Sin calificar».
- * @param {number} [props.respuestas] De cuántas respuestas sale.
- * @param {Array.<{etiqueta: string, promedio: number}>} [props.desglose] Promedios parciales.
+ * @param {?number} [props.valor] La calificación.
+ * @param {number} [props.base] Sobre cuánto se califica.
+ * @param {number} [props.cantidad] De cuántas evaluaciones sale; se muestra entre paréntesis.
+ * @param {Function} [props.onClick] Qué hacer al tocarlo.
  * @returns {object} El chip.
  */
-export function ChipCalificacion({ promedio, respuestas, desglose = [] }) {
-  const colores = COLORES[nivelCalificacion(promedio)]
-  const hay = promedio !== null && promedio !== undefined
+export function ChipCalificacion({ valor, base = BASE_CALIFICACION, cantidad, onClick }) {
+  const colores = COLORES[nivelCalificacion(valor, base)]
+  const hay = valor !== null && valor !== undefined
+  const clicable = Boolean(onClick) && hay
 
   const chip = (
     <Chip
       size="small"
       icon={<StarRoundedIcon sx={{ color: `${colores.texto} !important`, fontSize: 18 }} />}
-      label={hay ? `${formatoCalificacion(promedio)}${respuestas ? ` (${respuestas})` : ""}` : "Sin calificar"}
+      label={hay ? `${formatoCalificacion(valor)}${cantidad ? ` (${cantidad})` : ""}` : "Sin calificar"}
+      onClick={clicable ? onClick : undefined}
       sx={{
         bgcolor: colores.fondo,
         color: colores.texto,
         border: `1px solid ${colores.borde}`,
         fontWeight: 700,
         fontVariantNumeric: "tabular-nums",
+        cursor: clicable ? "pointer" : "default",
       }}
     />
   )
 
-  if (desglose.length === 0) return chip
+  if (!clicable) return chip
 
   return (
-    <Tooltip
-      arrow
-      title={
-        <Box sx={{ py: 0.5 }}>
-          {desglose.map((parte) => (
-            <Typography key={parte.etiqueta} variant="caption" display="block">
-              {parte.etiqueta}: <b>{formatoCalificacion(parte.promedio)}</b>
-            </Typography>
-          ))}
-          {respuestas ? (
-            <Typography variant="caption" display="block" sx={{ mt: 0.5, opacity: 0.8 }}>
-              {respuestas} respuesta(s)
-            </Typography>
-          ) : null}
-        </Box>
-      }
-    >
+    <Tooltip arrow title={`Calificación sobre ${base}${cantidad ? ` · últimas ${cantidad} evaluaciones` : ""}. Clic para ver el detalle.`}>
       {chip}
     </Tooltip>
   )

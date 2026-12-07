@@ -189,6 +189,35 @@ export function fechaUtcLocal(fechaUtc, zona = ZONA_ENCUESTAS) {
 }
 
 /**
+ * Cómo se nombra cada nivel de la escala de 1 a 5.
+ *
+ * @type {Array.<string>}
+ */
+export const NIVELES_ESCALA = ["Muy malo", "Malo", "Regular", "Bien", "Muy bien"]
+
+/**
+ * El nombre del nivel más cercano a un promedio de 1 a 5.
+ *
+ * @param {?number} promedio El promedio.
+ * @returns {string} Por ejemplo «Bien», o una raya si no hay.
+ */
+export function etiquetaNivel(promedio) {
+  if (promedio === null || promedio === undefined || Number.isNaN(Number(promedio))) return "—"
+  const i = Math.min(NIVELES_ESCALA.length - 1, Math.max(0, Math.round(Number(promedio)) - 1))
+  return NIVELES_ESCALA[i]
+}
+
+/**
+ * Los ejes del servidor en la forma de `GraficaRadar`.
+ *
+ * @param {Array.<{categoria_id: number, categoria: string, promedio: ?number}>} [ejes] Los ejes de `perfil` o `calificaciones`.
+ * @returns {Array.<{clave: number, etiqueta: string, valor: ?number}>} Los ejes para la gráfica.
+ */
+export function ejesParaRadar(ejes = []) {
+  return ejes.map((e) => ({ clave: e.categoria_id, etiqueta: e.categoria, valor: e.promedio }))
+}
+
+/**
  * Las calificaciones indexadas por calificado.
  *
  * @param {Array.<object>} [calificaciones] Lo que devuelve `calificaciones`.

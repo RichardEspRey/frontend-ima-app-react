@@ -1,0 +1,234 @@
+import { useState } from "react"
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Typography,
+} from "@mui/material"
+import ArrowBackIcon from "@mui/icons-material/ArrowBack"
+
+import { ejesParaRadar, etiquetaNivel, fechaUtcLocal, usePerfilCalificacion } from "../../../entities/survey"
+import { formatoCalificacion } from "../../../shared/lib/calificacion"
+import {
+  CARD_SX,
+  CELL_MUTED_SX,
+  CELL_STRONG_SX,
+  CELL_SX,
+  CHIP_SX,
+  ChipCalificacion,
+  DIALOG_ACTIONS_SX,
+  DIALOG_CONTENT_SX,
+  DIALOG_PAPER_SX,
+  DIALOG_TITLE_SX,
+  EstadoError,
+  GraficaRadar,
+  HEADER_CELL_SX,
+  HEADER_ROW_SX,
+  PAGE_OVERLINE_SX,
+  SECTION_TITLE_SX,
+} from "../../../shared/ui"
+import { COLOR } from "../../../shared/ui/tokens"
+
+const NUMERO_SX = { fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }
+
+function ListaEvaluaciones({ perfil }) {
+  return (
+    <Table size="small">
+      <TableHead>
+        <TableRow sx={HEADER_ROW_SX}>
+          <TableCell sx={HEADER_CELL_SX}>Viaje</TableCell>
+          <TableCell sx={HEADER_CELL_SX}>Encuestas</TableCell>
+          <TableCell sx={HEADER_CELL_SX} align="right">
+            Puntos
+          </TableCell>
+          <TableCell sx={HEADER_CELL_SX} align="right">
+            Calificación
+          </TableCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {perfil.evaluaciones.map((e) => (
+          <TableRow key={e.contexto_id} hover>
+            <TableCell>
+              <Typography variant="body2" sx={{ ...CELL_STRONG_SX, whiteSpace: "nowrap" }}>
+                {e.contexto ?? `#${e.contexto_id}`}
+              </Typography>
+              <Typography variant="caption" sx={CELL_MUTED_SX}>
+                {fechaUtcLocal(e.fecha)}
+              </Typography>
+            </TableCell>
+            <TableCell>
+              <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                {e.encuestas.map((nombre) => (
+                  <Chip key={nombre} size="small" label={nombre} sx={CHIP_SX} />
+                ))}
+              </Stack>
+            </TableCell>
+            <TableCell align="right" sx={{ ...CELL_SX, ...NUMERO_SX }}>
+              {formatoCalificacion(e.obtenidos)} / {formatoCalificacion(e.posibles)}
+            </TableCell>
+            <TableCell align="right">
+              <ChipCalificacion valor={e.calificacion} base={perfil.base} />
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
+}
+
+function ListaDeEje({ eje }) {
+  return (
+    <Table size="small">
+      <TableHead>
+        <TableRow sx={HEADER_ROW_SX}>
+          <TableCell sx={HEADER_CELL_SX}>Viaje</TableCell>
+          <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
+          <TableCell sx={HEADER_CELL_SX} align="right">
+            {eje.categoria} (1 a 5)
+          </TableCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {eje.valores.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={3} align="center" sx={{ color: COLOR.TENUE, py: 3 }}>
+              Sin respuestas en esta categoría.
+            </TableCell>
+          </TableRow>
+        ) : (
+          eje.valores.map((v) => (
+            <TableRow key={v.contexto_id} hover>
+              <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: "nowrap" }}>{v.contexto ?? `#${v.contexto_id}`}</TableCell>
+              <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: "nowrap" }}>{fechaUtcLocal(v.fecha)}</TableCell>
+              <TableCell align="right" sx={{ ...CELL_SX, ...NUMERO_SX }}>
+                <b>{formatoCalificacion(v.promedio)}</b> · {etiquetaNivel(v.promedio)}
+              </TableCell>
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
+  )
+}
+
+function Contenido({ perfil }) {
+  const [eje, setEje] = useState(null)
+  const ejeElegido = perfil.ejes.find((e) => e.categoria_id === eje) ?? null
+
+  if (perfil.evaluaciones.length === 0) {
+    return <Alert severity="info">Este operador todavía no tiene encuestas contestadas.</Alert>
+  }
+
+  return (
+    <Stack direction={{ xs: "column", md: "row" }} spacing={3} alignItems="flex-start">
+      <Box sx={{ ...CARD_SX, bgcolor: COLOR.BLANCO, width: { xs: "100%", md: "40%" }, flexShrink: 0 }}>
+        <Typography variant="subtitle2" sx={SECTION_TITLE_SX}>
+          Por categoría (1 a 5)
+        </Typography>
+        <Typography variant="caption" color={COLOR.APAGADO}>
+          Toca una punta para ver las calificaciones que la forman.
+        </Typography>
+        <GraficaRadar
+          ejes={ejesParaRadar(perfil.ejes)}
+          seleccionado={eje}
+          onSeleccionar={setEje}
+          etiqueta="Calificación por categoría"
+        />
+      </Box>
+
+      <Box sx={{ ...CARD_SX, bgcolor: COLOR.BLANCO, p: 0, overflow: "hidden", flex: 1, width: "100%" }}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          sx={{ px: 2, py: 1.5, borderBottom: `1px solid ${COLOR.BORDE}` }}
+        >
+          <Typography variant="subtitle2" sx={SECTION_TITLE_SX}>
+            {ejeElegido
+              ? `${ejeElegido.categoria} · ${formatoCalificacion(ejeElegido.promedio)} (${etiquetaNivel(ejeElegido.promedio)})`
+              : "Evaluaciones que forman la calificación"}
+          </Typography>
+          {ejeElegido && (
+            <Button size="small" startIcon={<ArrowBackIcon />} onClick={() => setEje(null)} sx={{ textTransform: "none" }}>
+              Todas
+            </Button>
+          )}
+        </Stack>
+        <Box sx={{ overflowX: "auto" }}>{ejeElegido ? <ListaDeEje eje={ejeElegido} /> : <ListaEvaluaciones perfil={perfil} />}</Box>
+      </Box>
+    </Stack>
+  )
+}
+
+/**
+ * El detalle de la calificación de un operador.
+ *
+ * Muestra la calificación (promedio de sus últimas evaluaciones), un radar con el
+ * promedio 1–5 de cada categoría y la lista de esas evaluaciones. Tocar una punta
+ * cambia la lista por los valores que forman ese punto.
+ *
+ * @param {object} props Propiedades del componente.
+ * @param {?number} props.sujetoId El operador; `null` lo cierra.
+ * @param {string} [props.nombre] Su nombre, mientras carga.
+ * @param {Function} props.onCerrar Cierra el diálogo.
+ * @returns {object} El diálogo.
+ */
+export function DialogoCalificacion({ sujetoId, nombre, onCerrar }) {
+  const perfil = usePerfilCalificacion(sujetoId)
+  const datos = perfil.data
+
+  return (
+    <Dialog open={Boolean(sujetoId)} onClose={onCerrar} maxWidth="lg" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
+      <DialogTitle sx={DIALOG_TITLE_SX}>
+        <Typography sx={PAGE_OVERLINE_SX}>Calificación del operador</Typography>
+        <Stack direction="row" alignItems="baseline" spacing={2} flexWrap="wrap">
+          <Typography variant="h6" sx={SECTION_TITLE_SX}>
+            {datos?.sujeto || nombre}
+          </Typography>
+          {datos?.calificacion !== null && datos?.calificacion !== undefined && (
+            <Typography variant="h6" sx={{ ...SECTION_TITLE_SX, fontVariantNumeric: "tabular-nums" }}>
+              {formatoCalificacion(datos.calificacion)}{" "}
+              <Typography component="span" color={COLOR.APAGADO}>
+                / {datos.base}
+              </Typography>
+            </Typography>
+          )}
+        </Stack>
+        {datos && (
+          <Typography variant="body2" color={COLOR.APAGADO}>
+            Promedio de las últimas {datos.evaluaciones.length} de {datos.ventana} evaluaciones (Antes + Después de cada viaje).
+          </Typography>
+        )}
+      </DialogTitle>
+
+      <DialogContent sx={DIALOG_CONTENT_SX}>
+        {perfil.error && <EstadoError error={perfil.error} onReintentar={perfil.refetch} compacto />}
+        {perfil.isLoading && (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
+            <CircularProgress />
+          </Box>
+        )}
+        {datos && <Contenido key={sujetoId} perfil={datos} />}
+      </DialogContent>
+
+      <DialogActions sx={DIALOG_ACTIONS_SX}>
+        <Button onClick={onCerrar} color="inherit">
+          Cerrar
+        </Button>
+      </DialogActions>
+    </Dialog>
+  )
+}

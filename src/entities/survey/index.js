@@ -13,6 +13,9 @@ export {
   armarEnvios,
   fechaUtcLocal,
   indicePorSujeto,
+  NIVELES_ESCALA,
+  etiquetaNivel,
+  ejesParaRadar,
   encuestaParaPendiente,
 } from "./model/encuestas"
 
@@ -25,6 +28,8 @@ export {
   obtenerDetalle,
   obtenerCalificaciones,
   obtenerCatalogo,
+  obtenerPerfil,
+  usePerfilCalificacion,
   useCatalogoEncuestas,
   usePendientesEncuestas,
   useRespondidasEncuestas,
