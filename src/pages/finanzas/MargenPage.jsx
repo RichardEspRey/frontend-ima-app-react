@@ -1,19 +1,25 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-  TextField, Box, Typography, Stack, Button, Collapse
+  TextField, Box, Typography, Stack, Button, Collapse, TableSortLabel, Autocomplete,
+  Switch, FormControlLabel, Tooltip
 } from '@mui/material';
 import InsertChartOutlinedIcon from '@mui/icons-material/InsertChartOutlined';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import FilterAltOffOutlinedIcon from '@mui/icons-material/FilterAltOffOutlined';
 
 import { MargenRow } from '../../components/MargenRow'; 
 import { COLOR } from '../../shared/ui/tokens';
 import { PantallaEsqueleto, Pestanas, Paginacion, notify } from '../../shared/ui';
-import { useViajesFinanzas } from '../../entities/finance';
+import {
+  useViajesFinanzas, datosGoingUp, millasPracticasTotales, ordenarViajes, siguienteOrden, opcionesUnicas,
+} from '../../entities/finance';
 import { GraficasMargen } from '../../features/margen';
 
 const apiHost = import.meta.env.VITE_API_HOST;
+
+const SIN_ORDEN = { campo: null, dir: 'desc' };
 
 /**
  * Margen por viaje: lo que se cobró contra lo que costó.
@@ -30,10 +36,15 @@ const MargenPage = () => {
   const [tabValue, setTabValue] = useState(0); 
   const [graficasAbiertas, setGraficasAbiertas] = useState(false);
 
+  const [filtroEstado, setFiltroEstado] = useState(null);
+  const [filtroBroker, setFiltroBroker] = useState(null);
+  const [orden, setOrden] = useState(SIN_ORDEN);
+  const [enMillas, setEnMillas] = useState(false);
+
   const ventas = useViajesFinanzas();
 
-  const totalRatePorViaje = useMemo(
-    () => new Map((ventas.data ?? []).map(v => [v.trip_id, v.total_tarifa])),
+  const ventaPorViaje = useMemo(
+    () => new Map((ventas.data ?? []).map(v => [Number(v.trip_id), v])),
     [ventas.data]
   );
 
@@ -45,7 +56,9 @@ const MargenPage = () => {
     return trips.map(t => {
       const driverPay = Number(t.driver_subtotal || 0); 
       
-      const totalTarifa = Number(totalRatePorViaje.get(Number(t.trip_id)) ?? 0); 
+      const venta = ventaPorViaje.get(Number(t.trip_id));
+      const etapas = venta?.stages ?? [];
+      const totalTarifa = Number(venta?.total_tarifa ?? 0);
 
       const totalDiesel = Number(t.diesel || 0);
       
@@ -57,6 +70,8 @@ const MargenPage = () => {
 
       const isCompleted = isDieselOk && isDriverPaid;
 
+      const goingUp = datosGoingUp(etapas);
+
       return {
         ...t,
         trip_id: Number(t.trip_id),
@@ -67,10 +82,14 @@ const MargenPage = () => {
         totalMargin,
         isDieselOk,
         isDriverPaid,
-        isCompleted
+        isCompleted,
+        brokerGoingUp: goingUp.broker,
+        estadoGoingUp: goingUp.estado,
+        destinoGoingUp: goingUp.destino,
+        millasPracticas: millasPracticasTotales(etapas),
       };
     });
-  }, [trips, totalRatePorViaje]);
+  }, [trips, ventaPorViaje]);
 
   const fetchMarginData = useCallback(async () => {
     setLoading(true);
@@ -99,32 +118,62 @@ const MargenPage = () => {
 
   useEffect(() => { fetchMarginData(); }, [fetchMarginData]);
 
-  const filtered = useMemo(() => {
-    let result = calculatedTrips;
+  const viajesDeLaPestana = useMemo(
+    () => calculatedTrips.filter(t => (tabValue === 1 ? t.isCompleted : !t.isCompleted)),
+    [calculatedTrips, tabValue]
+  );
 
-    if (tabValue === 0) {
-        result = result.filter(t => !t.isCompleted); 
-    } else if (tabValue === 1) {
-        result = result.filter(t => t.isCompleted); 
-    }
+  const opcionesEstado = useMemo(() => opcionesUnicas(viajesDeLaPestana, 'estadoGoingUp'), [viajesDeLaPestana]);
+  const opcionesBroker = useMemo(() => opcionesUnicas(viajesDeLaPestana, 'brokerGoingUp'), [viajesDeLaPestana]);
+
+  const filtered = useMemo(() => {
+    let result = viajesDeLaPestana;
 
     const q = search.trim().toLowerCase();
     if (q) {
         result = result.filter(t => (t.trip_number || '').toLowerCase().includes(q));
     }
-    
-    return result;
-  }, [calculatedTrips, search, tabValue]);
+    if (filtroEstado) result = result.filter(t => t.estadoGoingUp === filtroEstado);
+    if (filtroBroker) result = result.filter(t => t.brokerGoingUp === filtroBroker);
+
+    return ordenarViajes(result, orden, enMillas);
+  }, [viajesDeLaPestana, search, filtroEstado, filtroBroker, orden, enMillas]);
+
+  const hayFiltros = Boolean(search.trim() || filtroEstado || filtroBroker || orden.campo);
+
+  const limpiarFiltros = () => {
+    setSearch('');
+    setFiltroEstado(null);
+    setFiltroBroker(null);
+    setOrden(SIN_ORDEN);
+    setPage(0);
+  };
+
+  const cambiarOrden = (campo) => { setOrden(o => siguienteOrden(o, campo)); setPage(0); };
 
   const pageTrips = filtered.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
   
   if (loading || ventas.isLoading) {
       return (
           <Box sx={{ p: 3 }}>
-              <PantallaEsqueleto columnas={6} />
+              <PantallaEsqueleto columnas={9} />
           </Box>
       );
   }
+
+  const sufijo = enMillas ? ' / mi' : '';
+
+  const encabezadoMonto = (campo, titulo, extraSx = {}) => (
+    <TableCell sx={{ fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap', ...extraSx }} sortDirection={orden.campo === campo ? orden.dir : false}>
+      <TableSortLabel
+        active={orden.campo === campo}
+        direction={orden.campo === campo ? orden.dir : 'desc'}
+        onClick={() => cambiarOrden(campo)}
+      >
+        {titulo}{sufijo}
+      </TableSortLabel>
+    </TableCell>
+  );
 
   return (
     <Box sx={{ p: 3 }}>
@@ -135,19 +184,51 @@ const MargenPage = () => {
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
         <Pestanas
             valor={tabValue}
-            onChange={(valor) => { setTabValue(valor); setPage(0); }}
+            onChange={(valor) => { setTabValue(valor); setFiltroEstado(null); setFiltroBroker(null); setPage(0); }}
             pestanas={[{ etiqueta: 'Pendientes' }, { etiqueta: 'Completados' }]}
         />
       </Box>
 
-      <Stack direction="row" spacing={2} sx={{ mb: 3 }} alignItems="center">
+      <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: 'wrap', rowGap: 2 }} alignItems="center">
         <TextField
           size="small"
           label="Buscar Trip number"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-          sx={{ width: 300 }}
+          sx={{ width: 240 }}
         />
+        <Autocomplete
+          size="small"
+          options={opcionesEstado}
+          value={filtroEstado}
+          onChange={(e, v) => { setFiltroEstado(v); setPage(0); }}
+          renderInput={(params) => <TextField {...params} label="Estado (Going Up)" />}
+          sx={{ width: 190 }}
+        />
+        <Autocomplete
+          size="small"
+          options={opcionesBroker}
+          value={filtroBroker}
+          onChange={(e, v) => { setFiltroBroker(v); setPage(0); }}
+          renderInput={(params) => <TextField {...params} label="Broker (Going Up)" />}
+          sx={{ width: 260 }}
+        />
+        <Button
+          variant="text"
+          size="small"
+          startIcon={<FilterAltOffOutlinedIcon />}
+          onClick={limpiarFiltros}
+          disabled={!hayFiltros}
+          sx={{ textTransform: 'none', fontWeight: 600 }}
+        >
+          Limpiar filtros
+        </Button>
+        <Tooltip title="Divide Total Tarifa, Diesel, Pago Driver y Margen entre las millas prácticas totales del viaje">
+          <FormControlLabel
+            control={<Switch size="small" checked={enMillas} onChange={(e) => setEnMillas(e.target.checked)} />}
+            label={<Typography variant="body2" fontWeight={600}>{enMillas ? 'Por milla' : 'Totales'}</Typography>}
+          />
+        </Tooltip>
         <Button variant="contained" onClick={() => { fetchMarginData(); ventas.refetch(); }} size="small">Refrescar Datos</Button>
         <Button
           variant="outlined"
@@ -169,15 +250,18 @@ const MargenPage = () => {
 
       <Paper elevation={1}>
         <TableContainer component={Paper} variant="outlined" sx={{ overflowX: 'auto' }}>
-          <Table stickyHeader size="small" sx={{ minWidth: 800 }}>
+          <Table stickyHeader size="small" sx={{ minWidth: 1100 }}>
             <TableHead>
               <TableRow>
                 <TableCell sx={{ fontWeight: 600 }}>Trip #</TableCell>
-                <TableCell sx={{ fontWeight: 600, textAlign: 'right' }}>Total Tarifa</TableCell>
-                <TableCell sx={{ fontWeight: 600, textAlign: 'right' }}>Costo Diesel</TableCell>
-                <TableCell sx={{ fontWeight: 600, textAlign: 'right' }}>Pago Driver</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Broker (Going Up)</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Estado (Going Up)</TableCell>
+                <TableCell sx={{ fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>Millas prácticas</TableCell>
+                {encabezadoMonto('total_rate', 'Total Tarifa')}
+                {encabezadoMonto('diesel', 'Costo Diesel')}
+                {encabezadoMonto('driver_pay', 'Pago Driver')}
                 <TableCell sx={{ fontWeight: 600, textAlign: 'center' }}>Estatus</TableCell>
-                <TableCell sx={{ fontWeight: 700, textAlign: 'right', bgcolor: COLOR.RELLENO }}>Margen Total (USD)</TableCell>
+                {encabezadoMonto('totalMargin', 'Margen Total (USD)', { fontWeight: 700, bgcolor: COLOR.RELLENO })}
               </TableRow>
             </TableHead>
 
@@ -185,12 +269,13 @@ const MargenPage = () => {
               {pageTrips.map((t) => (
                 <MargenRow 
                     key={t.trip_id} 
-                    trip={t} 
+                    trip={t}
+                    enMillas={enMillas}
                 />
               ))}
               {filtered.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} align="center"> 
+                    <TableCell colSpan={9} align="center"> 
                       <Typography color="text.secondary" sx={{ py: 3 }}>
                         No hay viajes que mostrar en esta pestaña.
                       </Typography>

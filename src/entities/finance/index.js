@@ -31,7 +31,19 @@ export {
   diasEntre,
 } from "./model/ventas"
 
-export { MESES_CORTOS, mesesMoviles, margenPorMes } from "./model/margen"
+export {
+  MESES_CORTOS,
+  mesesMoviles,
+  margenPorMes,
+  estadoDeDestino,
+  datosGoingUp,
+  millasPracticasTotales,
+  porMilla,
+  valorMostrado,
+  ordenarViajes,
+  siguienteOrden,
+  opcionesUnicas,
+} from "./model/margen"
 
 export {
   LLAVE_FINANZAS,

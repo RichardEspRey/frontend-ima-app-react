@@ -71,6 +71,8 @@ export const esquemaEtapa = z.object({
   company_name: z.string().catch(""),
   fecha_inicio_cobro: nullable(z.string()),
   fecha_pago_final: nullable(z.string()),
+  travel_direction: nullable(z.string()),
+  millas_pcmiller_practicas: numeroPhp(),
 })
 
 /**

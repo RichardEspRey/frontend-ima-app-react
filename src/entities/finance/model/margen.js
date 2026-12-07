@@ -69,3 +69,123 @@ export function margenPorMes(viajes = [], meses = []) {
     pctDriver: porcentaje(renglon.pagoDriver, renglon.tarifa),
   }))
 }
+
+/**
+ * Estados escritos completos que se abrevian como los demás.
+ *
+ * @type {Object.<string, string>}
+ */
+const NOMBRES_LARGOS = { TEXAS: "TX", TAMAULIPAS: "TAMPS" }
+
+/**
+ * El estado de un destino escrito a mano: lo que va después de la última coma, sin
+ * puntos y en mayúsculas («Atlanta, GA.» → «GA»). Sin coma usa la última palabra solo
+ * si parece abreviatura, para no tomar «Laredo» de «Nuevo Laredo».
+ *
+ * @param {?string} destino El destino de la etapa.
+ * @returns {string} El estado, o cadena vacía si no se reconoce.
+ */
+export function estadoDeDestino(destino) {
+  const texto = String(destino ?? "").trim()
+  if (!texto) return ""
+  const conComa = texto.includes(",")
+  const partes = conComa ? texto.split(",") : texto.split(/\s+/)
+  const ultimo = partes[partes.length - 1].replace(/[.\s]/g, "").toUpperCase()
+  if (NOMBRES_LARGOS[ultimo]) return NOMBRES_LARGOS[ultimo]
+  if (!conComa && ultimo.length > 5) return ""
+  return ultimo
+}
+
+/**
+ * Broker y estado de la etapa Going Up del viaje (hay a lo más una por viaje).
+ *
+ * @param {Array.<object>} [etapas] Las etapas de `All_finanzas`.
+ * @returns {{broker: string, estado: string, destino: string}} Vacíos si no hay Going Up.
+ */
+export function datosGoingUp(etapas = []) {
+  const etapa = etapas.find((e) => e.travel_direction === "Going Up")
+  if (!etapa) return { broker: "", estado: "", destino: "" }
+  return {
+    broker: String(etapa.company_name ?? "").trim(),
+    estado: estadoDeDestino(etapa.destination),
+    destino: String(etapa.destination ?? "").trim(),
+  }
+}
+
+/**
+ * Las millas prácticas del viaje: la suma de todas sus etapas, vacías incluidas.
+ *
+ * @param {Array.<object>} [etapas] Las etapas de `All_finanzas`.
+ * @returns {number} Las millas.
+ */
+export function millasPracticasTotales(etapas = []) {
+  return etapas.reduce((suma, e) => suma + (Number(e.millas_pcmiller_practicas) || 0), 0)
+}
+
+/**
+ * Un monto entre las millas, o `null` si el viaje no tiene millas.
+ *
+ * @param {number} monto El monto.
+ * @param {number} millas Las millas.
+ * @returns {?number} El monto por milla.
+ */
+export function porMilla(monto, millas) {
+  return millas > 0 ? Number(monto ?? 0) / millas : null
+}
+
+/**
+ * El monto que se ve en la tabla: el total o, con el switch prendido, por milla.
+ *
+ * @param {object} viaje El viaje calculado de Margen (con `millasPracticas`).
+ * @param {string} campo `total_rate`, `diesel`, `driver_pay` o `totalMargin`.
+ * @param {boolean} enMillas Si el switch «Por milla» está prendido.
+ * @returns {?number} El monto, o `null` si va por milla y no hay millas.
+ */
+export function valorMostrado(viaje, campo, enMillas) {
+  return enMillas ? porMilla(viaje[campo], viaje.millasPracticas) : Number(viaje[campo] ?? 0)
+}
+
+/**
+ * Ordena por lo que se ve en la columna; los viajes sin valor van al final.
+ *
+ * @param {Array.<object>} viajes Los viajes.
+ * @param {{campo: ?string, dir: string}} orden Columna y dirección (`asc` o `desc`).
+ * @param {boolean} enMillas Si el switch «Por milla» está prendido.
+ * @returns {Array.<object>} Una copia ordenada, o la misma lista si no hay orden.
+ */
+export function ordenarViajes(viajes, orden, enMillas) {
+  if (!orden?.campo) return viajes
+  const signo = orden.dir === "asc" ? 1 : -1
+  return [...viajes].sort((a, b) => {
+    const va = valorMostrado(a, orden.campo, enMillas)
+    const vb = valorMostrado(b, orden.campo, enMillas)
+    if (va === null && vb === null) return 0
+    if (va === null) return 1
+    if (vb === null) return -1
+    return (va - vb) * signo
+  })
+}
+
+/**
+ * El orden tras un clic en un encabezado: mayor a menor, menor a mayor, sin orden.
+ *
+ * @param {{campo: ?string, dir: string}} actual El orden actual.
+ * @param {string} campo La columna del clic.
+ * @returns {{campo: ?string, dir: string}} El orden nuevo.
+ */
+export function siguienteOrden(actual, campo) {
+  if (actual?.campo !== campo) return { campo, dir: "desc" }
+  if (actual.dir === "desc") return { campo, dir: "asc" }
+  return { campo: null, dir: "desc" }
+}
+
+/**
+ * Los valores distintos de un campo, sin vacíos y en orden alfabético.
+ *
+ * @param {Array.<object>} viajes Los viajes.
+ * @param {string} campo El campo.
+ * @returns {Array.<string>} Las opciones para un filtro.
+ */
+export function opcionesUnicas(viajes, campo) {
+  return [...new Set(viajes.map((v) => v[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+}
