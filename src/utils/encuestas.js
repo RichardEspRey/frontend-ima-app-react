@@ -15,8 +15,10 @@ export const ZONA_ENCUESTAS = 'America/Monterrey';
 export const encuestasQuePuedeResponder = (encuestas = []) =>
   encuestas.filter(e => e.puede_responder && e.preguntas?.length > 0 && e.sujetos?.length > 0);
 
+export const generaPendientes = (encuesta) => encuesta?.genera_pendientes !== false;
+
 export const resultadoSinDialogo = (encuestas = []) =>
-  encuestas.length > 0 ? RESULTADO_ENCUESTA.PENDIENTE : RESULTADO_ENCUESTA.SIN_ENCUESTA;
+  encuestas.some(generaPendientes) ? RESULTADO_ENCUESTA.PENDIENTE : RESULTADO_ENCUESTA.SIN_ENCUESTA;
 
 const llave = (encuestaId, sujetoId) => `${encuestaId}:${sujetoId}`;
 

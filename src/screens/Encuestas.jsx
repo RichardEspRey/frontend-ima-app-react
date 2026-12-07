@@ -14,7 +14,7 @@ import CalificacionChip from '../components/Encuestas/CalificacionChip';
 import {
   obtenerPendientes, obtenerRespondidas, obtenerDetalle, obtenerCalificaciones, obtenerCatalogo,
 } from '../services/encuestas';
-import { encuestaParaPendiente, fechaUtcLocal, formatoCalificacion } from '../utils/encuestas';
+import { encuestaParaPendiente, fechaUtcLocal, formatoCalificacion, generaPendientes } from '../utils/encuestas';
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, TABS_WRAPPER_SX, TAB_SX,
   HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, PAGINATION_BOX_SX, PAGINATION_SX,
@@ -62,7 +62,7 @@ const Pendientes = ({ catalogo, onRespondida }) => {
       <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1.5 }}>
         <Autocomplete
           size="small"
-          options={catalogo}
+          options={catalogo.filter(generaPendientes)}
           getOptionLabel={(e) => e.nombre}
           value={filtroEncuesta}
           onChange={(e, v) => { setFiltroEncuesta(v); setPage(0); }}

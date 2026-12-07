@@ -198,14 +198,6 @@ export const menuItemsConfig = [
         group: "Pestañas del Administrador de Viajes",
       },
       {
-        name: "Responder encuesta Antes del viaje",
-        featureKey: "encuesta_viaje_antes_responder",
-        route: null,
-        hideInSidebar: true,
-        rolesPermitidos: [],
-        group: "Encuestas",
-      },
-      {
         name: "Responder encuesta Después del viaje",
         featureKey: "encuesta_viaje_despues_responder",
         route: null,
