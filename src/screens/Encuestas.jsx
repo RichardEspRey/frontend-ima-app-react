@@ -11,6 +11,7 @@ import Swal from 'sweetalert2';
 
 import EncuestaDialog from '../components/Encuestas/EncuestaDialog';
 import CalificacionChip from '../components/Encuestas/CalificacionChip';
+import DialogoCalificacion from '../components/Encuestas/DialogoCalificacion';
 import {
   obtenerPendientes, obtenerRespondidas, obtenerDetalle, obtenerCalificaciones, obtenerCatalogo,
 } from '../services/encuestas';
@@ -159,7 +160,7 @@ const FilaRespondida = ({ fila }) => {
         <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{fila.contexto ?? `#${fila.contexto_id}`}</TableCell>
         <TableCell sx={CELL_SX}>{fila.sujeto ?? `#${fila.sujeto_id}`}</TableCell>
         <TableCell sx={CELL_SX}>{fila.encuesta}</TableCell>
-        <TableCell><CalificacionChip calificacion={{ promedio: fila.promedio, respuestas: 1 }} /></TableCell>
+        <TableCell><CalificacionChip calificacion={fila.calificacion} /></TableCell>
         <TableCell sx={CELL_MUTED_SX}>{fila.respondio || '—'}</TableCell>
         <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap' }}>{fechaUtcLocal(fila.respondida_en)}</TableCell>
       </TableRow>
@@ -174,6 +175,7 @@ const FilaRespondida = ({ fila }) => {
                       <Typography variant="caption" fontWeight={700} color="#64748b" sx={{ minWidth: 140, textTransform: 'uppercase' }}>{v.categoria}</Typography>
                       <Typography variant="body2" color="#334155" sx={{ flex: 1 }}>{v.texto}</Typography>
                       <Typography variant="body2" fontWeight={700} color="#0f172a" sx={{ whiteSpace: 'nowrap' }}>{v.etiqueta} ({v.valor})</Typography>
+                      <Typography variant="caption" color="#64748b" sx={{ whiteSpace: 'nowrap', minWidth: 70, textAlign: 'right' }}>{formatoCalificacion(v.obtenidos)} / {formatoCalificacion(v.posibles)} pts</Typography>
                     </Stack>
                   ))}
                   {fila.comentario && (
@@ -257,39 +259,44 @@ const Respondidas = ({ catalogo, conductores, version }) => {
 };
 
 const Conductores = ({ conductores, cargando }) => {
-  const categorias = useMemo(
-    () => [...new Set(conductores.flatMap(c => c.categorias.map(cat => cat.categoria)))],
-    [conductores]
-  );
-  const ordenados = useMemo(() => [...conductores].sort((a, b) => b.promedio - a.promedio), [conductores]);
+  const [calificando, setCalificando] = useState(null);
+  const ejes = useMemo(() => {
+    const vistos = new Map();
+    conductores.forEach(c => c.ejes.forEach(e => vistos.set(e.categoria_id, e.categoria)));
+    return [...vistos].map(([categoria_id, categoria]) => ({ categoria_id, categoria }));
+  }, [conductores]);
+  const ordenados = useMemo(() => [...conductores].sort((a, b) => (b.calificacion ?? -1) - (a.calificacion ?? -1)), [conductores]);
 
   return (
-    <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: '#fff' }}>
-      <Table size="small">
-        <TableHead>
-          <TableRow sx={HEADER_ROW_SX}>
-            <TableCell sx={HEADER_CELL_SX}>Operador</TableCell>
-            <TableCell sx={HEADER_CELL_SX}>Calificación</TableCell>
-            {categorias.map(cat => <TableCell key={cat} sx={HEADER_CELL_SX} align="center">{cat}</TableCell>)}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {cargando ? <Vacio colSpan={2 + categorias.length} texto={<CircularProgress size={24} />} />
-            : ordenados.length === 0 ? <Vacio colSpan={2 + categorias.length} texto="Todavía no hay operadores calificados." />
-            : ordenados.map(c => (
-              <TableRow key={c.sujeto_id} hover>
-                <TableCell sx={CELL_STRONG_SX}>{c.sujeto || `#${c.sujeto_id}`}</TableCell>
-                <TableCell><CalificacionChip calificacion={c} /></TableCell>
-                {categorias.map(cat => (
-                  <TableCell key={cat} align="center" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>
-                    {formatoCalificacion(c.categorias.find(x => x.categoria === cat)?.promedio)}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+    <>
+      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: '#fff' }}>
+        <Table size="small">
+          <TableHead>
+            <TableRow sx={HEADER_ROW_SX}>
+              <TableCell sx={HEADER_CELL_SX}>Operador</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Calificación</TableCell>
+              {ejes.map(e => <TableCell key={e.categoria_id} sx={HEADER_CELL_SX} align="center">{e.categoria} (1–5)</TableCell>)}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {cargando ? <Vacio colSpan={2 + ejes.length} texto={<CircularProgress size={24} />} />
+              : ordenados.length === 0 ? <Vacio colSpan={2 + ejes.length} texto="Todavía no hay operadores calificados." />
+              : ordenados.map(c => (
+                <TableRow key={c.sujeto_id} hover sx={{ cursor: 'pointer' }} onClick={() => setCalificando(c)}>
+                  <TableCell sx={CELL_STRONG_SX}>{c.sujeto || `#${c.sujeto_id}`}</TableCell>
+                  <TableCell><CalificacionChip calificacion={c.calificacion} evaluaciones={c.evaluaciones} onClick={() => setCalificando(c)} /></TableCell>
+                  {ejes.map(e => (
+                    <TableCell key={e.categoria_id} align="center" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>
+                      {formatoCalificacion(c.ejes.find(x => x.categoria_id === e.categoria_id)?.promedio)}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      <DialogoCalificacion sujetoId={calificando?.sujeto_id} nombre={calificando?.sujeto} onClose={() => setCalificando(null)} />
+    </>
   );
 };
 

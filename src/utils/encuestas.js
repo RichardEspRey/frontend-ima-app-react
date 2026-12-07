@@ -50,17 +50,43 @@ export const armarEnvios = (encuesta, estado) =>
     comentario: comentarioDe(estado, encuesta.id, s.id).trim(),
   }));
 
-export const formatoCalificacion = (promedio) =>
-  promedio === null || promedio === undefined || Number.isNaN(Number(promedio)) ? '—' : Number(promedio).toFixed(1);
+export const BASE_CALIFICACION = 100;
+export const ESCALA_RADAR = { min: 1, max: 5 };
 
-export const nivelCalificacion = (promedio) => {
-  const n = Number(promedio);
-  if (promedio === null || promedio === undefined || Number.isNaN(n)) return 'sin';
-  if (n >= 4.5) return 'excelente';
-  if (n >= 3.5) return 'bien';
-  if (n >= 2.5) return 'regular';
+const esNumero = (v) => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
+
+export const formatoCalificacion = (valor) => (esNumero(valor) ? Number(valor).toFixed(1) : '—');
+
+export const nivelCalificacion = (valor, base = BASE_CALIFICACION) => {
+  if (!esNumero(valor) || !base) return 'sin';
+  const parte = Number(valor) / base;
+  if (parte >= 0.9) return 'excelente';
+  if (parte >= 0.7) return 'bien';
+  if (parte >= 0.5) return 'regular';
   return 'mal';
 };
+
+export const ETIQUETA_NIVEL_RADAR = ['Muy malo', 'Malo', 'Regular', 'Bien', 'Muy bien'];
+
+export const etiquetaRadar = (promedio) => {
+  if (!esNumero(promedio)) return '—';
+  const i = Math.min(ETIQUETA_NIVEL_RADAR.length - 1, Math.max(0, Math.round(Number(promedio)) - ESCALA_RADAR.min));
+  return ETIQUETA_NIVEL_RADAR[i];
+};
+
+export const verticeRadar = (indice, total, radio, centro) => {
+  const angulo = -Math.PI / 2 + (2 * Math.PI * indice) / total;
+  return { x: centro + radio * Math.cos(angulo), y: centro + radio * Math.sin(angulo) };
+};
+
+export const radioDeValor = (valor, radioMaximo, { min, max } = ESCALA_RADAR) => {
+  if (!esNumero(valor)) return 0;
+  const acotado = Math.min(max, Math.max(min, Number(valor)));
+  return ((acotado - min) / (max - min)) * radioMaximo;
+};
+
+export const puntosRadar = (ejes, radioMaximo, centro) =>
+  ejes.map((eje, i) => ({ ...eje, ...verticeRadar(i, ejes.length, radioDeValor(eje.promedio, radioMaximo), centro) }));
 
 export const fechaUtcLocal = (fechaUtc, zona = ZONA_ENCUESTAS) => {
   if (!fechaUtc) return '—';

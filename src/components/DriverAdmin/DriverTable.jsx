@@ -58,7 +58,7 @@ const RowActions = ({ driver, openDriverEditor, handleOpenBaja }) => {
     );
 };
 
-const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openDriverEditor, handleOpenBaja, calificaciones = new Map() }) => {
+const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openDriverEditor, handleOpenBaja, calificaciones = new Map(), onVerCalificacion }) => {
     const handleChangePage = (event, newPage) => setPage(newPage);
     const handleChangeRowsPerPage = (event) => {
         setRowsPerPage(parseInt(event.target.value, 10));
@@ -100,7 +100,11 @@ const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rows
                                     />
                                 </TableCell>
                                 <TableCell>
-                                    <CalificacionChip calificacion={calificaciones.get(Number(driver.driver_id))} />
+                                    <CalificacionChip
+                                        calificacion={calificaciones.get(Number(driver.driver_id))?.calificacion}
+                                        evaluaciones={calificaciones.get(Number(driver.driver_id))?.evaluaciones}
+                                        onClick={() => onVerCalificacion?.(driver)}
+                                    />
                                 </TableCell>
                                 {visibleConfigFields.map(req => (
                                     <TableCell key={req.key_name} align="center" sx={{ maxWidth: 100 }}>

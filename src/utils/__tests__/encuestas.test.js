@@ -3,6 +3,7 @@ import {
   RESULTADO_ENCUESTA, encuestasQuePuedeResponder, resultadoSinDialogo, generaPendientes,
   elegirValor, valorElegido, cambiarComentario, comentarioDe, faltantes, armarEnvios,
   formatoCalificacion, nivelCalificacion, fechaUtcLocal, indicePorSujeto, encuestaParaPendiente,
+  etiquetaRadar, verticeRadar, radioDeValor, puntosRadar,
 } from '../encuestas';
 
 const encuesta = {
@@ -67,12 +68,20 @@ describe('calificación', () => {
     expect(formatoCalificacion(null)).toBe('—');
   });
 
-  it('clasifica el promedio', () => {
-    expect(nivelCalificacion(4.8)).toBe('excelente');
-    expect(nivelCalificacion(4)).toBe('bien');
-    expect(nivelCalificacion(3)).toBe('regular');
-    expect(nivelCalificacion(1.5)).toBe('mal');
+  it('clasifica la calificación sobre 100', () => {
+    expect(nivelCalificacion(95)).toBe('excelente');
+    expect(nivelCalificacion(75)).toBe('bien');
+    expect(nivelCalificacion(50)).toBe('regular');
+    expect(nivelCalificacion(30)).toBe('mal');
     expect(nivelCalificacion(undefined)).toBe('sin');
+    expect(nivelCalificacion(4.6, 5)).toBe('excelente');
+  });
+
+  it('nombra el promedio de un eje del radar', () => {
+    expect(etiquetaRadar(4.6)).toBe('Muy bien');
+    expect(etiquetaRadar(3.2)).toBe('Regular');
+    expect(etiquetaRadar(1)).toBe('Muy malo');
+    expect(etiquetaRadar(null)).toBe('—');
   });
 
   it('indexa por conductor', () => {
@@ -94,5 +103,30 @@ describe('encuestaParaPendiente', () => {
     expect(armada.sujetos).toEqual([{ id: 9, nombre: 'Luis' }]);
     expect(armada.puede_responder).toBe(true);
     expect(encuestaParaPendiente(catalogo, { encuesta_id: 99 })).toBeNull();
+  });
+});
+
+describe('geometría del radar', () => {
+  it('el primer eje va arriba y los demás en sentido del reloj', () => {
+    const arriba = verticeRadar(0, 4, 10, 50);
+    expect(arriba.x).toBeCloseTo(50);
+    expect(arriba.y).toBeCloseTo(40);
+    const derecha = verticeRadar(1, 4, 10, 50);
+    expect(derecha.x).toBeCloseTo(60);
+    expect(derecha.y).toBeCloseTo(50);
+  });
+
+  it('1 es el centro y 5 la punta; sin dato queda en el centro', () => {
+    expect(radioDeValor(1, 100)).toBe(0);
+    expect(radioDeValor(5, 100)).toBe(100);
+    expect(radioDeValor(3, 100)).toBe(50);
+    expect(radioDeValor(9, 100)).toBe(100);
+    expect(radioDeValor(null, 100)).toBe(0);
+  });
+
+  it('sirve para cualquier número de ejes', () => {
+    const puntos = puntosRadar([{ promedio: 5 }, { promedio: 5 }, { promedio: 5 }, { promedio: 5 }, { promedio: 5 }], 10, 0);
+    expect(puntos).toHaveLength(5);
+    puntos.forEach(p => expect(Math.hypot(p.x, p.y)).toBeCloseTo(10));
   });
 });

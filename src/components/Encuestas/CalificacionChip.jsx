@@ -1,6 +1,6 @@
-import { Chip, Tooltip, Typography, Box } from '@mui/material';
+import { Chip, Tooltip } from '@mui/material';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
-import { formatoCalificacion, nivelCalificacion } from '../../utils/encuestas';
+import { formatoCalificacion, nivelCalificacion, BASE_CALIFICACION } from '../../utils/encuestas';
 
 const COLORES = {
   excelente: { bg: '#f0fdf4', fg: '#15803d', borde: '#bbf7d0' },
@@ -10,40 +10,27 @@ const COLORES = {
   sin: { bg: '#f8fafc', fg: '#94a3b8', borde: '#e2e8f0' },
 };
 
-const CalificacionChip = ({ calificacion }) => {
-  const nivel = nivelCalificacion(calificacion?.promedio);
-  const c = COLORES[nivel];
+const CalificacionChip = ({ calificacion, evaluaciones, base = BASE_CALIFICACION, onClick }) => {
+  const c = COLORES[nivelCalificacion(calificacion, base)];
+  const hay = calificacion !== null && calificacion !== undefined;
+  const clicable = Boolean(onClick) && hay;
 
   const chip = (
     <Chip
       size="small"
       icon={<StarRoundedIcon sx={{ color: `${c.fg} !important`, fontSize: 18 }} />}
-      label={calificacion ? `${formatoCalificacion(calificacion.promedio)} (${calificacion.respuestas})` : 'Sin calificar'}
-      sx={{ bgcolor: c.bg, color: c.fg, border: `1px solid ${c.borde}`, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
+      label={hay ? `${formatoCalificacion(calificacion)}${evaluaciones ? ` (${evaluaciones})` : ''}` : 'Sin calificar'}
+      onClick={clicable ? onClick : undefined}
+      sx={{
+        bgcolor: c.bg, color: c.fg, border: `1px solid ${c.borde}`, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
+        cursor: clicable ? 'pointer' : 'default',
+        '&:hover': clicable ? { filter: 'brightness(0.96)' } : undefined,
+      }}
     />
   );
 
-  if (!calificacion?.categorias?.length) return chip;
-
-  return (
-    <Tooltip
-      arrow
-      title={(
-        <Box sx={{ py: 0.5 }}>
-          {calificacion.categorias.map(cat => (
-            <Typography key={cat.categoria} variant="caption" display="block">
-              {cat.categoria}: <b>{formatoCalificacion(cat.promedio)}</b>
-            </Typography>
-          ))}
-          <Typography variant="caption" display="block" sx={{ mt: 0.5, opacity: 0.8 }}>
-            {calificacion.respuestas} encuesta(s)
-          </Typography>
-        </Box>
-      )}
-    >
-      {chip}
-    </Tooltip>
-  );
+  if (!clicable) return chip;
+  return <Tooltip arrow title={`Calificación sobre ${base}${evaluaciones ? ` · últimas ${evaluaciones} evaluaciones` : ''}. Clic para ver el detalle.`}>{chip}</Tooltip>;
 };
 
 export default CalificacionChip;

@@ -41,3 +41,6 @@ export const obtenerCalificaciones = async (sujetoTipo = 'conductor') =>
   (await pedir('calificaciones', { sujeto_tipo: sujetoTipo })).calificaciones ?? [];
 
 export const obtenerCatalogo = async () => (await pedir('catalogo')).encuestas ?? [];
+
+export const obtenerPerfil = async (sujetoId, sujetoTipo = 'conductor') =>
+  pedir('perfil', { sujeto_id: sujetoId, sujeto_tipo: sujetoTipo });

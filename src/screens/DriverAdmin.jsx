@@ -12,6 +12,7 @@ import DriverMasterFormModal from '../components/DriverAdmin/DriverMasterFormMod
 
 import { useAuthStore } from '../store/useAuthStore';
 import { obtenerCalificaciones } from '../services/encuestas';
+import DialogoCalificacion from '../components/Encuestas/DialogoCalificacion';
 import { indicePorSujeto } from '../utils/encuestas';
 
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -23,6 +24,7 @@ const DriverAdmin = () => {
   const [drivers, setDrivers] = useState([]);
   const [configFields, setConfigFields] = useState([]);
   const [calificaciones, setCalificaciones] = useState(() => new Map());
+  const [calificando, setCalificando] = useState(null);
   const [search, setSearch] = useState('');
   
   // Paginación y Vistas
@@ -263,6 +265,13 @@ const DriverAdmin = () => {
           page={page} setPage={setPage} rowsPerPage={rowsPerPage} setRowsPerPage={setRowsPerPage} 
           openDriverEditor={openDriverEditor} handleOpenBaja={handleOpenBaja}
           calificaciones={calificaciones}
+          onVerCalificacion={setCalificando}
+      />
+
+      <DialogoCalificacion
+          sujetoId={calificando?.driver_id}
+          nombre={calificando?.nombre}
+          onClose={() => setCalificando(null)}
       />
 
       {/* MODAL DE BAJAS A AGREGAR ANTES DE CERRAR EL BOX PRINCIPAL */}
