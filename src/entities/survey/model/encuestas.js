@@ -46,13 +46,26 @@ export function encuestasQuePuedeResponder(encuestas = []) {
 }
 
 /**
+ * Si una encuesta sin contestar aparece en Pendientes.
+ *
+ * «Antes del viaje» no: se contesta al dar salida o no se contesta. Sin el campo
+ * (servidor viejo) se asume que sí.
+ *
+ * @param {object} encuesta Una encuesta de `paraEvento` o del catálogo.
+ * @returns {boolean} Si genera pendientes.
+ */
+export function generaPendientes(encuesta) {
+  return encuesta?.genera_pendientes !== false
+}
+
+/**
  * El resultado cuando no se abre el formulario.
  *
  * @param {Array.<object>} [encuestas] Lo que devuelve `paraEvento`.
- * @returns {string} `pendiente` si había encuestas que no le tocan; si no, `sin_encuesta`.
+ * @returns {string} `pendiente` si alguna que no le toca va a Pendientes; si no, `sin_encuesta`.
  */
 export function resultadoSinDialogo(encuestas = []) {
-  return encuestas.length > 0 ? RESULTADO_ENCUESTA.PENDIENTE : RESULTADO_ENCUESTA.SIN_ENCUESTA
+  return encuestas.some(generaPendientes) ? RESULTADO_ENCUESTA.PENDIENTE : RESULTADO_ENCUESTA.SIN_ENCUESTA
 }
 
 /**

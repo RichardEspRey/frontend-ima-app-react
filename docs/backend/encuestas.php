@@ -6,7 +6,8 @@
 // paraEvento     · las encuestas que pide una acción (viaje.salida, viaje.almost_over) en
 //                  un contexto, con preguntas, opciones y los sujetos que faltan
 // guardar        · guarda una encuesta llenada para uno o varios sujetos, todo o nada
-// pendientes     · lo que falta responder, de todas las encuestas activas
+// pendientes     · lo que falta responder, de las encuestas con genera_pendientes = 1
+//                  (SQL 024: «Antes del viaje» no genera; se contesta al dar salida)
 // respondidas    · lista paginada de respuestas con su promedio
 // detalle        · una respuesta, pregunta por pregunta
 // calificaciones · promedio de cada sujeto (general y por categoría)
@@ -190,7 +191,7 @@ function exigir(array $permisos, $clave, $mensaje) {
 }
 
 function encuestasActivas(PDO $db, $evento = null) {
-    $sql = "SELECT id, clave, nombre, descripcion, evento, contexto_tipo, sujeto_tipo, escala_id, permiso, aplica_desde, orden
+    $sql = "SELECT id, clave, nombre, descripcion, evento, contexto_tipo, sujeto_tipo, escala_id, permiso, aplica_desde, genera_pendientes, orden
               FROM encuestas WHERE activa = 1";
     $params = [];
     if ($evento !== null) { $sql .= " AND evento = ?"; $params[] = $evento; }
@@ -251,6 +252,7 @@ function conPreguntas(PDO $db, array $encuestas) {
             'contexto_tipo' => $e['contexto_tipo'],
             'sujeto_tipo' => $e['sujeto_tipo'],
             'permiso' => $e['permiso'],
+            'genera_pendientes' => (int)$e['genera_pendientes'] === 1,
             'preguntas' => $preguntas[(int)$e['id']] ?? [],
             'opciones' => $opciones[(int)$e['escala_id']] ?? [],
         ];
@@ -340,6 +342,7 @@ function opPendientes(PDO $db, array $permisos) {
     exigir($permisos, PERMISO_VER, 'No tienes permiso para ver las encuestas.');
     $filas = [];
     foreach (encuestasActivas($db) as $encuesta) {
+        if ((int)$encuesta['genera_pendientes'] !== 1) continue;
         foreach (contextoDe($encuesta)->pendientes($db, $encuesta) as $f) {
             $filas[] = [
                 'encuesta_id' => (int)$encuesta['id'],

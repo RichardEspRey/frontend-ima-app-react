@@ -25,6 +25,7 @@ import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined"
 import {
   encuestaParaPendiente,
   fechaUtcLocal,
+  generaPendientes,
   useCalificaciones,
   useCatalogoEncuestas,
   useDetalleEncuesta,
@@ -94,7 +95,7 @@ function Pendientes({ catalogo }) {
       <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2, flexWrap: "wrap", rowGap: 1.5 }}>
         <Autocomplete
           size="small"
-          options={catalogo}
+          options={catalogo.filter(generaPendientes)}
           getOptionLabel={(e) => e.nombre}
           value={filtroEncuesta}
           onChange={(_e, v) => setFiltroEncuesta(v)}

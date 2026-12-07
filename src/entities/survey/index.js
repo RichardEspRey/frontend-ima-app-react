@@ -3,6 +3,7 @@ export {
   RESULTADO_ENCUESTA,
   ZONA_ENCUESTAS,
   encuestasQuePuedeResponder,
+  generaPendientes,
   resultadoSinDialogo,
   valorElegido,
   elegirValor,

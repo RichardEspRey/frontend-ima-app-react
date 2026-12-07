@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  RESULTADO_ENCUESTA, encuestasQuePuedeResponder, resultadoSinDialogo,
+  RESULTADO_ENCUESTA, encuestasQuePuedeResponder, resultadoSinDialogo, generaPendientes,
   elegirValor, valorElegido, cambiarComentario, comentarioDe, faltantes, armarEnvios,
   fechaUtcLocal, indicePorSujeto, encuestaParaPendiente,
 } from '../model/encuestas';
@@ -23,6 +23,12 @@ describe('qué hacer con lo que devuelve paraEvento', () => {
   it('si hay encuestas pero no le tocan, quedan pendientes', () => {
     expect(resultadoSinDialogo([{ ...encuesta, puede_responder: false }])).toBe(RESULTADO_ENCUESTA.PENDIENTE);
     expect(resultadoSinDialogo([])).toBe(RESULTADO_ENCUESTA.SIN_ENCUESTA);
+  });
+
+  it('una encuesta que no genera pendientes (Antes del viaje) no se anuncia como pendiente', () => {
+    expect(resultadoSinDialogo([{ ...encuesta, puede_responder: false, genera_pendientes: false }])).toBe(RESULTADO_ENCUESTA.SIN_ENCUESTA);
+    expect(generaPendientes({ genera_pendientes: false })).toBe(false);
+    expect(generaPendientes({})).toBe(true);
   });
 });
 

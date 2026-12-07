@@ -26,6 +26,7 @@ Pruebas: `encuestas.test.js`. La forma de mostrar el promedio vive en `shared/li
 
 - Una encuesta por (encuesta, viaje, operador); con dos operadores se califica a cada uno.
 - Responder exige el permiso de la encuesta (`encuestas.permiso`); ver la pantalla, `encuestas_ver`. Ser Admin no basta.
+- «Antes del viaje» usa el permiso de la pestaña Despacho y **no genera pendientes** (`genera_pendientes = 0`, SQL 024): se contesta al dar salida. «Después del viaje» sí: si no la contesta quien marca Almost Over, queda en Pendientes (`generaPendientes`).
 - Las pendientes salen del estatus del viaje, así cuentan también las acciones hechas desde la app móvil.
 - Las fechas llegan en UTC y se muestran en hora de Monterrey (`fechaUtcLocal`).
 - Si el servidor rechaza un guardado con 409, la encuesta ya estaba contestada y se da por buena.
