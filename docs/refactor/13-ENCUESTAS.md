@@ -82,11 +82,13 @@ encuesta_respuestas ── encuesta_respuesta_valores
 - Cada respuesta da una parte de los puntos de su pregunta: Muy malo 0, Malo 25 %,
   Regular 50 %, Bien 75 %, Muy bien 100 % (`encuesta_escala_opciones.fraccion`).
 - **Evaluación** = Antes + Después de un mismo viaje y operador:
-  `puntos obtenidos / puntos posibles × 100`. Si solo se contestó una de las dos, se
-  califica sobre los puntos de la que sí hay (Antes sola: sobre 8) y se recalcula en
-  cuanto llegue la otra.
+  `puntos obtenidos / puntos posibles × 100`. **Solo cuenta si están las dos** (todas
+  las encuestas activas con ese `calificacion_id`, los 20 puntos). Si falta una, el
+  viaje queda «incompleto»: `perfil` lo devuelve en `incompletas` con lo que `faltan`,
+  pero no entra a la calificación ni al radar (decidido el 2026-12-08). Los viajes que
+  salieron antes de activar las encuestas no tienen Antes y nunca cuentan.
 - **Calificación del operador** (columna de Conductores) = promedio de sus últimas
-  **10** evaluaciones (`calificacion_modelos.ventana`), por la fecha de la última
+  **10** evaluaciones completas (`calificacion_modelos.ventana`), por la fecha de la última
   respuesta de cada viaje.
 - **Radar**: un eje por categoría (`encuesta_categorias.orden`); cada punta es el
   promedio 1–5 de esa categoría en esas mismas 10 evaluaciones. En cada evaluación la

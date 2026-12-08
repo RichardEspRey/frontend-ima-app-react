@@ -26,8 +26,10 @@
 // Puntaje (SQL 025): cada pregunta vale `puntos`, cada opción da una `fraccion` de
 // ellos, y al guardar se congelan en puntos_obtenidos / puntos_posibles. Una evaluación
 // son todas las encuestas de un mismo modelo (calificacion_modelos) para un sujeto en un
-// contexto —Antes + Después de un viaje— y vale obtenidos / posibles × base. La
-// calificación es el promedio de las últimas `ventana` evaluaciones. Los ejes del radar
+// contexto —Antes + Después de un viaje— y vale obtenidos / posibles × base. Solo cuenta
+// si están todas las encuestas activas del modelo (hoy Antes y Después, 20 puntos); si falta
+// una queda «incompleta»: se lista en `perfil` pero no entra al rating ni al radar. La
+// calificación es el promedio de las últimas `ventana` evaluaciones completas. Los ejes del radar
 // son las categorías: el promedio 1–5 de cada una en esas mismas evaluaciones.
 //
 // Permisos: responder exige el switch de la encuesta (encuestas.permiso); las consultas
@@ -192,6 +194,7 @@ function sobreBase($obtenidos, $posibles, $base) {
 class Calificador {
     private $db;
     private $modelo;
+    private $requeridas = null;
 
     private function __construct(PDO $db, array $modelo) {
         $this->db = $db;
@@ -220,6 +223,15 @@ class Calificador {
         return array_map(function ($f) {
             return ['categoria_id' => (int)$f['categoria_id'], 'categoria' => $f['categoria']];
         }, $stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    public function requeridas() {
+        if ($this->requeridas === null) {
+            $stmt = $this->db->prepare("SELECT nombre FROM encuestas WHERE activa = 1 AND calificacion_id = ? ORDER BY orden, id");
+            $stmt->execute([(int)$this->modelo['id']]);
+            $this->requeridas = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        }
+        return $this->requeridas;
     }
 
     public function evaluacionesPorSujeto(array $sujetoIds = null) {
@@ -261,29 +273,40 @@ class Calificador {
             ];
         }
 
+        $requeridas = $this->requeridas();
         $porSujeto = [];
         foreach ($totales->fetchAll(PDO::FETCH_ASSOC) as $f) {
             $sujeto = (int)$f['sujeto_id'];
             $contexto = (int)$f['contexto_id'];
+            $encuestas = $f['encuestas'] === null ? [] : explode('|', $f['encuestas']);
+            $faltan = array_values(array_diff($requeridas, $encuestas));
+            $completa = !$faltan;
             $porSujeto[$sujeto][] = [
                 'contexto_id' => $contexto,
                 'fecha' => $f['fecha'],
                 'obtenidos' => round((float)$f['obtenidos'], 2),
                 'posibles' => round((float)$f['posibles'], 2),
-                'calificacion' => sobreBase($f['obtenidos'], $f['posibles'], $this->base()),
-                'encuestas' => $f['encuestas'] === null ? [] : explode('|', $f['encuestas']),
+                'completa' => $completa,
+                'faltan' => $faltan,
+                'calificacion' => $completa ? sobreBase($f['obtenidos'], $f['posibles'], $this->base()) : null,
+                'encuestas' => $encuestas,
                 'categorias' => $categorias[$sujeto][$contexto] ?? [],
             ];
         }
 
-        foreach ($porSujeto as &$lista) {
+        $salida = [];
+        foreach ($porSujeto as $sujeto => $lista) {
             usort($lista, function ($a, $b) {
                 return [$b['fecha'], $b['contexto_id']] <=> [$a['fecha'], $a['contexto_id']];
             });
-            $lista = array_slice($lista, 0, $this->ventana());
+            $completas = array_values(array_filter($lista, function ($e) { return $e['completa']; }));
+            $incompletas = array_values(array_filter($lista, function ($e) { return !$e['completa']; }));
+            $salida[$sujeto] = [
+                'completas' => array_slice($completas, 0, $this->ventana()),
+                'incompletas' => array_slice($incompletas, 0, $this->ventana()),
+            ];
         }
-        unset($lista);
-        return $porSujeto;
+        return $salida;
     }
 
     public function resumir(array $evaluaciones, array $ejes) {
@@ -629,7 +652,9 @@ function opCalificaciones(PDO $db) {
     $ejes = $calificador->ejes();
 
     $salida = [];
-    foreach ($porSujeto as $sujetoId => $evaluaciones) {
+    foreach ($porSujeto as $sujetoId => $grupos) {
+        $evaluaciones = $grupos['completas'];
+        if (!$evaluaciones) continue;
         $resumen = $calificador->resumir($evaluaciones, $ejes);
         $salida[] = [
             'sujeto_id' => $sujetoId,
@@ -657,9 +682,13 @@ function opPerfil(PDO $db) {
     $calificador = Calificador::para($db, trim((string)($_POST['sujeto_tipo'] ?? 'conductor')));
     if (!$calificador) fallar(404, 'No hay un modelo de calificación para ese tipo.');
 
-    $evaluaciones = $calificador->evaluacionesPorSujeto([$sujetoId])[$sujetoId] ?? [];
-    $etiquetas = $calificador->etiquetas(array_column($evaluaciones, 'contexto_id'));
+    $grupos = $calificador->evaluacionesPorSujeto([$sujetoId])[$sujetoId] ?? ['completas' => [], 'incompletas' => []];
+    $evaluaciones = $grupos['completas'];
+    $incompletas = $grupos['incompletas'];
+    $etiquetas = $calificador->etiquetas(array_merge(array_column($evaluaciones, 'contexto_id'), array_column($incompletas, 'contexto_id')));
     foreach ($evaluaciones as &$e) $e['contexto'] = $etiquetas[$e['contexto_id']] ?? null;
+    unset($e);
+    foreach ($incompletas as &$e) $e['contexto'] = $etiquetas[$e['contexto_id']] ?? null;
     unset($e);
 
     $resumen = $calificador->resumir($evaluaciones, $calificador->ejes());
@@ -683,6 +712,18 @@ function opPerfil(PDO $db) {
                 'categorias' => $e['categorias'],
             ];
         }, $evaluaciones),
+        'incompletas' => array_map(function ($e) {
+            return [
+                'contexto_id' => $e['contexto_id'],
+                'contexto' => $e['contexto'],
+                'fecha' => $e['fecha'],
+                'obtenidos' => $e['obtenidos'],
+                'posibles' => $e['posibles'],
+                'encuestas' => $e['encuestas'],
+                'faltan' => $e['faltan'],
+            ];
+        }, $incompletas),
+        'requeridas' => $calificador->requeridas(),
         'ejes' => $resumen['ejes'],
     ]);
 }
