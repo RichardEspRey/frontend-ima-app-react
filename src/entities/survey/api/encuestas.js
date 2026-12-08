@@ -61,7 +61,9 @@ export async function obtenerPendientes(opciones = {}) {
  * @param {number} [filtros.sujetoId] Solo un calificado.
  * @param {object} [opciones] Ajustes de la petición.
  * @param {AbortSignal} [opciones.signal] Señal de cancelación.
- * @returns {Promise.<{total: number, respuestas: Array}>} La página y el total.
+ * @returns {Promise.<{total: number, respuestas: Array}>} La página y el total. Cada
+ *   respuesta trae `completa` (si su viaje ya tiene todas las encuestas del rating; `null`
+ *   si la encuesta no cuenta para ninguno) y `faltan` (los nombres de las que faltan).
  * @throws {ApiError} Si falta el permiso `encuestas_ver`.
  */
 export async function obtenerRespondidas({ pagina, porPagina, encuestaId, sujetoId }, opciones = {}) {

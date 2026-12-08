@@ -85,7 +85,8 @@ encuesta_respuestas ── encuesta_respuesta_valores
   `puntos obtenidos / puntos posibles × 100`. **Solo cuenta si están las dos** (todas
   las encuestas activas con ese `calificacion_id`, los 20 puntos). Si falta una, el
   viaje queda «incompleto»: `perfil` lo devuelve en `incompletas` con lo que `faltan`,
-  pero no entra a la calificación ni al radar (decidido el 2026-12-08). Los viajes que
+  pero no entra a la calificación ni al radar (decidido el 2026-12-08). En la pestaña
+  Respondidas cada respuesta trae `completa`/`faltan` y se marca «Incompleto». Los viajes que
   salieron antes de activar las encuestas no tienen Antes y nunca cuentan.
 - **Calificación del operador** (columna de Conductores) = promedio de sus últimas
   **10** evaluaciones completas (`calificacion_modelos.ventana`), por la fecha de la última

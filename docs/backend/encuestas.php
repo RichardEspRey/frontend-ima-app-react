@@ -8,7 +8,8 @@
 // guardar        · guarda una encuesta llenada para uno o varios sujetos, todo o nada
 // pendientes     · lo que falta responder, de las encuestas con genera_pendientes = 1
 //                  (SQL 024: «Antes del viaje» no genera; se contesta al dar salida)
-// respondidas    · lista paginada de respuestas con su promedio
+// respondidas    · lista paginada de respuestas con su promedio, y si su viaje ya tiene
+//                  todas las encuestas que pide la calificación (completa / faltan)
 // detalle        · una respuesta, pregunta por pregunta
 // calificaciones · calificación sobre 100 de cada sujeto (promedio de sus últimas N
 //                  evaluaciones) y el promedio 1–5 de cada eje del radar
@@ -545,6 +546,49 @@ function opPendientes(PDO $db, array $permisos) {
     responder(['status' => 'success', 'pendientes' => $filas]);
 }
 
+function faltantesDeEvaluacion(PDO $db, array $filas) {
+    $modelos = [];
+    $sujetos = [];
+    $contextos = [];
+    foreach ($filas as $f) {
+        if ($f['calificacion_id'] === null) continue;
+        $modelos[] = (int)$f['calificacion_id'];
+        $sujetos[] = (int)$f['sujeto_id'];
+        $contextos[] = (int)$f['contexto_id'];
+    }
+    if (!$modelos) return [];
+    $modelos = array_values(array_unique($modelos));
+    $sujetos = array_values(array_unique($sujetos));
+    $contextos = array_values(array_unique($contextos));
+
+    $stmt = $db->prepare("SELECT calificacion_id, nombre FROM encuestas WHERE activa = 1 AND calificacion_id IN (" . marcadores($modelos) . ") ORDER BY orden, id");
+    $stmt->execute($modelos);
+    $requeridas = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $f) $requeridas[(int)$f['calificacion_id']][] = $f['nombre'];
+
+    $stmt = $db->prepare("
+        SELECT DISTINCT e.calificacion_id, r.sujeto_id, r.contexto_id, e.nombre
+          FROM encuesta_respuestas r
+          JOIN encuestas e ON e.id = r.encuesta_id
+         WHERE e.calificacion_id IN (" . marcadores($modelos) . ")
+           AND r.sujeto_id IN (" . marcadores($sujetos) . ")
+           AND r.contexto_id IN (" . marcadores($contextos) . ")
+    ");
+    $stmt->execute(array_merge($modelos, $sujetos, $contextos));
+    $contestadas = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $f) {
+        $contestadas[$f['calificacion_id'] . '|' . $f['sujeto_id'] . '|' . $f['contexto_id']][] = $f['nombre'];
+    }
+
+    $faltan = [];
+    foreach ($filas as $f) {
+        if ($f['calificacion_id'] === null) continue;
+        $llave = $f['calificacion_id'] . '|' . $f['sujeto_id'] . '|' . $f['contexto_id'];
+        $faltan[$llave] = array_values(array_diff($requeridas[(int)$f['calificacion_id']] ?? [], $contestadas[$llave] ?? []));
+    }
+    return $faltan;
+}
+
 function opRespondidas(PDO $db, array $permisos) {
     exigir($permisos, PERMISO_VER, 'No tienes permiso para ver las encuestas.');
     $pagina = max(0, entero($_POST['pagina'] ?? 0) ?? 0);
@@ -560,7 +604,7 @@ function opRespondidas(PDO $db, array $permisos) {
     $total->execute($params);
 
     $stmt = $db->prepare("
-        SELECT r.id, r.encuesta_id, e.nombre AS encuesta, e.contexto_tipo, e.sujeto_tipo,
+        SELECT r.id, r.encuesta_id, e.nombre AS encuesta, e.contexto_tipo, e.sujeto_tipo, e.calificacion_id,
                r.contexto_id, r.sujeto_id, r.comentario, r.respondida_en,
                uc.name AS respondio,
                ROUND(AVG(o.valor), 2) AS promedio,
@@ -597,7 +641,11 @@ function opRespondidas(PDO $db, array $permisos) {
         $nombres[$tipo] = isset(sujetos()[$tipo]) ? sujetos()[$tipo]->nombres($db, array_unique($ids)) : [];
     }
 
-    $salida = array_map(function ($f) use ($etiquetas, $nombres) {
+    $faltantes = faltantesDeEvaluacion($db, $filas);
+
+    $salida = array_map(function ($f) use ($etiquetas, $nombres, $faltantes) {
+        $llave = $f['calificacion_id'] . '|' . $f['sujeto_id'] . '|' . $f['contexto_id'];
+        $faltan = $f['calificacion_id'] === null ? null : ($faltantes[$llave] ?? []);
         return [
             'id' => (int)$f['id'],
             'encuesta_id' => (int)$f['encuesta_id'],
@@ -610,6 +658,8 @@ function opRespondidas(PDO $db, array $permisos) {
             'calificacion' => sobreBase($f['obtenidos'], $f['posibles'], $f['base']),
             'obtenidos' => round((float)$f['obtenidos'], 2),
             'posibles' => round((float)$f['posibles'], 2),
+            'completa' => $faltan === null ? null : !$faltan,
+            'faltan' => $faltan ?? [],
             'comentario' => $f['comentario'],
             'respondio' => $f['respondio'],
             'respondida_en' => $f['respondida_en'],

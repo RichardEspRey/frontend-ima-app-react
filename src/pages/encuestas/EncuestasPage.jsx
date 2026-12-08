@@ -195,7 +195,17 @@ function FilaRespondida({ fila }) {
         <TableCell sx={CELL_SX}>{fila.sujeto ?? `#${fila.sujeto_id}`}</TableCell>
         <TableCell sx={CELL_SX}>{fila.encuesta}</TableCell>
         <TableCell>
-          <ChipCalificacion valor={fila.calificacion} />
+          <Stack direction="row" spacing={1} alignItems="center">
+            <ChipCalificacion valor={fila.calificacion} />
+            {fila.completa === false && (
+              <Tooltip
+                arrow
+                title={`Falta: ${fila.faltan.join(", ")}. Este viaje no cuenta para la calificación del operador hasta que tenga las dos encuestas.`}
+              >
+                <Chip size="small" label="Incompleto" sx={CHIP_WARN_SX} />
+              </Tooltip>
+            )}
+          </Stack>
         </TableCell>
         <TableCell sx={CELL_MUTED_SX}>{fila.respondio || "—"}</TableCell>
         <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: "nowrap" }}>{fechaUtcLocal(fila.respondida_en)}</TableCell>
@@ -303,7 +313,7 @@ function Respondidas({ catalogo, operadores }) {
               <TableCell sx={HEADER_CELL_SX}>Viaje</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Operador</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Encuesta</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Calificación</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Puntaje de la encuesta</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Respondió</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
             </TableRow>
