@@ -160,7 +160,16 @@ const FilaRespondida = ({ fila }) => {
         <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{fila.contexto ?? `#${fila.contexto_id}`}</TableCell>
         <TableCell sx={CELL_SX}>{fila.sujeto ?? `#${fila.sujeto_id}`}</TableCell>
         <TableCell sx={CELL_SX}>{fila.encuesta}</TableCell>
-        <TableCell><CalificacionChip calificacion={fila.calificacion} /></TableCell>
+        <TableCell>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <CalificacionChip calificacion={fila.calificacion} />
+            {fila.completa === false && (
+              <Tooltip arrow title={`Falta: ${fila.faltan.join(', ')}. Este viaje no cuenta para la calificación del operador hasta que tenga las dos encuestas.`}>
+                <Chip size="small" label="Incompleto" sx={CHIP_WARN_SX} />
+              </Tooltip>
+            )}
+          </Stack>
+        </TableCell>
         <TableCell sx={CELL_MUTED_SX}>{fila.respondio || '—'}</TableCell>
         <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap' }}>{fechaUtcLocal(fila.respondida_en)}</TableCell>
       </TableRow>
@@ -234,7 +243,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
               <TableCell sx={HEADER_CELL_SX}>Viaje</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Operador</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Encuesta</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Calificación</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Puntaje de la encuesta</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Respondió</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
             </TableRow>
