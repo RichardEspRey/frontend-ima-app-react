@@ -73,6 +73,50 @@ const ListaDeEje = ({ eje }) => (
   </Table>
 );
 
+const ListaIncompletas = ({ incompletas }) => (
+  <Box sx={{ ...CARD_SX, bgcolor: '#fff', p: 0, overflow: 'hidden' }}>
+    <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid #e2e8f0' }}>
+      <Typography variant="subtitle2" fontWeight={700} color="#0f172a">Viajes incompletos</Typography>
+      <Typography variant="caption" color="#64748b">Les falta una encuesta; no cuentan para la calificación hasta que tengan las dos.</Typography>
+    </Box>
+    <Box sx={{ overflowX: 'auto' }}>
+      <Table size="small">
+        <TableHead>
+          <TableRow sx={HEADER_ROW_SX}>
+            <TableCell sx={HEADER_CELL_SX}>Viaje</TableCell>
+            <TableCell sx={HEADER_CELL_SX}>Contestada</TableCell>
+            <TableCell sx={HEADER_CELL_SX}>Falta</TableCell>
+            <TableCell sx={HEADER_CELL_SX} align="right">Puntos</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {incompletas.map(e => (
+            <TableRow key={e.contexto_id} hover>
+              <TableCell>
+                <Typography variant="body2" sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{e.contexto ?? `#${e.contexto_id}`}</Typography>
+                <Typography variant="caption" sx={CELL_MUTED_SX}>{fechaUtcLocal(e.fecha)}</Typography>
+              </TableCell>
+              <TableCell>
+                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                  {e.encuestas.map(n => <Chip key={n} size="small" label={n} sx={CHIP_NEUTRO_SX} />)}
+                </Stack>
+              </TableCell>
+              <TableCell>
+                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                  {e.faltan.map(n => <Chip key={n} size="small" label={n} variant="outlined" color="warning" />)}
+                </Stack>
+              </TableCell>
+              <TableCell align="right" sx={{ ...CELL_MUTED_SX, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                {formatoCalificacion(e.obtenidos)} / {formatoCalificacion(e.posibles)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Box>
+  </Box>
+);
+
 const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
   const [perfil, setPerfil] = useState(null);
   const [error, setError] = useState(null);
@@ -91,6 +135,7 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
   }, [sujetoId]);
 
   const ejeElegido = perfil?.ejes?.find(e => e.categoria_id === eje) ?? null;
+  const incompletas = perfil?.incompletas ?? [];
 
   return (
     <Dialog open={Boolean(sujetoId)} onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
@@ -106,7 +151,7 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
         </Stack>
         {perfil && (
           <Typography variant="body2" color="#64748b">
-            Promedio de las últimas {perfil.evaluaciones.length} de {perfil.ventana} evaluaciones (Antes + Después de cada viaje).
+            Promedio de sus últimos {perfil.evaluaciones.length} de {perfil.ventana} viajes con las dos encuestas (Antes + Después).
           </Typography>
         )}
       </DialogTitle>
@@ -114,7 +159,11 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
       <DialogContent sx={DIALOG_CONTENT_SX}>
         {error && <Alert severity="error">{error}</Alert>}
         {!perfil && !error && <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress /></Box>}
-        {perfil && perfil.evaluaciones.length === 0 && <Alert severity="info">Este operador todavía no tiene encuestas contestadas.</Alert>}
+        {perfil && perfil.evaluaciones.length === 0 && (
+          <Alert severity="info">
+            {incompletas.length > 0 ? 'Este operador todavía no tiene viajes con las dos encuestas contestadas.' : 'Este operador todavía no tiene encuestas contestadas.'}
+          </Alert>
+        )}
         {perfil && perfil.evaluaciones.length > 0 && (
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, md: 5 }}>
@@ -143,6 +192,7 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
             </Grid>
           </Grid>
         )}
+        {incompletas.length > 0 && <Box sx={{ mt: 3 }}><ListaIncompletas incompletas={incompletas} /></Box>}
       </DialogContent>
 
       <DialogActions sx={DIALOG_ACTIONS_SX}>
