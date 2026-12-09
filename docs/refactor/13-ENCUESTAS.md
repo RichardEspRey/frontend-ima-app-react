@@ -94,7 +94,8 @@ encuesta_respuestas ── encuesta_respuesta_valores
 - **Radar**: un eje por categoría (`encuesta_categorias.orden`); cada punta es el
   promedio 1–5 de esa categoría en esas mismas 10 evaluaciones. En cada evaluación la
   categoría vale el promedio de sus preguntas (Antes y Después). Al tocar una punta se
-  ven esas 10.
+  ven esas 10, cada una con su `desglose`: qué se contestó en Antes y en Después
+  (Antes Muy malo 1 · Después Muy bien 5 → 3).
 - Al guardar se congelan los puntos de cada respuesta (`puntos_obtenidos`,
   `puntos_posibles`): cambiar el valor de una pregunta afecta solo lo que se conteste
   después.

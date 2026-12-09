@@ -96,6 +96,7 @@ function ListaDeEje({ eje }) {
         <TableRow sx={HEADER_ROW_SX}>
           <TableCell sx={HEADER_CELL_SX}>Viaje</TableCell>
           <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
+          <TableCell sx={HEADER_CELL_SX}>Desglose</TableCell>
           <TableCell sx={HEADER_CELL_SX} align="right">
             {eje.categoria} (1 a 5)
           </TableCell>
@@ -104,7 +105,7 @@ function ListaDeEje({ eje }) {
       <TableBody>
         {eje.valores.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={3} align="center" sx={{ color: COLOR.TENUE, py: 3 }}>
+            <TableCell colSpan={4} align="center" sx={{ color: COLOR.TENUE, py: 3 }}>
               Sin respuestas en esta categoría.
             </TableCell>
           </TableRow>
@@ -113,6 +114,15 @@ function ListaDeEje({ eje }) {
             <TableRow key={v.contexto_id} hover>
               <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: "nowrap" }}>{v.contexto ?? `#${v.contexto_id}`}</TableCell>
               <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: "nowrap" }}>{fechaUtcLocal(v.fecha)}</TableCell>
+              <TableCell>
+                <Stack spacing={0.25}>
+                  {(v.desglose ?? []).map((d) => (
+                    <Typography key={d.encuesta} variant="caption" color={COLOR.TEXTO} sx={{ whiteSpace: "nowrap" }}>
+                      {d.encuesta}: <b>{d.etiqueta}</b> ({formatoCalificacion(d.valor)})
+                    </Typography>
+                  ))}
+                </Stack>
+              </TableCell>
               <TableCell align="right" sx={{ ...CELL_SX, ...NUMERO_SX }}>
                 <b>{formatoCalificacion(v.promedio)}</b> · {etiquetaNivel(v.promedio)}
               </TableCell>

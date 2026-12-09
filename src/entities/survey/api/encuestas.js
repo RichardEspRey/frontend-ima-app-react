@@ -114,7 +114,8 @@ export async function obtenerCalificaciones(sujetoTipo, opciones = {}) {
  * @param {string} sujetoTipo Por ejemplo `conductor`.
  * @param {object} [opciones] Ajustes de la petición.
  * @param {AbortSignal} [opciones.signal] Señal de cancelación.
- * @returns {Promise.<object>} `base`, `ventana`, `calificacion`, `evaluaciones` y `ejes`.
+ * @returns {Promise.<object>} `base`, `ventana`, `calificacion`, `evaluaciones`,
+ *   `incompletas` y `ejes`; cada valor de un eje trae su `desglose` por encuesta.
  * @throws {ApiError} Si la petición falla.
  */
 export async function obtenerPerfil(sujetoId, sujetoTipo, opciones = {}) {

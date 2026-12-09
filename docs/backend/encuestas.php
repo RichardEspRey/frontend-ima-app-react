@@ -31,7 +31,9 @@
 // si están todas las encuestas activas del modelo (hoy Antes y Después, 20 puntos); si falta
 // una queda «incompleta»: se lista en `perfil` pero no entra al rating ni al radar. La
 // calificación es el promedio de las últimas `ventana` evaluaciones completas. Los ejes del radar
-// son las categorías: el promedio 1–5 de cada una en esas mismas evaluaciones.
+// son las categorías: el promedio 1–5 de cada una en esas mismas evaluaciones. En cada
+// evaluación la categoría vale el promedio de sus respuestas en Antes y Después, y
+// `desglose` dice qué se contestó en cada encuesta (Antes 1 · Después 5 → 3).
 //
 // Permisos: responder exige el switch de la encuesta (encuestas.permiso); las consultas
 // de la pantalla exigen `encuestas_ver`; `calificaciones` y `paraEvento` son de lectura
@@ -261,17 +263,43 @@ class Calificador {
         $totales->execute($params);
 
         $porCategoria = $this->db->prepare("
-            SELECT r.sujeto_id, r.contexto_id, p.categoria_id, AVG(o.valor) AS promedio
+            SELECT r.sujeto_id, r.contexto_id, p.categoria_id, e.nombre AS encuesta,
+                   SUM(o.valor) AS suma, COUNT(*) AS cuantas,
+                   GROUP_CONCAT(o.etiqueta ORDER BY p.orden, p.id SEPARATOR ', ') AS etiquetas
             $desde
-             GROUP BY r.sujeto_id, r.contexto_id, p.categoria_id
+             GROUP BY r.sujeto_id, r.contexto_id, p.categoria_id, e.id, e.nombre, e.orden
+             ORDER BY e.orden, e.id
         ");
         $porCategoria->execute($params);
-        $categorias = [];
+        $acumulado = [];
         foreach ($porCategoria->fetchAll(PDO::FETCH_ASSOC) as $f) {
-            $categorias[(int)$f['sujeto_id']][(int)$f['contexto_id']][] = [
-                'categoria_id' => (int)$f['categoria_id'],
-                'promedio' => round((float)$f['promedio'], 2),
+            $sujeto = (int)$f['sujeto_id'];
+            $contexto = (int)$f['contexto_id'];
+            $categoria = (int)$f['categoria_id'];
+            if (!isset($acumulado[$sujeto][$contexto][$categoria])) {
+                $acumulado[$sujeto][$contexto][$categoria] = ['suma' => 0, 'cuantas' => 0, 'desglose' => []];
+            }
+            $a = &$acumulado[$sujeto][$contexto][$categoria];
+            $a['suma'] += (float)$f['suma'];
+            $a['cuantas'] += (int)$f['cuantas'];
+            $a['desglose'][] = [
+                'encuesta' => $f['encuesta'],
+                'valor' => round((float)$f['suma'] / max(1, (int)$f['cuantas']), 2),
+                'etiqueta' => $f['etiquetas'],
             ];
+            unset($a);
+        }
+        $categorias = [];
+        foreach ($acumulado as $sujeto => $porContexto) {
+            foreach ($porContexto as $contexto => $porCat) {
+                foreach ($porCat as $categoria => $a) {
+                    $categorias[$sujeto][$contexto][] = [
+                        'categoria_id' => $categoria,
+                        'promedio' => round($a['suma'] / max(1, $a['cuantas']), 2),
+                        'desglose' => $a['desglose'],
+                    ];
+                }
+            }
         }
 
         $requeridas = $this->requeridas();
@@ -323,6 +351,7 @@ class Calificador {
                         'contexto' => $e['contexto'] ?? null,
                         'fecha' => $e['fecha'],
                         'promedio' => $c['promedio'],
+                        'desglose' => $c['desglose'],
                     ];
                 }
             }
