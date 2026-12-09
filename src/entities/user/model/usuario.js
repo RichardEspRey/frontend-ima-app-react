@@ -30,10 +30,21 @@ export const TIPO_USUARIO_API = {
 export const PERMISOS_MOVILES_DE_DRIVER = ["mis_viajes", "mis_pagos"]
 
 /**
+ * Los permisos móviles que son interruptor maestro de su módulo.
+ *
+ * Sin ellos no se ve el módulo en la app móvil, así que en el gestor los demás
+ * permisos del mismo módulo cuelgan de ellos, como en el menú de escritorio.
+ *
+ * @readonly
+ * @type {Array.<string>}
+ */
+export const MAESTROS_MOVILES = ["mobile_viajes_admin"]
+
+/**
  * Los permisos móviles que se pueden administrar para un tipo de usuario.
  *
  * A un Driver solo se le muestran `PERMISOS_MOVILES_DE_DRIVER`; a los demás
- * tipos, todos.
+ * tipos (Administradores), todos menos esos, que son del operador.
  *
  * @param {Array} permisos Permisos móviles, con `feature_key`.
  * @param {string} tipo Valor crudo de `Users_credentials.type`.
@@ -42,7 +53,41 @@ export const PERMISOS_MOVILES_DE_DRIVER = ["mis_viajes", "mis_pagos"]
 export function permisosMovilesPara(permisos, tipo) {
   const lista = permisos ?? []
   const esDriver = String(tipo ?? "").trim().toLowerCase() === TIPO_USUARIO_API.DRIVER.toLowerCase()
-  return esDriver ? lista.filter((p) => PERMISOS_MOVILES_DE_DRIVER.includes(p.feature_key)) : lista
+  const deDriver = (p) => PERMISOS_MOVILES_DE_DRIVER.includes(p.feature_key)
+  return lista.filter((p) => (esDriver ? deDriver(p) : !deDriver(p)))
+}
+
+const hojaMovil = (p) => ({ name: p.name, featureKey: p.feature_key, description: p.description || p.feature_key })
+
+/**
+ * Acomoda los permisos móviles como el árbol del menú de escritorio.
+ *
+ * Por módulo: si tiene un interruptor maestro (`MAESTROS_MOVILES`), los demás
+ * permisos del módulo cuelgan de él; si tiene uno solo, queda como fila suelta;
+ * si tiene varios sin maestro, queda como grupo con encabezado.
+ *
+ * @param {Array} permisos Permisos móviles, con `feature_key`, `name`, `module` y `description`.
+ * @returns {Array.<object>} Nodos con `name`, `featureKey`, `description`, `subItems` o `isGroupLabel`.
+ */
+export function arbolMovil(permisos) {
+  const modulos = []
+  const porModulo = new Map()
+  for (const p of permisos ?? []) {
+    const modulo = p.module || "General"
+    if (!porModulo.has(modulo)) {
+      porModulo.set(modulo, [])
+      modulos.push(modulo)
+    }
+    porModulo.get(modulo).push(p)
+  }
+
+  return modulos.map((modulo) => {
+    const lista = porModulo.get(modulo)
+    const maestro = lista.find((p) => MAESTROS_MOVILES.includes(p.feature_key))
+    if (maestro) return { ...hojaMovil(maestro), subItems: lista.filter((p) => p !== maestro).map(hojaMovil) }
+    if (lista.length === 1) return hojaMovil(lista[0])
+    return { name: modulo, isGroupLabel: true, subItems: lista.map(hojaMovil) }
+  })
 }
 
 const idDePhp = z.coerce.string()

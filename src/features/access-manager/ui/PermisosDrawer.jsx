@@ -8,7 +8,7 @@ import {
     InputAdornment, Autocomplete
 } from '@mui/material';
 import { useConductoresActivos } from '../../../entities/driver';
-import { TIPO_USUARIO_API, permisosMovilesPara } from '../../../entities/user';
+import { TIPO_USUARIO_API, arbolMovil, permisosMovilesPara } from '../../../entities/user';
 import {
     Close as CloseIcon,
     Computer as ComputerIcon,
@@ -68,7 +68,7 @@ const CountBadge = ({ enabled, total }) => (
     />
 );
 
-const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isParentAllowed }) => {
+const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isParentAllowed, plataforma = 'Desktop' }) => {
     const featureData = desktopFeaturesMap[node.featureKey || node.name];
     const existInDB = !!featureData;
     const isAllowed = existInDB && Number(featureData.enabled) === 1;
@@ -76,7 +76,7 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
 
     return (
         <Box
-            onClick={() => !disabled && onToggleFeature(userId, featureData.feature_id, 'Desktop', !isAllowed)}
+            onClick={() => !disabled && onToggleFeature(userId, featureData.feature_id, plataforma, !isAllowed)}
             sx={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1,
                 minWidth: 168, maxWidth: 240, flex: '1 1 168px',
@@ -114,14 +114,14 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
                 checked={isAllowed}
                 disabled={disabled}
                 onClick={(e) => e.stopPropagation()}
-                onChange={(e) => existInDB && onToggleFeature(userId, featureData.feature_id, 'Desktop', e.target.checked)}
+                onChange={(e) => existInDB && onToggleFeature(userId, featureData.feature_id, plataforma, e.target.checked)}
                 color="primary"
             />
         </Box>
     );
 };
 
-const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, userId, expandedSections, toggleSection, searchTerm, isParentAllowed = true }) => {
+const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, userId, expandedSections, toggleSection, searchTerm, isParentAllowed = true, plataforma = 'Desktop' }) => {
     if (node.isGroupLabel) {
         const { enabled, total } = countLeafFeatures(node, desktopFeaturesMap);
         const allLeaf = node.subItems.every(child => !(child.subItems && child.subItems.length > 0));
@@ -150,6 +150,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                                 onToggleFeature={onToggleFeature}
                                 userId={userId}
                                 isParentAllowed={isParentAllowed}
+                                plataforma={plataforma}
                             />
                         ))}
                     </Box>
@@ -166,6 +167,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                             toggleSection={toggleSection}
                             searchTerm={searchTerm}
                             isParentAllowed={isParentAllowed}
+                            plataforma={plataforma}
                         />
                     ))
                 )}
@@ -223,7 +225,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                             </Stack>
                         ) : node.name
                     }
-                    secondary={!existInDB ? "⚠ Falta dar de alta en BD" : (isRoot && hasSubItems ? "Desplegar opciones" : (!node.route ? "Control de Pestaña/Vista" : "Acceso a pantalla"))}
+                    secondary={!existInDB ? "⚠ Falta dar de alta en BD" : (isRoot && hasSubItems ? "Desplegar opciones" : (node.description || (!node.route ? "Control de Pestaña/Vista" : "Acceso a pantalla")))}
                     primaryTypographyProps={hasSubItems ? undefined : { fontWeight: isRoot ? 500 : 400, variant: isRoot ? 'body1' : 'body2' }}
                     secondaryTypographyProps={{ variant: 'caption', color: !existInDB ? 'error.main' : 'textSecondary' }}
                 />
@@ -234,7 +236,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                     checked={isAllowed}
                     disabled={!existInDB || !isParentAllowed}
                     onClick={(e) => e.stopPropagation()} 
-                    onChange={(e) => existInDB && onToggleFeature(userId, featureData.feature_id, 'Desktop', e.target.checked)}
+                    onChange={(e) => existInDB && onToggleFeature(userId, featureData.feature_id, plataforma, e.target.checked)}
                     color="primary"
                 />
 
@@ -257,6 +259,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                                     onToggleFeature={onToggleFeature}
                                     userId={userId}
                                     isParentAllowed={effectiveAllowed}
+                                    plataforma={plataforma}
                                 />
                             ))}
                         </Box>
@@ -274,6 +277,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                                     toggleSection={toggleSection}
                                     searchTerm={searchTerm}
                                     isParentAllowed={effectiveAllowed}
+                                    plataforma={plataforma}
                                 />
                             ))}
                         </List>
@@ -281,67 +285,6 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                 </Collapse>
             )}
         </React.Fragment>
-    );
-};
-
-const FeatureSection = ({ features, userId, onToggleFeature }) => {
-    const grouped = useMemo(() => {
-        if (!features || !features.length) return {};
-        return features.reduce((acc, f) => {
-            const mod = f.module || 'General';
-            if (!acc[mod]) acc[mod] = [];
-            acc[mod].push(f);
-            return acc;
-        }, {});
-    }, [features]);
-
-    if (!features || features.length === 0) {
-        return (
-            <Box sx={{ p: 4, textAlign: 'center' }}>
-                <Typography color="text.secondary" variant="body2">
-                    No hay funcionalidades disponibles.
-                </Typography>
-            </Box>
-        );
-    }
-
-    return (
-        <List sx={{ width: '100%' }}>
-            {Object.entries(grouped).map(([module, feats]) => (
-                <React.Fragment key={module}>
-                    <ListItem sx={{ bgcolor: 'action.hover', py: 0.5 }}>
-                        <ListItemText
-                            primary={module}
-                            primaryTypographyProps={{ variant: 'overline', fontWeight: 'bold', color: 'text.secondary' }}
-                        />
-                    </ListItem>
-                    {feats.map(f => (
-                        <ListItem
-                            key={f.feature_id}
-                            divider
-                            sx={{
-                                borderLeft: Number(f.enabled) === 1 ? `4px solid ${COLOR.INFO}` : '4px solid transparent',
-                                bgcolor: Number(f.enabled) === 1 ? 'rgba(25, 118, 210, 0.04)' : 'transparent',
-                                transition: 'all 0.2s'
-                            }}
-                        >
-                            <ListItemText
-                                primary={f.name}
-                                secondary={f.description || f.feature_key}
-                                primaryTypographyProps={{ fontWeight: 500 }}
-                                secondaryTypographyProps={{ variant: 'caption' }}
-                            />
-                            <Switch
-                                edge="end"
-                                checked={Number(f.enabled) === 1}
-                                onChange={(e) => onToggleFeature(userId, f.feature_id, f.plataform, e.target.checked)}
-                                color="primary"
-                            />
-                        </ListItem>
-                    ))}
-                </React.Fragment>
-            ))}
-        </List>
     );
 };
 
@@ -394,6 +337,14 @@ const PermisosDrawer = ({
         featuresDesktop.forEach(f => { map[f.feature_key] = f; });
         return map;
     }, [featuresDesktop]);
+
+    const mobileFeaturesMap = useMemo(() => {
+        const map = {};
+        featuresMobile.forEach(f => { map[f.feature_key] = f; });
+        return map;
+    }, [featuresMobile]);
+
+    const mobileSections = useMemo(() => arbolMovil(permisosMovilesPara(featuresMobile, user?.type)), [featuresMobile, user?.type]);
 
     const filteredDesktopSections = useMemo(() => {
         if (!sectionsToManage) return [];
@@ -543,7 +494,27 @@ const PermisosDrawer = ({
                 {pestana === 'mobile' && (
                     featuresLoading
                         ? <Box sx={{ p: 2 }}><TarjetasEsqueleto cantidad={5} alto={64} conIcono={false} /></Box>
-                        : <FeatureSection features={permisosMovilesPara(featuresMobile, user.type)} userId={user.id} onToggleFeature={onToggleFeature} />
+                        : mobileSections.length === 0 ? (
+                            <Box sx={{ p: 4, textAlign: 'center' }}>
+                                <Typography color="text.secondary" variant="body2">No hay funcionalidades disponibles.</Typography>
+                            </Box>
+                        ) : (
+                            <Box sx={{ p: 2 }}>
+                                <Typography variant="overline" color="text.secondary" fontWeight="bold">
+                                    Configuración de Accesos
+                                </Typography>
+                                <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
+                                    {mobileSections.map((section) => (
+                                        <PermissionNode
+                                            key={section.featureKey || section.name} node={section} level={0}
+                                            desktopFeaturesMap={mobileFeaturesMap} onToggleFeature={onToggleFeature} userId={user.id}
+                                            expandedSections={expandedSections} toggleSection={toggleSection} searchTerm=""
+                                            plataforma="Mobile"
+                                        />
+                                    ))}
+                                </List>
+                            </Box>
+                        )
                 )}
             </Box>
         </Drawer>

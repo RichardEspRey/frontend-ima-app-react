@@ -5,7 +5,9 @@ export {
   estaActivo,
   validarFormularioUsuario,
   PERMISOS_MOVILES_DE_DRIVER,
+  MAESTROS_MOVILES,
   permisosMovilesPara,
+  arbolMovil,
 } from "./model/usuario"
 
 export {
