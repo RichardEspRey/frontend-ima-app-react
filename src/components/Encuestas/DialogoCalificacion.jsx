@@ -54,16 +54,26 @@ const ListaDeEje = ({ eje }) => (
       <TableRow sx={HEADER_ROW_SX}>
         <TableCell sx={HEADER_CELL_SX}>Viaje</TableCell>
         <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
+        <TableCell sx={HEADER_CELL_SX}>Desglose</TableCell>
         <TableCell sx={HEADER_CELL_SX} align="right">{eje.categoria} (1 a 5)</TableCell>
       </TableRow>
     </TableHead>
     <TableBody>
       {eje.valores.length === 0 ? (
-        <TableRow><TableCell colSpan={3} align="center" sx={{ color: '#94a3b8', py: 3 }}>Sin respuestas en esta categoría.</TableCell></TableRow>
+        <TableRow><TableCell colSpan={4} align="center" sx={{ color: '#94a3b8', py: 3 }}>Sin respuestas en esta categoría.</TableCell></TableRow>
       ) : eje.valores.map(v => (
         <TableRow key={v.contexto_id} hover>
           <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{v.contexto ?? `#${v.contexto_id}`}</TableCell>
           <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap' }}>{fechaUtcLocal(v.fecha)}</TableCell>
+          <TableCell>
+            <Stack spacing={0.25}>
+              {(v.desglose ?? []).map(d => (
+                <Typography key={d.encuesta} variant="caption" color="#475569" sx={{ whiteSpace: 'nowrap' }}>
+                  {d.encuesta}: <b>{d.etiqueta}</b> ({formatoCalificacion(d.valor)})
+                </Typography>
+              ))}
+            </Stack>
+          </TableCell>
           <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
             <b>{formatoCalificacion(v.promedio)}</b> · {etiquetaRadar(v.promedio)}
           </TableCell>
