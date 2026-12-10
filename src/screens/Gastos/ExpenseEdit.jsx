@@ -57,7 +57,8 @@ const ExpenseEdit = () => {
   const { maintenanceCategories, loading: catLoading } = useFetchCategories();
   const { subcategories, loading: subLoading } = useFetchSubcategories();
   
-  const [files, setFiles] = useState({ facturaPdf: null, ticketJpg: null });
+  // facturasPdf mezcla las ya guardadas ({ id_documento, name, url }) con las nuevas (File).
+  const [files, setFiles] = useState({ facturasPdf: [], ticketJpg: null });
 
   const countries = [
     { value: 'MX', label: 'México' },
@@ -99,10 +100,10 @@ const ExpenseEdit = () => {
         }
 
         const ticket = data.tickets?.find(t => t.tipo_documento?.includes('Ticket'));
-        const factura = data.tickets?.find(t => t.tipo_documento?.includes('Factura'));
+        const facturas = (data.tickets || []).filter(t => t.tipo_documento?.includes('Factura'));
         setFiles({
           ticketJpg: ticket ? { id_documento: ticket.id_documento, name: ticket.nombre_original, url: ticket.url } : null,
-          facturaPdf: factura ? { id_documento: factura.id_documento, name: factura.nombre_original, url: factura.url } : null,
+          facturasPdf: facturas.map(f => ({ id_documento: f.id_documento, name: f.nombre_original, url: f.url })),
         });
 
       } catch (err) {
@@ -151,6 +152,20 @@ const ExpenseEdit = () => {
   const handleRemoveFile = (type) => {
       if (files[type]?.id_documento) setDeletedFiles(p => [...p, files[type].id_documento]);
       setFiles(p => ({ ...p, [type]: null }));
+  };
+
+  const handleAddFacturas = (e) => {
+      const nuevas = Array.from(e.target.files || []);
+      e.target.value = ''; // permite volver a elegir el mismo archivo después de quitarlo
+      const pdfs = nuevas.filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+      if (pdfs.length < nuevas.length) Swal.fire('Archivo no válido', 'Solo se pueden adjuntar facturas en PDF.', 'warning');
+      if (pdfs.length) setFiles(p => ({ ...p, facturasPdf: [...p.facturasPdf, ...pdfs] }));
+  };
+
+  const handleRemoveFactura = (index) => {
+      const factura = files.facturasPdf[index];
+      if (factura?.id_documento) setDeletedFiles(p => [...p, factura.id_documento]);
+      setFiles(p => ({ ...p, facturasPdf: p.facturasPdf.filter((_, i) => i !== index) }));
   };
 
   const esMXN = country?.value === 'MX';
@@ -222,7 +237,7 @@ const ExpenseEdit = () => {
         if (deletedDetails.length) fd.append("eliminados", JSON.stringify(deletedDetails));
         if (deletedFiles.length) fd.append("archivos_eliminados", JSON.stringify(deletedFiles));
 
-        if (files.facturaPdf instanceof File) fd.append("facturaPdf", files.facturaPdf);
+        files.facturasPdf.filter(f => f instanceof File).forEach(f => fd.append("facturaPdf[]", f));
         if (files.ticketJpg instanceof File) fd.append("ticketJpg", files.ticketJpg);
 
         const res = await fetch(`${apiHost}/save_expense.php`, { method: "POST", body: fd });
@@ -633,35 +648,37 @@ const ExpenseEdit = () => {
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Documentos</Typography>
 
               <Box sx={{ mt: 1.5, mb: 3 }}>
-                <FieldLabel>Factura (PDF)</FieldLabel>
-                {files.facturaPdf ? (
-                  <Paper
-                    elevation={0}
-                    sx={{ p: 1.25, borderRadius: 2, border: '1px solid #e2e8f0', bgcolor: '#fafbfc', display: 'flex', alignItems: 'center', gap: 1 }}
-                  >
-                    <InsertDriveFileOutlinedIcon sx={{ fontSize: 20, color: '#94a3b8' }} />
-                    <Typography variant="caption" noWrap sx={{ flexGrow: 1, color: '#334155' }} title={files.facturaPdf.name}>
-                      {files.facturaPdf.name || 'Archivo actual'}
-                    </Typography>
-                    {files.facturaPdf.url && (
-                      <Button size="small" href={files.facturaPdf.url} target="_blank" rel="noopener noreferrer"
-                        sx={{ textTransform: 'none', fontWeight: 700, color: '#334155', minWidth: 0 }}>
-                        Ver
-                      </Button>
-                    )}
-                    <Tooltip title="Quitar archivo">
-                      <IconButton size="small" onClick={() => handleRemoveFile('facturaPdf')}
-                        sx={{ color: '#94a3b8', '&:hover': { color: '#dc2626', bgcolor: '#fef2f2' } }}>
-                        <DeleteOutlineIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </Paper>
-                ) : (
+                <FieldLabel>Facturas (PDF)</FieldLabel>
+                <Stack spacing={1}>
+                  {files.facturasPdf.map((f, i) => (
+                    <Paper
+                      key={f.id_documento ?? `nueva-${f.name}-${f.lastModified}-${i}`}
+                      elevation={0}
+                      sx={{ p: 1.25, borderRadius: 2, border: '1px solid #e2e8f0', bgcolor: '#fafbfc', display: 'flex', alignItems: 'center', gap: 1 }}
+                    >
+                      <InsertDriveFileOutlinedIcon sx={{ fontSize: 20, color: '#94a3b8' }} />
+                      <Typography variant="caption" noWrap sx={{ flexGrow: 1, color: '#334155' }} title={f.name}>
+                        {f.name || 'Archivo actual'}
+                      </Typography>
+                      {f.url && (
+                        <Button size="small" href={f.url} target="_blank" rel="noopener noreferrer"
+                          sx={{ textTransform: 'none', fontWeight: 700, color: '#334155', minWidth: 0 }}>
+                          Ver
+                        </Button>
+                      )}
+                      <Tooltip title="Quitar archivo">
+                        <IconButton size="small" onClick={() => handleRemoveFactura(i)}
+                          sx={{ color: '#94a3b8', '&:hover': { color: '#dc2626', bgcolor: '#fef2f2' } }}>
+                          <DeleteOutlineIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </Paper>
+                  ))}
                   <Button variant="outlined" component="label" fullWidth startIcon={<AttachFileIcon />} sx={GHOST_BTN_SX}>
-                    Subir PDF
-                    <input hidden type="file" accept="application/pdf" onChange={e => handleFileChange('facturaPdf', e)} />
+                    {files.facturasPdf.length ? 'Agregar otra factura (PDF)' : 'Subir PDF'}
+                    <input hidden type="file" accept="application/pdf" multiple onChange={handleAddFacturas} />
                   </Button>
-                )}
+                </Stack>
               </Box>
 
               <Box>

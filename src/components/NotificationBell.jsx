@@ -37,6 +37,7 @@ import { sondear, EVENTO_NOTIFICACIONES_NUEVAS } from "../utils/sondeo";
 import { useAvisosDerivados } from "../hooks/useAvisosDerivados";
 import { guardarNomenclaturas, leerNomenclaturas } from "../utils/nomenclaturasGuardadas";
 import { useViajesFiltrosStore } from "../store/useViajesFiltrosStore";
+import { useAvisosStore } from "../store/useAvisosStore";
 
 const LISTA_MS = 5 * 60 * 1000;
 const SUSCRIPTORES_MS = 5 * 60 * 1000;
@@ -265,6 +266,18 @@ const NotificationBell = () => {
   }, [notifications, apiHost]);
 
   const unreadCount = todas.filter((n) => !seenIds.has(n.id)).length;
+
+  useEffect(() => {
+    const presentadas = todas.map((n) => ({
+      ...presentar(n),
+      id: n.id,
+      tipo: n.tipo || "bl",
+      created_at: n.created_at,
+      leida: seenIds.has(n.id),
+    }));
+    useAvisosStore.getState().publicar(presentadas, (aviso) => abrir(aviso, aviso.destino));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [todas, seenIds, nomenclaturas]);
 
   const handleOpen = (e) => {
     setAnchorEl(e.currentTarget);

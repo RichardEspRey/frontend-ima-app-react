@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box, Paper, Typography, Stack, Chip, Divider, Dialog,
-  DialogContent, IconButton, Button, ButtonBase
+  DialogContent, IconButton, Button, ButtonBase, ToggleButton, ToggleButtonGroup, keyframes
 } from '@mui/material';
 import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
 import SignpostOutlinedIcon from '@mui/icons-material/SignpostOutlined';
@@ -12,6 +12,11 @@ import NoCrashOutlinedIcon from '@mui/icons-material/NoCrashOutlined';
 import TireRepairOutlinedIcon from '@mui/icons-material/TireRepairOutlined';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CloseIcon from '@mui/icons-material/Close';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
+import TranslateIcon from '@mui/icons-material/Translate';
+import { useAvisosStore } from '../store/useAvisosStore';
+import { TEXTOS } from './welcomeTextos';
 
 import logoWhite from '../assets/images/logo_white.png';
 
@@ -45,6 +50,172 @@ const CLOSE_BTN_SX = {
   '&:hover': { bgcolor: '#1e293b', boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
 };
 
+// Nombre de cada tipo de aviso, en el orden en que se muestran en Home.
+const TIPOS = {
+  bl: 'BL firmados',
+  inspeccion: 'Inspecciones',
+  mantenimiento: 'Mantenimiento',
+  diesel: 'Diesel',
+  programacion: 'Programación de viajes',
+  despacho: 'Despacho',
+  documentos: 'Documentos de viaje',
+  safety: 'Safety',
+  doc_vencido: 'Documentos vencidos',
+  doc_por_vencer: 'Documentos por vencer',
+  doc_semanal: 'Resumen semanal de documentos',
+};
+const ORDEN_TIPOS = Object.keys(TIPOS);
+const AVISOS_POR_TARJETA = 4;
+
+// Cambio de vista: primero se desvanece lo actual (SALIDA_MS) y luego la vista
+// nueva entra con un desplazamiento corto, tarjeta por tarjeta.
+const SALIDA_MS = 220;
+const SUAVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const entrar = keyframes`
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+`;
+const aparecer = keyframes`
+  from { opacity: 0; }
+  to   { opacity: 1; }
+`;
+const ESCALONADO_SX = {
+  '& > *': { animation: `${entrar} 0.6s ${SUAVE} backwards` },
+  ...Object.fromEntries(
+    Array.from({ length: 12 }, (_, i) => [`& > *:nth-of-type(${i + 1})`, { animationDelay: `${i * 60}ms` }])
+  ),
+};
+
+const IDIOMA_KEY = 'ima-home-idioma';
+const leerIdioma = () => {
+  try {
+    return localStorage.getItem(IDIOMA_KEY) === 'en' ? 'en' : 'es';
+  } catch {
+    return 'es';
+  }
+};
+
+const haceCuanto = (createdAt) => {
+  const fecha = new Date(String(createdAt).replace(' ', 'T'));
+  const min = Math.round((Date.now() - fecha.getTime()) / 60000);
+  if (Number.isNaN(min)) return '';
+  if (min < 1) return 'Justo ahora';
+  if (min < 60) return `Hace ${min} min`;
+  const hrs = Math.round(min / 60);
+  if (hrs < 24) return `Hace ${hrs} h`;
+  return fecha.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+};
+
+const ResumenTipo = ({ titulo, avisos, abrir }) => {
+  const { aspecto } = avisos[0];
+  const Icono = aspecto.icono;
+  const sinLeer = avisos.filter((a) => !a.leida).length;
+
+  return (
+    <Paper elevation={0} sx={CARD_SX}>
+      <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
+        <Box sx={{ ...ICON_BOX_SX, bgcolor: aspecto.fondo, color: aspecto.color }}><Icono /></Box>
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography variant="overline" sx={SECTION_LABEL_SX}>
+            {avisos.length} {avisos.length === 1 ? 'aviso' : 'avisos'}
+          </Typography>
+          <Typography variant="h6" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={{ lineHeight: 1.2 }} noWrap>
+            {titulo}
+          </Typography>
+        </Box>
+        {sinLeer > 0 && (
+          <Chip
+            label={`${sinLeer} sin leer`}
+            size="small"
+            sx={{ fontWeight: 700, fontSize: '0.7rem', bgcolor: '#eff6ff', color: '#1d4ed8', flexShrink: 0 }}
+          />
+        )}
+      </Stack>
+
+      <Stack divider={<Divider sx={{ borderColor: '#f1f5f9' }} />}>
+        {avisos.slice(0, AVISOS_POR_TARJETA).map((a) => (
+          <ButtonBase
+            key={a.id}
+            onClick={() => abrir?.(a)}
+            sx={{
+              display: 'flex', alignItems: 'flex-start', gap: 1, textAlign: 'left',
+              py: 1, px: 1, mx: -1, borderRadius: 1.5,
+              '&:hover': { bgcolor: '#f8fafc' },
+            }}
+          >
+            <Box
+              sx={{
+                width: 7, height: 7, borderRadius: '50%', mt: 0.85, flexShrink: 0,
+                bgcolor: a.leida ? 'transparent' : '#2563eb',
+              }}
+            />
+            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+              <Typography variant="body2" fontWeight={a.leida ? 600 : 800} color="#0f172a" noWrap>
+                {a.titulo}
+              </Typography>
+              {a.subtitulo && (
+                <Typography variant="caption" color="#64748b" noWrap sx={{ display: 'block' }}>
+                  {a.subtitulo}
+                </Typography>
+              )}
+            </Box>
+            <Typography variant="caption" color="#94a3b8" whiteSpace="nowrap" sx={{ mt: 0.25 }}>
+              {haceCuanto(a.created_at)}
+            </Typography>
+          </ButtonBase>
+        ))}
+      </Stack>
+
+      {avisos.length > AVISOS_POR_TARJETA && (
+        <Typography variant="caption" color="#94a3b8" sx={{ mt: 1, fontWeight: 600 }}>
+          y {avisos.length - AVISOS_POR_TARJETA} más en la campana de notificaciones
+        </Typography>
+      )}
+    </Paper>
+  );
+};
+
+const ResumenAvisos = () => {
+  const avisos = useAvisosStore((e) => e.avisos);
+  const abrir = useAvisosStore((e) => e.abrir);
+
+  const grupos = useMemo(() => {
+    const porTipo = new Map();
+    avisos.forEach((a) => {
+      if (!porTipo.has(a.tipo)) porTipo.set(a.tipo, []);
+      porTipo.get(a.tipo).push(a);
+    });
+    const posicion = (tipo) => (ORDEN_TIPOS.includes(tipo) ? ORDEN_TIPOS.indexOf(tipo) : ORDEN_TIPOS.length);
+    return [...porTipo.entries()]
+      .sort(([a], [b]) => posicion(a) - posicion(b))
+      .map(([tipo, lista]) => ({ tipo, titulo: TIPOS[tipo] || 'Otros avisos', lista }));
+  }, [avisos]);
+
+  if (grupos.length === 0) {
+    return (
+      <Box sx={ESCALONADO_SX}>
+        <Paper elevation={0} sx={{ ...CARD_SX, alignItems: 'center', textAlign: 'center', py: 6 }}>
+          <Box sx={{ ...ICON_BOX_SX, width: 52, height: 52, bgcolor: '#f1f5f9', color: '#94a3b8', mb: 1.5 }}>
+            <NotificationsNoneIcon />
+          </Box>
+          <Typography fontWeight={800} color="#0f172a">No tienes notificaciones</Typography>
+          <Typography sx={{ ...BODY_SX, mt: 0.5 }}>
+            Aquí verás un resumen de los avisos que recibas, separados por tipo.
+          </Typography>
+        </Paper>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ ...MOSAIC_SX, ...ESCALONADO_SX }}>
+      {grupos.map(({ tipo, titulo, lista }) => (
+        <ResumenTipo key={tipo} titulo={titulo} avisos={lista} abrir={abrir} />
+      ))}
+    </Box>
+  );
+};
+
 const CardHeader = ({ icon, accent, tint, eyebrow, title }) => (
   <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
     <Box sx={{ ...ICON_BOX_SX, bgcolor: tint, color: accent }}>{icon}</Box>
@@ -57,7 +228,7 @@ const CardHeader = ({ icon, accent, tint, eyebrow, title }) => (
   </Stack>
 );
 
-const PolicyCard = ({ icon, accent, tint, title, teaser, onClick }) => (
+const PolicyCard = ({ icon, accent, tint, eyebrow, title, teaser, cta, onClick }) => (
   <ButtonBase
     onClick={onClick}
     sx={{
@@ -74,7 +245,7 @@ const PolicyCard = ({ icon, accent, tint, title, teaser, onClick }) => (
       className="policy-paper"
       sx={{ ...CARD_SX, transition: 'border-color 0.15s, box-shadow 0.15s' }}
     >
-      <CardHeader icon={icon} accent={accent} tint={tint} eyebrow="Política" title={title} />
+      <CardHeader icon={icon} accent={accent} tint={tint} eyebrow={eyebrow} title={title} />
 
       <Typography sx={{ ...BODY_SX, flexGrow: 1 }}>{teaser}</Typography>
 
@@ -83,7 +254,7 @@ const PolicyCard = ({ icon, accent, tint, title, teaser, onClick }) => (
         className="policy-cta"
         sx={{ mt: 1.5, color: '#94a3b8', fontWeight: 700, fontSize: '0.78rem', transition: 'color 0.15s, gap 0.15s' }}
       >
-        Leer completa <ArrowForwardIcon sx={{ fontSize: 15 }} />
+        {cta} <ArrowForwardIcon sx={{ fontSize: 15 }} />
       </Stack>
     </Paper>
   </ButtonBase>
@@ -104,9 +275,83 @@ const PolicyDialogHeader = ({ icon, accent, tint, title, onClose }) => (
   </Stack>
 );
 
+const POLITICAS = [
+  { clave: 'general', icon: <MenuBookOutlinedIcon />, accent: '#4338ca', tint: '#eef2ff' },
+  { clave: 'calidad', icon: <FactCheckOutlinedIcon />, accent: '#b45309', tint: '#fef3c7' },
+  { clave: 'seguridad', icon: <NoCrashOutlinedIcon />, accent: '#0f766e', tint: '#f0fdfa' },
+];
+
+const PARRAFO_DIALOGO_SX = { ...BODY_SX, fontSize: '0.925rem' };
+
+const SelectorIdioma = ({ idioma, onChange }) => (
+  <Stack
+    direction="row"
+    alignItems="center"
+    sx={{
+      position: 'absolute', top: { xs: 12, sm: 16 }, right: { xs: 12, sm: 16 }, zIndex: 1,
+      bgcolor: 'rgba(255,255,255,0.08)', borderRadius: 2, backdropFilter: 'blur(4px)', p: 0.25,
+    }}
+  >
+  <TranslateIcon sx={{ fontSize: 15, color: 'rgba(226,232,240,0.7)', mx: 0.5 }} />
+  <ToggleButtonGroup
+    exclusive
+    size="small"
+    value={idioma}
+    onChange={(_, v) => v && onChange(v)}
+    aria-label="Idioma"
+    sx={{
+      '& .MuiToggleButton-root': {
+        border: 'none', color: 'rgba(226,232,240,0.7)', fontWeight: 700, fontSize: '0.72rem',
+        px: 1.1, py: 0.4, borderRadius: '6px !important', transition: 'background-color .25s, color .25s',
+        '&:hover': { bgcolor: 'rgba(255,255,255,0.12)' },
+      },
+      '& .Mui-selected': { bgcolor: '#fff !important', color: '#0f172a !important' },
+    }}
+  >
+    <ToggleButton value="es">ES</ToggleButton>
+    <ToggleButton value="en">EN</ToggleButton>
+  </ToggleButtonGroup>
+  </Stack>
+);
+
 export const Welcome = () => {
+  const [verPoliticas, setVerPoliticas] = useState(false);
+  const [saliendo, setSaliendo] = useState(false);
+  const [idioma, setIdioma] = useState(leerIdioma);
+  // La política se conserva al cerrar para que el diálogo no se vacíe mientras se desvanece.
   const [openPolicy, setOpenPolicy] = useState(null);
-  const closePolicy = () => setOpenPolicy(null);
+  const [dialogoAbierto, setDialogoAbierto] = useState(false);
+  const temporizador = useRef(null);
+  const t = TEXTOS[idioma];
+  const closePolicy = () => setDialogoAbierto(false);
+
+  useEffect(() => () => clearTimeout(temporizador.current), []);
+
+  const cambiarIdioma = (nuevo) => {
+    setIdioma(nuevo);
+    try {
+      localStorage.setItem(IDIOMA_KEY, nuevo);
+    } catch {
+      // Sin localStorage el idioma solo dura mientras la pantalla esté abierta.
+    }
+  };
+
+  const alternarVista = () => {
+    if (saliendo) return;
+    setSaliendo(true);
+    temporizador.current = setTimeout(() => {
+      setVerPoliticas((v) => !v);
+      setSaliendo(false);
+    }, SALIDA_MS);
+  };
+
+  const desvanecer = {
+    transition: `opacity ${SALIDA_MS}ms ease, transform ${SALIDA_MS}ms ease`,
+    opacity: saliendo ? 0 : 1,
+  };
+
+  const dialogo = POLITICAS.find((p) => p.clave === openPolicy);
+  const textoDialogo = dialogo && t[dialogo.clave];
 
   return (
     /* Sin padding ni minHeight: DashboardLayout ya los aplica y es quien hace scroll. */
@@ -127,245 +372,159 @@ export const Welcome = () => {
             pointerEvents: 'none',
           }}
         />
-        <Box sx={{ position: 'relative' }}>
-          <Box
-            component="img"
-            src={logoWhite}
-            alt="IMA EXPRESS"
-            sx={{ height: { xs: 26, sm: 30, lg: 34 }, mb: { xs: 1.5, lg: 2 }, objectFit: 'contain' }}
-          />
-          <Typography
-            variant="overline"
-            sx={{ color: 'rgba(226,232,240,0.65)', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.68rem', display: 'block', lineHeight: 1 }}
-          >
-            Quiénes somos
-          </Typography>
-          <Typography
-            variant="h3"
-            fontWeight={800}
-            letterSpacing="-0.02em"
-            sx={{ color: '#fff', mt: 0.75, fontSize: { xs: '1.45rem', sm: '1.65rem', lg: '1.9rem' } }}
-          >
-            Bienvenido a IMA EXPRESS
-          </Typography>
-          <Typography
-            sx={{ color: 'rgba(226,232,240,0.75)', mt: 0.75, maxWidth: 680, lineHeight: 1.55, fontSize: '0.875rem' }}
-          >
-            Nuestra misión, visión y valores, y las políticas que guían cada una de
-            nuestras operaciones en México y Estados Unidos. Toca una política para leerla completa.
-          </Typography>
-        </Box>
-      </Paper>
 
-      <Box sx={MOSAIC_SX}>
+        <SelectorIdioma idioma={idioma} onChange={cambiarIdioma} />
 
-        <Paper elevation={0} sx={CARD_SX}>
-          <CardHeader
-            icon={<RouteOutlinedIcon />}
-            accent="#4338ca"
-            tint="#eef2ff"
-            eyebrow="Nuestro propósito"
-            title="Misión"
-          />
-          <Typography sx={BODY_SX}>
-            Brindar servicios de transporte de carga seguros, confiables y eficientes, generando
-            valor para nuestros clientes, colaboradores y socios comerciales mediante un servicio
-            profesional y de calidad.
-          </Typography>
-        </Paper>
-
-        <Paper elevation={0} sx={CARD_SX}>
-          <CardHeader
-            icon={<SignpostOutlinedIcon />}
-            accent="#0f766e"
-            tint="#f0fdfa"
-            eyebrow="Hacia dónde vamos"
-            title="Visión"
-          />
-          <Typography sx={BODY_SX}>
-            Ser una empresa de transporte donde las personas se sientan motivadas a dar lo mejor,
-            construyendo relaciones sólidas con clientes y proveedores para generar valor mutuo y
-            alcanzar un crecimiento sostenible.
-          </Typography>
-        </Paper>
-
-        <Paper elevation={0} sx={CARD_SX}>
-          <CardHeader
-            icon={<FoundationOutlinedIcon />}
-            accent="#b45309"
-            tint="#fef3c7"
-            eyebrow="Lo que nos define"
-            title="Valores"
-          />
-          <Stack direction="row" flexWrap="wrap" gap={0.75} sx={{ mb: 1.5 }}>
-            {['Seguridad', 'Responsabilidad', 'Honestidad', 'Compromiso', 'Trabajo en equipo', 'Calidad'].map((valor) => (
-              <Chip
-                key={valor}
-                label={valor}
-                size="small"
-                sx={{
-                  fontWeight: 700, fontSize: '0.72rem', bgcolor: '#f1f5f9',
-                  color: '#334155', border: '1px solid #e2e8f0',
-                }}
-              />
-            ))}
-          </Stack>
-          <Typography sx={BODY_SX}>
-            En IMA EXPRESS creemos en la seguridad, responsabilidad, honestidad, compromiso, trabajo
-            en equipo y calidad. Estos valores guían nuestra forma de trabajar, nuestras decisiones
-            y la manera en que construimos relaciones con nuestros colaboradores, clientes y socios
-            comerciales.
-          </Typography>
-        </Paper>
-
-        <PolicyCard
-          icon={<MenuBookOutlinedIcon />}
-          accent="#4338ca"
-          tint="#eef2ff"
-          title="Política General"
-          teaser="Nuestro compromiso con un servicio seguro, puntual y transparente, en cumplimiento con las leyes de México y Estados Unidos."
-          onClick={() => setOpenPolicy('general')}
-        />
-
-        <PolicyCard
-          icon={<FactCheckOutlinedIcon />}
-          accent="#b45309"
-          tint="#fef3c7"
-          title="Política de Calidad"
-          teaser="Cómo aseguramos un servicio confiable y consistente que cumpla con los requisitos y expectativas de nuestros clientes."
-          onClick={() => setOpenPolicy('calidad')}
-        />
-
-        <PolicyCard
-          icon={<NoCrashOutlinedIcon />}
-          accent="#0f766e"
-          tint="#f0fdfa"
-          title="Política de Seguridad"
-          teaser="Las reglas que previenen accidentes y reducen riesgos en cada viaje, incluido el anexo de mantenimiento de unidades."
-          onClick={() => setOpenPolicy('seguridad')}
-        />
-
-      </Box>
-
-      <Dialog open={openPolicy === 'general'} onClose={closePolicy} maxWidth="md" fullWidth scroll="paper" PaperProps={{ sx: { borderRadius: 3 } }}>
-        <DialogContent sx={{ p: { xs: 3, md: 4.5 } }}>
-          <PolicyDialogHeader icon={<MenuBookOutlinedIcon />} accent="#4338ca" tint="#eef2ff" title="Política General" onClose={closePolicy} />
-          <Divider sx={{ borderColor: '#f1f5f9', mb: 2.5 }} />
-
-          <Typography sx={{ ...BODY_SX, fontSize: '0.925rem', mb: 2.5 }}>
-            IMA EXPRESS LLC se compromete a proporcionar servicios de transporte de carga de manera
-            segura, puntual, profesional, responsable y transparente, cumpliendo con las leyes,
-            regulaciones y requisitos aplicables en México y Estados Unidos. La empresa establecerá
-            y mantendrá los controles y procedimientos necesarios para asegurar que sus operaciones
-            se desarrollen de manera consistente, ordenada y responsable.
-          </Typography>
-
-          <Typography sx={{ ...BODY_SX, fontSize: '0.925rem' }}>
-            IMA EXPRESS LLC trabajará continuamente para proteger la integridad de la mercancía, los
-            colaboradores, los equipos, los clientes y la información que se encuentre bajo su
-            responsabilidad. Asimismo, promoverá una cultura de mejora continua en todas sus
-            operaciones, fomentando la toma de decisiones responsable, la comunicación efectiva, el
-            cumplimiento de los requisitos aplicables y el uso adecuado de los recursos de la
-            empresa.
-          </Typography>
-
-          <Stack direction="row" justifyContent="flex-end" sx={{ mt: 3.5 }}>
-            <Button onClick={closePolicy} variant="contained" sx={CLOSE_BTN_SX}>Cerrar</Button>
-          </Stack>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={openPolicy === 'calidad'} onClose={closePolicy} maxWidth="md" fullWidth scroll="paper" PaperProps={{ sx: { borderRadius: 3 } }}>
-        <DialogContent sx={{ p: { xs: 3, md: 4.5 } }}>
-          <PolicyDialogHeader icon={<FactCheckOutlinedIcon />} accent="#b45309" tint="#fef3c7" title="Política de Calidad" onClose={closePolicy} />
-          <Divider sx={{ borderColor: '#f1f5f9', mb: 2.5 }} />
-
-          <Typography sx={{ ...BODY_SX, fontSize: '0.925rem', mb: 2.5 }}>
-            IMA EXPRESS LLC está comprometida con proporcionar servicios de transporte que cumplan
-            de manera consistente con los requisitos y expectativas de nuestros clientes. Para
-            nosotros, la calidad significa ofrecer un servicio confiable, puntual, profesional y
-            seguro, acompañado de una comunicación adecuada durante las diferentes etapas del
-            proceso de transporte.
-          </Typography>
-
-          <Typography sx={{ ...BODY_SX, fontSize: '0.925rem' }}>
-            La empresa evaluará y mejorará continuamente sus procesos con el objetivo de reducir
-            incidentes, retrasos, fallas en el servicio y reclamaciones de los clientes. Se
-            promoverá una cultura de responsabilidad y mejora continua en la que cada colaborador
-            comprenda el impacto que tiene su trabajo en la calidad del servicio y en la
-            satisfacción del cliente. Nuestro objetivo es establecer y mantener relaciones
-            comerciales de largo plazo mediante el cumplimiento de nuestros compromisos y la
-            prestación constante de un servicio de transporte confiable.
-          </Typography>
-
-          <Stack direction="row" justifyContent="flex-end" sx={{ mt: 3.5 }}>
-            <Button onClick={closePolicy} variant="contained" sx={CLOSE_BTN_SX}>Cerrar</Button>
-          </Stack>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={openPolicy === 'seguridad'} onClose={closePolicy} maxWidth="md" fullWidth scroll="paper" PaperProps={{ sx: { borderRadius: 3 } }}>
-        <DialogContent sx={{ p: { xs: 3, md: 4.5 } }}>
-          <PolicyDialogHeader icon={<NoCrashOutlinedIcon />} accent="#0f766e" tint="#f0fdfa" title="Política de Seguridad" onClose={closePolicy} />
-          <Divider sx={{ borderColor: '#f1f5f9', mb: 2.5 }} />
-
-          <Typography sx={{ ...BODY_SX, fontSize: '0.925rem', mb: 2.5 }}>
-            La seguridad es una prioridad fundamental para IMA EXPRESS LLC y debe estar presente en
-            todas nuestras operaciones. La empresa está comprometida con prevenir accidentes y
-            reducir riesgos mediante la capacitación del personal, la correcta operación de las
-            unidades, el cumplimiento de las regulaciones aplicables y la mejora continua de
-            nuestros procesos.
-          </Typography>
-
-          <Typography sx={{ ...BODY_SX, fontSize: '0.925rem' }}>
-            Todos los operadores deberán realizar las inspecciones correspondientes antes, durante y
-            después de cada viaje, reportar inmediatamente cualquier falla o condición insegura,
-            respetar los límites de velocidad, utilizar el cinturón de seguridad y cumplir con las
-            Horas de Servicio aplicables. Queda prohibido conducir bajo los efectos del alcohol,
-            drogas o cualquier sustancia que pueda afectar la capacidad del operador. Cuando se
-            opere en Estados Unidos, deberán cumplirse las regulaciones federales aplicables,
-            incluyendo HOS y ELD cuando corresponda.
-          </Typography>
-
-          <Box sx={{ mt: 3.5, p: 3, borderRadius: 2, bgcolor: '#fafbfc', border: '1px solid #e2e8f0' }}>
-            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2 }}>
-              <Box sx={{ ...ICON_BOX_SX, bgcolor: '#f0fdfa', color: '#0f766e' }}>
-                <TireRepairOutlinedIcon />
-              </Box>
-              <Box>
-                <Typography variant="overline" sx={SECTION_LABEL_SX}>Anexo</Typography>
-                <Typography variant="subtitle1" fontWeight={700} color="#0f172a" sx={{ lineHeight: 1.2 }}>
-                  Seguridad y Mantenimiento
-                </Typography>
-              </Box>
-            </Stack>
-
-            <Typography sx={{ ...BODY_SX, mb: 2 }}>
-              El mantenimiento adecuado de nuestras unidades es parte esencial de la seguridad de IMA
-              EXPRESS LLC. Mantener los vehículos en buenas condiciones mecánicas permite prevenir
-              riesgos, reducir fallas durante los viajes y proteger al operador, la mercancía y a
-              terceros. Por esta razón, las actividades de mantenimiento preventivo y correctivo
-              deberán realizarse de manera oportuna y mantenerse debidamente documentadas.
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          alignItems={{ xs: 'flex-start', md: 'center' }}
+          spacing={{ xs: 2.5, md: 4 }}
+          sx={{ position: 'relative' }}
+        >
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Box
+              component="img"
+              src={logoWhite}
+              alt="IMA EXPRESS"
+              sx={{ height: { xs: 26, sm: 30, lg: 34 }, mb: { xs: 1.5, lg: 2 }, objectFit: 'contain' }}
+            />
+            <Typography
+              variant="overline"
+              sx={{ color: 'rgba(226,232,240,0.65)', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.68rem', display: 'block', lineHeight: 1 }}
+            >
+              {t.quienesSomos}
             </Typography>
-
-            <Typography sx={{ ...BODY_SX, mb: 2 }}>
-              IMA EXPRESS LLC realizará inspecciones y servicios de mantenimiento de manera
-              programada, dando especial atención a componentes críticos como llantas, frenos,
-              suspensión, luces, sistemas eléctricos y motor. Cualquier unidad que presente una
-              condición que pueda representar un riesgo deberá ser retirada de operación hasta ser
-              inspeccionada y, cuando corresponda, reparada y autorizada para regresar al servicio.
+            <Typography
+              variant="h3"
+              fontWeight={800}
+              letterSpacing="-0.02em"
+              sx={{ color: '#fff', mt: 0.75, fontSize: { xs: '1.45rem', sm: '1.65rem', lg: '1.9rem' } }}
+            >
+              {t.bienvenida}
             </Typography>
-
-            <Typography sx={BODY_SX}>
-              El objetivo de estas acciones es prevenir incidentes, reducir fallas en carretera,
-              mejorar la disponibilidad de la flotilla y garantizar operaciones seguras y confiables.
+            <Typography
+              key={`${verPoliticas}-${idioma}`}
+              sx={{
+                color: 'rgba(226,232,240,0.75)', mt: 0.75, maxWidth: 680, lineHeight: 1.55, fontSize: '0.875rem',
+                animation: `${aparecer} 0.5s ease backwards`, ...desvanecer,
+              }}
+            >
+              {verPoliticas ? t.introPoliticas : t.introAvisos}
             </Typography>
           </Box>
 
-          <Stack direction="row" justifyContent="flex-end" sx={{ mt: 3.5 }}>
-            <Button onClick={closePolicy} variant="contained" sx={CLOSE_BTN_SX}>Cerrar</Button>
-          </Stack>
-        </DialogContent>
+          <Button
+            onClick={alternarVista}
+            variant="contained"
+            sx={{
+              flexShrink: 0, bgcolor: '#fff', color: '#0f172a', fontWeight: 700,
+              textTransform: 'none', borderRadius: 2, px: 2.5, py: 1.1, boxShadow: 'none',
+              transition: `background-color .25s, box-shadow .25s ${SUAVE}`,
+              '&:hover': { bgcolor: '#e2e8f0', boxShadow: '0 6px 16px rgba(0,0,0,0.25)' },
+            }}
+          >
+            <Stack
+              key={`${verPoliticas}-${idioma}`}
+              direction="row" alignItems="center" gap={1}
+              sx={{ animation: `${aparecer} 0.45s ease backwards`, ...desvanecer }}
+            >
+              {verPoliticas && <ArrowBackIcon sx={{ fontSize: 18 }} />}
+              {verPoliticas ? t.volver : t.verPoliticas}
+              {!verPoliticas && <ArrowForwardIcon sx={{ fontSize: 18 }} />}
+            </Stack>
+          </Button>
+        </Stack>
+      </Paper>
+
+      {/* La key monta de nuevo la vista para que sus tarjetas vuelvan a entrar escalonadas. */}
+      <Box key={verPoliticas ? 'politicas' : 'avisos'} sx={desvanecer}>
+        {!verPoliticas ? <ResumenAvisos /> : (
+          <Box sx={{ ...MOSAIC_SX, ...ESCALONADO_SX }}>
+
+            <Paper elevation={0} sx={CARD_SX}>
+              <CardHeader icon={<RouteOutlinedIcon />} accent="#4338ca" tint="#eef2ff" eyebrow={t.mision.eyebrow} title={t.mision.titulo} />
+              <Typography sx={BODY_SX}>{t.mision.texto}</Typography>
+            </Paper>
+
+            <Paper elevation={0} sx={CARD_SX}>
+              <CardHeader icon={<SignpostOutlinedIcon />} accent="#0f766e" tint="#f0fdfa" eyebrow={t.vision.eyebrow} title={t.vision.titulo} />
+              <Typography sx={BODY_SX}>{t.vision.texto}</Typography>
+            </Paper>
+
+            <Paper elevation={0} sx={CARD_SX}>
+              <CardHeader icon={<FoundationOutlinedIcon />} accent="#b45309" tint="#fef3c7" eyebrow={t.valores.eyebrow} title={t.valores.titulo} />
+              <Stack direction="row" flexWrap="wrap" gap={0.75} sx={{ mb: 1.5 }}>
+                {t.valores.lista.map((valor) => (
+                  <Chip
+                    key={valor}
+                    label={valor}
+                    size="small"
+                    sx={{
+                      fontWeight: 700, fontSize: '0.72rem', bgcolor: '#f1f5f9',
+                      color: '#334155', border: '1px solid #e2e8f0',
+                    }}
+                  />
+                ))}
+              </Stack>
+              <Typography sx={BODY_SX}>{t.valores.texto}</Typography>
+            </Paper>
+
+            {POLITICAS.map(({ clave, icon, accent, tint }) => (
+              <PolicyCard
+                key={clave}
+                icon={icon}
+                accent={accent}
+                tint={tint}
+                eyebrow={t.politica}
+                title={t[clave].titulo}
+                teaser={t[clave].resumen}
+                cta={t.leerCompleta}
+                onClick={() => { setOpenPolicy(clave); setDialogoAbierto(true); }}
+              />
+            ))}
+
+          </Box>
+        )}
+      </Box>
+
+      <Dialog open={dialogoAbierto && Boolean(dialogo)} onClose={closePolicy} maxWidth="md" fullWidth scroll="paper" PaperProps={{ sx: { borderRadius: 3 } }}>
+        {dialogo && (
+          <DialogContent sx={{ p: { xs: 3, md: 4.5 } }}>
+            <PolicyDialogHeader icon={dialogo.icon} accent={dialogo.accent} tint={dialogo.tint} title={textoDialogo.titulo} onClose={closePolicy} />
+            <Divider sx={{ borderColor: '#f1f5f9', mb: 2.5 }} />
+
+            <Stack spacing={2.5}>
+              {textoDialogo.parrafos.map((p) => (
+                <Typography key={p.slice(0, 24)} sx={PARRAFO_DIALOGO_SX}>{p}</Typography>
+              ))}
+            </Stack>
+
+            {textoDialogo.anexo && (
+              <Box sx={{ mt: 3.5, p: 3, borderRadius: 2, bgcolor: '#fafbfc', border: '1px solid #e2e8f0' }}>
+                <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2 }}>
+                  <Box sx={{ ...ICON_BOX_SX, bgcolor: '#f0fdfa', color: '#0f766e' }}>
+                    <TireRepairOutlinedIcon />
+                  </Box>
+                  <Box>
+                    <Typography variant="overline" sx={SECTION_LABEL_SX}>{textoDialogo.anexo.eyebrow}</Typography>
+                    <Typography variant="subtitle1" fontWeight={700} color="#0f172a" sx={{ lineHeight: 1.2 }}>
+                      {textoDialogo.anexo.titulo}
+                    </Typography>
+                  </Box>
+                </Stack>
+                <Stack spacing={2}>
+                  {textoDialogo.anexo.parrafos.map((p) => (
+                    <Typography key={p.slice(0, 24)} sx={BODY_SX}>{p}</Typography>
+                  ))}
+                </Stack>
+              </Box>
+            )}
+
+            <Stack direction="row" justifyContent="flex-end" sx={{ mt: 3.5 }}>
+              <Button onClick={closePolicy} variant="contained" sx={CLOSE_BTN_SX}>{t.cerrar}</Button>
+            </Stack>
+          </DialogContent>
+        )}
       </Dialog>
     </Box>
   );

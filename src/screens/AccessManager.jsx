@@ -3,7 +3,7 @@ import Flashy from '@pablotheblink/flashyjs';
 import { useAuthStore } from '../store/useAuthStore';
 import { GESTOR_ACCESOS_DRIVERS, menuItemsConfig } from '../config/menuConfig';
 import TableUser from '../components/TableUser';
-import { isDriver, PERMISOS_MOVILES_DE_DRIVER } from '../utils/usuarios';
+import { isDriver, permisosMovilesPara } from '../utils/usuarios';
 import AccessDrawer from '../components/AccessDrawer';
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
 import {
@@ -102,8 +102,10 @@ const ProfileAccessManager = () => {
 
     const handleToggleFeature = async (userId, featureId, plataform, enabled) => {
         const permiso = featuresMobile.find(f => f.feature_id === featureId);
-        if (plataform !== 'Desktop' && enabled && isDriver(selectedUser?.type) && !PERMISOS_MOVILES_DE_DRIVER.includes(permiso?.feature_key)) {
-            return Flashy.error('A los Drivers solo se les da Mis viajes y Mis pagos.');
+        if (plataform !== 'Desktop' && enabled && permiso && permisosMovilesPara([permiso], selectedUser?.type).length === 0) {
+            return Flashy.error(isDriver(selectedUser?.type)
+                ? 'A los Drivers solo se les da Mis viajes y Mis pagos.'
+                : 'Mis viajes y Mis pagos son solo para Drivers.');
         }
         const updater = (features) => features.map(f => f.feature_id === featureId ? { ...f, enabled: enabled ? 1 : 0 } : f);
         if (plataform === 'Desktop') setFeaturesDesktop(prev => updater(prev));

@@ -14,9 +14,10 @@ describe('permisosMovilesPara', () => {
     expect(permisosMovilesPara(moviles, 'Driver').map((f) => f.feature_key)).toEqual(['mis_viajes', 'mis_pagos']);
     expect(permisosMovilesPara(moviles, ' driver ').map((f) => f.feature_key)).toEqual(['mis_viajes', 'mis_pagos']);
   });
-  it('a los demás tipos les deja todos', () => {
-    expect(permisosMovilesPara(moviles, 'Administrativo')).toHaveLength(5);
-    expect(permisosMovilesPara(moviles, 'Admin')).toHaveLength(5);
+  it('a los demás tipos les quita Mis viajes y Mis pagos', () => {
+    const resto = ['nuevo_gasto', 'tracking', 'mobile_viajes_admin'];
+    expect(permisosMovilesPara(moviles, 'Administrativo').map((f) => f.feature_key)).toEqual(resto);
+    expect(permisosMovilesPara(moviles, 'Admin').map((f) => f.feature_key)).toEqual(resto);
   });
   it('sin lista devuelve vacío', () => {
     expect(permisosMovilesPara(undefined, 'Driver')).toEqual([]);
