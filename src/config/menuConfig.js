@@ -198,6 +198,14 @@ export const menuItemsConfig = [
         group: "Pestañas del Administrador de Viajes",
       },
       {
+        name: "Responder encuesta Después del viaje",
+        featureKey: "encuesta_viaje_despues_responder",
+        route: null,
+        hideInSidebar: true,
+        rolesPermitidos: [],
+        group: "Encuestas",
+      },
+      {
         name: "Visibilidad Global de Viajes",
         featureKey: "view_all_trips",
         route: null,
@@ -282,6 +290,12 @@ export const menuItemsConfig = [
         rolesPermitidos: ["admin", "dev"],
       },
     ],
+  },
+  {
+    name: "Encuestas",
+    featureKey: "encuestas_ver",
+    route: "/encuestas",
+    rolesPermitidos: [],
   },
   {
     name: "Bitácora",

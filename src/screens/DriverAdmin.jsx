@@ -11,6 +11,9 @@ import RequirementConfigModal from '../components/DriverAdmin/RequirementConfigM
 import DriverMasterFormModal from '../components/DriverAdmin/DriverMasterFormModal';
 
 import { useAuthStore } from '../store/useAuthStore';
+import { obtenerCalificaciones } from '../services/encuestas';
+import DialogoCalificacion from '../components/Encuestas/DialogoCalificacion';
+import { indicePorSujeto } from '../utils/encuestas';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'drivers_v2.php';
@@ -20,6 +23,8 @@ const DriverAdmin = () => {
   const [loading, setLoading] = useState(true);
   const [drivers, setDrivers] = useState([]);
   const [configFields, setConfigFields] = useState([]);
+  const [calificaciones, setCalificaciones] = useState(() => new Map());
+  const [calificando, setCalificando] = useState(null);
   const [search, setSearch] = useState('');
   
   // Paginación y Vistas
@@ -66,6 +71,12 @@ const DriverAdmin = () => {
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
+  useEffect(() => {
+    obtenerCalificaciones('conductor')
+      .then(lista => setCalificaciones(indicePorSujeto(lista)))
+      .catch(() => setCalificaciones(new Map()));
+  }, []);
 
   // ==========================================
   // LÓGICA DE NEGOCIO (Controladores)
@@ -252,7 +263,15 @@ const DriverAdmin = () => {
       <DriverTable 
           filteredDrivers={filteredDrivers} visibleConfigFields={visibleConfigFields} 
           page={page} setPage={setPage} rowsPerPage={rowsPerPage} setRowsPerPage={setRowsPerPage} 
-          openDriverEditor={openDriverEditor} handleOpenBaja={handleOpenBaja} 
+          openDriverEditor={openDriverEditor} handleOpenBaja={handleOpenBaja}
+          calificaciones={calificaciones}
+          onVerCalificacion={setCalificando}
+      />
+
+      <DialogoCalificacion
+          sujetoId={calificando?.driver_id}
+          nombre={calificando?.nombre}
+          onClose={() => setCalificando(null)}
       />
 
       {/* MODAL DE BAJAS A AGREGAR ANTES DE CERRAR EL BOX PRINCIPAL */}
