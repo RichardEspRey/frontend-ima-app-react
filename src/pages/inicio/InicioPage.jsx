@@ -17,6 +17,7 @@ import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import TranslateIcon from '@mui/icons-material/Translate';
+import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
 import { agruparAvisosPorFamilia, useAvisosPublicados } from '../../features/notifications';
 import { TEXTOS } from './textosInicio';
 
@@ -49,7 +50,13 @@ const CLOSE_BTN_SX = {
   '&:hover': { bgcolor: COLOR.TINTA_CLARA, boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
 };
 
-const FAMILIAS_SX = { ...MOSAIC_SX, alignItems: 'start' };
+const AREA_AVISOS_SX = {
+  display: 'grid',
+  gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' },
+  gap: { xs: 2, lg: 2.5 },
+  alignItems: 'start',
+};
+const COLUMNA_SX = { display: 'flex', flexDirection: 'column', gap: { xs: 2, lg: 2.5 }, minWidth: 0 };
 const AVISOS_POR_TARJETA = 4;
 
 const SALIDA_MS = 220;
@@ -155,15 +162,26 @@ const SeccionAvisos = ({ grupo, abierta, onAlternar, abrir }) => {
           <Typography variant="body2" fontWeight={700} color={COLOR.TINTA} noWrap>
             {grupo.titulo}
           </Typography>
-          {sinLeer > 0 && (
-            <Typography variant="caption" fontWeight={700} color={COLOR.INFO} sx={{ display: 'block', lineHeight: 1.2 }}>
-              {sinLeer} sin leer
-            </Typography>
-          )}
+          <Typography variant="caption" color={COLOR.TENUE} sx={{ display: 'block', lineHeight: 1.2 }}>
+            {grupo.avisos.length} {grupo.avisos.length === 1 ? 'aviso' : 'avisos'}
+          </Typography>
         </Box>
-        <Typography variant="h6" fontWeight={800} color={COLOR.TINTA} sx={{ fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
-          {grupo.avisos.length}
-        </Typography>
+        {sinLeer > 0 ? (
+          <Box
+            title={`${sinLeer} sin leer`}
+            sx={{
+              minWidth: 30, height: 26, px: 1, borderRadius: 13, bgcolor: COLOR.INFO, color: COLOR.BLANCO,
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              fontWeight: 800, fontSize: '0.85rem', fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {sinLeer}
+          </Box>
+        ) : (
+          <Typography variant="caption" fontWeight={700} color={COLOR.TENUE} whiteSpace="nowrap">
+            Al día
+          </Typography>
+        )}
         {abierta ? <ExpandLessIcon sx={{ color: COLOR.TENUE }} /> : <ExpandMoreIcon sx={{ color: COLOR.TENUE }} />}
       </ButtonBase>
       <Collapse in={abierta} unmountOnExit>
@@ -179,23 +197,20 @@ const FamiliaAvisos = ({ familia, abrir }) => {
   const [abierta, setAbierta] = useState(null);
 
   return (
-    <Paper elevation={0} sx={{ ...CARD_SX, height: 'auto' }}>
-      <Stack direction="row" alignItems="flex-start" spacing={1.5} sx={{ mb: 1 }}>
-        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography variant="overline" sx={SECTION_LABEL_SX}>
-            {familia.total} {familia.total === 1 ? 'aviso' : 'avisos'}
-          </Typography>
-          <Typography variant="h6" fontWeight={800} color={COLOR.TINTA} letterSpacing="-0.02em" sx={{ lineHeight: 1.2 }} noWrap>
-            {familia.nombre}
-          </Typography>
-        </Box>
-        {familia.sinLeer > 0 && (
-          <Chip
-            label={`${familia.sinLeer} sin leer`}
-            size="small"
-            sx={{ fontWeight: 700, fontSize: '0.7rem', bgcolor: COLOR.INFO_FONDO, color: COLOR.INFO, flexShrink: 0, mt: 0.5 }}
-          />
-        )}
+    <Paper elevation={0} sx={{ ...CARD_SX, height: 'auto', p: { xs: 2, lg: 2.5 } }}>
+      <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.75 }}>
+        <Typography variant="subtitle1" fontWeight={800} color={COLOR.TINTA} letterSpacing="-0.01em" sx={{ flexGrow: 1, minWidth: 0 }} noWrap>
+          {familia.nombre}
+        </Typography>
+        <Chip
+          label={familia.sinLeer > 0 ? `${familia.sinLeer} sin leer` : 'Todo leído'}
+          size="small"
+          sx={{
+            fontWeight: 700, fontSize: '0.7rem', flexShrink: 0,
+            bgcolor: familia.sinLeer > 0 ? COLOR.INFO_FONDO : COLOR.RELLENO,
+            color: familia.sinLeer > 0 ? COLOR.INFO : COLOR.APAGADO,
+          }}
+        />
       </Stack>
       <Stack divider={<Divider sx={{ borderColor: COLOR.RELLENO }} />} sx={{ mx: -1 }}>
         {familia.grupos.map((g) => (
@@ -217,10 +232,23 @@ const ResumenAvisos = () => {
   const abrir = useAvisosPublicados((e) => e.abrir);
 
   const familias = useMemo(() => agruparAvisosPorFamilia(avisos), [avisos]);
+  const sinLeer = familias.reduce((suma, f) => suma + f.sinLeer, 0);
+
+  const encabezado = (
+    <Stack direction="row" alignItems="baseline" justifyContent="space-between" sx={{ px: 0.5, mb: -0.5 }}>
+      <Typography variant="overline" sx={SECTION_LABEL_SX}>Notificaciones</Typography>
+      {sinLeer > 0 && (
+        <Typography variant="caption" fontWeight={700} color={COLOR.INFO}>
+          {sinLeer} sin leer en total
+        </Typography>
+      )}
+    </Stack>
+  );
 
   if (familias.length === 0) {
     return (
-      <Box sx={ESCALONADO_SX}>
+      <Box sx={{ ...COLUMNA_SX, ...ESCALONADO_SX }}>
+        {encabezado}
         <Paper elevation={0} sx={{ ...CARD_SX, alignItems: 'center', textAlign: 'center', py: 6 }}>
           <Box sx={{ ...ICON_BOX_SX, width: 52, height: 52, bgcolor: COLOR.RELLENO, color: COLOR.TENUE, mb: 1.5 }}>
             <NotificationsNoneIcon />
@@ -235,13 +263,34 @@ const ResumenAvisos = () => {
   }
 
   return (
-    <Box sx={{ ...FAMILIAS_SX, ...ESCALONADO_SX }}>
+    <Box sx={{ ...COLUMNA_SX, ...ESCALONADO_SX }}>
+      {encabezado}
       {familias.map((familia) => (
         <FamiliaAvisos key={familia.id} familia={familia} abrir={abrir} />
       ))}
     </Box>
   );
 };
+
+const PanelIndicadores = () => (
+  <Box sx={{ ...COLUMNA_SX, ...ESCALONADO_SX, position: { lg: 'sticky' }, top: { lg: 16 } }}>
+    <Box sx={{ px: 0.5, mb: -0.5 }}>
+      <Typography variant="overline" sx={SECTION_LABEL_SX}>Indicadores</Typography>
+    </Box>
+    <Paper
+      elevation={0}
+      sx={{ ...CARD_SX, alignItems: 'center', textAlign: 'center', py: 6, borderStyle: 'dashed', bgcolor: COLOR.CABECERA }}
+    >
+      <Box sx={{ ...ICON_BOX_SX, width: 52, height: 52, bgcolor: COLOR.RELLENO, color: COLOR.TENUE, mb: 1.5 }}>
+        <InsightsOutlinedIcon />
+      </Box>
+      <Typography fontWeight={800} color={COLOR.TINTA}>Próximamente</Typography>
+      <Typography sx={{ ...BODY_SX, mt: 0.5 }}>
+        Aquí verás los indicadores principales de la operación.
+      </Typography>
+    </Paper>
+  </Box>
+);
 
 const CardHeader = ({ icon, accent, tint, eyebrow, title }) => (
   <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
@@ -472,7 +521,12 @@ export const InicioPage = () => {
       </Paper>
 
       <Box key={verPoliticas ? 'politicas' : 'avisos'} sx={desvanecer}>
-        {!verPoliticas ? <ResumenAvisos /> : (
+        {!verPoliticas ? (
+          <Box sx={AREA_AVISOS_SX}>
+            <ResumenAvisos />
+            <PanelIndicadores />
+          </Box>
+        ) : (
           <Box sx={{ ...MOSAIC_SX, ...ESCALONADO_SX }}>
 
             <Paper elevation={0} sx={CARD_SX}>
