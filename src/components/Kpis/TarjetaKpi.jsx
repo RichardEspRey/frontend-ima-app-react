@@ -39,7 +39,7 @@ const Barras = ({ kpi, meses }) => {
                     {mesLargo(m.mes)}
                   </Typography>
                   <Typography variant="caption" sx={{ display: 'block' }}>
-                    {formatoValor(m.valor)} {kpi.unidad} · {color.etiqueta}
+                    {formatoValor(m.valor, kpi.decimales)} {kpi.unidad} · {color.etiqueta}
                   </Typography>
                 </Box>
               }
@@ -109,7 +109,7 @@ const TarjetaKpi = ({ kpi, onEditar }) => {
             </Typography>
             <Stack direction="row" alignItems="baseline" spacing={0.75}>
               <Typography sx={{ fontSize: '2rem', fontWeight: 800, color: colorActual.texto, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
-                {formatoValor(actual.valor)}
+                {formatoValor(actual.valor, kpi.decimales)}
               </Typography>
               <Typography variant="body2" color="#64748b" fontWeight={600}>{kpi.unidad}</Typography>
             </Stack>
@@ -125,7 +125,7 @@ const TarjetaKpi = ({ kpi, onEditar }) => {
               <Typography variant="caption" color="#64748b" whiteSpace="nowrap">
                 {mesCorto(anterior.mes)}:{' '}
                 <Box component="span" sx={{ fontWeight: 800, color: colorAnterior.texto }}>
-                  {formatoValor(anterior.valor)}
+                  {formatoValor(anterior.valor, kpi.decimales)}
                 </Box>
               </Typography>
             )}

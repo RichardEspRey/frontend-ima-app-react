@@ -3,7 +3,7 @@ import {
   Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, InputAdornment, Radio, RadioGroup,
   TextField, Typography,
 } from '@mui/material';
-import { BASES_FECHA, SENTIDO, validarMeta } from '../../utils/kpis';
+import { BASES_FECHA, SENTIDO, usaBaseFecha, validarMeta } from '../../utils/kpis';
 import { guardarMetaKpi } from '../../services/kpis';
 
 const DialogoMetaKpi = ({ kpi, onClose, onGuardado }) => {
@@ -27,7 +27,7 @@ const DialogoMetaKpi = ({ kpi, onClose, onGuardado }) => {
     }
     setGuardando(true);
     try {
-      await guardarMetaKpi(kpi.clave, { meta: validada.meta, baseFecha });
+      await guardarMetaKpi(kpi.clave, { meta: validada.meta, baseFecha: usaBaseFecha(kpi) ? baseFecha : undefined });
       onGuardado?.();
       onClose();
     } catch (err) {
@@ -64,14 +64,18 @@ const DialogoMetaKpi = ({ kpi, onClose, onGuardado }) => {
             input: { endAdornment: <InputAdornment position="end">{kpi?.unidad}</InputAdornment> },
           }}
         />
-        <Typography variant="caption" fontWeight={700} color="#475569" sx={{ display: 'block', mt: 1 }}>
-          ¿En qué mes cuenta un viaje?
-        </Typography>
-        <RadioGroup row value={baseFecha} onChange={(e) => setBaseFecha(e.target.value)}>
-          {BASES_FECHA.map((b) => (
-            <FormControlLabel key={b.id} value={b.id} control={<Radio size="small" />} label={<Typography variant="body2">{b.nombre}</Typography>} />
-          ))}
-        </RadioGroup>
+        {usaBaseFecha(kpi) && (
+          <>
+            <Typography variant="caption" fontWeight={700} color="#475569" sx={{ display: 'block', mt: 1 }}>
+              ¿En qué mes cuenta un viaje?
+            </Typography>
+            <RadioGroup row value={baseFecha} onChange={(e) => setBaseFecha(e.target.value)}>
+              {BASES_FECHA.map((b) => (
+                <FormControlLabel key={b.id} value={b.id} control={<Radio size="small" />} label={<Typography variant="body2">{b.nombre}</Typography>} />
+              ))}
+            </RadioGroup>
+          </>
+        )}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
         <Button onClick={onClose} disabled={guardando} sx={{ textTransform: 'none', fontWeight: 700, color: '#64748b' }}>

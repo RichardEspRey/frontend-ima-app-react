@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  ESTADO_MES, SENTIDO, cumpleMeta, estadoMes, mesCorto, mesLargo, mesesConEstado, resumenKpi, textoMeta, validarMeta,
+  ESTADO_MES, SENTIDO, agruparPorModulo, cumpleMeta, formatoValor, usaBaseFecha, estadoMes, mesCorto, mesLargo, mesesConEstado, resumenKpi, textoMeta, validarMeta,
 } from '../kpis';
 
 describe('cumpleMeta', () => {
@@ -83,5 +83,25 @@ describe('textoMeta y validarMeta', () => {
     expect(validarMeta(' 42.456 ')).toEqual({ ok: true, meta: 42.46 });
     expect(validarMeta('-1').ok).toBe(false);
     expect(validarMeta('abc').ok).toBe(false);
+  });
+});
+
+describe('KPIs que vendrán', () => {
+  it('respeta los decimales de cada KPI', () => {
+    expect(formatoValor(1.5, 2)).toBe('1.50');
+    expect(formatoValor(1234.4)).toBe('1,234');
+    expect(textoMeta({ meta: 1.25, sentido: SENTIDO.TOPE, unidad: '$/milla', decimales: 2 })).toBe('Máximo 1.25 $/milla');
+  });
+  it('solo ofrece la fecha base si el KPI se calcula sobre viajes', () => {
+    expect(usaBaseFecha({ base_fecha: 'regreso' })).toBe(true);
+    expect(usaBaseFecha({ base_fecha: null })).toBe(false);
+  });
+  it('agrupa por módulo en el orden en que llegan', () => {
+    const grupos = agruparPorModulo([
+      { clave: 'a', modulo: 'Viajes' }, { clave: 'b', modulo: 'Diesel' }, { clave: 'c', modulo: 'Viajes' }, { clave: 'd' },
+    ]);
+    expect(grupos.map((g) => [g.modulo, g.kpis.map((k) => k.clave)])).toEqual([
+      ['Viajes', ['a', 'c']], ['Diesel', ['b']], ['General', ['d']],
+    ]);
   });
 });

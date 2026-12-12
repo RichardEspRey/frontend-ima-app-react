@@ -68,13 +68,29 @@ export const resumenKpi = (kpi) => {
   };
 };
 
-export const formatoValor = (valor) =>
-  Number(valor || 0).toLocaleString('es-MX', { maximumFractionDigits: 0 });
+export const formatoValor = (valor, decimales = 0) =>
+  Number(valor || 0).toLocaleString('es-MX', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
 
 export const textoMeta = (kpi) => {
   if (!tieneMeta(kpi?.meta)) return 'Sin meta';
   const signo = kpi.sentido === SENTIDO.TOPE ? 'Máximo' : 'Meta';
-  return `${signo} ${formatoValor(kpi.meta)} ${kpi.unidad}`;
+  return `${signo} ${formatoValor(kpi.meta, kpi.decimales)} ${kpi.unidad}`;
+};
+
+export const usaBaseFecha = (kpi) => Boolean(kpi?.base_fecha);
+
+export const agruparPorModulo = (kpis = []) => {
+  const modulos = [];
+  const porModulo = new Map();
+  kpis.forEach((kpi) => {
+    const modulo = kpi.modulo || 'General';
+    if (!porModulo.has(modulo)) {
+      porModulo.set(modulo, []);
+      modulos.push(modulo);
+    }
+    porModulo.get(modulo).push(kpi);
+  });
+  return modulos.map((modulo) => ({ modulo, kpis: porModulo.get(modulo) }));
 };
 
 export const validarMeta = (texto) => {
