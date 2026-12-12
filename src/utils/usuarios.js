@@ -13,7 +13,26 @@ export const permisosMovilesPara = (features, type) => {
 
 export const MAESTROS_MOVILES = ['mobile_viajes_admin'];
 
+export const GRUPO_PESTANAS_MOVILES = 'Pestañas del Administrador de Viajes';
+export const GRUPO_AVANZADOS_MOVILES = 'Permisos Avanzados';
+export const PERMISOS_AVANZADOS_MOVILES = ['mobile_viajes_invoice_fields', 'mobile_view_all_trips'];
+
+export const grupoMovil = (featureKey) => {
+  if (PERMISOS_AVANZADOS_MOVILES.includes(featureKey)) return GRUPO_AVANZADOS_MOVILES;
+  if (String(featureKey || '').startsWith('mobile_viajes_tab_')) return GRUPO_PESTANAS_MOVILES;
+  return null;
+};
+
+const ORDEN_GRUPOS = [null, GRUPO_PESTANAS_MOVILES, GRUPO_AVANZADOS_MOVILES];
+
 const hoja = (f) => ({ name: f.name, featureKey: f.feature_key, description: f.description || f.feature_key });
+
+const hojaAgrupada = (f) => {
+  const group = grupoMovil(f.feature_key);
+  return group ? { ...hoja(f), group } : hoja(f);
+};
+
+const porGrupo = (a, b) => ORDEN_GRUPOS.indexOf(a.group ?? null) - ORDEN_GRUPOS.indexOf(b.group ?? null);
 
 export const arbolMovil = (features) => {
   const modulos = [];
@@ -31,7 +50,7 @@ export const arbolMovil = (features) => {
     const lista = porModulo.get(modulo);
     const maestro = lista.find((f) => MAESTROS_MOVILES.includes(f.feature_key));
     if (maestro) {
-      return { ...hoja(maestro), subItems: lista.filter((f) => f !== maestro).map(hoja) };
+      return { ...hoja(maestro), subItems: lista.filter((f) => f !== maestro).map(hojaAgrupada).sort(porGrupo) };
     }
     if (lista.length === 1) return hoja(lista[0]);
     return { name: modulo, isGroupLabel: true, subItems: lista.map(hoja) };
