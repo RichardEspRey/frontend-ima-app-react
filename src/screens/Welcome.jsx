@@ -14,9 +14,12 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CloseIcon from '@mui/icons-material/Close';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import TranslateIcon from '@mui/icons-material/Translate';
 import { useAvisosStore } from '../store/useAvisosStore';
 import { TEXTOS } from './welcomeTextos';
+import { agruparAvisosPorFamilia } from '../utils/avisosHome';
 
 import logoWhite from '../assets/images/logo_white.png';
 
@@ -50,21 +53,9 @@ const CLOSE_BTN_SX = {
   '&:hover': { bgcolor: '#1e293b', boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
 };
 
-// Nombre de cada tipo de aviso, en el orden en que se muestran en Home.
-const TIPOS = {
-  bl: 'BL firmados',
-  inspeccion: 'Inspecciones',
-  mantenimiento: 'Mantenimiento',
-  diesel: 'Diesel',
-  programacion: 'Programación de viajes',
-  despacho: 'Despacho',
-  documentos: 'Documentos de viaje',
-  safety: 'Safety',
-  doc_vencido: 'Documentos vencidos',
-  doc_por_vencer: 'Documentos por vencer',
-  doc_semanal: 'Resumen semanal de documentos',
-};
-const ORDEN_TIPOS = Object.keys(TIPOS);
+const FAMILIAS_SX = { ...MOSAIC_SX, alignItems: 'start' };
+const CAPAS_VISIBLES = 2;
+const DESFASE_CAPA = 9;
 const AVISOS_POR_TARJETA = 4;
 
 // Cambio de vista: primero se desvanece lo actual (SALIDA_MS) y luego la vista
@@ -175,23 +166,69 @@ const ResumenTipo = ({ titulo, avisos, abrir }) => {
   );
 };
 
+const FamiliaAvisos = ({ familia, abrir }) => {
+  const [abierta, setAbierta] = useState(false);
+  const { grupos } = familia;
+  const varias = grupos.length > 1;
+  const capas = varias && !abierta ? Math.min(CAPAS_VISIBLES, grupos.length - 1) : 0;
+
+  return (
+    <Box>
+      <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1, px: 0.5, minHeight: 30 }}>
+        <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, flexGrow: 1 }} noWrap>
+          {familia.nombre} · {familia.total} {familia.total === 1 ? 'aviso' : 'avisos'}
+          {familia.sinLeer > 0 && ` · ${familia.sinLeer} sin leer`}
+        </Typography>
+        {varias && (
+          <Button
+            size="small"
+            onClick={() => setAbierta((v) => !v)}
+            endIcon={abierta ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+            sx={{ textTransform: 'none', fontWeight: 700, color: '#475569', flexShrink: 0, py: 0 }}
+          >
+            {abierta ? 'Agrupar' : `Ver los ${grupos.length}`}
+          </Button>
+        )}
+      </Stack>
+
+      {abierta || !varias ? (
+        <Stack spacing={1.5} sx={ESCALONADO_SX}>
+          {grupos.map((g) => (
+            <ResumenTipo key={g.tipo} titulo={g.titulo} avisos={g.avisos} abrir={abrir} />
+          ))}
+        </Stack>
+      ) : (
+        <Box sx={{ position: 'relative', isolation: 'isolate', pb: `${capas * DESFASE_CAPA}px` }}>
+          {Array.from({ length: capas }, (_, i) => i + 1).map((k) => (
+            <Box
+              key={k}
+              onClick={() => setAbierta(true)}
+              title={`Ver los ${grupos.length} tipos de ${familia.nombre}`}
+              sx={{
+                position: 'absolute', zIndex: -k, cursor: 'pointer',
+                left: k * 12, right: k * 12, top: k * DESFASE_CAPA, bottom: (capas - k) * DESFASE_CAPA,
+                bgcolor: k === 1 ? '#f8fafc' : '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: 2,
+                transition: `transform 0.25s ${SUAVE}`,
+                '&:hover': { transform: 'translateY(2px)' },
+              }}
+            />
+          ))}
+          <Box sx={{ position: 'relative' }}>
+            <ResumenTipo titulo={grupos[0].titulo} avisos={grupos[0].avisos} abrir={abrir} />
+          </Box>
+        </Box>
+      )}
+    </Box>
+  );
+};
+
 const ResumenAvisos = () => {
   const avisos = useAvisosStore((e) => e.avisos);
   const abrir = useAvisosStore((e) => e.abrir);
 
-  const grupos = useMemo(() => {
-    const porTipo = new Map();
-    avisos.forEach((a) => {
-      if (!porTipo.has(a.tipo)) porTipo.set(a.tipo, []);
-      porTipo.get(a.tipo).push(a);
-    });
-    const posicion = (tipo) => (ORDEN_TIPOS.includes(tipo) ? ORDEN_TIPOS.indexOf(tipo) : ORDEN_TIPOS.length);
-    return [...porTipo.entries()]
-      .sort(([a], [b]) => posicion(a) - posicion(b))
-      .map(([tipo, lista]) => ({ tipo, titulo: TIPOS[tipo] || 'Otros avisos', lista }));
-  }, [avisos]);
+  const familias = useMemo(() => agruparAvisosPorFamilia(avisos), [avisos]);
 
-  if (grupos.length === 0) {
+  if (familias.length === 0) {
     return (
       <Box sx={ESCALONADO_SX}>
         <Paper elevation={0} sx={{ ...CARD_SX, alignItems: 'center', textAlign: 'center', py: 6 }}>
@@ -208,9 +245,9 @@ const ResumenAvisos = () => {
   }
 
   return (
-    <Box sx={{ ...MOSAIC_SX, ...ESCALONADO_SX }}>
-      {grupos.map(({ tipo, titulo, lista }) => (
-        <ResumenTipo key={tipo} titulo={titulo} avisos={lista} abrir={abrir} />
+    <Box sx={{ ...FAMILIAS_SX, ...ESCALONADO_SX }}>
+      {familias.map((familia) => (
+        <FamiliaAvisos key={familia.id} familia={familia} abrir={abrir} />
       ))}
     </Box>
   );
