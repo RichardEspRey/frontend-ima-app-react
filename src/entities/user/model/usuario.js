@@ -57,17 +57,66 @@ export function permisosMovilesPara(permisos, tipo) {
   return lista.filter((p) => (esDriver ? deDriver(p) : !deDriver(p)))
 }
 
+/**
+ * Encabezado de las pestañas dentro del Administrador de viajes móvil.
+ *
+ * @readonly
+ * @type {string}
+ */
+export const GRUPO_PESTANAS_MOVILES = "Pestañas del Administrador de Viajes"
+
+/**
+ * Encabezado de los permisos avanzados dentro del Administrador de viajes
+ * móvil; el mismo nombre que usa el menú de escritorio.
+ *
+ * @readonly
+ * @type {string}
+ */
+export const GRUPO_AVANZADOS_MOVILES = "Permisos Avanzados"
+
+/**
+ * Permisos móviles que van bajo «Permisos Avanzados», como sus pares de
+ * escritorio `viajes_invoice_fields` y `view_all_trips`.
+ *
+ * @readonly
+ * @type {Array.<string>}
+ */
+export const PERMISOS_AVANZADOS_MOVILES = ["mobile_viajes_invoice_fields", "mobile_view_all_trips"]
+
+/**
+ * El encabezado bajo el que se muestra un permiso móvil dentro de su módulo.
+ *
+ * @param {string} featureKey La `feature_key` del permiso.
+ * @returns {string|null} `GRUPO_AVANZADOS_MOVILES`, `GRUPO_PESTANAS_MOVILES` o `null` si va suelto.
+ */
+export function grupoMovil(featureKey) {
+  if (PERMISOS_AVANZADOS_MOVILES.includes(featureKey)) return GRUPO_AVANZADOS_MOVILES
+  if (String(featureKey ?? "").startsWith("mobile_viajes_tab_")) return GRUPO_PESTANAS_MOVILES
+  return null
+}
+
+const ORDEN_GRUPOS = [null, GRUPO_PESTANAS_MOVILES, GRUPO_AVANZADOS_MOVILES]
+
 const hojaMovil = (p) => ({ name: p.name, featureKey: p.feature_key, description: p.description || p.feature_key })
+
+const hojaAgrupada = (p) => {
+  const group = grupoMovil(p.feature_key)
+  return group ? { ...hojaMovil(p), group } : hojaMovil(p)
+}
+
+const porGrupo = (a, b) => ORDEN_GRUPOS.indexOf(a.group ?? null) - ORDEN_GRUPOS.indexOf(b.group ?? null)
 
 /**
  * Acomoda los permisos móviles como el árbol del menú de escritorio.
  *
  * Por módulo: si tiene un interruptor maestro (`MAESTROS_MOVILES`), los demás
- * permisos del módulo cuelgan de él; si tiene uno solo, queda como fila suelta;
+ * permisos del módulo cuelgan de él, primero los sueltos, luego las pestañas y
+ * al final los avanzados, cada bloque con su `group` (ver `grupoMovil`); si
+ * tiene uno solo, queda como fila suelta;
  * si tiene varios sin maestro, queda como grupo con encabezado.
  *
  * @param {Array} permisos Permisos móviles, con `feature_key`, `name`, `module` y `description`.
- * @returns {Array.<object>} Nodos con `name`, `featureKey`, `description`, `subItems` o `isGroupLabel`.
+ * @returns {Array.<object>} Nodos con `name`, `featureKey`, `description`, `group`, `subItems` o `isGroupLabel`.
  */
 export function arbolMovil(permisos) {
   const modulos = []
@@ -84,7 +133,7 @@ export function arbolMovil(permisos) {
   return modulos.map((modulo) => {
     const lista = porModulo.get(modulo)
     const maestro = lista.find((p) => MAESTROS_MOVILES.includes(p.feature_key))
-    if (maestro) return { ...hojaMovil(maestro), subItems: lista.filter((p) => p !== maestro).map(hojaMovil) }
+    if (maestro) return { ...hojaMovil(maestro), subItems: lista.filter((p) => p !== maestro).map(hojaAgrupada).sort(porGrupo) }
     if (lista.length === 1) return hojaMovil(lista[0])
     return { name: modulo, isGroupLabel: true, subItems: lista.map(hojaMovil) }
   })

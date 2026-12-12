@@ -130,7 +130,7 @@ describe("validarFormularioUsuario", () => {
   })
 })
 
-import { arbolMovil, permisosMovilesPara } from "../model/usuario"
+import { arbolMovil, grupoMovil, permisosMovilesPara } from "../model/usuario"
 
 describe("permisosMovilesPara", () => {
   const moviles = [
@@ -182,5 +182,38 @@ describe("arbolMovil", () => {
 
   it("sin lista devuelve vacío", () => {
     expect(arbolMovil(undefined)).toEqual([])
+  })
+})
+
+describe("arbolMovil con grupos", () => {
+  it("separa pestañas y permisos avanzados dentro del administrador de viajes, como en escritorio", () => {
+    const modulo = "Administrador de Viajes"
+    const [viajes] = arbolMovil([
+      { feature_key: "mobile_viajes_admin", name: "Administrador de viajes", module: modulo },
+      { feature_key: "mobile_viajes_crear", name: "Crear viaje", module: modulo },
+      { feature_key: "mobile_viajes_invoice_fields", name: "Gestionar invoices", module: modulo },
+      { feature_key: "mobile_viajes_tab_despacho", name: "Ver Despacho", module: modulo },
+      { feature_key: "mobile_view_all_trips", name: "Visibilidad global de viajes", module: modulo },
+      { feature_key: "mobile_viajes_tab_en_ruta", name: "Ver En Ruta", module: modulo },
+    ])
+    expect(viajes.subItems.map((s) => [s.featureKey, s.group])).toEqual([
+      ["mobile_viajes_crear", undefined],
+      ["mobile_viajes_tab_despacho", "Pestañas del Administrador de Viajes"],
+      ["mobile_viajes_tab_en_ruta", "Pestañas del Administrador de Viajes"],
+      ["mobile_viajes_invoice_fields", "Permisos Avanzados"],
+      ["mobile_view_all_trips", "Permisos Avanzados"],
+    ])
+  })
+})
+
+describe("grupoMovil", () => {
+  it("ubica invoices y visibilidad global en Permisos Avanzados", () => {
+    expect(grupoMovil("mobile_viajes_invoice_fields")).toBe("Permisos Avanzados")
+    expect(grupoMovil("mobile_view_all_trips")).toBe("Permisos Avanzados")
+  })
+
+  it("las pestañas van juntas y lo demás queda suelto", () => {
+    expect(grupoMovil("mobile_viajes_tab_upcoming")).toBe("Pestañas del Administrador de Viajes")
+    expect(grupoMovil("mobile_viajes_crear")).toBeNull()
   })
 })

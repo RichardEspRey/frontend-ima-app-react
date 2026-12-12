@@ -6,6 +6,10 @@ export {
   validarFormularioUsuario,
   PERMISOS_MOVILES_DE_DRIVER,
   MAESTROS_MOVILES,
+  GRUPO_PESTANAS_MOVILES,
+  GRUPO_AVANZADOS_MOVILES,
+  PERMISOS_AVANZADOS_MOVILES,
+  grupoMovil,
   permisosMovilesPara,
   arbolMovil,
 } from "./model/usuario"
