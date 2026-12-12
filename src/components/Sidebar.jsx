@@ -9,7 +9,7 @@ import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { 
     MdDashboard, MdCarRental, MdLocalShipping, MdDirectionsBus, MdLocalGasStation, 
     MdAttachMoney, MdExitToApp, MdList, MdAssignment, MdTrendingUp, MdBarChart, 
-    MdSecurity, MdChevronLeft, MdViewSidebar, MdViewCompact, MdHistory
+    MdSecurity, MdChevronLeft, MdViewSidebar, MdViewCompact, MdHistory, MdInsights
 } from 'react-icons/md'; 
 import { GrMapLocation } from "react-icons/gr";
 
@@ -42,12 +42,13 @@ const iconMap = {
     'Mapa': GrMapLocation,
     'Gestor de Acceso': MdList,
     'Bitácora': MdHistory,
+    'Gestor de KPIs': MdInsights,
     'Estatus de Unidades': MdTrendingUp,
 };
 
 const ADMIN_TYPES = new Set(["admin"]);
 const MANAGEMENT_ITEM = { name: 'Gestor de Acceso', route: '/access-manager' };
-const SOLO_CON_PERMISO = new Set(['bitacora_ver', 'encuestas_ver']);
+const SOLO_CON_PERMISO = new Set(['bitacora_ver', 'encuestas_ver', 'kpis_gestor']);
 const menuItems = [ ...menuItemsConfig, MANAGEMENT_ITEM ];
 
 const labelSx = (visible) => ({

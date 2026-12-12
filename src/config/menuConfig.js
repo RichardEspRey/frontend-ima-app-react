@@ -303,6 +303,19 @@ export const menuItemsConfig = [
     route: "/bitacora",
     rolesPermitidos: [],
   },
+  {
+    name: "Gestor de KPIs",
+    featureKey: "kpis_gestor",
+    route: "/kpis",
+    rolesPermitidos: [],
+  },
+  {
+    name: "Editar metas de KPIs",
+    featureKey: "kpis_metas",
+    route: null,
+    hideInSidebar: true,
+    rolesPermitidos: [],
+  },
 ];
 
 export const GESTOR_ACCESOS_DRIVERS = {

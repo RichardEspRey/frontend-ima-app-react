@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box, Paper, Typography, Stack, Chip, Divider, Dialog, Collapse,
-  DialogContent, IconButton, Button, ButtonBase, ToggleButton, ToggleButtonGroup, keyframes
+  DialogContent, IconButton, Button, ButtonBase, ToggleButton, ToggleButtonGroup, CircularProgress, keyframes
 } from '@mui/material';
 import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
 import SignpostOutlinedIcon from '@mui/icons-material/SignpostOutlined';
@@ -21,6 +21,10 @@ import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
 import { useAvisosStore } from '../store/useAvisosStore';
 import { TEXTOS } from './welcomeTextos';
 import { agruparAvisosPorFamilia } from '../utils/avisosHome';
+import { useAuthStore } from '../store/useAuthStore';
+import { obtenerMisKpis } from '../services/kpis';
+import TarjetaKpi from '../components/Kpis/TarjetaKpi';
+import DialogoMetaKpi from '../components/Kpis/DialogoMetaKpi';
 
 import logoWhite from '../assets/images/logo_white.png';
 
@@ -278,25 +282,63 @@ const ResumenAvisos = () => {
   );
 };
 
-const PanelIndicadores = () => (
-  <Box sx={{ ...COLUMNA_SX, ...ESCALONADO_SX, position: { lg: 'sticky' }, top: { lg: 16 } }}>
-    <Box sx={{ px: 0.5, mb: -0.5 }}>
-      <Typography variant="overline" sx={SECTION_LABEL_SX}>Indicadores</Typography>
-    </Box>
-    <Paper
-      elevation={0}
-      sx={{ ...CARD_SX, alignItems: 'center', textAlign: 'center', py: 6, borderStyle: 'dashed', bgcolor: '#fafbfc' }}
-    >
+const PanelIndicadores = () => {
+  const permisos = useAuthStore((e) => e.userPermissions);
+  const puedeEditar = permisos?.kpis_metas === true;
+  const [kpis, setKpis] = useState(null);
+  const [error, setError] = useState('');
+  const [editando, setEditando] = useState(null);
+
+  const cargar = useCallback(async () => {
+    try {
+      setKpis(await obtenerMisKpis());
+      setError('');
+    } catch (err) {
+      setError(err.message || 'No se pudieron cargar los indicadores.');
+      setKpis((previos) => previos ?? []);
+    }
+  }, []);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const vacio = (titulo, texto) => (
+    <Paper elevation={0} sx={{ ...CARD_SX, alignItems: 'center', textAlign: 'center', py: 6, borderStyle: 'dashed', bgcolor: '#fafbfc' }}>
       <Box sx={{ ...ICON_BOX_SX, width: 52, height: 52, bgcolor: '#f1f5f9', color: '#94a3b8', mb: 1.5 }}>
         <InsightsOutlinedIcon />
       </Box>
-      <Typography fontWeight={800} color="#0f172a">Próximamente</Typography>
-      <Typography sx={{ ...BODY_SX, mt: 0.5 }}>
-        Aquí verás los indicadores principales de la operación.
-      </Typography>
+      <Typography fontWeight={800} color="#0f172a">{titulo}</Typography>
+      <Typography sx={{ ...BODY_SX, mt: 0.5 }}>{texto}</Typography>
     </Paper>
-  </Box>
-);
+  );
+
+  let contenido;
+  if (kpis === null) {
+    contenido = (
+      <Paper elevation={0} sx={{ ...CARD_SX, alignItems: 'center', py: 6 }}>
+        <CircularProgress size={24} />
+      </Paper>
+    );
+  } else if (error && kpis.length === 0) {
+    contenido = vacio('No se pudieron cargar', error);
+  } else if (kpis.length === 0) {
+    contenido = vacio('Sin indicadores asignados', 'Cuando te asignen KPIs en el Gestor de KPIs aparecerán aquí, mes por mes.');
+  } else {
+    contenido = kpis.map((kpi) => (
+      <TarjetaKpi key={kpi.clave} kpi={kpi} onEditar={puedeEditar ? setEditando : undefined} />
+    ));
+  }
+
+  return (
+    <Box sx={{ ...COLUMNA_SX, ...ESCALONADO_SX, position: { lg: 'sticky' }, top: { lg: 16 } }}>
+      <Stack direction="row" alignItems="baseline" justifyContent="space-between" sx={{ px: 0.5, mb: -0.5 }}>
+        <Typography variant="overline" sx={SECTION_LABEL_SX}>Indicadores</Typography>
+        <Typography variant="caption" color="#94a3b8" fontWeight={600}>Últimos 12 meses</Typography>
+      </Stack>
+      {contenido}
+      <DialogoMetaKpi kpi={editando} onClose={() => setEditando(null)} onGuardado={cargar} />
+    </Box>
+  );
+};
 
 const CardHeader = ({ icon, accent, tint, eyebrow, title }) => (
   <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>

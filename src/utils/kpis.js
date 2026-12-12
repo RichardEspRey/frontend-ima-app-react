@@ -1,0 +1,86 @@
+export const SENTIDO = { MINIMO: 'minimo', TOPE: 'tope' };
+
+export const BASES_FECHA = [
+  { id: 'regreso', nombre: 'Fecha de regreso' },
+  { id: 'salida', nombre: 'Fecha de salida' },
+];
+
+export const ESTADO_MES = {
+  CUMPLE: 'cumple',
+  FALLA: 'falla',
+  EN_CURSO: 'en_curso',
+  SIN_META: 'sin_meta',
+};
+
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+const partesMes = (mes) => {
+  const [anio, numero] = String(mes || '').split('-').map(Number);
+  return { anio, indice: numero - 1 };
+};
+
+export const mesCorto = (mes) => {
+  const { anio, indice } = partesMes(mes);
+  if (!MESES_CORTOS[indice]) return String(mes || '');
+  return `${MESES_CORTOS[indice]} ${String(anio).slice(-2)}`;
+};
+
+export const mesLargo = (mes) => {
+  const { anio, indice } = partesMes(mes);
+  if (!MESES_LARGOS[indice]) return String(mes || '');
+  return `${MESES_LARGOS[indice]} ${anio}`;
+};
+
+const tieneMeta = (meta) => meta !== null && meta !== undefined && meta !== '' && Number.isFinite(Number(meta));
+
+export const cumpleMeta = (valor, meta, sentido) => {
+  if (!tieneMeta(meta)) return null;
+  return sentido === SENTIDO.TOPE ? Number(valor) <= Number(meta) : Number(valor) >= Number(meta);
+};
+
+export const estadoMes = (valor, meta, sentido, enCurso = false) => {
+  const cumple = cumpleMeta(valor, meta, sentido);
+  if (cumple === null) return ESTADO_MES.SIN_META;
+  if (!enCurso) return cumple ? ESTADO_MES.CUMPLE : ESTADO_MES.FALLA;
+  if (sentido === SENTIDO.TOPE) return cumple ? ESTADO_MES.EN_CURSO : ESTADO_MES.FALLA;
+  return cumple ? ESTADO_MES.CUMPLE : ESTADO_MES.EN_CURSO;
+};
+
+export const mesesConEstado = (kpi) => {
+  const serie = kpi?.serie ?? [];
+  return serie.map((m, i) => ({
+    ...m,
+    enCurso: i === serie.length - 1,
+    estado: estadoMes(m.valor, kpi.meta, kpi.sentido, i === serie.length - 1),
+  }));
+};
+
+export const resumenKpi = (kpi) => {
+  const meses = mesesConEstado(kpi);
+  const cerrados = meses.filter((m) => !m.enCurso);
+  return {
+    meses,
+    actual: meses[meses.length - 1] ?? null,
+    anterior: cerrados[cerrados.length - 1] ?? null,
+    cumplidos: cerrados.filter((m) => m.estado === ESTADO_MES.CUMPLE).length,
+    evaluados: cerrados.filter((m) => m.estado !== ESTADO_MES.SIN_META).length,
+  };
+};
+
+export const formatoValor = (valor) =>
+  Number(valor || 0).toLocaleString('es-MX', { maximumFractionDigits: 0 });
+
+export const textoMeta = (kpi) => {
+  if (!tieneMeta(kpi?.meta)) return 'Sin meta';
+  const signo = kpi.sentido === SENTIDO.TOPE ? 'Máximo' : 'Meta';
+  return `${signo} ${formatoValor(kpi.meta)} ${kpi.unidad}`;
+};
+
+export const validarMeta = (texto) => {
+  const limpio = String(texto ?? '').trim();
+  if (limpio === '') return { ok: true, meta: null };
+  const numero = Number(limpio);
+  if (!Number.isFinite(numero) || numero < 0) return { ok: false, error: 'Escribe un número de 0 en adelante.' };
+  return { ok: true, meta: Math.round(numero * 100) / 100 };
+};
