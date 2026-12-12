@@ -24,6 +24,7 @@ import ViewSidebarIcon from '@mui/icons-material/ViewSidebar';
 import ViewCompactIcon from '@mui/icons-material/ViewCompact';
 import MapIcon from '@mui/icons-material/Map';
 import HistoryIcon from '@mui/icons-material/History';
+import InsightsIcon from '@mui/icons-material/Insights';
 
 import logo from '../assets/images/logo_white.png';
 import iconUpdate from '../assets/images/icons/update.png';
@@ -56,12 +57,13 @@ const iconMap = {
     'Mapa': MapIcon,
     'Gestor de Acceso': FormatListBulletedIcon,
     'Bitácora': HistoryIcon,
+    'Gestor de KPIs': InsightsIcon,
     'Estatus de Unidades': TrendingUpIcon,
 };
 
 const MANAGEMENT_ITEM = { name: 'Gestor de Acceso', route: '/access-manager' };
-// La bitácora y las encuestas solo las ve quien tenga su permiso, aunque sea administrador.
-const SOLO_CON_PERMISO = new Set(['bitacora_ver', 'encuestas_ver']);
+// La bitácora, las encuestas y el Gestor de KPIs solo los ve quien tenga su permiso, aunque sea administrador.
+const SOLO_CON_PERMISO = new Set(['bitacora_ver', 'encuestas_ver', 'kpis_gestor']);
 const menuItems = [ ...menuItemsConfig, MANAGEMENT_ITEM ];
 
 const labelSx = (visible) => ({

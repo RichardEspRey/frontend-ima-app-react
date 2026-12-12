@@ -17,8 +17,9 @@ import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import TranslateIcon from '@mui/icons-material/Translate';
-import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
 import { agruparAvisosPorFamilia, useAvisosPublicados } from '../../features/notifications';
+import { IndicadoresInicio } from '../../features/kpis';
+import { useAuthStore } from '../../store/useAuthStore';
 import { TEXTOS } from './textosInicio';
 
 import logoWhite from '../../assets/images/logo_white.png';
@@ -272,25 +273,18 @@ const ResumenAvisos = () => {
   );
 };
 
-const PanelIndicadores = () => (
-  <Box sx={{ ...COLUMNA_SX, ...ESCALONADO_SX, position: { lg: 'sticky' }, top: { lg: 16 } }}>
-    <Box sx={{ px: 0.5, mb: -0.5 }}>
-      <Typography variant="overline" sx={SECTION_LABEL_SX}>Indicadores</Typography>
+const PanelIndicadores = () => {
+  const permisos = useAuthStore((estado) => estado.userPermissions);
+  return (
+    <Box sx={{ ...COLUMNA_SX, ...ESCALONADO_SX, position: { lg: 'sticky' }, top: { lg: 16 } }}>
+      <Stack direction="row" alignItems="baseline" justifyContent="space-between" sx={{ px: 0.5, mb: -0.5 }}>
+        <Typography variant="overline" sx={SECTION_LABEL_SX}>Indicadores</Typography>
+        <Typography variant="caption" color={COLOR.TENUE} fontWeight={600}>Últimos 12 meses</Typography>
+      </Stack>
+      <IndicadoresInicio puedeEditar={permisos?.kpis_metas === true} />
     </Box>
-    <Paper
-      elevation={0}
-      sx={{ ...CARD_SX, alignItems: 'center', textAlign: 'center', py: 6, borderStyle: 'dashed', bgcolor: COLOR.CABECERA }}
-    >
-      <Box sx={{ ...ICON_BOX_SX, width: 52, height: 52, bgcolor: COLOR.RELLENO, color: COLOR.TENUE, mb: 1.5 }}>
-        <InsightsOutlinedIcon />
-      </Box>
-      <Typography fontWeight={800} color={COLOR.TINTA}>Próximamente</Typography>
-      <Typography sx={{ ...BODY_SX, mt: 0.5 }}>
-        Aquí verás los indicadores principales de la operación.
-      </Typography>
-    </Paper>
-  </Box>
-);
+  );
+};
 
 const CardHeader = ({ icon, accent, tint, eyebrow, title }) => (
   <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>

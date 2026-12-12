@@ -278,4 +278,15 @@ export const menuItemsConfig = [
     featureKey: "bitacora_ver",
     route: "/bitacora",
   },
+  {
+    name: "Gestor de KPIs",
+    featureKey: "kpis_gestor",
+    route: "/kpis",
+  },
+  {
+    name: "Editar metas de KPIs",
+    featureKey: "kpis_metas",
+    route: null,
+    hideInSidebar: true,
+  },
 ];
