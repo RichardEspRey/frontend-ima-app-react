@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Box, Paper, Typography, Stack, Chip, Divider, Dialog,
+  Box, Paper, Typography, Stack, Chip, Divider, Dialog, Collapse,
   DialogContent, IconButton, Button, ButtonBase, ToggleButton, ToggleButtonGroup, keyframes
 } from '@mui/material';
 import RouteOutlinedIcon from '@mui/icons-material/RouteOutlined';
@@ -54,8 +54,6 @@ const CLOSE_BTN_SX = {
 };
 
 const FAMILIAS_SX = { ...MOSAIC_SX, alignItems: 'start' };
-const CAPAS_VISIBLES = 2;
-const DESFASE_CAPA = 9;
 const AVISOS_POR_TARJETA = 4;
 
 // Cambio de vista: primero se desvanece lo actual (SALIDA_MS) y luego la vista
@@ -97,128 +95,126 @@ const haceCuanto = (createdAt) => {
   return fecha.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
 };
 
-const ResumenTipo = ({ titulo, avisos, abrir }) => {
-  const { aspecto } = avisos[0];
+const ListaAvisos = ({ avisos, abrir }) => (
+  <>
+    <Stack divider={<Divider sx={{ borderColor: '#f1f5f9' }} />}>
+      {avisos.slice(0, AVISOS_POR_TARJETA).map((a) => (
+        <ButtonBase
+          key={a.id}
+          onClick={() => abrir?.(a)}
+          sx={{
+            display: 'flex', alignItems: 'flex-start', gap: 1, textAlign: 'left',
+            py: 1, px: 1, borderRadius: 1.5,
+            '&:hover': { bgcolor: '#f8fafc' },
+          }}
+        >
+          <Box
+            sx={{
+              width: 7, height: 7, borderRadius: '50%', mt: 0.85, flexShrink: 0,
+              bgcolor: a.leida ? 'transparent' : '#2563eb',
+            }}
+          />
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Typography variant="body2" fontWeight={a.leida ? 600 : 800} color="#0f172a" noWrap>
+              {a.titulo}
+            </Typography>
+            {a.subtitulo && (
+              <Typography variant="caption" color="#64748b" noWrap sx={{ display: 'block' }}>
+                {a.subtitulo}
+              </Typography>
+            )}
+          </Box>
+          <Typography variant="caption" color="#94a3b8" whiteSpace="nowrap" sx={{ mt: 0.25 }}>
+            {haceCuanto(a.created_at)}
+          </Typography>
+        </ButtonBase>
+      ))}
+    </Stack>
+    {avisos.length > AVISOS_POR_TARJETA && (
+      <Typography variant="caption" color="#94a3b8" sx={{ display: 'block', px: 1, pt: 0.5, fontWeight: 600 }}>
+        y {avisos.length - AVISOS_POR_TARJETA} más en la campana de notificaciones
+      </Typography>
+    )}
+  </>
+);
+
+const SeccionAvisos = ({ grupo, abierta, onAlternar, abrir }) => {
+  const { aspecto } = grupo.avisos[0];
   const Icono = aspecto.icono;
-  const sinLeer = avisos.filter((a) => !a.leida).length;
+  const sinLeer = grupo.avisos.filter((a) => !a.leida).length;
 
   return (
-    <Paper elevation={0} sx={CARD_SX}>
-      <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
-        <Box sx={{ ...ICON_BOX_SX, bgcolor: aspecto.fondo, color: aspecto.color }}><Icono /></Box>
-        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography variant="overline" sx={SECTION_LABEL_SX}>
-            {avisos.length} {avisos.length === 1 ? 'aviso' : 'avisos'}
-          </Typography>
-          <Typography variant="h6" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={{ lineHeight: 1.2 }} noWrap>
-            {titulo}
-          </Typography>
+    <Box>
+      <ButtonBase
+        onClick={onAlternar}
+        sx={{
+          width: '100%', display: 'flex', alignItems: 'center', gap: 1.5, textAlign: 'left',
+          py: 1, px: 1, borderRadius: 1.5,
+          bgcolor: abierta ? '#f8fafc' : 'transparent',
+          '&:hover': { bgcolor: '#f8fafc' },
+        }}
+      >
+        <Box sx={{ ...ICON_BOX_SX, width: 32, height: 32, bgcolor: aspecto.fondo, color: aspecto.color }}>
+          <Icono sx={{ fontSize: 18 }} />
         </Box>
-        {sinLeer > 0 && (
-          <Chip
-            label={`${sinLeer} sin leer`}
-            size="small"
-            sx={{ fontWeight: 700, fontSize: '0.7rem', bgcolor: '#eff6ff', color: '#1d4ed8', flexShrink: 0 }}
-          />
-        )}
-      </Stack>
-
-      <Stack divider={<Divider sx={{ borderColor: '#f1f5f9' }} />}>
-        {avisos.slice(0, AVISOS_POR_TARJETA).map((a) => (
-          <ButtonBase
-            key={a.id}
-            onClick={() => abrir?.(a)}
-            sx={{
-              display: 'flex', alignItems: 'flex-start', gap: 1, textAlign: 'left',
-              py: 1, px: 1, mx: -1, borderRadius: 1.5,
-              '&:hover': { bgcolor: '#f8fafc' },
-            }}
-          >
-            <Box
-              sx={{
-                width: 7, height: 7, borderRadius: '50%', mt: 0.85, flexShrink: 0,
-                bgcolor: a.leida ? 'transparent' : '#2563eb',
-              }}
-            />
-            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-              <Typography variant="body2" fontWeight={a.leida ? 600 : 800} color="#0f172a" noWrap>
-                {a.titulo}
-              </Typography>
-              {a.subtitulo && (
-                <Typography variant="caption" color="#64748b" noWrap sx={{ display: 'block' }}>
-                  {a.subtitulo}
-                </Typography>
-              )}
-            </Box>
-            <Typography variant="caption" color="#94a3b8" whiteSpace="nowrap" sx={{ mt: 0.25 }}>
-              {haceCuanto(a.created_at)}
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography variant="body2" fontWeight={700} color="#0f172a" noWrap>
+            {grupo.titulo}
+          </Typography>
+          {sinLeer > 0 && (
+            <Typography variant="caption" fontWeight={700} color="#1d4ed8" sx={{ display: 'block', lineHeight: 1.2 }}>
+              {sinLeer} sin leer
             </Typography>
-          </ButtonBase>
-        ))}
-      </Stack>
-
-      {avisos.length > AVISOS_POR_TARJETA && (
-        <Typography variant="caption" color="#94a3b8" sx={{ mt: 1, fontWeight: 600 }}>
-          y {avisos.length - AVISOS_POR_TARJETA} más en la campana de notificaciones
+          )}
+        </Box>
+        <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
+          {grupo.avisos.length}
         </Typography>
-      )}
-    </Paper>
+        {abierta ? <ExpandLessIcon sx={{ color: '#94a3b8' }} /> : <ExpandMoreIcon sx={{ color: '#94a3b8' }} />}
+      </ButtonBase>
+      <Collapse in={abierta} unmountOnExit>
+        <Box sx={{ pl: 5.5, pb: 1 }}>
+          <ListaAvisos avisos={grupo.avisos} abrir={abrir} />
+        </Box>
+      </Collapse>
+    </Box>
   );
 };
 
 const FamiliaAvisos = ({ familia, abrir }) => {
-  const [abierta, setAbierta] = useState(false);
-  const { grupos } = familia;
-  const varias = grupos.length > 1;
-  const capas = varias && !abierta ? Math.min(CAPAS_VISIBLES, grupos.length - 1) : 0;
+  const [abierta, setAbierta] = useState(null);
 
   return (
-    <Box>
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1, px: 0.5, minHeight: 30 }}>
-        <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, flexGrow: 1 }} noWrap>
-          {familia.nombre} · {familia.total} {familia.total === 1 ? 'aviso' : 'avisos'}
-          {familia.sinLeer > 0 && ` · ${familia.sinLeer} sin leer`}
-        </Typography>
-        {varias && (
-          <Button
+    <Paper elevation={0} sx={{ ...CARD_SX, height: 'auto' }}>
+      <Stack direction="row" alignItems="flex-start" spacing={1.5} sx={{ mb: 1 }}>
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography variant="overline" sx={SECTION_LABEL_SX}>
+            {familia.total} {familia.total === 1 ? 'aviso' : 'avisos'}
+          </Typography>
+          <Typography variant="h6" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={{ lineHeight: 1.2 }} noWrap>
+            {familia.nombre}
+          </Typography>
+        </Box>
+        {familia.sinLeer > 0 && (
+          <Chip
+            label={`${familia.sinLeer} sin leer`}
             size="small"
-            onClick={() => setAbierta((v) => !v)}
-            endIcon={abierta ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-            sx={{ textTransform: 'none', fontWeight: 700, color: '#475569', flexShrink: 0, py: 0 }}
-          >
-            {abierta ? 'Agrupar' : `Ver los ${grupos.length}`}
-          </Button>
+            sx={{ fontWeight: 700, fontSize: '0.7rem', bgcolor: '#eff6ff', color: '#1d4ed8', flexShrink: 0, mt: 0.5 }}
+          />
         )}
       </Stack>
-
-      {abierta || !varias ? (
-        <Stack spacing={1.5} sx={ESCALONADO_SX}>
-          {grupos.map((g) => (
-            <ResumenTipo key={g.tipo} titulo={g.titulo} avisos={g.avisos} abrir={abrir} />
-          ))}
-        </Stack>
-      ) : (
-        <Box sx={{ position: 'relative', isolation: 'isolate', pb: `${capas * DESFASE_CAPA}px` }}>
-          {Array.from({ length: capas }, (_, i) => i + 1).map((k) => (
-            <Box
-              key={k}
-              onClick={() => setAbierta(true)}
-              title={`Ver los ${grupos.length} tipos de ${familia.nombre}`}
-              sx={{
-                position: 'absolute', zIndex: -k, cursor: 'pointer',
-                left: k * 12, right: k * 12, top: k * DESFASE_CAPA, bottom: (capas - k) * DESFASE_CAPA,
-                bgcolor: k === 1 ? '#f8fafc' : '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: 2,
-                transition: `transform 0.25s ${SUAVE}`,
-                '&:hover': { transform: 'translateY(2px)' },
-              }}
-            />
-          ))}
-          <Box sx={{ position: 'relative' }}>
-            <ResumenTipo titulo={grupos[0].titulo} avisos={grupos[0].avisos} abrir={abrir} />
-          </Box>
-        </Box>
-      )}
-    </Box>
+      <Stack divider={<Divider sx={{ borderColor: '#f1f5f9' }} />} sx={{ mx: -1 }}>
+        {familia.grupos.map((g) => (
+          <SeccionAvisos
+            key={g.tipo}
+            grupo={g}
+            abierta={abierta === g.tipo}
+            onAlternar={() => setAbierta((actual) => (actual === g.tipo ? null : g.tipo))}
+            abrir={abrir}
+          />
+        ))}
+      </Stack>
+    </Paper>
   );
 };
 
