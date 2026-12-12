@@ -28,3 +28,5 @@ export {
   opcionesDeModulo,
   usePersonasDeAvisos,
 } from "./model/categorias"
+export { useAvisosPublicados } from "./model/avisosPublicados"
+export { FAMILIAS_AVISO, TITULO_TIPO_AVISO, familiaDeTipo, agruparAvisosPorFamilia } from "./model/familias"

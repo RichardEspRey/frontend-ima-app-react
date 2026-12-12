@@ -21,9 +21,9 @@ export default function AutonomiaPage() {
         descripcion={`${flota.camiones.length} unidades. Rendimiento de las últimas ${REGISTROS_POR_CAMION} cargas de más de 100 galones: distancia entre galones.`}
         acciones={
           <Stack direction="row" spacing={1} alignItems="center">
-            <Chip size="small" label="≥ 7 bueno" sx={CHIP_NIVEL[NIVEL_RENDIMIENTO.BUENO]} />
-            <Chip size="small" label="5.5 – 7 regular" sx={CHIP_NIVEL[NIVEL_RENDIMIENTO.REGULAR]} />
-            <Chip size="small" label="< 5.5 bajo" sx={CHIP_NIVEL[NIVEL_RENDIMIENTO.BAJO]} />
+            <Chip size="small" label="< 4.5 bajo" sx={CHIP_NIVEL[NIVEL_RENDIMIENTO.BAJO]} />
+            <Chip size="small" label="4.5 – 5.5 regular" sx={CHIP_NIVEL[NIVEL_RENDIMIENTO.REGULAR]} />
+            <Chip size="small" label="> 5.5 bueno" sx={CHIP_NIVEL[NIVEL_RENDIMIENTO.BUENO]} />
             <BotonActualizar onActualizar={() => flota.recargar()} actualizando={flota.recargando} />
           </Stack>
         }

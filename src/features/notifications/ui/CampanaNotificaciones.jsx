@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import {
   Avatar,
@@ -32,6 +32,7 @@ import { TIPO_AVISO, tiempoRelativo } from "../../../entities/notification"
 import { useViajesFiltrosStore } from "../../../store/useViajesFiltrosStore"
 import { COLOR, Pestanas, TINTE } from "../../../shared/ui"
 import { FILTRO_CAMPANA, useCampanaNotificaciones } from "../model/useCampanaNotificaciones"
+import { useAvisosPublicados } from "../model/avisosPublicados"
 
 const PESTANAS = [
   { id: FILTRO_CAMPANA.TODAS, etiqueta: "Todas" },
@@ -183,8 +184,30 @@ function Renglon({ notificacion, viaje, leida, onAbrir, onQuitar }) {
 export function CampanaNotificaciones() {
   const navigate = useNavigate()
   const [ancla, setAncla] = useState(null)
-  const { grupos, sinLeer, filtro, setFiltro, estaLeida, viajeDe, marcarLeida, ocultar, puedeAdministrar, refrescar } =
+  const { notificaciones, grupos, sinLeer, filtro, setFiltro, estaLeida, viajeDe, marcarLeida, ocultar, puedeAdministrar, refrescar } =
     useCampanaNotificaciones()
+
+  const irADestino = (destino) => {
+    if (destino.pestanaViajes !== undefined) {
+      useViajesFiltrosStore.getState().set({ tabValue: destino.pestanaViajes, page: 0 })
+    }
+    navigate(destino.ruta)
+  }
+
+  useEffect(() => {
+    const presentadas = notificaciones.map((notificacion) => ({
+      ...presentarAviso(notificacion, viajeDe(notificacion)),
+      id: notificacion.id,
+      tipo: notificacion.tipo || "bl",
+      created_at: notificacion.created_at,
+      leida: estaLeida(notificacion),
+    }))
+    useAvisosPublicados.getState().publicar(presentadas, (aviso) => {
+      marcarLeida(aviso)
+      if (aviso.destino) irADestino(aviso.destino)
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notificaciones, estaLeida, viajeDe, marcarLeida])
 
   const cerrar = () => {
     setAncla(null)
@@ -283,10 +306,8 @@ export function CampanaNotificaciones() {
                         cerrar()
                         return
                       }
-                      if (destino.pestanaViajes !== undefined) {
-                        useViajesFiltrosStore.getState().set({ tabValue: destino.pestanaViajes, page: 0 })
-                      }
-                      irA(destino.ruta)
+                      cerrar()
+                      irADestino(destino)
                     }}
                   />
                 ))}

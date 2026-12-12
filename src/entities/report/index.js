@@ -15,3 +15,14 @@ export {
   useGrafica,
   useGraficas,
 } from "./api/graficas"
+
+export {
+  REPORTE_TOTAL_VACIO,
+  normalizarReporteTotal,
+  sumarMontos,
+  totalesReporte,
+  fechaLarga,
+  rangoReporteValido,
+} from "./model/reporteTotal"
+
+export { obtenerReporteTotal, useReporteTotal } from "./api/reporteTotal"

@@ -81,12 +81,13 @@ export const NIVEL_RENDIMIENTO = {
 }
 
 /**
- * Millas por galón desde las que un rendimiento es bueno, y desde las que es
- * regular. Por debajo de la segunda es bajo.
+ * Millas por galón por encima de las cuales un rendimiento es bueno, y desde las
+ * que es regular. Por debajo de la segunda es bajo (main 1.6.6: > 5.5 bueno,
+ * 4.5 – 5.5 regular, < 4.5 bajo).
  *
  * @readonly
  */
-export const UMBRAL_RENDIMIENTO = { BUENO: 7, REGULAR: 5.5 }
+export const UMBRAL_RENDIMIENTO = { BUENO: 5.5, REGULAR: 4.5 }
 
 /**
  * Clasifica un rendimiento en millas por galón.
@@ -97,7 +98,7 @@ export const UMBRAL_RENDIMIENTO = { BUENO: 7, REGULAR: 5.5 }
 export function nivelRendimiento(mpg) {
   const valor = Number(mpg)
   if (!Number.isFinite(valor) || valor <= 0) return NIVEL_RENDIMIENTO.SIN_DATO
-  if (valor >= UMBRAL_RENDIMIENTO.BUENO) return NIVEL_RENDIMIENTO.BUENO
+  if (valor > UMBRAL_RENDIMIENTO.BUENO) return NIVEL_RENDIMIENTO.BUENO
   if (valor >= UMBRAL_RENDIMIENTO.REGULAR) return NIVEL_RENDIMIENTO.REGULAR
   return NIVEL_RENDIMIENTO.BAJO
 }

@@ -99,11 +99,11 @@ describe("los registros de un camión", () => {
 })
 
 describe("nivelRendimiento", () => {
-  it("siete o más es bueno; desde 5.5, regular; abajo, bajo", () => {
-    expect(nivelRendimiento(7)).toBe(NIVEL_RENDIMIENTO.BUENO)
-    expect(nivelRendimiento(6.99)).toBe(NIVEL_RENDIMIENTO.REGULAR)
+  it("más de 5.5 es bueno; desde 4.5, regular; abajo, bajo", () => {
+    expect(nivelRendimiento(5.51)).toBe(NIVEL_RENDIMIENTO.BUENO)
     expect(nivelRendimiento(5.5)).toBe(NIVEL_RENDIMIENTO.REGULAR)
-    expect(nivelRendimiento(5.49)).toBe(NIVEL_RENDIMIENTO.BAJO)
+    expect(nivelRendimiento(4.5)).toBe(NIVEL_RENDIMIENTO.REGULAR)
+    expect(nivelRendimiento(4.49)).toBe(NIVEL_RENDIMIENTO.BAJO)
   })
 
   it("sin un número positivo no hay dato", () => {

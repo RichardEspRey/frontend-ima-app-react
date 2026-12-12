@@ -8,10 +8,12 @@ La campana de notificaciones y la administración de quién recibe cada aviso (B
 - `model/useAvisosDerivados.js` — `PESTANA_DESPACHO`, `INTERVALO_MANTENIMIENTO_MS`, `INTERVALO_VIAJES_MS`, `consultarAvisosDeProgramacion`, `consultarAvisosDeDespacho`, `useAvisosDerivados`… (9)
 - `model/categorias.js` — `SECCIONES_DE_AVISO`, `CATEGORIAS_DE_AVISO`, `nombreDe`, `buscarPersonas`, `unirPersonas`, `usePersonasDeAvisos`
 - `model/useCampanaNotificaciones.js` — `FILTRO_CAMPANA`, `INTERVALO_INSPECCIONES_MS`, `INTERVALO_SUSCRIPCION_MS`, `llaveOcultas`, `sinOcultas`, `useCampanaNotificaciones`
+- `model/avisosPublicados.js` — `useAvisosPublicados`: la campana publica aquí sus avisos ya presentados para que Inicio los lea sin pedirlos otra vez
+- `model/familias.js` — `FAMILIAS_AVISO`, `TITULO_TIPO_AVISO`, `familiaDeTipo`, `agruparAvisosPorFamilia`: el resumen de Inicio por familia (las secciones del Administrador)
 - `ui/CampanaNotificaciones.jsx` — `CampanaNotificaciones`
 - `ui/SuscriptoresDeAvisos.jsx` — `SuscriptoresDeAvisos`
 
-Pruebas: `useAvisoDeNotificaciones.test.jsx`, `categorias.test.js`, `sinOcultas.test.js`.
+Pruebas: `useAvisoDeNotificaciones.test.jsx`, `categorias.test.js`, `sinOcultas.test.js`, `familias.test.js`.
 
 ## Cómo funciona
 

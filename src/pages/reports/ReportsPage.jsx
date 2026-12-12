@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Box, Paper, Typography, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, CircularProgress, Container, Grid, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import { Box, Paper, Typography, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, CircularProgress, Container, Grid, FormControl, InputLabel, Select, MenuItem, Button } from "@mui/material";
 import { BarChart } from '@mui/x-charts/BarChart';
 import { LineChart } from '@mui/x-charts/LineChart'; 
 
@@ -7,6 +7,7 @@ import TableViewIcon from '@mui/icons-material/TableView';
 import TimelineIcon from '@mui/icons-material/Timeline'; 
 import BuildIcon from '@mui/icons-material/Build'; 
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import AssessmentIcon from '@mui/icons-material/Assessment';
 import {
   GRAFICAS,
   agruparDieselPorMes,
@@ -18,6 +19,7 @@ import {
 } from "../../entities/report";
 import { COLOR, TINTE, SERIE, BORDE } from "../../shared/ui/tokens";
 import { Selector } from "../../shared/ui";
+import { ReporteTotalModal } from "../../features/reporte-total";
 
 const valueFormatter = (v) =>
   new Intl.NumberFormat('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -44,6 +46,7 @@ const toMonthLabel = etiquetaMes;
  */
 export default function ReportsPage() {
   const [historyMonths, setHistoryMonths] = useState(12);
+  const [reporteTotalAbierto, setReporteTotalAbierto] = useState(false);
   const [costPeriod, setCostPeriod] = useState('month');
 
   const [
@@ -123,6 +126,10 @@ export default function ReportsPage() {
             </Typography>
         </Box>
 
+        <Stack direction="row" spacing={2} alignItems="center">
+        <Button variant="contained" startIcon={<AssessmentIcon />} onClick={() => setReporteTotalAbierto(true)}>
+            Reporte total
+        </Button>
         <FormControl size="small" sx={{ minWidth: 200, bgcolor: 'white' }} variant="outlined">
             <InputLabel id="history-range-label" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                  Visualizar Historial
@@ -138,7 +145,10 @@ export default function ReportsPage() {
                 <MenuItem value={12}>Últimos 12 Meses</MenuItem>
             </Select>
         </FormControl>
+        </Stack>
       </Stack>
+
+      <ReporteTotalModal open={reporteTotalAbierto} onClose={() => setReporteTotalAbierto(false)} />
 
       <Stack spacing={4}> 
 

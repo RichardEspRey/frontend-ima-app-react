@@ -212,6 +212,7 @@ export function useCampanaNotificaciones() {
   )
 
   return {
+    notificaciones,
     grupos,
     sinLeer,
     filtro,
