@@ -4,12 +4,14 @@ export const isDriver = (type) => String(type || '').trim().toLowerCase() === 'd
 
 export const PERMISOS_MOVILES_DE_DRIVER = ['mis_viajes', 'mis_pagos'];
 
-export const MAESTROS_MOVILES = ['mobile_viajes_admin'];
-
+// Mis viajes y Mis pagos son exclusivos de los Drivers: a ellos solo se les listan esos dos
+// y a los administrativos se les listan todos los demás.
 export const permisosMovilesPara = (features, type) => {
-  const deDriver = (f) => PERMISOS_MOVILES_DE_DRIVER.includes(f.feature_key);
-  return (features || []).filter((f) => (isDriver(type) ? deDriver(f) : !deDriver(f)));
+  const deDriver = isDriver(type);
+  return (features || []).filter((f) => PERMISOS_MOVILES_DE_DRIVER.includes(f.feature_key) === deDriver);
 };
+
+export const MAESTROS_MOVILES = ['mobile_viajes_admin'];
 
 const hoja = (f) => ({ name: f.name, featureKey: f.feature_key, description: f.description || f.feature_key });
 

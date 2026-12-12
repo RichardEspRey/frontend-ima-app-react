@@ -3,8 +3,10 @@ import {
   Box, Paper, Typography, Stack,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, 
   CircularProgress, Container, ToggleButton, ToggleButtonGroup, Grid,
-  FormControl, InputLabel, Select, MenuItem
+  FormControl, InputLabel, Select, MenuItem, Button
 } from "@mui/material";
+import ReporteTotalModal from '../components/ReporteTotalModal.jsx';
+import AssessmentIcon from '@mui/icons-material/Assessment';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { LineChart } from '@mui/x-charts/LineChart'; 
 
@@ -40,6 +42,7 @@ export default function Reports() {
   
   // --- ESTADO PARA EL FILTRO DE HISTORIAL (6 o 12 meses) ---
   const [historyMonths, setHistoryMonths] = useState(12);
+  const [reporteTotalOpen, setReporteTotalOpen] = useState(false);
 
   const [rows, setRows] = useState([]);
   const [chartLoading, setChartLoading] = useState(true);
@@ -250,6 +253,15 @@ export default function Reports() {
             </Typography>
         </Box>
 
+        <Stack direction="row" spacing={2} alignItems="center">
+        <Button
+            variant="contained"
+            startIcon={<AssessmentIcon />}
+            onClick={() => setReporteTotalOpen(true)}
+        >
+            Reporte total
+        </Button>
+
         {/* --- SELECTOR DE RANGO DE TIEMPO --- */}
         <FormControl size="small" sx={{ minWidth: 200, bgcolor: 'white' }} variant="outlined">
             <InputLabel id="history-range-label" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -266,7 +278,10 @@ export default function Reports() {
                 <MenuItem value={12}>Últimos 12 Meses</MenuItem>
             </Select>
         </FormControl>
+        </Stack>
       </Stack>
+
+      <ReporteTotalModal open={reporteTotalOpen} onClose={() => setReporteTotalOpen(false)} />
 
       <Stack spacing={4}> 
 

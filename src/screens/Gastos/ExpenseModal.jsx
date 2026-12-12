@@ -51,7 +51,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
     const { subcategories, loading: subLoading } = useFetchSubcategories();
 
     const [modalState, setModalState] = useState({ isOpen: false, fileType: null });
-    const [files, setFiles] = useState({ facturaPdf: null, ticketJpg: null });
+    const [files, setFiles] = useState({ facturasPdf: [], ticketJpg: null });
     const [saving, setSaving] = useState(false);
 
     const resetForm = useCallback(() => {
@@ -62,7 +62,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         setOriginalAmount(''); 
         setExchangeRate(''); 
         setExpenseDetails([]);
-        setFiles({ facturaPdf: null, ticketJpg: null });
+        setFiles({ facturasPdf: [], ticketJpg: null });
     }, [setExchangeRate]); 
 
     useEffect(() => {
@@ -118,6 +118,18 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         setFiles(prev => ({ ...prev, [type]: null }));
     };
 
+    const handleAddFacturas = (e) => {
+        const nuevas = Array.from(e.target.files || []);
+        e.target.value = ''; // permite volver a elegir el mismo archivo después de quitarlo
+        const pdfs = nuevas.filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+        if (pdfs.length < nuevas.length) Swal.fire('Archivo no válido', 'Solo se pueden adjuntar facturas en PDF.', 'warning');
+        if (pdfs.length) setFiles(prev => ({ ...prev, facturasPdf: [...prev.facturasPdf, ...pdfs] }));
+    };
+
+    const handleRemoveFactura = (index) => {
+        setFiles(prev => ({ ...prev, facturasPdf: prev.facturasPdf.filter((_, i) => i !== index) }));
+    };
+
     useEffect(() => {
         const isMX = country && country.value === 'MX';
         const rate = parseFloat(exchangeRate) || 0;
@@ -156,7 +168,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         const isMX = country && country.value === 'MX';
         const apiFormData = new FormData();
         
-        if (files.facturaPdf) apiFormData.append('factura_pdf_file', files.facturaPdf);
+        files.facturasPdf.forEach(f => apiFormData.append('factura_pdf_file[]', f));
         if (files.ticketJpg) apiFormData.append('ticket_jpg_file', files.ticketJpg);
 
         const generalData = {
@@ -504,16 +516,18 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                         <Paper sx={CARD_SX} elevation={0}>
                             <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, display: 'block', mb: 1.5 }}>Documentos</Typography>
                             <Stack spacing={2}>
-                                {files.facturaPdf ? (
-                                    <Paper elevation={0} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: '#fafbfc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
-                                        <Typography variant="caption" fontWeight={600} color="#334155" noWrap sx={{ maxWidth: 180 }}>{files.facturaPdf.name}</Typography>
-                                        <IconButton size="small" onClick={() => handleRemoveFile('facturaPdf')} sx={{ color: '#b91c1c' }}><DeleteOutlineIcon fontSize="small"/></IconButton>
-                                    </Paper>
-                                ) : (
-                                    <Button variant="outlined" fullWidth startIcon={<AttachFileIcon/>} onClick={() => setModalState({ isOpen: true, fileType: 'facturaPdf' })} sx={GHOST_BTN_SX}>
-                                        Adjuntar Factura (PDF)
+                                <Stack spacing={1}>
+                                    {files.facturasPdf.map((f, i) => (
+                                        <Paper key={`${f.name}-${f.lastModified}-${i}`} elevation={0} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: '#fafbfc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+                                            <Typography variant="caption" fontWeight={600} color="#334155" noWrap sx={{ maxWidth: 180 }} title={f.name}>{f.name}</Typography>
+                                            <IconButton size="small" onClick={() => handleRemoveFactura(i)} sx={{ color: '#b91c1c' }}><DeleteOutlineIcon fontSize="small"/></IconButton>
+                                        </Paper>
+                                    ))}
+                                    <Button variant="outlined" component="label" fullWidth startIcon={<AttachFileIcon/>} sx={GHOST_BTN_SX}>
+                                        {files.facturasPdf.length ? 'Agregar otra factura (PDF)' : 'Adjuntar Facturas (PDF)'}
+                                        <input hidden type="file" accept="application/pdf" multiple onChange={handleAddFacturas} />
                                     </Button>
-                                )}
+                                </Stack>
 
                                 {files.ticketJpg ? (
                                     <Paper elevation={0} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: '#fafbfc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
@@ -534,9 +548,9 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                     isOpen={modalState.isOpen}
                     onClose={() => setModalState({ isOpen: false, fileType: null })}
                     onSave={handleSaveFromModal}
-                    title={modalState.fileType === 'facturaPdf' ? 'Adjuntar Factura PDF' : 'Adjuntar Ticket de Gasto'}
+                    title="Adjuntar Ticket de Gasto"
                     saveButtonText="Seleccionar Archivo"
-                    accept={modalState.fileType === 'facturaPdf' ? 'application/pdf' : 'image/*'}
+                    accept="image/*"
                     mostrarFechaVencimiento={false}
                 />
             </DialogContent>
