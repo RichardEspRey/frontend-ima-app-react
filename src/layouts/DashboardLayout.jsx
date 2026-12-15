@@ -8,6 +8,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
 import notiSound from '../assets/sounds/update.mp3';
 import { sondear, EVENTO_NOTIFICACIONES_NUEVAS } from '../utils/sondeo';
+import { ENTRADA_PANTALLA_SX } from '../styles/transiciones';
 
 const PERMISOS_MS = 15 * 1000;
 const PERMISOS_MINIMO_MS = 3 * 1000;
@@ -98,13 +99,15 @@ const DashboardLayout = () => {
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <Header />
         <Box 
+          key={pathname}
           sx={{ 
             flex: 1, 
             overflowY: 'auto', 
             p: { xs: 2, md: 4 }, 
             '&::-webkit-scrollbar': { width: '8px' },
             '&::-webkit-scrollbar-thumb': { bgcolor: '#cbd5e1', borderRadius: '4px' },
-            '&::-webkit-scrollbar-track': { bgcolor: 'transparent' }
+            '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
+            ...ENTRADA_PANTALLA_SX,
           }}
         >
           <Outlet />
