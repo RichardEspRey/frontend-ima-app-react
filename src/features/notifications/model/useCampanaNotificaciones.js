@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
 import { agruparPorDia, llaveNotificaciones, useNotificaciones } from "../../../entities/notification"
@@ -97,6 +97,35 @@ function guardarVistas(llave, vistas) {
 }
 
 /**
+ * El evento con el que otra pantalla (Mi perfil) avisa que cambió lo guardado en
+ * el navegador, para que la campana lo vuelva a leer sin recargar.
+ *
+ * @type {string}
+ */
+export const EVENTO_NOTIFICACIONES_LOCALES = "ima:notificaciones-locales"
+
+/**
+ * Cuántas notificaciones quitó la persona de la campana en este navegador.
+ *
+ * @param {(string|number)} [idUsuario] Identificador de la persona.
+ * @returns {number} Cuántas hay guardadas como quitadas.
+ */
+export function contarOcultas(idUsuario) {
+  return leerVistas(llaveOcultas(idUsuario)).size
+}
+
+/**
+ * Devuelve a la campana todas las notificaciones que la persona quitó.
+ *
+ * @param {(string|number)} [idUsuario] Identificador de la persona.
+ * @returns {void}
+ */
+export function restaurarOcultas(idUsuario) {
+  guardarVistas(llaveOcultas(idUsuario), new Set())
+  window.dispatchEvent(new Event(EVENTO_NOTIFICACIONES_LOCALES))
+}
+
+/**
  * Cada cuánto se vuelven a pedir las inspecciones para avisar de las nuevas.
  *
  * @type {number}
@@ -127,7 +156,8 @@ export const INTERVALO_SUSCRIPCION_MS = 300000
  * Lo único propio de la campana es qué se ha leído y qué se quitó, que viven
  * en el navegador porque el backend no lo guarda. Solo cuenta como leída la que
  * se abre con un clic; abrir o cerrar la campana no marca nada. La ✕ de cada
- * renglón la quita para que no se acumule.
+ * renglón la quita para que no se acumule; «Limpiar leídas» quita de una vez
+ * todas las leídas y se puede deshacer.
  *
  * A los BL firmados se suman las inspecciones que llegan a Reparaciones, solo
  * para quien está en la lista de Inspecciones de Notificaciones manager, y los
@@ -196,6 +226,53 @@ export function useCampanaNotificaciones() {
     [llaveDeOcultas],
   )
 
+  useEffect(() => {
+    const releer = () => {
+      setVistas(leerVistas(llave))
+      setOcultas(leerVistas(llaveDeOcultas))
+    }
+    window.addEventListener(EVENTO_NOTIFICACIONES_LOCALES, releer)
+    return () => window.removeEventListener(EVENTO_NOTIFICACIONES_LOCALES, releer)
+  }, [llave, llaveDeOcultas])
+
+  const leidas = useMemo(
+    () => notificaciones.filter((una) => vistas.has(String(una.id))).length,
+    [notificaciones, vistas],
+  )
+
+  const marcarTodasLeidas = useCallback(() => {
+    setVistas((previas) => {
+      const actualizadas = new Set(previas)
+      notificaciones.forEach((una) => actualizadas.add(String(una.id)))
+      guardarVistas(llave, actualizadas)
+      return actualizadas
+    })
+  }, [notificaciones, llave])
+
+  const limpiarLeidas = useCallback(() => {
+    const ids = notificaciones.filter((una) => vistas.has(String(una.id))).map((una) => String(una.id))
+    if (ids.length === 0) return []
+    setOcultas((previas) => {
+      const actualizadas = new Set(previas)
+      ids.forEach((id) => actualizadas.add(id))
+      guardarVistas(llaveDeOcultas, actualizadas)
+      return actualizadas
+    })
+    return ids
+  }, [notificaciones, vistas, llaveDeOcultas])
+
+  const devolverOcultas = useCallback(
+    (ids) => {
+      setOcultas((previas) => {
+        const actualizadas = new Set(previas)
+        ids.forEach((id) => actualizadas.delete(String(id)))
+        guardarVistas(llaveDeOcultas, actualizadas)
+        return actualizadas
+      })
+    },
+    [llaveDeOcultas],
+  )
+
   const refrescar = useCallback(
     () => queryClient.invalidateQueries({ queryKey: llaveNotificaciones(usuario?.id) }),
     [queryClient, usuario?.id],
@@ -215,12 +292,16 @@ export function useCampanaNotificaciones() {
     notificaciones,
     grupos,
     sinLeer,
+    leidas,
     filtro,
     setFiltro,
     estaLeida,
     viajeDe,
     marcarLeida,
     ocultar,
+    marcarTodasLeidas,
+    limpiarLeidas,
+    devolverOcultas,
     refrescar,
     puedeAdministrar: esTotal,
   }

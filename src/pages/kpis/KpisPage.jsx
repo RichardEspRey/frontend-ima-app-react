@@ -1,29 +1,76 @@
 import { useMemo, useState } from "react"
 import {
-  Alert, Box, Chip, CircularProgress, InputAdornment, Paper, Switch, Table, TableBody, TableCell, TableContainer,
-  TableHead, TableRow, TextField, Typography,
+  Alert, Avatar, AvatarGroup, Box, Chip, CircularProgress, InputAdornment, List, ListItemButton, Paper, Stack, TextField,
+  Tooltip, Typography,
 } from "@mui/material"
 import SearchIcon from "@mui/icons-material/Search"
 import {
-  agruparPorModulo, filtrarPersonasKpi, nombrePersonaKpi, textoMeta, useAsignarKpi, useCatalogoKpis, useSuscriptoresKpis,
+  agruparPorModulo, nombrePersonaKpi, textoMeta, useAsignarKpi, useCatalogoKpis, useSuscriptoresKpis,
 } from "../../entities/kpi"
-import { DialogoMetaKpi, TarjetaKpi } from "../../features/kpis"
+import { MiniSerieKpi, PanelKpi } from "../../features/kpis"
 import {
-  COLOR, EstadoError, INPUT_SX, PAGE_SHELL_SX, PageHeader, SECTION_LABEL_SX, TABLE_CONTAINER_SX, notify,
+  COLOR, EstadoError, INPUT_SX, PAGE_SHELL_SX, PageHeader, SECTION_LABEL_SX, describirError, notify,
 } from "../../shared/ui"
 import { useAuthStore } from "../../store/useAuthStore"
 
-const BORDE_CELDA = `1px solid ${COLOR.BORDE}`
-const ANCHO_PERSONA = 240
 const TODOS = "todos"
 
 const llave = (kpi, userId) => `${kpi}:${userId}`
 
+const normalizar = (texto) => String(texto ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+
+const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
+  <ListItemButton
+    selected={seleccionado}
+    onClick={onClick}
+    sx={{
+      borderRadius: 2, px: 1.5, py: 1.25, mb: 0.5, alignItems: "center", gap: 1.5,
+      border: "1px solid", borderColor: seleccionado ? COLOR.TINTA : "transparent",
+      "&.Mui-selected": { bgcolor: COLOR.BLANCO, boxShadow: "0 1px 3px rgba(15, 23, 42, 0.08)" },
+      "&.Mui-selected:hover": { bgcolor: COLOR.BLANCO },
+      "&:hover": { bgcolor: COLOR.BLANCO },
+    }}
+  >
+    <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+      <Typography variant="body2" fontWeight={800} color={COLOR.TINTA} noWrap>{kpi.nombre}</Typography>
+      <Typography variant="caption" color={COLOR.APAGADO} noWrap sx={{ display: "block" }}>{textoMeta(kpi)}</Typography>
+      <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mt: 0.75 }}>
+        {personasDentro.length > 0 && (
+          <Tooltip title={personasDentro.map(nombrePersonaKpi).join(", ")}>
+            <AvatarGroup
+              max={4}
+              sx={{
+                "& .MuiAvatar-root": {
+                  width: 20, height: 20, fontSize: "0.6rem", fontWeight: 800,
+                  bgcolor: COLOR.INFO_FONDO, color: COLOR.INFO, borderColor: COLOR.BLANCO,
+                },
+              }}
+            >
+              {personasDentro.map((p) => (
+                <Avatar key={p.id}>{nombrePersonaKpi(p)[0]?.toUpperCase()}</Avatar>
+              ))}
+            </AvatarGroup>
+          </Tooltip>
+        )}
+        <Typography variant="caption" color={COLOR.TENUE} fontWeight={600}>
+          {personasDentro.length === 0
+            ? "Nadie lo ve"
+            : `${personasDentro.length} ${personasDentro.length === 1 ? "persona" : "personas"}`}
+        </Typography>
+      </Stack>
+    </Box>
+    <MiniSerieKpi kpi={kpi} />
+  </ListItemButton>
+)
+
 /**
- * Gestor de KPIs: los indicadores agrupados por módulo, con su meta, y una tabla
- * persona × KPI para decidir quién ve cada uno en Inicio.
+ * Gestor de KPIs: lista y detalle.
  *
- * Entra quien tenga `kpis_gestor`; el lápiz de la meta aparece con `kpis_metas`.
+ * A la izquierda los indicadores agrupados por módulo, con su meta, quién los ve y
+ * una mini gráfica; a la derecha el elegido, con su meta (vista previa en vivo antes
+ * de guardar), la fecha que decide el mes y la lista de personas.
+ *
+ * Entra quien tenga `kpis_gestor`; la meta se edita con `kpis_metas`.
  * Un KPI nuevo aparece solo: es una fila en `kpis` y su cálculo en `kpis.php`.
  *
  * @returns {object} La pantalla.
@@ -39,8 +86,9 @@ export default function KpisPage() {
 
   const [busqueda, setBusqueda] = useState("")
   const [modulo, setModulo] = useState(TODOS)
-  const [editando, setEditando] = useState(null)
+  const [seleccion, setSeleccion] = useState(null)
   const [cambios, setCambios] = useState({})
+  const [ocupadas, setOcupadas] = useState(() => new Set())
 
   const kpis = useMemo(() => catalogo.data ?? [], [catalogo.data])
   const personas = useMemo(() => suscriptores.data?.personas ?? [], [suscriptores.data])
@@ -48,27 +96,46 @@ export default function KpisPage() {
     () => new Set((suscriptores.data?.suscripciones ?? []).map((s) => llave(s.kpi, s.user_id))),
     [suscriptores.data],
   )
-  const asignado = (kpi, persona) => cambios[llave(kpi.clave, persona.id)] ?? asignadosServidor.has(llave(kpi.clave, persona.id))
+  const estaAsignado = (kpi, persona) =>
+    cambios[llave(kpi.clave, persona.id)] ?? asignadosServidor.has(llave(kpi.clave, persona.id))
 
   const todosLosGrupos = useMemo(() => agruparPorModulo(kpis), [kpis])
-  const grupos = modulo === TODOS ? todosLosGrupos : todosLosGrupos.filter((g) => g.modulo === modulo)
-  const columnas = grupos.flatMap((g) => g.kpis)
-  const visibles = useMemo(() => filtrarPersonasKpi(personas, busqueda), [personas, busqueda])
-  const totalDe = (kpi) => personas.filter((p) => asignado(kpi, p)).length
+  const grupos = useMemo(() => {
+    const buscado = normalizar(busqueda).trim()
+    return todosLosGrupos
+      .filter((g) => modulo === TODOS || g.modulo === modulo)
+      .map((g) => ({
+        ...g,
+        kpis: buscado ? g.kpis.filter((k) => normalizar(`${k.nombre} ${k.descripcion}`).includes(buscado)) : g.kpis,
+      }))
+      .filter((g) => g.kpis.length > 0)
+  }, [todosLosGrupos, modulo, busqueda])
 
-  const alternar = (kpi, persona) => {
-    const clave = llave(kpi.clave, persona.id)
-    const dentro = !asignado(kpi, persona)
-    setCambios((previos) => ({ ...previos, [clave]: dentro }))
-    asignar.mutate(
-      { kpi: kpi.clave, userId: persona.id, dentro },
-      {
-        onError: (error) => {
-          setCambios((previos) => ({ ...previos, [clave]: !dentro }))
-          notify.error(error.message || `No se pudo cambiar ${kpi.nombre} para ${nombrePersonaKpi(persona)}.`)
-        },
-      },
+  const elegido = kpis.find((k) => k.clave === seleccion) ?? kpis[0] ?? null
+
+  const cambiar = async (kpi, lista, dentro) => {
+    const pendientes = lista.filter((p) => !ocupadas.has(llave(kpi.clave, p.id)))
+    if (pendientes.length === 0) return
+    const claves = pendientes.map((p) => llave(kpi.clave, p.id))
+    const ocupar = (si) =>
+      setOcupadas((previas) => {
+        const siguientes = new Set(previas)
+        claves.forEach((c) => (si ? siguientes.add(c) : siguientes.delete(c)))
+        return siguientes
+      })
+
+    ocupar(true)
+    setCambios((previos) => ({ ...previos, ...Object.fromEntries(claves.map((c) => [c, dentro])) }))
+    const resultados = await Promise.allSettled(
+      pendientes.map((p) => asignar.mutateAsync({ kpi: kpi.clave, userId: p.id, dentro })),
     )
+    const fallidas = claves.filter((_, i) => resultados[i].status === "rejected")
+    if (fallidas.length > 0) {
+      setCambios((previos) => ({ ...previos, ...Object.fromEntries(fallidas.map((c) => [c, !dentro])) }))
+      const primero = resultados.find((r) => r.status === "rejected")
+      notify.error(describirError(primero.reason).mensaje || `No se pudo cambiar ${kpi.nombre}.`)
+    }
+    ocupar(false)
   }
 
   if (!puedeGestionar) {
@@ -87,7 +154,7 @@ export default function KpisPage() {
       <PageHeader
         seccion="Configuración"
         titulo="Gestor de KPIs"
-        descripcion={`Decide qué indicadores ve cada persona en Inicio.${puedeEditar ? " Con el lápiz cambias la meta de cada uno." : ""}`}
+        descripcion="Elige un indicador para ajustar su meta y decidir quién lo ve en Inicio."
       />
 
       {error && (
@@ -105,142 +172,92 @@ export default function KpisPage() {
           <CircularProgress size={28} />
         </Box>
       ) : (
-        <>
-          {todosLosGrupos.length > 1 && (
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2.5 }}>
-              {[{ modulo: TODOS, nombre: "Todos", kpis }, ...todosLosGrupos.map((g) => ({ ...g, nombre: g.modulo }))].map((g) => {
-                const activo = modulo === g.modulo
-                return (
-                  <Chip
-                    key={g.modulo}
-                    label={`${g.nombre} · ${g.kpis.length}`}
-                    onClick={() => setModulo(g.modulo)}
-                    sx={{
-                      fontWeight: 700,
-                      bgcolor: activo ? COLOR.TINTA : COLOR.BLANCO,
-                      color: activo ? COLOR.BLANCO : COLOR.TEXTO_SUAVE,
-                      border: "1px solid",
-                      borderColor: activo ? COLOR.TINTA : COLOR.BORDE,
-                      "&:hover": { bgcolor: activo ? COLOR.TINTA : COLOR.RELLENO },
-                    }}
-                  />
-                )
-              })}
-            </Box>
-          )}
-
-          {grupos.map((grupo) => (
-            <Box key={grupo.modulo} sx={{ mb: 4 }}>
-              <Typography sx={{ ...SECTION_LABEL_SX, mb: 1 }}>{grupo.modulo}</Typography>
-              <Box
-                sx={{
-                  display: "grid", gap: 2.5,
-                  gridTemplateColumns: { xs: "1fr", lg: "repeat(2, minmax(0, 1fr))", xl: "repeat(3, minmax(0, 1fr))" },
-                }}
-              >
-                {grupo.kpis.map((kpi) => (
-                  <TarjetaKpi key={kpi.clave} kpi={kpi} onEditar={puedeEditar ? setEditando : undefined} />
-                ))}
-              </Box>
-            </Box>
-          ))}
-
-          <Box sx={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: 2, mb: 1.5 }}>
-            <Typography sx={SECTION_LABEL_SX}>Quién los ve en Inicio</Typography>
+        <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", lg: "360px minmax(0, 1fr)" }, alignItems: "start" }}>
+          <Paper
+            elevation={0}
+            sx={{
+              p: 1.5, borderRadius: 3, bgcolor: COLOR.LIENZO, border: `1px solid ${COLOR.BORDE}`,
+              position: { lg: "sticky" }, top: { lg: 16 },
+            }}
+          >
             <TextField
               size="small"
-              placeholder="Buscar persona"
+              fullWidth
+              placeholder="Buscar indicador"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              sx={{ width: 260, bgcolor: COLOR.BLANCO }}
+              sx={{ mb: 1.25, bgcolor: COLOR.BLANCO }}
               slotProps={{
                 input: {
                   sx: INPUT_SX,
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon fontSize="small" />
-                    </InputAdornment>
-                  ),
+                  startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>,
                 },
               }}
             />
-          </Box>
+            {todosLosGrupos.length > 1 && (
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, mb: 1.25 }}>
+                {[{ modulo: TODOS, nombre: "Todos" }, ...todosLosGrupos.map((g) => ({ modulo: g.modulo, nombre: g.modulo }))].map((g) => {
+                  const activo = modulo === g.modulo
+                  return (
+                    <Chip
+                      key={g.modulo}
+                      size="small"
+                      label={g.nombre}
+                      onClick={() => setModulo(g.modulo)}
+                      sx={{
+                        fontWeight: 700,
+                        bgcolor: activo ? COLOR.TINTA : COLOR.BLANCO,
+                        color: activo ? COLOR.BLANCO : COLOR.TEXTO_SUAVE,
+                        border: "1px solid",
+                        borderColor: activo ? COLOR.TINTA : COLOR.BORDE,
+                        "&:hover": { bgcolor: activo ? COLOR.TINTA : COLOR.RELLENO },
+                      }}
+                    />
+                  )
+                })}
+              </Box>
+            )}
 
-          <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, maxHeight: "calc(100vh - 230px)" }}>
-            <Table stickyHeader size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell rowSpan={2} sx={{ bgcolor: COLOR.BLANCO, minWidth: ANCHO_PERSONA, borderBottom: BORDE_CELDA, verticalAlign: "bottom" }}>
-                    <Typography variant="caption" fontWeight={700} color={COLOR.TENUE} sx={{ textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                      Persona
-                    </Typography>
-                  </TableCell>
-                  {grupos.map((grupo) => (
-                    <TableCell
-                      key={grupo.modulo}
-                      align="center"
-                      colSpan={grupo.kpis.length}
-                      sx={{ borderLeft: BORDE_CELDA, borderBottom: "none", bgcolor: COLOR.CABECERA, py: 0.75 }}
-                    >
-                      <Typography variant="caption" fontWeight={800} color={COLOR.TEXTO_SUAVE} sx={{ textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                        {grupo.modulo}
-                      </Typography>
-                    </TableCell>
+            {grupos.length === 0 && (
+              <Typography variant="body2" color={COLOR.TENUE} sx={{ py: 4, textAlign: "center" }}>
+                Ningún indicador coincide.
+              </Typography>
+            )}
+            {grupos.map((grupo) => (
+              <Box key={grupo.modulo} sx={{ mb: 1 }}>
+                <Typography sx={{ ...SECTION_LABEL_SX, textTransform: "uppercase", px: 1, py: 0.75 }}>{grupo.modulo}</Typography>
+                <List disablePadding>
+                  {grupo.kpis.map((kpi) => (
+                    <FilaKpi
+                      key={kpi.clave}
+                      kpi={kpi}
+                      seleccionado={elegido?.clave === kpi.clave}
+                      personasDentro={personas.filter((p) => estaAsignado(kpi, p))}
+                      onClick={() => setSeleccion(kpi.clave)}
+                    />
                   ))}
-                </TableRow>
-                <TableRow>
-                  {columnas.map((kpi) => {
-                    const total = totalDe(kpi)
-                    return (
-                      <TableCell key={kpi.clave} align="center" sx={{ borderLeft: BORDE_CELDA, borderBottom: BORDE_CELDA, bgcolor: COLOR.BLANCO, minWidth: 150 }}>
-                        <Typography variant="caption" fontWeight={800} color={COLOR.TINTA} sx={{ display: "block", lineHeight: 1.2 }}>
-                          {kpi.nombre}
-                        </Typography>
-                        <Typography variant="caption" color={COLOR.TENUE} sx={{ display: "block", lineHeight: 1.3 }}>
-                          {textoMeta(kpi)} · {total} {total === 1 ? "persona" : "personas"}
-                        </Typography>
-                      </TableCell>
-                    )
-                  })}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {visibles.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={columnas.length + 1} align="center" sx={{ py: 5, color: COLOR.TENUE }}>
-                      Nadie coincide con la búsqueda.
-                    </TableCell>
-                  </TableRow>
-                )}
-                {visibles.map((persona) => (
-                  <TableRow key={persona.id} hover>
-                    <TableCell sx={{ minWidth: ANCHO_PERSONA }}>
-                      <Typography variant="body2" fontWeight={700} color={COLOR.TINTA} noWrap>
-                        {nombrePersonaKpi(persona)}
-                      </Typography>
-                      <Typography variant="caption" color={COLOR.TENUE} noWrap sx={{ display: "block" }}>
-                        {[persona.user, persona.type].filter(Boolean).join(" · ")}
-                      </Typography>
-                    </TableCell>
-                    {columnas.map((kpi) => (
-                      <TableCell key={kpi.clave} align="center" sx={{ borderLeft: BORDE_CELDA, py: 0.25 }}>
-                        <Switch
-                          size="small"
-                          checked={asignado(kpi, persona)}
-                          onChange={() => alternar(kpi, persona)}
-                          slotProps={{ input: { "aria-label": `${kpi.nombre} para ${nombrePersonaKpi(persona)}` } }}
-                        />
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </>
-      )}
+                </List>
+              </Box>
+            ))}
+          </Paper>
 
-      <DialogoMetaKpi kpi={editando} onClose={() => setEditando(null)} />
+          {elegido ? (
+            <PanelKpi
+              key={elegido.clave}
+              kpi={elegido}
+              personas={personas}
+              estaAsignado={estaAsignado}
+              ocupadas={ocupadas}
+              puedeEditar={puedeEditar}
+              onCambiar={cambiar}
+            />
+          ) : (
+            <Paper elevation={0} sx={{ border: `1px dashed ${COLOR.BORDE_FUERTE}`, borderRadius: 3, py: 8, textAlign: "center" }}>
+              <Typography color={COLOR.TENUE}>Todavía no hay indicadores.</Typography>
+            </Paper>
+          )}
+        </Box>
+      )}
     </Box>
   )
 }

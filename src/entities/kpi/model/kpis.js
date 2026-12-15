@@ -222,3 +222,55 @@ export function filtrarPersonasKpi(personas, texto) {
   if (!buscado) return personas
   return personas.filter((p) => [p.name, p.user, p.type].some((campo) => normalizar(campo).includes(buscado)))
 }
+
+/**
+ * La fecha base en palabras, para frases como «sin fecha de regreso».
+ *
+ * @param {?string} base `"regreso"` o `"salida"`.
+ * @returns {string} `"salida"` o `"regreso"`.
+ */
+export function nombreBaseFecha(base) {
+  return base === "salida" ? "salida" : "regreso"
+}
+
+/**
+ * Cómo se explican los viajes que no caen en ningún mes por no tener la fecha base.
+ *
+ * `sin_fecha` cuenta los viajes completados que se crearon en los 12 meses y no
+ * tienen esa fecha (`kpis.php` → `sinFecha`).
+ *
+ * @param {object} kpi El KPI con `sin_fecha` y `base_fecha`.
+ * @returns {{corto: string, detalle: string}} El texto de la tarjeta y su explicación.
+ */
+export function textoSinFecha(kpi) {
+  const total = Number(kpi?.sin_fecha) || 0
+  const fecha = nombreBaseFecha(kpi?.base_fecha)
+  const uno = total === 1
+  return {
+    corto: `${total} ${uno ? "viaje" : "viajes"} sin fecha de ${fecha}`,
+    detalle: `${uno ? "Un viaje completado" : `${total} viajes completados`} de estos 12 meses no ${uno ? "tiene" : "tienen"} fecha de ${fecha}, así que no ${uno ? "entra" : "entran"} en ninguna barra. Captura la fecha en el viaje para que cuenten.`,
+  }
+}
+
+/**
+ * La meta guardada como texto para el campo del Gestor; vacío si no tiene.
+ *
+ * @param {object} kpi El KPI con `meta`.
+ * @returns {string} La meta escrita.
+ */
+export function metaComoTexto(kpi) {
+  return kpi?.meta === null || kpi?.meta === undefined ? "" : String(kpi.meta)
+}
+
+/**
+ * El KPI con la meta que se está escribiendo, para la vista previa antes de guardar.
+ *
+ * @param {object} kpi El KPI.
+ * @param {string} texto Lo escrito en el campo de la meta.
+ * @returns {object} El KPI con esa meta, o tal cual si lo escrito no es válido.
+ */
+export function conMetaDeBorrador(kpi, texto) {
+  if (!kpi) return kpi
+  const validada = validarMeta(texto)
+  return validada.ok ? { ...kpi, meta: validada.meta } : kpi
+}

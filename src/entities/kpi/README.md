@@ -7,7 +7,7 @@ ve en Inicio solo los KPIs que le asignan en el Gestor de KPIs. Esquema en
 ## Contenido
 
 - `api/kpis.js` — `obtenerMisKpis`, `obtenerCatalogoKpis`, `obtenerSuscriptoresKpis`, `asignarKpi`, `guardarMetaKpi` y sus hooks (`useMisKpis`, `useCatalogoKpis`, `useSuscriptoresKpis`, `useAsignarKpi`, `useGuardarMetaKpi`).
-- `model/kpis.js` — `SENTIDO_KPI`, `ESTADO_MES_KPI`, `BASES_FECHA_KPI`, el estado de cada mes (`estadoMes`, `mesesConEstado`, `resumenKpi`), textos (`mesCorto`, `mesLargo`, `textoMeta`, `formatoValorKpi`), `validarMeta` y la búsqueda de personas.
+- `model/kpis.js` — `SENTIDO_KPI`, `ESTADO_MES_KPI`, `BASES_FECHA_KPI`, el estado de cada mes (`estadoMes`, `mesesConEstado`, `resumenKpi`), textos (`mesCorto`, `mesLargo`, `textoMeta`, `formatoValorKpi`, `textoSinFecha`), `validarMeta`, la vista previa de la meta (`metaComoTexto`, `conMetaDeBorrador`) y la búsqueda de personas.
 
 Pruebas: `kpis.test.js`. Las tarjetas, el diálogo de la meta y el panel de Inicio están en `features/kpis`.
 
@@ -25,6 +25,8 @@ Pruebas: `kpis.test.js`. Las tarjetas, el diálogo de la meta y el panel de Inic
 
 - **Viajes completados:** viajes en estatus Completed por mes. La meta es un mínimo.
 - **Millas vacías:** suma de las millas prácticas de las etapas Empty Mileage de los viajes completados. La meta es un tope: menos es mejor.
+- **Ingresos por tarifa:** suma de `rate_tarifa` de las etapas que no son Empty Mileage de los viajes completados, en USD. La meta es un mínimo (SQL 028).
+- `sin_fecha`: viajes completados creados en los 12 meses que no tienen la fecha base; no entran en ninguna barra.
 - Un viaje cae en el mes de su fecha de regreso, o de su salida si así se configura en el KPI.
 - El mes en curso no se pinta de rojo mientras aún puede llegar a una meta mínima; con un tope, sí, en cuanto lo pasa.
 - Permisos: `kpis_gestor` entra al Gestor de KPIs; `kpis_metas` cambia metas. Se reparten en el Gestor de accesos.

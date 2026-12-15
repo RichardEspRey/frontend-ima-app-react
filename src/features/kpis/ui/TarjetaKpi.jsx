@@ -1,16 +1,10 @@
-import { Box, Chip, IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import { Box, Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import {
   ESTADO_MES_KPI as ESTADO_MES, SENTIDO_KPI as SENTIDO, formatoValorKpi as formatoValor, mesCorto, mesLargo, resumenKpi, textoMeta,
+  textoSinFecha,
 } from '../../../entities/kpi';
 import { COLOR } from '../../../shared/ui';
-
-const COLORES = {
-  [ESTADO_MES.CUMPLE]: { barra: '#22c55e', texto: COLOR.EXITO, fondo: COLOR.EXITO_FONDO, etiqueta: 'Meta cumplida' },
-  [ESTADO_MES.FALLA]: { barra: '#ef4444', texto: COLOR.PELIGRO, fondo: COLOR.PELIGRO_FONDO, etiqueta: 'Meta no cumplida' },
-  [ESTADO_MES.EN_CURSO]: { barra: '#93c5fd', texto: COLOR.INFO, fondo: COLOR.INFO_FONDO, etiqueta: 'Mes en curso' },
-  [ESTADO_MES.SIN_META]: { barra: COLOR.BORDE_FUERTE, texto: COLOR.APAGADO, fondo: COLOR.RELLENO, etiqueta: 'Sin meta' },
-};
+import { COLORES_ESTADO_KPI as COLORES } from './coloresKpi';
 
 const ALTO_GRAFICA = 96;
 
@@ -84,10 +78,9 @@ const Barras = ({ kpi, meses }) => {
  *
  * @param {object} props Propiedades.
  * @param {object} props.kpi El KPI como lo devuelve `kpis.php`.
- * @param {Function} [props.onEditar] Si llega, muestra el lápiz para cambiar la meta.
  * @returns {object} La tarjeta.
  */
-export function TarjetaKpi({ kpi, onEditar }) {
+export function TarjetaKpi({ kpi }) {
   const { meses, actual, anterior, cumplidos, evaluados } = resumenKpi(kpi);
   const colorActual = COLORES[actual?.estado ?? ESTADO_MES.SIN_META];
   const colorAnterior = anterior ? COLORES[anterior.estado] : null;
@@ -104,13 +97,6 @@ export function TarjetaKpi({ kpi, onEditar }) {
             {kpi.sentido === SENTIDO.TOPE ? ' · menos es mejor' : ''}
           </Typography>
         </Box>
-        {onEditar && (
-          <Tooltip title="Cambiar meta">
-            <IconButton size="small" onClick={() => onEditar(kpi)} sx={{ color: COLOR.TENUE, mt: -0.25 }}>
-              <EditOutlinedIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        )}
       </Stack>
 
       {actual && (
@@ -156,9 +142,9 @@ export function TarjetaKpi({ kpi, onEditar }) {
           ) : 'Captura una meta para ver qué meses la cumplieron'}
         </Typography>
         {kpi.sin_fecha > 0 && (
-          <Tooltip title={`Viajes completados sin fecha de ${kpi.base_fecha === 'salida' ? 'salida' : 'regreso'}: no entran en ningún mes.`}>
+          <Tooltip title={textoSinFecha(kpi).detalle}>
             <Typography variant="caption" color={COLOR.AVISO} fontWeight={700} sx={{ cursor: 'help', whiteSpace: 'nowrap', ml: 1 }}>
-              {kpi.sin_fecha} sin fecha
+              {textoSinFecha(kpi).corto}
             </Typography>
           </Tooltip>
         )}

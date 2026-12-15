@@ -19,7 +19,6 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import TranslateIcon from '@mui/icons-material/Translate';
 import { agruparAvisosPorFamilia, useAvisosPublicados } from '../../features/notifications';
 import { IndicadoresInicio } from '../../features/kpis';
-import { useAuthStore } from '../../store/useAuthStore';
 import { TEXTOS } from './textosInicio';
 
 import logoWhite from '../../assets/images/logo_white.png';
@@ -274,14 +273,13 @@ const ResumenAvisos = () => {
 };
 
 const PanelIndicadores = () => {
-  const permisos = useAuthStore((estado) => estado.userPermissions);
   return (
     <Box sx={{ ...COLUMNA_SX, ...ESCALONADO_SX, position: { lg: 'sticky' }, top: { lg: 16 } }}>
       <Stack direction="row" alignItems="baseline" justifyContent="space-between" sx={{ px: 0.5, mb: -0.5 }}>
         <Typography variant="overline" sx={SECTION_LABEL_SX}>Indicadores</Typography>
         <Typography variant="caption" color={COLOR.TENUE} fontWeight={600}>Últimos 12 meses</Typography>
       </Stack>
-      <IndicadoresInicio puedeEditar={permisos?.kpis_metas === true} />
+      <IndicadoresInicio />
     </Box>
   );
 };

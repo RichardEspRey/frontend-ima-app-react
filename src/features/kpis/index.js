@@ -1,3 +1,5 @@
 export { TarjetaKpi } from "./ui/TarjetaKpi"
-export { DialogoMetaKpi } from "./ui/DialogoMetaKpi"
+export { PanelKpi } from "./ui/PanelKpi"
+export { MiniSerieKpi } from "./ui/MiniSerieKpi"
+export { COLORES_ESTADO_KPI } from "./ui/coloresKpi"
 export { IndicadoresInicio } from "./ui/IndicadoresInicio"

@@ -14,6 +14,8 @@ export {
   arbolMovil,
 } from "./model/usuario"
 
+export { iniciales, seccionesConAcceso, permisosEncendidos } from "./model/perfil"
+
 export {
   LLAVE_USUARIOS,
   obtenerUsuarios,

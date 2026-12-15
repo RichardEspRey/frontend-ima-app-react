@@ -15,6 +15,10 @@ export {
   agruparPorModulo,
   nombrePersonaKpi,
   filtrarPersonasKpi,
+  nombreBaseFecha,
+  textoSinFecha,
+  metaComoTexto,
+  conMetaDeBorrador,
 } from "./model/kpis"
 
 export {

@@ -7,6 +7,9 @@ export {
   llaveVistas,
   llaveOcultas,
   sinOcultas,
+  EVENTO_NOTIFICACIONES_LOCALES,
+  contarOcultas,
+  restaurarOcultas,
 } from "./model/useCampanaNotificaciones"
 export {
   PESTANA_DESPACHO,

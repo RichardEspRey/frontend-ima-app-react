@@ -18,8 +18,8 @@
 //
 // Un viaje cae en el mes de su fecha base: 'regreso' es trips.return_date y 'salida' es la
 // fecha de salida más temprana de sus etapas (date_of_departure, o loading_date si falta).
-// Solo cuentan los viajes completados. `sin_fecha` dice cuántos viajes completados no tienen
-// esa fecha y por eso no aparecen en ningún mes.
+// Solo cuentan los viajes completados. `sin_fecha` dice cuántos viajes completados creados en
+// los 12 meses no tienen esa fecha y por eso no aparecen en ningún mes.
 //
 // Los meses se calculan en hora de Monterrey: MySQL corre en Arizona y su NOW() va una hora
 // atrás, así que el rango se arma en PHP y se manda como parámetro.
@@ -139,13 +139,34 @@ function calculoMillasVacias(PDO $db, $base, $desde, $hasta) {
     ", $desde, $hasta);
 }
 
+function calculoTarifas(PDO $db, $base, $desde, $hasta) {
+    return porMes($db, "
+        SELECT DATE_FORMAT(v.fecha, '%Y-%m') AS mes, SUM(COALESCE(ts.rate_tarifa, 0)) AS valor
+          FROM (" . viajesCompletados($base) . ") v
+          JOIN trip_stages ts ON ts.trip_id = v.trip_id AND COALESCE(ts.stageType, '') <> 'emptyMileage'
+         WHERE v.fecha >= ? AND v.fecha < ?
+         GROUP BY mes
+    ", $desde, $hasta);
+}
+
 define('CALCULOS', [
     'viajes_completados' => 'calculoViajes',
     'millas_vacias'      => 'calculoMillasVacias',
+    'ingresos_tarifa'    => 'calculoTarifas',
 ]);
 
-function sinFecha(PDO $db, $base) {
-    return (int)$db->query("SELECT COUNT(*) FROM (" . viajesCompletados($base) . ") v WHERE v.fecha IS NULL")->fetchColumn();
+// Viajes completados que se crearon dentro de los 12 meses pero no tienen la fecha base:
+// no caen en ninguna barra. Se acota por creation_date porque sin fecha base no hay otra
+// forma de saber de qué mes son; así no se cuentan los que se cargaron en 2025.
+function sinFecha(PDO $db, $base, $desde, $hasta) {
+    $stmt = $db->prepare("
+        SELECT COUNT(*)
+          FROM (" . viajesCompletados($base) . ") v
+          JOIN trips t2 ON t2.trip_id = v.trip_id
+         WHERE v.fecha IS NULL AND t2.creation_date >= ? AND t2.creation_date < ?
+    ");
+    $stmt->execute([$desde, $hasta]);
+    return (int)$stmt->fetchColumn();
 }
 
 function conSerie(PDO $db, array $kpis) {
@@ -157,7 +178,7 @@ function conSerie(PDO $db, array $kpis) {
         if (!$calculo) continue;
         $base = $k['base_fecha'];
         $valores = $calculo($db, $base, $desde, $hasta);
-        if ($base !== null && !isset($sinFecha[$base])) $sinFecha[$base] = sinFecha($db, $base);
+        if ($base !== null && !isset($sinFecha[$base])) $sinFecha[$base] = sinFecha($db, $base, $desde, $hasta);
         $salida[] = [
             'clave'       => $k['clave'],
             'modulo'      => $k['modulo'],

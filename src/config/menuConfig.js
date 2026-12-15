@@ -16,6 +16,14 @@
  *
  * @type {{name: string, featureKey: string, route: string}}
  */
+/**
+ * Lo que solo ve quien tenga su permiso, aunque sea administrador: la bitácora, las
+ * encuestas y el Gestor de KPIs. Lo usan la barra lateral y Mi perfil.
+ *
+ * @type {Set.<string>}
+ */
+export const SOLO_CON_PERMISO = new Set(['bitacora_ver', 'encuestas_ver', 'kpis_gestor']);
+
 export const GESTOR_ACCESOS_DRIVERS = {
   name: "Gestor de accesos · solo Drivers",
   featureKey: "gestor_accesos_drivers",

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest"
 import {
   ESTADO_MES_KPI as ESTADO_MES, SENTIDO_KPI as SENTIDO, cumpleMeta, estadoMes, filtrarPersonasKpi, mesCorto, mesLargo,
   mesesConEstado, resumenKpi, textoMeta, validarMeta, formatoValorKpi, usaBaseFecha, agruparPorModulo,
+  textoSinFecha, metaComoTexto, conMetaDeBorrador,
 } from "../model/kpis"
 
 describe("cumpleMeta", () => {
@@ -114,5 +115,28 @@ describe("KPIs que vendrán", () => {
     expect(grupos.map((g) => [g.modulo, g.kpis.map((k) => k.clave)])).toEqual([
       ["Viajes", ["a", "c"]], ["Diesel", ["b"]], ["General", ["d"]],
     ])
+  })
+})
+
+describe("textoSinFecha", () => {
+  it("dice cuántos viajes y qué fecha les falta", () => {
+    expect(textoSinFecha({ sin_fecha: 8, base_fecha: "regreso" }).corto).toBe("8 viajes sin fecha de regreso")
+    expect(textoSinFecha({ sin_fecha: 1, base_fecha: "salida" }).corto).toBe("1 viaje sin fecha de salida")
+    expect(textoSinFecha({ sin_fecha: 1, base_fecha: "salida" }).detalle).toMatch(/^Un viaje completado .* no tiene fecha de salida/)
+  })
+})
+
+describe("conMetaDeBorrador y metaComoTexto", () => {
+  const kpi = { clave: "x", meta: 40 }
+  it("usa lo escrito para la vista previa", () => {
+    expect(conMetaDeBorrador(kpi, "50").meta).toBe(50)
+    expect(conMetaDeBorrador(kpi, "").meta).toBeNull()
+  })
+  it("si lo escrito no es válido deja la meta guardada", () => {
+    expect(conMetaDeBorrador(kpi, "-3").meta).toBe(40)
+  })
+  it("convierte la meta en texto para el campo", () => {
+    expect(metaComoTexto(kpi)).toBe("40")
+    expect(metaComoTexto({ meta: null })).toBe("")
   })
 })

@@ -8,7 +8,9 @@ Los usuarios del sistema y sus permisos por plataforma.
 - `api/usuarios.js` — `obtenerUsuarios`, `crearUsuario`, `actualizarUsuario`, `useUsuarios`, `useCrearUsuario`, `useActualizarUsuario`
 - `model/usuario.js` — `TIPO_USUARIO_API`, `esquemaUsuario`, `normalizarUsuarios`, `estaActivo`, `validarFormularioUsuario`
 
-Pruebas: `usuario.test.js`.
+- `model/perfil.js` — `iniciales`, `seccionesConAcceso`, `permisosEncendidos` (Mi perfil)
+
+Pruebas: `usuario.test.js`, `perfil.test.js`.
 
 ## Endpoints que consume
 

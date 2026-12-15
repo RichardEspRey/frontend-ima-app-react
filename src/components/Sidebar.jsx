@@ -30,7 +30,7 @@ import logo from '../assets/images/logo_white.png';
 import iconUpdate from '../assets/images/icons/update.png';
 
 import { UpdateContext } from '../App';
-import { GESTOR_ACCESOS_DRIVERS, menuItemsConfig } from '../config/menuConfig';
+import { GESTOR_ACCESOS_DRIVERS, SOLO_CON_PERMISO, menuItemsConfig } from '../config/menuConfig';
 import { useAuthStore } from '../store/useAuthStore';
 import {
     useSidebarStore,
@@ -62,8 +62,6 @@ const iconMap = {
 };
 
 const MANAGEMENT_ITEM = { name: 'Gestor de Acceso', route: '/access-manager' };
-// La bitácora, las encuestas y el Gestor de KPIs solo los ve quien tenga su permiso, aunque sea administrador.
-const SOLO_CON_PERMISO = new Set(['bitacora_ver', 'encuestas_ver', 'kpis_gestor']);
 const menuItems = [ ...menuItemsConfig, MANAGEMENT_ITEM ];
 
 const labelSx = (visible) => ({

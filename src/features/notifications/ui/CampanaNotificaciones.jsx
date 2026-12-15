@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import {
   Avatar,
@@ -22,6 +22,8 @@ import FactCheckIcon from "@mui/icons-material/FactCheck"
 import HourglassTopIcon from "@mui/icons-material/HourglassTop"
 import LocalGasStationIcon from "@mui/icons-material/LocalGasStation"
 import CloseIcon from "@mui/icons-material/Close"
+import ClearAllIcon from "@mui/icons-material/ClearAll"
+import DoneAllIcon from "@mui/icons-material/DoneAll"
 import LocalShippingIcon from "@mui/icons-material/LocalShipping"
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone"
 import SettingsIcon from "@mui/icons-material/Settings"
@@ -33,6 +35,10 @@ import { useViajesFiltrosStore } from "../../../store/useViajesFiltrosStore"
 import { COLOR, Pestanas, TINTE } from "../../../shared/ui"
 import { FILTRO_CAMPANA, useCampanaNotificaciones } from "../model/useCampanaNotificaciones"
 import { useAvisosPublicados } from "../model/avisosPublicados"
+
+const DESHACER_MS = 6000
+
+const BOTON_PIE_SX = { textTransform: "none", fontWeight: 700, borderRadius: 2 }
 
 const PESTANAS = [
   { id: FILTRO_CAMPANA.TODAS, etiqueta: "Todas" },
@@ -184,8 +190,28 @@ function Renglon({ notificacion, viaje, leida, onAbrir, onQuitar }) {
 export function CampanaNotificaciones() {
   const navigate = useNavigate()
   const [ancla, setAncla] = useState(null)
-  const { notificaciones, grupos, sinLeer, filtro, setFiltro, estaLeida, viajeDe, marcarLeida, ocultar, puedeAdministrar, refrescar } =
-    useCampanaNotificaciones()
+  const {
+    notificaciones, grupos, sinLeer, leidas, filtro, setFiltro, estaLeida, viajeDe, marcarLeida, ocultar,
+    marcarTodasLeidas, limpiarLeidas, devolverOcultas, puedeAdministrar, refrescar,
+  } = useCampanaNotificaciones()
+  const [limpiadas, setLimpiadas] = useState(null)
+  const temporizador = useRef(null)
+
+  useEffect(() => () => clearTimeout(temporizador.current), [])
+
+  const limpiar = () => {
+    const ids = limpiarLeidas()
+    if (ids.length === 0) return
+    setLimpiadas(ids)
+    clearTimeout(temporizador.current)
+    temporizador.current = setTimeout(() => setLimpiadas(null), DESHACER_MS)
+  }
+
+  const deshacer = () => {
+    devolverOcultas(limpiadas)
+    setLimpiadas(null)
+    clearTimeout(temporizador.current)
+  }
 
   const irADestino = (destino) => {
     if (destino.pestanaViajes !== undefined) {
@@ -272,14 +298,14 @@ export function CampanaNotificaciones() {
 
         <Pestanas valor={filtro} onChange={setFiltro} pestanas={PESTANAS} sx={{ mx: 2.5, mb: 1 }} />
 
-        <Box sx={{ maxHeight: 440, overflowY: "auto" }}>
+        <Box sx={{ maxHeight: 400, overflowY: "auto" }}>
           {grupos.length === 0 && (
             <Typography
               variant="body2"
               color={COLOR.APAGADO}
               sx={{ px: 2.5, py: 4, textAlign: "center" }}
             >
-              No hay notificaciones
+              {filtro === FILTRO_CAMPANA.NO_LEIDAS ? "Estás al día" : "No hay notificaciones"}
             </Typography>
           )}
 
@@ -317,6 +343,52 @@ export function CampanaNotificaciones() {
           ))}
         </Box>
 
+        {(notificaciones.length > 0 || limpiadas) && (
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1,
+              px: 1.5,
+              py: 1,
+              borderTop: `1px solid ${COLOR.BORDE}`,
+              bgcolor: COLOR.CABECERA,
+            }}
+          >
+            {limpiadas ? (
+              <>
+                <Typography variant="body2" color={COLOR.TEXTO_SUAVE} sx={{ pl: 1 }}>
+                  {limpiadas.length === 1 ? "Se quitó 1 leída." : `Se quitaron ${limpiadas.length} leídas.`}
+                </Typography>
+                <Button size="small" onClick={deshacer} sx={{ ...BOTON_PIE_SX, color: COLOR.INFO }}>
+                  Deshacer
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  size="small"
+                  startIcon={<DoneAllIcon fontSize="small" />}
+                  disabled={sinLeer === 0}
+                  onClick={marcarTodasLeidas}
+                  sx={{ ...BOTON_PIE_SX, color: COLOR.INFO }}
+                >
+                  Marcar todo como leído
+                </Button>
+                <Button
+                  size="small"
+                  startIcon={<ClearAllIcon fontSize="small" />}
+                  disabled={leidas === 0}
+                  onClick={limpiar}
+                  sx={{ ...BOTON_PIE_SX, color: COLOR.TEXTO_SUAVE }}
+                >
+                  Limpiar leídas{leidas > 0 ? ` (${leidas})` : ""}
+                </Button>
+              </>
+            )}
+          </Box>
+        )}
       </Popover>
     </>
   )

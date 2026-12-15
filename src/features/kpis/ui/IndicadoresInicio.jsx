@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { Box, CircularProgress, Paper, Typography } from '@mui/material';
 import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
 import { useMisKpis } from '../../../entities/kpi';
 import { COLOR, describirError } from '../../../shared/ui';
 import { TarjetaKpi } from './TarjetaKpi';
-import { DialogoMetaKpi } from './DialogoMetaKpi';
 
 const VACIO_SX = {
   p: { xs: 2.5, lg: 3 }, borderRadius: 2, border: `1px dashed ${COLOR.BORDE}`, bgcolor: COLOR.CABECERA,
@@ -29,13 +27,12 @@ const Vacio = ({ titulo, texto }) => (
 /**
  * Los KPIs asignados a quien tiene la sesión, para la columna derecha de Inicio.
  *
- * @param {object} props Propiedades.
- * @param {boolean} [props.puedeEditar] Si tiene `kpis_metas`: muestra el lápiz de cada tarjeta.
+ * Solo se ven: la meta se cambia en el Gestor de KPIs.
+ *
  * @returns {object} Las tarjetas, o el estado de carga, error o sin KPIs.
  */
-export function IndicadoresInicio({ puedeEditar = false }) {
+export function IndicadoresInicio() {
   const { data: kpis, isPending, error } = useMisKpis();
-  const [editando, setEditando] = useState(null);
 
   if (isPending) {
     return (
@@ -52,9 +49,8 @@ export function IndicadoresInicio({ puedeEditar = false }) {
   return (
     <>
       {kpis.map((kpi) => (
-        <TarjetaKpi key={kpi.clave} kpi={kpi} onEditar={puedeEditar ? setEditando : undefined} />
+        <TarjetaKpi key={kpi.clave} kpi={kpi} />
       ))}
-      <DialogoMetaKpi kpi={editando} onClose={() => setEditando(null)} />
     </>
   );
 }
