@@ -29,6 +29,8 @@ import FactCheckIcon from "@mui/icons-material/FactCheck";
 import EventBusyIcon from "@mui/icons-material/EventBusy";
 import HourglassTopIcon from "@mui/icons-material/HourglassTop";
 import SummarizeIcon from "@mui/icons-material/Summarize";
+import DoneAllIcon from "@mui/icons-material/DoneAll";
+import ClearAllIcon from "@mui/icons-material/ClearAll";
 import { toast } from "react-toastify";
 import { useAuthStore } from "../store/useAuthStore";
 import { UNIDAD, obtenerAvisosDeInspecciones, obtenerSuscriptoresInspeccion } from "../services/mantenimiento";
@@ -38,6 +40,13 @@ import { useAvisosDerivados } from "../hooks/useAvisosDerivados";
 import { guardarNomenclaturas, leerNomenclaturas } from "../utils/nomenclaturasGuardadas";
 import { useViajesFiltrosStore } from "../store/useViajesFiltrosStore";
 import { useAvisosStore } from "../store/useAvisosStore";
+import {
+  EVENTO_NOTIFICACIONES_LOCALES,
+  guardarIds,
+  leerIds,
+  llaveLeidas as seenKey,
+  llaveOcultas as hiddenKey,
+} from "../utils/notificacionesLocales";
 
 const LISTA_MS = 5 * 60 * 1000;
 const SUSCRIPTORES_MS = 5 * 60 * 1000;
@@ -65,26 +74,6 @@ const relativeTime = (createdAt) => {
   const diffHrs = Math.round(diffMin / 60);
   if (diffHrs < 24) return `Hace ${diffHrs} h`;
   return dateGroupLabel(createdAt);
-};
-
-const seenKey = (userId) => `notif_seen_ids_${userId}`;
-const hiddenKey = (userId) => `notif_hidden_ids_${userId}`;
-const MAX_GUARDADAS = 500;
-
-const leerIds = (key) => {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(key) || "[]"));
-  } catch {
-    return new Set();
-  }
-};
-
-const guardarIds = (key, ids) => {
-  try {
-    localStorage.setItem(key, JSON.stringify([...ids].slice(-MAX_GUARDADAS)));
-  } catch {
-    return;
-  }
 };
 
 const ASPECTO = {
@@ -125,6 +114,15 @@ const NotificationBell = () => {
   const [ocultas, setOcultas] = useState(() => leerIds(hiddenKey(user?.id)));
 
   const open = Boolean(anchorEl);
+
+  useEffect(() => {
+    const releer = () => {
+      setSeenIds(leerIds(seenKey(user?.id)));
+      setOcultas(leerIds(hiddenKey(user?.id)));
+    };
+    window.addEventListener(EVENTO_NOTIFICACIONES_LOCALES, releer);
+    return () => window.removeEventListener(EVENTO_NOTIFICACIONES_LOCALES, releer);
+  }, [user?.id]);
 
   const fetchNotifications = async () => {
     if (!user?.id) return;
@@ -302,6 +300,53 @@ const NotificationBell = () => {
     guardarIds(hiddenKey(user?.id), updated);
   };
 
+  const leidas = todas.filter((n) => seenIds.has(n.id));
+
+  const marcarTodasLeidas = () => {
+    const updated = new Set(seenIds);
+    todas.forEach((n) => updated.add(n.id));
+    setSeenIds(updated);
+    guardarIds(seenKey(user?.id), updated);
+  };
+
+  const devolverOcultas = (ids) => {
+    setOcultas((previas) => {
+      const updated = new Set(previas);
+      ids.forEach((id) => updated.delete(id));
+      guardarIds(hiddenKey(user?.id), updated);
+      return updated;
+    });
+  };
+
+  const limpiarLeidas = () => {
+    const ids = leidas.map((n) => n.id);
+    if (ids.length === 0) return;
+    const updated = new Set(ocultas);
+    ids.forEach((id) => updated.add(id));
+    setOcultas(updated);
+    guardarIds(hiddenKey(user?.id), updated);
+    toast(
+      ({ closeToast }) => (
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Typography variant="body2" sx={{ flexGrow: 1 }}>
+            {ids.length === 1 ? "Se quitó 1 notificación leída." : `Se quitaron ${ids.length} notificaciones leídas.`}
+          </Typography>
+          <Button
+            size="small"
+            onClick={() => {
+              devolverOcultas(ids);
+              closeToast();
+            }}
+            sx={{ textTransform: "none", fontWeight: 800 }}
+          >
+            Deshacer
+          </Button>
+        </Box>
+      ),
+      { position: "bottom-right", autoClose: 6000 }
+    );
+  };
+
   const filtered = useMemo(() => {
     if (tab === 1) return todas.filter((n) => !seenIds.has(n.id));
     if (tab === 2) return todas.filter((n) => seenIds.has(n.id));
@@ -389,10 +434,10 @@ const NotificationBell = () => {
           <Tab label="Read" />
         </Tabs>
 
-        <Box sx={{ maxHeight: 440, overflowY: "auto" }}>
+        <Box sx={{ maxHeight: 400, overflowY: "auto" }}>
           {groups.length === 0 && (
             <Typography variant="body2" color="#94a3b8" sx={{ px: 2.5, py: 4, textAlign: "center" }}>
-              No hay notificaciones
+              {tab === 1 ? "Estás al día" : "No hay notificaciones"}
             </Typography>
           )}
 
@@ -478,6 +523,39 @@ const NotificationBell = () => {
           ))}
         </Box>
 
+        {todas.length > 0 && (
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1,
+              px: 1.5,
+              py: 1,
+              borderTop: "1px solid #e2e8f0",
+              bgcolor: "#fafbfc",
+            }}
+          >
+            <Button
+              size="small"
+              startIcon={<DoneAllIcon fontSize="small" />}
+              disabled={unreadCount === 0}
+              onClick={marcarTodasLeidas}
+              sx={{ textTransform: "none", fontWeight: 700, color: "#1d4ed8", borderRadius: 2 }}
+            >
+              Marcar todo como leído
+            </Button>
+            <Button
+              size="small"
+              startIcon={<ClearAllIcon fontSize="small" />}
+              disabled={leidas.length === 0}
+              onClick={limpiarLeidas}
+              sx={{ textTransform: "none", fontWeight: 700, color: "#475569", borderRadius: 2 }}
+            >
+              Limpiar leídas{leidas.length > 0 ? ` (${leidas.length})` : ""}
+            </Button>
+          </Box>
+        )}
       </Popover>
     </>
   );

@@ -50,6 +50,7 @@ import AccessManager from '../screens/AccessManager.jsx';
 import Bitacora from '../screens/Bitacora.jsx';
 import Encuestas from '../screens/Encuestas.jsx';
 import KpisManager from '../screens/KpisManager.jsx';
+import Perfil from '../screens/Perfil.jsx';
 import Reports from '../screens/Reports.jsx';
 import Tracking from '../screens/Mapas/Tracking.jsx';
 import { Welcome } from '../screens/Welcome.jsx';
@@ -130,6 +131,7 @@ const AppRouter = () => {
               <Route path="/bitacora" element={<Bitacora />} />
               <Route path="/encuestas" element={<Encuestas />} />
               <Route path="/kpis" element={<KpisManager />} />
+              <Route path="/perfil" element={<Perfil />} />
               <Route path="/ResiduoTrip" element={<ResiduoTrip />} />  
               <Route path="/reports" element={<Reports />} />
               <Route path="/safety" element={<Safety />} />  

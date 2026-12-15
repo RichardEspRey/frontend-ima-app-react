@@ -1,10 +1,12 @@
 import React from "react";
-import { Box, Avatar, Typography, Stack, Paper } from "@mui/material";
+import { Box, Avatar, Typography, Stack, Paper, Tooltip } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import NotificationBell from "./NotificationBell";
 
 const Header = () => {
   const { user } = useAuthStore();
+  const navigate = useNavigate();
 
   const userName = user?.name || "Cargando...";
   const userRole = user?.tipo_usuario || "Usuario";
@@ -29,7 +31,17 @@ const Header = () => {
 
         <NotificationBell />
 
-        <Stack direction="row" spacing={2} alignItems="center" sx={{ cursor: 'pointer' }}>
+        <Tooltip title="Mi perfil">
+        <Stack
+          direction="row"
+          spacing={2}
+          alignItems="center"
+          role="button"
+          tabIndex={0}
+          onClick={() => navigate('/perfil')}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate('/perfil'); }}
+          sx={{ cursor: 'pointer', borderRadius: 2, px: 1, py: 0.5, mr: -1, '&:hover': { bgcolor: '#f8fafc' } }}
+        >
 
         <Box sx={{ textAlign: 'right' }}>
           <Typography variant="subtitle2" fontWeight={800} color="#0f172a" lineHeight={1.2}>
@@ -59,6 +71,7 @@ const Header = () => {
         </Avatar>
 
         </Stack>
+        </Tooltip>
       </Stack>
     </Paper>
   );

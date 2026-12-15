@@ -318,6 +318,8 @@ export const menuItemsConfig = [
   },
 ];
 
+export const SOLO_CON_PERMISO = new Set(['bitacora_ver', 'encuestas_ver', 'kpis_gestor']);
+
 export const GESTOR_ACCESOS_DRIVERS = {
   name: "Gestor de accesos · solo Drivers",
   featureKey: "gestor_accesos_drivers",
