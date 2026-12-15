@@ -16,6 +16,7 @@ export { AnfitrionAvisos } from "./avisos/AnfitrionAvisos"
 export { iconoPunto, iconoEtiqueta, EncuadrarRuta } from "./mapa"
 export { COLOR, TINTE, MARCA, SERIE, RADIO, SOMBRA, TIPO, BORDE, RELLENO_PANTALLA } from "./tokens"
 export * from "./estilos"
+export { CURVA_SUAVE, DURACION_ENTRADA_MS, PASO_ESCALONADO_MS, BLOQUES_ESCALONADOS, ENTRADA_PANTALLA_SX } from "./movimiento"
 export {
   RETRASO_CARGA_MS,
   useCargaVisible,

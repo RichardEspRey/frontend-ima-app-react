@@ -13,6 +13,7 @@ gasto, un viaje o un empleado. Si un componente necesita saberlo, va en `feature
 | `ErrorBoundary` | Aísla el fallo de una pantalla para que no deje la app en blanco. Se monta **por página**, no una vez arriba. |
 | `notify` | Avisos y confirmaciones. Envuelve una sola librería. |
 | `estilos` | Los tokens del sistema de diseño: cabeceras, tarjetas, botones, chips. |
+| `movimiento` | La entrada de cada pantalla (`ENTRADA_PANTALLA_SX`) y la curva de las animaciones. Se aplica una vez en `DashboardLayout`. |
 
 ## DataTable
 

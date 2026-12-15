@@ -7,7 +7,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
 import { useAvisoDeNotificaciones } from '../features/notifications';
 import { COLOR } from '../shared/ui/tokens';
-import { ErrorBoundary } from '../shared/ui';
+import { ENTRADA_PANTALLA_SX, ErrorBoundary } from '../shared/ui';
 import { sondear } from '../shared/lib/sondeo';
 
 const PERMISOS_MS = 15 * 1000;
@@ -74,13 +74,15 @@ const DashboardLayout = () => {
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <Header />
         <Box
+          key={pathname}
           sx={{
             flex: 1,
             overflowY: 'auto',
             p: { xs: 2, md: 4 },
             '&::-webkit-scrollbar': { width: '8px' },
             '&::-webkit-scrollbar-thumb': { bgcolor: COLOR.BORDE_FUERTE, borderRadius: '4px' },
-            '&::-webkit-scrollbar-track': { bgcolor: 'transparent' }
+            '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
+            ...ENTRADA_PANTALLA_SX,
           }}
         >
           <ErrorBoundary clave={pathname}>
