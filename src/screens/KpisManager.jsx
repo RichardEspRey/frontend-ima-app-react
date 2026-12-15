@@ -1,26 +1,90 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Alert, Box, Button, Chip, CircularProgress, InputAdornment, Paper, Switch, Table, TableBody, TableCell, TableContainer,
-  TableHead, TableRow, TextField, Typography,
+  Alert, AvatarGroup, Avatar, Box, Button, Chip, CircularProgress, InputAdornment, List, ListItemButton, Paper, Stack,
+  TextField, Tooltip, Typography,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import Flashy from '@pablotheblink/flashyjs';
 import { useAuthStore } from '../store/useAuthStore';
 import { asignarKpi, obtenerCatalogoKpis, obtenerSuscriptoresKpis } from '../services/kpis';
-import { buscarPersonas, nombreDePersona } from '../utils/avisos';
-import { agruparPorModulo, textoMeta } from '../utils/kpis';
-import TarjetaKpi from '../components/Kpis/TarjetaKpi';
-import DialogoMetaKpi from '../components/Kpis/DialogoMetaKpi';
-import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, INPUT_SX, TABLE_CONTAINER_SX } from '../styles/estilosTabla';
+import { nombreDePersona } from '../utils/avisos';
+import { agruparPorModulo, mesesConEstado, textoMeta } from '../utils/kpis';
+import { COLORES_ESTADO } from '../components/Kpis/coloresKpi';
+import PanelKpi from '../components/Kpis/PanelKpi';
+import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, INPUT_SX } from '../styles/estilosTabla';
 
-const BORDE = '1px solid #e2e8f0';
-const ANCHO_PERSONA = 240;
+const TODOS = 'todos';
 
-const TITULO_SECCION_SX = {
+const ETIQUETA_SX = {
   color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem', textTransform: 'uppercase',
 };
 
-const TODOS = 'todos';
+const llave = (clave, userId) => `${clave}:${userId}`;
+
+const normalizar = (texto) => String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const MiniSerie = ({ kpi }) => {
+  const meses = mesesConEstado(kpi);
+  const tope = Math.max(...meses.map((m) => Number(m.valor) || 0), 1);
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: '2px', height: 26, width: 84, flexShrink: 0 }}>
+      {meses.map((m) => (
+        <Box
+          key={m.mes}
+          sx={{
+            flex: 1,
+            height: Math.max(((Number(m.valor) || 0) / tope) * 26, 2),
+            borderRadius: '2px',
+            bgcolor: COLORES_ESTADO[m.estado].barra,
+          }}
+        />
+      ))}
+    </Box>
+  );
+};
+
+const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
+  <ListItemButton
+    selected={seleccionado}
+    onClick={onClick}
+    sx={{
+      borderRadius: 2,
+      px: 1.5,
+      py: 1.25,
+      mb: 0.5,
+      alignItems: 'center',
+      gap: 1.5,
+      border: '1px solid',
+      borderColor: seleccionado ? '#0f172a' : 'transparent',
+      '&.Mui-selected': { bgcolor: '#fff', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.08)' },
+      '&.Mui-selected:hover': { bgcolor: '#fff' },
+      '&:hover': { bgcolor: '#fff' },
+    }}
+  >
+    <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+      <Typography variant="body2" fontWeight={800} color="#0f172a" noWrap>{kpi.nombre}</Typography>
+      <Typography variant="caption" color="#64748b" noWrap sx={{ display: 'block' }}>{textoMeta(kpi)}</Typography>
+      <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mt: 0.75 }}>
+        {personasDentro.length > 0 ? (
+          <Tooltip title={personasDentro.map(nombreDePersona).join(', ')}>
+            <AvatarGroup
+              max={4}
+              sx={{ '& .MuiAvatar-root': { width: 20, height: 20, fontSize: '0.6rem', fontWeight: 800, bgcolor: '#dbeafe', color: '#1d4ed8', borderColor: '#fff' } }}
+            >
+              {personasDentro.map((p) => (
+                <Avatar key={p.id}>{nombreDePersona(p)[0]?.toUpperCase()}</Avatar>
+              ))}
+            </AvatarGroup>
+          </Tooltip>
+        ) : null}
+        <Typography variant="caption" color="#94a3b8" fontWeight={600}>
+          {personasDentro.length === 0 ? 'Nadie lo ve' : `${personasDentro.length} ${personasDentro.length === 1 ? 'persona' : 'personas'}`}
+        </Typography>
+      </Stack>
+    </Box>
+    <MiniSerie kpi={kpi} />
+  </ListItemButton>
+);
 
 const KpisManager = () => {
   const permisos = useAuthStore((e) => e.userPermissions);
@@ -34,8 +98,8 @@ const KpisManager = () => {
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(() => new Set());
   const [busqueda, setBusqueda] = useState('');
-  const [editando, setEditando] = useState(null);
   const [modulo, setModulo] = useState(TODOS);
+  const [seleccion, setSeleccion] = useState(null);
 
   const cargarKpis = useCallback(async () => {
     setKpis(await obtenerCatalogoKpis());
@@ -47,7 +111,7 @@ const KpisManager = () => {
     try {
       const [, lista] = await Promise.all([cargarKpis(), obtenerSuscriptoresKpis()]);
       setPersonas(lista.personas);
-      setAsignados(new Set(lista.suscripciones.map((s) => `${s.kpi}:${s.user_id}`)));
+      setAsignados(new Set(lista.suscripciones.map((s) => llave(s.kpi, s.user_id))));
     } catch (err) {
       setError(err.message || 'No se pudo cargar el Gestor de KPIs.');
     } finally {
@@ -59,39 +123,49 @@ const KpisManager = () => {
     if (puedeGestionar) cargar();
   }, [puedeGestionar, cargar]);
 
-  const visibles = useMemo(() => buscarPersonas(personas, busqueda), [personas, busqueda]);
   const todosLosGrupos = useMemo(() => agruparPorModulo(kpis), [kpis]);
-  const grupos = modulo === TODOS ? todosLosGrupos : todosLosGrupos.filter((g) => g.modulo === modulo);
-  const columnas = grupos.flatMap((g) => g.kpis);
-  const totalDe = (kpi) => personas.filter((p) => asignados.has(`${kpi.clave}:${p.id}`)).length;
+  const grupos = useMemo(() => {
+    const buscado = normalizar(busqueda).trim();
+    return todosLosGrupos
+      .filter((g) => modulo === TODOS || g.modulo === modulo)
+      .map((g) => ({
+        ...g,
+        kpis: buscado ? g.kpis.filter((k) => normalizar(`${k.nombre} ${k.descripcion}`).includes(buscado)) : g.kpis,
+      }))
+      .filter((g) => g.kpis.length > 0);
+  }, [todosLosGrupos, modulo, busqueda]);
 
-  const alternar = async (kpi, persona) => {
-    const llave = `${kpi.clave}:${persona.id}`;
-    if (guardando.has(llave)) return;
-    const estaba = asignados.has(llave);
+  const elegido = kpis.find((k) => k.clave === seleccion) ?? kpis[0] ?? null;
+  const personasDentro = (kpi) => personas.filter((p) => asignados.has(llave(kpi.clave, p.id)));
 
-    const poner = (dentro) =>
+  const cambiar = async (kpi, lista, dentro) => {
+    const pendientes = lista.filter((p) => !guardando.has(llave(kpi.clave, p.id)));
+    if (pendientes.length === 0) return;
+    const llaves = pendientes.map((p) => llave(kpi.clave, p.id));
+
+    const poner = (claves, adentro) =>
       setAsignados((previos) => {
         const siguientes = new Set(previos);
-        if (dentro) siguientes.add(llave);
-        else siguientes.delete(llave);
+        claves.forEach((c) => (adentro ? siguientes.add(c) : siguientes.delete(c)));
+        return siguientes;
+      });
+    const ocupar = (claves, ocupado) =>
+      setGuardando((previos) => {
+        const siguientes = new Set(previos);
+        claves.forEach((c) => (ocupado ? siguientes.add(c) : siguientes.delete(c)));
         return siguientes;
       });
 
-    setGuardando((previos) => new Set(previos).add(llave));
-    poner(!estaba);
-    try {
-      await asignarKpi(kpi.clave, persona.id, !estaba);
-    } catch (err) {
-      poner(estaba);
-      Flashy.error(err.message || `No se pudo cambiar ${kpi.nombre} para ${nombreDePersona(persona)}.`);
-    } finally {
-      setGuardando((previos) => {
-        const siguientes = new Set(previos);
-        siguientes.delete(llave);
-        return siguientes;
-      });
+    ocupar(llaves, true);
+    poner(llaves, dentro);
+    const resultados = await Promise.allSettled(pendientes.map((p) => asignarKpi(kpi.clave, p.id, dentro)));
+    const fallidas = llaves.filter((_, i) => resultados[i].status === 'rejected');
+    if (fallidas.length > 0) {
+      poner(fallidas, !dentro);
+      const primero = resultados.find((r) => r.status === 'rejected');
+      Flashy.error(primero.reason?.message || `No se pudo cambiar ${kpi.nombre} para ${fallidas.length} ${fallidas.length === 1 ? 'persona' : 'personas'}.`);
     }
+    ocupar(llaves, false);
   };
 
   if (!puedeGestionar) {
@@ -110,7 +184,7 @@ const KpisManager = () => {
           Gestor de KPIs
         </Typography>
         <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-          Decide qué indicadores ve cada persona en Inicio.{puedeEditar ? ' Con el lápiz cambias la meta de cada uno.' : ''}
+          Elige un indicador para ajustar su meta y decidir quién lo ve en Inicio.
         </Typography>
       </Box>
 
@@ -125,142 +199,93 @@ const KpisManager = () => {
           <CircularProgress size={28} />
         </Box>
       ) : (
-        <>
-          {todosLosGrupos.length > 1 && (
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2.5 }}>
-              {[{ modulo: TODOS, nombre: 'Todos', kpis }, ...todosLosGrupos.map((g) => ({ ...g, nombre: g.modulo }))].map((g) => {
-                const activo = modulo === g.modulo;
-                return (
-                  <Chip
-                    key={g.modulo}
-                    label={`${g.nombre} · ${g.kpis.length}`}
-                    onClick={() => setModulo(g.modulo)}
-                    sx={{
-                      fontWeight: 700,
-                      bgcolor: activo ? '#0f172a' : '#fff',
-                      color: activo ? '#fff' : '#475569',
-                      border: '1px solid',
-                      borderColor: activo ? '#0f172a' : '#e2e8f0',
-                      '&:hover': { bgcolor: activo ? '#0f172a' : '#f1f5f9' },
-                    }}
-                  />
-                );
-              })}
-            </Box>
-          )}
-
-          {grupos.map((grupo) => (
-            <Box key={grupo.modulo} sx={{ mb: 4 }}>
-              <Typography sx={{ ...TITULO_SECCION_SX, mb: 1 }}>{grupo.modulo}</Typography>
-              <Box
-                sx={{
-                  display: 'grid', gap: 2.5,
-                  gridTemplateColumns: { xs: '1fr', lg: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' },
-                }}
-              >
-                {grupo.kpis.map((kpi) => (
-                  <TarjetaKpi key={kpi.clave} kpi={kpi} onEditar={puedeEditar ? setEditando : undefined} />
-                ))}
-              </Box>
-            </Box>
-          ))}
-
-          <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 1.5 }}>
-            <Typography sx={TITULO_SECCION_SX}>Quién los ve en Inicio</Typography>
+        <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: '360px minmax(0, 1fr)' }, alignItems: 'start' }}>
+          <Paper
+            elevation={0}
+            sx={{
+              p: 1.5, borderRadius: 3, bgcolor: '#f8fafc', border: '1px solid #e2e8f0',
+              position: { lg: 'sticky' }, top: { lg: 16 },
+            }}
+          >
             <TextField
               size="small"
-              placeholder="Buscar persona"
+              fullWidth
+              placeholder="Buscar indicador"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              sx={{ width: 260, bgcolor: '#fff' }}
+              sx={{ mb: 1.25, bgcolor: '#fff' }}
               slotProps={{
                 input: {
                   sx: INPUT_SX,
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon fontSize="small" />
-                    </InputAdornment>
-                  ),
+                  startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>,
                 },
               }}
             />
-          </Box>
+            {todosLosGrupos.length > 1 && (
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 1.25 }}>
+                {[{ modulo: TODOS, nombre: 'Todos' }, ...todosLosGrupos.map((g) => ({ modulo: g.modulo, nombre: g.modulo }))].map((g) => {
+                  const activo = modulo === g.modulo;
+                  return (
+                    <Chip
+                      key={g.modulo}
+                      size="small"
+                      label={g.nombre}
+                      onClick={() => setModulo(g.modulo)}
+                      sx={{
+                        fontWeight: 700,
+                        bgcolor: activo ? '#0f172a' : '#fff',
+                        color: activo ? '#fff' : '#475569',
+                        border: '1px solid',
+                        borderColor: activo ? '#0f172a' : '#e2e8f0',
+                        '&:hover': { bgcolor: activo ? '#0f172a' : '#f1f5f9' },
+                      }}
+                    />
+                  );
+                })}
+              </Box>
+            )}
 
-          <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, maxHeight: 'calc(100vh - 230px)' }}>
-            <Table stickyHeader size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell rowSpan={2} sx={{ bgcolor: '#fff', minWidth: ANCHO_PERSONA, borderBottom: BORDE, verticalAlign: 'bottom' }}>
-                    <Typography variant="caption" fontWeight={700} color="#94a3b8" sx={{ textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                      Persona
-                    </Typography>
-                  </TableCell>
-                  {grupos.map((grupo) => (
-                    <TableCell
-                      key={grupo.modulo}
-                      align="center"
-                      colSpan={grupo.kpis.length}
-                      sx={{ borderLeft: BORDE, borderBottom: 'none', bgcolor: '#fafbfc', py: 0.75 }}
-                    >
-                      <Typography variant="caption" fontWeight={800} color="#475569" sx={{ textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                        {grupo.modulo}
-                      </Typography>
-                    </TableCell>
+            {grupos.length === 0 && (
+              <Typography variant="body2" color="#94a3b8" sx={{ py: 4, textAlign: 'center' }}>
+                Ningún indicador coincide.
+              </Typography>
+            )}
+            {grupos.map((grupo) => (
+              <Box key={grupo.modulo} sx={{ mb: 1 }}>
+                <Typography sx={{ ...ETIQUETA_SX, px: 1, py: 0.75 }}>{grupo.modulo}</Typography>
+                <List disablePadding>
+                  {grupo.kpis.map((kpi) => (
+                    <FilaKpi
+                      key={kpi.clave}
+                      kpi={kpi}
+                      seleccionado={elegido?.clave === kpi.clave}
+                      personasDentro={personasDentro(kpi)}
+                      onClick={() => setSeleccion(kpi.clave)}
+                    />
                   ))}
-                </TableRow>
-                <TableRow>
-                  {columnas.map((kpi) => {
-                    const total = totalDe(kpi);
-                    return (
-                      <TableCell key={kpi.clave} align="center" sx={{ borderLeft: BORDE, borderBottom: BORDE, bgcolor: '#fff', minWidth: 150 }}>
-                        <Typography variant="caption" fontWeight={800} color="#0f172a" sx={{ display: 'block', lineHeight: 1.2 }}>
-                          {kpi.nombre}
-                        </Typography>
-                        <Typography variant="caption" color="#94a3b8" sx={{ display: 'block', lineHeight: 1.3 }}>
-                          {textoMeta(kpi)} · {total} {total === 1 ? 'persona' : 'personas'}
-                        </Typography>
-                      </TableCell>
-                    );
-                  })}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {visibles.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={columnas.length + 1} align="center" sx={{ py: 5, color: '#94a3b8' }}>
-                      Nadie coincide con la búsqueda.
-                    </TableCell>
-                  </TableRow>
-                )}
-                {visibles.map((persona) => (
-                  <TableRow key={persona.id} hover>
-                    <TableCell sx={{ minWidth: ANCHO_PERSONA }}>
-                      <Typography variant="body2" fontWeight={700} color="#0f172a" noWrap>
-                        {nombreDePersona(persona)}
-                      </Typography>
-                      <Typography variant="caption" color="#94a3b8" noWrap sx={{ display: 'block' }}>
-                        {[persona.user, persona.type].filter(Boolean).join(' · ')}
-                      </Typography>
-                    </TableCell>
-                    {columnas.map((kpi) => (
-                      <TableCell key={kpi.clave} align="center" sx={{ borderLeft: BORDE, py: 0.25 }}>
-                        <Switch
-                          size="small"
-                          checked={asignados.has(`${kpi.clave}:${persona.id}`)}
-                          onChange={() => alternar(kpi, persona)}
-                          slotProps={{ input: { 'aria-label': `${kpi.nombre} para ${nombreDePersona(persona)}` } }}
-                        />
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </>
-      )}
+                </List>
+              </Box>
+            ))}
+          </Paper>
 
-      <DialogoMetaKpi kpi={editando} onClose={() => setEditando(null)} onGuardado={cargarKpis} />
+          {elegido ? (
+            <PanelKpi
+              key={elegido.clave}
+              kpi={elegido}
+              personas={personas}
+              asignados={asignados}
+              guardando={guardando}
+              puedeEditar={puedeEditar}
+              onCambiar={cambiar}
+              onMetaGuardada={cargarKpis}
+            />
+          ) : (
+            <Paper elevation={0} sx={{ border: '1px dashed #cbd5e1', borderRadius: 3, py: 8, textAlign: 'center' }}>
+              <Typography color="#94a3b8">Todavía no hay indicadores.</Typography>
+            </Paper>
+          )}
+        </Box>
+      )}
     </Box>
   );
 };

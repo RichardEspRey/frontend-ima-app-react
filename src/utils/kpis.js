@@ -100,3 +100,22 @@ export const validarMeta = (texto) => {
   if (!Number.isFinite(numero) || numero < 0) return { ok: false, error: 'Escribe un número de 0 en adelante.' };
   return { ok: true, meta: Math.round(numero * 100) / 100 };
 };
+
+export const nombreBaseFecha = (base) => (base === 'salida' ? 'salida' : 'regreso');
+
+export const textoSinFecha = (kpi) => {
+  const total = Number(kpi?.sin_fecha) || 0;
+  const fecha = nombreBaseFecha(kpi?.base_fecha);
+  return {
+    corto: `${total} ${total === 1 ? 'viaje' : 'viajes'} sin fecha de ${fecha}`,
+    detalle: `${total === 1 ? 'Un viaje completado' : `${total} viajes completados`} de estos 12 meses no ${total === 1 ? 'tiene' : 'tienen'} fecha de ${fecha}, así que no ${total === 1 ? 'entra' : 'entran'} en ninguna barra. Captura la fecha en el viaje para que cuenten.`,
+  };
+};
+
+export const conMetaDeBorrador = (kpi, texto) => {
+  if (!kpi) return kpi;
+  const validada = validarMeta(texto);
+  return validada.ok ? { ...kpi, meta: validada.meta } : kpi;
+};
+
+export const metaComoTexto = (kpi) => (kpi?.meta === null || kpi?.meta === undefined ? '' : String(kpi.meta));

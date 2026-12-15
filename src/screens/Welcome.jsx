@@ -21,10 +21,8 @@ import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
 import { useAvisosStore } from '../store/useAvisosStore';
 import { TEXTOS } from './welcomeTextos';
 import { agruparAvisosPorFamilia } from '../utils/avisosHome';
-import { useAuthStore } from '../store/useAuthStore';
 import { obtenerMisKpis } from '../services/kpis';
 import TarjetaKpi from '../components/Kpis/TarjetaKpi';
-import DialogoMetaKpi from '../components/Kpis/DialogoMetaKpi';
 
 import logoWhite from '../assets/images/logo_white.png';
 
@@ -283,11 +281,8 @@ const ResumenAvisos = () => {
 };
 
 const PanelIndicadores = () => {
-  const permisos = useAuthStore((e) => e.userPermissions);
-  const puedeEditar = permisos?.kpis_metas === true;
   const [kpis, setKpis] = useState(null);
   const [error, setError] = useState('');
-  const [editando, setEditando] = useState(null);
 
   const cargar = useCallback(async () => {
     try {
@@ -324,7 +319,7 @@ const PanelIndicadores = () => {
     contenido = vacio('Sin indicadores asignados', 'Cuando te asignen KPIs en el Gestor de KPIs aparecerán aquí, mes por mes.');
   } else {
     contenido = kpis.map((kpi) => (
-      <TarjetaKpi key={kpi.clave} kpi={kpi} onEditar={puedeEditar ? setEditando : undefined} />
+      <TarjetaKpi key={kpi.clave} kpi={kpi} />
     ));
   }
 
@@ -335,7 +330,6 @@ const PanelIndicadores = () => {
         <Typography variant="caption" color="#94a3b8" fontWeight={600}>Últimos 12 meses</Typography>
       </Stack>
       {contenido}
-      <DialogoMetaKpi kpi={editando} onClose={() => setEditando(null)} onGuardado={cargar} />
     </Box>
   );
 };

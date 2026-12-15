@@ -1,13 +1,6 @@
-import { Box, Chip, IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import { ESTADO_MES, SENTIDO, formatoValor, mesCorto, mesLargo, resumenKpi, textoMeta } from '../../utils/kpis';
-
-const COLORES = {
-  [ESTADO_MES.CUMPLE]: { barra: '#22c55e', texto: '#15803d', fondo: '#f0fdf4', etiqueta: 'Meta cumplida' },
-  [ESTADO_MES.FALLA]: { barra: '#ef4444', texto: '#b91c1c', fondo: '#fef2f2', etiqueta: 'Meta no cumplida' },
-  [ESTADO_MES.EN_CURSO]: { barra: '#93c5fd', texto: '#1d4ed8', fondo: '#eff6ff', etiqueta: 'Mes en curso' },
-  [ESTADO_MES.SIN_META]: { barra: '#cbd5e1', texto: '#64748b', fondo: '#f1f5f9', etiqueta: 'Sin meta' },
-};
+import { Box, Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
+import { ESTADO_MES, SENTIDO, formatoValor, mesCorto, mesLargo, resumenKpi, textoMeta, textoSinFecha } from '../../utils/kpis';
+import { COLORES_ESTADO as COLORES } from './coloresKpi';
 
 const ALTO_GRAFICA = 96;
 
@@ -75,7 +68,7 @@ const Barras = ({ kpi, meses }) => {
   );
 };
 
-const TarjetaKpi = ({ kpi, onEditar }) => {
+const TarjetaKpi = ({ kpi }) => {
   const { meses, actual, anterior, cumplidos, evaluados } = resumenKpi(kpi);
   const colorActual = COLORES[actual?.estado ?? ESTADO_MES.SIN_META];
   const colorAnterior = anterior ? COLORES[anterior.estado] : null;
@@ -92,13 +85,6 @@ const TarjetaKpi = ({ kpi, onEditar }) => {
             {kpi.sentido === SENTIDO.TOPE ? ' · menos es mejor' : ''}
           </Typography>
         </Box>
-        {onEditar && (
-          <Tooltip title="Cambiar meta">
-            <IconButton size="small" onClick={() => onEditar(kpi)} sx={{ color: '#94a3b8', mt: -0.25 }}>
-              <EditOutlinedIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-        )}
       </Stack>
 
       {actual && (
@@ -144,9 +130,9 @@ const TarjetaKpi = ({ kpi, onEditar }) => {
           ) : 'Captura una meta para ver qué meses la cumplieron'}
         </Typography>
         {kpi.sin_fecha > 0 && (
-          <Tooltip title={`Viajes completados sin fecha de ${kpi.base_fecha === 'salida' ? 'salida' : 'regreso'}: no entran en ningún mes.`}>
+          <Tooltip title={textoSinFecha(kpi).detalle}>
             <Typography variant="caption" color="#b45309" fontWeight={700} sx={{ cursor: 'help', whiteSpace: 'nowrap', ml: 1 }}>
-              {kpi.sin_fecha} sin fecha
+              {textoSinFecha(kpi).corto}
             </Typography>
           </Tooltip>
         )}
