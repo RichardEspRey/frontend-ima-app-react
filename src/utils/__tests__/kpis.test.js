@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   ESTADO_MES, SENTIDO, agruparPorModulo, cumpleMeta, formatoValor, usaBaseFecha, estadoMes, mesCorto, mesLargo, mesesConEstado, resumenKpi, textoMeta, validarMeta,
-  textoSinFecha, conMetaDeBorrador, metaComoTexto,
+  textoSinFecha, conMetaDeBorrador, metaComoTexto, basesFechaDe, nombreBaseFecha,
 } from '../kpis';
 
 describe('cumpleMeta', () => {
@@ -114,6 +114,24 @@ describe('textoSinFecha', () => {
     expect(textoSinFecha({ sin_fecha: 1, base_fecha: 'salida' }).detalle).toMatch(/^Un viaje completado .* no tiene fecha de salida/);
   });
 });
+
+describe('KPIs por etapa', () => {
+  const tarifas = { clave: 'ingresos_tarifa', cuenta: 'etapas', base_fecha: 'regreso', sin_fecha: 2 };
+
+  it('nombra las fechas de la etapa', () => {
+    expect(basesFechaDe(tarifas).map((b) => b.nombre)).toEqual(['Fecha de entrega', 'Fecha de carga']);
+    expect(basesFechaDe({ base_fecha: 'regreso' }).map((b) => b.nombre)).toEqual(['Fecha de regreso', 'Fecha de salida']);
+    expect(nombreBaseFecha('salida', tarifas)).toBe('carga');
+    expect(nombreBaseFecha('regreso', tarifas)).toBe('entrega');
+    expect(nombreBaseFecha('salida')).toBe('salida');
+  });
+
+  it('cuenta etapas sin fecha en lugar de viajes', () => {
+    expect(textoSinFecha(tarifas).corto).toBe('2 etapas sin fecha');
+    expect(textoSinFecha({ ...tarifas, sin_fecha: 1 }).detalle).toMatch(/^Una etapa con carga .* no tiene fecha de carga ni de entrega/);
+  });
+});
+
 
 describe('conMetaDeBorrador', () => {
   const kpi = { clave: 'x', meta: 40 };

@@ -10,7 +10,7 @@ import TarjetaKpi from './TarjetaKpi';
 import { guardarMetaKpi } from '../../services/kpis';
 import { buscarPersonas, nombreDePersona } from '../../utils/avisos';
 import {
-  BASES_FECHA, SENTIDO, conMetaDeBorrador, metaComoTexto, textoMeta, usaBaseFecha, validarMeta,
+  SENTIDO, basesFechaDe, cuentaEtapas, conMetaDeBorrador, metaComoTexto, textoMeta, usaBaseFecha, validarMeta,
 } from '../../utils/kpis';
 import { iniciales } from '../../utils/perfil';
 import { INPUT_SX } from '../../styles/estilosTabla';
@@ -110,12 +110,12 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador, onGuardado }) => 
               onChange={(_, valor) => valor && setBase(valor)}
               sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 700, px: 1.75, borderRadius: 2 } }}
             >
-              {BASES_FECHA.map((b) => (
+              {basesFechaDe(kpi).map((b) => (
                 <ToggleButton key={b.id} value={b.id}>{b.nombre}</ToggleButton>
               ))}
             </ToggleButtonGroup>
             <Typography variant="caption" color="#64748b" sx={{ display: 'block', mt: 0.5, mx: 1.5 }}>
-              Decide en qué mes cuenta cada viaje.
+              {cuentaEtapas(kpi) ? 'Decide en qué mes cuenta cada etapa.' : 'Decide en qué mes cuenta cada viaje.'}
             </Typography>
           </Box>
         )}

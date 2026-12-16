@@ -5,6 +5,15 @@ export const BASES_FECHA = [
   { id: 'salida', nombre: 'Fecha de salida' },
 ];
 
+export const BASES_FECHA_ETAPA = [
+  { id: 'regreso', nombre: 'Fecha de entrega' },
+  { id: 'salida', nombre: 'Fecha de carga' },
+];
+
+export const cuentaEtapas = (kpi) => kpi?.cuenta === 'etapas';
+
+export const basesFechaDe = (kpi) => (cuentaEtapas(kpi) ? BASES_FECHA_ETAPA : BASES_FECHA);
+
 export const ESTADO_MES = {
   CUMPLE: 'cumple',
   FALLA: 'falla',
@@ -101,11 +110,20 @@ export const validarMeta = (texto) => {
   return { ok: true, meta: Math.round(numero * 100) / 100 };
 };
 
-export const nombreBaseFecha = (base) => (base === 'salida' ? 'salida' : 'regreso');
+export const nombreBaseFecha = (base, kpi) => {
+  if (cuentaEtapas(kpi)) return base === 'salida' ? 'carga' : 'entrega';
+  return base === 'salida' ? 'salida' : 'regreso';
+};
 
 export const textoSinFecha = (kpi) => {
   const total = Number(kpi?.sin_fecha) || 0;
-  const fecha = nombreBaseFecha(kpi?.base_fecha);
+  if (cuentaEtapas(kpi)) {
+    return {
+      corto: `${total} ${total === 1 ? 'etapa' : 'etapas'} sin fecha`,
+      detalle: `${total === 1 ? 'Una etapa con carga' : `${total} etapas con carga`} de estos 12 meses no ${total === 1 ? 'tiene' : 'tienen'} fecha de carga ni de entrega, así que no ${total === 1 ? 'entra' : 'entran'} en ninguna barra. Captura la fecha en la etapa para que cuenten.`,
+    };
+  }
+  const fecha = nombreBaseFecha(kpi?.base_fecha, kpi);
   return {
     corto: `${total} ${total === 1 ? 'viaje' : 'viajes'} sin fecha de ${fecha}`,
     detalle: `${total === 1 ? 'Un viaje completado' : `${total} viajes completados`} de estos 12 meses no ${total === 1 ? 'tiene' : 'tienen'} fecha de ${fecha}, así que no ${total === 1 ? 'entra' : 'entran'} en ninguna barra. Captura la fecha en el viaje para que cuenten.`,

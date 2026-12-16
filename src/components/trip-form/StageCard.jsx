@@ -193,6 +193,7 @@ const StageCard = ({
                                 <TextField fullWidth placeholder="Zip Code Origen" size="small" margin="dense"
                                     value={etapa.zip_code_origin} onChange={(e) => handleStageChange(index, 'zip_code_origin', e.target.value)} disabled={isFormDisabled} />
                                 <Box mt={1}>
+                                    <Typography variant="caption" color="textSecondary" display="block">Fecha de carga</Typography>
                                     <DatePicker selected={etapa.loading_date} onChange={(date) => handleStageChange(index, 'loading_date', date)}
                                         dateFormat="dd/MM/yyyy" placeholderText="Fecha Carga" className="form-input" disabled={isFormDisabled} />
                                 </Box>
@@ -215,6 +216,7 @@ const StageCard = ({
                                 <TextField fullWidth placeholder="Zip Code Destino" size="small" margin="dense"
                                     value={etapa.zip_code_destination} onChange={(e) => handleStageChange(index, 'zip_code_destination', e.target.value)} disabled={isFormDisabled} />
                                 <Box mt={1}>
+                                    <Typography variant="caption" color="textSecondary" display="block">Fecha de entrega</Typography>
                                     <DatePicker selected={etapa.delivery_date} onChange={(date) => handleStageChange(index, 'delivery_date', date)}
                                         dateFormat="dd/MM/yyyy" placeholderText="Fecha Entrega" className="form-input" disabled={isFormDisabled} />
                                 </Box>
