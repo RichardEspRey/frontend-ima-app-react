@@ -10,11 +10,10 @@ import { useAuthStore } from "../../store/useAuthStore"
 import { DataTable, PageHeader, notify, Pestanas } from "../../shared/ui"
 import { DARK_BTN_SX, GHOST_BTN_SX, CELL_STRONG_SX, CHIP_SX } from "../../shared/ui/estilos"
 import {
-  ESTADOS_USUARIO,
   TIPO_USUARIO_API,
   estaActivo,
   permisosMovilesPara,
-  textoDeBaja,
+  fechaDeBaja,
   useActualizarUsuario,
   useDarDeBaja,
   useReactivarUsuario,
@@ -26,6 +25,12 @@ import { EquiposDialog } from "../../features/access-manager/ui/EquiposDialog"
 import { NuevoUsuarioDialog } from "../../features/access-manager/ui/NuevoUsuarioDialog"
 import PermisosDrawer from "../../features/access-manager/ui/PermisosDrawer"
 import { COLOR } from "../../shared/ui/tokens"
+
+const PESTANAS_ACCESOS = [
+  { id: "personal", etiqueta: "Personal", incluye: (u, esConductor) => estaActivo(u) && !esConductor(u) },
+  { id: "conductores", etiqueta: "Conductores", incluye: (u, esConductor) => estaActivo(u) && esConductor(u) },
+  { id: "bajas", etiqueta: "Dados de baja", incluye: (u) => !estaActivo(u) },
+]
 
 /**
  * Gestor de perfiles y accesos: usuarios, sus permisos y los equipos.
@@ -41,7 +46,8 @@ import { COLOR } from "../../shared/ui/tokens"
  * la API no autentica.
  *
  * Un Admin da de baja a quien ya no trabaja en IMA desde el panel del usuario
- * (`ZonaDeBaja`); la tabla separa Activos y Dados de baja.
+ * (`ZonaDeBaja`). Una sola barra separa Personal, Conductores y Dados de baja;
+ * la última junta a todos y cambia sus columnas a fecha, quién y motivo.
  *
  * @returns {object} La pantalla.
  */
@@ -52,8 +58,7 @@ export default function AccesosPage() {
   const { data: usuarios = [], isLoading, isError, error } = useUsuarios()
   const { data: activeDrivers = [] } = useConductoresActivos()
 
-  const [pestana, setPestana] = useState(0)
-  const [estado, setEstado] = useState(0)
+  const [pestana, setPestana] = useState(null)
   const [busqueda, setBusqueda] = useState("")
   const [usuarioEnEdicion, setUsuarioEnEdicion] = useState(null)
   const [nuevoAbierto, setNuevoAbierto] = useState(false)
@@ -131,16 +136,15 @@ export default function AccesosPage() {
   }
 
   const esConductor = (usuario) => usuario.type === TIPO_USUARIO_API.DRIVER
-  const verConductores = soloDrivers || pestana === 1
-  const verBajas = estado === 1
-  const delEstado = usuarios.filter((u) => (verBajas ? !estaActivo(u) : estaActivo(u)))
-  const deLaPestana = usuarios.filter((u) => (verConductores ? esConductor(u) : !esConductor(u)))
-  const dePestana = delEstado.filter((u) => (verConductores ? esConductor(u) : !esConductor(u)))
-  const visibles = busqueda
-    ? dePestana.filter((u) =>
-        `${u.name} ${u.user}`.toLowerCase().includes(busqueda.trim().toLowerCase()),
-      )
-    : dePestana
+  const misUsuarios = soloDrivers ? usuarios.filter(esConductor) : usuarios
+  const pestanas = PESTANAS_ACCESOS.filter((p) => !(soloDrivers && p.id === "personal"))
+  const activa = pestanas.find((p) => p.id === pestana) ?? pestanas[0]
+  const verBajas = activa.id === "bajas"
+  const deLaPestana = misUsuarios.filter((u) => activa.incluye(u, esConductor))
+  const texto = busqueda.trim().toLowerCase()
+  const visibles = texto
+    ? deLaPestana.filter((u) => `${u.name} ${u.user} ${u.baja_motivo ?? ""}`.toLowerCase().includes(texto))
+    : deLaPestana
 
   const columnas = [
     { id: "name", label: "Nombre", ordenable: true, sx: CELL_STRONG_SX },
@@ -152,33 +156,47 @@ export default function AccesosPage() {
       valor: (u) => u.nombreRol,
       render: (u) => <Chip label={u.nombreRol} size="small" variant="outlined" sx={CHIP_SX} />,
     },
-    {
-      id: "active",
-      label: "Estado",
-      ordenable: true,
-      align: "center",
-      render: (u) =>
-        estaActivo(u) ? (
-          <Chip
-            label="Activo"
-            size="small"
-            sx={{ ...CHIP_SX, bgcolor: COLOR.EXITO_FONDO, color: COLOR.EXITO, border: `1px solid ${COLOR.EXITO_BORDE}` }}
-          />
-        ) : (
-          <Tooltip title={u.baja_motivo ? `Motivo: ${u.baja_motivo}` : ""} arrow>
-            <Stack alignItems="center" spacing={0.5}>
-              <Chip
-                label="Dado de baja"
-                size="small"
-                sx={{ ...CHIP_SX, bgcolor: COLOR.PELIGRO_FONDO, color: COLOR.PELIGRO, border: `1px solid ${COLOR.PELIGRO_BORDE}` }}
-              />
-              <Typography variant="caption" color={COLOR.APAGADO}>
-                {textoDeBaja(u).replace(/^Dado de baja ?/, "")}
-              </Typography>
-            </Stack>
-          </Tooltip>
-        ),
-    },
+    ...(verBajas
+      ? [
+          {
+            id: "baja_fecha",
+            label: "Dado de baja",
+            ordenable: true,
+            render: (u) => (
+              <Box>
+                <Typography variant="body2" fontWeight={600} color={COLOR.TEXTO_SUAVE}>
+                  {fechaDeBaja(u.baja_fecha) || "Sin fecha"}
+                </Typography>
+                {u.baja_por_nombre ? (
+                  <Typography variant="caption" color={COLOR.APAGADO}>por {u.baja_por_nombre}</Typography>
+                ) : null}
+              </Box>
+            ),
+          },
+          {
+            id: "baja_motivo",
+            label: "Motivo",
+            render: (u) => (
+              <Tooltip title={u.baja_motivo || ""} arrow placement="top-start">
+                <Typography variant="body2" noWrap sx={{ maxWidth: 320, color: u.baja_motivo ? COLOR.TEXTO_SUAVE : COLOR.APAGADO }}>
+                  {u.baja_motivo || "Sin motivo"}
+                </Typography>
+              </Tooltip>
+            ),
+          },
+        ]
+      : [
+          {
+            id: "active",
+            label: "Estado",
+            render: () => (
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: COLOR.EXITO }} />
+                <Typography variant="body2" color={COLOR.TEXTO_SUAVE}>Activo</Typography>
+              </Stack>
+            ),
+          },
+        ]),
     {
       id: "acciones",
       label: "",
@@ -231,28 +249,16 @@ export default function AccesosPage() {
 
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
         <Pestanas
-          valor={soloDrivers ? 0 : pestana}
+          valor={activa.id}
           onChange={setPestana}
-          pestanas={
-            soloDrivers
-              ? [{ etiqueta: `Conductores (${delEstado.filter(esConductor).length})` }]
-              : [
-                  { etiqueta: `Personal (${delEstado.filter((u) => !esConductor(u)).length})` },
-                  { etiqueta: `Conductores (${delEstado.filter(esConductor).length})` },
-                ]
-          }
-        />
-
-        <Pestanas
-          valor={estado}
-          onChange={setEstado}
-          pestanas={ESTADOS_USUARIO.map((e) => ({
-            etiqueta: `${e.etiqueta} (${deLaPestana.filter((u) => (e.id === "bajas" ? !estaActivo(u) : estaActivo(u))).length})`,
+          pestanas={pestanas.map((p) => ({
+            id: p.id,
+            etiqueta: `${p.etiqueta} (${misUsuarios.filter((u) => p.incluye(u, esConductor)).length})`,
           }))}
         />
 
         <TextField
-          placeholder="Buscar por nombre o usuario…"
+          placeholder={verBajas ? "Buscar por nombre o motivo…" : "Buscar por nombre o usuario…"}
           value={busqueda}
           onChange={(evento) => setBusqueda(evento.target.value)}
           size="small"
@@ -275,7 +281,7 @@ export default function AccesosPage() {
         vacio={
           busqueda
             ? "Nadie coincide con la búsqueda."
-            : verBajas ? "Nadie está dado de baja en esta pestaña." : "No hay usuarios registrados."
+            : verBajas ? "Nadie está dado de baja." : "No hay usuarios registrados."
         }
         porPagina={10}
       />

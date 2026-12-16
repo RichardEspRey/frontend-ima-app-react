@@ -20,7 +20,6 @@ export {
   MINIMO_MOTIVO,
   CODIGO_CUENTA_DADA_DE_BAJA,
   MENSAJE_CUENTA_DADA_DE_BAJA,
-  ESTADOS_USUARIO,
   esAdmin,
   motivoParaNoDarDeBaja,
   motivoParaNoReactivar,

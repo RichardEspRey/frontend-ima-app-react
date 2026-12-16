@@ -21,17 +21,6 @@ export const MENSAJE_CUENTA_DADA_DE_BAJA =
   "Tu cuenta está dada de baja. Si crees que es un error, habla con un administrador."
 
 /**
- * Los dos grupos del Gestor de accesos.
- *
- * @readonly
- * @type {Array.<{id: string, etiqueta: string}>}
- */
-export const ESTADOS_USUARIO = [
-  { id: "activos", etiqueta: "Activos" },
-  { id: "bajas", etiqueta: "Dados de baja" },
-]
-
-/**
  * Si un usuario es Admin, con el tipo crudo (`type`) o el de la sesión (`tipo_usuario`).
  *
  * @param {object} usuario Fila de `get_users` o usuario de la sesión.
