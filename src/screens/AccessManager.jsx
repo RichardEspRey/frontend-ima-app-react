@@ -6,6 +6,7 @@ import TableUser from '../components/TableUser';
 import { isDriver, permisosMovilesPara } from '../utils/usuarios';
 import AccessDrawer from '../components/AccessDrawer';
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
+import { darDeBaja, reactivarUsuario } from '../services/usuarios';
 import {
     Typography, Box, CircularProgress,
     Alert, Snackbar, Button, Dialog, DialogTitle,
@@ -175,6 +176,41 @@ const ProfileAccessManager = () => {
                 fetchUsers(); handleCloseDrawer();
             } else setSnackbar({ open: true, message: response.message || 'Error al actualizar.', severity: 'error' });
         } catch { setSnackbar({ open: true, message: 'Error de conexión.', severity: 'error' }); }
+    };
+
+    const refrescarUsuario = async (userId) => {
+        const fd = new FormData();
+        fd.append('op', 'get_users');
+        const res = await fetch(`${apiHost}/features.php`, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.status !== 'success') return;
+        setUsers(data.users);
+        const actualizado = data.users.find(u => String(u.id) === String(userId));
+        if (actualizado) setSelectedUser(actualizado);
+    };
+
+    const handleDarDeBaja = async (userId, motivo) => {
+        try {
+            await darDeBaja(userId, motivo);
+            Flashy.success('Usuario dado de baja.');
+            await refrescarUsuario(userId);
+            return true;
+        } catch (err) {
+            setSnackbar({ open: true, message: err.message || 'No se pudo dar de baja.', severity: 'error' });
+            return false;
+        }
+    };
+
+    const handleReactivar = async (userId) => {
+        try {
+            await reactivarUsuario(userId);
+            Flashy.success('Cuenta reactivada.');
+            await refrescarUsuario(userId);
+            return true;
+        } catch (err) {
+            setSnackbar({ open: true, message: err.message || 'No se pudo reactivar.', severity: 'error' });
+            return false;
+        }
     };
 
     const handleOpenTeamsManager = async () => {
@@ -353,6 +389,10 @@ const ProfileAccessManager = () => {
                 onUpdateUser={handleUpdateUser}
                 sectionsToManage={sectionsToManage}
                 soloDrivers={soloDrivers}
+                actor={user}
+                usuarios={users}
+                onDarDeBaja={handleDarDeBaja}
+                onReactivar={handleReactivar}
             />
 
             <Dialog open={newUserModal.open} onClose={handleCloseNewUser} maxWidth="sm" fullWidth>

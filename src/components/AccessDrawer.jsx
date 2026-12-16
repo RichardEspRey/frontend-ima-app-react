@@ -8,6 +8,8 @@ import {
     InputAdornment, Autocomplete
 } from '@mui/material';
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
+import ZonaDeBaja from './ZonaDeBaja';
+import { estaActivo } from '../utils/bajaUsuarios';
 import { arbolMovil, permisosMovilesPara } from '../utils/usuarios';
 import {
     Close as CloseIcon,
@@ -298,7 +300,8 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
 const AccessDrawer = ({
     open, handleClose, user, sectionsToManage,
     featuresDesktop, featuresMobile, featuresLoading, onToggleFeature,
-    onUpdateUser, soloDrivers = false
+    onUpdateUser, soloDrivers = false,
+    actor, usuarios = [], onDarDeBaja, onReactivar,
 }) => {
     const [activeTab, setActiveTab] = useState('datos');
     const [form, setForm] = useState({ name: '', user: '', pass: '', type: '', active: '1', driver_id: '' });
@@ -375,13 +378,16 @@ const AccessDrawer = ({
                             <Typography variant="caption" sx={{ opacity: 0.8 }}>
                                 {user.user}
                             </Typography>
-                            <Box mt={0.5}>
+                            <Stack direction="row" spacing={0.75} mt={0.5}>
                                 <Chip
                                     label={user.type}
                                     size="small"
                                     sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none' }}
                                 />
-                            </Box>
+                                {!estaActivo(user) && (
+                                    <Chip label="Dado de baja" size="small" sx={{ bgcolor: '#fecaca', color: '#991b1b', fontWeight: 700, border: 'none' }} />
+                                )}
+                            </Stack>
                         </Box>
                     </Stack>
                     <IconButton onClick={handleClose} sx={{ color: 'white' }}>
@@ -433,17 +439,11 @@ const AccessDrawer = ({
                                     )}
                                 />
                             )}
-                            <FormControl fullWidth size="small">
-                                <InputLabel>Estado</InputLabel>
-                                <Select value={String(form.active)} label="Estado" onChange={handleFormChange('active')}>
-                                    <MenuItem value="1">Activo</MenuItem>
-                                    <MenuItem value="0">Inactivo</MenuItem>
-                                </Select>
-                            </FormControl>
                             <Button variant="contained" startIcon={<SaveIcon />} onClick={() => onUpdateUser(user.id, form)} fullWidth sx={{ bgcolor: '#0f172a', fontWeight: 700, borderRadius: 2, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: '#1e293b' } }}>
                                 Guardar
                             </Button>
                         </Stack>
+                        <ZonaDeBaja actor={actor} usuario={user} usuarios={usuarios} onDarDeBaja={onDarDeBaja} onReactivar={onReactivar} />
                     </Box>
                 )}
 

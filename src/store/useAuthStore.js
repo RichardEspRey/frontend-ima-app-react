@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import Swal from "sweetalert2";
+import { MENSAJE_CUENTA_DADA_DE_BAJA, sesionDadaDeBaja } from "../utils/bajaUsuarios";
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const ADMIN_TYPES = new Set(["admin"]);
@@ -34,6 +36,17 @@ export const useAuthStore = create(
             body: fd,
           });
           const data = await res.json();
+
+          if (sesionDadaDeBaja(data) && String(get().user?.id) === String(userId)) {
+            get().logout();
+            Swal.fire({
+              icon: "warning",
+              title: "Cuenta dada de baja",
+              text: MENSAJE_CUENTA_DADA_DE_BAJA,
+              confirmButtonColor: "#0f172a",
+            });
+            return;
+          }
 
           if (data.status === "success") {
             // Convierte [{feature_key, enabled}] → { feature_key: bool }

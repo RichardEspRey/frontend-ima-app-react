@@ -9,6 +9,7 @@ import Swal from 'sweetalert2';
 import fondo from '../../assets/images/hero.jpg';
 import logo from '../../assets/images/logo.png';
 import { useAuthStore } from '../../store/useAuthStore'; // 🚨 Zustand ya está aquí manejando la sesión
+import { MENSAJE_CUENTA_DADA_DE_BAJA, cuentaDadaDeBaja } from '../../utils/bajaUsuarios';
 
 const Login = () => {
   const apiHost = import.meta.env.VITE_API_HOST;
@@ -40,7 +41,12 @@ const Login = () => {
       const response = await fetch(`${apiHost}/Auth.php`, { method: 'POST', body: formData });
       const data = await response.json();
 
-      if (data.status === 'success') {
+      if (cuentaDadaDeBaja(data)) {
+        Swal.fire({
+          icon: 'warning', title: 'Cuenta dada de baja', text: MENSAJE_CUENTA_DADA_DE_BAJA,
+          confirmButtonColor: '#0f172a'
+        });
+      } else if (data.status === 'success') {
         await login(data.user.id, data.user.name, data.user.type, data.user.user);
         
         if (window?.electron?.checkForUpdates) window.electron.checkForUpdates();
@@ -51,7 +57,7 @@ const Login = () => {
           confirmButtonColor: '#0f172a'
         });
       }
-    } catch (error) {
+    } catch {
       Swal.fire({
         icon: 'error', title: 'Error de Red', text: 'No se pudo conectar con el servidor. Revisa tu conexión.',
         confirmButtonColor: '#0f172a'

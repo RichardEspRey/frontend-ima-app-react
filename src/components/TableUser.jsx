@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
     Paper, TextField, Box, Button, TablePagination, Typography, Chip,
-    Tabs, Tab, Avatar, InputAdornment, Stack
+    Tabs, Tab, Avatar, InputAdornment, Stack, ToggleButton, ToggleButtonGroup, Tooltip
 } from '@mui/material';
 import { Search as SearchIcon, ManageAccounts as ManageAccountsIcon } from '@mui/icons-material';
 import {
@@ -11,6 +11,7 @@ import {
     CHIP_OK_SX, CHIP_DANGER_SX, GHOST_BTN_SX, INPUT_SX,
 } from '../styles/estilosTabla';
 import { isDriver } from '../utils/usuarios';
+import { ESTADOS_USUARIO, estaActivo, textoDeBaja } from '../utils/bajaUsuarios';
 
 
 const PESTANAS = [
@@ -20,23 +21,42 @@ const PESTANAS = [
 
 const iniciales = (nombre) => (nombre || 'U').split(' ').filter(Boolean).map(p => p[0]).join('').substring(0, 2).toUpperCase();
 
-const estaActivo = (user) => String(user.active) === '1' || user.active === true || user.active === 1;
+const ESTADO_SX = {
+    bgcolor: '#f1f5f9', borderRadius: 2.5, p: 0.5, gap: 0.5,
+    '& .MuiToggleButton-root': {
+        border: 'none', borderRadius: '8px !important', px: 1.75, py: 0.5,
+        textTransform: 'none', fontWeight: 600, fontSize: '0.8rem', color: '#64748b',
+    },
+    '& .MuiToggleButton-root.Mui-selected': { bgcolor: '#0f172a', color: '#fff' },
+    '& .MuiToggleButton-root.Mui-selected:hover': { bgcolor: '#1e293b' },
+};
 
 const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [pestana, setPestana] = useState(soloDrivers ? 'drivers' : 'administradores');
+    const [estado, setEstado] = useState('activos');
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
 
     const pestanaActiva = soloDrivers ? 'drivers' : pestana;
 
+    const delEstado = useMemo(
+        () => users.filter(u => (estado === 'bajas' ? !estaActivo(u) : estaActivo(u))),
+        [users, estado],
+    );
+
     const conteo = useMemo(() => ({
-        administradores: users.filter(u => !isDriver(u.type)).length,
-        drivers: users.filter(u => isDriver(u.type)).length,
-    }), [users]);
+        administradores: delEstado.filter(u => !isDriver(u.type)).length,
+        drivers: delEstado.filter(u => isDriver(u.type)).length,
+    }), [delEstado]);
+
+    const conteoEstado = useMemo(() => {
+        const deLaPestana = users.filter(u => (pestanaActiva === 'drivers' ? isDriver(u.type) : !isDriver(u.type)));
+        return { activos: deLaPestana.filter(estaActivo).length, bajas: deLaPestana.filter(u => !estaActivo(u)).length };
+    }, [users, pestanaActiva]);
 
     const filteredUsers = useMemo(() => {
-        const byTab = users.filter(u => (pestanaActiva === 'drivers' ? isDriver(u.type) : !isDriver(u.type)));
+        const byTab = delEstado.filter(u => (pestanaActiva === 'drivers' ? isDriver(u.type) : !isDriver(u.type)));
         if (!searchTerm) return byTab;
 
         const lower = searchTerm.toLowerCase();
@@ -45,7 +65,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
             user.user?.toLowerCase().includes(lower) ||
             user.type?.toLowerCase().includes(lower)
         );
-    }, [users, pestanaActiva, searchTerm]);
+    }, [delEstado, pestanaActiva, searchTerm]);
 
     const paginatedUsers = useMemo(() => {
         return filteredUsers.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
@@ -56,6 +76,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
     return (
         <Box>
             <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} sx={{ mb: 3 }}>
+                <Stack direction="row" alignItems="center" gap={1.5} flexWrap="wrap">
                 <Box sx={{ ...TABS_WRAPPER_SX, mb: 0 }}>
                     <Tabs
                         value={pestanaActiva}
@@ -67,6 +88,18 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                         ))}
                     </Tabs>
                 </Box>
+                <ToggleButtonGroup
+                    exclusive
+                    size="small"
+                    value={estado}
+                    onChange={(_e, valor) => { if (valor) { setEstado(valor); setPage(0); } }}
+                    sx={ESTADO_SX}
+                >
+                    {ESTADOS_USUARIO.map(e => (
+                        <ToggleButton key={e.id} value={e.id}>{`${e.etiqueta} (${conteoEstado[e.id]})`}</ToggleButton>
+                    ))}
+                </ToggleButtonGroup>
+                </Stack>
 
                 <TextField
                     placeholder="Buscar por nombre, usuario o tipo"
@@ -111,11 +144,16 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                                     <Chip label={user.type} size="small" variant="outlined" sx={CHIP_SX} />
                                 </TableCell>
                                 <TableCell align="center">
-                                    <Chip
-                                        label={estaActivo(user) ? 'Activo' : 'Inactivo'}
-                                        size="small"
-                                        sx={estaActivo(user) ? CHIP_OK_SX : CHIP_DANGER_SX}
-                                    />
+                                    {estaActivo(user) ? (
+                                        <Chip label="Activo" size="small" sx={CHIP_OK_SX} />
+                                    ) : (
+                                        <Tooltip title={user.baja_motivo ? `Motivo: ${user.baja_motivo}` : ''} arrow>
+                                            <Stack alignItems="center" spacing={0.5}>
+                                                <Chip label="Dado de baja" size="small" sx={CHIP_DANGER_SX} />
+                                                <Typography variant="caption" sx={CELL_MUTED_SX}>{textoDeBaja(user).replace(/^Dado de baja ?/, '')}</Typography>
+                                            </Stack>
+                                        </Tooltip>
+                                    )}
                                 </TableCell>
                                 <TableCell align="right">
                                     <Button
@@ -134,7 +172,9 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                         {paginatedUsers.length === 0 && (
                             <TableRow>
                                 <TableCell colSpan={4} align="center" sx={{ py: 6, color: '#64748b' }}>
-                                    {searchTerm ? 'Nadie coincide con la búsqueda.' : 'No hay usuarios en esta pestaña.'}
+                                    {searchTerm
+                                        ? 'Nadie coincide con la búsqueda.'
+                                        : estado === 'bajas' ? 'Nadie está dado de baja en esta pestaña.' : 'No hay usuarios en esta pestaña.'}
                                 </TableCell>
                             </TableRow>
                         )}
