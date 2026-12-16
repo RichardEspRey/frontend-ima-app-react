@@ -221,9 +221,11 @@ mano, en `caja_estatus`, amarrado al viaje con el que se capturó.
 | op | Migrada | Llamada desde |
 |---|:--:|---|
 | `create_user` |  | `screens/AccessManager.jsx` |
+| `dar_de_baja` |  | `services/usuarios.js` (2026-12-15, SQL 029) |
 | `get_all_user_features` |  | `screens/AccessManager.jsx` |
 | `get_user_features` |  | `store/useAuthStore.js` |
 | `get_users` |  | `screens/AccessManager.jsx` |
+| `reactivar_usuario` |  | `services/usuarios.js` (2026-12-15, SQL 029) |
 | `toggle_user_feature` |  | `screens/AccessManager.jsx` |
 | `update_user` |  | `screens/AccessManager.jsx` |
 

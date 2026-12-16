@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import { MENSAJE_CUENTA_DADA_DE_BAJA, sesionDadaDeBaja } from "../entities/user";
+import { notify } from "../shared/ui";
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -33,6 +35,12 @@ export const useAuthStore = create(
             body: fd,
           });
           const data = await res.json();
+
+          if (sesionDadaDeBaja(data) && String(get().user?.id) === String(userId)) {
+            get().logout();
+            notify.aviso(MENSAJE_CUENTA_DADA_DE_BAJA, "Cuenta dada de baja");
+            return;
+          }
 
           if (data.status === "success") {
             const permissions = Object.fromEntries(

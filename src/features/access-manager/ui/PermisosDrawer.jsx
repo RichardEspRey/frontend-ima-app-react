@@ -8,7 +8,8 @@ import {
     InputAdornment, Autocomplete
 } from '@mui/material';
 import { useConductoresActivos } from '../../../entities/driver';
-import { TIPO_USUARIO_API, arbolMovil, permisosMovilesPara } from '../../../entities/user';
+import { TIPO_USUARIO_API, arbolMovil, estaActivo, permisosMovilesPara } from '../../../entities/user';
+import { ZonaDeBaja } from './ZonaDeBaja';
 import {
     Close as CloseIcon,
     Computer as ComputerIcon,
@@ -307,12 +308,17 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
  * @param {Function} props.onUpdateUser `(userId, datos)` al guardar los datos del usuario.
  * @param {Array} props.sectionsToManage Árbol del menú con las secciones a gestionar.
  * @param {boolean} [props.soloDrivers] Si quien edita solo administra Drivers: el tipo queda fijo.
+ * @param {object} [props.actor] Usuario de la sesión, para la zona de baja.
+ * @param {Array.<object>} [props.usuarios] Todos los usuarios, para contar Admins activos.
+ * @param {Function} [props.onDarDeBaja] `(userId, motivo) => Promise<boolean>`.
+ * @param {Function} [props.onReactivar] `(userId) => Promise<boolean>`.
  * @returns {object} El panel renderizado.
  */
 const PermisosDrawer = ({
     open, handleClose, user, sectionsToManage,
     featuresDesktop, featuresMobile, featuresLoading, onToggleFeature,
-    onUpdateUser, soloDrivers = false
+    onUpdateUser, soloDrivers = false,
+    actor, usuarios = [], onDarDeBaja, onReactivar,
 }) => {
     const [activeTab, setActiveTab] = useState('datos');
     const [form, setForm] = useState({ name: '', user: '', pass: '', type: '', active: '1', driver_id: '' });
@@ -389,13 +395,16 @@ const PermisosDrawer = ({
                             <Typography variant="caption" sx={{ opacity: 0.8 }}>
                                 {user.user}
                             </Typography>
-                            <Box mt={0.5}>
+                            <Stack direction="row" spacing={0.75} mt={0.5}>
                                 <Chip
                                     label={user.type}
                                     size="small"
                                     sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none' }}
                                 />
-                            </Box>
+                                {!estaActivo(user) && (
+                                    <Chip label="Dado de baja" size="small" sx={{ bgcolor: COLOR.PELIGRO_BORDE, color: COLOR.PELIGRO, fontWeight: 700, border: 'none' }} />
+                                )}
+                            </Stack>
                         </Box>
                     </Stack>
                     <IconButton onClick={handleClose} sx={{ color: 'white' }}>
@@ -452,17 +461,11 @@ const PermisosDrawer = ({
                                     )}
                                 />
                             )}
-                            <FormControl fullWidth size="small">
-                                <InputLabel>Estado</InputLabel>
-                                <Select value={String(form.active)} label="Estado" onChange={handleFormChange('active')}>
-                                    <MenuItem value="1">Activo</MenuItem>
-                                    <MenuItem value="0">Inactivo</MenuItem>
-                                </Select>
-                            </FormControl>
                             <Button variant="contained" startIcon={<SaveIcon />} onClick={() => onUpdateUser(user.id, form)} fullWidth>
                                 Guardar
                             </Button>
                         </Stack>
+                        <ZonaDeBaja actor={actor} usuario={user} usuarios={usuarios} onDarDeBaja={onDarDeBaja} onReactivar={onReactivar} />
                     </Box>
                 )}
 

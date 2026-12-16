@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Alert, Box, Button, Chip, Container, TextField } from "@mui/material"
+import { Alert, Box, Button, Chip, Container, Stack, TextField, Tooltip, Typography } from "@mui/material"
 import GroupIcon from "@mui/icons-material/Group"
 import PersonAddIcon from "@mui/icons-material/PersonAdd"
 
@@ -10,10 +10,14 @@ import { useAuthStore } from "../../store/useAuthStore"
 import { DataTable, PageHeader, notify, Pestanas } from "../../shared/ui"
 import { DARK_BTN_SX, GHOST_BTN_SX, CELL_STRONG_SX, CHIP_SX } from "../../shared/ui/estilos"
 import {
+  ESTADOS_USUARIO,
   TIPO_USUARIO_API,
   estaActivo,
   permisosMovilesPara,
+  textoDeBaja,
   useActualizarUsuario,
+  useDarDeBaja,
+  useReactivarUsuario,
   useCambiarPermisoUsuario,
   usePermisosUsuario,
   useUsuarios,
@@ -36,6 +40,9 @@ import { COLOR } from "../../shared/ui/tokens"
  * experiencia, no de seguridad: la autorización real vive en el servidor, y hoy
  * la API no autentica.
  *
+ * Un Admin da de baja a quien ya no trabaja en IMA desde el panel del usuario
+ * (`ZonaDeBaja`); la tabla separa Activos y Dados de baja.
+ *
  * @returns {object} La pantalla.
  */
 export default function AccesosPage() {
@@ -46,6 +53,7 @@ export default function AccesosPage() {
   const { data: activeDrivers = [] } = useConductoresActivos()
 
   const [pestana, setPestana] = useState(0)
+  const [estado, setEstado] = useState(0)
   const [busqueda, setBusqueda] = useState("")
   const [usuarioEnEdicion, setUsuarioEnEdicion] = useState(null)
   const [nuevoAbierto, setNuevoAbierto] = useState(false)
@@ -54,6 +62,8 @@ export default function AccesosPage() {
   const { data: permisos, isLoading: cargandoPermisos } = usePermisosUsuario(usuarioEnEdicion?.id)
   const cambiarPermiso = useCambiarPermisoUsuario()
   const actualizar = useActualizarUsuario()
+  const bajar = useDarDeBaja()
+  const reactivar = useReactivarUsuario()
 
   if (!esTotal && !soloDrivers) {
     return (
@@ -96,9 +106,36 @@ export default function AccesosPage() {
     }
   }
 
+  const alDarDeBaja = async (userId, motivo) => {
+    try {
+      await bajar.mutateAsync({ userId, motivo })
+      notify.exito("Usuario dado de baja")
+      setUsuarioEnEdicion(null)
+      return true
+    } catch (e) {
+      notify.error(e, "No se pudo dar de baja")
+      return false
+    }
+  }
+
+  const alReactivar = async (userId) => {
+    try {
+      await reactivar.mutateAsync(userId)
+      notify.exito("Cuenta reactivada")
+      setUsuarioEnEdicion(null)
+      return true
+    } catch (e) {
+      notify.error(e, "No se pudo reactivar")
+      return false
+    }
+  }
+
   const esConductor = (usuario) => usuario.type === TIPO_USUARIO_API.DRIVER
   const verConductores = soloDrivers || pestana === 1
-  const dePestana = usuarios.filter((u) => (verConductores ? esConductor(u) : !esConductor(u)))
+  const verBajas = estado === 1
+  const delEstado = usuarios.filter((u) => (verBajas ? !estaActivo(u) : estaActivo(u)))
+  const deLaPestana = usuarios.filter((u) => (verConductores ? esConductor(u) : !esConductor(u)))
+  const dePestana = delEstado.filter((u) => (verConductores ? esConductor(u) : !esConductor(u)))
   const visibles = busqueda
     ? dePestana.filter((u) =>
         `${u.name} ${u.user}`.toLowerCase().includes(busqueda.trim().toLowerCase()),
@@ -120,17 +157,27 @@ export default function AccesosPage() {
       label: "Estado",
       ordenable: true,
       align: "center",
-      render: (u) => (
-        <Chip
-          label={estaActivo(u) ? "Activo" : "Inactivo"}
-          size="small"
-          sx={
-            estaActivo(u)
-              ? { ...CHIP_SX, bgcolor: COLOR.EXITO_FONDO, color: COLOR.EXITO, border: `1px solid ${COLOR.EXITO_BORDE}` }
-              : { ...CHIP_SX, bgcolor: COLOR.PELIGRO_FONDO, color: COLOR.PELIGRO, border: `1px solid ${COLOR.PELIGRO_BORDE}` }
-          }
-        />
-      ),
+      render: (u) =>
+        estaActivo(u) ? (
+          <Chip
+            label="Activo"
+            size="small"
+            sx={{ ...CHIP_SX, bgcolor: COLOR.EXITO_FONDO, color: COLOR.EXITO, border: `1px solid ${COLOR.EXITO_BORDE}` }}
+          />
+        ) : (
+          <Tooltip title={u.baja_motivo ? `Motivo: ${u.baja_motivo}` : ""} arrow>
+            <Stack alignItems="center" spacing={0.5}>
+              <Chip
+                label="Dado de baja"
+                size="small"
+                sx={{ ...CHIP_SX, bgcolor: COLOR.PELIGRO_FONDO, color: COLOR.PELIGRO, border: `1px solid ${COLOR.PELIGRO_BORDE}` }}
+              />
+              <Typography variant="caption" color={COLOR.APAGADO}>
+                {textoDeBaja(u).replace(/^Dado de baja ?/, "")}
+              </Typography>
+            </Stack>
+          </Tooltip>
+        ),
     },
     {
       id: "acciones",
@@ -188,12 +235,20 @@ export default function AccesosPage() {
           onChange={setPestana}
           pestanas={
             soloDrivers
-              ? [{ etiqueta: `Conductores (${usuarios.filter(esConductor).length})` }]
+              ? [{ etiqueta: `Conductores (${delEstado.filter(esConductor).length})` }]
               : [
-                  { etiqueta: `Personal (${usuarios.filter((u) => !esConductor(u)).length})` },
-                  { etiqueta: `Conductores (${usuarios.filter(esConductor).length})` },
+                  { etiqueta: `Personal (${delEstado.filter((u) => !esConductor(u)).length})` },
+                  { etiqueta: `Conductores (${delEstado.filter(esConductor).length})` },
                 ]
           }
+        />
+
+        <Pestanas
+          valor={estado}
+          onChange={setEstado}
+          pestanas={ESTADOS_USUARIO.map((e) => ({
+            etiqueta: `${e.etiqueta} (${deLaPestana.filter((u) => (e.id === "bajas" ? !estaActivo(u) : estaActivo(u))).length})`,
+          }))}
         />
 
         <TextField
@@ -217,7 +272,11 @@ export default function AccesosPage() {
         columnas={columnas}
         cargando={isLoading}
         error={isError ? error.message : null}
-        vacio={busqueda ? "Nadie coincide con la búsqueda." : "No hay usuarios registrados."}
+        vacio={
+          busqueda
+            ? "Nadie coincide con la búsqueda."
+            : verBajas ? "Nadie está dado de baja en esta pestaña." : "No hay usuarios registrados."
+        }
         porPagina={10}
       />
 
@@ -232,6 +291,10 @@ export default function AccesosPage() {
         onUpdateUser={alGuardarUsuario}
         sectionsToManage={esTotal ? [...menuItemsConfig, GESTOR_ACCESOS_DRIVERS] : menuItemsConfig}
         soloDrivers={soloDrivers}
+        actor={usuario}
+        usuarios={usuarios}
+        onDarDeBaja={alDarDeBaja}
+        onReactivar={alReactivar}
       />
 
       <NuevoUsuarioDialog

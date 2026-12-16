@@ -159,6 +159,10 @@ export const esquemaUsuario = z.object({
     .union([z.null(), z.undefined(), idDePhp])
     .transform((v) => (v === undefined ? null : v))
     .catch(null),
+  baja_fecha: z.string().nullable().catch(null),
+  baja_por: z.union([z.null(), idDePhp]).catch(null),
+  baja_motivo: z.string().nullable().catch(null),
+  baja_por_nombre: z.string().nullable().catch(null),
 })
 
 /**
@@ -171,6 +175,10 @@ export const esquemaUsuario = z.object({
  * @property {string} type Valor crudo de `Users_credentials.type`.
  * @property {number} active 1 si la cuenta está activa.
  * @property {(string|null)} driver_id Conductor asociado, si el usuario es de tipo Driver.
+ * @property {(string|null)} baja_fecha Cuándo se dio de baja (SQL 029), o `null`.
+ * @property {(string|null)} baja_por Quién lo dio de baja, o `null`.
+ * @property {(string|null)} baja_motivo Por qué, o `null`.
+ * @property {(string|null)} baja_por_nombre Nombre de quien lo dio de baja, o `null`.
  * @property {string} rol Rol canónico derivado de `type`.
  * @property {string} nombreRol Nombre del rol para mostrar.
  */

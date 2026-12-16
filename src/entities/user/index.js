@@ -17,6 +17,20 @@ export {
 export { iniciales, seccionesConAcceso, permisosEncendidos } from "./model/perfil"
 
 export {
+  MINIMO_MOTIVO,
+  CODIGO_CUENTA_DADA_DE_BAJA,
+  MENSAJE_CUENTA_DADA_DE_BAJA,
+  ESTADOS_USUARIO,
+  esAdmin,
+  motivoParaNoDarDeBaja,
+  motivoParaNoReactivar,
+  motivoValido,
+  fechaDeBaja,
+  textoDeBaja,
+  sesionDadaDeBaja,
+} from "./model/baja"
+
+export {
   LLAVE_USUARIOS,
   obtenerUsuarios,
   crearUsuario,
@@ -24,6 +38,10 @@ export {
   useUsuarios,
   useCrearUsuario,
   useActualizarUsuario,
+  darDeBaja,
+  reactivarUsuario,
+  useDarDeBaja,
+  useReactivarUsuario,
 } from "./api/usuarios"
 
 export {

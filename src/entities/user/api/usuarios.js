@@ -113,3 +113,59 @@ export function useActualizarUsuario() {
     onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_USUARIOS }),
   })
 }
+
+/**
+ * Da de baja a quien ya no trabaja en IMA.
+ *
+ * No borra la cuenta: queda inactiva con fecha, quién y motivo, y el servidor
+ * aplica las reglas de `motivoParaNoDarDeBaja`. Quién la da de baja sale del
+ * `_usuario` que `shared/api` agrega a cada petición.
+ *
+ * @endpoint POST features.php · op=dar_de_baja
+ * @param {object} parametros Datos de la baja.
+ * @param {string} parametros.userId Usuario a dar de baja.
+ * @param {string} parametros.motivo Por qué.
+ * @returns {Promise.<object>} La respuesta de la API.
+ * @throws {ApiError} Si la API rechaza la baja.
+ */
+export function darDeBaja({ userId, motivo }) {
+  return post(ENDPOINTS.features, "dar_de_baja", { user_id: userId, motivo: String(motivo ?? "").trim() })
+}
+
+/**
+ * Reactiva una cuenta dada de baja; conserva sus permisos.
+ *
+ * @endpoint POST features.php · op=reactivar_usuario
+ * @param {string} userId Usuario a reactivar.
+ * @returns {Promise.<object>} La respuesta de la API.
+ * @throws {ApiError} Si la API rechaza el cambio.
+ */
+export function reactivarUsuario(userId) {
+  return post(ENDPOINTS.features, "reactivar_usuario", { user_id: userId })
+}
+
+/**
+ * Da de baja y refresca la lista.
+ *
+ * @returns {object} El resultado de `useMutation`.
+ */
+export function useDarDeBaja() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: darDeBaja,
+    onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_USUARIOS }),
+  })
+}
+
+/**
+ * Reactiva y refresca la lista.
+ *
+ * @returns {object} El resultado de `useMutation`.
+ */
+export function useReactivarUsuario() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: reactivarUsuario,
+    onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_USUARIOS }),
+  })
+}
