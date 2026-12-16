@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   cuentaDadaDeBaja, esAdmin, estaActivo, fechaDeBaja, motivoParaNoDarDeBaja, motivoParaNoReactivar, motivoValido,
-  separarPorEstado, sesionDadaDeBaja, textoDeBaja,
+  sesionDadaDeBaja, textoDeBaja,
 } from '../bajaUsuarios';
 
 const richard = { id: '14', type: 'Admin', active: '1' };
@@ -21,12 +21,6 @@ describe('estado de la cuenta', () => {
     expect(esAdmin(richard)).toBe(true);
     expect(esAdmin(sesionRichard)).toBe(true);
     expect(esAdmin(mia)).toBe(false);
-  });
-
-  it('separa activos y bajas', () => {
-    const { activos, bajas } = separarPorEstado([richard, { ...mia, active: '0' }]);
-    expect(activos).toEqual([richard]);
-    expect(bajas.map((u) => u.id)).toEqual(['19']);
   });
 });
 

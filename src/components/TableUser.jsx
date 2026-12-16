@@ -1,160 +1,186 @@
 import { useState, useMemo } from 'react';
 import {
-    Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+    Table, TableBody, TableCell, TableHead, TableRow,
     Paper, TextField, Box, Button, TablePagination, Typography, Chip,
-    Tabs, Tab, Avatar, InputAdornment, Stack, ToggleButton, ToggleButtonGroup, Tooltip
+    Tabs, Tab, Avatar, InputAdornment, Stack, Tooltip,
 } from '@mui/material';
 import { Search as SearchIcon, ManageAccounts as ManageAccountsIcon } from '@mui/icons-material';
-import {
-    TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABS_WRAPPER_SX, TAB_SX,
-    PAGINATION_BOX_SX, PAGINATION_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX,
-    CHIP_OK_SX, CHIP_DANGER_SX, GHOST_BTN_SX, INPUT_SX,
-} from '../styles/estilosTabla';
+import { HEADER_CELL_SX, PAGINATION_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX, GHOST_BTN_SX, INPUT_SX } from '../styles/estilosTabla';
 import { isDriver } from '../utils/usuarios';
-import { ESTADOS_USUARIO, estaActivo, textoDeBaja } from '../utils/bajaUsuarios';
-
+import { estaActivo, fechaDeBaja } from '../utils/bajaUsuarios';
 
 const PESTANAS = [
-    { id: 'administradores', etiqueta: 'Administradores' },
-    { id: 'drivers', etiqueta: 'Drivers' },
+    { id: 'administradores', etiqueta: 'Administradores', incluye: (u) => estaActivo(u) && !isDriver(u.type) },
+    { id: 'drivers', etiqueta: 'Drivers', incluye: (u) => estaActivo(u) && isDriver(u.type) },
+    { id: 'bajas', etiqueta: 'Dados de baja', incluye: (u) => !estaActivo(u) },
 ];
+
+const TABS_SX = {
+    minHeight: 48,
+    '& .MuiTabs-indicator': { height: 2, bgcolor: '#0f172a', borderRadius: 1 },
+    '& .MuiTab-root': {
+        minHeight: 48, minWidth: 0, px: 0, mr: 3, textTransform: 'none',
+        fontWeight: 600, fontSize: '0.875rem', color: '#64748b',
+    },
+    '& .MuiTab-root.Mui-selected': { color: '#0f172a' },
+};
+
+const CONTEO_SX = (activa) => ({
+    ml: 1, px: 0.9, py: 0.1, borderRadius: 10, fontSize: '0.72rem', fontWeight: 700, lineHeight: 1.6,
+    bgcolor: activa ? '#0f172a' : '#f1f5f9', color: activa ? '#fff' : '#64748b',
+    fontVariantNumeric: 'tabular-nums',
+});
+
+const PUNTO_SX = { width: 8, height: 8, borderRadius: '50%', bgcolor: '#22c55e', flexShrink: 0 };
 
 const iniciales = (nombre) => (nombre || 'U').split(' ').filter(Boolean).map(p => p[0]).join('').substring(0, 2).toUpperCase();
 
-const ESTADO_SX = {
-    bgcolor: '#f1f5f9', borderRadius: 2.5, p: 0.5, gap: 0.5,
-    '& .MuiToggleButton-root': {
-        border: 'none', borderRadius: '8px !important', px: 1.75, py: 0.5,
-        textTransform: 'none', fontWeight: 600, fontSize: '0.8rem', color: '#64748b',
-    },
-    '& .MuiToggleButton-root.Mui-selected': { bgcolor: '#0f172a', color: '#fff' },
-    '& .MuiToggleButton-root.Mui-selected:hover': { bgcolor: '#1e293b' },
+const colorAvatar = (user) => {
+    if (!estaActivo(user)) return { bgcolor: '#f1f5f9', color: '#94a3b8' };
+    return isDriver(user.type) ? { bgcolor: '#f5f3ff', color: '#6d28d9' } : { bgcolor: '#eef2ff', color: '#4338ca' };
 };
+
+const Persona = ({ user }) => (
+    <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+        <Avatar sx={{ width: 34, height: 34, fontSize: '0.8rem', fontWeight: 700, ...colorAvatar(user) }}>
+            {iniciales(user.name)}
+        </Avatar>
+        <Box sx={{ minWidth: 0 }}>
+            <Typography variant="body2" sx={{ ...CELL_STRONG_SX, color: estaActivo(user) ? CELL_STRONG_SX.color : '#64748b' }} noWrap>{user.name}</Typography>
+            <Typography variant="caption" sx={CELL_MUTED_SX} noWrap>{user.user}</Typography>
+        </Box>
+    </Stack>
+);
 
 const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [pestana, setPestana] = useState(soloDrivers ? 'drivers' : 'administradores');
-    const [estado, setEstado] = useState('activos');
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
 
-    const pestanaActiva = soloDrivers ? 'drivers' : pestana;
-
-    const delEstado = useMemo(
-        () => users.filter(u => (estado === 'bajas' ? !estaActivo(u) : estaActivo(u))),
-        [users, estado],
+    const visiblesParaMi = useMemo(
+        () => (soloDrivers ? users.filter(u => isDriver(u.type)) : users),
+        [users, soloDrivers],
     );
 
-    const conteo = useMemo(() => ({
-        administradores: delEstado.filter(u => !isDriver(u.type)).length,
-        drivers: delEstado.filter(u => isDriver(u.type)).length,
-    }), [delEstado]);
+    const pestanasVisibles = soloDrivers ? PESTANAS.filter(p => p.id !== 'administradores') : PESTANAS;
+    const pestanaActiva = pestanasVisibles.find(p => p.id === pestana) ?? pestanasVisibles[0];
+    const verBajas = pestanaActiva.id === 'bajas';
 
-    const conteoEstado = useMemo(() => {
-        const deLaPestana = users.filter(u => (pestanaActiva === 'drivers' ? isDriver(u.type) : !isDriver(u.type)));
-        return { activos: deLaPestana.filter(estaActivo).length, bajas: deLaPestana.filter(u => !estaActivo(u)).length };
-    }, [users, pestanaActiva]);
+    const conteo = useMemo(
+        () => Object.fromEntries(PESTANAS.map(p => [p.id, visiblesParaMi.filter(p.incluye).length])),
+        [visiblesParaMi],
+    );
 
     const filteredUsers = useMemo(() => {
-        const byTab = delEstado.filter(u => (pestanaActiva === 'drivers' ? isDriver(u.type) : !isDriver(u.type)));
-        if (!searchTerm) return byTab;
-
-        const lower = searchTerm.toLowerCase();
-        return byTab.filter(user =>
+        const deLaPestana = visiblesParaMi.filter(pestanaActiva.incluye);
+        const lower = searchTerm.trim().toLowerCase();
+        if (!lower) return deLaPestana;
+        return deLaPestana.filter(user =>
             user.name?.toLowerCase().includes(lower) ||
             user.user?.toLowerCase().includes(lower) ||
-            user.type?.toLowerCase().includes(lower)
+            user.type?.toLowerCase().includes(lower) ||
+            user.baja_motivo?.toLowerCase().includes(lower)
         );
-    }, [delEstado, pestanaActiva, searchTerm]);
+    }, [visiblesParaMi, pestanaActiva, searchTerm]);
 
-    const paginatedUsers = useMemo(() => {
-        return filteredUsers.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
-    }, [filteredUsers, page, rowsPerPage]);
-
-    const pestanasVisibles = soloDrivers ? PESTANAS.filter(p => p.id === 'drivers') : PESTANAS;
+    const paginatedUsers = useMemo(
+        () => filteredUsers.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
+        [filteredUsers, page, rowsPerPage],
+    );
 
     return (
-        <Box>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} sx={{ mb: 3 }}>
-                <Stack direction="row" alignItems="center" gap={1.5} flexWrap="wrap">
-                <Box sx={{ ...TABS_WRAPPER_SX, mb: 0 }}>
-                    <Tabs
-                        value={pestanaActiva}
-                        onChange={(_e, valor) => { setPestana(valor); setPage(0); }}
-                        TabIndicatorProps={{ style: { display: 'none' } }}
-                    >
-                        {pestanasVisibles.map(p => (
-                            <Tab key={p.id} value={p.id} label={`${p.etiqueta} (${conteo[p.id]})`} sx={TAB_SX} />
-                        ))}
-                    </Tabs>
-                </Box>
-                <ToggleButtonGroup
-                    exclusive
-                    size="small"
-                    value={estado}
-                    onChange={(_e, valor) => { if (valor) { setEstado(valor); setPage(0); } }}
-                    sx={ESTADO_SX}
+        <Paper elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
+            <Stack
+                direction={{ xs: 'column', md: 'row' }}
+                justifyContent="space-between"
+                alignItems={{ xs: 'stretch', md: 'center' }}
+                gap={{ xs: 1, md: 2 }}
+                sx={{ px: 2.5, pt: { xs: 1, md: 0 }, borderBottom: '1px solid #e2e8f0' }}
+            >
+                <Tabs
+                    value={pestanaActiva.id}
+                    onChange={(_e, valor) => { setPestana(valor); setPage(0); }}
+                    variant="scrollable"
+                    scrollButtons={false}
+                    sx={TABS_SX}
                 >
-                    {ESTADOS_USUARIO.map(e => (
-                        <ToggleButton key={e.id} value={e.id}>{`${e.etiqueta} (${conteoEstado[e.id]})`}</ToggleButton>
+                    {pestanasVisibles.map(p => (
+                        <Tab
+                            key={p.id}
+                            value={p.id}
+                            label={(
+                                <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center' }}>
+                                    {p.etiqueta}
+                                    <Box component="span" sx={CONTEO_SX(p.id === pestanaActiva.id)}>{conteo[p.id]}</Box>
+                                </Box>
+                            )}
+                        />
                     ))}
-                </ToggleButtonGroup>
-                </Stack>
+                </Tabs>
 
                 <TextField
-                    placeholder="Buscar por nombre, usuario o tipo"
+                    placeholder={verBajas ? 'Buscar por nombre o motivo' : 'Buscar por nombre o usuario'}
                     size="small"
                     value={searchTerm}
-                    onChange={(e) => {
-                        setSearchTerm(e.target.value);
-                        setPage(0);
-                    }}
+                    onChange={(e) => { setSearchTerm(e.target.value); setPage(0); }}
                     InputProps={{
                         startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" sx={{ color: '#94a3b8' }} /></InputAdornment>,
                     }}
-                    sx={{ width: { xs: '100%', sm: 320 }, bgcolor: '#fff', '& .MuiOutlinedInput-root': INPUT_SX }}
+                    sx={{ width: { xs: '100%', md: 300 }, mb: { xs: 1.5, md: 0 }, '& .MuiOutlinedInput-root': { ...INPUT_SX, bgcolor: '#f8fafc' } }}
                 />
             </Stack>
 
-            <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+            <Box sx={{ overflowX: 'auto' }}>
                 <Table>
                     <TableHead>
-                        <TableRow sx={HEADER_ROW_SX}>
+                        <TableRow sx={{ bgcolor: '#fafbfc' }}>
                             <TableCell sx={HEADER_CELL_SX}>Usuario</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Tipo</TableCell>
-                            <TableCell sx={HEADER_CELL_SX} align="center">Estado</TableCell>
+                            {verBajas ? (
+                                <>
+                                    <TableCell sx={HEADER_CELL_SX}>Dado de baja</TableCell>
+                                    <TableCell sx={HEADER_CELL_SX}>Motivo</TableCell>
+                                </>
+                            ) : (
+                                <TableCell sx={HEADER_CELL_SX}>Estado</TableCell>
+                            )}
                             <TableCell sx={HEADER_CELL_SX} align="right" />
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {paginatedUsers.map((user) => (
-                            <TableRow key={user.id} hover>
-                                <TableCell>
-                                    <Stack direction="row" spacing={1.5} alignItems="center">
-                                        <Avatar sx={{ width: 34, height: 34, fontSize: '0.8rem', fontWeight: 700, bgcolor: isDriver(user.type) ? '#f5f3ff' : '#eef2ff', color: isDriver(user.type) ? '#6d28d9' : '#4338ca' }}>
-                                            {iniciales(user.name)}
-                                        </Avatar>
-                                        <Box sx={{ minWidth: 0 }}>
-                                            <Typography variant="body2" sx={CELL_STRONG_SX} noWrap>{user.name}</Typography>
-                                            <Typography variant="caption" sx={CELL_MUTED_SX} noWrap>{user.user}</Typography>
-                                        </Box>
-                                    </Stack>
-                                </TableCell>
+                            <TableRow key={user.id} hover sx={{ '&:last-child td': { borderBottom: 'none' } }}>
+                                <TableCell><Persona user={user} /></TableCell>
                                 <TableCell>
                                     <Chip label={user.type} size="small" variant="outlined" sx={CHIP_SX} />
                                 </TableCell>
-                                <TableCell align="center">
-                                    {estaActivo(user) ? (
-                                        <Chip label="Activo" size="small" sx={CHIP_OK_SX} />
-                                    ) : (
-                                        <Tooltip title={user.baja_motivo ? `Motivo: ${user.baja_motivo}` : ''} arrow>
-                                            <Stack alignItems="center" spacing={0.5}>
-                                                <Chip label="Dado de baja" size="small" sx={CHIP_DANGER_SX} />
-                                                <Typography variant="caption" sx={CELL_MUTED_SX}>{textoDeBaja(user).replace(/^Dado de baja ?/, '')}</Typography>
-                                            </Stack>
-                                        </Tooltip>
-                                    )}
-                                </TableCell>
+                                {verBajas ? (
+                                    <>
+                                        <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                                            <Typography variant="body2" sx={{ color: '#334155', fontWeight: 600 }}>
+                                                {fechaDeBaja(user.baja_fecha) || 'Sin fecha'}
+                                            </Typography>
+                                            {user.baja_por_nombre && (
+                                                <Typography variant="caption" sx={CELL_MUTED_SX}>por {user.baja_por_nombre}</Typography>
+                                            )}
+                                        </TableCell>
+                                        <TableCell sx={{ maxWidth: 320 }}>
+                                            <Tooltip title={user.baja_motivo || ''} arrow placement="top-start">
+                                                <Typography variant="body2" sx={{ color: user.baja_motivo ? '#334155' : '#94a3b8' }} noWrap>
+                                                    {user.baja_motivo || 'Sin motivo'}
+                                                </Typography>
+                                            </Tooltip>
+                                        </TableCell>
+                                    </>
+                                ) : (
+                                    <TableCell>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <Box sx={PUNTO_SX} />
+                                            <Typography variant="body2" sx={{ color: '#334155' }}>Activo</Typography>
+                                        </Stack>
+                                    </TableCell>
+                                )}
                                 <TableCell align="right">
                                     <Button
                                         variant="outlined"
@@ -171,18 +197,23 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                         ))}
                         {paginatedUsers.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={4} align="center" sx={{ py: 6, color: '#64748b' }}>
-                                    {searchTerm
-                                        ? 'Nadie coincide con la búsqueda.'
-                                        : estado === 'bajas' ? 'Nadie está dado de baja en esta pestaña.' : 'No hay usuarios en esta pestaña.'}
+                                <TableCell colSpan={verBajas ? 5 : 4} align="center" sx={{ py: 8, borderBottom: 'none' }}>
+                                    <Typography variant="body2" fontWeight={600} color="#334155">
+                                        {searchTerm ? 'Nadie coincide con la búsqueda' : verBajas ? 'Nadie está dado de baja' : 'No hay usuarios aquí'}
+                                    </Typography>
+                                    {verBajas && !searchTerm && (
+                                        <Typography variant="caption" color="#94a3b8">
+                                            Cuando alguien deje de trabajar en IMA, dalo de baja desde «Gestionar».
+                                        </Typography>
+                                    )}
                                 </TableCell>
                             </TableRow>
                         )}
                     </TableBody>
                 </Table>
-            </TableContainer>
+            </Box>
 
-            <Box sx={PAGINATION_BOX_SX}>
+            <Box sx={{ borderTop: '1px solid #e2e8f0' }}>
                 <TablePagination
                     component="div"
                     count={filteredUsers.length}
@@ -192,10 +223,11 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                     onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); }}
                     rowsPerPageOptions={[5, 10, 25]}
                     labelRowsPerPage="Filas por página:"
+                    labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
                     sx={PAGINATION_SX}
                 />
             </Box>
-        </Box>
+        </Paper>
     );
 };
 

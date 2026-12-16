@@ -2,11 +2,6 @@ export const MINIMO_MOTIVO = 3;
 export const CODIGO_CUENTA_DADA_DE_BAJA = 'cuenta_dada_de_baja';
 export const MENSAJE_CUENTA_DADA_DE_BAJA = 'Tu cuenta está dada de baja. Si crees que es un error, habla con un administrador.';
 
-export const ESTADOS_USUARIO = [
-  { id: 'activos', etiqueta: 'Activos' },
-  { id: 'bajas', etiqueta: 'Dados de baja' },
-];
-
 export const estaActivo = (usuario) => {
   const valor = usuario?.active;
   return !(valor === 0 || valor === '0' || valor === false);
@@ -14,11 +9,6 @@ export const estaActivo = (usuario) => {
 
 export const esAdmin = (usuario) =>
   String(usuario?.type ?? usuario?.tipo_usuario ?? '').trim().toLowerCase() === 'admin';
-
-export const separarPorEstado = (usuarios = []) => ({
-  activos: usuarios.filter(estaActivo),
-  bajas: usuarios.filter((u) => !estaActivo(u)),
-});
 
 export const motivoParaNoDarDeBaja = (actor, objetivo, usuarios = []) => {
   if (!actor?.id) return 'No se sabe quién hace la baja. Cierra sesión y vuelve a entrar.';
