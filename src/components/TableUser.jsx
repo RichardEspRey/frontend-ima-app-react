@@ -20,8 +20,10 @@ const TABS_SX = {
     '& .MuiTabs-indicator': { height: 2, bgcolor: '#0f172a', borderRadius: 1 },
     '& .MuiTab-root': {
         minHeight: 48, minWidth: 0, px: 0, mr: 3, textTransform: 'none',
-        fontWeight: 600, fontSize: '0.875rem', color: '#64748b',
+        fontWeight: 600, fontSize: '0.875rem', color: '#64748b', bgcolor: 'transparent',
+        borderRadius: 0, transition: 'color 0.15s',
     },
+    '& .MuiTab-root:hover, & .MuiTab-root.Mui-focusVisible': { bgcolor: 'transparent', color: '#0f172a' },
     '& .MuiTab-root.Mui-selected': { color: '#0f172a' },
 };
 
@@ -107,6 +109,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                 >
                     {pestanasVisibles.map(p => (
                         <Tab
+                            disableRipple
                             key={p.id}
                             value={p.id}
                             label={(
