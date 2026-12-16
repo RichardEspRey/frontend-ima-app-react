@@ -190,7 +190,7 @@ const StageCard = ({
                                 <TextField fullWidth placeholder="Zip Code Origen" size="small" margin="dense"
                                     value={etapa.zip_code_origin} onChange={(e) => handleStageChange(index, 'zip_code_origin', e.target.value)} disabled={isFormDisabled} />
                                 <Box mt={1}>
-                                    <CampoFecha value={etapa.loading_date} onChange={(date) => handleStageChange(index, 'loading_date', date)} disabled={isFormDisabled} />
+                                    <CampoFecha label="Fecha de carga" value={etapa.loading_date} onChange={(date) => handleStageChange(index, 'loading_date', date)} disabled={isFormDisabled} />
                                 </Box>
                             </Grid>
 
@@ -210,7 +210,7 @@ const StageCard = ({
                                 <TextField fullWidth placeholder="Zip Code Destino" size="small" margin="dense"
                                     value={etapa.zip_code_destination} onChange={(e) => handleStageChange(index, 'zip_code_destination', e.target.value)} disabled={isFormDisabled} />
                                 <Box mt={1}>
-                                    <CampoFecha value={etapa.delivery_date} onChange={(date) => handleStageChange(index, 'delivery_date', date)} disabled={isFormDisabled} />
+                                    <CampoFecha label="Fecha de entrega" value={etapa.delivery_date} onChange={(date) => handleStageChange(index, 'delivery_date', date)} disabled={isFormDisabled} />
                                 </Box>
                             </Grid>
 

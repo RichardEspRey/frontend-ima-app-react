@@ -21,6 +21,12 @@
 // Solo cuentan los viajes completados. `sin_fecha` dice cuántos viajes completados creados en
 // los 12 meses no tienen esa fecha y por eso no aparecen en ningún mes.
 //
+// Los KPIs de POR_ETAPA (2026-12-16) no fechan el viaje sino cada etapa: 'regreso' es la fecha
+// de entrega de la etapa y 'salida' la de carga (cada una cae a la otra si falta). Cuentan las
+// etapas con carga ya entregadas (entrega, o carga si falta, de hoy o antes) aunque el viaje
+// siga abierto, como la facturación de Reportes. `cuenta` le dice al front si los números son
+// de viajes o de etapas, y `sin_fecha` cuenta etapas sin ninguna de las dos fechas.
+//
 // Los meses se calculan en hora de Monterrey: MySQL corre en Arizona y su NOW() va una hora
 // atrás, así que el rango se arma en PHP y se manda como parámetro.
 //
@@ -139,15 +145,53 @@ function calculoMillasVacias(PDO $db, $base, $desde, $hasta) {
     ", $desde, $hasta);
 }
 
-function calculoTarifas(PDO $db, $base, $desde, $hasta) {
-    return porMes($db, "
-        SELECT DATE_FORMAT(v.fecha, '%Y-%m') AS mes, SUM(COALESCE(ts.rate_tarifa, 0)) AS valor
-          FROM (" . viajesCompletados($base) . ") v
-          JOIN trip_stages ts ON ts.trip_id = v.trip_id AND COALESCE(ts.stageType, '') <> 'emptyMileage'
-         WHERE v.fecha >= ? AND v.fecha < ?
-         GROUP BY mes
-    ", $desde, $hasta);
+const ESTADOS_DE_VIAJE = "'Up Coming', 'In Transit', 'Almost Over', 'Completed', 'Completado'";
+
+function etapasConCarga() {
+    return "SELECT ts.trip_stage_id, ts.trip_id, ts.loading_date, ts.delivery_date, ts.rate_tarifa
+              FROM trip_stages ts
+              JOIN trips t ON t.trip_id = ts.trip_id
+             WHERE t.status IN (" . ESTADOS_DE_VIAJE . ")
+               AND COALESCE(ts.stageType, '') <> 'emptyMileage'";
 }
+
+function fechaDeEtapa($base) {
+    return $base === 'salida'
+        ? "COALESCE(e.loading_date, e.delivery_date)"
+        : "COALESCE(e.delivery_date, e.loading_date)";
+}
+
+function hoyEnMonterrey() {
+    return (new DateTime('today', new DateTimeZone(ZONA)))->format('Y-m-d');
+}
+
+function calculoTarifas(PDO $db, $base, $desde, $hasta) {
+    $stmt = $db->prepare("
+        SELECT DATE_FORMAT(" . fechaDeEtapa($base) . ", '%Y-%m') AS mes, SUM(COALESCE(e.rate_tarifa, 0)) AS valor
+          FROM (" . etapasConCarga() . ") e
+         WHERE " . fechaDeEtapa($base) . " >= ? AND " . fechaDeEtapa($base) . " < ?
+           AND COALESCE(e.delivery_date, e.loading_date) <= ?
+         GROUP BY mes
+    ");
+    $stmt->execute([$desde, $hasta, hoyEnMonterrey()]);
+    $valores = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $f) $valores[$f['mes']] = (float)$f['valor'];
+    return $valores;
+}
+
+function etapasSinFecha(PDO $db, $desde, $hasta) {
+    $stmt = $db->prepare("
+        SELECT COUNT(*)
+          FROM (" . etapasConCarga() . ") e
+          JOIN trips t2 ON t2.trip_id = e.trip_id
+         WHERE e.loading_date IS NULL AND e.delivery_date IS NULL
+           AND t2.creation_date >= ? AND t2.creation_date < ?
+    ");
+    $stmt->execute([$desde, $hasta]);
+    return (int)$stmt->fetchColumn();
+}
+
+define('POR_ETAPA', ['ingresos_tarifa']);
 
 define('CALCULOS', [
     'viajes_completados' => 'calculoViajes',
@@ -177,8 +221,12 @@ function conSerie(PDO $db, array $kpis) {
         $calculo = CALCULOS[$k['clave']] ?? null;
         if (!$calculo) continue;
         $base = $k['base_fecha'];
+        $porEtapa = in_array($k['clave'], POR_ETAPA, true);
         $valores = $calculo($db, $base, $desde, $hasta);
-        if ($base !== null && !isset($sinFecha[$base])) $sinFecha[$base] = sinFecha($db, $base, $desde, $hasta);
+        $llave = $porEtapa ? 'etapas' : $base;
+        if ($base !== null && !isset($sinFecha[$llave])) {
+            $sinFecha[$llave] = $porEtapa ? etapasSinFecha($db, $desde, $hasta) : sinFecha($db, $base, $desde, $hasta);
+        }
         $salida[] = [
             'clave'       => $k['clave'],
             'modulo'      => $k['modulo'],
@@ -189,7 +237,8 @@ function conSerie(PDO $db, array $kpis) {
             'sentido'     => $k['sentido'],
             'meta'        => $k['meta'] === null ? null : (float)$k['meta'],
             'base_fecha'  => $base,
-            'sin_fecha'   => $base === null ? 0 : $sinFecha[$base],
+            'cuenta'      => $porEtapa ? 'etapas' : 'viajes',
+            'sin_fecha'   => $base === null ? 0 : $sinFecha[$llave],
             'serie'       => array_map(function ($mes) use ($valores) { return ['mes' => $mes, 'valor' => $valores[$mes] ?? 0]; }, $meses),
         ];
     }

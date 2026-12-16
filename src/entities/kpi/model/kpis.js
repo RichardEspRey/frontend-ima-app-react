@@ -21,6 +21,37 @@ export const BASES_FECHA_KPI = Object.freeze([
 ])
 
 /**
+ * Las fechas de un KPI que fecha cada etapa (`cuenta = "etapas"`).
+ *
+ * Guardan los mismos valores que `BASES_FECHA_KPI` —la columna `base_fecha` solo
+ * admite esos dos—, pero en `kpis.php` 'regreso' es la entrega de la etapa y
+ * 'salida' su carga.
+ *
+ * @readonly
+ * @type {Array.<{id: string, nombre: string}>}
+ */
+export const BASES_FECHA_ETAPA_KPI = Object.freeze([
+  Object.freeze({ id: "regreso", nombre: "Fecha de entrega" }),
+  Object.freeze({ id: "salida", nombre: "Fecha de carga" }),
+])
+
+/**
+ * Si un KPI cuenta etapas en lugar de viajes (`kpis.php` → `POR_ETAPA`).
+ *
+ * @param {object} kpi El KPI con `cuenta`.
+ * @returns {boolean} Si cada etapa cae en el mes de su propia fecha.
+ */
+export const cuentaEtapas = (kpi) => kpi?.cuenta === "etapas"
+
+/**
+ * Las fechas que ofrece el selector de un KPI.
+ *
+ * @param {object} kpi El KPI.
+ * @returns {Array.<{id: string, nombre: string}>} `BASES_FECHA_ETAPA_KPI` o `BASES_FECHA_KPI`.
+ */
+export const basesFechaDe = (kpi) => (cuentaEtapas(kpi) ? BASES_FECHA_ETAPA_KPI : BASES_FECHA_KPI)
+
+/**
  * El estado de un mes frente a la meta.
  *
  * @readonly
@@ -227,9 +258,11 @@ export function filtrarPersonasKpi(personas, texto) {
  * La fecha base en palabras, para frases como «sin fecha de regreso».
  *
  * @param {?string} base `"regreso"` o `"salida"`.
- * @returns {string} `"salida"` o `"regreso"`.
+ * @param {object} [kpi] El KPI; si cuenta etapas, las fechas son de carga y entrega.
+ * @returns {string} `"salida"`, `"regreso"`, `"carga"` o `"entrega"`.
  */
-export function nombreBaseFecha(base) {
+export function nombreBaseFecha(base, kpi) {
+  if (cuentaEtapas(kpi)) return base === "salida" ? "carga" : "entrega"
   return base === "salida" ? "salida" : "regreso"
 }
 
@@ -237,15 +270,22 @@ export function nombreBaseFecha(base) {
  * Cómo se explican los viajes que no caen en ningún mes por no tener la fecha base.
  *
  * `sin_fecha` cuenta los viajes completados que se crearon en los 12 meses y no
- * tienen esa fecha (`kpis.php` → `sinFecha`).
+ * tienen esa fecha (`kpis.php` → `sinFecha`). En un KPI por etapa cuenta las
+ * etapas con carga sin fecha de carga ni de entrega (`etapasSinFecha`).
  *
  * @param {object} kpi El KPI con `sin_fecha` y `base_fecha`.
  * @returns {{corto: string, detalle: string}} El texto de la tarjeta y su explicación.
  */
 export function textoSinFecha(kpi) {
   const total = Number(kpi?.sin_fecha) || 0
-  const fecha = nombreBaseFecha(kpi?.base_fecha)
   const uno = total === 1
+  if (cuentaEtapas(kpi)) {
+    return {
+      corto: `${total} ${uno ? "etapa" : "etapas"} sin fecha`,
+      detalle: `${uno ? "Una etapa con carga" : `${total} etapas con carga`} de estos 12 meses no ${uno ? "tiene" : "tienen"} fecha de carga ni de entrega, así que no ${uno ? "entra" : "entran"} en ninguna barra. Captura la fecha en la etapa para que cuenten.`,
+    }
+  }
+  const fecha = nombreBaseFecha(kpi?.base_fecha, kpi)
   return {
     corto: `${total} ${uno ? "viaje" : "viajes"} sin fecha de ${fecha}`,
     detalle: `${uno ? "Un viaje completado" : `${total} viajes completados`} de estos 12 meses no ${uno ? "tiene" : "tienen"} fecha de ${fecha}, así que no ${uno ? "entra" : "entran"} en ninguna barra. Captura la fecha en el viaje para que cuenten.`,

@@ -7,7 +7,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import {
-  BASES_FECHA_KPI as BASES_FECHA, SENTIDO_KPI as SENTIDO, conMetaDeBorrador, filtrarPersonasKpi, metaComoTexto,
+  SENTIDO_KPI as SENTIDO, basesFechaDe, cuentaEtapas, conMetaDeBorrador, filtrarPersonasKpi, metaComoTexto,
   nombrePersonaKpi, textoMeta, useGuardarMetaKpi, usaBaseFecha, validarMeta,
 } from '../../../entities/kpi';
 import { iniciales } from '../../../entities/user';
@@ -107,10 +107,10 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador }) => {
             <Pestanas
               valor={base}
               onChange={(valor) => { setBase(valor); setGuardado(false); }}
-              pestanas={BASES_FECHA.map((b) => ({ id: b.id, etiqueta: b.nombre }))}
+              pestanas={basesFechaDe(kpi).map((b) => ({ id: b.id, etiqueta: b.nombre }))}
             />
             <Typography variant="caption" color={COLOR.APAGADO} sx={{ display: 'block', mt: 0.5, mx: 1.5 }}>
-              Decide en qué mes cuenta cada viaje.
+              {cuentaEtapas(kpi) ? "Decide en qué mes cuenta cada etapa." : "Decide en qué mes cuenta cada viaje."}
             </Typography>
           </Box>
         )}

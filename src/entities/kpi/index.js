@@ -1,6 +1,9 @@
 export {
   SENTIDO_KPI,
   BASES_FECHA_KPI,
+  BASES_FECHA_ETAPA_KPI,
+  cuentaEtapas,
+  basesFechaDe,
   ESTADO_MES_KPI,
   mesCorto,
   mesLargo,
