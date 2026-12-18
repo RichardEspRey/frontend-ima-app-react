@@ -32,14 +32,7 @@ export const permisosEncendidos = (permisos) => Object.values(permisos || {}).fi
 
 const ROLES = { admin: 'Administrador', administrador: 'Administrador', driver: 'Operador', operador: 'Operador' };
 
-export const nombreDeRol = (tipo, { gestionaAccesos = false } = {}) => {
-  const clave = String(tipo ?? '').trim().toLowerCase();
-  const rol = ROLES[clave] ?? 'Usuario';
-  if (rol === 'Usuario' && gestionaAccesos) return 'Administrador';
-  return rol;
-};
-
-export const gestionaAccesos = (valor) => valor === true || valor === 1 || valor === '1';
+export const nombreDeRol = (tipo) => ROLES[String(tipo ?? '').trim().toLowerCase()] ?? 'Usuario';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 

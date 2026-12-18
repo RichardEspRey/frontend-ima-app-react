@@ -7,10 +7,10 @@ import {
 import { Search as SearchIcon, ManageAccounts as ManageAccountsIcon } from '@mui/icons-material';
 import { HEADER_CELL_SX, PAGINATION_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX, GHOST_BTN_SX, INPUT_SX } from '../styles/estilosTabla';
 import { isDriver } from '../utils/usuarios';
-import { gestionaAccesos, nombreDeRol } from '../utils/perfil';
+import { nombreDeRol } from '../utils/perfil';
 import { estaActivo, fechaDeBaja } from '../utils/bajaUsuarios';
 
-const rolDe = (u) => nombreDeRol(u.type, { gestionaAccesos: gestionaAccesos(u.gestiona_accesos) });
+const rolDe = (u) => nombreDeRol(u.type);
 
 const PESTANAS = [
     { id: 'administradores', etiqueta: 'Personal', incluye: (u) => estaActivo(u) && !isDriver(u.type) },

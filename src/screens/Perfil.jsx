@@ -11,8 +11,7 @@ import ComputerOutlinedIcon from '@mui/icons-material/ComputerOutlined';
 import { toast } from 'react-toastify';
 import { version } from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
-import { antiguedad, fechaLarga, gestionaAccesos, iniciales, nombreDeRol } from '../utils/perfil';
-import { GESTOR_ACCESOS_DRIVERS } from '../config/menuConfig';
+import { antiguedad, fechaLarga, iniciales, nombreDeRol } from '../utils/perfil';
 import { obtenerMiPerfil } from '../services/usuarios';
 import {
   CARD_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX,
@@ -203,10 +202,7 @@ const Aplicacion = () => {
 const Perfil = () => {
   const user = useAuthStore((e) => e.user);
   const logout = useAuthStore((e) => e.logout);
-  const permisos = useAuthStore((e) => e.userPermissions);
-  const rol = nombreDeRol(user?.tipo_usuario, {
-    gestionaAccesos: gestionaAccesos(permisos?.[GESTOR_ACCESOS_DRIVERS.featureKey]),
-  });
+  const rol = nombreDeRol(user?.tipo_usuario);
 
   return (
     <Box sx={PAGE_SHELL_SX}>

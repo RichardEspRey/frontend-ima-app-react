@@ -11,7 +11,7 @@ import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
 import ZonaDeBaja from './ZonaDeBaja';
 import { estaActivo } from '../utils/bajaUsuarios';
 import { arbolMovil, permisosMovilesPara } from '../utils/usuarios';
-import { gestionaAccesos, nombreDeRol } from '../utils/perfil';
+import { nombreDeRol } from '../utils/perfil';
 import {
     Close as CloseIcon,
     Computer as ComputerIcon,
@@ -381,7 +381,7 @@ const AccessDrawer = ({
                             </Typography>
                             <Stack direction="row" spacing={0.75} mt={0.5}>
                                 <Chip
-                                    label={nombreDeRol(user.type, { gestionaAccesos: gestionaAccesos(user.gestiona_accesos) })}
+                                    label={nombreDeRol(user.type)}
                                     size="small"
                                     sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none' }}
                                 />
