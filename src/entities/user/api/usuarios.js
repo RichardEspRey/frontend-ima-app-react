@@ -73,6 +73,49 @@ export function actualizarUsuario({ userId, datos }) {
     active: datos.active,
     driver_id: datos.type === "Driver" ? datos.driver_id : "",
     ...(datos.pass ? { pass: datos.pass } : {}),
+    ...(datos.type === "Driver"
+      ? {}
+      : { correo: String(datos.correo ?? "").trim(), fecha_ingreso: datos.fecha_ingreso ?? "" }),
+  })
+}
+
+/**
+ * Llave de caché de los datos de la cuenta de quien tiene la sesión.
+ *
+ * @type {Array.<string>}
+ */
+export const LLAVE_MI_PERFIL = ["usuarios", "mi-perfil"]
+
+/**
+ * Los datos de la cuenta de quien tiene la sesión, para Mi perfil: nombre, usuario,
+ * tipo, correo de la empresa, fecha de entrada y contraseña.
+ *
+ * La contraseña llega en claro porque así se guarda (`get_users` ya la devuelve de
+ * todos); solo se muestra cuando la persona pica el ojo. Quién pide sale del
+ * `_usuario` que `shared/api` agrega a cada petición.
+ *
+ * @endpoint POST features.php · op=mi_perfil
+ * @param {object} [opciones] Ajustes de la petición.
+ * @param {AbortSignal} [opciones.signal] Señal de cancelación.
+ * @returns {Promise.<object>} `{id, name, user, pass, type, correo, fecha_ingreso}`.
+ * @throws {ApiError} Si la API falla o no reconoce la operación.
+ */
+export async function obtenerMiPerfil(opciones = {}) {
+  const respuesta = await post(ENDPOINTS.features, "mi_perfil", {}, { signal: opciones.signal })
+  return respuesta?.perfil ?? {}
+}
+
+/**
+ * Datos de la cuenta de quien tiene la sesión, cacheados. No reintenta: si el servidor
+ * todavía no tiene `mi_perfil`, Mi perfil muestra lo que trae la sesión.
+ *
+ * @returns {object} El resultado de `useQuery`.
+ */
+export function useMiPerfil() {
+  return useQuery({
+    queryKey: LLAVE_MI_PERFIL,
+    queryFn: ({ signal }) => obtenerMiPerfil({ signal }),
+    retry: false,
   })
 }
 

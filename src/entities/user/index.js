@@ -14,7 +14,7 @@ export {
   arbolMovil,
 } from "./model/usuario"
 
-export { iniciales, seccionesConAcceso, permisosEncendidos } from "./model/perfil"
+export { iniciales, seccionesConAcceso, permisosEncendidos, nombreDeRol, fechaLarga, antiguedad } from "./model/perfil"
 
 export {
   MINIMO_MOTIVO,
@@ -32,6 +32,9 @@ export {
 export {
   LLAVE_USUARIOS,
   obtenerUsuarios,
+  LLAVE_MI_PERFIL,
+  obtenerMiPerfil,
+  useMiPerfil,
   crearUsuario,
   actualizarUsuario,
   useUsuarios,

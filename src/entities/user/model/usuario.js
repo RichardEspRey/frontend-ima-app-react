@@ -155,6 +155,8 @@ export const esquemaUsuario = z.object({
   user: z.string().catch(""),
   type: z.string().catch(""),
   active: z.coerce.number().catch(1),
+  correo: z.string().nullable().catch(null),
+  fecha_ingreso: z.string().nullable().catch(null),
   driver_id: z
     .union([z.null(), z.undefined(), idDePhp])
     .transform((v) => (v === undefined ? null : v))

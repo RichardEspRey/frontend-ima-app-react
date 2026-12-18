@@ -43,7 +43,7 @@ const Barras = ({ kpi, meses }) => {
             >
               <Box
                 sx={{
-                  flex: 1, height: alto, borderRadius: '4px 4px 1px 1px', bgcolor: color.barra,
+                  flex: 1, height: `${alto}px`, borderRadius: '4px 4px 1px 1px', bgcolor: color.barra,
                   opacity: m.enCurso ? 0.85 : 1, transition: 'height 0.4s ease',
                   backgroundImage: m.enCurso
                     ? 'repeating-linear-gradient(135deg, rgba(255,255,255,0.35) 0 4px, transparent 4px 8px)'

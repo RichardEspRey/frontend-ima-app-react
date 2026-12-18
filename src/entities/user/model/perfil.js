@@ -61,3 +61,68 @@ export function seccionesConAcceso(menu, permisos, esAdmin, soloConPermiso = new
 export function permisosEncendidos(permisos) {
   return Object.values(permisos || {}).filter((valor) => valor === true).length
 }
+
+const NOMBRES_VISIBLES = { admin: "Administrador", administrador: "Administrador", driver: "Operador", operador: "Operador" }
+
+/**
+ * El nombre del rol que se le muestra a la persona en el encabezado y en Mi perfil.
+ *
+ * Es solo de pantalla y sale del `type` crudo: `Admin` se ve como «Administrador» y
+ * `Administrativo` como «Usuario», como pidió la oficina el 2026-12-17. No es el rol
+ * canónico de `shared/auth/roles` (que decide permisos) ni cambia nada en la base.
+ *
+ * @param {?string} tipo Valor crudo de `Users_credentials.type`.
+ * @returns {string} «Administrador», «Operador» o «Usuario».
+ *
+ * @example
+ * nombreDeRol("Administrativo") // "Usuario"
+ */
+export function nombreDeRol(tipo) {
+  const clave = String(tipo ?? "").trim().toLowerCase()
+  return NOMBRES_VISIBLES[clave] ?? "Usuario"
+}
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+
+const partesDeFecha = (texto) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(texto ?? ""))
+  if (!m) return null
+  const [anio, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])]
+  if (anio < 1900 || mes < 1 || mes > 12 || dia < 1 || dia > 31) return null
+  return { anio, mes, dia }
+}
+
+/**
+ * Una fecha `YYYY-MM-DD` escrita en español, sin pasar por `Date` (que la correría un
+ * día por la zona horaria).
+ *
+ * @param {?string} texto La fecha como la manda la API.
+ * @returns {?string} Por ejemplo «1 de marzo de 2024», o `null` si no hay fecha válida.
+ */
+export function fechaLarga(texto) {
+  const f = partesDeFecha(texto)
+  return f ? `${f.dia} de ${MESES[f.mes - 1]} de ${f.anio}` : null
+}
+
+/**
+ * Cuánto tiempo lleva la persona en IMA desde su fecha de entrada, en años y meses
+ * cumplidos.
+ *
+ * @param {?string} texto La fecha de entrada, `YYYY-MM-DD`.
+ * @param {Date} [hoy] La fecha contra la que se mide.
+ * @returns {?string} Por ejemplo «2 años y 9 meses», o `null` si no hay fecha o es futura.
+ */
+export function antiguedad(texto, hoy = new Date()) {
+  const f = partesDeFecha(texto)
+  if (!f) return null
+  let meses = (hoy.getFullYear() - f.anio) * 12 + (hoy.getMonth() + 1 - f.mes)
+  if (hoy.getDate() < f.dia) meses -= 1
+  if (meses < 0) return null
+  if (meses === 0) return "Menos de un mes"
+  const anios = Math.floor(meses / 12)
+  const resto = meses % 12
+  const partes = []
+  if (anios > 0) partes.push(`${anios} ${anios === 1 ? "año" : "años"}`)
+  if (resto > 0) partes.push(`${resto} ${resto === 1 ? "mes" : "meses"}`)
+  return partes.join(" y ")
+}

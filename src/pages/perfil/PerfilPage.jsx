@@ -1,25 +1,18 @@
-import { useEffect, useMemo, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useState } from "react"
 import {
-  Avatar, Box, Button, Chip, CircularProgress, List, ListItemButton, ListItemText, Paper, Stack, Typography,
+  Avatar, Box, Button, Chip, CircularProgress, IconButton, Paper, Stack, Tooltip, Typography,
 } from "@mui/material"
-import ChevronRightIcon from "@mui/icons-material/ChevronRight"
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined"
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined"
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined"
+import ContentCopyIcon from "@mui/icons-material/ContentCopy"
 import LogoutIcon from "@mui/icons-material/Logout"
-import KeyOutlinedIcon from "@mui/icons-material/KeyOutlined"
-import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined"
-import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone"
 import ComputerOutlinedIcon from "@mui/icons-material/ComputerOutlined"
 import { version } from "../../../package.json"
-import { SOLO_CON_PERMISO, menuItemsConfig } from "../../config/menuConfig"
-import { formatoValorKpi, mesCorto, resumenKpi, textoMeta, useMisKpis } from "../../entities/kpi"
-import { iniciales, permisosEncendidos, seccionesConAcceso } from "../../entities/user"
-import { COLORES_ESTADO_KPI } from "../../features/kpis"
-import {
-  EVENTO_NOTIFICACIONES_LOCALES, contarOcultas, restaurarOcultas, useAvisosPublicados,
-} from "../../features/notifications"
+import { antiguedad, fechaLarga, iniciales, nombreDeRol, useMiPerfil } from "../../entities/user"
 import { API_BASE } from "../../shared/config/env"
 import {
-  CARD_SX, CHIP_INFO_SX, CHIP_SX, COLOR, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX, describirError,
+  CARD_SX, CHIP_INFO_SX, CHIP_SX, COLOR, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX, TINTE,
 } from "../../shared/ui"
 import { useAuthStore } from "../../store/useAuthStore"
 
@@ -58,139 +51,107 @@ const Dato = ({ etiqueta, valor }) => (
   </Box>
 )
 
-const Accesos = ({ secciones, encendidos, onIr }) => (
-  <Tarjeta
-    icono={<KeyOutlinedIcon fontSize="small" />}
-    tinte={COLOR.INFO_FONDO}
-    color={COLOR.INFO}
-    titulo="Tus accesos"
-    subtitulo={`${secciones.length} ${secciones.length === 1 ? "sección" : "secciones"} · ${encendidos} ${encendidos === 1 ? "permiso" : "permisos"} encendidos`}
+const SIN_CAPTURAR = "Sin capturar"
+
+const Renglon = ({ etiqueta, children, ayuda }) => (
+  <Box
+    sx={{
+      display: "grid", gridTemplateColumns: { xs: "1fr", sm: "180px minmax(0, 1fr)" }, gap: { xs: 0.25, sm: 2 },
+      alignItems: "center", py: 1.5, borderTop: `1px solid ${COLOR.RELLENO}`, "&:first-of-type": { borderTop: "none" },
+    }}
   >
-    {secciones.length === 0 ? (
-      <Typography variant="body2" color={COLOR.TENUE}>Todavía no tienes secciones asignadas.</Typography>
-    ) : (
-      <List disablePadding sx={{ mx: -1, maxHeight: 360, overflowY: "auto" }}>
-        {secciones.map((s) => (
-          <ListItemButton key={s.nombre} onClick={() => onIr(s.ruta)} sx={{ borderRadius: 2, py: 0.75 }}>
-            <ListItemText
-              primary={s.nombre}
-              secondary={s.partes.length > 0 ? s.partes.join(" · ") : null}
-              slotProps={{
-                primary: { variant: "body2", fontWeight: 700, color: COLOR.TINTA },
-                secondary: { variant: "caption", color: COLOR.TENUE, noWrap: true },
-              }}
-            />
-            <ChevronRightIcon fontSize="small" sx={{ color: COLOR.BORDE_FUERTE }} />
-          </ListItemButton>
-        ))}
-      </List>
-    )}
-    <Typography variant="caption" color={COLOR.TENUE}>
-      Los accesos los reparte quien administra el Gestor de accesos.
-    </Typography>
-  </Tarjeta>
+    <Typography sx={{ ...SECTION_LABEL_SX, textTransform: "uppercase" }}>{etiqueta}</Typography>
+    <Box sx={{ minWidth: 0 }}>
+      {children}
+      {ayuda && <Typography variant="caption" color={COLOR.TENUE} sx={{ display: "block" }}>{ayuda}</Typography>}
+    </Box>
+  </Box>
 )
 
-const Indicadores = ({ onIr }) => {
-  const { data: kpis, isPending, error } = useMisKpis()
+const Valor = ({ children, vacio }) => (
+  <Typography variant="body2" fontWeight={vacio ? 500 : 700} color={vacio ? COLOR.TENUE : COLOR.TINTA} sx={{ wordBreak: "break-word" }}>
+    {children}
+  </Typography>
+)
 
-  let contenido
-  if (isPending) {
-    contenido = <CircularProgress size={20} sx={{ alignSelf: "center", my: 2 }} />
-  } else if (error) {
-    contenido = <Typography variant="body2" color={COLOR.PELIGRO}>{describirError(error).mensaje}</Typography>
-  } else if (!kpis?.length) {
-    contenido = <Typography variant="body2" color={COLOR.TENUE}>No tienes indicadores asignados.</Typography>
-  } else {
-    contenido = (
-      <Stack spacing={1}>
-        {kpis.map((kpi) => {
-          const { anterior } = resumenKpi(kpi)
-          const color = COLORES_ESTADO_KPI[anterior?.estado ?? "sin_meta"]
-          return (
-            <Stack key={kpi.clave} direction="row" alignItems="center" spacing={1.5} sx={{ py: 0.5 }}>
-              <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: color.barra, flexShrink: 0 }} />
-              <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                <Typography variant="body2" fontWeight={700} color={COLOR.TINTA} noWrap>{kpi.nombre}</Typography>
-                <Typography variant="caption" color={COLOR.TENUE}>{textoMeta(kpi)}</Typography>
-              </Box>
-              {anterior && (
-                <Box sx={{ textAlign: "right" }}>
-                  <Typography variant="body2" fontWeight={800} color={color.texto} sx={{ fontVariantNumeric: "tabular-nums" }}>
-                    {formatoValorKpi(anterior.valor, kpi.decimales)} {kpi.unidad}
-                  </Typography>
-                  <Typography variant="caption" color={COLOR.TENUE}>{mesCorto(anterior.mes)}</Typography>
-                </Box>
-              )}
-            </Stack>
-          )
-        })}
-      </Stack>
-    )
+const Contrasena = ({ valor }) => {
+  const [visible, setVisible] = useState(false)
+  const [copiada, setCopiada] = useState(false)
+  if (!valor) return <Valor vacio>No disponible</Valor>
+
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(valor)
+      setCopiada(true)
+      setTimeout(() => setCopiada(false), 1500)
+    } catch {
+      setCopiada(false)
+    }
   }
 
   return (
-    <Tarjeta
-      icono={<InsightsOutlinedIcon fontSize="small" />}
-      tinte={COLOR.EXITO_FONDO}
-      color={COLOR.EXITO}
-      titulo="Tus indicadores"
-      subtitulo="El último mes cerrado de cada uno"
-      accion={kpis?.length > 0 && (
-        <Button size="small" onClick={() => onIr("/home")} sx={{ textTransform: "none", fontWeight: 700 }}>
-          Ver en Inicio
-        </Button>
+    <Stack direction="row" alignItems="center" spacing={0.5}>
+      <Typography
+        variant="body2" fontWeight={700} color={COLOR.TINTA}
+        sx={{ fontFamily: visible ? "inherit" : "monospace", letterSpacing: visible ? 0 : "0.15em", wordBreak: "break-all" }}
+      >
+        {visible ? valor : "•".repeat(Math.min(Math.max(valor.length, 8), 16))}
+      </Typography>
+      <Tooltip title={visible ? "Ocultar" : "Mostrar"}>
+        <IconButton size="small" onClick={() => setVisible((v) => !v)} aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}>
+          {visible ? <VisibilityOffOutlinedIcon fontSize="small" /> : <VisibilityOutlinedIcon fontSize="small" />}
+        </IconButton>
+      </Tooltip>
+      {visible && (
+        <Tooltip title={copiada ? "Copiada" : "Copiar"}>
+          <IconButton size="small" onClick={copiar} aria-label="Copiar contraseña">
+            <ContentCopyIcon sx={{ fontSize: 16 }} />
+          </IconButton>
+        </Tooltip>
       )}
-    >
-      {contenido}
-    </Tarjeta>
+    </Stack>
   )
 }
 
-const Notificaciones = ({ userId }) => {
-  const avisos = useAvisosPublicados((estado) => estado.avisos)
-  const [ocultas, setOcultas] = useState(() => contarOcultas(userId))
-  const [restauradas, setRestauradas] = useState(false)
-
-  useEffect(() => {
-    const releer = () => setOcultas(contarOcultas(userId))
-    releer()
-    window.addEventListener(EVENTO_NOTIFICACIONES_LOCALES, releer)
-    return () => window.removeEventListener(EVENTO_NOTIFICACIONES_LOCALES, releer)
-  }, [userId])
-
-  const sinLeer = avisos.filter((a) => !a.leida).length
+const DatosCuenta = ({ user }) => {
+  const { data: perfil, isLoading, isError } = useMiPerfil()
+  const datos = perfil ?? {}
+  const fecha = fechaLarga(datos.fecha_ingreso)
+  const tiempo = antiguedad(datos.fecha_ingreso)
 
   return (
     <Tarjeta
-      icono={<NotificationsNoneIcon fontSize="small" />}
-      tinte={COLOR.AVISO_FONDO}
-      color={COLOR.AVISO}
-      titulo="Notificaciones"
-      subtitulo="Lo leído y lo que quitas se guarda en esta computadora"
+      icono={<BadgeOutlinedIcon fontSize="small" />}
+      tinte={TINTE.INDIGO.fondo}
+      color={TINTE.INDIGO.texto}
+      titulo="Datos de la cuenta"
+      subtitulo="El correo y la fecha de entrada los captura quien administra el Gestor de accesos"
     >
-      <Stack direction="row" spacing={4}>
-        <Dato etiqueta="Sin leer" valor={sinLeer} />
-        <Dato etiqueta="En la campana" valor={avisos.length} />
-        <Dato etiqueta="Quitadas" valor={ocultas} />
-      </Stack>
-      <Stack direction="row" spacing={1.5} alignItems="center">
-        <Button
-          variant="outlined"
-          size="small"
-          disabled={ocultas === 0}
-          onClick={() => {
-            restaurarOcultas(userId)
-            setRestauradas(true)
-          }}
-          sx={BOTON_SECUNDARIO_SX}
-        >
-          Volver a mostrar las que quité
-        </Button>
-        {restauradas && ocultas === 0 && (
-          <Typography variant="caption" color={COLOR.EXITO} fontWeight={700}>Ya están otra vez en la campana.</Typography>
-        )}
-      </Stack>
+      {isLoading ? (
+        <CircularProgress size={20} sx={{ alignSelf: "center", my: 2 }} />
+      ) : (
+        <Box>
+          <Renglon etiqueta="Nombre"><Valor>{datos.name || user?.name || "Sin nombre"}</Valor></Renglon>
+          <Renglon etiqueta="Correo de la empresa">
+            {datos.correo ? (
+              <Typography component="a" href={`mailto:${datos.correo}`} variant="body2" fontWeight={700} sx={{ color: COLOR.INFO, textDecoration: "none", wordBreak: "break-all", "&:hover": { textDecoration: "underline" } }}>
+                {datos.correo}
+              </Typography>
+            ) : <Valor vacio>{SIN_CAPTURAR}</Valor>}
+          </Renglon>
+          <Renglon etiqueta="Fecha de entrada" ayuda={tiempo ? `${tiempo} en IMA` : null}>
+            <Valor vacio={!fecha}>{fecha || SIN_CAPTURAR}</Valor>
+          </Renglon>
+          <Renglon etiqueta="Contraseña"><Contrasena valor={datos.pass} /></Renglon>
+          <Renglon etiqueta="Usuario"><Valor>{datos.user || user?.username || "—"}</Valor></Renglon>
+          <Renglon etiqueta="Rol"><Valor>{nombreDeRol(datos.type || user?.tipo_usuario)}</Valor></Renglon>
+          {isError && (
+            <Typography variant="caption" color={COLOR.AVISO} sx={{ display: "block", mt: 1 }}>
+              No se pudieron cargar el correo, la fecha de entrada ni la contraseña. Intenta más tarde.
+            </Typography>
+          )}
+        </Box>
+      )}
     </Tarjeta>
   )
 }
@@ -236,24 +197,15 @@ const Aplicacion = () => {
 /**
  * Mi perfil: la cuenta de quien tiene la sesión.
  *
- * Datos de la cuenta, las secciones a las que entra, sus KPIs con el último mes
- * cerrado, sus notificaciones en esta computadora (con «Volver a mostrar las que
- * quité») y la versión de la app. Se abre con el nombre del encabezado. Solo lee:
- * la contraseña y los permisos se cambian en el Gestor de accesos.
+ * Datos de la cuenta (nombre, correo de la empresa, fecha de entrada, contraseña
+ * oculta, usuario y rol) y la versión de la app. Se abre desde el menú de la cuenta
+ * del encabezado. Solo lee: todo se cambia en el Gestor de accesos.
  *
  * @returns {object} La pantalla.
  */
 export default function PerfilPage() {
-  const navigate = useNavigate()
   const user = useAuthStore((estado) => estado.user)
-  const permisos = useAuthStore((estado) => estado.userPermissions)
   const logout = useAuthStore((estado) => estado.logout)
-
-  const esAdmin = String(user?.tipo_usuario || "").toLowerCase() === "admin"
-  const secciones = useMemo(
-    () => seccionesConAcceso(menuItemsConfig, permisos, esAdmin, SOLO_CON_PERMISO),
-    [permisos, esAdmin],
-  )
 
   return (
     <Box sx={PAGE_SHELL_SX}>
@@ -276,8 +228,7 @@ export default function PerfilPage() {
             {user?.name || "Sin nombre"}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
-            {user?.tipo_usuario && <Chip size="small" label={user.tipo_usuario} sx={CHIP_INFO_SX} />}
-            {user?.username && <Chip size="small" label={`Usuario: ${user.username}`} sx={CHIP_CLARO_SX} />}
+            <Chip size="small" label={nombreDeRol(user?.tipo_usuario)} sx={CHIP_INFO_SX} />
             {user?.id && <Chip size="small" label={`ID ${user.id}`} sx={CHIP_CLARO_SX} />}
           </Stack>
         </Box>
@@ -294,13 +245,9 @@ export default function PerfilPage() {
         </Button>
       </Paper>
 
-      <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", lg: "repeat(2, minmax(0, 1fr))" }, alignItems: "start" }}>
-        <Accesos secciones={secciones} encendidos={permisosEncendidos(permisos)} onIr={navigate} />
-        <Stack spacing={3}>
-          <Indicadores onIr={navigate} />
-          <Notificaciones userId={user?.id} />
-          <Aplicacion />
-        </Stack>
+      <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 2fr) minmax(0, 1fr)" }, alignItems: "start" }}>
+        <DatosCuenta user={user} />
+        <Aplicacion />
       </Box>
     </Box>
   )

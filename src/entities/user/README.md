@@ -9,7 +9,7 @@ Los usuarios del sistema y sus permisos por plataforma.
 - `model/baja.js` — `motivoParaNoDarDeBaja`, `motivoParaNoReactivar`, `textoDeBaja`, `sesionDadaDeBaja` y los textos de la baja
 - `model/usuario.js` — `TIPO_USUARIO_API`, `esquemaUsuario`, `normalizarUsuarios`, `estaActivo`, `validarFormularioUsuario`
 
-- `model/perfil.js` — `iniciales`, `seccionesConAcceso`, `permisosEncendidos` (Mi perfil)
+- `model/perfil.js` — `iniciales`, `nombreDeRol`, `fechaLarga`, `antiguedad`, `seccionesConAcceso`, `permisosEncendidos` (Mi perfil y menú de la cuenta)
 
 Pruebas: `usuario.test.js`, `perfil.test.js`, `baja.test.js`.
 

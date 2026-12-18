@@ -50,6 +50,27 @@ function motivoParaNoDarDeBaja(PDO $db, $actorId, $objetivoId) {
     return null;
 }
 
+// ── Datos de la cuenta (2026-12-17) ────────────────────────────────────────
+// Correo de la empresa y fecha de entrada (columnas del SQL 032). Se capturan en el Gestor de
+// accesos y se ven en Mi perfil. update_user y create_user solo los tocan si vienen en la
+// petición, así que las versiones viejas de la app y la app móvil no los borran. Un valor
+// vacío los deja en NULL.
+
+function correoDeLaPeticion() {
+    $correo = trim((string)($_POST['correo'] ?? ''));
+    if ($correo === '') return null;
+    if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) throw new Exception('El correo no es válido.');
+    return $correo;
+}
+
+function fechaIngresoDeLaPeticion() {
+    $fecha = trim((string)($_POST['fecha_ingreso'] ?? ''));
+    if ($fecha === '') return null;
+    $d = DateTime::createFromFormat('!Y-m-d', $fecha);
+    if (!$d || $d->format('Y-m-d') !== $fecha) throw new Exception('La fecha de entrada no es válida.');
+    return $fecha;
+}
+
 function motivoParaNoReactivar(PDO $db, $actorId, $objetivoId) {
     if (!$actorId) return "No se sabe quién hace el cambio. Cierra sesión y vuelve a entrar.";
     $actor = cuentaPorId($db, $actorId);
@@ -110,6 +131,8 @@ switch ($op) {
             if ($type   !== '') { $fields[] = 'type = :type';     $params[':type']   = $type; }
             if ($active !== null) { $fields[] = 'active = :active'; $params[':active'] = $active; }
             if ($pass   !== '') { $fields[] = 'pass = :pass'; $params[':pass'] = $pass; }
+            if (array_key_exists('correo', $_POST)) { $fields[] = 'correo = :correo'; $params[':correo'] = correoDeLaPeticion(); }
+            if (array_key_exists('fecha_ingreso', $_POST)) { $fields[] = 'fecha_ingreso = :fecha_ingreso'; $params[':fecha_ingreso'] = fechaIngresoDeLaPeticion(); }
 
             if ($cambioDeEstado && $cambioDeEstado['active'] === 0) {
                 $fields[] = 'baja_fecha = NOW()';
@@ -221,6 +244,33 @@ switch ($op) {
         }
     break;
 
+    // Mi perfil (2026-12-17): los datos de la cuenta de quien pide (_usuario)
+    case 'mi_perfil':
+        try {
+            $id = actorDeLaPeticion();
+            if (!$id) {
+                echo json_encode(["status" => "error", "message" => "No se sabe quién pide. Vuelve a iniciar sesión."]);
+                break;
+            }
+            $database = new Conexion();
+            $db = $database->getConnection();
+            $stmt = $db->prepare("
+                SELECT id, name, user, pass, type, correo, fecha_ingreso
+                  FROM Users_credentials
+                 WHERE id = ? AND COALESCE(active, 1) = 1
+            ");
+            $stmt->execute([$id]);
+            $perfil = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$perfil) {
+                echo json_encode(["status" => "error", "message" => "No se encontró tu cuenta."]);
+                break;
+            }
+            echo json_encode(["status" => "success", "perfil" => $perfil]);
+        } catch (Exception $e) {
+            echo json_encode(["status" => "error", "message" => $e->getMessage()]);
+        }
+    break;
+
     //Obtener todos los usuarios
     case 'get_users':
         try {
@@ -229,7 +279,7 @@ switch ($op) {
 
             $stmt = $db->query("
                 SELECT uc.id, uc.driver_id, uc.name, uc.user, uc.pass, uc.type, uc.active,
-                       uc.baja_fecha, uc.baja_por, uc.baja_motivo, b.name AS baja_por_nombre
+                       uc.correo, uc.fecha_ingreso, uc.baja_fecha, uc.baja_por, uc.baja_motivo, b.name AS baja_por_nombre
                 FROM Users_credentials uc
                 LEFT JOIN Users_credentials b ON b.id = uc.baja_por
                 ORDER BY uc.name
@@ -299,19 +349,23 @@ switch ($op) {
                 echo json_encode(["status" => "error", "message" => "Faltan campos: name, user, pass, type"]);
                 break;
             }
+            $correo        = correoDeLaPeticion();
+            $fechaIngreso  = fechaIngresoDeLaPeticion();
 
             $database = new Conexion();
             $db = $database->getConnection();
 
             $stmt = $db->prepare("
-                INSERT INTO Users_credentials (driver_id, name, user, pass, type)
-                VALUES (:driver_id, :name, :user, :pass, :type)
+                INSERT INTO Users_credentials (driver_id, name, user, pass, type, correo, fecha_ingreso)
+                VALUES (:driver_id, :name, :user, :pass, :type, :correo, :fecha_ingreso)
             ");
             $stmt->bindParam(':driver_id', $driver_id, PDO::PARAM_INT);
             $stmt->bindParam(':name',      $name,      PDO::PARAM_STR);
             $stmt->bindParam(':user',      $user,      PDO::PARAM_STR);
             $stmt->bindParam(':pass',      $pass,      PDO::PARAM_STR);
             $stmt->bindParam(':type',      $type,      PDO::PARAM_STR);
+            $stmt->bindValue(':correo',        $correo);
+            $stmt->bindValue(':fecha_ingreso', $fechaIngreso);
             $stmt->execute();
 
             echo json_encode([
