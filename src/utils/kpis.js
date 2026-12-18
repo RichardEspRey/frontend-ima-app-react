@@ -125,6 +125,12 @@ export const nombreBaseFecha = (base, kpi) => {
 
 export const textoSinFecha = (kpi) => {
   const total = Number(kpi?.sin_fecha) || 0;
+  if (kpi?.cuenta === 'cargas') {
+    return {
+      corto: `${total} ${total === 1 ? 'carga' : 'cargas'} sin Fleet One`,
+      detalle: `${total === 1 ? 'Una carga de diesel' : `${total} cargas de diesel`} de los últimos 12 meses no ${total === 1 ? 'tiene' : 'tienen'} capturado lo que cobró Fleet One, así que no ${total === 1 ? 'entra' : 'entran'} en el precio. Captúralo en Diesel para que cuenten.`,
+    };
+  }
   if (cuentaEtapas(kpi)) {
     return {
       corto: `${total} ${total === 1 ? 'etapa' : 'etapas'} sin fecha`,

@@ -168,3 +168,15 @@ describe('conUltimosMeses', () => {
     expect(conUltimosMeses(corto, 5)).toBe(corto);
   });
 });
+
+describe('KPI de diesel por galón', () => {
+  it('avisa las cargas sin Fleet One en lugar de fechas', () => {
+    const diesel = { clave: 'diesel_galon', cuenta: 'cargas', base_fecha: null, sin_fecha: 3 };
+    expect(textoSinFecha(diesel).corto).toBe('3 cargas sin Fleet One');
+    expect(textoSinFecha({ ...diesel, sin_fecha: 1 }).detalle).toMatch(/^Una carga de diesel .* no tiene capturado lo que cobró Fleet One/);
+  });
+
+  it('no usa fecha base, así que el Gestor no muestra el selector', () => {
+    expect(usaBaseFecha({ clave: 'diesel_galon', base_fecha: null })).toBe(false);
+  });
+});
