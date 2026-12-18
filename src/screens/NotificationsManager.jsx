@@ -28,6 +28,7 @@ import FactCheckIcon from "@mui/icons-material/FactCheck";
 import EventBusyIcon from "@mui/icons-material/EventBusy";
 import HourglassTopIcon from "@mui/icons-material/HourglassTop";
 import SummarizeIcon from "@mui/icons-material/Summarize";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
 import SearchIcon from "@mui/icons-material/Search";
 import Flashy from "@pablotheblink/flashyjs";
 import { useAuthStore } from "../store/useAuthStore";
@@ -64,6 +65,7 @@ const SAFETY = { icono: FactCheckIcon, color: "#0f766e", fondo: "#ccfbf1" };
 const VENCIDO = { icono: EventBusyIcon, color: "#b91c1c", fondo: "#fee2e2" };
 const POR_VENCER = { icono: HourglassTopIcon, color: "#b45309", fondo: "#fef3c7" };
 const SEMANAL = { icono: SummarizeIcon, color: "#334155", fondo: "#e2e8f0" };
+const COMENTARIO = { icono: ChatBubbleOutlineIcon, color: "#0369a1", fondo: "#e0f2fe" };
 
 const deSafety = (categoria, nombre, corto, ejemplo) => ({
   id: categoria,
@@ -118,6 +120,15 @@ const SECCIONES = [
         ...DOCUMENTOS,
         ejemplo: { titulo: "2 documentos agregados 264-US-26", subtitulo: "MANIFIESTO, QR MANIFESTO" },
         ...suscriptoresDe(CATEGORIA.VIAJE_DOCUMENTOS),
+      },
+      {
+        id: CATEGORIA.VIAJE_COMENTARIO,
+        nombre: "Comentario de viaje",
+        corto: "Comentarios",
+        descripcion: "Cuando alguien escribe o cambia el comentario de una etapa, desde la web o el celular. Los tuyos no te avisan.",
+        ...COMENTARIO,
+        ejemplo: { titulo: "Comentario nuevo 651-US-26 · Etapa 3", subtitulo: "«Hora de descarga: 9:00-16:00»" },
+        ...suscriptoresDe(CATEGORIA.VIAJE_COMENTARIO),
       },
     ],
   },

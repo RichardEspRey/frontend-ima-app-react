@@ -16,6 +16,7 @@ export const CATEGORIA = {
   DOC_POR_VENCER: 'doc_por_vencer',
   DOC_VENCIDO: 'doc_vencido',
   DOC_SEMANAL: 'doc_semanal',
+  VIAJE_COMENTARIO: 'viaje_comentario',
 };
 
 export const PERMISOS_DE_DOCUMENTOS = ['ima_documentos', 'ima_conductores', 'ima_camiones', 'ima_cajas'];
@@ -29,6 +30,7 @@ export const categoriasPorDefecto = ({ puede, recibeInspecciones }) =>
     ...(recibeInspecciones ? [CATEGORIA.SIN_FALLAS, CATEGORIA.SIN_INSPECCION] : []),
     ...(puede('viajes_tab_programacion') ? [CATEGORIA.VIAJE_PROGRAMADO] : []),
     ...(puede('viajes_tab_despacho') ? [CATEGORIA.VIAJE_DESPACHO, CATEGORIA.VIAJE_DOCUMENTOS] : []),
+    ...(puede('viajes_admin') ? [CATEGORIA.VIAJE_COMENTARIO] : []),
     ...(puede('safety_general')
       ? [CATEGORIA.SAFETY_LIBRO, CATEGORIA.SAFETY_DIESEL, CATEGORIA.SAFETY_PCMILLER]
       : []),
@@ -313,6 +315,42 @@ export const avisosDeDocumentos = (viajes, base, ahora) => {
 
   return { avisos, base: nuevaBase };
 };
+
+export const LARGO_COMENTARIO_AVISO = 140;
+
+export const fechaUtcALocal = (fechaUtc, zona = ZONA_AVISOS) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(String(fechaUtc || ''));
+  if (!m) return '';
+  const r = relojEnZona(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])), zona);
+  return `${r.anio}-${dosDigitos(r.mes)}-${dosDigitos(r.dia)} ${dosDigitos(r.hora)}:${dosDigitos(r.minuto)}:${dosDigitos(r.segundo)}`;
+};
+
+const recortar = (texto, largo) => (texto.length > largo ? `${texto.slice(0, largo - 1).trimEnd()}…` : texto);
+
+const autorDeComentario = (c) => {
+  if (c.autor) return c.autor;
+  return String(c.app || '').toLowerCase().startsWith('movil') ? 'Desde el celular' : 'Sin usuario';
+};
+
+export const avisosDeComentarios = (comentarios, { usuarioId } = {}) =>
+  comentarios
+    .filter((c) => c.comentario && !(usuarioId && String(c.usuario_id) === String(usuarioId)))
+    .map((c) => {
+      const viaje = c.nomenclatura || (c.trip_id ? `viaje ${c.trip_id}` : 'viaje');
+      const etapa = c.stage_number ? ` · Etapa ${c.stage_number}` : '';
+      return {
+        id: `comentario-${c.id}`,
+        categoria: CATEGORIA.VIAJE_COMENTARIO,
+        tipo: 'comentario',
+        titulo: `${c.nuevo ? 'Comentario nuevo' : 'Comentario cambiado'} ${viaje}${etapa}`,
+        subtitulo: `«${recortar(String(c.comentario).replace(/\s+/g, ' ').trim(), LARGO_COMENTARIO_AVISO)}»`,
+        detalle: [autorDeComentario(c), c.nuevo || !c.anterior ? '' : `Antes: «${recortar(String(c.anterior).replace(/\s+/g, ' ').trim(), 60)}»`]
+          .filter(Boolean)
+          .join(' · '),
+        created_at: fechaUtcALocal(c.fecha_utc),
+        destino: { ruta: c.trip_id ? `/edit-trip/${c.trip_id}` : '/admin-trips' },
+      };
+    });
 
 export const DIAS_POR_VENCER = 30;
 

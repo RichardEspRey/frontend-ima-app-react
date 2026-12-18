@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import { useAuthStore } from '../store/useAuthStore';
 import { sondear } from '../utils/sondeo';
 import {
+  consultarAvisosDeComentarios,
   consultarAvisosDeDespacho,
   consultarAvisosDeMantenimiento,
   consultarAvisosDeProgramacion,
@@ -95,6 +96,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
   const consultarSafety = useMemo(() => (usuarioId ? crearConsultaDeSafety() : null), [usuarioId]);
   const consultarDocumentos = useMemo(() => (usuarioId ? crearConsultaDeDocumentos() : null), [usuarioId]);
   const consultarProgramacion = useCallback(() => consultarAvisosDeProgramacion(usuarioId), [usuarioId]);
+  const consultarComentarios = useCallback(() => consultarAvisosDeComentarios(usuarioId), [usuarioId]);
   const consultarDespacho = useCallback(
     () => consultarAvisosDeDespacho({ id: usuarioId, tipo_usuario: tipoUsuario }),
     [usuarioId, tipoUsuario]
@@ -143,8 +145,16 @@ export function useAvisosDerivados({ recibeInspecciones }) {
     ocultoMs: VIAJES_OCULTA_MS,
   });
 
+  const comentarios = useFuente({
+    activa: recibe(CATEGORIA.VIAJE_COMENTARIO),
+    consultar: consultarComentarios,
+    permitidas: categorias,
+    visibleMs: VIAJES_MS,
+    ocultoMs: VIAJES_OCULTA_MS,
+  });
+
   return useMemo(
-    () => [...diesel, ...safety, ...documentos, ...mantenimiento, ...programacion, ...despacho],
-    [diesel, safety, documentos, mantenimiento, programacion, despacho]
+    () => [...diesel, ...safety, ...documentos, ...mantenimiento, ...programacion, ...despacho, ...comentarios],
+    [diesel, safety, documentos, mantenimiento, programacion, despacho, comentarios]
   );
 }

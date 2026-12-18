@@ -29,6 +29,7 @@ import FactCheckIcon from "@mui/icons-material/FactCheck";
 import EventBusyIcon from "@mui/icons-material/EventBusy";
 import HourglassTopIcon from "@mui/icons-material/HourglassTop";
 import SummarizeIcon from "@mui/icons-material/Summarize";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
 import { toast } from "react-toastify";
@@ -88,6 +89,7 @@ const ASPECTO = {
   doc_vencido: { icono: EventBusyIcon, fondo: "#fee2e2", color: "#b91c1c" },
   doc_por_vencer: { icono: HourglassTopIcon, fondo: "#fef3c7", color: "#b45309" },
   doc_semanal: { icono: SummarizeIcon, fondo: "#e2e8f0", color: "#334155" },
+  comentario: { icono: ChatBubbleOutlineIcon, fondo: "#e0f2fe", color: "#0369a1" },
 };
 
 const nomenclaturaDe = (trip) => {
