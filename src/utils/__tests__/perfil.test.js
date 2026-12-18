@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { antiguedad, fechaLarga, iniciales, nombreDeRol, permisosEncendidos, seccionesConAcceso } from '../perfil';
+import { antiguedad, fechaLarga, gestionaAccesos, iniciales, nombreDeRol, permisosEncendidos, seccionesConAcceso } from '../perfil';
 
 const MENU = [
   { name: 'Inicio', featureKey: 'inicio', route: '/home' },
@@ -55,6 +55,15 @@ describe('nombreDeRol', () => {
     expect(nombreDeRol('Driver')).toBe('Operador');
   });
 
+  it('quien entra al Gestor de accesos también es Administrador', () => {
+    expect(nombreDeRol('Administrativo', { gestionaAccesos: true })).toBe('Administrador');
+    expect(nombreDeRol('Administrativo', { gestionaAccesos: false })).toBe('Usuario');
+  });
+
+  it('un operador sigue siendo Operador aunque tenga el permiso', () => {
+    expect(nombreDeRol('Driver', { gestionaAccesos: true })).toBe('Operador');
+  });
+
   it('sin tipo o con uno desconocido es Usuario', () => {
     expect(nombreDeRol(undefined)).toBe('Usuario');
     expect(nombreDeRol('dev')).toBe('Usuario');
@@ -91,5 +100,15 @@ describe('antiguedad', () => {
   it('una fecha futura o vacía no da antigüedad', () => {
     expect(antiguedad('2027-01-01', hoy)).toBeNull();
     expect(antiguedad('', hoy)).toBeNull();
+  });
+});
+
+describe('gestionaAccesos', () => {
+  it('acepta lo que manda PHP y lo que guarda la sesión', () => {
+    expect(gestionaAccesos(true)).toBe(true);
+    expect(gestionaAccesos('1')).toBe(true);
+    expect(gestionaAccesos(1)).toBe(true);
+    expect(gestionaAccesos('0')).toBe(false);
+    expect(gestionaAccesos(undefined)).toBe(false);
   });
 });

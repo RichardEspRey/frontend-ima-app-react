@@ -11,6 +11,7 @@ import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
 import ZonaDeBaja from './ZonaDeBaja';
 import { estaActivo } from '../utils/bajaUsuarios';
 import { arbolMovil, permisosMovilesPara } from '../utils/usuarios';
+import { gestionaAccesos, nombreDeRol } from '../utils/perfil';
 import {
     Close as CloseIcon,
     Computer as ComputerIcon,
@@ -380,7 +381,7 @@ const AccessDrawer = ({
                             </Typography>
                             <Stack direction="row" spacing={0.75} mt={0.5}>
                                 <Chip
-                                    label={user.type}
+                                    label={nombreDeRol(user.type, { gestionaAccesos: gestionaAccesos(user.gestiona_accesos) })}
                                     size="small"
                                     sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none' }}
                                 />
@@ -428,8 +429,8 @@ const AccessDrawer = ({
                             <FormControl fullWidth size="small">
                                 <InputLabel>Tipo</InputLabel>
                                 <Select value={form.type} label="Tipo" onChange={handleFormChange('type')} disabled={soloDrivers}>
-                                    {!soloDrivers && <MenuItem value="Administrativo">Administrativo</MenuItem>}
-                                    <MenuItem value="Driver">Driver</MenuItem>
+                                    {!soloDrivers && <MenuItem value="Administrativo">Usuario</MenuItem>}
+                                    <MenuItem value="Driver">Operador</MenuItem>
                                 </Select>
                             </FormControl>
                             {form.type === 'Driver' && (

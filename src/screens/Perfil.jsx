@@ -11,7 +11,8 @@ import ComputerOutlinedIcon from '@mui/icons-material/ComputerOutlined';
 import { toast } from 'react-toastify';
 import { version } from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
-import { antiguedad, fechaLarga, iniciales, nombreDeRol } from '../utils/perfil';
+import { antiguedad, fechaLarga, gestionaAccesos, iniciales, nombreDeRol } from '../utils/perfil';
+import { GESTOR_ACCESOS_DRIVERS } from '../config/menuConfig';
 import { obtenerMiPerfil } from '../services/usuarios';
 import {
   CARD_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX,
@@ -110,7 +111,7 @@ const Contrasena = ({ valor }) => {
   );
 };
 
-const DatosCuenta = ({ user }) => {
+const DatosCuenta = ({ user, rol }) => {
   const [perfil, setPerfil] = useState(null);
   const [error, setError] = useState('');
 
@@ -155,7 +156,7 @@ const DatosCuenta = ({ user }) => {
           </Renglon>
           <Renglon etiqueta="Contraseña"><Contrasena valor={perfil.pass} /></Renglon>
           <Renglon etiqueta="Usuario"><Valor>{perfil.user || user?.username || '—'}</Valor></Renglon>
-          <Renglon etiqueta="Rol"><Valor>{nombreDeRol(perfil.type || user?.tipo_usuario)}</Valor></Renglon>
+          <Renglon etiqueta="Rol"><Valor>{rol}</Valor></Renglon>
           {error && (
             <Typography variant="caption" color="#b45309" sx={{ display: 'block', mt: 1 }}>{error}</Typography>
           )}
@@ -202,6 +203,10 @@ const Aplicacion = () => {
 const Perfil = () => {
   const user = useAuthStore((e) => e.user);
   const logout = useAuthStore((e) => e.logout);
+  const permisos = useAuthStore((e) => e.userPermissions);
+  const rol = nombreDeRol(user?.tipo_usuario, {
+    gestionaAccesos: gestionaAccesos(permisos?.[GESTOR_ACCESOS_DRIVERS.featureKey]),
+  });
 
   return (
     <Box sx={PAGE_SHELL_SX}>
@@ -224,7 +229,7 @@ const Perfil = () => {
             {user?.name || 'Sin nombre'}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
-            <Chip size="small" label={nombreDeRol(user?.tipo_usuario)} sx={CHIP_INFO_SX} />
+            <Chip size="small" label={rol} sx={CHIP_INFO_SX} />
             {user?.id && <Chip size="small" label={`ID ${user.id}`} sx={CHIP_NEUTRO_SX} />}
           </Stack>
         </Box>
@@ -242,7 +247,7 @@ const Perfil = () => {
       </Paper>
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 2fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
-        <DatosCuenta user={user} />
+        <DatosCuenta user={user} rol={rol} />
         <Aplicacion />
       </Box>
     </Box>

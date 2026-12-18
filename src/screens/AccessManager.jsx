@@ -409,8 +409,8 @@ const ProfileAccessManager = () => {
                         <FormControl fullWidth size="small">
                             <InputLabel>Tipo</InputLabel>
                             <Select value={newUserModal.type} label="Tipo" onChange={handleNewUserChange('type')} disabled={soloDrivers}>
-                                {!soloDrivers && <MenuItem value="Administrativo">Administrativo</MenuItem>}
-                                <MenuItem value="Driver">Driver</MenuItem>
+                                {!soloDrivers && <MenuItem value="Administrativo">Usuario</MenuItem>}
+                                <MenuItem value="Driver">Operador</MenuItem>
                             </Select>
                         </FormControl>
                         {newUserModal.type === 'Driver' && (

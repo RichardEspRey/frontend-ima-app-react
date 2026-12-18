@@ -7,11 +7,14 @@ import {
 import { Search as SearchIcon, ManageAccounts as ManageAccountsIcon } from '@mui/icons-material';
 import { HEADER_CELL_SX, PAGINATION_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX, GHOST_BTN_SX, INPUT_SX } from '../styles/estilosTabla';
 import { isDriver } from '../utils/usuarios';
+import { gestionaAccesos, nombreDeRol } from '../utils/perfil';
 import { estaActivo, fechaDeBaja } from '../utils/bajaUsuarios';
 
+const rolDe = (u) => nombreDeRol(u.type, { gestionaAccesos: gestionaAccesos(u.gestiona_accesos) });
+
 const PESTANAS = [
-    { id: 'administradores', etiqueta: 'Administradores', incluye: (u) => estaActivo(u) && !isDriver(u.type) },
-    { id: 'drivers', etiqueta: 'Drivers', incluye: (u) => estaActivo(u) && isDriver(u.type) },
+    { id: 'administradores', etiqueta: 'Personal', incluye: (u) => estaActivo(u) && !isDriver(u.type) },
+    { id: 'drivers', etiqueta: 'Operadores', incluye: (u) => estaActivo(u) && isDriver(u.type) },
     { id: 'bajas', etiqueta: 'Dados de baja', incluye: (u) => !estaActivo(u) },
 ];
 
@@ -81,7 +84,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
         return deLaPestana.filter(user =>
             user.name?.toLowerCase().includes(lower) ||
             user.user?.toLowerCase().includes(lower) ||
-            user.type?.toLowerCase().includes(lower) ||
+            rolDe(user).toLowerCase().includes(lower) ||
             user.baja_motivo?.toLowerCase().includes(lower)
         );
     }, [visiblesParaMi, pestanaActiva, searchTerm]);
@@ -139,7 +142,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                     <TableHead>
                         <TableRow sx={{ bgcolor: '#fafbfc' }}>
                             <TableCell sx={HEADER_CELL_SX}>Usuario</TableCell>
-                            <TableCell sx={HEADER_CELL_SX}>Tipo</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Rol</TableCell>
                             {verBajas ? (
                                 <>
                                     <TableCell sx={HEADER_CELL_SX}>Dado de baja</TableCell>
@@ -156,7 +159,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                             <TableRow key={user.id} hover sx={{ '&:last-child td': { borderBottom: 'none' } }}>
                                 <TableCell><Persona user={user} /></TableCell>
                                 <TableCell>
-                                    <Chip label={user.type} size="small" variant="outlined" sx={CHIP_SX} />
+                                    <Chip label={rolDe(user)} size="small" variant="outlined" sx={CHIP_SX} />
                                 </TableCell>
                                 {verBajas ? (
                                     <>
