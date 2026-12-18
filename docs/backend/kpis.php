@@ -27,6 +27,9 @@
 // siga abierto, como la facturación de Reportes. `cuenta` le dice al front si los números son
 // de viajes o de etapas, y `sin_fecha` cuenta etapas sin ninguna de las dos fechas.
 //
+// Desde el 2026-12-17 las tarifas van por país del viaje (trips.country_code): `ingresos_tarifa`
+// suma solo viajes US e `ingresos_tarifa_mx` solo MX. Las dos en USD, la tarifa tal cual.
+//
 // Los meses se calculan en hora de Monterrey: MySQL corre en Arizona y su NOW() va una hora
 // atrás, así que el rango se arma en PHP y se manda como parámetro.
 //
@@ -148,7 +151,7 @@ function calculoMillasVacias(PDO $db, $base, $desde, $hasta) {
 const ESTADOS_DE_VIAJE = "'Up Coming', 'In Transit', 'Almost Over', 'Completed', 'Completado'";
 
 function etapasConCarga() {
-    return "SELECT ts.trip_stage_id, ts.trip_id, ts.loading_date, ts.delivery_date, ts.rate_tarifa
+    return "SELECT ts.trip_stage_id, ts.trip_id, ts.loading_date, ts.delivery_date, ts.rate_tarifa, t.country_code
               FROM trip_stages ts
               JOIN trips t ON t.trip_id = ts.trip_id
              WHERE t.status IN (" . ESTADOS_DE_VIAJE . ")
@@ -165,38 +168,52 @@ function hoyEnMonterrey() {
     return (new DateTime('today', new DateTimeZone(ZONA)))->format('Y-m-d');
 }
 
-function calculoTarifas(PDO $db, $base, $desde, $hasta) {
+function tarifasPorPais(PDO $db, $pais, $base, $desde, $hasta) {
     $stmt = $db->prepare("
         SELECT DATE_FORMAT(" . fechaDeEtapa($base) . ", '%Y-%m') AS mes, SUM(COALESCE(e.rate_tarifa, 0)) AS valor
           FROM (" . etapasConCarga() . ") e
-         WHERE " . fechaDeEtapa($base) . " >= ? AND " . fechaDeEtapa($base) . " < ?
+         WHERE e.country_code = ?
+           AND " . fechaDeEtapa($base) . " >= ? AND " . fechaDeEtapa($base) . " < ?
            AND COALESCE(e.delivery_date, e.loading_date) <= ?
          GROUP BY mes
     ");
-    $stmt->execute([$desde, $hasta, hoyEnMonterrey()]);
+    $stmt->execute([$pais, $desde, $hasta, hoyEnMonterrey()]);
     $valores = [];
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $f) $valores[$f['mes']] = (float)$f['valor'];
     return $valores;
 }
 
-function etapasSinFecha(PDO $db, $desde, $hasta) {
+function calculoTarifasUS(PDO $db, $base, $desde, $hasta) {
+    return tarifasPorPais($db, 'US', $base, $desde, $hasta);
+}
+
+function calculoTarifasMX(PDO $db, $base, $desde, $hasta) {
+    return tarifasPorPais($db, 'MX', $base, $desde, $hasta);
+}
+
+function etapasSinFecha(PDO $db, $pais, $desde, $hasta) {
     $stmt = $db->prepare("
         SELECT COUNT(*)
           FROM (" . etapasConCarga() . ") e
           JOIN trips t2 ON t2.trip_id = e.trip_id
          WHERE e.loading_date IS NULL AND e.delivery_date IS NULL
+           AND e.country_code = ?
            AND t2.creation_date >= ? AND t2.creation_date < ?
     ");
-    $stmt->execute([$desde, $hasta]);
+    $stmt->execute([$pais, $desde, $hasta]);
     return (int)$stmt->fetchColumn();
 }
 
-define('POR_ETAPA', ['ingresos_tarifa']);
+define('POR_ETAPA', [
+    'ingresos_tarifa'    => 'US',
+    'ingresos_tarifa_mx' => 'MX',
+]);
 
 define('CALCULOS', [
     'viajes_completados' => 'calculoViajes',
     'millas_vacias'      => 'calculoMillasVacias',
-    'ingresos_tarifa'    => 'calculoTarifas',
+    'ingresos_tarifa'    => 'calculoTarifasUS',
+    'ingresos_tarifa_mx' => 'calculoTarifasMX',
 ]);
 
 // Viajes completados que se crearon dentro de los 12 meses pero no tienen la fecha base:
@@ -221,11 +238,12 @@ function conSerie(PDO $db, array $kpis) {
         $calculo = CALCULOS[$k['clave']] ?? null;
         if (!$calculo) continue;
         $base = $k['base_fecha'];
-        $porEtapa = in_array($k['clave'], POR_ETAPA, true);
+        $porEtapa = array_key_exists($k['clave'], POR_ETAPA);
+        $pais = $porEtapa ? POR_ETAPA[$k['clave']] : null;
         $valores = $calculo($db, $base, $desde, $hasta);
-        $llave = $porEtapa ? 'etapas' : $base;
+        $llave = $porEtapa ? 'etapas-' . $pais : $base;
         if ($base !== null && !isset($sinFecha[$llave])) {
-            $sinFecha[$llave] = $porEtapa ? etapasSinFecha($db, $desde, $hasta) : sinFecha($db, $base, $desde, $hasta);
+            $sinFecha[$llave] = $porEtapa ? etapasSinFecha($db, $pais, $desde, $hasta) : sinFecha($db, $base, $desde, $hasta);
         }
         $salida[] = [
             'clave'       => $k['clave'],
