@@ -294,6 +294,8 @@ export function nombreBaseFecha(base, kpi) {
  * `sin_fecha` cuenta los viajes completados que se crearon en los 12 meses y no
  * tienen esa fecha (`kpis.php` → `sinFecha`). En un KPI por etapa cuenta las
  * etapas con carga sin fecha de carga ni de entrega (`etapasSinFecha`).
+ * En el de diesel por galón (`cuenta = "cargas"`) cuenta las cargas sin Fleet One
+ * capturado (`cargasSinFleetOne`), que no entran en el precio.
  *
  * @param {object} kpi El KPI con `sin_fecha` y `base_fecha`.
  * @returns {{corto: string, detalle: string}} El texto de la tarjeta y su explicación.
@@ -301,6 +303,12 @@ export function nombreBaseFecha(base, kpi) {
 export function textoSinFecha(kpi) {
   const total = Number(kpi?.sin_fecha) || 0
   const uno = total === 1
+  if (kpi?.cuenta === "cargas") {
+    return {
+      corto: `${total} ${uno ? "carga" : "cargas"} sin Fleet One`,
+      detalle: `${uno ? "Una carga de diesel" : `${total} cargas de diesel`} de los últimos 12 meses no ${uno ? "tiene" : "tienen"} capturado lo que cobró Fleet One, así que no ${uno ? "entra" : "entran"} en el precio. Captúralo en Diesel para que cuenten.`,
+    }
+  }
   if (cuentaEtapas(kpi)) {
     return {
       corto: `${total} ${uno ? "etapa" : "etapas"} sin fecha`,

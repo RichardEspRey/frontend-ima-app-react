@@ -30,6 +30,14 @@
 // Desde el 2026-12-17 las tarifas van por país del viaje (trips.country_code): `ingresos_tarifa`
 // suma solo viajes US e `ingresos_tarifa_mx` solo MX. Las dos en USD, la tarifa tal cual.
 //
+// `diesel_galon` (2026-12-17) es el precio del diesel por galón ponderado: lo que cobró Fleet
+// One entre los galones de esas mismas cargas, por mes de `diesel.fecha`. Es la misma cuenta
+// que la gráfica «Precio del diesel por galón» de Reports (`chart_diesel_cost`), sin redondear.
+// Solo entran las cargas con Fleet One capturado; `cuenta` = 'cargas' y `sin_fecha` dice
+// cuántas cargas de los 12 meses siguen sin él (sin contar las que en Diesel están marcadas
+// para usar el Total, `diesel_fuente_margen.usar_fleetone = 0`). No depende de viajes, así
+// que su `base_fecha` va en NULL.
+//
 // Los meses se calculan en hora de Monterrey: MySQL corre en Arizona y su NOW() va una hora
 // atrás, así que el rango se arma en PHP y se manda como parámetro.
 //
@@ -204,6 +212,32 @@ function etapasSinFecha(PDO $db, $pais, $desde, $hasta) {
     return (int)$stmt->fetchColumn();
 }
 
+function calculoDieselGalon(PDO $db, $base, $desde, $hasta) {
+    return porMes($db, "
+        SELECT DATE_FORMAT(d.fecha, '%Y-%m') AS mes, SUM(d.fleetone) / SUM(d.galones) AS valor
+          FROM diesel d
+         WHERE d.fleetone > 0 AND d.galones > 0
+           AND d.fecha >= ? AND d.fecha < ?
+         GROUP BY mes
+    ", $desde, $hasta);
+}
+
+function cargasSinFleetOne(PDO $db, $desde, $hasta) {
+    $stmt = $db->prepare("
+        SELECT COUNT(*)
+          FROM diesel d
+          LEFT JOIN diesel_fuente_margen f ON f.diesel_id = d.id
+         WHERE (d.fleetone IS NULL OR d.fleetone <= 0)
+           AND COALESCE(f.usar_fleetone, 1) = 1
+           AND d.galones > 0
+           AND d.fecha >= ? AND d.fecha < ?
+    ");
+    $stmt->execute([$desde, $hasta]);
+    return (int)$stmt->fetchColumn();
+}
+
+define('POR_CARGA', ['diesel_galon']);
+
 define('POR_ETAPA', [
     'ingresos_tarifa'    => 'US',
     'ingresos_tarifa_mx' => 'MX',
@@ -214,6 +248,7 @@ define('CALCULOS', [
     'millas_vacias'      => 'calculoMillasVacias',
     'ingresos_tarifa'    => 'calculoTarifasUS',
     'ingresos_tarifa_mx' => 'calculoTarifasMX',
+    'diesel_galon'       => 'calculoDieselGalon',
 ]);
 
 // Viajes completados que se crearon dentro de los 12 meses pero no tienen la fecha base:
@@ -239,10 +274,13 @@ function conSerie(PDO $db, array $kpis) {
         if (!$calculo) continue;
         $base = $k['base_fecha'];
         $porEtapa = array_key_exists($k['clave'], POR_ETAPA);
+        $porCarga = in_array($k['clave'], POR_CARGA, true);
         $pais = $porEtapa ? POR_ETAPA[$k['clave']] : null;
         $valores = $calculo($db, $base, $desde, $hasta);
-        $llave = $porEtapa ? 'etapas-' . $pais : $base;
-        if ($base !== null && !isset($sinFecha[$llave])) {
+        $llave = $porCarga ? 'cargas' : ($porEtapa ? 'etapas-' . $pais : $base);
+        if ($porCarga && !isset($sinFecha[$llave])) {
+            $sinFecha[$llave] = cargasSinFleetOne($db, $desde, $hasta);
+        } elseif ($base !== null && !isset($sinFecha[$llave])) {
             $sinFecha[$llave] = $porEtapa ? etapasSinFecha($db, $pais, $desde, $hasta) : sinFecha($db, $base, $desde, $hasta);
         }
         $salida[] = [
@@ -255,8 +293,8 @@ function conSerie(PDO $db, array $kpis) {
             'sentido'     => $k['sentido'],
             'meta'        => $k['meta'] === null ? null : (float)$k['meta'],
             'base_fecha'  => $base,
-            'cuenta'      => $porEtapa ? 'etapas' : 'viajes',
-            'sin_fecha'   => $base === null ? 0 : $sinFecha[$llave],
+            'cuenta'      => $porCarga ? 'cargas' : ($porEtapa ? 'etapas' : 'viajes'),
+            'sin_fecha'   => $sinFecha[$llave] ?? 0,
             'serie'       => array_map(function ($mes) use ($valores) { return ['mes' => $mes, 'valor' => $valores[$mes] ?? 0]; }, $meses),
         ];
     }
