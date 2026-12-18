@@ -1,6 +1,6 @@
 import { Box, CircularProgress, Paper, Typography } from '@mui/material';
 import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
-import { useMisKpis } from '../../../entities/kpi';
+import { MESES_EN_INICIO, useMisKpis } from '../../../entities/kpi';
 import { COLOR, describirError } from '../../../shared/ui';
 import { TarjetaKpi } from './TarjetaKpi';
 
@@ -49,7 +49,7 @@ export function IndicadoresInicio() {
   return (
     <>
       {kpis.map((kpi) => (
-        <TarjetaKpi key={kpi.clave} kpi={kpi} />
+        <TarjetaKpi key={kpi.clave} kpi={kpi} meses={MESES_EN_INICIO} />
       ))}
     </>
   );

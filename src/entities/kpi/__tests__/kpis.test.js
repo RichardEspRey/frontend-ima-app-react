@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 import {
   ESTADO_MES_KPI as ESTADO_MES, SENTIDO_KPI as SENTIDO, cumpleMeta, estadoMes, filtrarPersonasKpi, mesCorto, mesLargo,
   mesesConEstado, resumenKpi, textoMeta, validarMeta, formatoValorKpi, usaBaseFecha, agruparPorModulo,
-  textoSinFecha, metaComoTexto, conMetaDeBorrador, basesFechaDe, nombreBaseFecha,
+  textoSinFecha, metaComoTexto, conMetaDeBorrador, basesFechaDe, nombreBaseFecha, conUltimosMeses, MESES_EN_INICIO,
 } from "../model/kpis"
 
 describe("cumpleMeta", () => {
@@ -155,5 +155,25 @@ describe("conMetaDeBorrador y metaComoTexto", () => {
   it("convierte la meta en texto para el campo", () => {
     expect(metaComoTexto(kpi)).toBe("40")
     expect(metaComoTexto({ meta: null })).toBe("")
+  })
+})
+
+describe("conUltimosMeses", () => {
+  const serie = Array.from({ length: 12 }, (_, i) => ({ mes: `2026-${String(i + 1).padStart(2, "0")}`, valor: i }))
+  const kpi = { clave: "k", meta: 5, sentido: "minimo", serie }
+
+  it("en Inicio deja solo los últimos 5 meses, el actual incluido", () => {
+    const corto = conUltimosMeses(kpi, MESES_EN_INICIO)
+    expect(corto.serie.map((m) => m.mes)).toEqual(["2026-08", "2026-09", "2026-10", "2026-11", "2026-12"])
+    expect(resumenKpi(corto).evaluados).toBe(4)
+  })
+
+  it("sin número de meses deja los 12, como en el Gestor", () => {
+    expect(conUltimosMeses(kpi, undefined)).toBe(kpi)
+  })
+
+  it("no inventa meses si la serie es más corta", () => {
+    const corto = { ...kpi, serie: serie.slice(0, 3) }
+    expect(conUltimosMeses(corto, 5)).toBe(corto)
   })
 })

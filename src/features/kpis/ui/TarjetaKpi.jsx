@@ -1,7 +1,7 @@
 import { Box, Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import {
   ESTADO_MES_KPI as ESTADO_MES, SENTIDO_KPI as SENTIDO, formatoValorKpi as formatoValor, mesCorto, mesLargo, resumenKpi, textoMeta,
-  textoSinFecha,
+  textoSinFecha, conUltimosMeses,
 } from '../../../entities/kpi';
 import { COLOR } from '../../../shared/ui';
 import { COLORES_ESTADO_KPI as COLORES } from './coloresKpi';
@@ -62,7 +62,7 @@ const Barras = ({ kpi, meses }) => {
             variant="caption"
             color={m.enCurso ? COLOR.TINTA : COLOR.TENUE}
             fontWeight={m.enCurso ? 800 : 600}
-            sx={{ flex: 1, textAlign: 'center', fontSize: '0.62rem', lineHeight: 1.2, visibility: i % 2 === meses.length % 2 ? 'hidden' : 'visible' }}
+            sx={{ flex: 1, textAlign: 'center', fontSize: '0.62rem', lineHeight: 1.2, visibility: meses.length > 6 && i % 2 === meses.length % 2 ? 'hidden' : 'visible' }}
           >
             {mesCorto(m.mes).split(' ')[0]}
           </Typography>
@@ -73,14 +73,16 @@ const Barras = ({ kpi, meses }) => {
 };
 
 /**
- * Un KPI: el mes en curso en grande, el último mes cerrado y 12 barras de color
- * según la meta, con la meta como línea punteada.
+ * Un KPI: el mes en curso en grande, el último mes cerrado y una barra por mes de
+ * color según la meta, con la meta como línea punteada.
  *
  * @param {object} props Propiedades.
- * @param {object} props.kpi El KPI como lo devuelve `kpis.php`.
+ * @param {object} props.kpi El KPI como lo devuelve `kpis.php` (12 meses).
+ * @param {number} [props.meses] Cuántos de los últimos meses pintar; sin él, los 12.
  * @returns {object} La tarjeta.
  */
-export function TarjetaKpi({ kpi }) {
+export function TarjetaKpi({ kpi: completo, meses: cuantos }) {
+  const kpi = conUltimosMeses(completo, cuantos);
   const { meses, actual, anterior, cumplidos, evaluados } = resumenKpi(kpi);
   const colorActual = COLORES[actual?.estado ?? ESTADO_MES.SIN_META];
   const colorAnterior = anterior ? COLORES[anterior.estado] : null;

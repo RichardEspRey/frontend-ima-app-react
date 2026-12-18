@@ -10,6 +10,8 @@ export {
   cumpleMeta,
   estadoMes,
   mesesConEstado,
+  MESES_EN_INICIO,
+  conUltimosMeses,
   resumenKpi,
   formatoValorKpi,
   textoMeta,

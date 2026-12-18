@@ -7,7 +7,7 @@ ve en Inicio solo los KPIs que le asignan en el Gestor de KPIs. Esquema en
 ## Contenido
 
 - `api/kpis.js` — `obtenerMisKpis`, `obtenerCatalogoKpis`, `obtenerSuscriptoresKpis`, `asignarKpi`, `guardarMetaKpi` y sus hooks (`useMisKpis`, `useCatalogoKpis`, `useSuscriptoresKpis`, `useAsignarKpi`, `useGuardarMetaKpi`).
-- `model/kpis.js` — `SENTIDO_KPI`, `ESTADO_MES_KPI`, `BASES_FECHA_KPI`, `BASES_FECHA_ETAPA_KPI`, `cuentaEtapas`, `basesFechaDe`, el estado de cada mes (`estadoMes`, `mesesConEstado`, `resumenKpi`), textos (`mesCorto`, `mesLargo`, `textoMeta`, `formatoValorKpi`, `textoSinFecha`), `validarMeta`, la vista previa de la meta (`metaComoTexto`, `conMetaDeBorrador`) y la búsqueda de personas.
+- `model/kpis.js` — `MESES_EN_INICIO`, `conUltimosMeses`, `SENTIDO_KPI`, `ESTADO_MES_KPI`, `BASES_FECHA_KPI`, `BASES_FECHA_ETAPA_KPI`, `cuentaEtapas`, `basesFechaDe`, el estado de cada mes (`estadoMes`, `mesesConEstado`, `resumenKpi`), textos (`mesCorto`, `mesLargo`, `textoMeta`, `formatoValorKpi`, `textoSinFecha`), `validarMeta`, la vista previa de la meta (`metaComoTexto`, `conMetaDeBorrador`) y la búsqueda de personas.
 
 Pruebas: `kpis.test.js`. Las tarjetas, el diálogo de la meta y el panel de Inicio están en `features/kpis`.
 

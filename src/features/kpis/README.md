@@ -3,7 +3,7 @@
 Lo que se ve de los KPIs: la tarjeta de cada uno, el panel del Gestor y la lista que va en la
 columna derecha de Inicio. Los datos y las reglas están en `entities/kpi`.
 
-- `TarjetaKpi` — el mes en curso en grande, el último mes cerrado y 12 barras: verdes si se
+- `TarjetaKpi` — el mes en curso en grande, el último mes cerrado y una barra por mes (5 en Inicio con `meses={MESES_EN_INICIO}`, 12 en el Gestor): verdes si se
   cumplió la meta, rojas si no, azul rayado el mes en curso y gris sin meta. La meta es la
   línea punteada. Si hay viajes sin la fecha base, lo dice abajo («8 viajes sin fecha de
   regreso») con la explicación en el tooltip.

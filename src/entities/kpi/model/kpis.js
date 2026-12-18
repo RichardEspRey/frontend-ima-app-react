@@ -130,6 +130,28 @@ export function estadoMes(valor, meta, sentido, enCurso = false) {
 }
 
 /**
+ * Cuántos meses de cada KPI se ven en Inicio (el actual incluido). El Gestor de KPIs
+ * muestra los 12 que manda el servidor.
+ *
+ * @type {number}
+ */
+export const MESES_EN_INICIO = 5
+
+/**
+ * El KPI con solo sus últimos meses, para pintar una serie más corta que la que manda el
+ * servidor. El resumen («X de Y meses con la meta cumplida») se calcula sobre esos.
+ *
+ * @param {object} kpi El KPI con `serie`.
+ * @param {number} [cuantos] Cuántos meses dejar; sin número, el KPI tal cual.
+ * @returns {object} El KPI, o una copia con la serie recortada.
+ */
+export function conUltimosMeses(kpi, cuantos) {
+  if (!kpi || !Number.isInteger(cuantos) || cuantos <= 0) return kpi
+  const serie = kpi.serie ?? []
+  return serie.length <= cuantos ? kpi : { ...kpi, serie: serie.slice(-cuantos) }
+}
+
+/**
  * La serie de un KPI con el estado de cada mes; el último es el mes en curso.
  *
  * @param {object} kpi El KPI con `serie`, `meta` y `sentido`.
@@ -282,13 +304,13 @@ export function textoSinFecha(kpi) {
   if (cuentaEtapas(kpi)) {
     return {
       corto: `${total} ${uno ? "etapa" : "etapas"} sin fecha`,
-      detalle: `${uno ? "Una etapa con carga" : `${total} etapas con carga`} de estos 12 meses no ${uno ? "tiene" : "tienen"} fecha de carga ni de entrega, así que no ${uno ? "entra" : "entran"} en ninguna barra. Captura la fecha en la etapa para que cuenten.`,
+      detalle: `${uno ? "Una etapa con carga" : `${total} etapas con carga`} de los últimos 12 meses no ${uno ? "tiene" : "tienen"} fecha de carga ni de entrega, así que no ${uno ? "entra" : "entran"} en ninguna barra. Captura la fecha en la etapa para que cuenten.`,
     }
   }
   const fecha = nombreBaseFecha(kpi?.base_fecha, kpi)
   return {
     corto: `${total} ${uno ? "viaje" : "viajes"} sin fecha de ${fecha}`,
-    detalle: `${uno ? "Un viaje completado" : `${total} viajes completados`} de estos 12 meses no ${uno ? "tiene" : "tienen"} fecha de ${fecha}, así que no ${uno ? "entra" : "entran"} en ninguna barra. Captura la fecha en el viaje para que cuenten.`,
+    detalle: `${uno ? "Un viaje completado" : `${total} viajes completados`} de los últimos 12 meses no ${uno ? "tiene" : "tienen"} fecha de ${fecha}, así que no ${uno ? "entra" : "entran"} en ninguna barra. Captura la fecha en el viaje para que cuenten.`,
   }
 }
 
