@@ -28,7 +28,7 @@ import { COLOR } from "../../shared/ui/tokens"
 
 const PESTANAS_ACCESOS = [
   { id: "personal", etiqueta: "Personal", incluye: (u, esConductor) => estaActivo(u) && !esConductor(u) },
-  { id: "conductores", etiqueta: "Conductores", incluye: (u, esConductor) => estaActivo(u) && esConductor(u) },
+  { id: "conductores", etiqueta: "Operadores", incluye: (u, esConductor) => estaActivo(u) && esConductor(u) },
   { id: "bajas", etiqueta: "Dados de baja", incluye: (u) => !estaActivo(u) },
 ]
 
@@ -40,13 +40,13 @@ const PESTANAS_ACCESOS = [
  * datos en `entities/user` y `entities/team`.
  *
  * La ven completa los roles totales. Quien tiene `gestor_accesos_drivers` entra
- * solo a la pestaña de Conductores: los da de alta, edita sus datos y sus
+ * solo a la pestaña de Operadores: los da de alta, edita sus datos y sus
  * permisos del móvil, sin ver al personal ni los equipos. Es una comprobación de
  * experiencia, no de seguridad: la autorización real vive en el servidor, y hoy
  * la API no autentica.
  *
  * Un Admin da de baja a quien ya no trabaja en IMA desde el panel del usuario
- * (`ZonaDeBaja`). Una sola barra separa Personal, Conductores y Dados de baja;
+ * (`ZonaDeBaja`). Una sola barra separa Personal, Operadores y Dados de baja;
  * la última junta a todos y cambia sus columnas a fecha, quién y motivo.
  *
  * @returns {object} La pantalla.
@@ -153,8 +153,8 @@ export default function AccesosPage() {
       id: "rol",
       label: "Rol",
       ordenable: true,
-      valor: (u) => u.nombreRol,
-      render: (u) => <Chip label={u.nombreRol} size="small" variant="outlined" sx={CHIP_SX} />,
+      valor: (u) => u.rolVisible,
+      render: (u) => <Chip label={u.rolVisible} size="small" variant="outlined" sx={CHIP_SX} />,
     },
     ...(verBajas
       ? [

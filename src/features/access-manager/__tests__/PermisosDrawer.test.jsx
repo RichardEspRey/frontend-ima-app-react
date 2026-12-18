@@ -19,12 +19,12 @@ const panel = (type, extra = {}) => (
 );
 
 /**
- * El selector de tipo del usuario: el único combo que muestra «Driver».
+ * El selector de tipo del usuario: el único combo que muestra «Operador» (tipo Driver).
  *
  * @returns {HTMLElement} El combo.
  */
 const selectorDeTipo = () =>
-  screen.getAllByRole("combobox").find((combo) => combo.textContent === "Driver");
+  screen.getAllByRole("combobox").find((combo) => combo.textContent === "Operador");
 
 describe("PermisosDrawer", () => {
   beforeEach(() => { sesionDePrueba(); });

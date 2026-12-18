@@ -5,7 +5,8 @@ import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
-import { iniciales, nombreDeRol } from "../entities/user";
+import { gestionaAccesos, iniciales, nombreDeRol } from "../entities/user";
+import { GESTOR_ACCESOS_DRIVERS } from "../config/menuConfig";
 import { CampanaNotificaciones } from "../features/notifications";
 import { COLOR, TINTE } from "../shared/ui/tokens";
 
@@ -22,13 +23,15 @@ const AVATAR_SX = {
  * @returns {JSX.Element} El encabezado.
  */
 const Header = () => {
-  const { user, logout } = useAuthStore();
+  const { user, logout, userPermissions } = useAuthStore();
   const navigate = useNavigate();
   const [ancla, setAncla] = useState(null);
   const abierto = Boolean(ancla);
 
   const userName = user?.name || "Cargando...";
-  const rol = nombreDeRol(user?.tipo_usuario);
+  const rol = nombreDeRol(user?.tipo_usuario, {
+    gestionaAccesos: gestionaAccesos(userPermissions?.[GESTOR_ACCESOS_DRIVERS.featureKey]),
+  });
 
   const cerrar = () => setAncla(null);
   const verPerfil = () => {

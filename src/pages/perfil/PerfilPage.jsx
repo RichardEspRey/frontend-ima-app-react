@@ -9,7 +9,8 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy"
 import LogoutIcon from "@mui/icons-material/Logout"
 import ComputerOutlinedIcon from "@mui/icons-material/ComputerOutlined"
 import { version } from "../../../package.json"
-import { antiguedad, fechaLarga, iniciales, nombreDeRol, useMiPerfil } from "../../entities/user"
+import { antiguedad, fechaLarga, gestionaAccesos, iniciales, nombreDeRol, useMiPerfil } from "../../entities/user"
+import { GESTOR_ACCESOS_DRIVERS } from "../../config/menuConfig"
 import { API_BASE } from "../../shared/config/env"
 import {
   CARD_SX, CHIP_INFO_SX, CHIP_SX, COLOR, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX, TINTE,
@@ -113,7 +114,7 @@ const Contrasena = ({ valor }) => {
   )
 }
 
-const DatosCuenta = ({ user }) => {
+const DatosCuenta = ({ user, rol }) => {
   const { data: perfil, isLoading, isError } = useMiPerfil()
   const datos = perfil ?? {}
   const fecha = fechaLarga(datos.fecha_ingreso)
@@ -144,7 +145,7 @@ const DatosCuenta = ({ user }) => {
           </Renglon>
           <Renglon etiqueta="Contraseña"><Contrasena valor={datos.pass} /></Renglon>
           <Renglon etiqueta="Usuario"><Valor>{datos.user || user?.username || "—"}</Valor></Renglon>
-          <Renglon etiqueta="Rol"><Valor>{nombreDeRol(datos.type || user?.tipo_usuario)}</Valor></Renglon>
+          <Renglon etiqueta="Rol"><Valor>{rol}</Valor></Renglon>
           {isError && (
             <Typography variant="caption" color={COLOR.AVISO} sx={{ display: "block", mt: 1 }}>
               No se pudieron cargar el correo, la fecha de entrada ni la contraseña. Intenta más tarde.
@@ -206,6 +207,10 @@ const Aplicacion = () => {
 export default function PerfilPage() {
   const user = useAuthStore((estado) => estado.user)
   const logout = useAuthStore((estado) => estado.logout)
+  const permisos = useAuthStore((estado) => estado.userPermissions)
+  const rol = nombreDeRol(user?.tipo_usuario, {
+    gestionaAccesos: gestionaAccesos(permisos?.[GESTOR_ACCESOS_DRIVERS.featureKey]),
+  })
 
   return (
     <Box sx={PAGE_SHELL_SX}>
@@ -228,7 +233,7 @@ export default function PerfilPage() {
             {user?.name || "Sin nombre"}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
-            <Chip size="small" label={nombreDeRol(user?.tipo_usuario)} sx={CHIP_INFO_SX} />
+            <Chip size="small" label={rol} sx={CHIP_INFO_SX} />
             {user?.id && <Chip size="small" label={`ID ${user.id}`} sx={CHIP_CLARO_SX} />}
           </Stack>
         </Box>
@@ -246,7 +251,7 @@ export default function PerfilPage() {
       </Paper>
 
       <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 2fr) minmax(0, 1fr)" }, alignItems: "start" }}>
-        <DatosCuenta user={user} />
+        <DatosCuenta user={user} rol={rol} />
         <Aplicacion />
       </Box>
     </Box>

@@ -65,6 +65,16 @@ describe("normalizarUsuarios", () => {
     expect(usuarios[0].nombreRol).toBe("Operador")
   })
 
+  it("el rol visible es Administrador para Admin y para quien entra al Gestor de accesos", () => {
+    const { usuarios } = normalizarUsuarios([
+      { id: "1", name: "A", type: "Admin" },
+      { id: "2", name: "B", type: "Administrativo", gestiona_accesos: "1" },
+      { id: "3", name: "C", type: "Administrativo", gestiona_accesos: "0" },
+      { id: "4", name: "D", type: "Driver" },
+    ])
+    expect(usuarios.map((u) => u.rolVisible)).toEqual(["Administrador", "Administrador", "Usuario", "Operador"])
+  })
+
   it("un type desconocido cae al rol de menor privilegio", () => {
     const { usuarios } = normalizarUsuarios([{ ...USUARIO_API, type: "Gerente" }])
     expect(usuarios[0].rol).toBe(ROLES.CONSULTA)

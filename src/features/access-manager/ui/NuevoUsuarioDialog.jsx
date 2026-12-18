@@ -97,7 +97,7 @@ export function NuevoUsuarioDialog({ abierto, onCerrar, conductores = [], soloDr
             disabled={soloDrivers}
           >
             {soloDrivers ? null : <MenuItem value={TIPO_USUARIO_API.ADMIN}>Administrador</MenuItem>}
-            {soloDrivers ? null : <MenuItem value={TIPO_USUARIO_API.ADMINISTRATIVO}>Administrativo</MenuItem>}
+            {soloDrivers ? null : <MenuItem value={TIPO_USUARIO_API.ADMINISTRATIVO}>Usuario</MenuItem>}
             <MenuItem value={TIPO_USUARIO_API.DRIVER}>Operador (conductor)</MenuItem>
           </TextField>
 

@@ -258,7 +258,7 @@ export function EquiposDialog({ abierto, onCerrar }) {
                       checked={seleccionados.includes(String(usuario.id))}
                       onChange={() => alternarMiembro(String(usuario.id))}
                     />
-                    <ListItemText primary={usuario.name} secondary={usuario.nombreRol} />
+                    <ListItemText primary={usuario.name} secondary={usuario.rolVisible} />
                   </ListItem>
                 ))}
               </List>

@@ -397,7 +397,7 @@ const PermisosDrawer = ({
                             </Typography>
                             <Stack direction="row" spacing={0.75} mt={0.5}>
                                 <Chip
-                                    label={user.type}
+                                    label={user.rolVisible ?? user.type}
                                     size="small"
                                     sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none' }}
                                 />
@@ -450,8 +450,8 @@ const PermisosDrawer = ({
                             <FormControl fullWidth size="small">
                                 <InputLabel>Tipo</InputLabel>
                                 <Select value={form.type} label="Tipo" onChange={handleFormChange('type')} disabled={soloDrivers}>
-                                    {!soloDrivers && <MenuItem value="Administrativo">Administrativo</MenuItem>}
-                                    <MenuItem value="Driver">Driver</MenuItem>
+                                    {!soloDrivers && <MenuItem value="Administrativo">Usuario</MenuItem>}
+                                    <MenuItem value="Driver">Operador</MenuItem>
                                 </Select>
                             </FormControl>
                             {form.type === 'Driver' && (
