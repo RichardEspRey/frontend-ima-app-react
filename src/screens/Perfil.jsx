@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Avatar, Box, Button, Chip, CircularProgress, List, ListItemButton, ListItemText, Paper, Stack, Typography,
+  Avatar, Box, Button, Chip, CircularProgress, IconButton, List, ListItemButton, ListItemText, Paper, Stack, Tooltip, Typography,
 } from '@mui/material';
+import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import LogoutIcon from '@mui/icons-material/Logout';
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
@@ -17,7 +21,8 @@ import { SOLO_CON_PERMISO, menuItemsConfig } from '../config/menuConfig';
 import { obtenerMisKpis } from '../services/kpis';
 import { formatoValor, resumenKpi, textoMeta, mesCorto } from '../utils/kpis';
 import { COLORES_ESTADO } from '../components/Kpis/coloresKpi';
-import { iniciales, permisosEncendidos, seccionesConAcceso } from '../utils/perfil';
+import { antiguedad, fechaLarga, iniciales, nombreDeRol, permisosEncendidos, seccionesConAcceso } from '../utils/perfil';
+import { obtenerMiPerfil } from '../services/usuarios';
 import {
   EVENTO_NOTIFICACIONES_LOCALES, leerIds, llaveOcultas, restaurarOcultas,
 } from '../utils/notificacionesLocales';
@@ -57,6 +62,121 @@ const Dato = ({ etiqueta, valor }) => (
     <Typography variant="body2" fontWeight={700} color="#0f172a" sx={{ mt: 0.25 }}>{valor}</Typography>
   </Box>
 );
+
+const SIN_CAPTURAR = 'Sin capturar';
+
+const Renglon = ({ etiqueta, children, ayuda }) => (
+  <Box
+    sx={{
+      display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '180px minmax(0, 1fr)' }, gap: { xs: 0.25, sm: 2 },
+      alignItems: 'center', py: 1.5, borderTop: '1px solid #f1f5f9', '&:first-of-type': { borderTop: 'none' },
+    }}
+  >
+    <Typography sx={{ ...SECTION_LABEL_SX, textTransform: 'uppercase' }}>{etiqueta}</Typography>
+    <Box sx={{ minWidth: 0 }}>
+      {children}
+      {ayuda && <Typography variant="caption" color="#94a3b8" sx={{ display: 'block' }}>{ayuda}</Typography>}
+    </Box>
+  </Box>
+);
+
+const Valor = ({ children, vacio }) => (
+  <Typography variant="body2" fontWeight={vacio ? 500 : 700} color={vacio ? '#94a3b8' : '#0f172a'} sx={{ wordBreak: 'break-word' }}>
+    {children}
+  </Typography>
+);
+
+const Contrasena = ({ valor }) => {
+  const [visible, setVisible] = useState(false);
+  if (!valor) return <Valor vacio>No disponible</Valor>;
+
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(valor);
+      toast.success('Contraseña copiada.');
+    } catch {
+      toast.error('No se pudo copiar.');
+    }
+  };
+
+  return (
+    <Stack direction="row" alignItems="center" spacing={0.5}>
+      <Typography
+        variant="body2" fontWeight={700} color="#0f172a"
+        sx={{ fontFamily: visible ? 'inherit' : 'monospace', letterSpacing: visible ? 0 : '0.15em', wordBreak: 'break-all' }}
+      >
+        {visible ? valor : '•'.repeat(Math.min(Math.max(valor.length, 8), 16))}
+      </Typography>
+      <Tooltip title={visible ? 'Ocultar' : 'Mostrar'}>
+        <IconButton size="small" onClick={() => setVisible((v) => !v)} aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+          {visible ? <VisibilityOffOutlinedIcon fontSize="small" /> : <VisibilityOutlinedIcon fontSize="small" />}
+        </IconButton>
+      </Tooltip>
+      {visible && (
+        <Tooltip title="Copiar">
+          <IconButton size="small" onClick={copiar} aria-label="Copiar contraseña">
+            <ContentCopyIcon sx={{ fontSize: 16 }} />
+          </IconButton>
+        </Tooltip>
+      )}
+    </Stack>
+  );
+};
+
+const DatosCuenta = ({ user }) => {
+  const [perfil, setPerfil] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let vigente = true;
+    obtenerMiPerfil()
+      .then((datos) => { if (vigente) setPerfil(datos || {}); })
+      .catch(() => {
+        if (!vigente) return;
+        setError('No se pudieron cargar el correo, la fecha de entrada ni la contraseña. Intenta más tarde.');
+        setPerfil({});
+      });
+    return () => { vigente = false; };
+  }, []);
+
+  const fecha = fechaLarga(perfil?.fecha_ingreso);
+  const tiempo = antiguedad(perfil?.fecha_ingreso);
+  const correo = perfil?.correo;
+
+  return (
+    <Tarjeta
+      icono={<BadgeOutlinedIcon fontSize="small" />}
+      tinte="#eef2ff"
+      color="#4338ca"
+      titulo="Datos de la cuenta"
+      subtitulo="El correo y la fecha de entrada los captura quien administra el Gestor de accesos"
+    >
+      {perfil === null ? (
+        <CircularProgress size={20} sx={{ alignSelf: 'center', my: 2 }} />
+      ) : (
+        <Box>
+          <Renglon etiqueta="Nombre"><Valor>{perfil.name || user?.name || 'Sin nombre'}</Valor></Renglon>
+          <Renglon etiqueta="Correo de la empresa">
+            {correo ? (
+              <Typography component="a" href={`mailto:${correo}`} variant="body2" fontWeight={700} sx={{ color: '#1d4ed8', textDecoration: 'none', wordBreak: 'break-all', '&:hover': { textDecoration: 'underline' } }}>
+                {correo}
+              </Typography>
+            ) : <Valor vacio>{SIN_CAPTURAR}</Valor>}
+          </Renglon>
+          <Renglon etiqueta="Fecha de entrada" ayuda={tiempo ? `${tiempo} en IMA` : null}>
+            <Valor vacio={!fecha}>{fecha || SIN_CAPTURAR}</Valor>
+          </Renglon>
+          <Renglon etiqueta="Contraseña"><Contrasena valor={perfil.pass} /></Renglon>
+          <Renglon etiqueta="Usuario"><Valor>{perfil.user || user?.username || '—'}</Valor></Renglon>
+          <Renglon etiqueta="Rol"><Valor>{nombreDeRol(perfil.type || user?.tipo_usuario)}</Valor></Renglon>
+          {error && (
+            <Typography variant="caption" color="#b45309" sx={{ display: 'block', mt: 1 }}>{error}</Typography>
+          )}
+        </Box>
+      )}
+    </Tarjeta>
+  );
+};
 
 const Accesos = ({ secciones, encendidos, onIr }) => (
   <Tarjeta
@@ -271,8 +391,7 @@ const Perfil = () => {
             {user?.name || 'Sin nombre'}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
-            {user?.tipo_usuario && <Chip size="small" label={user.tipo_usuario} sx={CHIP_INFO_SX} />}
-            {user?.username && <Chip size="small" label={`Usuario: ${user.username}`} sx={CHIP_NEUTRO_SX} />}
+            <Chip size="small" label={nombreDeRol(user?.tipo_usuario)} sx={CHIP_INFO_SX} />
             {user?.id && <Chip size="small" label={`ID ${user.id}`} sx={CHIP_NEUTRO_SX} />}
           </Stack>
         </Box>
@@ -288,6 +407,10 @@ const Perfil = () => {
           Cerrar sesión
         </Button>
       </Paper>
+
+      <Box sx={{ mb: 3 }}>
+        <DatosCuenta user={user} />
+      </Box>
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: 'repeat(2, minmax(0, 1fr))' }, alignItems: 'start' }}>
         <Accesos secciones={secciones} encendidos={permisosEncendidos(permisos)} onIr={navigate} />

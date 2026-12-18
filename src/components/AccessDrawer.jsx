@@ -304,7 +304,7 @@ const AccessDrawer = ({
     actor, usuarios = [], onDarDeBaja, onReactivar,
 }) => {
     const [activeTab, setActiveTab] = useState('datos');
-    const [form, setForm] = useState({ name: '', user: '', pass: '', type: '', active: '1', driver_id: '' });
+    const [form, setForm] = useState({ name: '', user: '', pass: '', type: '', active: '1', driver_id: '', correo: '', fecha_ingreso: '' });
     const [showPass, setShowPass] = useState(false);
     const { activeDrivers } = useFetchActiveDrivers();
 
@@ -313,7 +313,7 @@ const AccessDrawer = ({
 
     useEffect(() => {
         if (user) {
-            setForm({ name: user.name || '', user: user.user || '', pass: user.pass || '', type: user.type || '', active: user.active ?? '1', driver_id: user.driver_id || '' });
+            setForm({ name: user.name || '', user: user.user || '', pass: user.pass || '', type: user.type || '', active: user.active ?? '1', driver_id: user.driver_id || '', correo: user.correo || '', fecha_ingreso: String(user.fecha_ingreso || '').slice(0, 10) });
         }
     }, [user]);
 
@@ -415,6 +415,12 @@ const AccessDrawer = ({
                         <Stack spacing={2.5}>
                             <TextField label="Nombre" value={form.name} onChange={handleFormChange('name')} fullWidth size="small" />
                             <TextField label="Usuario" value={form.user} onChange={handleFormChange('user')} fullWidth size="small" />
+                            {!esOperador && (
+                                <>
+                                    <TextField label="Correo de la empresa" type="email" value={form.correo} onChange={handleFormChange('correo')} fullWidth size="small" placeholder="nombre@imaexpress.com" />
+                                    <TextField label="Fecha de entrada" type="date" value={form.fecha_ingreso} onChange={handleFormChange('fecha_ingreso')} fullWidth size="small" slotProps={{ inputLabel: { shrink: true } }} />
+                                </>
+                            )}
                             <TextField
                                 label="Contraseña" type={showPass ? 'text' : 'password'} value={form.pass} onChange={handleFormChange('pass')} fullWidth size="small" placeholder="Dejar vacío para no cambiar" helperText="Solo completa si deseas cambiar la contraseña"
                                 InputProps={{ endAdornment: (<InputAdornment position="end"><IconButton onClick={() => setShowPass(prev => !prev)} edge="end" size="small">{showPass ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}</IconButton></InputAdornment>) }}

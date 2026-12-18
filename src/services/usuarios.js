@@ -14,3 +14,5 @@ export const darDeBaja = (userId, motivo) =>
 
 export const reactivarUsuario = (userId) =>
   pedirFeatures({ op: 'reactivar_usuario', user_id: userId });
+
+export const obtenerMiPerfil = async () => (await pedirFeatures({ op: 'mi_perfil' })).perfil;

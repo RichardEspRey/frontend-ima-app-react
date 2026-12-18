@@ -29,3 +29,41 @@ export const seccionesConAcceso = (menu, permisos, esAdmin, soloConPermiso = new
   }, []);
 
 export const permisosEncendidos = (permisos) => Object.values(permisos || {}).filter((valor) => valor === true).length;
+
+const ROLES = { admin: 'Administrador', administrador: 'Administrador', driver: 'Operador', operador: 'Operador' };
+
+export const nombreDeRol = (tipo) => {
+  const clave = String(tipo ?? '').trim().toLowerCase();
+  if (!clave) return 'Usuario';
+  return ROLES[clave] ?? 'Usuario';
+};
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+const partesDeFecha = (texto) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(texto ?? ''));
+  if (!m) return null;
+  const [anio, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (anio < 1900 || mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
+  return { anio, mes, dia };
+};
+
+export const fechaLarga = (texto) => {
+  const f = partesDeFecha(texto);
+  return f ? `${f.dia} de ${MESES[f.mes - 1]} de ${f.anio}` : null;
+};
+
+export const antiguedad = (texto, hoy = new Date()) => {
+  const f = partesDeFecha(texto);
+  if (!f) return null;
+  let meses = (hoy.getFullYear() - f.anio) * 12 + (hoy.getMonth() + 1 - f.mes);
+  if (hoy.getDate() < f.dia) meses -= 1;
+  if (meses < 0) return null;
+  if (meses === 0) return 'Menos de un mes';
+  const anios = Math.floor(meses / 12);
+  const resto = meses % 12;
+  const partes = [];
+  if (anios > 0) partes.push(`${anios} ${anios === 1 ? 'año' : 'años'}`);
+  if (resto > 0) partes.push(`${resto} ${resto === 1 ? 'mes' : 'meses'}`);
+  return partes.join(' y ');
+};

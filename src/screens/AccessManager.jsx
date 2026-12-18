@@ -169,6 +169,10 @@ const ProfileAccessManager = () => {
             formData.append('type', data.type); formData.append('active', data.active);
             formData.append('driver_id', data.type === 'Driver' ? data.driver_id : '');
             if (data.pass) formData.append('pass', data.pass);
+            if (data.type !== 'Driver') {
+                formData.append('correo', String(data.correo || '').trim());
+                formData.append('fecha_ingreso', data.fecha_ingreso || '');
+            }
             const res = await fetch(`${apiHost}/features.php`, { method: 'POST', body: formData });
             const response = await res.json();
             if (response.status === 'success') {
