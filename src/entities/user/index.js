@@ -14,7 +14,7 @@ export {
   arbolMovil,
 } from "./model/usuario"
 
-export { iniciales, seccionesConAcceso, permisosEncendidos, nombreDeRol, gestionaAccesos, fechaLarga, antiguedad } from "./model/perfil"
+export { iniciales, seccionesConAcceso, permisosEncendidos, nombreDeRol, fechaLarga, antiguedad } from "./model/perfil"
 
 export {
   MINIMO_MOTIVO,

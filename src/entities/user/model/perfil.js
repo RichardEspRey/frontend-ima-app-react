@@ -68,34 +68,19 @@ const NOMBRES_VISIBLES = { admin: "Administrador", administrador: "Administrador
  * El nombre del rol que se le muestra a la persona: encabezado, Mi perfil y Gestor de
  * accesos.
  *
- * Como se acordó el 2026-12-17: es «Administrador» el tipo `Admin` y también quien entra
- * al Gestor de accesos (permiso `gestor_accesos_drivers`); el resto del personal es
- * «Usuario» y los conductores «Operador». Es solo de pantalla: no es el rol canónico de
+ * Como se acordó el 2026-12-17: solo el tipo `Admin` es «Administrador»; el resto del
+ * personal es «Usuario» aunque tenga el Gestor de accesos de operadores, y los
+ * conductores son «Operador». Es solo de pantalla: no es el rol canónico de
  * `shared/auth/roles` (que decide permisos) ni cambia nada en la base.
  *
  * @param {?string} tipo Valor crudo de `Users_credentials.type`.
- * @param {object} [opciones] Ajustes.
- * @param {boolean} [opciones.gestionaAccesos] Si la persona entra al Gestor de accesos.
  * @returns {string} «Administrador», «Operador» o «Usuario».
  *
  * @example
  * nombreDeRol("Administrativo") // "Usuario"
- * nombreDeRol("Administrativo", { gestionaAccesos: true }) // "Administrador"
  */
-export function nombreDeRol(tipo, { gestionaAccesos = false } = {}) {
-  const clave = String(tipo ?? "").trim().toLowerCase()
-  const rol = NOMBRES_VISIBLES[clave] ?? "Usuario"
-  return rol === "Usuario" && gestionaAccesos ? "Administrador" : rol
-}
-
-/**
- * Lee el «entra al Gestor de accesos» como venga: `true` de la sesión, o `1`/`"1"` de PHP.
- *
- * @param {*} valor El permiso o la columna `gestiona_accesos`.
- * @returns {boolean} Si lo tiene.
- */
-export function gestionaAccesos(valor) {
-  return valor === true || valor === 1 || valor === "1"
+export function nombreDeRol(tipo) {
+  return NOMBRES_VISIBLES[String(tipo ?? "").trim().toLowerCase()] ?? "Usuario"
 }
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]

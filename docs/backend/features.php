@@ -244,9 +244,7 @@ switch ($op) {
         }
     break;
 
-    // Mi perfil (2026-12-17): los datos de la cuenta de quien pide (_usuario).
-    // get_users manda además `gestiona_accesos` (1 si tiene el Gestor de accesos de
-    // operadores): la app muestra como Administrador a los Admin y a ellos.
+    // Mi perfil (2026-12-17): los datos de la cuenta de quien pide (_usuario)
     case 'mi_perfil':
         try {
             $id = actorDeLaPeticion();
@@ -281,14 +279,7 @@ switch ($op) {
 
             $stmt = $db->query("
                 SELECT uc.id, uc.driver_id, uc.name, uc.user, uc.pass, uc.type, uc.active,
-                       uc.correo, uc.fecha_ingreso,
-                       EXISTS (
-                           SELECT 1 FROM user_feature_flags uff
-                             JOIN features f ON f.feature_id = uff.feature_id
-                            WHERE uff.user_id = uc.id AND uff.enabled = 1
-                              AND f.feature_key = 'gestor_accesos_drivers'
-                       ) AS gestiona_accesos,
-                       uc.baja_fecha, uc.baja_por, uc.baja_motivo, b.name AS baja_por_nombre
+                       uc.correo, uc.fecha_ingreso, uc.baja_fecha, uc.baja_por, uc.baja_motivo, b.name AS baja_por_nombre
                 FROM Users_credentials uc
                 LEFT JOIN Users_credentials b ON b.id = uc.baja_por
                 ORDER BY uc.name

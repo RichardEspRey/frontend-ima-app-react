@@ -9,8 +9,7 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy"
 import LogoutIcon from "@mui/icons-material/Logout"
 import ComputerOutlinedIcon from "@mui/icons-material/ComputerOutlined"
 import { version } from "../../../package.json"
-import { antiguedad, fechaLarga, gestionaAccesos, iniciales, nombreDeRol, useMiPerfil } from "../../entities/user"
-import { GESTOR_ACCESOS_DRIVERS } from "../../config/menuConfig"
+import { antiguedad, fechaLarga, iniciales, nombreDeRol, useMiPerfil } from "../../entities/user"
 import { API_BASE } from "../../shared/config/env"
 import {
   CARD_SX, CHIP_INFO_SX, CHIP_SX, COLOR, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX, TINTE,
@@ -207,10 +206,7 @@ const Aplicacion = () => {
 export default function PerfilPage() {
   const user = useAuthStore((estado) => estado.user)
   const logout = useAuthStore((estado) => estado.logout)
-  const permisos = useAuthStore((estado) => estado.userPermissions)
-  const rol = nombreDeRol(user?.tipo_usuario, {
-    gestionaAccesos: gestionaAccesos(permisos?.[GESTOR_ACCESOS_DRIVERS.featureKey]),
-  })
+  const rol = nombreDeRol(user?.tipo_usuario)
 
   return (
     <Box sx={PAGE_SHELL_SX}>

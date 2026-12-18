@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { normalizarRol, NOMBRE_ROL } from "../../../shared/auth/roles"
-import { gestionaAccesos, nombreDeRol } from "./perfil"
+import { nombreDeRol } from "./perfil"
 
 /**
  * Valores de `type` que la API acepta al crear o editar un usuario.
@@ -158,7 +158,6 @@ export const esquemaUsuario = z.object({
   active: z.coerce.number().catch(1),
   correo: z.string().nullable().catch(null),
   fecha_ingreso: z.string().nullable().catch(null),
-  gestiona_accesos: z.coerce.number().catch(0),
   driver_id: z
     .union([z.null(), z.undefined(), idDePhp])
     .transform((v) => (v === undefined ? null : v))
@@ -205,7 +204,7 @@ export function normalizarUsuarios(filas) {
       continue
     }
     const rol = normalizarRol(resultado.data.type)
-    const rolVisible = nombreDeRol(resultado.data.type, { gestionaAccesos: gestionaAccesos(resultado.data.gestiona_accesos) })
+    const rolVisible = nombreDeRol(resultado.data.type)
     usuarios.push({ ...resultado.data, rol, nombreRol: NOMBRE_ROL[rol], rolVisible })
   }
 
