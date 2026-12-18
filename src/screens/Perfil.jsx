@@ -1,31 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import {
-  Avatar, Box, Button, Chip, CircularProgress, IconButton, List, ListItemButton, ListItemText, Paper, Stack, Tooltip, Typography,
+  Avatar, Box, Button, Chip, CircularProgress, IconButton, Paper, Stack, Tooltip, Typography,
 } from '@mui/material';
 import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import LogoutIcon from '@mui/icons-material/Logout';
-import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined';
-import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
-import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import ComputerOutlinedIcon from '@mui/icons-material/ComputerOutlined';
 import { toast } from 'react-toastify';
 import { version } from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
-import { useAvisosStore } from '../store/useAvisosStore';
-import { SOLO_CON_PERMISO, menuItemsConfig } from '../config/menuConfig';
-import { obtenerMisKpis } from '../services/kpis';
-import { formatoValor, resumenKpi, textoMeta, mesCorto } from '../utils/kpis';
-import { COLORES_ESTADO } from '../components/Kpis/coloresKpi';
-import { antiguedad, fechaLarga, iniciales, nombreDeRol, permisosEncendidos, seccionesConAcceso } from '../utils/perfil';
+import { antiguedad, fechaLarga, iniciales, nombreDeRol } from '../utils/perfil';
 import { obtenerMiPerfil } from '../services/usuarios';
-import {
-  EVENTO_NOTIFICACIONES_LOCALES, leerIds, llaveOcultas, restaurarOcultas,
-} from '../utils/notificacionesLocales';
 import {
   CARD_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX,
 } from '../styles/estilosTabla';
@@ -178,152 +165,6 @@ const DatosCuenta = ({ user }) => {
   );
 };
 
-const Accesos = ({ secciones, encendidos, onIr }) => (
-  <Tarjeta
-    icono={<KeyOutlinedIcon fontSize="small" />}
-    tinte="#eff6ff"
-    color="#1d4ed8"
-    titulo="Tus accesos"
-    subtitulo={`${secciones.length} ${secciones.length === 1 ? 'sección' : 'secciones'} · ${encendidos} ${encendidos === 1 ? 'permiso' : 'permisos'} encendidos`}
-  >
-    {secciones.length === 0 ? (
-      <Typography variant="body2" color="#94a3b8">Todavía no tienes secciones asignadas.</Typography>
-    ) : (
-      <List disablePadding sx={{ mx: -1, maxHeight: 360, overflowY: 'auto' }}>
-        {secciones.map((s) => (
-          <ListItemButton key={s.nombre} onClick={() => onIr(s.ruta)} sx={{ borderRadius: 2, py: 0.75 }}>
-            <ListItemText
-              primary={s.nombre}
-              secondary={s.partes.length > 0 ? s.partes.join(' · ') : null}
-              slotProps={{
-                primary: { variant: 'body2', fontWeight: 700, color: '#0f172a' },
-                secondary: { variant: 'caption', color: '#94a3b8', noWrap: true },
-              }}
-            />
-            <ChevronRightIcon fontSize="small" sx={{ color: '#cbd5e1' }} />
-          </ListItemButton>
-        ))}
-      </List>
-    )}
-    <Typography variant="caption" color="#94a3b8">
-      Los accesos los reparte quien administra el Gestor de accesos.
-    </Typography>
-  </Tarjeta>
-);
-
-const Indicadores = ({ onIr }) => {
-  const [kpis, setKpis] = useState(null);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let vigente = true;
-    obtenerMisKpis()
-      .then((lista) => { if (vigente) setKpis(lista); })
-      .catch((err) => {
-        if (!vigente) return;
-        setError(err.message || 'No se pudieron cargar tus indicadores.');
-        setKpis([]);
-      });
-    return () => { vigente = false; };
-  }, []);
-
-  let contenido;
-  if (kpis === null) {
-    contenido = <CircularProgress size={20} sx={{ alignSelf: 'center', my: 2 }} />;
-  } else if (error) {
-    contenido = <Typography variant="body2" color="#b91c1c">{error}</Typography>;
-  } else if (kpis.length === 0) {
-    contenido = <Typography variant="body2" color="#94a3b8">No tienes indicadores asignados.</Typography>;
-  } else {
-    contenido = (
-      <Stack spacing={1}>
-        {kpis.map((kpi) => {
-          const { anterior } = resumenKpi(kpi);
-          const color = anterior ? COLORES_ESTADO[anterior.estado] : COLORES_ESTADO.sin_meta;
-          return (
-            <Stack key={kpi.clave} direction="row" alignItems="center" spacing={1.5} sx={{ py: 0.5 }}>
-              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: color.barra, flexShrink: 0 }} />
-              <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                <Typography variant="body2" fontWeight={700} color="#0f172a" noWrap>{kpi.nombre}</Typography>
-                <Typography variant="caption" color="#94a3b8">{textoMeta(kpi)}</Typography>
-              </Box>
-              {anterior && (
-                <Box sx={{ textAlign: 'right' }}>
-                  <Typography variant="body2" fontWeight={800} color={color.texto} sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                    {formatoValor(anterior.valor, kpi.decimales)} {kpi.unidad}
-                  </Typography>
-                  <Typography variant="caption" color="#94a3b8">{mesCorto(anterior.mes)}</Typography>
-                </Box>
-              )}
-            </Stack>
-          );
-        })}
-      </Stack>
-    );
-  }
-
-  return (
-    <Tarjeta
-      icono={<InsightsOutlinedIcon fontSize="small" />}
-      tinte="#f0fdf4"
-      color="#15803d"
-      titulo="Tus indicadores"
-      subtitulo="El último mes cerrado de cada uno"
-      accion={kpis?.length > 0 && (
-        <Button size="small" onClick={() => onIr('/home')} sx={{ textTransform: 'none', fontWeight: 700 }}>
-          Ver en Inicio
-        </Button>
-      )}
-    >
-      {contenido}
-    </Tarjeta>
-  );
-};
-
-const Notificaciones = ({ userId }) => {
-  const avisos = useAvisosStore((e) => e.avisos);
-  const [ocultas, setOcultas] = useState(() => leerIds(llaveOcultas(userId)).size);
-
-  useEffect(() => {
-    const releer = () => setOcultas(leerIds(llaveOcultas(userId)).size);
-    releer();
-    window.addEventListener(EVENTO_NOTIFICACIONES_LOCALES, releer);
-    return () => window.removeEventListener(EVENTO_NOTIFICACIONES_LOCALES, releer);
-  }, [userId]);
-
-  const sinLeer = avisos.filter((a) => !a.leida).length;
-
-  return (
-    <Tarjeta
-      icono={<NotificationsNoneIcon fontSize="small" />}
-      tinte="#fef3c7"
-      color="#b45309"
-      titulo="Notificaciones"
-      subtitulo="Lo leído y lo que quitas se guarda en esta computadora"
-    >
-      <Stack direction="row" spacing={4}>
-        <Dato etiqueta="Sin leer" valor={sinLeer} />
-        <Dato etiqueta="En la campana" valor={avisos.length} />
-        <Dato etiqueta="Quitadas" valor={ocultas} />
-      </Stack>
-      <Box>
-        <Button
-          variant="outlined"
-          size="small"
-          disabled={ocultas === 0}
-          onClick={() => {
-            restaurarOcultas(userId);
-            toast.success('Las notificaciones que quitaste volvieron a la campana.');
-          }}
-          sx={{ ...GHOST_BTN_SX, py: 0.6, px: 1.75 }}
-        >
-          Volver a mostrar las que quité
-        </Button>
-      </Box>
-    </Tarjeta>
-  );
-};
-
 const Aplicacion = () => {
   const puedeBuscar = typeof window !== 'undefined' && typeof window.electron?.checkForUpdates === 'function';
 
@@ -359,16 +200,8 @@ const Aplicacion = () => {
 };
 
 const Perfil = () => {
-  const navigate = useNavigate();
   const user = useAuthStore((e) => e.user);
-  const permisos = useAuthStore((e) => e.userPermissions);
   const logout = useAuthStore((e) => e.logout);
-
-  const esAdmin = String(user?.tipo_usuario || '').toLowerCase() === 'admin';
-  const secciones = useMemo(
-    () => seccionesConAcceso(menuItemsConfig, permisos, esAdmin, SOLO_CON_PERMISO),
-    [permisos, esAdmin]
-  );
 
   return (
     <Box sx={PAGE_SHELL_SX}>
@@ -408,17 +241,9 @@ const Perfil = () => {
         </Button>
       </Paper>
 
-      <Box sx={{ mb: 3 }}>
+      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 2fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <DatosCuenta user={user} />
-      </Box>
-
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: 'repeat(2, minmax(0, 1fr))' }, alignItems: 'start' }}>
-        <Accesos secciones={secciones} encendidos={permisosEncendidos(permisos)} onIr={navigate} />
-        <Stack spacing={3}>
-          <Indicadores onIr={navigate} />
-          <Notificaciones userId={user?.id} />
-          <Aplicacion />
-        </Stack>
+        <Aplicacion />
       </Box>
     </Box>
   );
