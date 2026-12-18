@@ -23,6 +23,7 @@ import { TEXTOS } from './welcomeTextos';
 import { agruparAvisosPorFamilia } from '../utils/avisosHome';
 import { obtenerMisKpis } from '../services/kpis';
 import TarjetaKpi from '../components/Kpis/TarjetaKpi';
+import { MESES_EN_INICIO } from '../utils/kpis';
 
 import logoWhite from '../assets/images/logo_white.png';
 
@@ -319,7 +320,7 @@ const PanelIndicadores = () => {
     contenido = vacio('Sin indicadores asignados', 'Cuando te asignen KPIs en el Gestor de KPIs aparecerán aquí, mes por mes.');
   } else {
     contenido = kpis.map((kpi) => (
-      <TarjetaKpi key={kpi.clave} kpi={kpi} />
+      <TarjetaKpi key={kpi.clave} kpi={kpi} meses={MESES_EN_INICIO} />
     ));
   }
 
@@ -327,7 +328,7 @@ const PanelIndicadores = () => {
     <Box sx={{ ...COLUMNA_SX, ...ESCALONADO_SX, position: { lg: 'sticky' }, top: { lg: 16 } }}>
       <Stack direction="row" alignItems="baseline" justifyContent="space-between" sx={{ px: 0.5, mb: -0.5 }}>
         <Typography variant="overline" sx={SECTION_LABEL_SX}>Indicadores</Typography>
-        <Typography variant="caption" color="#94a3b8" fontWeight={600}>Últimos 12 meses</Typography>
+        <Typography variant="caption" color="#94a3b8" fontWeight={600}>Últimos {MESES_EN_INICIO} meses</Typography>
       </Stack>
       {contenido}
     </Box>

@@ -56,6 +56,14 @@ export const estadoMes = (valor, meta, sentido, enCurso = false) => {
   return cumple ? ESTADO_MES.CUMPLE : ESTADO_MES.EN_CURSO;
 };
 
+export const MESES_EN_INICIO = 5;
+
+export const conUltimosMeses = (kpi, cuantos) => {
+  if (!kpi || !Number.isInteger(cuantos) || cuantos <= 0) return kpi;
+  const serie = kpi.serie ?? [];
+  return serie.length <= cuantos ? kpi : { ...kpi, serie: serie.slice(-cuantos) };
+};
+
 export const mesesConEstado = (kpi) => {
   const serie = kpi?.serie ?? [];
   return serie.map((m, i) => ({
@@ -120,13 +128,13 @@ export const textoSinFecha = (kpi) => {
   if (cuentaEtapas(kpi)) {
     return {
       corto: `${total} ${total === 1 ? 'etapa' : 'etapas'} sin fecha`,
-      detalle: `${total === 1 ? 'Una etapa con carga' : `${total} etapas con carga`} de estos 12 meses no ${total === 1 ? 'tiene' : 'tienen'} fecha de carga ni de entrega, así que no ${total === 1 ? 'entra' : 'entran'} en ninguna barra. Captura la fecha en la etapa para que cuenten.`,
+      detalle: `${total === 1 ? 'Una etapa con carga' : `${total} etapas con carga`} de los últimos 12 meses no ${total === 1 ? 'tiene' : 'tienen'} fecha de carga ni de entrega, así que no ${total === 1 ? 'entra' : 'entran'} en ninguna barra. Captura la fecha en la etapa para que cuenten.`,
     };
   }
   const fecha = nombreBaseFecha(kpi?.base_fecha, kpi);
   return {
     corto: `${total} ${total === 1 ? 'viaje' : 'viajes'} sin fecha de ${fecha}`,
-    detalle: `${total === 1 ? 'Un viaje completado' : `${total} viajes completados`} de estos 12 meses no ${total === 1 ? 'tiene' : 'tienen'} fecha de ${fecha}, así que no ${total === 1 ? 'entra' : 'entran'} en ninguna barra. Captura la fecha en el viaje para que cuenten.`,
+    detalle: `${total === 1 ? 'Un viaje completado' : `${total} viajes completados`} de los últimos 12 meses no ${total === 1 ? 'tiene' : 'tienen'} fecha de ${fecha}, así que no ${total === 1 ? 'entra' : 'entran'} en ninguna barra. Captura la fecha en el viaje para que cuenten.`,
   };
 };
 

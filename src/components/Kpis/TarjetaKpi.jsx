@@ -1,5 +1,5 @@
 import { Box, Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
-import { ESTADO_MES, SENTIDO, formatoValor, mesCorto, mesLargo, resumenKpi, textoMeta, textoSinFecha } from '../../utils/kpis';
+import { ESTADO_MES, SENTIDO, conUltimosMeses, formatoValor, mesCorto, mesLargo, resumenKpi, textoMeta, textoSinFecha } from '../../utils/kpis';
 import { COLORES_ESTADO as COLORES } from './coloresKpi';
 
 const ALTO_GRAFICA = 96;
@@ -58,7 +58,7 @@ const Barras = ({ kpi, meses }) => {
             variant="caption"
             color={m.enCurso ? '#0f172a' : '#94a3b8'}
             fontWeight={m.enCurso ? 800 : 600}
-            sx={{ flex: 1, textAlign: 'center', fontSize: '0.62rem', lineHeight: 1.2, visibility: i % 2 === meses.length % 2 ? 'hidden' : 'visible' }}
+            sx={{ flex: 1, textAlign: 'center', fontSize: '0.62rem', lineHeight: 1.2, visibility: meses.length > 6 && i % 2 === meses.length % 2 ? 'hidden' : 'visible' }}
           >
             {mesCorto(m.mes).split(' ')[0]}
           </Typography>
@@ -68,7 +68,8 @@ const Barras = ({ kpi, meses }) => {
   );
 };
 
-const TarjetaKpi = ({ kpi }) => {
+const TarjetaKpi = ({ kpi: completo, meses: cuantos }) => {
+  const kpi = conUltimosMeses(completo, cuantos);
   const { meses, actual, anterior, cumplidos, evaluados } = resumenKpi(kpi);
   const colorActual = COLORES[actual?.estado ?? ESTADO_MES.SIN_META];
   const colorAnterior = anterior ? COLORES[anterior.estado] : null;
