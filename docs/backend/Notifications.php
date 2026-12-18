@@ -17,6 +17,7 @@ include_once 'conexion.php';
 // getDisponibles   · quiénes todavía no lo reciben
 // suscribir        · da de alta a alguien en un aviso
 // desuscribir      · lo da de baja
+// getComentariosViaje · comentarios de etapas que se subieron o cambiaron (2026-12-17)
 //
 // Solo leen y escriben `notif_suscriptores` (SQL 010). No usan procedimientos ni
 // tocan las tablas de los BL. Los avisos en sí no se guardan en el servidor: los
@@ -36,7 +37,33 @@ $CATEGORIAS_DE_AVISO = [
     'doc_por_vencer',
     'doc_vencido',
     'doc_semanal',
+    'viaje_comentario',
 ];
+
+// ── Comentarios de los viajes (2026-12-17) ──────────────────────────────────
+// Salen de la bitácora: los triggers de `trip_stages` guardan cada alta y cada cambio con
+// el registro antes y después. Un aviso es una etapa que se dio de alta con comentario, o
+// a la que se le cambió el comentario por uno que no está vacío. Así cuenta lo que se
+// guarde desde la web, el móvil o cualquier otro lado, y se sabe quién y cuándo. En un
+// cambio la bitácora solo guarda las columnas que cambiaron, así que el viaje y el número de
+// etapa se toman de `trip_stages`.
+
+define('DIAS_DE_COMENTARIOS', 14);
+define('MAXIMO_DE_COMENTARIOS', 100);
+
+function textoDeComentario($registro) {
+    if (!is_array($registro) || !array_key_exists('comments', $registro) || $registro['comments'] === null) return '';
+    return trim((string)$registro['comments']);
+}
+
+function nomenclaturaDeViaje($viaje) {
+    $partes = [$viaje['trip_number'], $viaje['country_code']];
+    if ((string)$viaje['is_transnational'] === '1' && $viaje['transnational_number'] !== null && $viaje['movement_number'] !== null) {
+        $partes[] = $viaje['transnational_number'] . 'T' . $viaje['movement_number'];
+    }
+    $partes[] = $viaje['trip_year'];
+    return implode('-', array_filter($partes, function ($p) { return $p !== null && $p !== ''; }));
+}
 
 // Las personas que pueden recibir avisos: las cuentas de la oficina. Los operadores
 // entran por el móvil y no ven la campana.
@@ -317,6 +344,82 @@ switch ($option) {
             echo json_encode([
                 "status" => "error",
                 "message" => "Error al obtener los avisos del usuario: " . $e->getMessage()
+            ]);
+        }
+
+        exit();
+    break;
+
+    // Campana: comentarios de etapas subidos o cambiados en los últimos 14 días.
+    case 'getComentariosViaje':
+        header("Content-Type: application/json; charset=utf-8");
+
+        try {
+            $database = new Conexion();
+            $db = $database->getConnection();
+            $db->exec("SET NAMES utf8mb4");
+
+            $desde = gmdate('Y-m-d H:i:s', time() - DIAS_DE_COMENTARIOS * 86400);
+            $stmt = $db->prepare("
+                SELECT c.id, c.fecha_utc, c.usuario_id, c.registro_id, c.operacion, c.antes, c.despues,
+                       uc.name AS autor, b.app, ts.trip_id AS etapa_trip_id, ts.stage_number AS etapa_numero
+                  FROM bitacora_cambios c
+             LEFT JOIN trip_stages ts ON ts.trip_stage_id = c.registro_id
+             LEFT JOIN bitacora b ON b.peticion = c.peticion
+             LEFT JOIN Users_credentials uc ON uc.id = c.usuario_id
+                 WHERE c.fecha_utc >= ? AND c.tabla = 'trip_stages' AND c.operacion IN ('I', 'U')
+              ORDER BY c.fecha_utc DESC, c.id DESC
+            ");
+            $stmt->execute([$desde]);
+
+            $comentarios = [];
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $fila) {
+                $antes = json_decode((string)$fila['antes'], true);
+                $despues = json_decode((string)$fila['despues'], true);
+                $nuevo = textoDeComentario($despues);
+                $anterior = $fila['operacion'] === 'U' ? textoDeComentario($antes) : '';
+                if ($nuevo === '' || $nuevo === $anterior) continue;
+                $comentarios[] = [
+                    'id'           => (string)$fila['id'],
+                    'fecha_utc'    => $fila['fecha_utc'],
+                    'trip_id'      => (string)($fila['etapa_trip_id'] ?? ($despues['trip_id'] ?? '')),
+                    'stage_id'     => (string)$fila['registro_id'],
+                    'stage_number' => (string)($fila['etapa_numero'] ?? ($despues['stage_number'] ?? '')),
+                    'comentario'   => mb_substr($nuevo, 0, 500),
+                    'anterior'     => mb_substr($anterior, 0, 500),
+                    'nuevo'        => $fila['operacion'] === 'I' || $anterior === '',
+                    'usuario_id'   => $fila['usuario_id'] === null ? null : (string)$fila['usuario_id'],
+                    'autor'        => $fila['autor'],
+                    'app'          => $fila['app'],
+                ];
+                if (count($comentarios) >= MAXIMO_DE_COMENTARIOS) break;
+            }
+
+            $ids = array_values(array_unique(array_filter(array_column($comentarios, 'trip_id'))));
+            $viajes = [];
+            if ($ids) {
+                $marcas = implode(',', array_fill(0, count($ids), '?'));
+                $stmtViajes = $db->prepare("
+                    SELECT trip_id, trip_number, country_code, trip_year, is_transnational,
+                           transnational_number, movement_number, status
+                      FROM trips WHERE trip_id IN ($marcas)
+                ");
+                $stmtViajes->execute($ids);
+                foreach ($stmtViajes->fetchAll(PDO::FETCH_ASSOC) as $v) $viajes[(string)$v['trip_id']] = $v;
+            }
+
+            foreach ($comentarios as &$c) {
+                $viaje = $viajes[$c['trip_id']] ?? null;
+                $c['nomenclatura'] = $viaje ? nomenclaturaDeViaje($viaje) : '';
+                $c['estatus_viaje'] = $viaje['status'] ?? null;
+            }
+            unset($c);
+
+            echo json_encode(["status" => "success", "comentarios" => $comentarios], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        } catch (Exception $e) {
+            echo json_encode([
+                "status" => "error",
+                "message" => "Error al obtener los comentarios de viajes: " . $e->getMessage()
             ]);
         }
 

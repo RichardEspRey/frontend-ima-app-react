@@ -159,3 +159,19 @@ export function hooksDeAviso(categoria) {
     },
   }
 }
+
+/**
+ * Los comentarios de etapa que se escribieron o cambiaron en los últimos 14 días.
+ *
+ * Salen de la bitácora (`trip_stages`), así que cuentan los que se guarden desde la web o
+ * desde el celular, con quién y cuándo (`fecha_utc`, en UTC).
+ *
+ * @endpoint POST Notifications.php · op=getComentariosViaje
+ * @param {object} [opciones] Ajustes de la petición.
+ * @param {AbortSignal} [opciones.signal] Señal de cancelación.
+ * @returns {Promise.<Array.<object>>} Los comentarios, del más nuevo al más viejo.
+ * @throws {ApiError} Si la petición falla.
+ */
+export async function obtenerComentariosViaje(opciones = {}) {
+  return postLista(ENDPOINTS.notificaciones, "getComentariosViaje", { campo: "comentarios", signal: opciones.signal })
+}

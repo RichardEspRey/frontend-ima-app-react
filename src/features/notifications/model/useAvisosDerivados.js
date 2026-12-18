@@ -13,6 +13,7 @@ import {
   useRecibeAvisoInspeccion,
 } from "../../../entities/maintenance-point"
 import {
+  avisosDeComentarios,
   avisosDeDespacho,
   avisosDeDiesel,
   avisosDeDocumentos,
@@ -26,6 +27,7 @@ import {
   corteDiario,
   corteSemanal,
   documentosConVencimiento,
+  obtenerComentariosViaje,
   recortarAvisos,
   resumenSemanalDeDocumentos,
   useMisCategorias,
@@ -155,6 +157,19 @@ export async function consultarAvisosDeDespacho({ usuario, signal }) {
 }
 
 /**
+ * Trae los comentarios de etapa recientes y los convierte en avisos, sin los de quien consulta.
+ *
+ * @param {object} parametros Datos de la consulta.
+ * @param {(string|number)} parametros.idUsuario Quién consulta.
+ * @param {AbortSignal} [parametros.signal] Señal de cancelación.
+ * @returns {Promise.<Array.<object>>} Los avisos de comentarios.
+ */
+export async function consultarAvisosDeComentarios({ idUsuario, signal }) {
+  const comentarios = await obtenerComentariosViaje({ signal })
+  return avisosDeComentarios(comentarios, { usuarioId: idUsuario })
+}
+
+/**
  * Trae los expedientes de IMA, Conductores, Camiones y Cajas y saca sus documentos con vencimiento.
  *
  * @param {object} [parametros] Datos de la consulta.
@@ -237,6 +252,7 @@ export function useAvisosDerivados() {
             recibeInspecciones: suscritoAInspecciones,
             veProgramacion: conSesion && can(PERMISOS.VIAJES_TAB_PROGRAMACION),
             veDespacho: conSesion && can(PERMISOS.VIAJES_TAB_DESPACHO),
+            veViajes: conSesion && can(PERMISOS.VIAJES_ADMIN),
             veSafety: conSesion && can(PERMISOS.SAFETY_GENERAL),
             veDocumentos:
               conSesion &&
@@ -252,6 +268,7 @@ export function useAvisosDerivados() {
   const recibeInspecciones = recibe(CATEGORIA_AVISO.SIN_FALLAS, CATEGORIA_AVISO.SIN_INSPECCION)
   const veProgramacion = recibe(CATEGORIA_AVISO.VIAJE_PROGRAMADO)
   const veDespacho = recibe(CATEGORIA_AVISO.VIAJE_DESPACHO, CATEGORIA_AVISO.VIAJE_DOCUMENTOS)
+  const veComentarios = recibe(CATEGORIA_AVISO.VIAJE_COMENTARIO)
   const veSafety = recibe(
     CATEGORIA_AVISO.SAFETY_LIBRO,
     CATEGORIA_AVISO.SAFETY_DIESEL,
@@ -330,6 +347,16 @@ export function useAvisosDerivados() {
     meta: { silencioso: true },
   })
 
+  const comentarios = useQuery({
+    queryKey: ["viajes", "avisos-comentarios", idUsuario],
+    queryFn: ({ signal }) => consultarAvisosDeComentarios({ idUsuario, signal }),
+    enabled: veComentarios,
+    refetchInterval: intervaloSegunVentana(INTERVALO_VIAJES_MS, INTERVALO_VIAJES_OCULTA_MS),
+    refetchIntervalInBackground: true,
+    staleTime: 0,
+    meta: { silencioso: true },
+  })
+
   const deMantenimiento = useMemo(() => {
     if (!recibeInspecciones) return []
     const conNomenclatura = (sinFallas.data ?? []).map((fila) => ({
@@ -359,6 +386,11 @@ export function useAvisosDerivados() {
         cargados: veProgramacion && programacion.isSuccess,
       },
       { id: "despacho", avisos: veDespacho ? (despacho.data ?? []) : [], cargados: veDespacho && despacho.isSuccess },
+      {
+        id: "comentarios",
+        avisos: veComentarios ? (comentarios.data ?? []) : [],
+        cargados: veComentarios && comentarios.isSuccess,
+      },
     ].map((fuente) => ({
       ...fuente,
       avisos: fuente.avisos.filter((aviso) => categorias.has(aviso.categoria)),
@@ -385,5 +417,8 @@ export function useAvisosDerivados() {
     veDespacho,
     despacho.data,
     despacho.isSuccess,
+    veComentarios,
+    comentarios.data,
+    comentarios.isSuccess,
   ])
 }

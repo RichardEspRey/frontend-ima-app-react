@@ -33,6 +33,7 @@ describe("CATEGORIAS_DE_AVISO", () => {
       "viaje_programado",
       "viaje_despacho",
       "viaje_documentos",
+      "viaje_comentario",
       "inspecciones",
       "sin_fallas",
       "sin_inspeccion",
@@ -99,8 +100,8 @@ describe("filtro de módulo", () => {
 
   it("ofrece Todos y una opción por módulo, con su cuenta", () => {
     expect(opcionesDeModulo().map((o) => o.etiqueta)).toEqual([
-      "Todos · 15",
-      "Viajes · 4",
+      "Todos · 16",
+      "Viajes · 5",
       "Reparaciones · 3",
       "Diesel · 2",
       "Safety · 3",

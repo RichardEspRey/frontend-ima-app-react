@@ -78,6 +78,14 @@ export const SECCIONES_DE_AVISO = [
           "Cuando se agregan documentos a un viaje en Despacho. Los que entran juntos van en un solo aviso, con los que siguen faltando.",
         ejemplo: { titulo: "2 documentos agregados 264-US-26", subtitulo: "MANIFIESTO, QR MANIFESTO" },
       },
+      {
+        ...deAviso(CATEGORIA_AVISO.VIAJE_COMENTARIO),
+        nombre: "Comentario de viaje",
+        corto: "Comentarios",
+        descripcion:
+          "Cuando alguien escribe o cambia el comentario de una etapa, desde la web o el celular. Los tuyos no te avisan.",
+        ejemplo: { titulo: "Comentario nuevo 651-US-26 · Etapa 3", subtitulo: "«Hora de descarga: 9:00-16:00»" },
+      },
     ],
   },
   {

@@ -15,6 +15,7 @@ import {
   Typography,
 } from "@mui/material"
 import BuildIcon from "@mui/icons-material/Build"
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline"
 import DescriptionIcon from "@mui/icons-material/Description"
 import EventAvailableIcon from "@mui/icons-material/EventAvailable"
 import EventBusyIcon from "@mui/icons-material/EventBusy"
@@ -60,6 +61,7 @@ const ASPECTO_POR_TIPO = {
   [TIPO_AVISO.DOC_POR_VENCER]: { icono: HourglassTopIcon, fondo: TINTE.AMBAR.fondo, texto: TINTE.AMBAR.texto },
   [TIPO_AVISO.DOC_VENCIDO]: { icono: EventBusyIcon, fondo: COLOR.PELIGRO_FONDO, texto: COLOR.PELIGRO },
   [TIPO_AVISO.DOC_SEMANAL]: { icono: SummarizeIcon, fondo: COLOR.RELLENO, texto: COLOR.TEXTO },
+  [TIPO_AVISO.COMENTARIO]: { icono: ChatBubbleOutlineIcon, fondo: COLOR.INFO_FONDO, texto: COLOR.INFO },
 }
 
 /**

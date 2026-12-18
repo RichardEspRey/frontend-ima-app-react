@@ -38,6 +38,7 @@ export const TIPO_AVISO = {
   DOC_POR_VENCER: "doc_por_vencer",
   DOC_VENCIDO: "doc_vencido",
   DOC_SEMANAL: "doc_semanal",
+  COMENTARIO: "comentario",
 }
 
 /**
@@ -62,6 +63,7 @@ export const CATEGORIA_AVISO = {
   DOC_POR_VENCER: "doc_por_vencer",
   DOC_VENCIDO: "doc_vencido",
   DOC_SEMANAL: "doc_semanal",
+  VIAJE_COMENTARIO: "viaje_comentario",
 }
 
 /**
@@ -78,9 +80,10 @@ export const CATEGORIA_AVISO = {
  * @param {boolean} acceso.veDespacho Si ve la pestaña Despacho.
  * @param {boolean} acceso.veSafety Si entra a Safety General.
  * @param {boolean} [acceso.veDocumentos] Si entra a algún módulo de IMA Manager.
+ * @param {boolean} [acceso.veViajes] Si entra al Administrador de viajes.
  * @returns {Set.<string>} Las categorías que le tocan.
  */
-export function categoriasPorDefecto({ veDiesel, recibeInspecciones, veProgramacion, veDespacho, veSafety, veDocumentos }) {
+export function categoriasPorDefecto({ veDiesel, recibeInspecciones, veProgramacion, veDespacho, veSafety, veDocumentos, veViajes }) {
   return new Set([
     ...(veDocumentos
       ? [CATEGORIA_AVISO.DOC_POR_VENCER, CATEGORIA_AVISO.DOC_VENCIDO, CATEGORIA_AVISO.DOC_SEMANAL]
@@ -89,6 +92,7 @@ export function categoriasPorDefecto({ veDiesel, recibeInspecciones, veProgramac
     ...(recibeInspecciones ? [CATEGORIA_AVISO.SIN_FALLAS, CATEGORIA_AVISO.SIN_INSPECCION] : []),
     ...(veProgramacion ? [CATEGORIA_AVISO.VIAJE_PROGRAMADO] : []),
     ...(veDespacho ? [CATEGORIA_AVISO.VIAJE_DESPACHO, CATEGORIA_AVISO.VIAJE_DOCUMENTOS] : []),
+    ...(veViajes ? [CATEGORIA_AVISO.VIAJE_COMENTARIO] : []),
     ...(veSafety
       ? [CATEGORIA_AVISO.SAFETY_LIBRO, CATEGORIA_AVISO.SAFETY_DIESEL, CATEGORIA_AVISO.SAFETY_PCMILLER]
       : []),
@@ -747,4 +751,68 @@ export function avisosDeDocumentos(viajes, base, ahora, pestana) {
 export function recortarAvisos(avisos, ahora, maximo = 60) {
   const limite = fechaLocal(new Date(ahora.getTime() - DIAS_DE_AVISO_DERIVADO * MILISEGUNDOS_POR_DIA))
   return avisos.filter((aviso) => String(aviso.created_at) >= limite).slice(0, maximo)
+}
+
+/**
+ * Cuánto texto del comentario se muestra en el aviso.
+ *
+ * @type {number}
+ */
+export const LARGO_COMENTARIO_AVISO = 140
+
+/**
+ * Pasa una fecha de la bitácora (UTC) a la hora de la oficina, con el formato de PHP.
+ *
+ * @param {string} fechaUtc `AAAA-MM-DD HH:mm:ss` en UTC.
+ * @param {string} [zona] Zona horaria.
+ * @returns {string} `AAAA-MM-DD HH:mm:ss` en esa zona, o `""` si no se entiende.
+ *
+ * @example
+ * fechaUtcALocal("2026-12-17 20:53:28") // "2026-12-17 14:53:28"
+ */
+export function fechaUtcALocal(fechaUtc, zona = ZONA_AVISOS) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(String(fechaUtc || ""))
+  if (!m) return ""
+  const r = relojEnZona(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])), zona)
+  return `${r.anio}-${dosDigitos(r.mes)}-${dosDigitos(r.dia)} ${dosDigitos(r.hora)}:${dosDigitos(r.minuto)}:${dosDigitos(r.segundo)}`
+}
+
+const recortar = (texto, largo) => {
+  const limpio = String(texto ?? "").replace(/\s+/g, " ").trim()
+  return limpio.length > largo ? `${limpio.slice(0, largo - 1).trimEnd()}…` : limpio
+}
+
+const autorDeComentario = (c) => {
+  if (c.autor) return c.autor
+  return String(c.app || "").toLowerCase().startsWith("movil") ? "Desde el celular" : "Sin usuario"
+}
+
+/**
+ * Un aviso por cada comentario de etapa que se escribió o cambió.
+ *
+ * Los da `Notifications.php` → `getComentariosViaje`, que los saca de la bitácora. A
+ * quien escribió el comentario no le avisa.
+ *
+ * @param {Array.<object>} comentarios Los comentarios de los últimos 14 días.
+ * @param {object} [opciones] Ajustes.
+ * @param {(string|number)} [opciones.usuarioId] Quién tiene la sesión.
+ * @returns {Array.<object>} Los avisos.
+ */
+export function avisosDeComentarios(comentarios, { usuarioId } = {}) {
+  return comentarios
+    .filter((c) => c.comentario && !(usuarioId && String(c.usuario_id) === String(usuarioId)))
+    .map((c) => {
+      const viaje = c.nomenclatura || (c.trip_id ? `viaje ${c.trip_id}` : "viaje")
+      const etapa = c.stage_number ? ` · Etapa ${c.stage_number}` : ""
+      return {
+        id: `comentario-${c.id}`,
+        categoria: CATEGORIA_AVISO.VIAJE_COMENTARIO,
+        tipo: TIPO_AVISO.COMENTARIO,
+        titulo: `${c.nuevo ? "Comentario nuevo" : "Comentario cambiado"} ${viaje}${etapa}`,
+        subtitulo: `«${recortar(c.comentario, LARGO_COMENTARIO_AVISO)}»`,
+        detalle: juntar([autorDeComentario(c), c.nuevo || !c.anterior ? "" : `Antes: «${recortar(c.anterior, 60)}»`]),
+        created_at: fechaUtcALocal(c.fecha_utc),
+        destino: { ruta: c.trip_id ? `/edit-trip/${c.trip_id}` : "/admin-trips" },
+      }
+    })
 }

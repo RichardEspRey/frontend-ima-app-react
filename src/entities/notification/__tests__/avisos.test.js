@@ -19,6 +19,8 @@ import {
   avisosDeVencimientos,
   corteSemanal,
   resumenSemanalDeDocumentos,
+  avisosDeComentarios,
+  fechaUtcALocal,
 } from '../model/avisos';
 
 describe('corteDiario', () => {
@@ -417,5 +419,49 @@ describe('avisos de documentos', () => {
       CATEGORIA_AVISO.DOC_VENCIDO,
       CATEGORIA_AVISO.DOC_SEMANAL,
     ]);
+  });
+});
+
+describe('avisos de comentarios de viaje', () => {
+  const base = {
+    id: '901', fecha_utc: '2026-12-17 20:53:28', trip_id: '651', stage_id: '2517', stage_number: '3',
+    comentario: 'Hora de descarga: 9:00-16:00', anterior: '', nuevo: true, usuario_id: '15', autor: 'Israel',
+    app: 'Desktop', nomenclatura: '651-US-26',
+  };
+
+  it('arma el aviso con el viaje, la etapa, el comentario y quién lo puso', () => {
+    const [aviso] = avisosDeComentarios([base], { usuarioId: '14' });
+    expect(aviso).toMatchObject({
+      id: 'comentario-901',
+      categoria: CATEGORIA_AVISO.VIAJE_COMENTARIO,
+      tipo: 'comentario',
+      titulo: 'Comentario nuevo 651-US-26 · Etapa 3',
+      subtitulo: '«Hora de descarga: 9:00-16:00»',
+      detalle: 'Israel',
+      destino: { ruta: '/edit-trip/651' },
+    });
+  });
+
+  it('la hora sale en la de la oficina, no en UTC', () => {
+    expect(fechaUtcALocal('2026-12-17 20:53:28')).toBe('2026-12-17 14:53:28');
+  });
+
+  it('un cambio dice qué decía antes', () => {
+    const [aviso] = avisosDeComentarios([{ ...base, nuevo: false, anterior: 'arrive', comentario: 'bison' }]);
+    expect(aviso.titulo).toBe('Comentario cambiado 651-US-26 · Etapa 3');
+    expect(aviso.detalle).toBe('Israel · Antes: «arrive»');
+  });
+
+  it('no avisa a quien escribió el comentario', () => {
+    expect(avisosDeComentarios([base], { usuarioId: '15' })).toEqual([]);
+  });
+
+  it('sin usuario dice si vino del celular', () => {
+    expect(avisosDeComentarios([{ ...base, autor: null, usuario_id: null, app: 'Movil' }])[0].detalle).toBe('Desde el celular');
+  });
+
+  it('lo recibe por omisión quien entra al Administrador de viajes', () => {
+    expect(categoriasPorDefecto({ veViajes: true }).has(CATEGORIA_AVISO.VIAJE_COMENTARIO)).toBe(true);
+    expect(categoriasPorDefecto({ veViajes: false }).has(CATEGORIA_AVISO.VIAJE_COMENTARIO)).toBe(false);
   });
 });

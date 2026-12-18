@@ -35,6 +35,9 @@ export {
   avisosDeProgramacion,
   avisosDeDespacho,
   avisosDeDocumentos,
+  avisosDeComentarios,
+  fechaUtcALocal,
+  LARGO_COMENTARIO_AVISO,
   documentosDeViaje,
   nombreDeDocumento,
   recortarAvisos,
@@ -50,6 +53,7 @@ export {
   suscribirAAviso,
   desuscribirDeAviso,
   hooksDeAviso,
+  obtenerComentariosViaje,
 } from "./api/suscripciones"
 
 export {
