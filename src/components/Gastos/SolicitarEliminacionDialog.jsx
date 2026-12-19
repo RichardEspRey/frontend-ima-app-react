@@ -5,6 +5,7 @@ import {
 import { toast } from 'react-toastify';
 import { LARGO_MAXIMO_MOTIVO, MOTIVOS_SUGERIDOS, validarMotivo } from '../../utils/solicitudesGastos';
 import { solicitarEliminacion } from '../../services/solicitudesGastos';
+import { DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX, DIALOG_TITLE_SX, GHOST_BTN_SX } from '../../styles/estilosTabla';
 
 const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
   const [motivo, setMotivo] = useState('');
@@ -36,12 +37,14 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
   };
 
   return (
-    <Dialog open={Boolean(gasto)} onClose={enviando ? undefined : onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ fontWeight: 800, pb: 0.5 }}>Solicitar eliminar el gasto #{gasto?.id_gasto}</DialogTitle>
-      <DialogContent>
-        <Typography variant="body2" color="#64748b" sx={{ mb: 2 }}>
+    <Dialog open={Boolean(gasto)} onClose={enviando ? undefined : onClose} fullWidth maxWidth="sm" PaperProps={{ sx: DIALOG_PAPER_SX }}>
+      <DialogTitle sx={DIALOG_TITLE_SX}>
+        <Typography variant="h6" fontWeight={800} color="#0f172a">Solicitar eliminar el gasto #{gasto?.id_gasto}</Typography>
+        <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
           El gasto no se borra todavía: quien revisa los gastos verá tu motivo y lo aprobará o rechazará. Te llegará un aviso con la respuesta.
         </Typography>
+      </DialogTitle>
+      <DialogContent sx={DIALOG_CONTENT_SX}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
           {MOTIVOS_SUGERIDOS.map((sugerido) => (
             <Chip
@@ -50,7 +53,7 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
               size="small"
               variant="outlined"
               onClick={() => { setMotivo((actual) => (actual.trim() ? `${actual.trim()}. ${sugerido}` : sugerido)); setError(''); }}
-              sx={{ fontWeight: 600 }}
+              sx={{ fontWeight: 600, bgcolor: '#fff' }}
             />
           ))}
         </Stack>
@@ -65,18 +68,19 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
           fullWidth
           autoFocus
           error={Boolean(error)}
+          sx={{ bgcolor: '#fff' }}
           helperText={error || `${motivo.trim().length}/${LARGO_MAXIMO_MOTIVO}`}
         />
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2.5 }}>
-        <Button onClick={onClose} disabled={enviando} sx={{ textTransform: 'none', fontWeight: 600, color: '#475569' }}>
+      <DialogActions sx={DIALOG_ACTIONS_SX}>
+        <Button variant="outlined" onClick={onClose} disabled={enviando} sx={GHOST_BTN_SX}>
           Cancelar
         </Button>
         <Button
           variant="contained"
           onClick={enviar}
           disabled={enviando}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, bgcolor: '#b45309', boxShadow: 'none', '&:hover': { bgcolor: '#92400e' } }}
+          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3, py: 1.1, bgcolor: '#b45309', boxShadow: 'none', '&:hover': { bgcolor: '#92400e', boxShadow: 'none' } }}
         >
           {enviando ? 'Enviando…' : 'Enviar solicitud'}
         </Button>

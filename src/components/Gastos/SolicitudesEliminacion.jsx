@@ -1,23 +1,43 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
-  Paper, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography,
+  Paper, Stack, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Tooltip, Typography,
 } from '@mui/material';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import DoNotDisturbOnOutlinedIcon from '@mui/icons-material/DoNotDisturbOnOutlined';
-import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
 import { toast } from 'react-toastify';
 import { aprobarSolicitud, listarSolicitudes, resolverSolicitud } from '../../services/solicitudesGastos';
-import { resumenDeGasto } from '../../utils/solicitudesGastos';
+import { LARGO_MAXIMO_MOTIVO } from '../../utils/solicitudesGastos';
 import { fechaUtcALocal } from '../../utils/avisos';
+import {
+  CELL_MUTED_SX, CELL_STRONG_SX, CELL_SX, CHIP_DANGER_SX, CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_WARN_SX,
+  DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX, DIALOG_TITLE_SX, GHOST_BTN_SX,
+  HEADER_CELL_SX, HEADER_ROW_SX, TABLE_CONTAINER_SX, TABS_WRAPPER_SX, TAB_SX,
+} from '../../styles/estilosTabla';
 
-const CHIP_ESTADO = {
-  pendiente: { label: 'Pendiente', sx: { bgcolor: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' } },
-  aprobada: { label: 'Aprobada · eliminado', sx: { bgcolor: '#f0fdf4', color: '#15803d', border: '1px solid #bbf7d0' } },
-  rechazada: { label: 'Rechazada', sx: { bgcolor: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0' } },
+const ESTADO = {
+  pendiente: { label: 'Pendiente', sx: CHIP_WARN_SX },
+  aprobada: { label: 'Aprobada · eliminado', sx: CHIP_OK_SX },
+  rechazada: { label: 'Rechazada', sx: CHIP_NEUTRO_SX },
+};
+
+const PESTANAS = [
+  { id: 'pendiente', etiqueta: 'Pendientes', vacio: 'No hay solicitudes pendientes.' },
+  { id: 'resueltas', etiqueta: 'Resueltas · 30 días', vacio: 'No hay solicitudes resueltas en los últimos 30 días.' },
+];
+
+const BTN_PELIGRO_SX = {
+  fontWeight: 700, borderRadius: 2, textTransform: 'none', boxShadow: 'none', px: 2, py: 0.75, whiteSpace: 'nowrap',
+  bgcolor: '#b91c1c', '&:hover': { bgcolor: '#991b1b', boxShadow: 'none' },
 };
 
 const horaCorta = (utc) => fechaUtcALocal(utc).slice(0, 16);
+
+const montoDe = (gasto) => {
+  if (gasto?.monto === null || gasto?.monto === undefined) return '—';
+  const valor = Number(gasto.monto).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `$${valor} ${gasto.moneda === 'MXN' ? 'MXN' : 'USD'}`;
+};
 
 const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
   const [nota, setNota] = useState('');
@@ -32,47 +52,52 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
       if (aprobar) await aprobarSolicitud(solicitud, usuarioId, nota);
       else await resolverSolicitud(solicitud.id, 'rechazar', nota);
       toast.success(aprobar ? `Gasto #${solicitud.id_gasto} eliminado.` : 'Solicitud rechazada.');
-      onHecho();
       onClose();
     } catch (err) {
       toast.error(err.message);
-      onHecho();
     } finally {
+      onHecho();
       setGuardando(false);
     }
   };
 
   return (
-    <Dialog open={Boolean(solicitud)} onClose={guardando ? undefined : onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ fontWeight: 800, pb: 0.5 }}>
-        {aprobar ? `¿Eliminar el gasto #${solicitud?.id_gasto}?` : `¿Rechazar la solicitud del gasto #${solicitud?.id_gasto}?`}
-      </DialogTitle>
-      <DialogContent>
-        <Typography variant="body2" color="#64748b" sx={{ mb: 2 }}>
+    <Dialog open={Boolean(solicitud)} onClose={guardando ? undefined : onClose} fullWidth maxWidth="sm" PaperProps={{ sx: DIALOG_PAPER_SX }}>
+      <DialogTitle sx={DIALOG_TITLE_SX}>
+        <Typography variant="h6" fontWeight={800} color="#0f172a">
+          {aprobar ? `¿Eliminar el gasto #${solicitud?.id_gasto}?` : `¿Rechazar la solicitud del gasto #${solicitud?.id_gasto}?`}
+        </Typography>
+        <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
           {aprobar
             ? 'Se elimina igual que con el botón de borrar: se revierte el stock que haya sumado al inventario y deja de aparecer en la lista.'
             : 'El gasto se queda como está. A quien lo pidió le llega un aviso con tu nota.'}
         </Typography>
+      </DialogTitle>
+      <DialogContent sx={DIALOG_CONTENT_SX}>
+        {solicitud && (
+          <Box sx={{ mb: 2, pl: 1.5, borderLeft: '3px solid #fde68a' }}>
+            <Typography variant="body2" color="#0f172a" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{solicitud.motivo}</Typography>
+            <Typography variant="caption" color="#94a3b8">{solicitud.solicitante || 'Sin nombre'} · {horaCorta(solicitud.solicitado_en)}</Typography>
+          </Box>
+        )}
         <TextField
           id="nota-revision"
           label={aprobar ? 'Nota (opcional)' : 'Por qué se rechaza (opcional)'}
           value={nota}
-          onChange={(e) => setNota(e.target.value.slice(0, 500))}
+          onChange={(e) => setNota(e.target.value.slice(0, LARGO_MAXIMO_MOTIVO))}
           multiline
           minRows={2}
           fullWidth
+          sx={{ bgcolor: '#fff' }}
         />
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2.5 }}>
-        <Button onClick={onClose} disabled={guardando} sx={{ textTransform: 'none', fontWeight: 600, color: '#475569' }}>Cancelar</Button>
+      <DialogActions sx={DIALOG_ACTIONS_SX}>
+        <Button variant="outlined" onClick={onClose} disabled={guardando} sx={GHOST_BTN_SX}>Cancelar</Button>
         <Button
           variant="contained"
           onClick={confirmar}
           disabled={guardando}
-          sx={{
-            textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none',
-            bgcolor: aprobar ? '#b91c1c' : '#0f172a', '&:hover': { bgcolor: aprobar ? '#991b1b' : '#1e293b' },
-          }}
+          sx={aprobar ? { ...BTN_PELIGRO_SX, py: 1.1, px: 3 } : { ...BTN_PELIGRO_SX, py: 1.1, px: 3, bgcolor: '#0f172a', '&:hover': { bgcolor: '#1e293b' } }}
         >
           {guardando ? 'Guardando…' : aprobar ? 'Sí, eliminar' : 'Rechazar'}
         </Button>
@@ -81,114 +106,152 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
   );
 };
 
-const Tarjeta = ({ s, onAprobar, onRechazar }) => {
-  const estado = CHIP_ESTADO[s.estado] || CHIP_ESTADO.pendiente;
-  const pendiente = s.estado === 'pendiente';
-  return (
-    <Paper elevation={0} sx={{ p: 2.5, borderRadius: 2, border: '1px solid #e2e8f0' }}>
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} justifyContent="space-between" alignItems={{ md: 'center' }}>
-        <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-            <Typography variant="subtitle1" fontWeight={800} color="#0f172a">Gasto #{s.id_gasto}</Typography>
-            <Chip size="small" label={estado.label} sx={{ height: 22, fontWeight: 700, fontSize: '0.7rem', ...estado.sx }} />
-            {pendiente && s.gasto?.eliminado && (
-              <Chip size="small" label="El gasto ya no está en la lista" sx={{ height: 22, fontWeight: 700, fontSize: '0.7rem', bgcolor: '#fef2f2', color: '#b91c1c' }} />
-            )}
-          </Stack>
-          <Typography variant="body2" color="#475569" sx={{ mt: 0.25 }}>{resumenDeGasto(s.gasto) || 'Sin datos del gasto'}</Typography>
-          <Box sx={{ mt: 1.5, pl: 1.5, borderLeft: '3px solid #fde68a' }}>
-            <Typography variant="body2" color="#0f172a" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{s.motivo}</Typography>
-            <Typography variant="caption" color="#94a3b8">{s.solicitante || 'Sin nombre'} · {horaCorta(s.solicitado_en)}</Typography>
-          </Box>
-          {!pendiente && (
-            <Typography variant="caption" color="#64748b" sx={{ display: 'block', mt: 1 }}>
-              {s.estado === 'aprobada' ? 'Aprobó' : 'Rechazó'} {s.revisor || 'alguien'} · {horaCorta(s.revisado_en)}
-              {s.nota_revision ? ` · «${s.nota_revision}»` : ''}
-            </Typography>
-          )}
-        </Box>
-        {pendiente && (
-          <Stack direction="row" spacing={1} flexShrink={0}>
-            <Button
-              variant="outlined"
-              startIcon={<DoNotDisturbOnOutlinedIcon />}
-              onClick={() => onRechazar(s)}
-              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, color: '#334155', borderColor: '#cbd5e1' }}
-            >
-              Rechazar
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<CheckCircleOutlineIcon />}
-              onClick={() => onAprobar(s)}
-              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none', bgcolor: '#b91c1c', '&:hover': { bgcolor: '#991b1b' } }}
-            >
-              {s.gasto?.eliminado ? 'Marcar aprobada' : 'Aprobar y eliminar'}
-            </Button>
-          </Stack>
-        )}
-      </Stack>
-    </Paper>
-  );
-};
-
 const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
-  const [vista, setVista] = useState('pendiente');
-  const [lista, setLista] = useState(null);
+  const [pestana, setPestana] = useState('pendiente');
+  const [listas, setListas] = useState({ pendiente: null, resueltas: null });
   const [error, setError] = useState('');
   const [decidiendo, setDecidiendo] = useState({ solicitud: null, decision: null });
 
   const cargar = useCallback(async () => {
     setError('');
     try {
-      setLista(await listarSolicitudes(vista === 'pendiente' ? 'pendiente' : 'resueltas'));
+      const [pendiente, resueltas] = await Promise.all([listarSolicitudes('pendiente'), listarSolicitudes('resueltas')]);
+      setListas({ pendiente, resueltas });
     } catch (err) {
       setError(err.message);
-      setLista([]);
+      setListas({ pendiente: [], resueltas: [] });
     }
-  }, [vista]);
+  }, []);
 
-  useEffect(() => { setLista(null); cargar(); }, [cargar]);
+  useEffect(() => { cargar(); }, [cargar]);
 
   const alTerminar = () => { cargar(); onCambio?.(); };
+  const lista = listas[pestana];
+  const esPendiente = pestana === 'pendiente';
+  const columnas = 7;
 
   return (
     <Box>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }} flexWrap="wrap" gap={1}>
-        <Typography variant="body2" color="#64748b">
-          {vista === 'pendiente'
-            ? 'Revisa cada solicitud: si procede, apruébala y el gasto se elimina; si no, recházala.'
-            : 'Solicitudes resueltas en los últimos 30 días.'}
-        </Typography>
-        <ToggleButtonGroup size="small" exclusive value={vista} onChange={(_, v) => v && setVista(v)}>
-          <ToggleButton value="pendiente" sx={{ textTransform: 'none', fontWeight: 600, px: 2 }}>Pendientes</ToggleButton>
-          <ToggleButton value="resueltas" sx={{ textTransform: 'none', fontWeight: 600, px: 2 }}>Resueltas</ToggleButton>
-        </ToggleButtonGroup>
-      </Stack>
-
-      {lista === null ? (
-        <Stack alignItems="center" sx={{ py: 6 }}><CircularProgress size={26} /></Stack>
-      ) : error ? (
-        <Typography color="#b91c1c" variant="body2">{error}</Typography>
-      ) : lista.length === 0 ? (
-        <Paper elevation={0} sx={{ py: 6, textAlign: 'center', border: '1px dashed #e2e8f0', borderRadius: 2, bgcolor: '#fff' }}>
-          <InboxOutlinedIcon sx={{ fontSize: 36, color: '#cbd5e1' }} />
-          <Typography variant="body2" color="#94a3b8" sx={{ mt: 1 }}>
-            {vista === 'pendiente' ? 'No hay solicitudes pendientes.' : 'No hay solicitudes resueltas en los últimos 30 días.'}
-          </Typography>
-        </Paper>
-      ) : (
-        <Stack spacing={1.5}>
-          {lista.map((s) => (
-            <Tarjeta
-              key={s.id}
-              s={s}
-              onAprobar={(sol) => setDecidiendo({ solicitud: sol, decision: 'aprobar' })}
-              onRechazar={(sol) => setDecidiendo({ solicitud: sol, decision: 'rechazar' })}
+      <Box sx={TABS_WRAPPER_SX}>
+        <Tabs
+          value={pestana}
+          onChange={(_e, valor) => setPestana(valor)}
+          TabIndicatorProps={{ sx: { display: 'none' } }}
+          sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
+        >
+          {PESTANAS.map((p) => (
+            <Tab
+              key={p.id}
+              value={p.id}
+              disableRipple
+              sx={TAB_SX}
+              label={listas[p.id] === null ? p.etiqueta : `${p.etiqueta} · ${listas[p.id].length}`}
             />
           ))}
-        </Stack>
+        </Tabs>
+      </Box>
+
+      {error && (
+        <Typography color="#b91c1c" variant="body2" sx={{ mb: 2 }}>{error}</Typography>
       )}
+
+      <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+        <Table size="small">
+          <TableHead>
+            <TableRow sx={HEADER_ROW_SX}>
+              <TableCell sx={HEADER_CELL_SX}>Gasto #</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Proveedor / descripción</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Monto</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, minWidth: 240 }}>Motivo</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Solicitó</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>{esPendiente ? 'Estatus' : 'Resolución'}</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>{esPendiente ? 'Acciones' : 'Revisó'}</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {lista === null ? (
+              <TableRow>
+                <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}><CircularProgress size={28} /></TableCell>
+              </TableRow>
+            ) : lista.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
+                  <Typography color="#94a3b8" variant="body2">{PESTANAS.find((p) => p.id === pestana).vacio}</Typography>
+                </TableCell>
+              </TableRow>
+            ) : (
+              lista.map((s) => {
+                const estado = ESTADO[s.estado] || ESTADO.pendiente;
+                return (
+                  <TableRow key={s.id} hover sx={{ verticalAlign: 'top' }}>
+                    <TableCell>
+                      <Typography variant="body2" sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>#{s.id_gasto}</Typography>
+                      <Typography variant="caption" sx={CELL_MUTED_SX}>{s.gasto?.fecha || '—'}</Typography>
+                    </TableCell>
+                    <TableCell sx={{ maxWidth: 220 }}>
+                      <Typography variant="body2" sx={CELL_SX} noWrap title={s.gasto?.proveedor || s.gasto?.descripcion || ''}>
+                        {s.gasto?.proveedor || s.gasto?.descripcion || '—'}
+                      </Typography>
+                      {esPendiente && s.gasto?.eliminado && (
+                        <Chip size="small" label="Ya no está en la lista" sx={{ ...CHIP_DANGER_SX, mt: 0.5 }} />
+                      )}
+                    </TableCell>
+                    <TableCell align="right">
+                      <Typography variant="body2" sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{montoDe(s.gasto)}</Typography>
+                    </TableCell>
+                    <TableCell sx={{ maxWidth: 360 }}>
+                      <Typography variant="body2" sx={{ ...CELL_SX, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{s.motivo}</Typography>
+                    </TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                      <Typography variant="body2" sx={CELL_SX}>{s.solicitante || '—'}</Typography>
+                      <Typography variant="caption" sx={CELL_MUTED_SX}>{horaCorta(s.solicitado_en)}</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Chip size="small" label={estado.label} sx={estado.sx} />
+                      {!esPendiente && s.nota_revision && (
+                        <Tooltip title={s.nota_revision}>
+                          <Typography variant="caption" sx={{ ...CELL_MUTED_SX, display: 'block', mt: 0.5, maxWidth: 200 }} noWrap>
+                            «{s.nota_revision}»
+                          </Typography>
+                        </Tooltip>
+                      )}
+                    </TableCell>
+                    <TableCell align="center">
+                      {esPendiente ? (
+                        <Stack direction="row" spacing={1} justifyContent="center">
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            startIcon={<DoNotDisturbOnOutlinedIcon />}
+                            onClick={() => setDecidiendo({ solicitud: s, decision: 'rechazar' })}
+                            sx={{ ...GHOST_BTN_SX, px: 1.5, py: 0.6, whiteSpace: 'nowrap' }}
+                          >
+                            Rechazar
+                          </Button>
+                          <Button
+                            size="small"
+                            variant="contained"
+                            startIcon={<CheckCircleOutlineIcon />}
+                            onClick={() => setDecidiendo({ solicitud: s, decision: 'aprobar' })}
+                            sx={BTN_PELIGRO_SX}
+                          >
+                            {s.gasto?.eliminado ? 'Marcar aprobada' : 'Aprobar y eliminar'}
+                          </Button>
+                        </Stack>
+                      ) : (
+                        <Box sx={{ whiteSpace: 'nowrap', textAlign: 'left' }}>
+                          <Typography variant="body2" sx={CELL_SX}>{s.revisor || '—'}</Typography>
+                          <Typography variant="caption" sx={CELL_MUTED_SX}>{horaCorta(s.revisado_en)}</Typography>
+                        </Box>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
 
       <Decision
         solicitud={decidiendo.solicitud}
