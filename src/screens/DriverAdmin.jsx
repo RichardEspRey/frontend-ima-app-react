@@ -11,6 +11,8 @@ import RequirementConfigModal from '../components/DriverAdmin/RequirementConfigM
 import DriverMasterFormModal from '../components/DriverAdmin/DriverMasterFormModal';
 
 import { useAuthStore } from '../store/useAuthStore';
+import HistorialDialog from '../components/HistorialDialog';
+import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from '../utils/historial';
 import { obtenerCalificaciones } from '../services/encuestas';
 import DialogoCalificacion from '../components/Encuestas/DialogoCalificacion';
 import { indicePorSujeto } from '../utils/encuestas';
@@ -25,6 +27,7 @@ const DriverAdmin = () => {
   const [configFields, setConfigFields] = useState([]);
   const [calificaciones, setCalificaciones] = useState(() => new Map());
   const [calificando, setCalificando] = useState(null);
+  const [historialOperador, setHistorialOperador] = useState(null);
   const [search, setSearch] = useState('');
   
   // Paginación y Vistas
@@ -49,7 +52,8 @@ const DriverAdmin = () => {
   const [driverData, setDriverData] = useState({});
   const [driverDocs, setDriverDocs] = useState({});
 
-  const { user } = useAuthStore();
+  const { user, userPermissions } = useAuthStore();
+  const veHistorial = userPermissions?.[PERMISO_HISTORIAL] === true;
   const isAdmin = user?.tipo_usuario?.toLowerCase() === 'admin';
 
   // ==========================================
@@ -266,6 +270,14 @@ const DriverAdmin = () => {
           openDriverEditor={openDriverEditor} handleOpenBaja={handleOpenBaja}
           calificaciones={calificaciones}
           onVerCalificacion={setCalificando}
+          onHistorial={veHistorial ? setHistorialOperador : undefined}
+      />
+
+      <HistorialDialog
+          entidad={historialOperador ? ENTIDAD_HISTORIAL.OPERADOR : null}
+          id={historialOperador?.driver_id}
+          titulo={historialOperador?.nombre || 'Operador'}
+          onClose={() => setHistorialOperador(null)}
       />
 
       <DialogoCalificacion

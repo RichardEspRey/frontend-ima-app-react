@@ -37,6 +37,8 @@ import Swal from 'sweetalert2';
 
 import { TripRow } from '../../components/TripRow';
 import { useAuthStore } from '../../store/useAuthStore';
+import HistorialDialog from '../../components/HistorialDialog';
+import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from '../../utils/historial';
 import { useViajesFiltrosStore } from '../../store/useViajesFiltrosStore';
 import ModalCajaExterna from '../../components/ModalCajaExterna';
 import RoadRepairModal from '../../components/RoadRepairModal';
@@ -123,6 +125,8 @@ const ADMIN_COLUMN_USERS = new Set(['Osvaldo']);
 
 const TripAdmin = () => {
     const { userPermissions, user } = useAuthStore();
+    const veHistorial = userPermissions?.[PERMISO_HISTORIAL] === true;
+    const [historialViaje, setHistorialViaje] = useState(null);
     const isAdmin = user?.tipo_usuario?.toLowerCase() === 'admin' || user?.name === 'Blanca';
     const canSpecialEdit = SPECIAL_EDIT_USERS.has(user?.name);
     const veColumnaAdmin = isAdmin || ADMIN_COLUMN_USERS.has(user?.name);
@@ -1145,6 +1149,7 @@ const TripAdmin = () => {
                                                 onSummary={handleSummary}
                                                 onOpenRoadRepair={setRepairModalTrip}
                                                 onOpenInspection={setInspectionModalTrip}
+                                                onHistorial={veHistorial ? setHistorialViaje : undefined}
                                             />
                                         );
                                     })
@@ -1467,6 +1472,13 @@ const TripAdmin = () => {
             />
 
             {dialogoEncuesta}
+
+            <HistorialDialog
+                entidad={historialViaje ? ENTIDAD_HISTORIAL.VIAJE : null}
+                id={historialViaje?.trip_id}
+                titulo={`Viaje ${historialViaje?.trip_number || ''}`.trim()}
+                onClose={() => setHistorialViaje(null)}
+            />
         </Box>
     );
 };

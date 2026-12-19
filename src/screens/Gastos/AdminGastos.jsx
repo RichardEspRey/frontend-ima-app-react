@@ -39,6 +39,8 @@ import SolicitudesEliminacion from '../../components/Gastos/SolicitudesEliminaci
 import { obtenerIdsConSolicitud } from '../../services/solicitudesGastos';
 import { PESTANA_SOLICITUDES, puedeEliminarGastos } from '../../utils/solicitudesGastos';
 import { TABS_WRAPPER_SX, TAB_SX } from '../../styles/estilosTabla';
+import HistorialDialog from '../../components/HistorialDialog';
+import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from '../../utils/historial';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -85,6 +87,8 @@ const AdminGastos = () => {
   const [pestana, setPestana] = useState(location.state?.pestana === PESTANA_SOLICITUDES ? PESTANA_SOLICITUDES : 'gastos');
   const [idsConSolicitud, setIdsConSolicitud] = useState(() => new Set());
   const [gastoASolicitar, setGastoASolicitar] = useState(null);
+  const [historialGasto, setHistorialGasto] = useState(null);
+  const veHistorial = userPermissions?.[PERMISO_HISTORIAL] === true;
 
   const cargarSolicitudes = async () => {
     try {
@@ -621,6 +625,7 @@ const AdminGastos = () => {
                   puedeSolicitar
                   solicitudPendiente={idsConSolicitud.has(String(g.id_gasto))}
                   onSolicitar={setGastoASolicitar}
+                  onHistorial={veHistorial ? setHistorialGasto : undefined}
                 />
               ))
             )}
@@ -662,6 +667,13 @@ const AdminGastos = () => {
 
       </>
       )}
+
+      <HistorialDialog
+        entidad={historialGasto ? ENTIDAD_HISTORIAL.GASTO : null}
+        id={historialGasto?.id_gasto}
+        titulo={`Gasto #${historialGasto?.id_gasto ?? ''}`}
+        onClose={() => setHistorialGasto(null)}
+      />
 
       <SolicitarEliminacionDialog
         gasto={gastoASolicitar}

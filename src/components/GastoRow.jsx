@@ -9,6 +9,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import DeleteSweepOutlinedIcon from '@mui/icons-material/DeleteSweepOutlined';
 import HourglassTopIcon from '@mui/icons-material/HourglassTop';
+import HistoryIcon from '@mui/icons-material/History';
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
@@ -30,7 +31,7 @@ const MICRO_LABEL_SX = {
   color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem',
 };
 
-const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado, puedeSolicitar = false, solicitudPendiente = false, onSolicitar }) => {
+const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado, puedeSolicitar = false, solicitudPendiente = false, onSolicitar, onHistorial }) => {
   const [open, setOpen] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const { user } = useAuthStore();
@@ -174,6 +175,23 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
               <EditIcon fontSize="small" />
             </IconButton>
           </Tooltip>
+
+          {onHistorial && (
+            <Tooltip title="Historial">
+              <IconButton
+                size="small"
+                onClick={() => onHistorial(gasto)}
+                aria-label="Historial"
+                sx={{
+                  ml: 0.5,
+                  color: '#475569', border: '1px solid #e2e8f0', borderRadius: 1.5,
+                  '&:hover': { bgcolor: '#0f172a', color: '#fff', borderColor: '#0f172a' },
+                }}
+              >
+                <HistoryIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
 
           {puedeEliminar && (
             <Tooltip title="Eliminar gasto">

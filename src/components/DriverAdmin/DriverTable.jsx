@@ -7,6 +7,7 @@ import WarningIcon from '@mui/icons-material/Warning';
 import ErrorIcon from '@mui/icons-material/Error';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline'; 
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import HistoryIcon from '@mui/icons-material/History';
 import CalificacionChip from '../Encuestas/CalificacionChip';
 
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -32,7 +33,7 @@ const renderDocIcon = (req, val) => {
     );
 };
 
-const RowActions = ({ driver, openDriverEditor, handleOpenBaja }) => {
+const RowActions = ({ driver, openDriverEditor, handleOpenBaja, onHistorial }) => {
     const [anchorEl, setAnchorEl] = useState(null);
     const open = Boolean(anchorEl);
     const handleClick = (event) => setAnchorEl(event.currentTarget);
@@ -47,6 +48,11 @@ const RowActions = ({ driver, openDriverEditor, handleOpenBaja }) => {
                 <MenuItem onClick={() => { handleClose(); openDriverEditor(driver); }}>
                     <EditOutlinedIcon sx={{ mr: 1, fontSize: 'small' }} /> Editar
                 </MenuItem>
+                {onHistorial && (
+                    <MenuItem onClick={() => { handleClose(); onHistorial(driver); }}>
+                        <HistoryIcon sx={{ mr: 1, fontSize: 'small' }} /> Historial
+                    </MenuItem>
+                )}
                 {/* Mostramos el botón de Baja solo si el conductor está activo */}
                 {(driver.estado || 'Activo') === 'Activo' && (
                     <MenuItem onClick={() => { handleClose(); handleOpenBaja(driver); }} sx={{ color: 'error.main' }}>
@@ -58,7 +64,7 @@ const RowActions = ({ driver, openDriverEditor, handleOpenBaja }) => {
     );
 };
 
-const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openDriverEditor, handleOpenBaja, calificaciones = new Map(), onVerCalificacion }) => {
+const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openDriverEditor, handleOpenBaja, calificaciones = new Map(), onVerCalificacion, onHistorial }) => {
     const handleChangePage = (event, newPage) => setPage(newPage);
     const handleChangeRowsPerPage = (event) => {
         setRowsPerPage(parseInt(event.target.value, 10));
@@ -116,6 +122,7 @@ const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rows
                                         driver={driver} 
                                         openDriverEditor={openDriverEditor} 
                                         handleOpenBaja={handleOpenBaja} 
+                                        onHistorial={onHistorial}
                                     />
                                 </TableCell>
                             </TableRow>

@@ -14,6 +14,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import BuildIcon from '@mui/icons-material/Build';
 import AssignmentLateIcon from '@mui/icons-material/AssignmentLate';
 import SummarizeIcon from '@mui/icons-material/Summarize';
+import HistoryIcon from '@mui/icons-material/History';
 
 import dayjs from 'dayjs';
 import 'dayjs/locale/es';
@@ -35,7 +36,7 @@ dayjs.locale('es');
 export const TripRow = ({
   trip, isCompletedTab, onEdit, onFinalize, onAlmostOver, onReactivate, onSpecialEdit, isAdmin, canSpecialEdit, canManageInvoice, getDocumentUrl,
   showDocsColumn = false, isDespachoTab = false, documentosFaltantes = 0, documentosFaltantesLista = [],
-  onSalida, colSpanOverride, isUpcomingTab = false, isEnRutaTab = false, onDelete, onSummary,
+  onSalida, colSpanOverride, isUpcomingTab = false, isEnRutaTab = false, onDelete, onSummary, onHistorial,
   onOpenRoadRepair, onOpenInspection,
 }) => {
 
@@ -273,6 +274,12 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
                 <ListItemIcon><AssignmentLateIcon fontSize="small" color="info" /></ListItemIcon>
                 <ListItemText>Inspección Operativa</ListItemText>
               </MenuItem>
+              {onHistorial && (
+                <MenuItem onClick={() => { setQuickMenuAnchor(null); onHistorial(trip); }}>
+                  <ListItemIcon><HistoryIcon fontSize="small" /></ListItemIcon>
+                  <ListItemText>Historial</ListItemText>
+                </MenuItem>
+              )}
             </Menu>
           </Box>
         </TableCell>
