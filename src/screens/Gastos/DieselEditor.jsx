@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Grid, TextField, InputAdornment } from '@mui/material';
 import Swal from 'sweetalert2';
-import { CargandoEditor, EditorShell, ResumenRegistro, TarjetaEditor, TicketsGaleria } from '../../components/EditorRegistro';
+import { CargandoEditor, EditorShell, EvidenciasEditables, ResumenRegistro, TarjetaEditor } from '../../components/EditorRegistro';
+import { extensionDe, planDeEvidencias, separarArchivos, textoDeCambios } from '../../utils/evidencias';
+import { quitarEvidenciasDiesel, subirEvidenciasDiesel } from '../../services/evidencias';
 import { INPUT_SX } from '../../styles/estilosTabla';
 
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -26,6 +28,54 @@ const DieselEditor = () => {
   const { id, trip_id } = useParams();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [quitados, setQuitados] = useState(() => new Set());
+  const [nuevos, setNuevos] = useState([]);
+  const nuevosRef = useRef(nuevos);
+  nuevosRef.current = nuevos;
+
+  useEffect(() => () => nuevosRef.current.forEach((n) => URL.revokeObjectURL(n.vista)), []);
+
+  const crearNuevos = (archivos, reemplazaA = null) => {
+    const { aceptados, rechazados } = separarArchivos(archivos);
+    if (rechazados.length) Swal.fire({ icon: 'warning', title: 'Archivos no aceptados', text: rechazados.join(' ') });
+    return aceptados.map((archivo, i) => ({
+      clave: `${Date.now()}-${i}-${archivo.name}`,
+      archivo,
+      vista: URL.createObjectURL(archivo),
+      ext: extensionDe(archivo.name),
+      reemplazaA,
+    }));
+  };
+
+  const quitarEvidencia = (id) => setQuitados((prev) => new Set(prev).add(String(id)));
+
+  const restaurarEvidencia = (id) => {
+    setQuitados((prev) => { const sig = new Set(prev); sig.delete(String(id)); return sig; });
+    setNuevos((prev) => {
+      prev.filter((n) => n.reemplazaA === String(id)).forEach((n) => URL.revokeObjectURL(n.vista));
+      return prev.filter((n) => n.reemplazaA !== String(id));
+    });
+  };
+
+  const reemplazarEvidencia = (id, archivos) => {
+    const [nuevo] = crearNuevos(Array.from(archivos || []).slice(0, 1), String(id));
+    if (!nuevo) return;
+    quitarEvidencia(id);
+    setNuevos((prev) => [...prev.filter((n) => n.reemplazaA !== String(id)), nuevo]);
+  };
+
+  const agregarEvidencias = (archivos) => {
+    const lista = crearNuevos(archivos);
+    if (lista.length) setNuevos((prev) => [...prev, ...lista]);
+  };
+
+  const descartarNuevo = (clave) => {
+    const nuevo = nuevos.find((n) => n.clave === clave);
+    if (!nuevo) return;
+    URL.revokeObjectURL(nuevo.vista);
+    setNuevos((prev) => prev.filter((n) => n.clave !== clave));
+    if (nuevo.reemplazaA) setQuitados((prev) => { const sig = new Set(prev); sig.delete(nuevo.reemplazaA); return sig; });
+  };
 
   const [formData, setFormData] = useState({
     id: '',
@@ -100,6 +150,24 @@ const DieselEditor = () => {
       const result = await response.json();
 
       if (result.status === "success" && result.row?.[0]?.resp == 1) {
+        const plan = planDeEvidencias({ tickets, quitados: [...quitados], nuevos });
+        if (plan.hayCambios) {
+          try {
+            await subirEvidenciasDiesel({ registroId: formData.id, tripId: formData.trip_id, archivos: plan.subir });
+            await quitarEvidenciasDiesel({ tripId: formData.trip_id, ids: plan.borrar });
+          } catch (errorEvidencia) {
+            await Swal.fire({
+              icon: "warning",
+              title: "Datos guardados, evidencia incompleta",
+              text: `Los datos de la carga se guardaron, pero hubo un problema con ${textoDeCambios(plan)}: ${errorEvidencia.message} Revisa la evidencia que quedó.`,
+            });
+            nuevos.forEach((n) => URL.revokeObjectURL(n.vista));
+            setNuevos([]);
+            setQuitados(new Set());
+            fetchAllData();
+            return;
+          }
+        }
         await Swal.fire({
           icon: "success",
           title: "¡Éxito!",
@@ -229,7 +297,7 @@ const DieselEditor = () => {
     <EditorShell
       seccion="Gastos · Diesel"
       titulo="Diesel Log Editor"
-      descripcion="Corrige los datos de esta carga. Los tickets que subió el operador están a la derecha."
+      descripcion="Corrige los datos de esta carga. A la derecha puedes quitar, reemplazar o agregar tickets."
       onCancelar={cancelar}
       onEliminar={eliminar}
       onGuardar={actualizar}
@@ -310,7 +378,16 @@ const DieselEditor = () => {
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
-          <TicketsGaleria tickets={tickets} />
+          <EvidenciasEditables
+            tickets={tickets}
+            quitados={quitados}
+            nuevos={nuevos}
+            onQuitar={quitarEvidencia}
+            onRestaurar={restaurarEvidencia}
+            onReemplazar={reemplazarEvidencia}
+            onAgregar={agregarEvidencias}
+            onDescartarNuevo={descartarNuevo}
+          />
         </Grid>
       </Grid>
     </EditorShell>
