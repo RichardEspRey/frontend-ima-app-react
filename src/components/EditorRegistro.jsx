@@ -85,45 +85,6 @@ export const ResumenRegistro = ({ datos }) => (
   </Paper>
 );
 
-export const TicketsGaleria = ({ tickets }) => (
-  <TarjetaEditor
-    titulo="Tickets y evidencia"
-    extra={<Chip size="small" label={`${tickets.length} ${tickets.length === 1 ? 'archivo' : 'archivos'}`} sx={CHIP_NEUTRO_SX} />}
-  >
-    {tickets.length === 0 ? (
-      <Box sx={{ py: 5, textAlign: 'center', border: '1px dashed #e2e8f0', borderRadius: 2, bgcolor: '#f8fafc' }}>
-        <DescriptionOutlinedIcon sx={{ color: '#cbd5e1', fontSize: 36 }} />
-        <Typography variant="body2" color="#94a3b8" sx={{ mt: 1 }}>Este registro no tiene tickets adjuntos.</Typography>
-      </Box>
-    ) : (
-      <PhotoProvider>
-        <Grid container spacing={1.5}>
-          {tickets.map((item) => (
-            <Grid key={item.id} size={{ xs: 6, sm: 4 }}>
-              <Card variant="outlined" sx={{ borderRadius: 2, borderColor: '#e2e8f0', overflow: 'hidden', '&:hover': { borderColor: '#cbd5e1', boxShadow: '0 4px 12px rgba(15,23,42,0.08)' } }}>
-                {ES_IMAGEN.includes(item.ext) ? (
-                  <PhotoView src={item.url}>
-                    <CardMedia component="img" height="120" image={item.url} alt={`Ticket ${item.id}`} sx={{ objectFit: 'cover', cursor: 'zoom-in' }} />
-                  </PhotoView>
-                ) : (
-                  <CardActionArea href={item.url} target="_blank" rel="noreferrer">
-                    <Stack alignItems="center" justifyContent="center" spacing={0.5} sx={{ height: 120, bgcolor: '#f8fafc' }}>
-                      <DescriptionOutlinedIcon sx={{ fontSize: 34, color: '#b91c1c' }} />
-                      <Typography variant="caption" fontWeight={600} color="#475569">
-                        {(item.ext || 'archivo').toUpperCase()} · Ver
-                      </Typography>
-                    </Stack>
-                  </CardActionArea>
-                )}
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      </PhotoProvider>
-    )}
-  </TarjetaEditor>
-);
-
 const MINIATURA_SX = { height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: '#f8fafc' };
 
 const Miniatura = ({ url, ext, alt }) =>

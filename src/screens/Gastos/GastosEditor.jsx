@@ -2,7 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Grid, TextField, InputAdornment } from '@mui/material';
 import Swal from 'sweetalert2';
-import { CargandoEditor, EditorShell, ResumenRegistro, TarjetaEditor, TicketsGaleria } from '../../components/EditorRegistro';
+import { CargandoEditor, EditorShell, EvidenciasEditables, ResumenRegistro, TarjetaEditor } from '../../components/EditorRegistro';
+import { textoDeCambios } from '../../utils/evidencias';
+import { TIPO_EVIDENCIA, aplicarCambiosDeEvidencia } from '../../services/evidencias';
+import { useEvidenciasEditables } from '../../hooks/useEvidenciasEditables';
 import { INPUT_SX } from '../../styles/estilosTabla';
 
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -19,6 +22,7 @@ const GastoEditor = () => {
   const { id, trip_id } = useParams();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const evidencias = useEvidenciasEditables(tickets);
 
   const [formData, setFormData] = useState({
     id: '',
@@ -72,6 +76,21 @@ const GastoEditor = () => {
       const result = await response.json();
 
       if (result.status === "success" && result.row?.[0]?.resp == 1) {
+        const { plan } = evidencias;
+        if (plan.hayCambios) {
+          try {
+            await aplicarCambiosDeEvidencia({ tipo: TIPO_EVIDENCIA.GASTOS, registroId: formData.id, tripId: formData.trip_id, plan });
+          } catch (errorEvidencia) {
+            await Swal.fire({
+              icon: "warning",
+              title: "Datos guardados, evidencia incompleta",
+              text: `Los datos del gasto se guardaron, pero hubo un problema con ${textoDeCambios(plan)}: ${errorEvidencia.message} Revisa la evidencia que quedó.`,
+            });
+            evidencias.reiniciar();
+            fetchRegisters();
+            return;
+          }
+        }
         await Swal.fire({
             icon: "success",
             title: "¡Éxito!",
@@ -207,7 +226,7 @@ const GastoEditor = () => {
     <EditorShell
       seccion="Gastos · Viajes"
       titulo="Expense Log Editor"
-      descripcion="Corrige el tipo y el monto de este gasto. Los tickets que subió el operador están a la derecha."
+      descripcion="Corrige el tipo y el monto de este gasto. A la derecha puedes quitar, reemplazar o agregar tickets."
       onCancelar={cancelar}
       onEliminar={eliminar}
       onGuardar={actualizar}
@@ -249,7 +268,7 @@ const GastoEditor = () => {
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
-          <TicketsGaleria tickets={tickets} />
+          <EvidenciasEditables {...evidencias.galeria} />
         </Grid>
       </Grid>
     </EditorShell>
