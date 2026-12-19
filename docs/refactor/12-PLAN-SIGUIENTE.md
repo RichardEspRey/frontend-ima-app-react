@@ -426,7 +426,7 @@ guardan como 0/1. El instalador acepta `&tanda=N`.
 `reportes_json`), `servicios_orden`, `afinaciones_historial`. 45 triggers en
 `docs/sql/020-…tanda-4.sql`; el esquema guardado trae ya las 97 tablas de producción.
 
-**Quinta tanda — LISTA, FALTA INSTALAR (preparada 2026-11-18, commit `cbd2f73`):** 93
+**Quinta tanda — INSTALADA (2026-12-19, con la estructura del 2026-12-19):** 93
 triggers en 31 tablas; el instalador queda con 207. Documentos (`truck_documents`,
 `drivers_documents`, `cajas_documents`, `IMA_documents`, `safety_docs`, `documents`,
 `gastos_documentos`, `trip_document_relationship`, `roadside_repair_docs`,
@@ -449,7 +449,14 @@ Pasos para retomarla:
 5. Pedirle una prueba: subir o cambiar el vencimiento de un documento de Safety y ver el
    antes/después en la Bitácora.
 
-Con la quinta quedan cubiertas todas las tablas que la oficina edita. Fuera a propósito:
+**Sexta tanda — INSTALADA (2026-12-19):** 246 triggers en 82 tablas, todos con DEFINER
+permanente. `kpis`, `kpi_suscriptores`, `gastos_solicitudes_eliminacion`, las ocho de
+encuestas y calificaciones, `diesel_tickets` y `gastos_viaje_tickets` (39 triggers en
+`docs/sql/037-…tanda-6.sql`). En la misma pasada se recrearon los de `Users_credentials`
+para registrar `baja_*`, `correo` y `fecha_ingreso`. Estructura en
+`bitacora-esquema-2026-12-19.json`; el generador ya la usa.
+
+Con la sexta quedan cubiertas todas las tablas que la oficina edita. Fuera a propósito:
 check lists del móvil (`cl_*`, `revision_caja`, `inspeccion_camion`), fotos/tickets,
 `Notifications_trips*`, `IFTA*` (se calcula sola), las viejas `users`, `users_drivers`,
 `permissions` y el respaldo de agosto. Si se agrega una tabla nueva, se suma al `TANDAS`
