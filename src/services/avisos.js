@@ -1,5 +1,6 @@
 import {
   avisosDeComentarios,
+  avisosSinDiesel,
   avisosDeDespacho,
   avisosDeDiesel,
   avisosDeDocumentos,
@@ -132,4 +133,9 @@ export const consultarAvisosDeDespacho = async (usuario) => {
 export const consultarAvisosDeComentarios = async (usuarioId) => {
   const data = await pedirAvisos('getComentariosViaje');
   return avisosDeComentarios(Array.isArray(data.comentarios) ? data.comentarios : [], { usuarioId });
+};
+
+export const consultarAvisosSinDiesel = async () => {
+  const data = await pedirAvisos('getViajesSinDiesel');
+  return avisosSinDiesel(Array.isArray(data.viajes) ? data.viajes : []);
 };

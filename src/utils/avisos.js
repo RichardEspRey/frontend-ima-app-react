@@ -17,6 +17,7 @@ export const CATEGORIA = {
   DOC_VENCIDO: 'doc_vencido',
   DOC_SEMANAL: 'doc_semanal',
   VIAJE_COMENTARIO: 'viaje_comentario',
+  VIAJE_SIN_DIESEL: 'viaje_sin_diesel',
 };
 
 export const PERMISOS_DE_DOCUMENTOS = ['ima_documentos', 'ima_conductores', 'ima_camiones', 'ima_cajas'];
@@ -26,7 +27,7 @@ export const categoriasPorDefecto = ({ puede, recibeInspecciones }) =>
     ...(PERMISOS_DE_DOCUMENTOS.some(puede)
       ? [CATEGORIA.DOC_POR_VENCER, CATEGORIA.DOC_VENCIDO, CATEGORIA.DOC_SEMANAL]
       : []),
-    ...(puede('gastos_diesel') ? [CATEGORIA.DIESEL_STATE, CATEGORIA.DIESEL_FLEETONE] : []),
+    ...(puede('gastos_diesel') ? [CATEGORIA.DIESEL_STATE, CATEGORIA.DIESEL_FLEETONE, CATEGORIA.VIAJE_SIN_DIESEL] : []),
     ...(recibeInspecciones ? [CATEGORIA.SIN_FALLAS, CATEGORIA.SIN_INSPECCION] : []),
     ...(puede('viajes_tab_programacion') ? [CATEGORIA.VIAJE_PROGRAMADO] : []),
     ...(puede('viajes_tab_despacho') ? [CATEGORIA.VIAJE_DESPACHO, CATEGORIA.VIAJE_DOCUMENTOS] : []),
@@ -351,6 +352,18 @@ export const avisosDeComentarios = (comentarios, { usuarioId } = {}) =>
         destino: { ruta: c.trip_id ? `/edit-trip/${c.trip_id}` : '/admin-trips' },
       };
     });
+
+export const avisosSinDiesel = (viajes) =>
+  viajes.map((v) => ({
+    id: `sin-diesel-${v.trip_id}`,
+    categoria: CATEGORIA.VIAJE_SIN_DIESEL,
+    tipo: 'sin_diesel',
+    titulo: `Viaje sin diesel ${v.nomenclatura || `#${v.trip_id}`}`,
+    subtitulo: [v.camion ? `Camión ${v.camion}` : '', v.operador].filter(Boolean).join(' · ') || 'Sin camión ni operador',
+    detalle: `Pasó a Almost Over sin ninguna carga de diesel${v.autor ? ` · ${v.autor}` : ''}`,
+    created_at: fechaUtcALocal(v.fecha_utc),
+    destino: { ruta: `/detalle-diesel/${v.trip_id}` },
+  }));
 
 export const DIAS_POR_VENCER = 30;
 

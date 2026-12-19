@@ -7,6 +7,7 @@ import {
   consultarAvisosDeDespacho,
   consultarAvisosDeMantenimiento,
   consultarAvisosDeProgramacion,
+  consultarAvisosSinDiesel,
   crearConsultaDeDiesel,
   crearConsultaDeDocumentos,
   crearConsultaDeSafety,
@@ -153,8 +154,16 @@ export function useAvisosDerivados({ recibeInspecciones }) {
     ocultoMs: VIAJES_OCULTA_MS,
   });
 
+  const sinDiesel = useFuente({
+    activa: recibe(CATEGORIA.VIAJE_SIN_DIESEL),
+    consultar: consultarAvisosSinDiesel,
+    permitidas: categorias,
+    visibleMs: VIAJES_MS,
+    ocultoMs: VIAJES_OCULTA_MS,
+  });
+
   return useMemo(
-    () => [...diesel, ...safety, ...documentos, ...mantenimiento, ...programacion, ...despacho, ...comentarios],
-    [diesel, safety, documentos, mantenimiento, programacion, despacho, comentarios]
+    () => [...diesel, ...safety, ...documentos, ...mantenimiento, ...programacion, ...despacho, ...comentarios, ...sinDiesel],
+    [diesel, safety, documentos, mantenimiento, programacion, despacho, comentarios, sinDiesel]
   );
 }

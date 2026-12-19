@@ -23,6 +23,7 @@ import {
   resumenSemanalDeDocumentos,
   avisosDeComentarios,
   fechaUtcALocal,
+  avisosSinDiesel,
 } from '../avisos';
 
 describe('corteDiario', () => {
@@ -489,5 +490,36 @@ describe('avisos de comentarios de viaje', () => {
     expect(conPermiso.has(CATEGORIA.VIAJE_COMENTARIO)).toBe(true);
     const sinPermiso = categoriasPorDefecto({ puede: () => false, recibeInspecciones: false });
     expect(sinPermiso.has(CATEGORIA.VIAJE_COMENTARIO)).toBe(false);
+  });
+});
+
+describe('avisos de viajes sin diesel', () => {
+  const viaje = {
+    trip_id: '645', nomenclatura: '287-US-108T2-26', status: 'Almost Over', operador: 'Luis Enrique Mellado',
+    camion: '10', fecha_utc: '2026-12-12 14:14:11', autor: 'Blanca',
+  };
+
+  it('dice qué viaje, con qué camión y operador, y lleva a su diesel', () => {
+    expect(avisosSinDiesel([viaje])[0]).toMatchObject({
+      id: 'sin-diesel-645',
+      categoria: CATEGORIA.VIAJE_SIN_DIESEL,
+      tipo: 'sin_diesel',
+      titulo: 'Viaje sin diesel 287-US-108T2-26',
+      subtitulo: 'Camión 10 · Luis Enrique Mellado',
+      detalle: 'Pasó a Almost Over sin ninguna carga de diesel · Blanca',
+      created_at: '2026-12-12 08:14:11',
+      destino: { ruta: '/detalle-diesel/645' },
+    });
+  });
+
+  it('sin camión ni operador lo dice', () => {
+    expect(avisosSinDiesel([{ ...viaje, camion: null, operador: null, autor: null }])[0]).toMatchObject({
+      subtitulo: 'Sin camión ni operador',
+      detalle: 'Pasó a Almost Over sin ninguna carga de diesel',
+    });
+  });
+
+  it('lo recibe por omisión quien entra a Gastos diesel', () => {
+    expect(categoriasPorDefecto({ puede: (p) => p === 'gastos_diesel', recibeInspecciones: false }).has(CATEGORIA.VIAJE_SIN_DIESEL)).toBe(true);
   });
 });

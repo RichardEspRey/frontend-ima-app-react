@@ -90,6 +90,7 @@ const ASPECTO = {
   doc_por_vencer: { icono: HourglassTopIcon, fondo: "#fef3c7", color: "#b45309" },
   doc_semanal: { icono: SummarizeIcon, fondo: "#e2e8f0", color: "#334155" },
   comentario: { icono: ChatBubbleOutlineIcon, fondo: "#e0f2fe", color: "#0369a1" },
+  sin_diesel: { icono: LocalGasStationIcon, fondo: "#fee2e2", color: "#b91c1c" },
 };
 
 const nomenclaturaDe = (trip) => {

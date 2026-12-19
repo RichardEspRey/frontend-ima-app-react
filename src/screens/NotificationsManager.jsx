@@ -66,6 +66,7 @@ const VENCIDO = { icono: EventBusyIcon, color: "#b91c1c", fondo: "#fee2e2" };
 const POR_VENCER = { icono: HourglassTopIcon, color: "#b45309", fondo: "#fef3c7" };
 const SEMANAL = { icono: SummarizeIcon, color: "#334155", fondo: "#e2e8f0" };
 const COMENTARIO = { icono: ChatBubbleOutlineIcon, color: "#0369a1", fondo: "#e0f2fe" };
+const SIN_DIESEL = { icono: LocalGasStationIcon, color: "#b91c1c", fondo: "#fee2e2" };
 
 const deSafety = (categoria, nombre, corto, ejemplo) => ({
   id: categoria,
@@ -189,6 +190,15 @@ const SECCIONES = [
         ...DIESEL,
         ejemplo: { titulo: "Fleet One pending", subtitulo: "89 tickets pendientes en 32 viajes" },
         ...suscriptoresDe(CATEGORIA.DIESEL_FLEETONE),
+      },
+      {
+        id: CATEGORIA.VIAJE_SIN_DIESEL,
+        nombre: "Viaje sin diesel",
+        corto: "Sin diesel",
+        descripcion: "Cuando un viaje de Estados Unidos pasa de In Transit a Almost Over sin ninguna carga de diesel. Se quita sola al capturar una carga.",
+        ...SIN_DIESEL,
+        ejemplo: { titulo: "Viaje sin diesel 287-US-108T2-26", subtitulo: "Camión 10 · Luis Enrique Mellado" },
+        ...suscriptoresDe(CATEGORIA.VIAJE_SIN_DIESEL),
       },
     ],
   },
