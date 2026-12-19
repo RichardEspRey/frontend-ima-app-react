@@ -1,5 +1,5 @@
-export const EXTENSIONES_EVIDENCIA = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'pdf'];
-export const ACEPTA_EVIDENCIA = '.jpg,.jpeg,.png,.webp,.heic,.pdf,image/*,application/pdf';
+export const EXTENSIONES_EVIDENCIA = ['jpg', 'jpeg', 'png', 'pdf'];
+export const ACEPTA_EVIDENCIA = '.jpg,.jpeg,.png,.pdf';
 export const MAXIMO_MB_EVIDENCIA = 10;
 
 export const extensionDe = (nombre) => {
@@ -10,7 +10,7 @@ export const extensionDe = (nombre) => {
 export const problemaDeArchivo = (archivo) => {
   if (!archivo) return 'No se eligió ningún archivo.';
   if (!EXTENSIONES_EVIDENCIA.includes(extensionDe(archivo.name))) {
-    return `${archivo.name}: solo se aceptan fotos (JPG, PNG, WEBP, HEIC) o PDF.`;
+    return `${archivo.name}: solo se aceptan fotos JPG o PNG, o PDF.`;
   }
   if (archivo.size > MAXIMO_MB_EVIDENCIA * 1024 * 1024) {
     return `${archivo.name} pesa más de ${MAXIMO_MB_EVIDENCIA} MB.`;
