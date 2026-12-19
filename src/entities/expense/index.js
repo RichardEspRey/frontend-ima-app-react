@@ -93,3 +93,25 @@ export {
 } from "./api/gastos"
 
 export { planDeEvidencias, textoDeCambios } from "./model/evidencias"
+
+export { borrarGasto } from "./api/gastos"
+
+export {
+  LLAVE_SOLICITUDES,
+  obtenerIdsConSolicitud,
+  solicitarEliminacion,
+  listarSolicitudes,
+  misSolicitudes,
+  resolverSolicitud,
+  aprobarSolicitud,
+  useIdsConSolicitud,
+  useSolicitudes,
+} from "./api/solicitudes"
+
+export {
+  LARGO_MINIMO_MOTIVO,
+  LARGO_MAXIMO_MOTIVO,
+  MOTIVOS_SUGERIDOS,
+  validarMotivo,
+  resumenDeGasto,
+} from "./model/solicitudes"

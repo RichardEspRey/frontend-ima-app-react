@@ -100,6 +100,7 @@ INSERT INTO permisos (clave, modulo, nombre) VALUES
   ('gastos_admin_general',    'gastos',         'Administrador de gastos'),
   ('gastos_diesel',           'gastos',         'Gastos diesel'),
   ('gastos_viajes',           'gastos',         'Gastos de viajes'),
+  ('gastos_eliminar',         'gastos',         'Eliminar gastos y revisar solicitudes'),
   ('mantenimientos',          'mantenimientos', 'Mantenimientos'),
   ('mant_inspeccion_final',   'mantenimientos', 'Inspección final'),
   ('mant_ordenes_servicio',   'mantenimientos', 'Órdenes de servicio'),

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useQueries, useQuery } from "@tanstack/react-query"
 
 import { obtenerDocumentos } from "../../../entities/document"
-import { TIPO_REGISTRO, llaveResumen, obtenerResumen } from "../../../entities/expense"
+import { LLAVE_SOLICITUDES, TIPO_REGISTRO, listarSolicitudes, llaveResumen, misSolicitudes, obtenerResumen } from "../../../entities/expense"
 import {
   LLAVE_MANTENIMIENTO,
   LLAVE_SIN_FALLAS,
@@ -14,6 +14,8 @@ import {
 } from "../../../entities/maintenance-point"
 import {
   avisosDeComentarios,
+  avisosDeMisSolicitudes,
+  avisosDeSolicitudesPendientes,
   avisosDeDespacho,
   avisosDeDiesel,
   avisosDeDocumentos,
@@ -266,6 +268,8 @@ export function useAvisosDerivados() {
             veProgramacion: conSesion && can(PERMISOS.VIAJES_TAB_PROGRAMACION),
             veDespacho: conSesion && can(PERMISOS.VIAJES_TAB_DESPACHO),
             veViajes: conSesion && can(PERMISOS.VIAJES_ADMIN),
+            revisaGastos: conSesion && can(PERMISOS.GASTOS_ELIMINAR),
+            veGastos: conSesion && can(PERMISOS.GASTOS_ADMIN_GENERAL),
             veSafety: conSesion && can(PERMISOS.SAFETY_GENERAL),
             veDocumentos:
               conSesion &&
@@ -283,6 +287,8 @@ export function useAvisosDerivados() {
   const veDespacho = recibe(CATEGORIA_AVISO.VIAJE_DESPACHO, CATEGORIA_AVISO.VIAJE_DOCUMENTOS)
   const veComentarios = recibe(CATEGORIA_AVISO.VIAJE_COMENTARIO)
   const veSinDiesel = recibe(CATEGORIA_AVISO.VIAJE_SIN_DIESEL)
+  const veSolicitudesGastos = recibe(CATEGORIA_AVISO.GASTO_ELIMINACION)
+  const veMisSolicitudesGastos = recibe(CATEGORIA_AVISO.GASTO_ELIMINACION_RESUELTA)
   const veSafety = recibe(
     CATEGORIA_AVISO.SAFETY_LIBRO,
     CATEGORIA_AVISO.SAFETY_DIESEL,
@@ -381,6 +387,29 @@ export function useAvisosDerivados() {
     meta: { silencioso: true },
   })
 
+  const solicitudesGastos = useQuery({
+    queryKey: [...LLAVE_SOLICITUDES, "avisos", idUsuario],
+    queryFn: async ({ signal }) =>
+      avisosDeSolicitudesPendientes(await listarSolicitudes({ estado: "pendiente", signal }), { usuarioId: idUsuario }),
+    enabled: veSolicitudesGastos,
+    refetchInterval: intervaloSegunVentana(INTERVALO_VIAJES_MS, INTERVALO_VIAJES_OCULTA_MS),
+    refetchIntervalInBackground: true,
+    staleTime: 0,
+    retry: false,
+    meta: { silencioso: true },
+  })
+
+  const misSolicitudesGastos = useQuery({
+    queryKey: [...LLAVE_SOLICITUDES, "mias", idUsuario],
+    queryFn: async ({ signal }) => avisosDeMisSolicitudes(await misSolicitudes({ signal })),
+    enabled: veMisSolicitudesGastos,
+    refetchInterval: intervaloSegunVentana(INTERVALO_VIAJES_MS, INTERVALO_VIAJES_OCULTA_MS),
+    refetchIntervalInBackground: true,
+    staleTime: 0,
+    retry: false,
+    meta: { silencioso: true },
+  })
+
   const deMantenimiento = useMemo(() => {
     if (!recibeInspecciones) return []
     const conNomenclatura = (sinFallas.data ?? []).map((fila) => ({
@@ -420,6 +449,16 @@ export function useAvisosDerivados() {
         avisos: veSinDiesel ? (sinDiesel.data ?? []) : [],
         cargados: veSinDiesel && sinDiesel.isSuccess,
       },
+      {
+        id: "solicitudes-gastos",
+        avisos: veSolicitudesGastos ? (solicitudesGastos.data ?? []) : [],
+        cargados: veSolicitudesGastos && solicitudesGastos.isSuccess,
+      },
+      {
+        id: "mis-solicitudes-gastos",
+        avisos: veMisSolicitudesGastos ? (misSolicitudesGastos.data ?? []) : [],
+        cargados: veMisSolicitudesGastos && misSolicitudesGastos.isSuccess,
+      },
     ].map((fuente) => ({
       ...fuente,
       avisos: fuente.avisos.filter((aviso) => categorias.has(aviso.categoria)),
@@ -452,5 +491,11 @@ export function useAvisosDerivados() {
     veSinDiesel,
     sinDiesel.data,
     sinDiesel.isSuccess,
+    veSolicitudesGastos,
+    solicitudesGastos.data,
+    solicitudesGastos.isSuccess,
+    veMisSolicitudesGastos,
+    misSolicitudesGastos.data,
+    misSolicitudesGastos.isSuccess,
   ])
 }

@@ -103,6 +103,21 @@ export const CATALOGO_GASTOS = {
 }
 
 /**
+ * Elimina un gasto. En la base es un borrado lógico (`deleted_at`) y se revierte el stock
+ * que haya sumado al inventario.
+ *
+ * @endpoint POST save_expense.php · op=deleteExpense
+ * @param {object} parametros Datos del borrado.
+ * @param {string} parametros.idGasto Gasto a eliminar.
+ * @param {string} parametros.idUsuario Quién lo elimina.
+ * @returns {Promise.<object>} La respuesta de la API.
+ * @throws {ApiError} Si la API rechaza el borrado.
+ */
+export function borrarGasto({ idGasto, idUsuario }) {
+  return post(ENDPOINTS.gastos, "deleteExpense", { id_gasto: idGasto, id_usuario: idUsuario ?? "" })
+}
+
+/**
  * Todos los gastos generales.
  *
  * @returns {object} El resultado de `useQuery`.

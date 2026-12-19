@@ -93,6 +93,13 @@ export const menuItemsConfig = [
         featureKey: "gastos_viajes",
         route: "/admin-gastos",
       },
+      {
+        name: "Eliminar gastos y revisar solicitudes",
+        featureKey: "gastos_eliminar",
+        route: null,
+        hideInSidebar: true,
+        group: "Permisos Avanzados",
+      },
     ],
   },
 

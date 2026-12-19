@@ -37,6 +37,8 @@ describe("CATEGORIAS_DE_AVISO", () => {
       "inspecciones",
       "sin_fallas",
       "sin_inspeccion",
+      "gasto_eliminacion",
+      "gasto_eliminacion_resuelta",
       "diesel_state",
       "diesel_fleetone",
       "viaje_sin_diesel",
@@ -47,7 +49,7 @@ describe("CATEGORIAS_DE_AVISO", () => {
       "doc_vencido",
       "doc_semanal",
     ])
-    expect(SECCIONES_DE_AVISO.map((s) => s.id)).toEqual(["viajes", "reparaciones", "diesel", "safety", "documentos"])
+    expect(SECCIONES_DE_AVISO.map((s) => s.id)).toEqual(["viajes", "reparaciones", "gastos", "diesel", "safety", "documentos"])
     for (const categoria of CATEGORIAS_DE_AVISO) {
       for (const hook of ["useSuscriptores", "useDisponibles", "useSuscribir", "useDesuscribir"]) {
         expect(typeof categoria[hook]).toBe("function")
@@ -91,19 +93,20 @@ describe("nombres cortos", () => {
 
 describe("filtro de módulo", () => {
   it("enseña todas las secciones o solo la pedida", () => {
-    expect(seccionesDeModulo(MODULO_TODOS)).toHaveLength(5)
+    expect(seccionesDeModulo(MODULO_TODOS)).toHaveLength(6)
     expect(seccionesDeModulo("diesel").map((s) => s.id)).toEqual(["diesel"])
   })
 
   it("con un módulo que no existe no deja la tabla vacía", () => {
-    expect(seccionesDeModulo("inventado")).toHaveLength(5)
+    expect(seccionesDeModulo("inventado")).toHaveLength(6)
   })
 
   it("ofrece Todos y una opción por módulo, con su cuenta", () => {
     expect(opcionesDeModulo().map((o) => o.etiqueta)).toEqual([
-      "Todos · 17",
+      "Todos · 19",
       "Viajes · 5",
       "Reparaciones · 3",
+      "Gastos · 2",
       "Diesel · 3",
       "Safety · 3",
       "Documentos · 3",

@@ -40,6 +40,8 @@ $CATEGORIAS_DE_AVISO = [
     'doc_semanal',
     'viaje_comentario',
     'viaje_sin_diesel',
+    'gasto_eliminacion',
+    'gasto_eliminacion_resuelta',
 ];
 
 // ── Comentarios de los viajes (2026-12-17) ──────────────────────────────────

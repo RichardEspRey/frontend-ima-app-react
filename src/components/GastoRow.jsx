@@ -9,16 +9,16 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import DeleteSweepOutlinedIcon from '@mui/icons-material/DeleteSweepOutlined';
+import HourglassTopIcon from '@mui/icons-material/HourglassTop';
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
-import { esGastoMXN, totalUSD, totalMXN, tipoGastoPrincipal } from '../entities/expense';
+import { borrarGasto, esGastoMXN, totalUSD, totalMXN, tipoGastoPrincipal } from '../entities/expense';
 import { money, moneyMXN } from '../features/expense-manager/estilos';
 import { useAuthStore } from '../store/useAuthStore';
 import { COLOR, TINTE } from '../shared/ui/tokens';
 import { notify } from '../shared/ui';
-
-const apiHost = import.meta.env.VITE_API_HOST;
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 const fileName = (path = '') => path.split('/').pop() || '';
@@ -31,7 +31,7 @@ const MICRO_LABEL_SX = {
   color: COLOR.TENUE, fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem',
 };
 
-const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado }) => {
+const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSolicitar = false, solicitudPendiente = false, onSolicitar }) => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [eliminando, setEliminando] = useState(false);
@@ -62,20 +62,9 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado }) => {
 
     setEliminando(true);
     try {
-      const fd = new FormData();
-      fd.append('op', 'deleteExpense');
-      fd.append('id_gasto', gasto.id_gasto);
-      fd.append('id_usuario', user?.id ?? '');
-
-      const res = await fetch(`${apiHost}/save_expense.php`, { method: 'POST', body: fd });
-      const data = await res.json();
-
-      if (data.status === 'success') {
-        notify.discreto('Gasto eliminado');
-        onEliminado?.();
-      } else {
-        throw new Error(data.message || 'No se pudo eliminar el gasto.');
-      }
+      await borrarGasto({ idGasto: gasto.id_gasto, idUsuario: user?.id });
+      notify.discreto('Gasto eliminado');
+      onEliminado?.();
     } catch (err) {
       notify.error(err.message, 'Error');
     } finally {
@@ -109,7 +98,23 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado }) => {
           </Typography>
         </TableCell>
 
-        <TableCell sx={{ whiteSpace: 'nowrap', color: COLOR.TEXTO_SUAVE }}>{gasto.fecha_gasto}</TableCell>
+        <TableCell sx={{ whiteSpace: 'nowrap', color: COLOR.TEXTO_SUAVE }}>
+          {gasto.fecha_gasto}
+          {solicitudPendiente && (
+            <Tooltip title="Alguien pidió eliminar este gasto; está en revisión.">
+              <Chip
+                size="small"
+                icon={<HourglassTopIcon sx={{ fontSize: 14 }} />}
+                label="Eliminación solicitada"
+                sx={{
+                  display: 'flex', width: 'fit-content', mt: 0.5, height: 20, fontSize: '0.65rem', fontWeight: 700,
+                  bgcolor: TINTE.AMBAR.fondo, color: TINTE.AMBAR.texto, border: `1px solid ${TINTE.AMBAR.borde}`,
+                  '& .MuiChip-icon': { color: TINTE.AMBAR.texto },
+                }}
+              />
+            </Tooltip>
+          )}
+        </TableCell>
 
         <TableCell>
           <Chip
@@ -182,6 +187,26 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado }) => {
                   }}
                 >
                   <DeleteOutlineIcon fontSize="small" />
+                </IconButton>
+              </span>
+            </Tooltip>
+          )}
+
+          {!puedeEliminar && puedeSolicitar && (
+            <Tooltip title={solicitudPendiente ? 'Ya hay una solicitud en revisión' : 'Solicitar que se elimine'}>
+              <span>
+                <IconButton
+                  size="small"
+                  onClick={() => onSolicitar?.(gasto)}
+                  disabled={solicitudPendiente}
+                  aria-label="Solicitar eliminación"
+                  sx={{
+                    ml: 0.5,
+                    color: TINTE.AMBAR.texto, border: `1px solid ${TINTE.AMBAR.borde}`, borderRadius: 1.5,
+                    '&:hover': { bgcolor: TINTE.AMBAR.texto, color: COLOR.BLANCO, borderColor: TINTE.AMBAR.texto },
+                  }}
+                >
+                  <DeleteSweepOutlinedIcon fontSize="small" />
                 </IconButton>
               </span>
             </Tooltip>

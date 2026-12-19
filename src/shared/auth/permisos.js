@@ -28,6 +28,7 @@ export const PERMISOS = {
   GASTOS_ADMIN_GENERAL: "gastos_admin_general",
   GASTOS_DIESEL: "gastos_diesel",
   GASTOS_VIAJES: "gastos_viajes",
+  GASTOS_ELIMINAR: "gastos_eliminar",
 
   MANTENIMIENTOS: "mantenimientos",
   MANT_INSPECCION_FINAL: "mant_inspeccion_final",
@@ -83,6 +84,7 @@ export const MODULOS = {
     PERMISOS.GASTOS_ADMIN_GENERAL,
     PERMISOS.GASTOS_DIESEL,
     PERMISOS.GASTOS_VIAJES,
+    PERMISOS.GASTOS_ELIMINAR,
   ],
   mantenimientos: [
     PERMISOS.MANTENIMIENTOS,

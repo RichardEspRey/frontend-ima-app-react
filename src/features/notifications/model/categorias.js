@@ -123,6 +123,27 @@ export const SECCIONES_DE_AVISO = [
     ],
   },
   {
+    id: "gastos",
+    nombre: "Gastos",
+    categorias: [
+      {
+        ...deAviso(CATEGORIA_AVISO.GASTO_ELIMINACION),
+        nombre: "Solicitud para eliminar un gasto",
+        corto: "Solicitudes",
+        descripcion:
+          "Cuando alguien pide eliminar un gasto del Administrador gastos. Solo sirve a quien puede aprobarlas (Admin o permiso «Eliminar gastos»).",
+        ejemplo: { titulo: "Solicitud para eliminar el gasto #1702", subtitulo: "AutoZone · 2026-12-17 · 125.50 USD" },
+      },
+      {
+        ...deAviso(CATEGORIA_AVISO.GASTO_ELIMINACION_RESUELTA),
+        nombre: "Respuesta a mi solicitud",
+        corto: "Respuestas",
+        descripcion: "Cuando se aprueba o rechaza una solicitud tuya para eliminar un gasto. A cada quien solo le llegan las suyas.",
+        ejemplo: { titulo: "Se eliminó el gasto #1702", subtitulo: "Tu solicitud se aprobó" },
+      },
+    ],
+  },
+  {
     id: "diesel",
     nombre: "Diesel",
     categorias: [

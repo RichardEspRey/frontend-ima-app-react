@@ -101,6 +101,8 @@ function CeldaOrdenable({ campo, etiqueta, orden, onOrdenar, align = "left" }) {
  * @param {number} props.mxnRate El tipo de cambio del día.
  * @param {boolean} props.puedeEliminar Si la sesión puede borrar gastos.
  * @param {Function} props.onEliminado Se llama al borrar uno.
+ * @param {Set.<string>} [props.idsConSolicitud] Gastos con solicitud de eliminación pendiente.
+ * @param {Function} [props.onSolicitar] Abre la solicitud de eliminación de un gasto.
  * @returns {object} La tabla renderizada.
  */
 export function TablaGastos({
@@ -114,6 +116,8 @@ export function TablaGastos({
   mxnRate,
   puedeEliminar,
   onEliminado,
+  idsConSolicitud,
+  onSolicitar,
 }) {
   const columnas = COLUMNAS.length + 2
 
@@ -160,6 +164,9 @@ export function TablaGastos({
                   mxnRate={mxnRate}
                   puedeEliminar={puedeEliminar}
                   onEliminado={onEliminado}
+                  puedeSolicitar
+                  solicitudPendiente={idsConSolicitud?.has(String(gasto.id_gasto)) ?? false}
+                  onSolicitar={onSolicitar}
                 />
               ))
             )}

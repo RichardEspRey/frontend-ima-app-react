@@ -68,7 +68,7 @@ export const PERMISOS_POR_ROL = {
   [ROLES.FINANZAS]: [
     ...MODULOS.general,
     ...MODULOS.finanzas,
-    ...MODULOS.gastos,
+    ...MODULOS.gastos.filter((permiso) => permiso !== PERMISOS.GASTOS_ELIMINAR),
     PERMISOS.VIAJES,
     PERMISOS.VIAJES_ADMIN,
     PERMISOS.VIAJES_INVOICES,

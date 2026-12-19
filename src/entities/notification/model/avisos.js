@@ -40,6 +40,8 @@ export const TIPO_AVISO = {
   DOC_SEMANAL: "doc_semanal",
   COMENTARIO: "comentario",
   SIN_DIESEL: "sin_diesel",
+  SOLICITUD_ELIMINACION: "solicitud_eliminacion",
+  SOLICITUD_RESUELTA: "solicitud_resuelta",
 }
 
 /**
@@ -66,6 +68,8 @@ export const CATEGORIA_AVISO = {
   DOC_SEMANAL: "doc_semanal",
   VIAJE_COMENTARIO: "viaje_comentario",
   VIAJE_SIN_DIESEL: "viaje_sin_diesel",
+  GASTO_ELIMINACION: "gasto_eliminacion",
+  GASTO_ELIMINACION_RESUELTA: "gasto_eliminacion_resuelta",
 }
 
 /**
@@ -83,9 +87,21 @@ export const CATEGORIA_AVISO = {
  * @param {boolean} acceso.veSafety Si entra a Safety General.
  * @param {boolean} [acceso.veDocumentos] Si entra a algún módulo de IMA Manager.
  * @param {boolean} [acceso.veViajes] Si entra al Administrador de viajes.
+ * @param {boolean} [acceso.revisaGastos] Si puede eliminar gastos y revisar solicitudes.
+ * @param {boolean} [acceso.veGastos] Si entra al Administrador gastos.
  * @returns {Set.<string>} Las categorías que le tocan.
  */
-export function categoriasPorDefecto({ veDiesel, recibeInspecciones, veProgramacion, veDespacho, veSafety, veDocumentos, veViajes }) {
+export function categoriasPorDefecto({
+  veDiesel,
+  recibeInspecciones,
+  veProgramacion,
+  veDespacho,
+  veSafety,
+  veDocumentos,
+  veViajes,
+  revisaGastos,
+  veGastos,
+}) {
   return new Set([
     ...(veDocumentos
       ? [CATEGORIA_AVISO.DOC_POR_VENCER, CATEGORIA_AVISO.DOC_VENCIDO, CATEGORIA_AVISO.DOC_SEMANAL]
@@ -95,6 +111,8 @@ export function categoriasPorDefecto({ veDiesel, recibeInspecciones, veProgramac
     ...(veProgramacion ? [CATEGORIA_AVISO.VIAJE_PROGRAMADO] : []),
     ...(veDespacho ? [CATEGORIA_AVISO.VIAJE_DESPACHO, CATEGORIA_AVISO.VIAJE_DOCUMENTOS] : []),
     ...(veViajes ? [CATEGORIA_AVISO.VIAJE_COMENTARIO] : []),
+    ...(revisaGastos ? [CATEGORIA_AVISO.GASTO_ELIMINACION] : []),
+    ...(veGastos ? [CATEGORIA_AVISO.GASTO_ELIMINACION_RESUELTA] : []),
     ...(veSafety
       ? [CATEGORIA_AVISO.SAFETY_LIBRO, CATEGORIA_AVISO.SAFETY_DIESEL, CATEGORIA_AVISO.SAFETY_PCMILLER]
       : []),
@@ -839,4 +857,67 @@ export function avisosSinDiesel(viajes) {
     created_at: fechaUtcALocal(v.fecha_utc),
     destino: { ruta: `/detalle-diesel/${v.trip_id}` },
   }))
+}
+
+const resumenDeGastoAviso = (gasto) => {
+  const monto =
+    gasto?.monto === null || gasto?.monto === undefined
+      ? ""
+      : `${Number(gasto.monto).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${gasto.moneda === "MXN" ? "MXN" : "USD"}`
+  return juntar([gasto?.proveedor || gasto?.descripcion || "", gasto?.fecha || "", monto]) || "Gasto sin datos"
+}
+
+/**
+ * Pestaña del Administrador gastos que abren los avisos de solicitudes.
+ *
+ * @type {string}
+ */
+export const PESTANA_SOLICITUDES_GASTOS = "solicitudes"
+
+/**
+ * Un aviso por solicitud de eliminación pendiente, para quien revisa. No le avisa a quien
+ * la pidió aunque también pueda revisar.
+ *
+ * @param {Array.<object>} solicitudes Las de `solicitudes_gastos.php` → `listar`.
+ * @param {object} [opciones] Ajustes.
+ * @param {(string|number)} [opciones.usuarioId] Quién tiene la sesión.
+ * @returns {Array.<object>} Los avisos.
+ */
+export function avisosDeSolicitudesPendientes(solicitudes, { usuarioId } = {}) {
+  return solicitudes
+    .filter((s) => s.estado === "pendiente" && !(usuarioId && String(s.solicitado_por) === String(usuarioId)))
+    .map((s) => ({
+      id: `solicitud-gasto-${s.id}`,
+      categoria: CATEGORIA_AVISO.GASTO_ELIMINACION,
+      tipo: TIPO_AVISO.SOLICITUD_ELIMINACION,
+      titulo: `Solicitud para eliminar el gasto #${s.id_gasto}`,
+      subtitulo: resumenDeGastoAviso(s.gasto),
+      detalle: `${s.solicitante || "Alguien"}: «${recortar(s.motivo, 90)}»`,
+      created_at: fechaUtcALocal(s.solicitado_en),
+      destino: { ruta: "/admin-gastos-generales", estado: { pestana: PESTANA_SOLICITUDES_GASTOS } },
+    }))
+}
+
+/**
+ * Un aviso por cada solicitud propia que ya se resolvió (14 días), con quién y su nota.
+ *
+ * @param {Array.<object>} solicitudes Las de `solicitudes_gastos.php` → `mias`.
+ * @returns {Array.<object>} Los avisos.
+ */
+export function avisosDeMisSolicitudes(solicitudes) {
+  return solicitudes
+    .filter((s) => s.estado === "aprobada" || s.estado === "rechazada")
+    .map((s) => {
+      const aprobada = s.estado === "aprobada"
+      return {
+        id: `solicitud-gasto-resuelta-${s.id}`,
+        categoria: CATEGORIA_AVISO.GASTO_ELIMINACION_RESUELTA,
+        tipo: TIPO_AVISO.SOLICITUD_RESUELTA,
+        titulo: aprobada ? `Se eliminó el gasto #${s.id_gasto}` : `No se eliminó el gasto #${s.id_gasto}`,
+        subtitulo: aprobada ? "Tu solicitud se aprobó" : "Tu solicitud se rechazó",
+        detalle: [s.revisor, s.nota_revision ? `«${recortar(s.nota_revision, 90)}»` : ""].filter(Boolean).join(": "),
+        created_at: fechaUtcALocal(s.revisado_en),
+        destino: { ruta: "/admin-gastos-generales" },
+      }
+    })
 }

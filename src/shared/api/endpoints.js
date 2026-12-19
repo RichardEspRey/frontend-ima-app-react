@@ -43,6 +43,7 @@ export const ENDPOINTS = {
   personalAdmin: "personal_admin.php",
   programacionViajes: "Programacion_viajes.php",
   reparacionesRuta: "roadside_repairs.php",
+  solicitudesGastos: "solicitudes_gastos.php",
   reporteTotal: "reporte_total.php",
   safety: "safety.php",
   serviceOrder: "service_order.php",

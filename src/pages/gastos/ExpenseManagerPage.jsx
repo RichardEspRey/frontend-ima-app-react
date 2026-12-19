@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Box, Button, Collapse, Paper, Stack, Typography } from "@mui/material"
+import { useLocation } from "react-router-dom"
 import AddIcon from "@mui/icons-material/Add"
 import ExpandLessIcon from "@mui/icons-material/ExpandLess"
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore"
@@ -21,15 +22,16 @@ import {
   totalesDe,
   useCatalogoGastos,
   useGastos,
+  useIdsConSolicitud,
 } from "../../entities/expense"
 import { FiltrosGastos, TablaGastos } from "../../features/expense-manager"
-import { ModalNuevoGasto } from "../../features/expense-manager"
+import { ModalNuevoGasto, SolicitarEliminacionDialog, SolicitudesEliminacion } from "../../features/expense-manager"
 import { DARK_BTN_SX, SECTION_LABEL_SX } from "../../features/expense-manager/estilos"
 import useFetchExchangeRate from "../../hooks/useFetchExchangeRate"
-import { useSesion } from "../../shared/auth"
+import { PERMISOS, useSesion } from "../../shared/auth"
 import { useGastosFiltrosStore } from "../../store/useGastosFiltrosStore"
 import { COLOR } from "../../shared/ui/tokens"
-import { BotonActualizar, Selector } from "../../shared/ui"
+import { BotonActualizar, Pestanas, Selector } from "../../shared/ui"
 import { useActualizarPantalla } from "../../shared/api"
 
 const OPCIONES_PAIS_GRAFICA = [
@@ -57,6 +59,13 @@ function contarFiltros(filtros) {
 }
 
 /**
+ * Pestaña de revisión de solicitudes de eliminación; los avisos de la campana abren aquí.
+ *
+ * @type {string}
+ */
+const PESTANA_SOLICITUDES = "solicitudes"
+
+/**
  * Expense Manager: la administración general de gastos.
  *
  * Trae los 1 638 gastos de una vez y filtra, ordena y pagina en el navegador.
@@ -66,7 +75,16 @@ function contarFiltros(filtros) {
  * @returns {object} La pantalla renderizada.
  */
 export default function ExpenseManagerPage() {
-  const { esTotal: esAdmin } = useSesion()
+  const { usuario, esTotal, can } = useSesion()
+  const puedeEliminar = esTotal || can(PERMISOS.GASTOS_ELIMINAR)
+  const location = useLocation()
+  const [pestana, setPestana] = useState(location.state?.pestana === PESTANA_SOLICITUDES ? PESTANA_SOLICITUDES : "gastos")
+  const [gastoASolicitar, setGastoASolicitar] = useState(null)
+  const { data: idsConSolicitud = new Set(), refetch: refrescarSolicitudes } = useIdsConSolicitud()
+
+  useEffect(() => {
+    if (location.state?.pestana === PESTANA_SOLICITUDES) setPestana(PESTANA_SOLICITUDES)
+  }, [location.state])
   const { actualizar, actualizando } = useActualizarPantalla()
   const [graficaAbierta, setGraficaAbierta] = useState(false)
   const [paisGrafica, setPaisGrafica] = useState("US")
@@ -249,6 +267,26 @@ export default function ExpenseManagerPage() {
         </Stack>
       </Stack>
 
+      {puedeEliminar && (
+        <Pestanas
+          valor={pestana}
+          onChange={setPestana}
+          sx={{ mb: 3 }}
+          pestanas={[
+            { id: "gastos", etiqueta: "Gastos" },
+            {
+              id: PESTANA_SOLICITUDES,
+              etiqueta:
+                idsConSolicitud.size > 0 ? `Solicitudes de eliminación · ${idsConSolicitud.size}` : "Solicitudes de eliminación",
+            },
+          ]}
+        />
+      )}
+
+      {puedeEliminar && pestana === PESTANA_SOLICITUDES ? (
+        <SolicitudesEliminacion idUsuario={usuario?.id} />
+      ) : (
+        <>
       <Collapse in={graficaAbierta}>
         <Paper sx={{ p: 3, borderRadius: 2, border: `1px solid ${COLOR.BORDE}`, mb: 3 }} elevation={0}>
           <Stack
@@ -305,9 +343,19 @@ export default function ExpenseManagerPage() {
         }}
         totales={totales}
         mxnRate={mxnRate}
-        puedeEliminar={esAdmin}
-        onEliminado={refetch}
+        puedeEliminar={puedeEliminar}
+        onEliminado={() => {
+          refetch()
+          refrescarSolicitudes()
+        }}
+        idsConSolicitud={idsConSolicitud}
+        onSolicitar={setGastoASolicitar}
       />
+
+        </>
+      )}
+
+      <SolicitarEliminacionDialog gasto={gastoASolicitar} onClose={() => setGastoASolicitar(null)} />
 
       <ModalNuevoGasto
         open={modalAbierto}

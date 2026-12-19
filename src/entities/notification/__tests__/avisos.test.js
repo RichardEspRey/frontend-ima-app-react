@@ -22,6 +22,8 @@ import {
   avisosDeComentarios,
   fechaUtcALocal,
   avisosSinDiesel,
+  avisosDeSolicitudesPendientes,
+  avisosDeMisSolicitudes,
 } from '../model/avisos';
 
 describe('corteDiario', () => {
@@ -492,5 +494,36 @@ describe('avisos de viajes sin diesel', () => {
 
   it('lo recibe por omisión quien entra a Gastos diesel', () => {
     expect(categoriasPorDefecto({ veDiesel: true }).has(CATEGORIA_AVISO.VIAJE_SIN_DIESEL)).toBe(true);
+  });
+});
+
+describe('avisos de solicitudes para eliminar gastos', () => {
+  const solicitud = {
+    id: '7', id_gasto: '1702', motivo: 'Gasto duplicado, es el mismo que el #1701', solicitado_por: '29',
+    solicitante: 'Ashlye', solicitado_en: '2026-12-18 16:00:00', estado: 'pendiente', revisor: null, revisado_en: null,
+    nota_revision: null, gasto: { fecha: '2026-12-17', proveedor: 'AutoZone', monto: 125.5, moneda: 'USD' },
+  };
+
+  it('a quien revisa: una por solicitud pendiente, en hora de la oficina, abre la pestaña', () => {
+    expect(avisosDeSolicitudesPendientes([solicitud], { usuarioId: '14' })[0]).toMatchObject({
+      categoria: CATEGORIA_AVISO.GASTO_ELIMINACION,
+      titulo: 'Solicitud para eliminar el gasto #1702',
+      subtitulo: 'AutoZone · 2026-12-17 · 125.50 USD',
+      detalle: 'Ashlye: «Gasto duplicado, es el mismo que el #1701»',
+      created_at: '2026-12-18 10:00:00',
+      destino: { ruta: '/admin-gastos-generales', estado: { pestana: 'solicitudes' } },
+    });
+    expect(avisosDeSolicitudesPendientes([solicitud], { usuarioId: '29' })).toEqual([]);
+  });
+
+  it('a quien pidió: solo las resueltas, con quién y su nota', () => {
+    const rechazada = { ...solicitud, estado: 'rechazada', revisor: 'Israel', nota_revision: 'No está duplicado', revisado_en: '2026-12-18 18:00:00' };
+    const [aviso] = avisosDeMisSolicitudes([solicitud, rechazada]);
+    expect(aviso).toMatchObject({ titulo: 'No se eliminó el gasto #1702', detalle: 'Israel: «No está duplicado»' });
+  });
+
+  it('por omisión: revisa quien puede eliminar; se entera quien entra al Administrador gastos', () => {
+    expect(categoriasPorDefecto({ revisaGastos: true }).has(CATEGORIA_AVISO.GASTO_ELIMINACION)).toBe(true);
+    expect(categoriasPorDefecto({ veGastos: true }).has(CATEGORIA_AVISO.GASTO_ELIMINACION_RESUELTA)).toBe(true);
   });
 });

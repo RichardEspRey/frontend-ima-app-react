@@ -64,14 +64,14 @@ cambiar el paquete de un rol no le quita nada a quien ya lo tuviera concedido a 
 
 | Rol | Clave | Permisos de fábrica |
 |---|---|---:|
-| Administrador | `administrador` | 39 de 39 |
-| Operaciones | `operaciones` | 21 de 39 |
-| Finanzas | `finanzas` | 16 de 39 |
-| Mantenimiento | `mantenimiento` | 14 de 39 |
-| Safety | `safety` | 9 de 39 |
-| Administrativo | `administrativo` | 1 de 39 |
-| Consulta | `consulta` | 1 de 39 |
-| Operador | `operador` | 0 de 39 |
+| Administrador | `administrador` | 40 de 40 |
+| Operaciones | `operaciones` | 21 de 40 |
+| Finanzas | `finanzas` | 16 de 40 |
+| Mantenimiento | `mantenimiento` | 14 de 40 |
+| Safety | `safety` | 9 de 40 |
+| Administrativo | `administrativo` | 1 de 40 |
+| Consulta | `consulta` | 1 de 40 |
+| Operador | `operador` | 0 de 40 |
 
 `Administrativo` tiene el paquete mínimo **a propósito**: es el destino de transición del
 `Administrativo` actual mientras no se decida en qué área cae cada persona. Nadie pierde
@@ -105,6 +105,7 @@ se vuelve a generar — hay un test que impide que el SQL y el frontend discrepe
 | `gastos_admin_general` | ● | · | ● | · | · | · | · | · |
 | `gastos_diesel` | ● | · | ● | ● | · | · | · | · |
 | `gastos_viajes` | ● | ● | ● | · | · | · | · | · |
+| `gastos_eliminar` | ● | · | · | · | · | · | · | · |
 | **mantenimientos** | | | | | | | | |
 | `mantenimientos` | ● | · | · | ● | · | · | · | · |
 | `mant_inspeccion_final` | ● | · | · | ● | · | · | · | · |

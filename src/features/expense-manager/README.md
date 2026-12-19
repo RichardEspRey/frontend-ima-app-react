@@ -22,3 +22,11 @@ Expense Manager: la tabla de gastos generales con sus filtros, su orden y el alt
 ## Quién lo usa
 
 `components/GastoRow.jsx`, `pages/gastos`
+
+## Solicitudes de eliminación (2026-12-18)
+
+Quien no tiene `gastos_eliminar` (ni es Admin) ve en cada fila el botón ámbar para pedir que
+se elimine el gasto (`SolicitarEliminacionDialog`, con motivo). Quien sí lo tiene ve la pestaña
+«Solicitudes de eliminación» (`SolicitudesEliminacion`): aprobar borra el gasto con el mismo
+`borrarGasto` (deleteExpense) y después marca la solicitud; rechazar deja una nota. Todo pasa
+por `entities/expense` → `api/solicitudes.js` (`solicitudes_gastos.php`, SQL 036).

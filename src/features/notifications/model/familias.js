@@ -15,6 +15,8 @@ export const TITULO_TIPO_AVISO = {
   mantenimiento: "Mantenimiento",
   diesel: "Diesel",
   sin_diesel: "Viajes sin diesel",
+  solicitud_eliminacion: "Solicitudes para eliminar gastos",
+  solicitud_resuelta: "Respuestas a tus solicitudes",
   safety: "Safety",
   doc_vencido: "Documentos vencidos",
   doc_por_vencer: "Documentos por vencer",
@@ -31,6 +33,7 @@ export const TITULO_TIPO_AVISO = {
 export const FAMILIAS_AVISO = [
   { id: "viajes", nombre: "Viajes", tipos: ["bl", "programacion", "despacho", "documentos", "comentario"] },
   { id: "reparaciones", nombre: "Reparaciones", tipos: ["inspeccion", "mantenimiento"] },
+  { id: "gastos", nombre: "Gastos", tipos: ["solicitud_eliminacion", "solicitud_resuelta"] },
   { id: "diesel", nombre: "Diesel", tipos: ["diesel", "sin_diesel"] },
   { id: "safety", nombre: "Safety", tipos: ["safety"] },
   { id: "documentos", nombre: "Documentos", tipos: ["doc_vencido", "doc_por_vencer", "doc_semanal"] },
