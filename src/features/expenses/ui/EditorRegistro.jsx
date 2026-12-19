@@ -2,31 +2,45 @@ import { useEffect, useState } from "react"
 import {
   Box,
   Button,
+  ButtonBase,
   Card,
   CardActionArea,
   CardMedia,
   Chip,
   CircularProgress,
   Grid,
+  IconButton,
   InputAdornment,
   Paper,
   Stack,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material"
 import { urlSegura } from "../../../shared/security"
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline"
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined"
+import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined"
+import CloseIcon from "@mui/icons-material/Close"
 import SaveIcon from "@mui/icons-material/Save"
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz"
+import UndoIcon from "@mui/icons-material/Undo"
 import { useNavigate, useParams } from "react-router-dom"
 
+import { useQueryClient } from "@tanstack/react-query"
+
 import {
+  aplicarCambiosDeEvidencia,
+  llaveRegistro,
+  textoDeCambios,
   useEliminarRegistro,
   useGuardarRegistro,
   useRegistro,
   useTickets,
 } from "../../../entities/expense"
+import { GRUPOS_ARCHIVO, TAMANO_MAXIMO_BYTES, atributoAccept, pesoLegible } from "../../../shared/security"
+import { useEvidenciasEditables } from "../model/useEvidenciasEditables"
 import { API_BASE } from "../../../shared/config/env"
 import { moneda } from "../../../shared/lib/formato"
 import {
@@ -106,17 +120,137 @@ function Resumen({ datos }) {
 
 const ES_IMAGEN = /\.(jpe?g|png|webp|gif)$/i
 
+const ACEPTA = atributoAccept(GRUPOS_ARCHIVO.DOCUMENTO)
+
+const MINIATURA_SX = { height: 120, bgcolor: COLOR.LIENZO }
+
 /**
- * La galería de tickets escaneados de un registro.
- *
- * Las imágenes se ven; lo que no es imagen —un PDF— se ofrece como enlace.
+ * La vista de un archivo: la imagen, o un aviso de PDF que abre el archivo.
  *
  * @param {object} props Propiedades del componente.
+ * @param {string} props.url Dónde está el archivo (del servidor o del navegador).
+ * @param {boolean} props.esImagen Si se puede enseñar como imagen.
+ * @param {string} props.alt Texto alternativo.
+ * @returns {object} La miniatura.
+ */
+function Miniatura({ url, esImagen, alt }) {
+  return (
+    <CardActionArea href={urlSegura(url)} target="_blank" rel="noopener noreferrer">
+      {esImagen ? (
+        <CardMedia component="img" height="120" image={url} alt={alt} sx={{ objectFit: "cover" }} />
+      ) : (
+        <Stack alignItems="center" justifyContent="center" spacing={0.5} sx={MINIATURA_SX}>
+          <DescriptionOutlinedIcon sx={{ fontSize: 34, color: COLOR.PELIGRO }} />
+          <Typography variant="caption" fontWeight={600} color={COLOR.TEXTO_SUAVE}>
+            Ver archivo
+          </Typography>
+        </Stack>
+      )}
+    </CardActionArea>
+  )
+}
+
+/**
+ * La franja de abajo de cada tarjeta de la galería.
+ *
+ * @param {object} props Propiedades del componente.
+ * @param {object} props.children Lo que lleva.
+ * @param {string} [props.tono] `nuevo`, `quitado` o normal.
+ * @returns {object} La franja.
+ */
+function Pie({ children, tono }) {
+  const fondo = tono === "nuevo" ? COLOR.EXITO_FONDO : tono === "quitado" ? COLOR.PELIGRO_FONDO : COLOR.BLANCO
+  return (
+    <Stack
+      direction="row"
+      alignItems="center"
+      justifyContent="space-between"
+      spacing={0.5}
+      sx={{ px: 1, py: 0.5, borderTop: `1px solid ${COLOR.BORDE}`, bgcolor: fondo }}
+    >
+      {children}
+    </Stack>
+  )
+}
+
+/**
+ * Un control que abre el selector de archivos.
+ *
+ * @param {object} props Propiedades del componente.
+ * @param {string} props.titulo Qué hace.
+ * @param {object} props.icono El ícono.
+ * @param {Function} props.onArchivos Recibe los archivos elegidos.
+ * @param {boolean} [props.multiple] Si se pueden elegir varios.
+ * @param {boolean} [props.grande] Si es la tarjeta de «Agregar» en vez de un ícono.
+ * @returns {object} El control.
+ */
+function ElegirArchivos({ titulo, icono, onArchivos, multiple = false, grande = false }) {
+  const entrada = (
+    <input
+      hidden
+      type="file"
+      accept={ACEPTA}
+      multiple={multiple}
+      onChange={(e) => {
+        onArchivos([...e.target.files])
+        e.target.value = ""
+      }}
+    />
+  )
+  if (!grande) {
+    return (
+      <Tooltip title={titulo}>
+        <IconButton component="label" size="small" aria-label={titulo} sx={{ color: COLOR.TEXTO }}>
+          {icono}
+          {entrada}
+        </IconButton>
+      </Tooltip>
+    )
+  }
+  return (
+    <ButtonBase
+      component="label"
+      sx={{
+        width: "100%",
+        height: "100%",
+        minHeight: 158,
+        borderRadius: 2,
+        border: `1.5px dashed ${COLOR.BORDE_FUERTE}`,
+        bgcolor: COLOR.LIENZO,
+        display: "flex",
+        flexDirection: "column",
+        gap: 0.75,
+        color: COLOR.TEXTO_SUAVE,
+        "&:hover": { borderColor: COLOR.TINTA, bgcolor: COLOR.RELLENO },
+      }}
+    >
+      {icono}
+      <Typography variant="caption" fontWeight={700}>{titulo}</Typography>
+      <Typography variant="caption" color={COLOR.TENUE} sx={{ px: 1, textAlign: "center", lineHeight: 1.2 }}>
+        JPG, PNG o PDF · hasta {pesoLegible(TAMANO_MAXIMO_BYTES)}
+      </Typography>
+      {entrada}
+    </ButtonBase>
+  )
+}
+
+/**
+ * La galería de tickets de un registro, editable: cada ticket se puede quitar o
+ * reemplazar y se pueden agregar más. Nada se manda hasta que se guarda el registro.
+ *
+ * @param {object} props Propiedades del componente (las de `useEvidenciasEditables().galeria`).
  * @param {Array} props.tickets Los tickets del registro.
- * @param {boolean} props.cargando Si se están pidiendo.
+ * @param {Set.<string>} props.quitados Ids marcados para quitar.
+ * @param {Array.<object>} props.nuevos Archivos por subir, con su vista previa.
+ * @param {Function} props.onQuitar Marca un ticket para quitar.
+ * @param {Function} props.onRestaurar Deshace quitar o reemplazar.
+ * @param {Function} props.onReemplazar Cambia un ticket por un archivo nuevo.
+ * @param {Function} props.onAgregar Agrega archivos.
+ * @param {Function} props.onDescartarNuevo Descarta un archivo nuevo.
+ * @param {boolean} props.cargando Si se están pidiendo los tickets.
  * @returns {object} La galería renderizada.
  */
-function Tickets({ tickets = [], cargando }) {
+function Tickets({ tickets = [], quitados, nuevos, onQuitar, onRestaurar, onReemplazar, onAgregar, onDescartarNuevo, cargando }) {
   if (cargando) {
     return (
       <Stack alignItems="center" sx={{ py: 4 }}>
@@ -125,55 +259,72 @@ function Tickets({ tickets = [], cargando }) {
     )
   }
 
-  if (tickets.length === 0) {
-    return (
-      <Box sx={{ py: 5, textAlign: "center", border: `1px dashed ${COLOR.BORDE}`, borderRadius: 2, bgcolor: COLOR.LIENZO }}>
-        <DescriptionOutlinedIcon sx={{ color: COLOR.BORDE_FUERTE, fontSize: 36 }} />
-        <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 1 }}>
-          Este registro no tiene tickets adjuntos.
-        </Typography>
-      </Box>
-    )
-  }
+  const reemplazos = new Set(nuevos.filter((n) => n.reemplazaA).map((n) => n.reemplazaA))
 
   return (
-    <Grid container spacing={1.5}>
-      {tickets.map((ticket) => {
-        const url = `${API_BASE}/${ticket.url_pdf}`
-        return (
-          <Grid size={{ xs: 6, sm: 4 }} key={ticket.id}>
-            <Card
-              variant="outlined"
-              sx={{
-                borderRadius: 2,
-                borderColor: COLOR.BORDE,
-                overflow: "hidden",
-                "&:hover": { borderColor: COLOR.BORDE_FUERTE, boxShadow: "0 4px 12px rgba(15,23,42,0.08)" },
-              }}
-            >
-              <CardActionArea href={urlSegura(url)} target="_blank" rel="noopener noreferrer">
-                {ES_IMAGEN.test(ticket.url_pdf ?? "") ? (
-                  <CardMedia
-                    component="img"
-                    height="120"
-                    image={url}
-                    alt={`Ticket ${ticket.id}`}
-                    sx={{ objectFit: "cover" }}
-                  />
-                ) : (
-                  <Stack alignItems="center" justifyContent="center" spacing={0.5} sx={{ height: 120, bgcolor: COLOR.LIENZO }}>
-                    <DescriptionOutlinedIcon sx={{ fontSize: 34, color: COLOR.PELIGRO }} />
-                    <Typography variant="caption" fontWeight={600} color={COLOR.TEXTO_SUAVE}>
-                      Ver archivo
+    <>
+      <Grid container spacing={1.5}>
+        {tickets.map((ticket) => {
+          const id = String(ticket.id)
+          const quitado = quitados.has(id)
+          return (
+            <Grid size={{ xs: 6, sm: 4 }} key={id}>
+              <Card variant="outlined" sx={{ borderRadius: 2, borderColor: quitado ? COLOR.PELIGRO_BORDE : COLOR.BORDE, overflow: "hidden" }}>
+                <Box sx={{ opacity: quitado ? 0.35 : 1, filter: quitado ? "grayscale(1)" : "none" }}>
+                  <Miniatura url={`${API_BASE}/${ticket.url_pdf}`} esImagen={ES_IMAGEN.test(ticket.url_pdf ?? "")} alt={`Ticket ${id}`} />
+                </Box>
+                {quitado ? (
+                  <Pie tono="quitado">
+                    <Typography variant="caption" fontWeight={700} color={COLOR.PELIGRO} noWrap>
+                      {reemplazos.has(id) ? "Se reemplaza" : "Se quitará"}
                     </Typography>
-                  </Stack>
+                    <Tooltip title="Deshacer">
+                      <IconButton size="small" onClick={() => onRestaurar(id)} aria-label="Deshacer">
+                        <UndoIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </Pie>
+                ) : (
+                  <Pie>
+                    <ElegirArchivos titulo="Reemplazar" icono={<SwapHorizIcon fontSize="small" />} onArchivos={(archivos) => onReemplazar(id, archivos)} />
+                    <Tooltip title="Quitar">
+                      <IconButton size="small" onClick={() => onQuitar(id)} aria-label="Quitar" sx={{ color: COLOR.PELIGRO }}>
+                        <CloseIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </Pie>
                 )}
-              </CardActionArea>
+              </Card>
+            </Grid>
+          )
+        })}
+        {nuevos.map((nuevo) => (
+          <Grid size={{ xs: 6, sm: 4 }} key={nuevo.clave}>
+            <Card variant="outlined" sx={{ borderRadius: 2, borderColor: COLOR.EXITO_BORDE, overflow: "hidden" }}>
+              <Miniatura url={nuevo.vista} esImagen={nuevo.ext !== "pdf"} alt={nuevo.archivo.name} />
+              <Pie tono="nuevo">
+                <Typography variant="caption" fontWeight={700} color={COLOR.EXITO} noWrap title={nuevo.archivo.name}>
+                  {nuevo.reemplazaA ? "Reemplazo" : "Nuevo"}
+                </Typography>
+                <Tooltip title="Descartar">
+                  <IconButton size="small" onClick={() => onDescartarNuevo(nuevo.clave)} aria-label="Descartar">
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Pie>
             </Card>
           </Grid>
-        )
-      })}
-    </Grid>
+        ))}
+        <Grid size={{ xs: 6, sm: 4 }}>
+          <ElegirArchivos grande multiple titulo="Agregar archivos" icono={<AddPhotoAlternateOutlinedIcon />} onArchivos={onAgregar} />
+        </Grid>
+      </Grid>
+      {(quitados.size > 0 || nuevos.length > 0) && (
+        <Typography variant="caption" color={COLOR.AVISO} sx={{ display: "block", mt: 1.5 }}>
+          Los cambios en la evidencia se aplican al darle Save Changes.
+        </Typography>
+      )}
+    </>
   )
 }
 
@@ -197,6 +348,8 @@ export function EditorRegistro({ descriptor }) {
   const { data: tickets = [], isLoading: cargandoTickets } = useTickets(descriptor.clave, id, tripId)
   const guardar = useGuardarRegistro(descriptor.clave)
   const eliminar = useEliminarRegistro(descriptor.clave)
+  const evidencias = useEvidenciasEditables(tickets)
+  const cliente = useQueryClient()
 
   useEffect(() => {
     if (registro) setFormulario(registro)
@@ -215,11 +368,29 @@ export function EditorRegistro({ descriptor }) {
           ...Object.fromEntries(editables.map((campo) => [campo.clave, formulario[campo.clave]])),
         },
       })
-      await notify.exito("Los cambios se guardaron.")
-      volver()
     } catch (fallo) {
       notify.error(fallo)
+      return
     }
+
+    const { plan } = evidencias
+    if (plan.hayCambios) {
+      try {
+        await aplicarCambiosDeEvidencia({ tipo: descriptor.clave, id, tripId, plan })
+      } catch (fallo) {
+        await notify.aviso(
+          `Los datos se guardaron, pero hubo un problema con ${textoDeCambios(plan)}: ${fallo.message} Revisa la evidencia que quedó.`,
+          "Evidencia incompleta",
+        )
+        evidencias.reiniciar()
+        cliente.invalidateQueries({ queryKey: [...llaveRegistro(descriptor.clave, id), "tickets"] })
+        return
+      }
+      cliente.invalidateQueries({ queryKey: [...llaveRegistro(descriptor.clave, id), "tickets"] })
+    }
+
+    await notify.exito("Los cambios se guardaron.")
+    volver()
   }
 
   const borrar = async () => {
@@ -338,13 +509,13 @@ export function EditorRegistro({ descriptor }) {
               cargandoTickets ? null : (
                 <Chip
                   size="small"
-                  label={`${tickets.length} ${tickets.length === 1 ? "archivo" : "archivos"}`}
+                  label={`${evidencias.plan.quedan} ${evidencias.plan.quedan === 1 ? "archivo" : "archivos"}`}
                   sx={CHIP_NEUTRO_SX}
                 />
               )
             }
           >
-            <Tickets tickets={tickets} cargando={cargandoTickets} />
+            <Tickets {...evidencias.galeria} cargando={cargandoTickets} />
           </Tarjeta>
         </Grid>
       </Grid>

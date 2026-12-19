@@ -16,3 +16,10 @@ Gastos de viaje y diesel: el resumen por viaje, los registros de un viaje, la ed
 ## Quién lo usa
 
 `pages/gastos`
+
+## Evidencia editable (2026-12-18)
+
+`EditorRegistro` deja quitar, reemplazar y agregar tickets (JPG, PNG o PDF, validados con
+`shared/security`). Lo marcado vive en `model/useEvidenciasEditables` y se aplica al guardar,
+después de los datos: primero se suben los nuevos (`op=tickets`) y luego se quitan los
+marcados (`op=delete_ticket`), con `entities/expense` → `aplicarCambiosDeEvidencia`.

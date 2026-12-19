@@ -78,7 +78,7 @@ const GASTO = {
   ],
   tituloEditor: "Expense Log Editor",
   seccionEditor: "Gastos · Viajes",
-  descripcionEditor: "Corrige el tipo y el monto de este gasto. Los tickets que subió el operador están a la derecha.",
+  descripcionEditor: "Corrige el tipo y el monto de este gasto. A la derecha puedes quitar, reemplazar o agregar tickets.",
 }
 
 const DIESEL = {
@@ -140,7 +140,7 @@ const DIESEL = {
   ],
   tituloEditor: "Diesel Log Editor",
   seccionEditor: "Gastos · Diesel",
-  descripcionEditor: "Corrige los datos de esta carga. Los tickets que subió el operador están a la derecha.",
+  descripcionEditor: "Corrige los datos de esta carga. A la derecha puedes quitar, reemplazar o agregar tickets.",
   conPendientes: true,
   conPaginacion: true,
   conFiltroPeriodo: true,

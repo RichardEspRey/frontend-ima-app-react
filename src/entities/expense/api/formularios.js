@@ -116,6 +116,80 @@ export async function obtenerTickets({ tipo, id, tripId, signal }) {
 }
 
 /**
+ * Cómo llama `formularios.php` a cada tipo en `tickets` y `delete_ticket`: los tickets de
+ * diesel van a `diesel_tickets` y los de gastos a `gastos_viaje_tickets`.
+ *
+ * @readonly
+ */
+const TIPO_EVIDENCIA = { diesel: "diesel", gasto: "gastos" }
+
+/**
+ * Sube archivos de evidencia a un registro.
+ *
+ * Los archivos van como `documento[0]`, `documento[1]`…, que PHP lee como la lista
+ * `$_FILES['documento']`, igual que `documento[]`.
+ *
+ * @endpoint POST formularios.php · op=tickets
+ * @param {object} parametros Datos de la subida.
+ * @param {string} parametros.tipo Un valor de `TIPO_REGISTRO`.
+ * @param {string} parametros.id Registro al que pertenecen.
+ * @param {string} parametros.tripId Viaje del registro.
+ * @param {Array.<File>} parametros.archivos Los archivos.
+ * @returns {Promise.<void>} Termina cuando el servidor los guardó.
+ * @throws {ApiError} Si la API rechaza la subida.
+ */
+export async function subirEvidencias({ tipo, id, tripId, archivos }) {
+  if (!archivos.length) return
+  const { endpoint } = descriptorDe(tipo)
+  await post(endpoint, "tickets", {
+    tipo_gasto: TIPO_EVIDENCIA[tipo],
+    trip_id: tripId,
+    id_register: id,
+    ...Object.fromEntries(archivos.map((archivo, i) => [`documento[${i}]`, archivo])),
+  })
+}
+
+/**
+ * Quita tickets de un registro: borra la fila y el archivo del servidor.
+ *
+ * @endpoint POST formularios.php · op=delete_ticket
+ * @param {object} parametros Datos del borrado.
+ * @param {string} parametros.tipo Un valor de `TIPO_REGISTRO`.
+ * @param {string} parametros.tripId Viaje del registro.
+ * @param {Array.<string>} parametros.ids Los tickets a quitar.
+ * @returns {Promise.<void>} Termina cuando el servidor los quitó.
+ * @throws {Error} Si la API falla o alguno no se pudo quitar.
+ */
+export async function quitarEvidencias({ tipo, tripId, ids }) {
+  if (!ids.length) return
+  const { endpoint } = descriptorDe(tipo)
+  const cuerpo = await post(endpoint, "delete_ticket", {
+    tipo_gasto: TIPO_EVIDENCIA[tipo],
+    trip_id: tripId,
+    ...Object.fromEntries(ids.map((id, i) => [`id[${i}]`, id])),
+  })
+  const fallidos = (cuerpo?.data ?? []).filter((r) => !r.dbDeleted)
+  if (fallidos.length) throw new Error(`No se pudieron quitar ${fallidos.length} de ${ids.length} archivos.`)
+}
+
+/**
+ * Aplica un plan de evidencia: primero sube lo nuevo y después quita lo marcado, para no
+ * dejar el registro sin evidencia si la subida falla.
+ *
+ * @param {object} parametros Datos del cambio.
+ * @param {string} parametros.tipo Un valor de `TIPO_REGISTRO`.
+ * @param {string} parametros.id Registro.
+ * @param {string} parametros.tripId Viaje del registro.
+ * @param {{subir: Array.<File>, borrar: Array.<string>}} parametros.plan El plan de `planDeEvidencias`.
+ * @returns {Promise.<void>} Termina cuando se aplicaron los dos pasos.
+ * @throws {Error} Si algún paso falla.
+ */
+export async function aplicarCambiosDeEvidencia({ tipo, id, tripId, plan }) {
+  await subirEvidencias({ tipo, id, tripId, archivos: plan.subir })
+  await quitarEvidencias({ tipo, tripId, ids: plan.borrar })
+}
+
+/**
  * Guarda los cambios de un registro.
  *
  * @endpoint POST formularios.php · op=edit_gasto | edit_diesel

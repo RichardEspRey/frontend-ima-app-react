@@ -23,6 +23,9 @@ export {
   obtenerRegistros,
   obtenerRegistro,
   obtenerTickets,
+  subirEvidencias,
+  quitarEvidencias,
+  aplicarCambiosDeEvidencia,
   guardarRegistro,
   eliminarRegistro,
   crearRegistroManual,
@@ -88,3 +91,5 @@ export {
   useCrearGasto,
   useActualizarGasto,
 } from "./api/gastos"
+
+export { planDeEvidencias, textoDeCambios } from "./model/evidencias"
