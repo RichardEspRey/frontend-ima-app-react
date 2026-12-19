@@ -10,3 +10,10 @@ y `docs/backend/bitacora.php` (consulta).
 - `model/bitacora.js` — `ZONA_BITACORA`, `MODULOS`, `moduloDe`, `accionDe`, `horaLocal`, `rangoEnUtc`, `leerDatos`, `nombreDeUsuario`… (13)
 
 Pruebas: `bitacora.test.js`.
+
+## Historial de un registro (2026-12-19)
+
+`model/historial.js` traduce los cambios de `bitacora.php` → `historial` a renglones
+legibles (`describirCambio`, `agruparHistorial`, etiquetas de tablas y columnas) y
+`api/bitacora.js` → `obtenerHistorial` / `useHistorial` los pide. La ventana vive en
+`features/historial`; la abren Expense Manager, Administrador de viajes y Conductores.

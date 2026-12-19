@@ -23,4 +23,19 @@ export {
   useBitacora,
   useDetalleBitacora,
   useFiltrosBitacora,
+  obtenerHistorial,
+  useHistorial,
 } from "./api/bitacora"
+
+export {
+  ENTIDAD_HISTORIAL,
+  PERMISO_HISTORIAL,
+  INICIO_BITACORA,
+  TABLA_RAIZ,
+  etiquetaTabla,
+  etiquetaCampo,
+  textoDeValor,
+  autorDeCambio,
+  describirCambio,
+  agruparHistorial,
+} from "./model/historial"

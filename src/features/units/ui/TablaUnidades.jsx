@@ -17,6 +17,7 @@ import {
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline"
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined"
 import MoreVertIcon from "@mui/icons-material/MoreVert"
+import HistoryIcon from "@mui/icons-material/History"
 
 import { ESTADO_CONDUCTOR, estadoConductor } from "../../../entities/unit"
 import { ChipCalificacion } from "../../../shared/ui"
@@ -36,9 +37,10 @@ const LARGO_MAXIMO_ENCABEZADO = 12
  * @param {object} props.unidad El conductor de la fila.
  * @param {Function} props.onEditar Abre su expediente.
  * @param {Function} props.onDarDeBaja Abre el formulario de baja.
+ * @param {Function} [props.onHistorial] Abre su historial; sin él no se ofrece.
  * @returns {object} El menú renderizado.
  */
-function AccionesConductor({ unidad, onEditar, onDarDeBaja }) {
+function AccionesConductor({ unidad, onEditar, onDarDeBaja, onHistorial }) {
   const [ancla, setAncla] = useState(null)
   const cerrar = () => setAncla(null)
 
@@ -56,6 +58,16 @@ function AccionesConductor({ unidad, onEditar, onDarDeBaja }) {
         >
           <EditOutlinedIcon sx={{ mr: 1, fontSize: "small" }} /> Editar
         </MenuItem>
+        {onHistorial && (
+          <MenuItem
+            onClick={() => {
+              cerrar()
+              onHistorial(unidad)
+            }}
+          >
+            <HistoryIcon sx={{ mr: 1, fontSize: "small" }} /> Historial
+          </MenuItem>
+        )}
         {estadoConductor(unidad) === ESTADO_CONDUCTOR.ACTIVO && (
           <MenuItem
             onClick={() => {
@@ -131,6 +143,7 @@ function CeldaFija({ columna, unidad, calificacion, onVerCalificacion }) {
  * @param {Function} props.onEditar Abre el expediente de una unidad.
  * @param {Function} [props.onEliminar] Borra una unidad; camiones y cajas.
  * @param {Function} [props.onDarDeBaja] Da de baja; solo conductores.
+ * @param {Function} [props.onHistorial] Abre el historial de un conductor.
  * @param {Map.<number, object>} [props.calificaciones] Calificación de encuestas por id, para la columna `calificacion`.
  * @param {Function} [props.onVerCalificacion] Recibe la unidad cuyo chip de calificación se tocó.
  * @returns {object} La tabla renderizada.
@@ -142,6 +155,7 @@ export function TablaUnidades({
   onEditar,
   onEliminar,
   onDarDeBaja,
+  onHistorial,
   calificaciones,
   onVerCalificacion,
 }) {
@@ -218,6 +232,7 @@ export function TablaUnidades({
                       unidad={unidad}
                       onEditar={onEditar}
                       onDarDeBaja={onDarDeBaja}
+                      onHistorial={onHistorial}
                     />
                   ) : (
                     <>

@@ -45,6 +45,8 @@ import {
   TablaViajes,
 } from "../../features/trips-admin"
 import { useAuthStore } from "../../store/useAuthStore"
+import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from "../../entities/audit"
+import { HistorialDialog } from "../../features/historial"
 import { useViajesFiltrosStore } from "../../store/useViajesFiltrosStore"
 import { notify, BotonActualizar, EstadoError, Pestanas } from "../../shared/ui"
 import { useActualizarPantalla } from "../../shared/api"
@@ -99,6 +101,8 @@ export default function AdminViajesPage() {
   const navigate = useNavigate()
   const { actualizar, actualizando } = useActualizarPantalla()
   const { userPermissions: permisos, user: usuario } = useAuthStore()
+  const veHistorial = permisos?.[PERMISO_HISTORIAL] === true
+  const [historialViaje, setHistorialViaje] = useState(null)
 
   const esAdmin =
     usuario?.tipo_usuario?.toLowerCase() === "admin" || usuario?.name === "Blanca"
@@ -637,6 +641,7 @@ export default function AdminViajesPage() {
               onSalida: darSalida,
               onOpenRoadRepair: setViajeEnReparacion,
               onOpenInspection: setViajeEnInspeccion,
+              onHistorial: veHistorial ? setHistorialViaje : undefined,
             }}
           />
         </>
@@ -691,6 +696,13 @@ export default function AdminViajesPage() {
         guardando={accion.isPending}
         onCancelar={() => setViajeAFinalizar(null)}
         onConfirmar={finalizar}
+      />
+
+      <HistorialDialog
+        entidad={historialViaje ? ENTIDAD_HISTORIAL.VIAJE : null}
+        id={historialViaje?.trip_id}
+        titulo={`Viaje ${historialViaje?.trip_number || ""}`.trim()}
+        onClose={() => setHistorialViaje(null)}
       />
 
       <ModalStatusCaja

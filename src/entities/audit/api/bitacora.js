@@ -123,3 +123,35 @@ export function useFiltrosBitacora(habilitada = true) {
     enabled: habilitada,
   })
 }
+
+/**
+ * Todo lo que le ha pasado a un gasto, un viaje o un operador, con lo de sus tablas hijas.
+ *
+ * @endpoint POST bitacora.php · op=historial
+ * @param {object} parametros Qué pedir.
+ * @param {string} parametros.entidad Un valor de `ENTIDAD_HISTORIAL`.
+ * @param {(string|number)} parametros.id El registro.
+ * @param {AbortSignal} [parametros.signal] Señal de cancelación.
+ * @returns {Promise.<{cambios: Array.<object>, recortado: boolean}>} Los cambios, del más nuevo al más viejo.
+ * @throws {ApiError} Si la API falla o la sesión no tiene `bitacora_ver`.
+ */
+export async function obtenerHistorial({ entidad, id, signal }) {
+  const cuerpo = await post(ENDPOINTS.bitacora, "historial", { entidad, id }, { signal })
+  return { cambios: Array.isArray(cuerpo?.cambios) ? cuerpo.cambios : [], recortado: Boolean(cuerpo?.recortado) }
+}
+
+/**
+ * El historial de un registro. No consulta hasta tener la entidad y el id.
+ *
+ * @param {(string|null)} entidad Un valor de `ENTIDAD_HISTORIAL`.
+ * @param {(string|number|null)} id El registro.
+ * @returns {object} El resultado de `useQuery`.
+ */
+export function useHistorial(entidad, id) {
+  return useQuery({
+    queryKey: [...LLAVE_BITACORA, "historial", entidad, String(id ?? "")],
+    queryFn: ({ signal }) => obtenerHistorial({ entidad, id, signal }),
+    enabled: Boolean(entidad && id),
+    retry: false,
+  })
+}

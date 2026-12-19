@@ -29,6 +29,9 @@ import { ModalNuevoGasto, SolicitarEliminacionDialog, SolicitudesEliminacion } f
 import { DARK_BTN_SX, SECTION_LABEL_SX } from "../../features/expense-manager/estilos"
 import useFetchExchangeRate from "../../hooks/useFetchExchangeRate"
 import { PERMISOS, useSesion } from "../../shared/auth"
+import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from "../../entities/audit"
+import { HistorialDialog } from "../../features/historial"
+import { useAuthStore } from "../../store/useAuthStore"
 import { useGastosFiltrosStore } from "../../store/useGastosFiltrosStore"
 import { COLOR } from "../../shared/ui/tokens"
 import { BotonActualizar, Pestanas, Selector } from "../../shared/ui"
@@ -80,6 +83,8 @@ export default function ExpenseManagerPage() {
   const location = useLocation()
   const [pestana, setPestana] = useState(location.state?.pestana === PESTANA_SOLICITUDES ? PESTANA_SOLICITUDES : "gastos")
   const [gastoASolicitar, setGastoASolicitar] = useState(null)
+  const [historialGasto, setHistorialGasto] = useState(null)
+  const veHistorial = useAuthStore((estado) => estado.userPermissions)?.[PERMISO_HISTORIAL] === true
   const { data: idsConSolicitud = new Set(), refetch: refrescarSolicitudes } = useIdsConSolicitud()
 
   useEffect(() => {
@@ -350,12 +355,20 @@ export default function ExpenseManagerPage() {
         }}
         idsConSolicitud={idsConSolicitud}
         onSolicitar={setGastoASolicitar}
+        onHistorial={veHistorial ? setHistorialGasto : undefined}
       />
 
         </>
       )}
 
       <SolicitarEliminacionDialog gasto={gastoASolicitar} onClose={() => setGastoASolicitar(null)} />
+
+      <HistorialDialog
+        entidad={historialGasto ? ENTIDAD_HISTORIAL.GASTO : null}
+        id={historialGasto?.id_gasto}
+        titulo={`Gasto #${historialGasto?.id_gasto ?? ""}`}
+        onClose={() => setHistorialGasto(null)}
+      />
 
       <ModalNuevoGasto
         open={modalAbierto}

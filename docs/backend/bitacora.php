@@ -4,8 +4,9 @@
 // listar     · una página de la bitácora, con filtros; sin los datos de cada fila
 // detalle    · una fila completa: datos recibidos y cambios registrados
 // getFiltros · usuarios y archivos que aparecen, para los selectores de la pantalla
+// historial  · todo lo que le ha pasado a un gasto, un viaje o un operador (2026-12-19)
 //
-// Solo lee. Las tres operaciones tienen nombre de lectura, así que la propia bitácora
+// Solo lee. Las operaciones tienen nombre de lectura, así que la propia bitácora
 // no las registra.
 //
 // Quién puede consultarla: solo quien tenga encendido el permiso `bitacora_ver` (SQL 015),
@@ -44,6 +45,110 @@ function fallar($codigo, $mensaje) {
 
 function esFechaUtc($texto) {
     return is_string($texto) && preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $texto) === 1;
+}
+
+// ── Historial de un registro (2026-12-19) ──────────────────────────────────────
+// Junta los cambios del registro y los de sus tablas hijas (y nietas). Para cada hija se
+// buscan los ids que tiene hoy y los que tuvo alguna vez según la propia bitácora (las altas y
+// bajas guardan el registro completo), así salen también los renglones que ya se borraron.
+// En un cambio la bitácora solo guarda las columnas que cambiaron, por eso se buscan por id y
+// no por la columna del padre. Los triggers existen desde el 2026-11-17.
+//
+// Cada hija: [tabla, llave, columna del padre, padre] donde padre es 'raiz' o el nombre de
+// otra hija. Las de llave compuesta («viaje-operador») se buscan por prefijo.
+
+define('MAXIMO_HISTORIAL', 600);
+
+const ENTIDADES_HISTORIAL = [
+    'gasto' => [
+        'raiz'  => ['gastos', 'id_gasto'],
+        'hijas' => [
+            ['detalles_gasto', 'id_detalle_gasto', 'id_gasto', 'raiz'],
+            ['gastos_documentos', 'id_documento', 'id_gasto', 'raiz'],
+            ['gastos_solicitudes_eliminacion', 'id', 'id_gasto', 'raiz'],
+        ],
+    ],
+    'viaje' => [
+        'raiz'  => ['trips', 'trip_id'],
+        'hijas' => [
+            ['trip_stages', 'trip_stage_id', 'trip_id', 'raiz'],
+            ['stage_stops', 'stop_id', 'trip_stage_id', 'trip_stages'],
+            ['trip_stage_invoices', 'id', 'stage_id', 'trip_stages'],
+            ['trip_payments', 'payment_id', 'trip_id', 'raiz'],
+            ['gastos_viaje', 'id', 'trip_id', 'raiz'],
+            ['gastos_viaje_tickets', 'id', 'trip_id', 'raiz'],
+            ['diesel', 'id', 'trip_id', 'raiz'],
+            ['diesel_tickets', 'id', 'trip_id', 'raiz'],
+            ['pago_trayecto_viaje', null, 'trip_id', 'raiz'],
+        ],
+    ],
+    'operador' => [
+        'raiz'  => ['drivers', 'driver_id'],
+        'hijas' => [
+            ['drivers_documents', 'doc_id', 'driver_id', 'raiz'],
+            ['status_documents_Drivers', 'id', 'driver_id', 'raiz'],
+        ],
+    ],
+];
+
+function marcas($n) {
+    return implode(',', array_fill(0, $n, '?'));
+}
+
+// Ids de una hija: los que tiene hoy y los que la bitácora vio alguna vez con ese padre.
+function idsDeHija(PDO $db, $tabla, $llave, $columnaPadre, array $padres) {
+    if (!$padres) return [];
+    $ids = [];
+    $stmt = $db->prepare("SELECT `$llave` FROM `$tabla` WHERE `$columnaPadre` IN (" . marcas(count($padres)) . ")");
+    $stmt->execute($padres);
+    foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $id) $ids[(string)$id] = true;
+
+    $stmt = $db->prepare("
+        SELECT DISTINCT registro_id FROM bitacora_cambios
+         WHERE tabla = ? AND operacion IN ('I', 'D')
+           AND JSON_UNQUOTE(JSON_EXTRACT(COALESCE(despues, antes), ?)) IN (" . marcas(count($padres)) . ")
+    ");
+    $stmt->execute(array_merge([$tabla, '$."' . $columnaPadre . '"'], $padres));
+    foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $id) $ids[(string)$id] = true;
+    return array_keys($ids);
+}
+
+function historialDe(PDO $db, $entidad, $id) {
+    $def = ENTIDADES_HISTORIAL[$entidad];
+    [$tablaRaiz] = $def['raiz'];
+    $condiciones = ['(c.tabla = ? AND c.registro_id = ?)'];
+    $valores = [$tablaRaiz, (string)$id];
+    $idsPorTabla = ['raiz' => [(string)$id]];
+
+    foreach ($def['hijas'] as [$tabla, $llave, $columnaPadre, $padre]) {
+        $padres = $idsPorTabla[$padre] ?? [];
+        if (!$padres) continue;
+        if ($llave === null) {
+            foreach ($padres as $p) {
+                $condiciones[] = '(c.tabla = ? AND c.registro_id LIKE ?)';
+                array_push($valores, $tabla, $p . '-%');
+            }
+            continue;
+        }
+        $ids = idsDeHija($db, $tabla, $llave, $columnaPadre, $padres);
+        $idsPorTabla[$tabla] = $ids;
+        if ($ids) {
+            $condiciones[] = '(c.tabla = ? AND c.registro_id IN (' . marcas(count($ids)) . '))';
+            $valores = array_merge($valores, [$tabla], $ids);
+        }
+    }
+
+    $stmt = $db->prepare("
+        SELECT c.id, c.fecha_utc, c.usuario_id, uc.name AS usuario_nombre, b.app, b.archivo, b.op,
+               c.tabla, c.registro_id, c.operacion, c.antes, c.despues
+          FROM bitacora_cambios c
+     LEFT JOIN bitacora b ON b.peticion = c.peticion
+     LEFT JOIN Users_credentials uc ON uc.id = c.usuario_id
+         WHERE " . implode(' OR ', $condiciones) . "
+      ORDER BY c.fecha_utc DESC, c.id DESC
+         LIMIT " . MAXIMO_HISTORIAL);
+    $stmt->execute($valores);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function puedeVer($db, $usuarioId) {
@@ -189,6 +294,21 @@ try {
                 'status' => 'success',
                 'usuarios' => $usuarios,
                 'archivos' => $archivos,
+            ]);
+
+        case 'historial':
+            $entidad = (string)($_POST['entidad'] ?? '');
+            if (!isset(ENTIDADES_HISTORIAL[$entidad])) fallar(400, 'No se puede ver el historial de eso.');
+            $id = $_POST['id'] ?? '';
+            if (!filter_var($id, FILTER_VALIDATE_INT)) fallar(400, 'Falta el registro.');
+
+            $cambios = historialDe($db, $entidad, (int)$id);
+            responder([
+                'status' => 'success',
+                'entidad' => $entidad,
+                'id' => (string)$id,
+                'cambios' => $cambios,
+                'recortado' => count($cambios) >= MAXIMO_HISTORIAL,
             ]);
 
         default:

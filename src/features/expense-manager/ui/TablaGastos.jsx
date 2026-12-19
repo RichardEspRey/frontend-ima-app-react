@@ -103,6 +103,7 @@ function CeldaOrdenable({ campo, etiqueta, orden, onOrdenar, align = "left" }) {
  * @param {Function} props.onEliminado Se llama al borrar uno.
  * @param {Set.<string>} [props.idsConSolicitud] Gastos con solicitud de eliminación pendiente.
  * @param {Function} [props.onSolicitar] Abre la solicitud de eliminación de un gasto.
+ * @param {Function} [props.onHistorial] Abre el historial de un gasto; sin él no se ofrece.
  * @returns {object} La tabla renderizada.
  */
 export function TablaGastos({
@@ -118,6 +119,7 @@ export function TablaGastos({
   onEliminado,
   idsConSolicitud,
   onSolicitar,
+  onHistorial,
 }) {
   const columnas = COLUMNAS.length + 2
 
@@ -167,6 +169,7 @@ export function TablaGastos({
                   puedeSolicitar
                   solicitudPendiente={idsConSolicitud?.has(String(gasto.id_gasto)) ?? false}
                   onSolicitar={onSolicitar}
+                  onHistorial={onHistorial}
                 />
               ))
             )}
