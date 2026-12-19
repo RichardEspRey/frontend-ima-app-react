@@ -9,7 +9,7 @@
 # el arreglo PHP que va dentro de docs/backend/bitacora_triggers.php. Para una tanda
 # nueva: volver a leer la estructura de producción, agregar las tablas a TABLAS y correrlo.
 import json, sys
-ESQUEMA = 'docs/sql/bitacora-esquema-2026-11-18.json'
+ESQUEMA = 'docs/sql/bitacora-esquema-2026-12-19.json'
 TANDAS = {
     1: ('016-bitacora-triggers.sql',
         ['gastos', 'detalles_gasto', 'diesel', 'trip_stages', 'trip_payments', 'user_feature_flags', 'Users_credentials']),
@@ -35,6 +35,15 @@ TANDAS = {
          'subcategorias_mantenimiento', 'inspection_descriptions', 'origenes', 'cat_origenes',
          'cat_trucks_requisitos', 'cat_drivers_requisitos', 'cat_cajas_requisitos',
          'cat_ima_requisitos', 'features']),
+    # 2026-12-19: tablas nuevas desde noviembre (KPIs, solicitudes para eliminar gastos y
+    # encuestas) y los tickets de diesel y de gastos de viaje, que desde el 2026-12-18 se
+    # pueden quitar y reemplazar desde la web.
+    6: ('037-bitacora-triggers-tanda-6.sql',
+        ['kpis', 'kpi_suscriptores', 'gastos_solicitudes_eliminacion',
+         'encuestas', 'encuesta_categorias', 'encuesta_preguntas', 'encuesta_escalas',
+         'encuesta_escala_opciones', 'calificacion_modelos', 'encuesta_respuestas',
+         'encuesta_respuesta_valores',
+         'diesel_tickets', 'gastos_viaje_tickets']),
 }
 EXCLUIR = {
     'Users_credentials': {'pass', 'push_token'},
@@ -112,7 +121,7 @@ ENCABEZADO = """-- Bitácora · triggers de «antes y después», tanda {n}
 -- Este archivo es la copia para revisar; el PHP lleva exactamente las mismas sentencias.
 --
 -- Tablas: {tablas}
--- Generado desde docs/sql/bitacora-esquema-2026-11-18.json con
+-- Generado desde {esquema} con
 -- docs/sql/generar-triggers-bitacora.py.
 --
 -- Qué hace cada uno: al dar de alta guarda el registro completo; al editar guarda solo
@@ -133,7 +142,7 @@ for n, (archivo, tablas) in TANDAS.items():
     todos.extend(de_la_tanda)
     excluidas = ', '.join(f"{t}.{c}" for t in tablas for c in sorted(EXCLUIR.get(t, ()))) or 'ninguna'
     with open(f'docs/sql/{archivo}', 'w') as f:
-        f.write(ENCABEZADO.format(n=n, tablas=', '.join(tablas), excluidas=excluidas))
+        f.write(ENCABEZADO.format(n=n, tablas=', '.join(tablas), excluidas=excluidas, esquema=ESQUEMA))
         for nombre, sql in de_la_tanda:
             f.write(f"-- {nombre}\n{sql};\n\n")
 

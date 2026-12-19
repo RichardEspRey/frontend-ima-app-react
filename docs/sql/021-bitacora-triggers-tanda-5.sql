@@ -6,7 +6,7 @@
 -- Este archivo es la copia para revisar; el PHP lleva exactamente las mismas sentencias.
 --
 -- Tablas: truck_documents, drivers_documents, cajas_documents, IMA_documents, safety_docs, documents, gastos_documentos, trip_document_relationship, roadside_repair_docs, inspection_docs, status_documents_Drivers, status_documents_Trucks, status_documents_Trailers, status_documents_IMA, articulos_inventario, movimientos_inventario, activos, teams, user_teams, tipos_gasto, tipos_reparacion, categorias_mantenimiento, subcategorias_mantenimiento, inspection_descriptions, origenes, cat_origenes, cat_trucks_requisitos, cat_drivers_requisitos, cat_cajas_requisitos, cat_ima_requisitos, features
--- Generado desde docs/sql/bitacora-esquema-2026-11-18.json con
+-- Generado desde docs/sql/bitacora-esquema-2026-12-19.json con
 -- docs/sql/generar-triggers-bitacora.py.
 --
 -- Qué hace cada uno: al dar de alta guarda el registro completo; al editar guarda solo
@@ -1489,7 +1489,7 @@ END;
 CREATE TRIGGER `bit_features_ins` AFTER INSERT ON `features` FOR EACH ROW
 BEGIN
   DECLARE CONTINUE HANDLER FOR SQLEXCEPTION BEGIN END;
-  INSERT INTO bitacora_cambios (peticion, fecha_utc, usuario_id, tabla, registro_id, operacion, antes, despues) VALUES (@ima_peticion, UTC_TIMESTAMP(), @ima_usuario, 'features', CONCAT_WS('-', NEW.`feature_id`), 'I', NULL, JSON_OBJECT('feature_id', NEW.`feature_id`, 'feature_key', NEW.`feature_key`, 'name', NEW.`name`, 'description', NEW.`description`, 'module', NEW.`module`, 'plataform', NEW.`plataform`, 'active', NEW.`active`));
+  INSERT INTO bitacora_cambios (peticion, fecha_utc, usuario_id, tabla, registro_id, operacion, antes, despues) VALUES (@ima_peticion, UTC_TIMESTAMP(), @ima_usuario, 'features', CONCAT_WS('-', NEW.`feature_id`), 'I', NULL, JSON_OBJECT('feature_id', NEW.`feature_id`, 'feature_key', NEW.`feature_key`, 'name', NEW.`name`, 'description', NEW.`description`, 'module', NEW.`module`, 'plataform', NEW.`plataform`, 'active', NEW.`active`, 'type_user', NEW.`type_user`));
 END;
 
 -- bit_features_upd
@@ -1526,6 +1526,10 @@ BEGIN
     SET v_antes = JSON_INSERT(v_antes, '$."active"', OLD.`active`);
     SET v_despues = JSON_INSERT(v_despues, '$."active"', NEW.`active`);
   END IF;
+  IF NOT (OLD.`type_user` <=> NEW.`type_user`) THEN
+    SET v_antes = JSON_INSERT(v_antes, '$."type_user"', OLD.`type_user`);
+    SET v_despues = JSON_INSERT(v_despues, '$."type_user"', NEW.`type_user`);
+  END IF;
   IF v_antes <> '{}' THEN
     INSERT INTO bitacora_cambios (peticion, fecha_utc, usuario_id, tabla, registro_id, operacion, antes, despues) VALUES (@ima_peticion, UTC_TIMESTAMP(), @ima_usuario, 'features', CONCAT_WS('-', NEW.`feature_id`), 'U', v_antes, v_despues);
   END IF;
@@ -1535,6 +1539,6 @@ END;
 CREATE TRIGGER `bit_features_del` AFTER DELETE ON `features` FOR EACH ROW
 BEGIN
   DECLARE CONTINUE HANDLER FOR SQLEXCEPTION BEGIN END;
-  INSERT INTO bitacora_cambios (peticion, fecha_utc, usuario_id, tabla, registro_id, operacion, antes, despues) VALUES (@ima_peticion, UTC_TIMESTAMP(), @ima_usuario, 'features', CONCAT_WS('-', OLD.`feature_id`), 'D', JSON_OBJECT('feature_id', OLD.`feature_id`, 'feature_key', OLD.`feature_key`, 'name', OLD.`name`, 'description', OLD.`description`, 'module', OLD.`module`, 'plataform', OLD.`plataform`, 'active', OLD.`active`), NULL);
+  INSERT INTO bitacora_cambios (peticion, fecha_utc, usuario_id, tabla, registro_id, operacion, antes, despues) VALUES (@ima_peticion, UTC_TIMESTAMP(), @ima_usuario, 'features', CONCAT_WS('-', OLD.`feature_id`), 'D', JSON_OBJECT('feature_id', OLD.`feature_id`, 'feature_key', OLD.`feature_key`, 'name', OLD.`name`, 'description', OLD.`description`, 'module', OLD.`module`, 'plataform', OLD.`plataform`, 'active', OLD.`active`, 'type_user', OLD.`type_user`), NULL);
 END;
 

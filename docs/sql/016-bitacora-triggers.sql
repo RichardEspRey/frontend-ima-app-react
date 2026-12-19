@@ -6,7 +6,7 @@
 -- Este archivo es la copia para revisar; el PHP lleva exactamente las mismas sentencias.
 --
 -- Tablas: gastos, detalles_gasto, diesel, trip_stages, trip_payments, user_feature_flags, Users_credentials
--- Generado desde docs/sql/bitacora-esquema-2026-11-18.json con
+-- Generado desde docs/sql/bitacora-esquema-2026-12-19.json con
 -- docs/sql/generar-triggers-bitacora.py.
 --
 -- Qué hace cada uno: al dar de alta guarda el registro completo; al editar guarda solo
@@ -529,7 +529,7 @@ END;
 CREATE TRIGGER `bit_users_credentials_ins` AFTER INSERT ON `Users_credentials` FOR EACH ROW
 BEGIN
   DECLARE CONTINUE HANDLER FOR SQLEXCEPTION BEGIN END;
-  INSERT INTO bitacora_cambios (peticion, fecha_utc, usuario_id, tabla, registro_id, operacion, antes, despues) VALUES (@ima_peticion, UTC_TIMESTAMP(), @ima_usuario, 'Users_credentials', CONCAT_WS('-', NEW.`id`), 'I', NULL, JSON_OBJECT('id', NEW.`id`, 'driver_id', NEW.`driver_id`, 'user', NEW.`user`, 'type', NEW.`type`, 'active', NEW.`active`, 'name', NEW.`name`));
+  INSERT INTO bitacora_cambios (peticion, fecha_utc, usuario_id, tabla, registro_id, operacion, antes, despues) VALUES (@ima_peticion, UTC_TIMESTAMP(), @ima_usuario, 'Users_credentials', CONCAT_WS('-', NEW.`id`), 'I', NULL, JSON_OBJECT('id', NEW.`id`, 'driver_id', NEW.`driver_id`, 'user', NEW.`user`, 'type', NEW.`type`, 'active', NEW.`active`, 'baja_fecha', NEW.`baja_fecha`, 'baja_por', NEW.`baja_por`, 'baja_motivo', NEW.`baja_motivo`, 'name', NEW.`name`, 'correo', NEW.`correo`, 'fecha_ingreso', NEW.`fecha_ingreso`));
 END;
 
 -- bit_users_credentials_upd
@@ -558,9 +558,29 @@ BEGIN
     SET v_antes = JSON_INSERT(v_antes, '$."active"', OLD.`active`);
     SET v_despues = JSON_INSERT(v_despues, '$."active"', NEW.`active`);
   END IF;
+  IF NOT (OLD.`baja_fecha` <=> NEW.`baja_fecha`) THEN
+    SET v_antes = JSON_INSERT(v_antes, '$."baja_fecha"', OLD.`baja_fecha`);
+    SET v_despues = JSON_INSERT(v_despues, '$."baja_fecha"', NEW.`baja_fecha`);
+  END IF;
+  IF NOT (OLD.`baja_por` <=> NEW.`baja_por`) THEN
+    SET v_antes = JSON_INSERT(v_antes, '$."baja_por"', OLD.`baja_por`);
+    SET v_despues = JSON_INSERT(v_despues, '$."baja_por"', NEW.`baja_por`);
+  END IF;
+  IF NOT (OLD.`baja_motivo` <=> NEW.`baja_motivo`) THEN
+    SET v_antes = JSON_INSERT(v_antes, '$."baja_motivo"', OLD.`baja_motivo`);
+    SET v_despues = JSON_INSERT(v_despues, '$."baja_motivo"', NEW.`baja_motivo`);
+  END IF;
   IF NOT (OLD.`name` <=> NEW.`name`) THEN
     SET v_antes = JSON_INSERT(v_antes, '$."name"', OLD.`name`);
     SET v_despues = JSON_INSERT(v_despues, '$."name"', NEW.`name`);
+  END IF;
+  IF NOT (OLD.`correo` <=> NEW.`correo`) THEN
+    SET v_antes = JSON_INSERT(v_antes, '$."correo"', OLD.`correo`);
+    SET v_despues = JSON_INSERT(v_despues, '$."correo"', NEW.`correo`);
+  END IF;
+  IF NOT (OLD.`fecha_ingreso` <=> NEW.`fecha_ingreso`) THEN
+    SET v_antes = JSON_INSERT(v_antes, '$."fecha_ingreso"', OLD.`fecha_ingreso`);
+    SET v_despues = JSON_INSERT(v_despues, '$."fecha_ingreso"', NEW.`fecha_ingreso`);
   END IF;
   IF v_antes <> '{}' THEN
     INSERT INTO bitacora_cambios (peticion, fecha_utc, usuario_id, tabla, registro_id, operacion, antes, despues) VALUES (@ima_peticion, UTC_TIMESTAMP(), @ima_usuario, 'Users_credentials', CONCAT_WS('-', NEW.`id`), 'U', v_antes, v_despues);
@@ -571,6 +591,6 @@ END;
 CREATE TRIGGER `bit_users_credentials_del` AFTER DELETE ON `Users_credentials` FOR EACH ROW
 BEGIN
   DECLARE CONTINUE HANDLER FOR SQLEXCEPTION BEGIN END;
-  INSERT INTO bitacora_cambios (peticion, fecha_utc, usuario_id, tabla, registro_id, operacion, antes, despues) VALUES (@ima_peticion, UTC_TIMESTAMP(), @ima_usuario, 'Users_credentials', CONCAT_WS('-', OLD.`id`), 'D', JSON_OBJECT('id', OLD.`id`, 'driver_id', OLD.`driver_id`, 'user', OLD.`user`, 'type', OLD.`type`, 'active', OLD.`active`, 'name', OLD.`name`), NULL);
+  INSERT INTO bitacora_cambios (peticion, fecha_utc, usuario_id, tabla, registro_id, operacion, antes, despues) VALUES (@ima_peticion, UTC_TIMESTAMP(), @ima_usuario, 'Users_credentials', CONCAT_WS('-', OLD.`id`), 'D', JSON_OBJECT('id', OLD.`id`, 'driver_id', OLD.`driver_id`, 'user', OLD.`user`, 'type', OLD.`type`, 'active', OLD.`active`, 'baja_fecha', OLD.`baja_fecha`, 'baja_por', OLD.`baja_por`, 'baja_motivo', OLD.`baja_motivo`, 'name', OLD.`name`, 'correo', OLD.`correo`, 'fecha_ingreso', OLD.`fecha_ingreso`), NULL);
 END;
 

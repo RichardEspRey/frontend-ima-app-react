@@ -1,0 +1,2428 @@
+{
+ "tomado": "2026-12-19 (bitacora_diagnostico.php, solo lectura)",
+ "nota": "Estructura de producción para generar-triggers-bitacora.py. Sin datos.",
+ "tablas": {
+  "cl_remolque": {
+   "columnas": [
+    "id int(11)",
+    "viaje_id varchar(15)",
+    "contenido varchar(250)",
+    "fecha_creacion datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "gastos_solicitudes_eliminacion": {
+   "columnas": [
+    "id int(11)",
+    "id_gasto int(11)",
+    "motivo varchar(500)",
+    "solicitado_por int(11)",
+    "solicitado_en datetime",
+    "estado enum('pendiente','aprobada','rechazada')",
+    "revisado_por int(11)",
+    "revisado_en datetime",
+    "nota_revision varchar(500)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "cotizacion_paradas": {
+   "columnas": [
+    "id int(11)",
+    "cotizacion_id int(11)",
+    "orden tinyint(4)",
+    "nombre varchar(255)",
+    "lat decimal(10,7)",
+    "lon decimal(10,7)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "trip_stage_invoices": {
+   "columnas": [
+    "id int(11)",
+    "stage_id int(11)",
+    "invoice_number varchar(50)",
+    "json_data text",
+    "file_path varchar(255)",
+    "version int(11)",
+    "is_active tinyint(4)",
+    "created_at timestamp"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "detalles_gasto_bkp_20260829": {
+   "columnas": [
+    "id_detalle_gasto int(11)",
+    "id_gasto int(11)",
+    "id_categoria_mantenimiento int(11)",
+    "id_subcategoria_mantenimiento int(11)"
+   ],
+   "llave": []
+  },
+  "cat_trucks_requisitos": {
+   "columnas": [
+    "id_requisito int(11)",
+    "key_name varchar(50)",
+    "label varchar(100)",
+    "categoria enum('USA','MEX','Otros')",
+    "tipo enum('file','text')",
+    "tiene_vencimiento tinyint(1)",
+    "activo tinyint(1)",
+    "oculto_en_tabla tinyint(1)"
+   ],
+   "llave": [
+    "id_requisito"
+   ]
+  },
+  "status_documents_Trucks": {
+   "columnas": [
+    "id int(11)",
+    "truck_id int(11)",
+    "registracion bit(1)",
+    "cab bit(1)",
+    "coi bit(1)",
+    "inspeccion_mecanica bit(1)",
+    "tx_dmv bit(1)",
+    "permiso_ny bit(1)",
+    "permiso_nm bit(1)",
+    "dtops bit(1)",
+    "tarjeta_circulacion bit(1)",
+    "inspeccion_fisio_mecanica bit(1)",
+    "inspeccion_humos bit(1)",
+    "puente_fideicomiso bit(1)",
+    "seguro bit(1)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "permissions": {
+   "columnas": [
+    "id int(11)",
+    "user_id int(11)",
+    "section_name varchar(100)",
+    "can_view tinyint(1)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "diesel_fuente_margen": {
+   "columnas": [
+    "diesel_id int(11)",
+    "usar_fleetone tinyint(1)",
+    "actualizado_por varchar(150)",
+    "actualizado_en datetime"
+   ],
+   "llave": [
+    "diesel_id"
+   ]
+  },
+  "gastos_documentos": {
+   "columnas": [
+    "id_documento int(11)",
+    "id_gasto int(11)",
+    "tipo_documento varchar(50)",
+    "nombre_original varchar(255)",
+    "ruta_archivo varchar(255)",
+    "fecha_carga timestamp"
+   ],
+   "llave": [
+    "id_documento"
+   ]
+  },
+  "conteo_inspecciones": {
+   "columnas": [
+    "viaje_id int(11)",
+    "inspeccion_camion int(11)",
+    "revision_caja int(11)",
+    "cl_final int(11)"
+   ],
+   "llave": [
+    "viaje_id"
+   ]
+  },
+  "mtto_concepto_detalle": {
+   "columnas": [
+    "id_detalle int(11)",
+    "categoria varchar(100)",
+    "id_gasto int(11)"
+   ],
+   "llave": [
+    "id_detalle"
+   ]
+  },
+  "encuestas": {
+   "columnas": [
+    "id int(10) unsigned",
+    "clave varchar(60)",
+    "nombre varchar(120)",
+    "descripcion varchar(255)",
+    "evento varchar(60)",
+    "contexto_tipo varchar(30)",
+    "sujeto_tipo varchar(30)",
+    "escala_id int(10) unsigned",
+    "calificacion_id int(10) unsigned",
+    "permiso varchar(100)",
+    "aplica_desde date",
+    "genera_pendientes tinyint(1)",
+    "orden smallint(6)",
+    "activa tinyint(1)",
+    "creada_en datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "detalles_gasto_bkp_20261215": {
+   "columnas": [
+    "id_detalle_gasto int(11)",
+    "id_gasto int(11)",
+    "id_tipo_gasto int(11)",
+    "id_articulo int(11)",
+    "descripcion_articulo varchar(255)",
+    "cantidad_articulo int(11)",
+    "precio_unitario decimal(15,2)",
+    "id_categoria_mantenimiento int(11)",
+    "id_subcategoria_mantenimiento int(11)"
+   ],
+   "llave": []
+  },
+  "personal_admin": {
+   "columnas": [
+    "id int(11)",
+    "nombre varchar(255)",
+    "puesto varchar(255)",
+    "sueldo decimal(10,2)",
+    "frecuencia_pago enum('Semanal','Quincenal','Mensual')",
+    "tipo_nomina enum('MX','US')",
+    "created_at datetime",
+    "status enum('Activo','Inactivo')"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "Notifications_trips_subscribers": {
+   "columnas": [
+    "id bigint(20) unsigned",
+    "user_id int(11)",
+    "activo tinyint(1)",
+    "created_at datetime",
+    "subscribed_at datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "status_documents_Trailers": {
+   "columnas": [
+    "id int(11)",
+    "caja_id int(11)",
+    "Registracion bit(1)",
+    "Seguro bit(1)",
+    "CAB_CARD bit(1)",
+    "Fianza bit(1)",
+    "Certificado bit(1)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "cotizaciones": {
+   "columnas": [
+    "id int(11)",
+    "nombre varchar(255)",
+    "guardado_en datetime",
+    "origen_nombre varchar(255)",
+    "origen_lat decimal(10,7)",
+    "origen_lon decimal(10,7)",
+    "destino_nombre varchar(255)",
+    "destino_lat decimal(10,7)",
+    "destino_lon decimal(10,7)",
+    "origen_camion_nombre varchar(255)",
+    "origen_camion_lat decimal(10,7)",
+    "origen_camion_lon decimal(10,7)",
+    "millas_viaje decimal(10,2)",
+    "millas_vacias decimal(10,2)",
+    "millas_total decimal(10,2)",
+    "tarifa decimal(10,2)",
+    "rate decimal(10,4)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "gastos_viaje": {
+   "columnas": [
+    "id int(11)",
+    "trip_id int(11)",
+    "driver_id int(11)",
+    "tipo_gasto varchar(50)",
+    "monto float(10,2)",
+    "fecha datetime",
+    "created_by int(11)",
+    "created_at timestamp",
+    "updated_by int(11)",
+    "updated_at timestamp"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "revision_caja": {
+   "columnas": [
+    "id int(11)",
+    "viaje_id int(11)",
+    "puertas_traseras bit(1)",
+    "bisagras_seguros_sin_danos bit(1)",
+    "paredes_laterales bit(1)",
+    "reflectores_cinta_reflectiva bit(1)",
+    "salpicaderas_buen_estado bit(1)",
+    "luces_traseras_frenos bit(1)",
+    "luces_traseras_direccionales bit(1)",
+    "luces_traseras_reversa bit(1)",
+    "luces_traseras_intermitentes bit(1)",
+    "luces_laterales_buenas_condiciones bit(1)",
+    "piso_firme bit(1)",
+    "sin_humedad_fugas bit(1)",
+    "sin_residuos bit(1)",
+    "paredes_internas_sin_danos bit(1)",
+    "llantas_presion_adecuada bit(1)",
+    "llantas_sin_desgaste bit(1)",
+    "rines_buen_estado bit(1)",
+    "suspension_optima bit(1)",
+    "ejes_sin_fugas bit(1)",
+    "mangueras_aire_sin_fugas bit(1)",
+    "freno_emergencia_funcional bit(1)",
+    "inspeccion_visual_tambores bit(1)",
+    "fecha_creacion datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "kpi_suscriptores": {
+   "columnas": [
+    "kpi_clave varchar(40)",
+    "user_id int(11)",
+    "creado_por int(11)",
+    "creado_en timestamp"
+   ],
+   "llave": [
+    "kpi_clave",
+    "user_id"
+   ]
+  },
+  "encuesta_respuestas": {
+   "columnas": [
+    "id int(10) unsigned",
+    "encuesta_id int(10) unsigned",
+    "contexto_id int(11)",
+    "sujeto_id int(11)",
+    "usuario_id int(11)",
+    "comentario text",
+    "respondida_en datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "tipos_gasto": {
+   "columnas": [
+    "id_tipo_gasto int(11)",
+    "nombre_tipo_gasto varchar(100)",
+    "activo tinyint(1)"
+   ],
+   "llave": [
+    "id_tipo_gasto"
+   ]
+  },
+  "subcategorias_mantenimiento": {
+   "columnas": [
+    "id_subcategoria int(11)",
+    "id_categoria int(11)",
+    "nombre_subcategoria varchar(100)"
+   ],
+   "llave": [
+    "id_subcategoria"
+   ]
+  },
+  "roadside_repairs": {
+   "columnas": [
+    "id_reparacion int(11)",
+    "fecha_registro datetime",
+    "fecha_suceso date",
+    "truck_id int(11)",
+    "operador varchar(150)",
+    "ciudad varchar(100)",
+    "estado varchar(100)",
+    "fallo varchar(255)",
+    "tipo_reparacion enum('Operador','Interno','Road Services')",
+    "comentarios varchar(300)",
+    "costo_reparacion decimal(10,2)",
+    "costo_refacciones decimal(10,2)",
+    "total decimal(10,2)",
+    "trip_id int(11)"
+   ],
+   "llave": [
+    "id_reparacion"
+   ]
+  },
+  "cajas_documents": {
+   "columnas": [
+    "doc_id int(11)",
+    "caja_id int(11)",
+    "tipo_documento varchar(50)",
+    "fecha_vencimiento date",
+    "url_pdf varchar(100)",
+    "status bit(1)",
+    "valor_texto varchar(255)"
+   ],
+   "llave": [
+    "doc_id"
+   ]
+  },
+  "roadside_repair_docs": {
+   "columnas": [
+    "id_doc int(11)",
+    "id_reparacion int(11)",
+    "file_name varchar(255)",
+    "file_path varchar(255)"
+   ],
+   "llave": [
+    "id_doc"
+   ]
+  },
+  "trucks": {
+   "columnas": [
+    "truck_id int(11)",
+    "unidad smallint(6)",
+    "Placa_MEX varchar(25)",
+    "Placa_EUA varchar(25)",
+    "Modelo smallint(6)",
+    "Marca_camion varchar(25)",
+    "Numero_VIN varchar(25)",
+    "status tinyint(1)",
+    "Tag varchar(25)",
+    "activo bit(1)",
+    "current_fuel float(10,2)",
+    "tank_capacity float(10,2)",
+    "ultima_afinacion_fecha datetime",
+    "manual_offset decimal(10,2)",
+    "odometro_base int(10) unsigned",
+    "wialon_unit_id int(11)",
+    "last_fuel_calc_at datetime",
+    "last_odometer_calc decimal(10,2)",
+    "wialon_account int(11)",
+    "limite_afinacion int(11)",
+    "dist_nv_l decimal(10,2)",
+    "last_latitude decimal(10,7)",
+    "last_longitude decimal(11,7)"
+   ],
+   "llave": [
+    "truck_id"
+   ]
+  },
+  "documents": {
+   "columnas": [
+    "document_id int(11)",
+    "tipo_documento varchar(255)",
+    "nombre_archivo varchar(255)",
+    "path_servidor_real varchar(512)",
+    "fecha_vencimiento date",
+    "uploaded_at timestamp"
+   ],
+   "llave": [
+    "document_id"
+   ]
+  },
+  "pre_trip": {
+   "columnas": [
+    "id int(11)",
+    "trip_id int(11)",
+    "estado_tractor bit(1)",
+    "neumaticos bit(1)",
+    "luces bit(1)",
+    "fugas bit(1)",
+    "tablero_alertas bit(1)",
+    "freno bit(1)",
+    "puerta bit(1)",
+    "interior_limpio bit(1)",
+    "conexion_aire bit(1)",
+    "extintor bit(1)",
+    "triangulos bit(1)",
+    "herramientas bit(1)",
+    "observaciones varchar(100)",
+    "fecha datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "diesel": {
+   "columnas": [
+    "id int(11)",
+    "trip_id int(11)",
+    "driver_id int(11)",
+    "odometro int(10) unsigned",
+    "galones float(10,2)",
+    "monto float",
+    "fecha datetime",
+    "estado varchar(30)",
+    "fleetone float(10,2)",
+    "periodo varchar(2)",
+    "is_manual tinyint(1)",
+    "created_by varchar(150)",
+    "odometro_revisado tinyint(1)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "cat_drivers_requisitos": {
+   "columnas": [
+    "id_requisito int(11)",
+    "key_name varchar(50)",
+    "label varchar(100)",
+    "categoria enum('Personales','Viaje','Otros')",
+    "tipo enum('file','text')",
+    "tiene_vencimiento tinyint(1)",
+    "activo tinyint(1)",
+    "oculto_en_tabla tinyint(1)"
+   ],
+   "llave": [
+    "id_requisito"
+   ]
+  },
+  "trips": {
+   "columnas": [
+    "trip_id int(11)",
+    "trip_number int(11)",
+    "origen_id int(11)",
+    "driver_id int(11)",
+    "driver_id_second int(11)",
+    "truck_id int(11)",
+    "caja_id int(11)",
+    "creation_date timestamp",
+    "status varchar(50)",
+    "team_id int(11)",
+    "caja_externa_id int(11)",
+    "return_date date",
+    "status_payment varchar(20)",
+    "country_code char(2)",
+    "trip_year smallint(6)",
+    "is_transnational tinyint(1)",
+    "transnational_number int(11)",
+    "movement_number int(11)",
+    "odometer_start int(11)",
+    "odometer_end int(11)",
+    "fecha_finalizacion datetime",
+    "fecha_inicio_viaje datetime",
+    "ruta_wialon longtext"
+   ],
+   "llave": [
+    "trip_id"
+   ]
+  },
+  "detalles_gasto": {
+   "columnas": [
+    "id_detalle_gasto int(11)",
+    "id_gasto int(11)",
+    "id_tipo_gasto int(11)",
+    "id_articulo int(11)",
+    "descripcion_articulo varchar(255)",
+    "cantidad_articulo int(11)",
+    "precio_unitario decimal(15,2)",
+    "id_categoria_mantenimiento int(11)",
+    "id_subcategoria_mantenimiento int(11)"
+   ],
+   "llave": [
+    "id_detalle_gasto"
+   ]
+  },
+  "caja": {
+   "columnas": [
+    "caja_id int(11)",
+    "no_caja smallint(6)",
+    "no_placa varchar(25)",
+    "estado_placa varchar(25)",
+    "no_vin varchar(25)",
+    "status tinyint(1)",
+    "activo bit(1)"
+   ],
+   "llave": [
+    "caja_id"
+   ]
+  },
+  "afinaciones_historial": {
+   "columnas": [
+    "id_afinacion int(11)",
+    "truck_id int(11)",
+    "fecha_registro datetime",
+    "millas_acumuladas float(10,2)",
+    "porcentaje_aceite int(11)"
+   ],
+   "llave": [
+    "id_afinacion"
+   ]
+  },
+  "orden_servicio_detalles": {
+   "columnas": [
+    "id_detalle int(11)",
+    "id_servicio int(11)",
+    "id_articulo int(11)",
+    "tipo_detalle varchar(50)",
+    "descripcion varchar(255)",
+    "cantidad decimal(10,2)",
+    "costo decimal(10,2)"
+   ],
+   "llave": [
+    "id_detalle"
+   ]
+  },
+  "Inspeccion_caja_fotos": {
+   "columnas": [
+    "id int(11)",
+    "trip_id int(11)",
+    "url_pdf varchar(100)",
+    "fecha datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "activos": {
+   "columnas": [
+    "id_activo int(11)",
+    "nombre_activo varchar(255)",
+    "numero_serie varchar(100)",
+    "tipo_activo varchar(100)",
+    "fecha_adquisicion date"
+   ],
+   "llave": [
+    "id_activo"
+   ]
+  },
+  "status_documents_IMA": {
+   "columnas": [
+    "id int(11)",
+    "MC bit(1)",
+    "W9 bit(1)",
+    "IFTA bit(1)",
+    "d2290 bit(1)",
+    "Permiso_KYU bit(1)",
+    "UCR bit(1)",
+    "SCAC bit(1)",
+    "CAAT bit(1)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "calificacion_modelos": {
+   "columnas": [
+    "id int(10) unsigned",
+    "clave varchar(60)",
+    "nombre varchar(120)",
+    "sujeto_tipo varchar(30)",
+    "contexto_tipo varchar(30)",
+    "base decimal(6,2)",
+    "ventana smallint(6)",
+    "activo tinyint(1)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "pagos_semanales": {
+   "columnas": [
+    "period_id varchar(10)",
+    "anio int(11)",
+    "semana int(11)",
+    "fecha_corte datetime",
+    "estado enum('Pendiente','Autorizado')",
+    "autorizado_en datetime"
+   ],
+   "llave": [
+    "period_id"
+   ]
+  },
+  "encuesta_escala_opciones": {
+   "columnas": [
+    "id int(10) unsigned",
+    "escala_id int(10) unsigned",
+    "valor tinyint(3) unsigned",
+    "etiqueta varchar(40)",
+    "fraccion decimal(5,4)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "status_documents_Drivers": {
+   "columnas": [
+    "id int(11)",
+    "driver_id int(11)",
+    "INE bit(1)",
+    "Acta_Nacimiento bit(1)",
+    "CURP bit(1)",
+    "Comprobante_domicilio bit(1)",
+    "Constancia bit(1)",
+    "Visa bit(1)",
+    "I94 bit(1)",
+    "Solicitud_empleo bit(1)",
+    "Licencia bit(1)",
+    "APTO bit(1)",
+    "Antidoping bit(1)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "inspeccion_camion": {
+   "columnas": [
+    "id int(11)",
+    "trip_id int(11)",
+    "solicitud_retiro bit(1)",
+    "doda bit(1)",
+    "manifiesto bit(1)",
+    "entry bit(1)",
+    "bol bit(1)",
+    "carta_porte bit(1)",
+    "licencia_vigente bit(1)",
+    "visa bit(1)",
+    "apto bit(1)",
+    "examen_medico bit(1)",
+    "i94 bit(1)",
+    "neumaticos_presion bit(1)",
+    "neumaticos_buenas_condiciones bit(1)",
+    "rines_buenas_condiciones bit(1)",
+    "luces_altas bit(1)",
+    "luces_bajas bit(1)",
+    "luces_direccionales bit(1)",
+    "luces_frenos bit(1)",
+    "luces_intermitentes bit(1)",
+    "espejos_buenas_condiciones bit(1)",
+    "parabrisas_limpio bit(1)",
+    "parabrisas_sin_danios bit(1)",
+    "parabrisas_funcionales bit(1)",
+    "liquido_limpia_parabrisas bit(1)",
+    "carroceria_buenas_condiciones bit(1)",
+    "nivel_aceite_motor bit(1)",
+    "nivel_anticongelante bit(1)",
+    "nivel_liquido_frenos bit(1)",
+    "nivel_direccion_hidraulica bit(1)",
+    "fugas_visibles bit(1)",
+    "cinturon_seguridad bit(1)",
+    "claxon_luces_tablero bit(1)",
+    "indicadores_tablero varchar(100)",
+    "extintor bit(1)",
+    "triangulos_seguridad bit(1)",
+    "chaleco_seguridad bit(1)",
+    "herramientas_basicas bit(1)",
+    "llanta_refaccion bit(1)",
+    "focos_fusibles bit(1)",
+    "cables_corriente bit(1)",
+    "manguera_aire bit(1)",
+    "bandas_min4 bit(1)",
+    "cinchos_min8 bit(1)",
+    "arrancador_emergencia bit(1)",
+    "fecha_creacion datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "inspections": {
+   "columnas": [
+    "id_inspeccion int(11)",
+    "truck_id int(11)",
+    "trip_id int(11)",
+    "operador varchar(150)",
+    "ciudad varchar(100)",
+    "estado varchar(100)",
+    "fecha_inspeccion date",
+    "tipo_violacion enum('Warning','Out of services')",
+    "id_descripcion int(11)",
+    "comentarios text",
+    "reportes_json text",
+    "multa_ima decimal(10,2)",
+    "multa_driver decimal(10,2)",
+    "fecha_registro datetime"
+   ],
+   "llave": [
+    "id_inspeccion"
+   ]
+  },
+  "truck_documents": {
+   "columnas": [
+    "doc_id int(11)",
+    "truck_id int(11)",
+    "tipo_documento varchar(50)",
+    "fecha_vencimiento date",
+    "url_pdf varchar(100)",
+    "status bit(1)",
+    "valor_texto varchar(255)"
+   ],
+   "llave": [
+    "doc_id"
+   ]
+  },
+  "mtto_notif_suscriptores": {
+   "columnas": [
+    "user_id int(11)",
+    "creado_en datetime",
+    "creado_por int(11)"
+   ],
+   "llave": [
+    "user_id"
+   ]
+  },
+  "drivers": {
+   "columnas": [
+    "driver_id int(11)",
+    "nombre varchar(50)",
+    "fecha_nacimiento date",
+    "fecha_ingreso date",
+    "curp varchar(25)",
+    "rfc varchar(20)",
+    "phone_mex varchar(15)",
+    "phone_usa varchar(15)",
+    "status tinyint(1)",
+    "licencia varchar(50)",
+    "visa varchar(50)",
+    "activo tinyint(1)",
+    "valor_milla float(10,2)",
+    "motivo_baja varchar(255)",
+    "fecha_baja date",
+    "observaciones_baja text"
+   ],
+   "llave": [
+    "driver_id"
+   ]
+  },
+  "mtto_inspeccion_lado": {
+   "columnas": [
+    "id int(11)",
+    "cl_final_id int(11)",
+    "viaje_id varchar(15)",
+    "lado varchar(10)",
+    "estatus varchar(12)",
+    "completada_en timestamp",
+    "completada_por int(11)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "notif_suscriptores": {
+   "columnas": [
+    "categoria varchar(40)",
+    "user_id int(11)",
+    "creado_en datetime",
+    "creado_por int(11)"
+   ],
+   "llave": [
+    "categoria",
+    "user_id"
+   ]
+  },
+  "cl_neumaticos": {
+   "columnas": [
+    "id int(11)",
+    "viaje_id varchar(15)",
+    "contenido varchar(250)",
+    "fecha_creacion datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "IMA_documents": {
+   "columnas": [
+    "doc_id int(11)",
+    "tipo_documento varchar(50)",
+    "fecha_vencimiento date",
+    "url_pdf varchar(100)",
+    "status bit(1)",
+    "valor_texto varchar(255)"
+   ],
+   "llave": [
+    "doc_id"
+   ]
+  },
+  "programacion_trips": {
+   "columnas": [
+    "id int(11)",
+    "driver_id int(11)",
+    "truck_id int(11)",
+    "caja_id int(11)",
+    "caja_externa_id int(11)",
+    "company_id int(11)",
+    "destino varchar(50)",
+    "salida datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "cl_motor": {
+   "columnas": [
+    "id int(11)",
+    "viaje_id varchar(15)",
+    "contenido varchar(250)",
+    "fecha_creacion datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "gastos_viaje_tickets": {
+   "columnas": [
+    "id int(11)",
+    "id_register int(11)",
+    "trip_id int(11)",
+    "url_pdf varchar(100)",
+    "fecha datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "caja_trips_status": {
+   "columnas": [
+    "id int(11)",
+    "trip_id int(11)",
+    "status enum('Impo','Expo','Vacio')"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "user_feature_flags": {
+   "columnas": [
+    "id int(11)",
+    "user_id int(11)",
+    "feature_id int(11)",
+    "enabled tinyint(1)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "warehouses": {
+   "columnas": [
+    "warehouse_id int(11)",
+    "nombre_almacen varchar(100)",
+    "direccion varchar(255)"
+   ],
+   "llave": [
+    "warehouse_id"
+   ]
+  },
+  "users_drivers": {
+   "columnas": [
+    "id int(11)",
+    "driver_id int(11)",
+    "email varchar(100)",
+    "pass varchar(50)",
+    "push_token varchar(255)",
+    "type varchar(15)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "trip_stages": {
+   "columnas": [
+    "trip_stage_id int(11)",
+    "trip_id int(11)",
+    "stage_number int(11)",
+    "origin varchar(255)",
+    "destination varchar(255)",
+    "zip_code_origin varchar(10)",
+    "zip_code_destination varchar(10)",
+    "loading_date date",
+    "delivery_date date",
+    "estatus varchar(50)",
+    "rate_tarifa decimal(10,2)",
+    "millas_pcmiller decimal(10,2)",
+    "travel_direction enum('Going Up','Going Down')",
+    "company_id int(11)",
+    "creation_date timestamp",
+    "warehouse_origin_id int(11)",
+    "warehouse_destination_id int(11)",
+    "ci_number varchar(50)",
+    "stageType varchar(50)",
+    "millas_pcmiller_practicas decimal(10,2)",
+    "comments text",
+    "time_of_delivery time",
+    "date_of_departure date",
+    "metodo_pago varchar(20)",
+    "tarifa_pagada float(10,2)",
+    "status varchar(20)",
+    "invoice_number varchar(50)",
+    "ajuste_millas decimal(10,2)",
+    "fecha_inicio_cobro datetime",
+    "fecha_pago_final datetime"
+   ],
+   "llave": [
+    "trip_stage_id"
+   ]
+  },
+  "cat_cajas_requisitos": {
+   "columnas": [
+    "id_requisito int(11)",
+    "key_name varchar(50)",
+    "label varchar(100)",
+    "categoria enum('USA','MEX','Otros')",
+    "tipo enum('file','text')",
+    "tiene_vencimiento tinyint(1)",
+    "activo tinyint(1)"
+   ],
+   "llave": [
+    "id_requisito"
+   ]
+  },
+  "categorias_mantenimiento": {
+   "columnas": [
+    "id_categoria int(11)",
+    "nombre_categoria varchar(100)",
+    "id_tipo_gasto int(11)"
+   ],
+   "llave": [
+    "id_categoria"
+   ]
+  },
+  "features": {
+   "columnas": [
+    "feature_id int(11)",
+    "feature_key varchar(100)",
+    "name varchar(150)",
+    "description text",
+    "module varchar(80)",
+    "plataform enum('Desktop','Mobile')",
+    "active tinyint(4)",
+    "type_user varchar(20)"
+   ],
+   "llave": [
+    "feature_id"
+   ]
+  },
+  "mtto_puntos": {
+   "columnas": [
+    "id int(11)",
+    "origen varchar(12)",
+    "cl_final_id int(11)",
+    "viaje_id varchar(15)",
+    "categoria varchar(20)",
+    "origen_tabla varchar(20)",
+    "origen_id int(11)",
+    "unidad_tipo varchar(10)",
+    "truck_id int(11)",
+    "caja_id int(11)",
+    "driver_id int(11)",
+    "fecha_reporte date",
+    "descripcion varchar(250)",
+    "estatus varchar(14)",
+    "descartado_en_pendientes tinyint(1)",
+    "id_orden int(11)",
+    "id_servicio int(11)",
+    "creado_en timestamp",
+    "creado_por int(11)",
+    "actualizado_en timestamp",
+    "actualizado_por int(11)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "inspection_docs": {
+   "columnas": [
+    "id_doc int(11)",
+    "id_inspeccion int(11)",
+    "file_name varchar(255)",
+    "file_path varchar(255)",
+    "uploaded_at datetime"
+   ],
+   "llave": [
+    "id_doc"
+   ]
+  },
+  "teams": {
+   "columnas": [
+    "team_id int(11)",
+    "name varchar(100)",
+    "description varchar(255)",
+    "active tinyint(4)",
+    "created_at datetime"
+   ],
+   "llave": [
+    "team_id"
+   ]
+  },
+  "pago_trayectos_mx": {
+   "columnas": [
+    "id int(11)",
+    "nombre varchar(100)",
+    "monto decimal(10,2)",
+    "activo tinyint(1)",
+    "creado_en datetime",
+    "actualizado_en datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "pre_trip_documents": {
+   "columnas": [
+    "id int(11)",
+    "trip_id int(11)",
+    "url_pdf varchar(100)",
+    "fecha datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "cl_final_fotos": {
+   "columnas": [
+    "id int(11)",
+    "trip_id int(11)",
+    "url_pdf varchar(100)",
+    "fecha datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "movimientos_inventario": {
+   "columnas": [
+    "id_movimiento int(11)",
+    "id_articulo int(11)",
+    "tipo_movimiento varchar(50)",
+    "cantidad int(11)",
+    "fecha_movimiento datetime",
+    "id_detalle_gasto int(11)",
+    "referencia varchar(255)"
+   ],
+   "llave": [
+    "id_movimiento"
+   ]
+  },
+  "IFTA_STATE": {
+   "columnas": [
+    "id int(11)",
+    "trip_id int(11)",
+    "state varchar(15)",
+    "total decimal(10,2)",
+    "fecha date"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "ordenes_servicio": {
+   "columnas": [
+    "id_orden int(11)",
+    "fecha_orden date",
+    "truck_id int(11)",
+    "caja_id int(11)",
+    "estatus varchar(50)",
+    "fecha_creacion timestamp",
+    "tipo_cambio decimal(10,2)"
+   ],
+   "llave": [
+    "id_orden"
+   ]
+  },
+  "articulos_inventario": {
+   "columnas": [
+    "id_articulo int(11)",
+    "id_subcategoria int(11)",
+    "nombre_articulo varchar(255)",
+    "descripcion text",
+    "sku varchar(50)",
+    "cantidad_stock int(11)",
+    "unidad_medida varchar(50)",
+    "costo_unidad decimal(10,2)",
+    "ubicacion_almacen varchar(100)",
+    "punto_reorden int(11)"
+   ],
+   "llave": [
+    "id_articulo"
+   ]
+  },
+  "gastos": {
+   "columnas": [
+    "id_gasto int(11)",
+    "fecha_gasto date",
+    "pais varchar(3)",
+    "moneda varchar(3)",
+    "tipo_cambio decimal(10,4)",
+    "monto_total decimal(15,2)",
+    "descripcion text",
+    "proveedor varchar(255)",
+    "metodo_pago varchar(50)",
+    "url_factura varchar(255)",
+    "id_activo int(11)",
+    "cantidad_original decimal(15,2)",
+    "created_by int(11)",
+    "created_at timestamp",
+    "updated_by int(11)",
+    "updated_at timestamp",
+    "deleted_at datetime",
+    "deleted_by int(11)"
+   ],
+   "llave": [
+    "id_gasto"
+   ]
+  },
+  "cl_exterior": {
+   "columnas": [
+    "id int(11)",
+    "viaje_id varchar(15)",
+    "contenido varchar(250)",
+    "fecha_creacion datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "drivers_documents": {
+   "columnas": [
+    "doc_id int(11)",
+    "driver_id int(11)",
+    "tipo_documento varchar(50)",
+    "fecha_vencimiento date",
+    "url_pdf varchar(100)",
+    "status bit(1)",
+    "valor_texto varchar(255)"
+   ],
+   "llave": [
+    "doc_id"
+   ]
+  },
+  "encuesta_escalas": {
+   "columnas": [
+    "id int(10) unsigned",
+    "clave varchar(40)",
+    "nombre varchar(100)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "cl_final": {
+   "columnas": [
+    "id int(11)",
+    "viaje_id varchar(15)",
+    "truck_id int(11)",
+    "driver_id int(11)",
+    "status tinyint(1)",
+    "fecha_creacion datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "users": {
+   "columnas": [
+    "id int(11)",
+    "name varchar(50)",
+    "email varchar(100)",
+    "pass varchar(50)",
+    "type varchar(20)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "encuesta_preguntas": {
+   "columnas": [
+    "id int(10) unsigned",
+    "encuesta_id int(10) unsigned",
+    "categoria_id int(10) unsigned",
+    "texto varchar(255)",
+    "puntos decimal(6,2)",
+    "orden smallint(6)",
+    "activa tinyint(1)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "Notifications_trips": {
+   "columnas": [
+    "id bigint(20) unsigned",
+    "user_id int(11)",
+    "Mensaje varchar(200)",
+    "trip_id int(11)",
+    "created_at datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "cl_cabina": {
+   "columnas": [
+    "id int(11)",
+    "viaje_id varchar(15)",
+    "contenido varchar(250)",
+    "fecha_creacion datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "trip_document_relationship": {
+   "columnas": [
+    "trip_stage_id int(11)",
+    "document_id int(11)",
+    "is_active tinyint(1)"
+   ],
+   "llave": [
+    "trip_stage_id",
+    "document_id"
+   ]
+  },
+  "trip_payments": {
+   "columnas": [
+    "payment_id int(11)",
+    "trip_id int(11)",
+    "driver_id int(11)",
+    "amount decimal(10,2)",
+    "payment_date datetime",
+    "payment_method varchar(50)",
+    "notes text",
+    "status tinyint(1)",
+    "anticipo decimal(10,2)",
+    "gastos_aplicados decimal(10,2)",
+    "rate_per_mile decimal(10,2)",
+    "anticipo_2 decimal(10,2)",
+    "anticipo_3 decimal(10,2)",
+    "comentarios text",
+    "comentarios_operador text"
+   ],
+   "llave": [
+    "payment_id"
+   ]
+  },
+  "stage_stops": {
+   "columnas": [
+    "stop_id int(11)",
+    "trip_stage_id int(11)",
+    "location varchar(255)",
+    "bl_firmado_document_id int(11)",
+    "stop_order int(11)",
+    "created_at datetime",
+    "updated_at datetime",
+    "time_of_delivery time"
+   ],
+   "llave": [
+    "stop_id"
+   ]
+  },
+  "encuesta_respuesta_valores": {
+   "columnas": [
+    "respuesta_id int(10) unsigned",
+    "pregunta_id int(10) unsigned",
+    "opcion_id int(10) unsigned",
+    "puntos_obtenidos decimal(8,4)",
+    "puntos_posibles decimal(8,4)"
+   ],
+   "llave": [
+    "respuesta_id",
+    "pregunta_id"
+   ]
+  },
+  "cl_otro": {
+   "columnas": [
+    "id int(11)",
+    "viaje_id varchar(15)",
+    "contenido varchar(250)",
+    "fecha_creacion datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "diesel_tickets": {
+   "columnas": [
+    "id int(11)",
+    "id_register int(11)",
+    "trip_id int(11)",
+    "url_pdf varchar(100)",
+    "fecha datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "Users_credentials": {
+   "columnas": [
+    "id int(11)",
+    "driver_id int(11)",
+    "user varchar(100)",
+    "pass varchar(255)",
+    "type varchar(20)",
+    "push_token varchar(255)",
+    "active tinyint(4)",
+    "baja_fecha datetime",
+    "baja_por int(11)",
+    "baja_motivo varchar(255)",
+    "name varchar(100)",
+    "correo varchar(150)",
+    "fecha_ingreso date"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "cat_ima_requisitos": {
+   "columnas": [
+    "id_requisito int(11)",
+    "key_name varchar(50)",
+    "label varchar(100)",
+    "region enum('USA','MEX')",
+    "tipo enum('file','text')",
+    "tiene_vencimiento tinyint(1)",
+    "activo tinyint(1)"
+   ],
+   "llave": [
+    "id_requisito"
+   ]
+  },
+  "cat_origenes": {
+   "columnas": [
+    "id int(11)",
+    "nombre varchar(150)",
+    "zip_code varchar(20)",
+    "estatus tinyint(1)",
+    "fecha_creacion datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "inspection_descriptions": {
+   "columnas": [
+    "id_descripcion int(11)",
+    "descripcion varchar(255)"
+   ],
+   "llave": [
+    "id_descripcion"
+   ]
+  },
+  "IFTA": {
+   "columnas": [
+    "id int(11)",
+    "trip_id int(11)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "milla_driver": {
+   "columnas": [
+    "milla_id int(11)",
+    "driver_id int(11)",
+    "valor_milla float(10,2)"
+   ],
+   "llave": [
+    "milla_id"
+   ]
+  },
+  "Notifications_trips_received": {
+   "columnas": [
+    "id bigint(20) unsigned",
+    "user_id int(11)",
+    "notification_id bigint(20) unsigned",
+    "received_at datetime"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "companies": {
+   "columnas": [
+    "company_id int(11)",
+    "nombre_compania varchar(100)"
+   ],
+   "llave": [
+    "company_id"
+   ]
+  },
+  "cajas_externas": {
+   "columnas": [
+    "caja_externa_id int(11)",
+    "no_caja varchar(100)",
+    "no_vin varchar(100)",
+    "modelo varchar(100)",
+    "anio varchar(100)",
+    "placas varchar(100)",
+    "estado varchar(100)",
+    "fecha_creacion timestamp",
+    "status tinyint(1)"
+   ],
+   "llave": [
+    "caja_externa_id"
+   ]
+  },
+  "pago_trayecto_viaje": {
+   "columnas": [
+    "trip_id int(11)",
+    "driver_id int(11)",
+    "trayecto_id int(11)",
+    "monto decimal(10,2)",
+    "id_usuario int(11)",
+    "asignado_en datetime"
+   ],
+   "llave": [
+    "trip_id",
+    "driver_id"
+   ]
+  },
+  "encuesta_categorias": {
+   "columnas": [
+    "id int(10) unsigned",
+    "clave varchar(40)",
+    "nombre varchar(100)",
+    "orden smallint(6)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "origenes": {
+   "columnas": [
+    "id int(11)",
+    "nombre varchar(255)"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "company_invoice_info": {
+   "columnas": [
+    "company_id int(11)",
+    "nombre_factura varchar(150)",
+    "direccion varchar(255)",
+    "updated_at timestamp"
+   ],
+   "llave": [
+    "company_id"
+   ]
+  },
+  "safety_docs": {
+   "columnas": [
+    "trip_id int(11)",
+    "libro_electronico varchar(255)",
+    "reporte_diesel varchar(255)",
+    "reporte_pcmiller varchar(255)",
+    "updated_at timestamp"
+   ],
+   "llave": [
+    "trip_id"
+   ]
+  },
+  "kpis": {
+   "columnas": [
+    "clave varchar(40)",
+    "modulo varchar(40)",
+    "nombre varchar(100)",
+    "descripcion varchar(255)",
+    "unidad varchar(20)",
+    "decimales tinyint(4)",
+    "sentido enum('minimo','tope')",
+    "meta decimal(12,2)",
+    "base_fecha enum('regreso','salida')",
+    "orden int(11)",
+    "activo tinyint(1)",
+    "actualizado_por int(11)",
+    "actualizado_en timestamp"
+   ],
+   "llave": [
+    "clave"
+   ]
+  },
+  "tipos_reparacion": {
+   "columnas": [
+    "id_tipo_reparacion int(11)",
+    "nombre_reparacion varchar(255)"
+   ],
+   "llave": [
+    "id_tipo_reparacion"
+   ]
+  },
+  "servicios_orden": {
+   "columnas": [
+    "id_servicio int(11)",
+    "id_orden int(11)",
+    "tipo_mantenimiento varchar(50)",
+    "origen_servicio varchar(50)",
+    "tipo_reparacion varchar(100)",
+    "estatus varchar(50)",
+    "fecha_termino timestamp"
+   ],
+   "llave": [
+    "id_servicio"
+   ]
+  },
+  "user_teams": {
+   "columnas": [
+    "user_id int(11)",
+    "team_id int(11)"
+   ],
+   "llave": [
+    "user_id",
+    "team_id"
+   ]
+  },
+  "pagos_detalle": {
+   "columnas": [
+    "id int(11)",
+    "period_id varchar(10)",
+    "personal_id int(11)",
+    "nombre varchar(255)",
+    "puesto varchar(255)",
+    "sueldo decimal(10,2)",
+    "frecuencia_pago enum('Semanal','Quincenal','Mensual')",
+    "tipo_nomina enum('MX','US')"
+   ],
+   "llave": [
+    "id"
+   ]
+  },
+  "caja_estatus": {
+   "columnas": [
+    "caja_id int(11)",
+    "ubicacion varchar(50)",
+    "observacion varchar(20)",
+    "comentarios varchar(300)",
+    "trip_id_referencia int(11)",
+    "stage_id_referencia int(11)",
+    "actualizado_en timestamp",
+    "actualizado_por int(11)"
+   ],
+   "llave": [
+    "caja_id"
+   ]
+  }
+ },
+ "triggers_actuales": [
+  {
+   "trigger_name": "bit_trip_stage_invoices_ins",
+   "event_object_table": "trip_stage_invoices",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trip_stage_invoices_upd",
+   "event_object_table": "trip_stage_invoices",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trip_stage_invoices_del",
+   "event_object_table": "trip_stage_invoices",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_diesel_fuente_margen_ins",
+   "event_object_table": "diesel_fuente_margen",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_diesel_fuente_margen_upd",
+   "event_object_table": "diesel_fuente_margen",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_diesel_fuente_margen_del",
+   "event_object_table": "diesel_fuente_margen",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_concepto_detalle_ins",
+   "event_object_table": "mtto_concepto_detalle",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_concepto_detalle_upd",
+   "event_object_table": "mtto_concepto_detalle",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_concepto_detalle_del",
+   "event_object_table": "mtto_concepto_detalle",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_personal_admin_ins",
+   "event_object_table": "personal_admin",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_personal_admin_upd",
+   "event_object_table": "personal_admin",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_personal_admin_del",
+   "event_object_table": "personal_admin",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_gastos_viaje_ins",
+   "event_object_table": "gastos_viaje",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_gastos_viaje_upd",
+   "event_object_table": "gastos_viaje",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_gastos_viaje_del",
+   "event_object_table": "gastos_viaje",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_roadside_repairs_ins",
+   "event_object_table": "roadside_repairs",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_roadside_repairs_upd",
+   "event_object_table": "roadside_repairs",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_roadside_repairs_del",
+   "event_object_table": "roadside_repairs",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trucks_ins",
+   "event_object_table": "trucks",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trucks_upd",
+   "event_object_table": "trucks",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trucks_del",
+   "event_object_table": "trucks",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "after_diesel_insert",
+   "event_object_table": "diesel",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "root@localhost"
+  },
+  {
+   "trigger_name": "bit_diesel_ins",
+   "event_object_table": "diesel",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_diesel_upd",
+   "event_object_table": "diesel",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_diesel_del",
+   "event_object_table": "diesel",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trips_ins",
+   "event_object_table": "trips",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trips_upd",
+   "event_object_table": "trips",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trips_del",
+   "event_object_table": "trips",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_detalles_gasto_ins",
+   "event_object_table": "detalles_gasto",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_detalles_gasto_upd",
+   "event_object_table": "detalles_gasto",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_detalles_gasto_del",
+   "event_object_table": "detalles_gasto",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_caja_ins",
+   "event_object_table": "caja",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_caja_upd",
+   "event_object_table": "caja",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_caja_del",
+   "event_object_table": "caja",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_afinaciones_historial_ins",
+   "event_object_table": "afinaciones_historial",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_afinaciones_historial_upd",
+   "event_object_table": "afinaciones_historial",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_afinaciones_historial_del",
+   "event_object_table": "afinaciones_historial",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_orden_servicio_detalles_ins",
+   "event_object_table": "orden_servicio_detalles",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_orden_servicio_detalles_upd",
+   "event_object_table": "orden_servicio_detalles",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_orden_servicio_detalles_del",
+   "event_object_table": "orden_servicio_detalles",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pagos_semanales_ins",
+   "event_object_table": "pagos_semanales",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pagos_semanales_upd",
+   "event_object_table": "pagos_semanales",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pagos_semanales_del",
+   "event_object_table": "pagos_semanales",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_inspections_ins",
+   "event_object_table": "inspections",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_inspections_upd",
+   "event_object_table": "inspections",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_inspections_del",
+   "event_object_table": "inspections",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_notif_suscriptores_ins",
+   "event_object_table": "mtto_notif_suscriptores",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_notif_suscriptores_upd",
+   "event_object_table": "mtto_notif_suscriptores",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_notif_suscriptores_del",
+   "event_object_table": "mtto_notif_suscriptores",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_drivers_ins",
+   "event_object_table": "drivers",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_drivers_upd",
+   "event_object_table": "drivers",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_drivers_del",
+   "event_object_table": "drivers",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_inspeccion_lado_ins",
+   "event_object_table": "mtto_inspeccion_lado",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_inspeccion_lado_upd",
+   "event_object_table": "mtto_inspeccion_lado",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_inspeccion_lado_del",
+   "event_object_table": "mtto_inspeccion_lado",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_notif_suscriptores_ins",
+   "event_object_table": "notif_suscriptores",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_notif_suscriptores_upd",
+   "event_object_table": "notif_suscriptores",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_notif_suscriptores_del",
+   "event_object_table": "notif_suscriptores",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_programacion_trips_ins",
+   "event_object_table": "programacion_trips",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_programacion_trips_upd",
+   "event_object_table": "programacion_trips",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_programacion_trips_del",
+   "event_object_table": "programacion_trips",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_user_feature_flags_ins",
+   "event_object_table": "user_feature_flags",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_user_feature_flags_upd",
+   "event_object_table": "user_feature_flags",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_user_feature_flags_del",
+   "event_object_table": "user_feature_flags",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_warehouses_ins",
+   "event_object_table": "warehouses",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_warehouses_upd",
+   "event_object_table": "warehouses",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_warehouses_del",
+   "event_object_table": "warehouses",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trip_stages_ins",
+   "event_object_table": "trip_stages",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trip_stages_upd",
+   "event_object_table": "trip_stages",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trip_stages_del",
+   "event_object_table": "trip_stages",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_puntos_ins",
+   "event_object_table": "mtto_puntos",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_puntos_upd",
+   "event_object_table": "mtto_puntos",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_mtto_puntos_del",
+   "event_object_table": "mtto_puntos",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pago_trayectos_mx_ins",
+   "event_object_table": "pago_trayectos_mx",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pago_trayectos_mx_upd",
+   "event_object_table": "pago_trayectos_mx",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pago_trayectos_mx_del",
+   "event_object_table": "pago_trayectos_mx",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_ordenes_servicio_ins",
+   "event_object_table": "ordenes_servicio",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_ordenes_servicio_upd",
+   "event_object_table": "ordenes_servicio",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_ordenes_servicio_del",
+   "event_object_table": "ordenes_servicio",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_gastos_ins",
+   "event_object_table": "gastos",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_gastos_upd",
+   "event_object_table": "gastos",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_gastos_del",
+   "event_object_table": "gastos",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trip_payments_ins",
+   "event_object_table": "trip_payments",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trip_payments_upd",
+   "event_object_table": "trip_payments",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_trip_payments_del",
+   "event_object_table": "trip_payments",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_stage_stops_ins",
+   "event_object_table": "stage_stops",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_stage_stops_upd",
+   "event_object_table": "stage_stops",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_stage_stops_del",
+   "event_object_table": "stage_stops",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_users_credentials_ins",
+   "event_object_table": "Users_credentials",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_users_credentials_upd",
+   "event_object_table": "Users_credentials",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_users_credentials_del",
+   "event_object_table": "Users_credentials",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_milla_driver_ins",
+   "event_object_table": "milla_driver",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_milla_driver_upd",
+   "event_object_table": "milla_driver",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_milla_driver_del",
+   "event_object_table": "milla_driver",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_companies_ins",
+   "event_object_table": "companies",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_companies_upd",
+   "event_object_table": "companies",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_companies_del",
+   "event_object_table": "companies",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_cajas_externas_ins",
+   "event_object_table": "cajas_externas",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_cajas_externas_upd",
+   "event_object_table": "cajas_externas",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_cajas_externas_del",
+   "event_object_table": "cajas_externas",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pago_trayecto_viaje_ins",
+   "event_object_table": "pago_trayecto_viaje",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pago_trayecto_viaje_upd",
+   "event_object_table": "pago_trayecto_viaje",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pago_trayecto_viaje_del",
+   "event_object_table": "pago_trayecto_viaje",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_company_invoice_info_ins",
+   "event_object_table": "company_invoice_info",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_company_invoice_info_upd",
+   "event_object_table": "company_invoice_info",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_company_invoice_info_del",
+   "event_object_table": "company_invoice_info",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_servicios_orden_ins",
+   "event_object_table": "servicios_orden",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_servicios_orden_upd",
+   "event_object_table": "servicios_orden",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_servicios_orden_del",
+   "event_object_table": "servicios_orden",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pagos_detalle_ins",
+   "event_object_table": "pagos_detalle",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pagos_detalle_upd",
+   "event_object_table": "pagos_detalle",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_pagos_detalle_del",
+   "event_object_table": "pagos_detalle",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_caja_estatus_ins",
+   "event_object_table": "caja_estatus",
+   "action_timing": "AFTER",
+   "event_manipulation": "INSERT",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_caja_estatus_upd",
+   "event_object_table": "caja_estatus",
+   "action_timing": "AFTER",
+   "event_manipulation": "UPDATE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  },
+  {
+   "trigger_name": "bit_caja_estatus_del",
+   "event_object_table": "caja_estatus",
+   "action_timing": "AFTER",
+   "event_manipulation": "DELETE",
+   "definer": "fg5n48ine0xu@p3plzcpnl489438.prod.phx3.secureserver.net"
+  }
+ ]
+}
