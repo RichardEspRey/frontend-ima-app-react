@@ -29,6 +29,8 @@ import EventBusyIcon from "@mui/icons-material/EventBusy";
 import HourglassTopIcon from "@mui/icons-material/HourglassTop";
 import SummarizeIcon from "@mui/icons-material/Summarize";
 import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+import DeleteSweepOutlinedIcon from "@mui/icons-material/DeleteSweepOutlined";
+import TaskAltIcon from "@mui/icons-material/TaskAlt";
 import SearchIcon from "@mui/icons-material/Search";
 import Flashy from "@pablotheblink/flashyjs";
 import { useAuthStore } from "../store/useAuthStore";
@@ -67,6 +69,8 @@ const POR_VENCER = { icono: HourglassTopIcon, color: "#b45309", fondo: "#fef3c7"
 const SEMANAL = { icono: SummarizeIcon, color: "#334155", fondo: "#e2e8f0" };
 const COMENTARIO = { icono: ChatBubbleOutlineIcon, color: "#0369a1", fondo: "#e0f2fe" };
 const SIN_DIESEL = { icono: LocalGasStationIcon, color: "#b91c1c", fondo: "#fee2e2" };
+const SOLICITUD_GASTO = { icono: DeleteSweepOutlinedIcon, color: "#b45309", fondo: "#fffbeb" };
+const SOLICITUD_RESUELTA = { icono: TaskAltIcon, color: "#334155", fondo: "#f1f5f9" };
 
 const deSafety = (categoria, nombre, corto, ejemplo) => ({
   id: categoria,
@@ -166,6 +170,30 @@ const SECCIONES = [
         ...TALLER,
         ejemplo: { titulo: "Viajes sin inspección", subtitulo: "Alejandro Zablah Ruiz · 5 viajes" },
         ...suscriptoresDe(CATEGORIA.SIN_INSPECCION),
+      },
+    ],
+  },
+  {
+    id: "gastos",
+    nombre: "Gastos",
+    categorias: [
+      {
+        id: CATEGORIA.GASTO_ELIMINACION,
+        nombre: "Solicitud para eliminar un gasto",
+        corto: "Solicitudes",
+        descripcion: "Cuando alguien pide eliminar un gasto del Administrador gastos. Solo sirve a quien puede aprobarlas (Admin o permiso «Eliminar gastos»).",
+        ...SOLICITUD_GASTO,
+        ejemplo: { titulo: "Solicitud para eliminar el gasto #1702", subtitulo: "AutoZone · 2026-12-17 · 125.50 USD" },
+        ...suscriptoresDe(CATEGORIA.GASTO_ELIMINACION),
+      },
+      {
+        id: CATEGORIA.GASTO_ELIMINACION_RESUELTA,
+        nombre: "Respuesta a mi solicitud",
+        corto: "Respuestas",
+        descripcion: "Cuando se aprueba o rechaza una solicitud tuya para eliminar un gasto. A cada quien solo le llegan las suyas.",
+        ...SOLICITUD_RESUELTA,
+        ejemplo: { titulo: "Se eliminó el gasto #1702", subtitulo: "Tu solicitud se aprobó" },
+        ...suscriptoresDe(CATEGORIA.GASTO_ELIMINACION_RESUELTA),
       },
     ],
   },

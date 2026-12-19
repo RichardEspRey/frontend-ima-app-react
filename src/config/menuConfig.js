@@ -79,6 +79,14 @@ export const menuItemsConfig = [
         route: "/admin-gastos",
         rolesPermitidos: ["admin", "Blanca", "Mia"],
       },
+      {
+        name: "Eliminar gastos y revisar solicitudes",
+        featureKey: "gastos_eliminar",
+        route: null,
+        hideInSidebar: true,
+        rolesPermitidos: ["admin"],
+        group: "Permisos Avanzados",
+      },
     ],
   },
 

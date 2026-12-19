@@ -7,6 +7,8 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import DeleteSweepOutlinedIcon from '@mui/icons-material/DeleteSweepOutlined';
+import HourglassTopIcon from '@mui/icons-material/HourglassTop';
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
@@ -14,8 +16,7 @@ import { esGastoMXN, totalUSD, totalMXN, tipoGastoPrincipal } from '../utils/gas
 import { money, moneyMXN } from '../screens/Gastos/estilosGastos';
 import Swal from 'sweetalert2';
 import { useAuthStore } from '../store/useAuthStore';
-
-const apiHost = import.meta.env.VITE_API_HOST;
+import { eliminarGasto as eliminarGastoEnServidor } from '../services/solicitudesGastos';
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 const fileName = (path = '') => path.split('/').pop() || '';
@@ -29,7 +30,7 @@ const MICRO_LABEL_SX = {
   color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem',
 };
 
-const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado }) => {
+const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado, puedeSolicitar = false, solicitudPendiente = false, onSolicitar }) => {
   const [open, setOpen] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const { user } = useAuthStore();
@@ -66,20 +67,9 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
 
     setEliminando(true);
     try {
-      const fd = new FormData();
-      fd.append('op', 'deleteExpense');
-      fd.append('id_gasto', gasto.id_gasto);
-      fd.append('id_usuario', user?.id ?? '');
-
-      const res = await fetch(`${apiHost}/save_expense.php`, { method: 'POST', body: fd });
-      const data = await res.json();
-
-      if (data.status === 'success') {
-        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Gasto eliminado', showConfirmButton: false, timer: 2000 });
-        onEliminado?.();
-      } else {
-        throw new Error(data.message || 'No se pudo eliminar el gasto.');
-      }
+      await eliminarGastoEnServidor(gasto.id_gasto, user?.id);
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Gasto eliminado', showConfirmButton: false, timer: 2000 });
+      onEliminado?.();
     } catch (err) {
       Swal.fire('Error', err.message, 'error');
     } finally {
@@ -114,7 +104,19 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
           </Typography>
         </TableCell>
 
-        <TableCell sx={{ whiteSpace: 'nowrap', color: '#475569' }}>{gasto.fecha_gasto}</TableCell>
+        <TableCell sx={{ whiteSpace: 'nowrap', color: '#475569' }}>
+          {gasto.fecha_gasto}
+          {solicitudPendiente && (
+            <Tooltip title="Alguien pidió eliminar este gasto; está en revisión.">
+              <Chip
+                size="small"
+                icon={<HourglassTopIcon sx={{ fontSize: 14 }} />}
+                label="Eliminación solicitada"
+                sx={{ display: 'flex', width: 'fit-content', mt: 0.5, height: 20, fontSize: '0.65rem', fontWeight: 700, bgcolor: '#fffbeb', color: '#b45309', border: '1px solid #fde68a', '& .MuiChip-icon': { color: '#b45309' } }}
+              />
+            </Tooltip>
+          )}
+        </TableCell>
 
         <TableCell>
           <Chip
@@ -187,6 +189,26 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
                   }}
                 >
                   <DeleteOutlineIcon fontSize="small" />
+                </IconButton>
+              </span>
+            </Tooltip>
+          )}
+
+          {!puedeEliminar && puedeSolicitar && (
+            <Tooltip title={solicitudPendiente ? 'Ya hay una solicitud en revisión' : 'Solicitar que se elimine'}>
+              <span>
+                <IconButton
+                  size="small"
+                  onClick={() => onSolicitar?.(gasto)}
+                  disabled={solicitudPendiente}
+                  aria-label="Solicitar eliminación"
+                  sx={{
+                    ml: 0.5,
+                    color: '#b45309', border: '1px solid #fde68a', borderRadius: 1.5,
+                    '&:hover': { bgcolor: '#b45309', color: '#fff', borderColor: '#b45309' },
+                  }}
+                >
+                  <DeleteSweepOutlinedIcon fontSize="small" />
                 </IconButton>
               </span>
             </Tooltip>

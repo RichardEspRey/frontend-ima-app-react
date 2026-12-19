@@ -30,6 +30,8 @@ import EventBusyIcon from "@mui/icons-material/EventBusy";
 import HourglassTopIcon from "@mui/icons-material/HourglassTop";
 import SummarizeIcon from "@mui/icons-material/Summarize";
 import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+import DeleteSweepOutlinedIcon from "@mui/icons-material/DeleteSweepOutlined";
+import TaskAltIcon from "@mui/icons-material/TaskAlt";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
 import ClearAllIcon from "@mui/icons-material/ClearAll";
 import { toast } from "react-toastify";
@@ -91,6 +93,8 @@ const ASPECTO = {
   doc_semanal: { icono: SummarizeIcon, fondo: "#e2e8f0", color: "#334155" },
   comentario: { icono: ChatBubbleOutlineIcon, fondo: "#e0f2fe", color: "#0369a1" },
   sin_diesel: { icono: LocalGasStationIcon, fondo: "#fee2e2", color: "#b91c1c" },
+  solicitud_eliminacion: { icono: DeleteSweepOutlinedIcon, fondo: "#fffbeb", color: "#b45309" },
+  solicitud_resuelta: { icono: TaskAltIcon, fondo: "#f1f5f9", color: "#334155" },
 };
 
 const nomenclaturaDe = (trip) => {

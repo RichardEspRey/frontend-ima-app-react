@@ -8,6 +8,8 @@ import {
   consultarAvisosDeMantenimiento,
   consultarAvisosDeProgramacion,
   consultarAvisosSinDiesel,
+  consultarAvisosDeMisSolicitudesGastos,
+  consultarAvisosDeSolicitudesGastos,
   crearConsultaDeDiesel,
   crearConsultaDeDocumentos,
   crearConsultaDeSafety,
@@ -162,8 +164,27 @@ export function useAvisosDerivados({ recibeInspecciones }) {
     ocultoMs: VIAJES_OCULTA_MS,
   });
 
+  const consultarSolicitudesGastos = useCallback(() => consultarAvisosDeSolicitudesGastos(usuarioId), [usuarioId]);
+  const solicitudesGastos = useFuente({
+    activa: recibe(CATEGORIA.GASTO_ELIMINACION),
+    consultar: consultarSolicitudesGastos,
+    permitidas: categorias,
+    visibleMs: VIAJES_MS,
+    ocultoMs: VIAJES_OCULTA_MS,
+  });
+  const misSolicitudesGastos = useFuente({
+    activa: recibe(CATEGORIA.GASTO_ELIMINACION_RESUELTA),
+    consultar: consultarAvisosDeMisSolicitudesGastos,
+    permitidas: categorias,
+    visibleMs: VIAJES_MS,
+    ocultoMs: VIAJES_OCULTA_MS,
+  });
+
   return useMemo(
-    () => [...diesel, ...safety, ...documentos, ...mantenimiento, ...programacion, ...despacho, ...comentarios, ...sinDiesel],
-    [diesel, safety, documentos, mantenimiento, programacion, despacho, comentarios, sinDiesel]
+    () => [
+      ...diesel, ...safety, ...documentos, ...mantenimiento, ...programacion, ...despacho, ...comentarios, ...sinDiesel,
+      ...solicitudesGastos, ...misSolicitudesGastos,
+    ],
+    [diesel, safety, documentos, mantenimiento, programacion, despacho, comentarios, sinDiesel, solicitudesGastos, misSolicitudesGastos]
   );
 }

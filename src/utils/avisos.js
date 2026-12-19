@@ -18,6 +18,8 @@ export const CATEGORIA = {
   DOC_SEMANAL: 'doc_semanal',
   VIAJE_COMENTARIO: 'viaje_comentario',
   VIAJE_SIN_DIESEL: 'viaje_sin_diesel',
+  GASTO_ELIMINACION: 'gasto_eliminacion',
+  GASTO_ELIMINACION_RESUELTA: 'gasto_eliminacion_resuelta',
 };
 
 export const PERMISOS_DE_DOCUMENTOS = ['ima_documentos', 'ima_conductores', 'ima_camiones', 'ima_cajas'];
@@ -32,6 +34,8 @@ export const categoriasPorDefecto = ({ puede, recibeInspecciones }) =>
     ...(puede('viajes_tab_programacion') ? [CATEGORIA.VIAJE_PROGRAMADO] : []),
     ...(puede('viajes_tab_despacho') ? [CATEGORIA.VIAJE_DESPACHO, CATEGORIA.VIAJE_DOCUMENTOS] : []),
     ...(puede('viajes_admin') ? [CATEGORIA.VIAJE_COMENTARIO] : []),
+    ...(puede('gastos_eliminar') ? [CATEGORIA.GASTO_ELIMINACION] : []),
+    ...(puede('gastos_admin_general') ? [CATEGORIA.GASTO_ELIMINACION_RESUELTA] : []),
     ...(puede('safety_general')
       ? [CATEGORIA.SAFETY_LIBRO, CATEGORIA.SAFETY_DIESEL, CATEGORIA.SAFETY_PCMILLER]
       : []),

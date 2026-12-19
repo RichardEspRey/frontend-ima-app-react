@@ -3,9 +3,9 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   Button, TablePagination, TextField, Stack, FormControl, InputLabel, Select, MenuItem,
   Typography, CircularProgress, Box, Collapse, ToggleButton, ToggleButtonGroup,
-  Grid, Divider, InputAdornment, Tooltip, IconButton, TableSortLabel, TableFooter
+  Grid, Divider, InputAdornment, Tooltip, IconButton, TableSortLabel, TableFooter, Tabs, Tab
 } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
 import InsertChartOutlinedIcon from '@mui/icons-material/InsertChartOutlined';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
@@ -34,10 +34,14 @@ import useFetchCategories from '../../hooks/expense_hooks/useFetchCategories';
 import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategories';
 import { SECTION_LABEL_SX, HEADER_ROW_SX, HEADER_CELL_SX, DARK_BTN_SX, money, moneyMXN } from './estilosGastos';
 import BotonActualizar from '../../components/BotonActualizar';
+import SolicitarEliminacionDialog from '../../components/Gastos/SolicitarEliminacionDialog';
+import SolicitudesEliminacion from '../../components/Gastos/SolicitudesEliminacion';
+import { obtenerIdsConSolicitud } from '../../services/solicitudesGastos';
+import { PESTANA_SOLICITUDES, puedeEliminarGastos } from '../../utils/solicitudesGastos';
+import { TABS_WRAPPER_SX, TAB_SX } from '../../styles/estilosTabla';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
-const ADMIN_TYPES = new Set(['admin']);
 
 const TOOLTIP_SIGUIENTE = { asc: 'Ordenar descendente', desc: 'Quitar orden' };
 
@@ -75,8 +79,24 @@ const CeldaOrdenable = ({ campo, label, orden, onOrdenar, align = 'left' }) => {
 
 const AdminGastos = () => {
   const navigate = useNavigate();
-  const { user } = useAuthStore();
-  const esAdmin = ADMIN_TYPES.has(user?.tipo_usuario?.toLowerCase());
+  const location = useLocation();
+  const { user, userPermissions } = useAuthStore();
+  const puedeEliminar = puedeEliminarGastos({ tipoUsuario: user?.tipo_usuario, permisos: userPermissions });
+  const [pestana, setPestana] = useState(location.state?.pestana === PESTANA_SOLICITUDES ? PESTANA_SOLICITUDES : 'gastos');
+  const [idsConSolicitud, setIdsConSolicitud] = useState(() => new Set());
+  const [gastoASolicitar, setGastoASolicitar] = useState(null);
+
+  const cargarSolicitudes = async () => {
+    try {
+      setIdsConSolicitud(await obtenerIdsConSolicitud());
+    } catch {
+      setIdsConSolicitud(new Set());
+    }
+  };
+
+  useEffect(() => {
+    if (location.state?.pestana === PESTANA_SOLICITUDES) setPestana(PESTANA_SOLICITUDES);
+  }, [location.state]);
   const [gastos, setGastos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -148,11 +168,12 @@ const AdminGastos = () => {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchGastos(); }, []);
+  useEffect(() => { fetchGastos(); cargarSolicitudes(); }, []);
 
   const actualizarPantalla = async () => {
     await Promise.all([
       fetchGastos(),
+      cargarSolicitudes(),
       fetchMxnRate(),
       refetchTipos(),
       refetchCategorias(),
@@ -312,6 +333,24 @@ const AdminGastos = () => {
         </Stack>
       </Stack>
 
+      {puedeEliminar && (
+        <Box sx={TABS_WRAPPER_SX}>
+          <Tabs value={pestana} onChange={(_, v) => setPestana(v)} TabIndicatorProps={{ sx: { display: 'none' } }} sx={{ minHeight: 36 }}>
+            <Tab value="gastos" label="Gastos" sx={TAB_SX} disableRipple />
+            <Tab
+              value={PESTANA_SOLICITUDES}
+              label={idsConSolicitud.size > 0 ? `Solicitudes de eliminación · ${idsConSolicitud.size}` : 'Solicitudes de eliminación'}
+              sx={TAB_SX}
+              disableRipple
+            />
+          </Tabs>
+        </Box>
+      )}
+
+      {puedeEliminar && pestana === PESTANA_SOLICITUDES ? (
+        <SolicitudesEliminacion usuarioId={user?.id} onCambio={() => { fetchGastos(); cargarSolicitudes(); }} />
+      ) : (
+      <>
       <Collapse in={showChart}>
         <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid #e2e8f0', mb: 3 }} elevation={0}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} sx={{ mb: 1 }}>
@@ -577,8 +616,11 @@ const AdminGastos = () => {
                   gasto={g}
                   navigate={navigate}
                   mxnRate={mxnRate}
-                  puedeEliminar={esAdmin}
-                  onEliminado={fetchGastos}
+                  puedeEliminar={puedeEliminar}
+                  onEliminado={() => { fetchGastos(); cargarSolicitudes(); }}
+                  puedeSolicitar
+                  solicitudPendiente={idsConSolicitud.has(String(g.id_gasto))}
+                  onSolicitar={setGastoASolicitar}
                 />
               ))
             )}
@@ -617,6 +659,15 @@ const AdminGastos = () => {
             sx={{ color: '#475569', '.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': { fontSize: '0.8rem' } }}
           />
       </Box>
+
+      </>
+      )}
+
+      <SolicitarEliminacionDialog
+        gasto={gastoASolicitar}
+        onClose={() => setGastoASolicitar(null)}
+        onEnviada={(id) => setIdsConSolicitud((prev) => new Set(prev).add(String(id)))}
+      />
 
       <ExpenseModal 
           open={isModalOpen} 
