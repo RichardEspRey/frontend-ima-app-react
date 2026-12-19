@@ -62,6 +62,7 @@ const ASPECTO_POR_TIPO = {
   [TIPO_AVISO.DOC_VENCIDO]: { icono: EventBusyIcon, fondo: COLOR.PELIGRO_FONDO, texto: COLOR.PELIGRO },
   [TIPO_AVISO.DOC_SEMANAL]: { icono: SummarizeIcon, fondo: COLOR.RELLENO, texto: COLOR.TEXTO },
   [TIPO_AVISO.COMENTARIO]: { icono: ChatBubbleOutlineIcon, fondo: COLOR.INFO_FONDO, texto: COLOR.INFO },
+  [TIPO_AVISO.SIN_DIESEL]: { icono: LocalGasStationIcon, fondo: COLOR.PELIGRO_FONDO, texto: COLOR.PELIGRO },
 }
 
 /**

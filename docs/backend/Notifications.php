@@ -18,6 +18,7 @@ include_once 'conexion.php';
 // suscribir        · da de alta a alguien en un aviso
 // desuscribir      · lo da de baja
 // getComentariosViaje · comentarios de etapas que se subieron o cambiaron (2026-12-17)
+// getViajesSinDiesel  · viajes de EE. UU. que pasaron a Almost Over sin cargas de diesel (2026-12-18)
 //
 // Solo leen y escriben `notif_suscriptores` (SQL 010). No usan procedimientos ni
 // tocan las tablas de los BL. Los avisos en sí no se guardan en el servidor: los
@@ -38,6 +39,7 @@ $CATEGORIAS_DE_AVISO = [
     'doc_vencido',
     'doc_semanal',
     'viaje_comentario',
+    'viaje_sin_diesel',
 ];
 
 // ── Comentarios de los viajes (2026-12-17) ──────────────────────────────────
@@ -55,6 +57,13 @@ function textoDeComentario($registro) {
     if (!is_array($registro) || !array_key_exists('comments', $registro) || $registro['comments'] === null) return '';
     return trim((string)$registro['comments']);
 }
+
+// ── Viajes sin diesel (2026-12-18) ───────────────────────────────────────────
+// Un viaje de EE. UU. que pasó de In Transit a Almost Over (la bitácora de `trips` guarda el
+// cambio de status con su fecha) y que no tiene ninguna fila en `diesel`. Deja de salir en
+// cuanto se le captura una carga, si regresa a In Transit o a los 14 días del cambio.
+
+define('DIAS_SIN_DIESEL', 14);
 
 function nomenclaturaDeViaje($viaje) {
     $partes = [$viaje['trip_number'], $viaje['country_code']];
@@ -420,6 +429,77 @@ switch ($option) {
             echo json_encode([
                 "status" => "error",
                 "message" => "Error al obtener los comentarios de viajes: " . $e->getMessage()
+            ]);
+        }
+
+        exit();
+    break;
+
+    // Campana: viajes de EE. UU. que pasaron a Almost Over sin ninguna carga de diesel.
+    case 'getViajesSinDiesel':
+        header("Content-Type: application/json; charset=utf-8");
+
+        try {
+            $database = new Conexion();
+            $db = $database->getConnection();
+            $db->exec("SET NAMES utf8mb4");
+
+            $desde = gmdate('Y-m-d H:i:s', time() - DIAS_SIN_DIESEL * 86400);
+            $stmt = $db->prepare("
+                SELECT c.registro_id, c.fecha_utc, c.antes, c.despues, uc.name AS autor
+                  FROM bitacora_cambios c
+             LEFT JOIN Users_credentials uc ON uc.id = c.usuario_id
+                 WHERE c.fecha_utc >= ? AND c.tabla = 'trips' AND c.operacion = 'U'
+              ORDER BY c.fecha_utc DESC, c.id DESC
+            ");
+            $stmt->execute([$desde]);
+
+            $pasos = [];
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $fila) {
+                $antes = json_decode((string)$fila['antes'], true);
+                $despues = json_decode((string)$fila['despues'], true);
+                if (($antes['status'] ?? null) !== 'In Transit' || ($despues['status'] ?? null) !== 'Almost Over') continue;
+                $trip = (string)$fila['registro_id'];
+                if (!isset($pasos[$trip])) $pasos[$trip] = ['fecha_utc' => $fila['fecha_utc'], 'autor' => $fila['autor']];
+            }
+
+            $viajes = [];
+            if ($pasos) {
+                $ids = array_keys($pasos);
+                $marcas = implode(',', array_fill(0, count($ids), '?'));
+                $stmtViajes = $db->prepare("
+                    SELECT t.trip_id, t.trip_number, t.country_code, t.trip_year, t.is_transnational,
+                           t.transnational_number, t.movement_number, t.status,
+                           d.nombre AS operador, tr.unidad AS camion
+                      FROM trips t
+                 LEFT JOIN drivers d ON d.driver_id = t.driver_id
+                 LEFT JOIN trucks tr ON tr.truck_id = t.truck_id
+                     WHERE t.trip_id IN ($marcas)
+                       AND t.country_code = 'US'
+                       AND t.status IN ('Almost Over', 'Completed', 'Completado')
+                       AND NOT EXISTS (SELECT 1 FROM diesel ds WHERE ds.trip_id = t.trip_id)
+                ");
+                $stmtViajes->execute($ids);
+                foreach ($stmtViajes->fetchAll(PDO::FETCH_ASSOC) as $v) {
+                    $paso = $pasos[(string)$v['trip_id']];
+                    $viajes[] = [
+                        'trip_id'      => (string)$v['trip_id'],
+                        'nomenclatura' => nomenclaturaDeViaje($v),
+                        'status'       => $v['status'],
+                        'operador'     => $v['operador'],
+                        'camion'       => $v['camion'] === null ? null : (string)$v['camion'],
+                        'fecha_utc'    => $paso['fecha_utc'],
+                        'autor'        => $paso['autor'],
+                    ];
+                }
+                usort($viajes, function ($a, $b) { return strcmp($b['fecha_utc'], $a['fecha_utc']); });
+            }
+
+            echo json_encode(["status" => "success", "viajes" => $viajes], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        } catch (Exception $e) {
+            echo json_encode([
+                "status" => "error",
+                "message" => "Error al obtener los viajes sin diesel: " . $e->getMessage()
             ]);
         }
 

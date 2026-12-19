@@ -39,6 +39,7 @@ describe("CATEGORIAS_DE_AVISO", () => {
       "sin_inspeccion",
       "diesel_state",
       "diesel_fleetone",
+      "viaje_sin_diesel",
       "safety_libro",
       "safety_diesel",
       "safety_pcmiller",
@@ -100,10 +101,10 @@ describe("filtro de módulo", () => {
 
   it("ofrece Todos y una opción por módulo, con su cuenta", () => {
     expect(opcionesDeModulo().map((o) => o.etiqueta)).toEqual([
-      "Todos · 16",
+      "Todos · 17",
       "Viajes · 5",
       "Reparaciones · 3",
-      "Diesel · 2",
+      "Diesel · 3",
       "Safety · 3",
       "Documentos · 3",
     ])

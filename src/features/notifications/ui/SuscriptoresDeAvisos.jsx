@@ -51,6 +51,7 @@ const APARIENCIA = {
   [CATEGORIA_AVISO.VIAJE_COMENTARIO]: { Icono: ChatBubbleOutlineIcon, color: COLOR.INFO, fondo: COLOR.INFO_FONDO },
   [CATEGORIA_AVISO.DIESEL_STATE]: { Icono: LocalGasStationIcon, color: TINTE.AMBAR.texto, fondo: TINTE.AMBAR.fondo },
   [CATEGORIA_AVISO.DIESEL_FLEETONE]: { Icono: LocalGasStationIcon, color: TINTE.AMBAR.texto, fondo: TINTE.AMBAR.fondo },
+  [CATEGORIA_AVISO.VIAJE_SIN_DIESEL]: { Icono: LocalGasStationIcon, color: COLOR.PELIGRO, fondo: COLOR.PELIGRO_FONDO },
   [CATEGORIA_AVISO.SAFETY_LIBRO]: { Icono: FactCheckIcon, color: TINTE.INDIGO.texto, fondo: TINTE.INDIGO.fondo },
   [CATEGORIA_AVISO.SAFETY_DIESEL]: { Icono: FactCheckIcon, color: TINTE.INDIGO.texto, fondo: TINTE.INDIGO.fondo },
   [CATEGORIA_AVISO.SAFETY_PCMILLER]: { Icono: FactCheckIcon, color: TINTE.INDIGO.texto, fondo: TINTE.INDIGO.fondo },

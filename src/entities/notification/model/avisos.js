@@ -39,6 +39,7 @@ export const TIPO_AVISO = {
   DOC_VENCIDO: "doc_vencido",
   DOC_SEMANAL: "doc_semanal",
   COMENTARIO: "comentario",
+  SIN_DIESEL: "sin_diesel",
 }
 
 /**
@@ -64,6 +65,7 @@ export const CATEGORIA_AVISO = {
   DOC_VENCIDO: "doc_vencido",
   DOC_SEMANAL: "doc_semanal",
   VIAJE_COMENTARIO: "viaje_comentario",
+  VIAJE_SIN_DIESEL: "viaje_sin_diesel",
 }
 
 /**
@@ -88,7 +90,7 @@ export function categoriasPorDefecto({ veDiesel, recibeInspecciones, veProgramac
     ...(veDocumentos
       ? [CATEGORIA_AVISO.DOC_POR_VENCER, CATEGORIA_AVISO.DOC_VENCIDO, CATEGORIA_AVISO.DOC_SEMANAL]
       : []),
-    ...(veDiesel ? [CATEGORIA_AVISO.DIESEL_STATE, CATEGORIA_AVISO.DIESEL_FLEETONE] : []),
+    ...(veDiesel ? [CATEGORIA_AVISO.DIESEL_STATE, CATEGORIA_AVISO.DIESEL_FLEETONE, CATEGORIA_AVISO.VIAJE_SIN_DIESEL] : []),
     ...(recibeInspecciones ? [CATEGORIA_AVISO.SIN_FALLAS, CATEGORIA_AVISO.SIN_INSPECCION] : []),
     ...(veProgramacion ? [CATEGORIA_AVISO.VIAJE_PROGRAMADO] : []),
     ...(veDespacho ? [CATEGORIA_AVISO.VIAJE_DESPACHO, CATEGORIA_AVISO.VIAJE_DOCUMENTOS] : []),
@@ -815,4 +817,26 @@ export function avisosDeComentarios(comentarios, { usuarioId } = {}) {
         destino: { ruta: c.trip_id ? `/edit-trip/${c.trip_id}` : "/admin-trips" },
       }
     })
+}
+
+/**
+ * Un aviso por viaje de EE. UU. que pasó de In Transit a Almost Over sin ninguna carga de diesel.
+ *
+ * Los da `Notifications.php` → `getViajesSinDiesel`, que los saca de la bitácora. El aviso
+ * desaparece cuando el servidor deja de mandarlo: al capturar una carga o a los 14 días.
+ *
+ * @param {Array.<object>} viajes Los viajes sin diesel.
+ * @returns {Array.<object>} Los avisos.
+ */
+export function avisosSinDiesel(viajes) {
+  return viajes.map((v) => ({
+    id: `sin-diesel-${v.trip_id}`,
+    categoria: CATEGORIA_AVISO.VIAJE_SIN_DIESEL,
+    tipo: TIPO_AVISO.SIN_DIESEL,
+    titulo: `Viaje sin diesel ${v.nomenclatura || `#${v.trip_id}`}`,
+    subtitulo: juntar([v.camion ? `Camión ${v.camion}` : "", v.operador]) || "Sin camión ni operador",
+    detalle: `Pasó a Almost Over sin ninguna carga de diesel${v.autor ? ` · ${v.autor}` : ""}`,
+    created_at: fechaUtcALocal(v.fecha_utc),
+    destino: { ruta: `/detalle-diesel/${v.trip_id}` },
+  }))
 }

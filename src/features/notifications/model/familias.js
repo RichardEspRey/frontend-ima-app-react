@@ -14,6 +14,7 @@ export const TITULO_TIPO_AVISO = {
   inspeccion: "Inspecciones",
   mantenimiento: "Mantenimiento",
   diesel: "Diesel",
+  sin_diesel: "Viajes sin diesel",
   safety: "Safety",
   doc_vencido: "Documentos vencidos",
   doc_por_vencer: "Documentos por vencer",
@@ -30,7 +31,7 @@ export const TITULO_TIPO_AVISO = {
 export const FAMILIAS_AVISO = [
   { id: "viajes", nombre: "Viajes", tipos: ["bl", "programacion", "despacho", "documentos", "comentario"] },
   { id: "reparaciones", nombre: "Reparaciones", tipos: ["inspeccion", "mantenimiento"] },
-  { id: "diesel", nombre: "Diesel", tipos: ["diesel"] },
+  { id: "diesel", nombre: "Diesel", tipos: ["diesel", "sin_diesel"] },
   { id: "safety", nombre: "Safety", tipos: ["safety"] },
   { id: "documentos", nombre: "Documentos", tipos: ["doc_vencido", "doc_por_vencer", "doc_semanal"] },
 ]

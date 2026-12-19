@@ -21,6 +21,7 @@ import {
   avisosDeSafety,
   avisosDeVencimientos,
   avisosSinFallas,
+  avisosSinDiesel,
   avisosSinInspeccion,
   CATEGORIA_AVISO,
   categoriasPorDefecto,
@@ -28,6 +29,7 @@ import {
   corteSemanal,
   documentosConVencimiento,
   obtenerComentariosViaje,
+  obtenerViajesSinDiesel,
   recortarAvisos,
   resumenSemanalDeDocumentos,
   useMisCategorias,
@@ -170,6 +172,17 @@ export async function consultarAvisosDeComentarios({ idUsuario, signal }) {
 }
 
 /**
+ * Trae los viajes de EE. UU. que pasaron a Almost Over sin diesel y los convierte en avisos.
+ *
+ * @param {object} [parametros] Datos de la consulta.
+ * @param {AbortSignal} [parametros.signal] Señal de cancelación.
+ * @returns {Promise.<Array.<object>>} Los avisos de viajes sin diesel.
+ */
+export async function consultarAvisosSinDiesel({ signal } = {}) {
+  return avisosSinDiesel(await obtenerViajesSinDiesel({ signal }))
+}
+
+/**
  * Trae los expedientes de IMA, Conductores, Camiones y Cajas y saca sus documentos con vencimiento.
  *
  * @param {object} [parametros] Datos de la consulta.
@@ -269,6 +282,7 @@ export function useAvisosDerivados() {
   const veProgramacion = recibe(CATEGORIA_AVISO.VIAJE_PROGRAMADO)
   const veDespacho = recibe(CATEGORIA_AVISO.VIAJE_DESPACHO, CATEGORIA_AVISO.VIAJE_DOCUMENTOS)
   const veComentarios = recibe(CATEGORIA_AVISO.VIAJE_COMENTARIO)
+  const veSinDiesel = recibe(CATEGORIA_AVISO.VIAJE_SIN_DIESEL)
   const veSafety = recibe(
     CATEGORIA_AVISO.SAFETY_LIBRO,
     CATEGORIA_AVISO.SAFETY_DIESEL,
@@ -357,6 +371,16 @@ export function useAvisosDerivados() {
     meta: { silencioso: true },
   })
 
+  const sinDiesel = useQuery({
+    queryKey: ["viajes", "avisos-sin-diesel", idUsuario],
+    queryFn: ({ signal }) => consultarAvisosSinDiesel({ signal }),
+    enabled: veSinDiesel,
+    refetchInterval: intervaloSegunVentana(INTERVALO_VIAJES_MS, INTERVALO_VIAJES_OCULTA_MS),
+    refetchIntervalInBackground: true,
+    staleTime: 0,
+    meta: { silencioso: true },
+  })
+
   const deMantenimiento = useMemo(() => {
     if (!recibeInspecciones) return []
     const conNomenclatura = (sinFallas.data ?? []).map((fila) => ({
@@ -391,6 +415,11 @@ export function useAvisosDerivados() {
         avisos: veComentarios ? (comentarios.data ?? []) : [],
         cargados: veComentarios && comentarios.isSuccess,
       },
+      {
+        id: "sin-diesel",
+        avisos: veSinDiesel ? (sinDiesel.data ?? []) : [],
+        cargados: veSinDiesel && sinDiesel.isSuccess,
+      },
     ].map((fuente) => ({
       ...fuente,
       avisos: fuente.avisos.filter((aviso) => categorias.has(aviso.categoria)),
@@ -420,5 +449,8 @@ export function useAvisosDerivados() {
     veComentarios,
     comentarios.data,
     comentarios.isSuccess,
+    veSinDiesel,
+    sinDiesel.data,
+    sinDiesel.isSuccess,
   ])
 }

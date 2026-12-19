@@ -141,6 +141,14 @@ export const SECCIONES_DE_AVISO = [
         descripcion: "Una vez al día, a las 10:00, con los tickets de Fleet One pendientes acumulados.",
         ejemplo: { titulo: "Fleet One pending", subtitulo: "89 tickets pendientes en 32 viajes" },
       },
+      {
+        ...deAviso(CATEGORIA_AVISO.VIAJE_SIN_DIESEL),
+        nombre: "Viaje sin diesel",
+        corto: "Sin diesel",
+        descripcion:
+          "Cuando un viaje de Estados Unidos pasa de In Transit a Almost Over sin ninguna carga de diesel. Se quita sola al capturar una carga.",
+        ejemplo: { titulo: "Viaje sin diesel 287-US-108T2-26", subtitulo: "Camión 10 · Luis Enrique Mellado" },
+      },
     ],
   },
   {

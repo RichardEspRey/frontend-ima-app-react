@@ -36,6 +36,7 @@ export {
   avisosDeDespacho,
   avisosDeDocumentos,
   avisosDeComentarios,
+  avisosSinDiesel,
   fechaUtcALocal,
   LARGO_COMENTARIO_AVISO,
   documentosDeViaje,
@@ -54,6 +55,7 @@ export {
   desuscribirDeAviso,
   hooksDeAviso,
   obtenerComentariosViaje,
+  obtenerViajesSinDiesel,
 } from "./api/suscripciones"
 
 export {

@@ -175,3 +175,17 @@ export function hooksDeAviso(categoria) {
 export async function obtenerComentariosViaje(opciones = {}) {
   return postLista(ENDPOINTS.notificaciones, "getComentariosViaje", { campo: "comentarios", signal: opciones.signal })
 }
+
+/**
+ * Los viajes de EE. UU. que pasaron de In Transit a Almost Over en los últimos 14 días sin
+ * ninguna carga de diesel.
+ *
+ * @endpoint POST Notifications.php · op=getViajesSinDiesel
+ * @param {object} [opciones] Ajustes de la petición.
+ * @param {AbortSignal} [opciones.signal] Señal de cancelación.
+ * @returns {Promise.<Array.<object>>} Los viajes, del cambio más reciente al más viejo.
+ * @throws {ApiError} Si la petición falla.
+ */
+export async function obtenerViajesSinDiesel(opciones = {}) {
+  return postLista(ENDPOINTS.notificaciones, "getViajesSinDiesel", { campo: "viajes", signal: opciones.signal })
+}
