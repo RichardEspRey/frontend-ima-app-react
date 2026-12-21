@@ -7,6 +7,7 @@ import {
   esquemaOrdenCompleta,
   origenDeServicio,
   separarManoDeObra,
+  totalDeConceptos,
   normalizarOrdenes,
   nombreUnidad,
   etiquetaUnidad,
@@ -202,6 +203,19 @@ describe("origenDeServicio", () => {
 
   it("la pendiente levantada a mano no tiene viaje", () => {
     expect(origenDeServicio({ punto_origen: "manual" })).toBe("Pendiente levantada a mano")
+  })
+})
+
+describe("totalDeConceptos", () => {
+  it("usa el subtotal si lo trae y si no cantidad por costo", () => {
+    expect(totalDeConceptos([
+      { cantidad: 2, costo: 10 },
+      { cantidad: 3, costo: 5, subtotal: 12 },
+    ])).toBe(32)
+  })
+
+  it("sin conceptos el total es cero", () => {
+    expect(totalDeConceptos()).toBe(0)
   })
 })
 

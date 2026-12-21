@@ -5,7 +5,7 @@ Las órdenes de servicio del taller con sus servicios anidados.
 ## Contenido
 
 - `api/ordenes.js` — `obtenerOrdenes`, `obtenerOrden`, `actualizarOrden`, `eliminarOrden`, `useOrden`, `useEliminarOrden`… (13)
-- `model/orden.js` — `ESTATUS_ORDEN`, `esquemaOrden`, `esquemaOrdenCompleta`, `origenDeServicio`, `separarManoDeObra`, `etiquetaUnidad`… (15)
+- `model/orden.js` — `ESTATUS_ORDEN`, `esquemaOrden`, `esquemaOrdenCompleta`, `origenDeServicio`, `separarManoDeObra`, `totalDeConceptos`, `etiquetaUnidad`… (16)
 
 Pruebas: `orden.test.js`.
 

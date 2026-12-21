@@ -5,6 +5,7 @@ export {
   esquemaOrdenCompleta,
   origenDeServicio,
   separarManoDeObra,
+  totalDeConceptos,
   esquemaServicio,
   normalizarOrdenes,
   nombreUnidad,

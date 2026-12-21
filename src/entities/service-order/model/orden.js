@@ -162,6 +162,21 @@ export function separarManoDeObra(detalles = []) {
 }
 
 /**
+ * Suma los conceptos de un servicio, sin la mano de obra.
+ *
+ * Cada concepto vale su `subtotal` si ya lo trae, o cantidad por costo.
+ *
+ * @param {Array.<object>} [conceptos] Los conceptos del servicio.
+ * @returns {number} El total.
+ */
+export function totalDeConceptos(conceptos = []) {
+  return conceptos.reduce(
+    (suma, concepto) => suma + (concepto.subtotal ?? concepto.cantidad * concepto.costo),
+    0,
+  )
+}
+
+/**
  * Valida una lista de órdenes descartando las que no cumplen lo mínimo.
  *
  * @param {Array} filas Lo que vino en la respuesta.
