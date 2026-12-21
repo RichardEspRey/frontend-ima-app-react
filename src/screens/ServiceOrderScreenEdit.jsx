@@ -1,46 +1,80 @@
 import { useMemo, useRef, useState, useEffect } from "react";
-import { 
-  Box, Container, Grid, Paper, Typography, TextField, Button, 
-  MenuItem, Divider, FormControlLabel, Switch, IconButton, 
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip,
-  CircularProgress, Stack, InputAdornment
+import {
+    Autocomplete, Box, Button, Chip, CircularProgress, Collapse, Divider, FormControlLabel,
+    IconButton, MenuItem, Paper, Stack, Switch, TextField, Typography
 } from "@mui/material";
-import DeleteIcon from '@mui/icons-material/Delete';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import SaveIcon from '@mui/icons-material/Save';
-import AddCircleIcon from '@mui/icons-material/AddCircle';
+import AddIcon from '@mui/icons-material/Add';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import Swal from "sweetalert2";
 import { useNavigate, useParams } from "react-router-dom";
-import Select from "react-select";
-import CreatableSelect from "react-select/creatable";
 
 import useFetchInventoryItems from "../hooks/expense_hooks/useFetchInventoryItems";
 import useFetchRepairTypes from "../hooks/service_order/useFetchRepairTypes";
 import { obtenerOrden } from "../services/mantenimiento";
+import {
+    CARD_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_SX, CHIP_WARN_SX, DARK_BTN_SX,
+    GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, PAGE_TITLE_SX, SECTION_LABEL_SX,
+} from "../styles/estilosTabla";
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 const RUTA_ORDENES = '/mantenimiento?pestana=ordenes';
 
-const customSelectStyles = {
-  control: (provided) => ({
-    ...provided, height: 56, borderRadius: 4, borderColor: 'rgba(0, 0, 0, 0.23)'
-  }),
-  menu: (provided) => ({ ...provided, zIndex: 9999 })
-};
+const money = (v) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(v || 0));
 
-const money = (v) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "USD" }).format(Number(v || 0));
+const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
+
+const CHIP_ESTATUS = { abierta: CHIP_WARN_SX, pendiente: CHIP_INFO_SX, completado: CHIP_OK_SX };
+
+const CHIP_MANUAL_SX = { ...CHIP_SX, bgcolor: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa' };
+
+const CHIP_GASTO_SX = { ...CHIP_SX, height: 20, fontSize: '0.65rem', bgcolor: '#f0fdf4', color: '#15803d', border: '1px solid #bbf7d0' };
+
+const chipEstatus = (estatus) => CHIP_ESTATUS[String(estatus || '').toLowerCase()] || CHIP_NEUTRO_SX;
+
+const subtotal = (d) => d.subtotal ?? d.cantidad * d.costo;
+
+const totalConceptos = (detalles) => detalles.reduce((a, d) => a + subtotal(d), 0);
+
+const Conceptos = ({ detalles, onQuitar }) => (
+    <Stack divider={<Box sx={{ borderTop: '1px dashed #e2e8f0' }} />}>
+        {detalles.map(d => (
+            <Stack key={d.uid} direction="row" justifyContent="space-between" alignItems="center" spacing={1.5} sx={{ py: 1 }}>
+                <Box sx={{ minWidth: 0 }}>
+                    <Stack direction="row" spacing={1} alignItems="center">
+                        <Typography variant="body2" fontWeight={600} color="#334155" noWrap title={d.descripcion}>
+                            {d.descripcion || '—'}
+                        </Typography>
+                        {d.id_gasto && <Chip size="small" label={`Gasto #${d.id_gasto}`} sx={CHIP_GASTO_SX} />}
+                    </Stack>
+                    <Typography variant="caption" color="#94a3b8" sx={NUMERO_SX}>
+                        {d.tipo_detalle}{d.categoria ? ` · ${d.categoria}` : ''} · {d.cantidad} × {money(d.costo)}
+                    </Typography>
+                </Box>
+                <Stack direction="row" spacing={0.5} alignItems="center">
+                    <Typography variant="body2" fontWeight={700} color="#0f172a" sx={NUMERO_SX}>{money(subtotal(d))}</Typography>
+                    {onQuitar && (
+                        <IconButton size="small" color="error" onClick={() => onQuitar(d.uid)}>
+                            <DeleteOutlineIcon fontSize="small" />
+                        </IconButton>
+                    )}
+                </Stack>
+            </Stack>
+        ))}
+    </Stack>
+);
 
 export default function ServiceOrderScreenEdit() {
     const navigate = useNavigate();
     const { orderId } = useParams();
 
-    // --- Hooks ---
     const { inventoryItems, loading: itemsLoading } = useFetchInventoryItems();
-    const { repairTypes, refetchRepairTypes } = useFetchRepairTypes();
+    const { repairTypes } = useFetchRepairTypes();
     const [trucks, setTrucks] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
 
-    // Cargar Camiones
     useEffect(() => {
         const fetchTrucks = async () => {
             const formData = new FormData();
@@ -54,31 +88,29 @@ export default function ServiceOrderScreenEdit() {
         fetchTrucks();
     }, []);
 
-    // --- Estados Generales ---
     const [selectedTruck, setSelectedTruck] = useState(null);
     const [ordenDeCaja, setOrdenDeCaja] = useState(null);
+    const [estatusOrden, setEstatusOrden] = useState('');
     const [dateForm, setDateForm] = useState("");
     const [tipoCambioOrden, setTipoCambioOrden] = useState("");
 
-    // --- Builder Servicio (Inputs) ---
+    const [nuevoAbierto, setNuevoAbierto] = useState(false);
     const [tipoMantenimiento, setTipoMantenimiento] = useState("Correctivo");
-    const [origenServicio, setOrigenServicio] = useState("Interno"); // <--- NUEVO CAMPO
-    const [tipoReparacion, setTipoReparacion] = useState(null);
+    const [origenServicio, setOrigenServicio] = useState("Interno");
+    const [tipoReparacion, setTipoReparacion] = useState("");
     const [costoMO, setCostoMO] = useState("");
     const [usarItems, setUsarItems] = useState(false);
-    
-    // Items Builder
+
     const [itemSeleccionado, setItemSeleccionado] = useState(null);
     const [cant, setCant] = useState(1);
     const [pendItems, setPendItems] = useState([]);
 
-    // Lista Servicios 
     const [services, setServices] = useState([]);
     const [saving, setSaving] = useState(false);
     const seq = useRef(1);
 
-    // --- Memos ---
-    const truckOptions = useMemo(() => trucks.map(t => ({ value: t.value, label: t.label })), [trucks]);
+    const truckOptions = useMemo(() => trucks.map(t => ({ value: String(t.value), label: String(t.label) })), [trucks]);
+    const repairOptions = useMemo(() => (repairTypes || []).map(r => r.label).filter(Boolean), [repairTypes]);
     const invOptions = useMemo(() => inventoryItems.map(it => ({
         value: it.value,
         label: it.label,
@@ -86,7 +118,6 @@ export default function ServiceOrderScreenEdit() {
         cantidad_stock: parseInt(it.cantidad_stock || 0, 10),
     })), [inventoryItems]);
 
-    // --- CARGAR ORDEN EXISTENTE ---
     useEffect(() => {
         if (!orderId) return;
         const loadOrder = async () => {
@@ -95,6 +126,7 @@ export default function ServiceOrderScreenEdit() {
                 const { orden: o, servicios } = await obtenerOrden(orderId);
                 setDateForm(o.fecha_orden);
                 setTipoCambioOrden(o.tipo_cambio || "");
+                setEstatusOrden(o.estatus || '');
                 setOrdenDeCaja(o.caja_id ? `Caja ${o.nombre_caja ?? o.caja_id}` : null);
                 setSelectedTruck(o.truck_id ? { value: String(o.truck_id), label: o.nombre_camion || String(o.truck_id) } : null);
 
@@ -143,8 +175,6 @@ export default function ServiceOrderScreenEdit() {
         loadOrder();
     }, [orderId]);
 
-
-    // --- Handlers Builder ---
     const addItemToPending = (tipo) => {
         if (!itemSeleccionado || !cant) return;
         setPendItems(prev => [...prev, {
@@ -160,50 +190,47 @@ export default function ServiceOrderScreenEdit() {
         setCant(1);
     };
 
-    const agregarServicio = () => {
-        if (!tipoReparacion) return Swal.fire("Falta reparación", "", "warning");
-        const nuevo = {
-            id_local: seq.current++,
-            id_servicio: null, 
-            tipo_mantenimiento: tipoMantenimiento,
-            origen_servicio: origenServicio,
-            tipo_reparacion: tipoReparacion.label,
-            estatus: 'Pendiente',
-            costo_mano_obra: Number(costoMO || 0),
-            detalles: usarItems ? [...pendItems] : []
-        };
-        
-        if (nuevo.costo_mano_obra > 0) {
-            // Ajustaremos el payload final para que sea consistente.
-        }
-
-        setServices(prev => [...prev, nuevo]);
-        
-        setTipoReparacion(null);
+    const limpiarNuevo = () => {
+        setTipoReparacion("");
         setCostoMO("");
         setPendItems([]);
         setUsarItems(false);
+        setItemSeleccionado(null);
+        setCant(1);
+    };
+
+    const agregarServicio = () => {
+        if (!tipoReparacion.trim()) return Swal.fire("Falta reparación", "", "warning");
+        setServices(prev => [...prev, {
+            id_local: seq.current++,
+            id_servicio: null,
+            tipo_mantenimiento: tipoMantenimiento,
+            origen_servicio: origenServicio,
+            tipo_reparacion: tipoReparacion.trim().slice(0, 100),
+            estatus: 'Pendiente',
+            costo_mano_obra: Number(costoMO || 0),
+            detalles: usarItems ? [...pendItems] : []
+        }]);
+        limpiarNuevo();
+        setNuevoAbierto(false);
     };
 
     const actualizarServicio = (idLocal, cambios) =>
         setServices(prev => prev.map(x => (x.id_local === idLocal ? { ...x, ...cambios } : x)));
 
-    const handleCreateRepair = (val) => setTipoReparacion({label: val, value: val});
+    const quitarServicio = (idLocal) => setServices(prev => prev.filter(x => x.id_local !== idLocal));
 
-    const totalGeneral = useMemo(() => services.reduce((acc, s) => {
-        const itemsTotal = s.detalles.reduce((a, i) => a + (i.subtotal || (i.cantidad * i.costo)), 0);
-        return acc + itemsTotal + (s.costo_mano_obra || 0);
-    }, 0), [services]);
+    const totalGeneral = useMemo(() => services.reduce(
+        (acc, s) => acc + totalConceptos(s.detalles) + (s.costo_mano_obra || 0), 0), [services]);
 
-    // Guardar Edición
     const guardarCambios = async () => {
         if (!dateForm) return Swal.fire("Falta fecha", "", "warning");
-        
+
         setSaving(true);
 
         const serviciosPayload = services.map(s => {
             const detallesFinales = [...s.detalles];
-            
+
             if (s.costo_mano_obra > 0) {
                 const tieneMO = detallesFinales.some(d => d.tipo_detalle === 'Mano de Obra');
                 if (!tieneMO) {
@@ -220,7 +247,7 @@ export default function ServiceOrderScreenEdit() {
             return {
                 id_servicio: s.id_servicio,
                 tipo_mantenimiento: s.tipo_mantenimiento,
-                origen_servicio: s.origen_servicio, 
+                origen_servicio: s.origen_servicio,
                 tipo_reparacion: s.tipo_reparacion,
                 estatus: s.estatus || 'Pendiente',
                 detalles: detallesFinales
@@ -230,14 +257,11 @@ export default function ServiceOrderScreenEdit() {
         const fd = new FormData();
         fd.append('op', 'UpdateOrder');
         fd.append('id_orden', orderId);
-        
-        // Datos Orden
-        const ordenData = {
+        fd.append('ordenData', JSON.stringify({
             fecha: dateForm,
-            truck_id: selectedTruck ? selectedTruck.value : null, 
+            truck_id: selectedTruck ? selectedTruck.value : null,
             tipo_cambio: tipoCambioOrden
-        };
-        fd.append('ordenData', JSON.stringify(ordenData));
+        }));
         fd.append('serviciosData', JSON.stringify(serviciosPayload));
 
         try {
@@ -256,297 +280,309 @@ export default function ServiceOrderScreenEdit() {
         }
     };
 
-    if (loadingData) return <Box p={5} display="flex" justifyContent="center"><CircularProgress /></Box>;
+    if (loadingData) {
+        return (
+            <Box sx={{ ...PAGE_SHELL_SX, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pt: 10 }}>
+                <CircularProgress size={28} />
+            </Box>
+        );
+    }
+
+    const unidad = ordenDeCaja || (selectedTruck ? `Camión ${selectedTruck.label}` : 'Sin unidad');
 
     return (
-        <Container maxWidth="xl" sx={{ py: 4 }}>
-            <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h4" fontWeight={700}>Editar Orden #{orderId}</Typography>
-                <Button variant="outlined" onClick={() => navigate(RUTA_ORDENES)}>Cancelar</Button>
-            </Box>
+        <Box sx={PAGE_SHELL_SX}>
+            <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
+                <Box>
+                    <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
+                        Mantenimientos · Reparaciones · {unidad}
+                    </Typography>
+                    <Stack direction="row" spacing={1.5} alignItems="center" sx={PAGE_TITLE_SX}>
+                        <Typography variant="h4" fontWeight={800} color="#0f172a">
+                            Orden de servicio #{orderId}
+                        </Typography>
+                        {estatusOrden && <Chip size="small" label={estatusOrden} sx={chipEstatus(estatusOrden)} />}
+                    </Stack>
+                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                        Un servicio por cada reparación. Los cambios se guardan hasta que presiones «Guardar cambios».
+                    </Typography>
+                </Box>
+                <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(RUTA_ORDENES)} sx={GHOST_BTN_SX}>
+                    Volver a órdenes
+                </Button>
+            </Stack>
 
-            <Grid container spacing={3}>
-                <Grid size={{ xs: 12, lg: 8 }}>
-                    <Paper sx={{ p: 3, mb: 3, borderRadius: 2 }} elevation={2}>
-                        <Typography variant="h6" gutterBottom fontWeight={600} color="primary">Datos Generales</Typography>
-                        <Grid container spacing={2}>
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <Typography variant="caption" fontWeight={600}>{ordenDeCaja ? "Unidad" : "Camión"}</Typography>
-                                {ordenDeCaja ? (
-                                    <TextField fullWidth value={ordenDeCaja} disabled />
-                                ) : (
-                                    <Select 
-                                        options={truckOptions} 
-                                        value={selectedTruck} 
-                                        onChange={setSelectedTruck} 
-                                        placeholder="Seleccionar..."
-                                        styles={customSelectStyles}
-                                    />
-                                )}
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <Typography variant="caption" fontWeight={600}>Fecha</Typography>
-                                <TextField type="date" fullWidth value={dateForm} onChange={e => setDateForm(e.target.value)} />
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <Typography variant="caption" fontWeight={600}>Tipo Cambio</Typography>
-                                <TextField type="number" fullWidth value={tipoCambioOrden} placeholder="Sin tipo de cambio" onChange={e => setTipoCambioOrden(e.target.value)} />
-                            </Grid>
-                        </Grid>
-                    </Paper>
-
-                    <Paper sx={{ p: 3, mb: 3, borderRadius: 2 }} elevation={2}>
-                        <Typography variant="h6" gutterBottom fontWeight={600} color="primary">Servicios de la Orden</Typography>
-                        {services.length === 0 && (
-                            <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
-                                La orden no tiene servicios.
-                            </Typography>
-                        )}
-                        <Stack spacing={2}>
-                            {services.map((s, idx) => (
-                                <Paper key={s.id_local} variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
-                                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                                            <Typography fontWeight={700}>Servicio #{idx + 1}</Typography>
-                                            {s.punto && (
-                                                <Chip
-                                                    size="small"
-                                                    label={s.punto.origen === 'manual'
-                                                        ? 'Pendiente levantada a mano'
-                                                        : `Inspección · ${s.punto.categoria}${s.punto.viaje ? ` · viaje ${s.punto.viaje}` : ''}`}
-                                                    sx={{ bgcolor: '#eff6ff', color: '#1d4ed8', fontWeight: 600 }}
-                                                />
-                                            )}
-                                        </Stack>
-                                        <IconButton size="small" color="error" onClick={() => setServices(prev => prev.filter(x => x.id_local !== s.id_local))}>
-                                            <DeleteIcon fontSize="small" />
-                                        </IconButton>
-                                    </Stack>
-
-                                    <Grid container spacing={2}>
-                                        <Grid size={12}>
-                                            <TextField
-                                                label="Tipo de Reparación" fullWidth size="small" multiline maxRows={3}
-                                                value={s.tipo_reparacion || ''}
-                                                onChange={e => actualizarServicio(s.id_local, { tipo_reparacion: e.target.value.slice(0, 100) })}
-                                            />
-                                        </Grid>
-                                        <Grid size={{ xs: 12, md: 4 }}>
-                                            <TextField
-                                                select label="Tipo Mantenimiento" fullWidth size="small"
-                                                value={s.tipo_mantenimiento || ''}
-                                                onChange={e => actualizarServicio(s.id_local, { tipo_mantenimiento: e.target.value })}
-                                            >
-                                                <MenuItem value="Correctivo">Correctivo</MenuItem>
-                                                <MenuItem value="Preventivo">Preventivo</MenuItem>
-                                            </TextField>
-                                        </Grid>
-                                        <Grid size={{ xs: 12, md: 4 }}>
-                                            <TextField
-                                                select label="Mantenimiento realizado" fullWidth size="small"
-                                                value={s.origen_servicio || ''}
-                                                onChange={e => actualizarServicio(s.id_local, { origen_servicio: e.target.value })}
-                                            >
-                                                <MenuItem value="Interno">Interno</MenuItem>
-                                                <MenuItem value="Externo">Externo</MenuItem>
-                                            </TextField>
-                                        </Grid>
-                                        <Grid size={{ xs: 12, md: 4 }}>
-                                            <TextField
-                                                label="Costo Mano Obra" type="number" fullWidth size="small"
-                                                value={s.costo_mano_obra || ''}
-                                                onChange={e => actualizarServicio(s.id_local, { costo_mano_obra: Number(e.target.value) || 0 })}
-                                                InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
-                                            />
-                                        </Grid>
-                                    </Grid>
-
-                                    {s.detalles.length > 0 && (
-                                        <TableContainer sx={{ mt: 2 }}>
-                                            <Table size="small">
-                                                <TableHead>
-                                                    <TableRow>
-                                                        <TableCell>Concepto</TableCell>
-                                                        <TableCell>Tipo</TableCell>
-                                                        <TableCell>Categoría</TableCell>
-                                                        <TableCell align="right">Cant.</TableCell>
-                                                        <TableCell align="right">Costo u.</TableCell>
-                                                        <TableCell align="right">Subtotal</TableCell>
-                                                    </TableRow>
-                                                </TableHead>
-                                                <TableBody>
-                                                    {s.detalles.map(d => (
-                                                        <TableRow key={d.uid}>
-                                                            <TableCell>
-                                                                {d.descripcion}
-                                                                {d.id_gasto && (
-                                                                    <Typography variant="caption" color="text.secondary" display="block">Gasto #{d.id_gasto}</Typography>
-                                                                )}
-                                                            </TableCell>
-                                                            <TableCell>{d.tipo_detalle}</TableCell>
-                                                            <TableCell>{d.categoria || '—'}</TableCell>
-                                                            <TableCell align="right">{d.cantidad}</TableCell>
-                                                            <TableCell align="right">{money(d.costo)}</TableCell>
-                                                            <TableCell align="right">{money(d.subtotal ?? d.cantidad * d.costo)}</TableCell>
-                                                        </TableRow>
-                                                    ))}
-                                                </TableBody>
-                                            </Table>
-                                        </TableContainer>
-                                    )}
-                                </Paper>
-                            ))}
+            <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems="flex-start">
+                <Box sx={{ flex: '1 1 auto', minWidth: 0, width: '100%' }}>
+                    <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', mb: 2 }}>
+                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos generales</Typography>
+                        <Stack direction="row" spacing={2} sx={{ mt: 1.5 }} flexWrap="wrap" useFlexGap>
+                            {ordenDeCaja ? (
+                                <TextField size="small" label="Unidad" value={ordenDeCaja} disabled sx={{ width: 180 }} />
+                            ) : (
+                                <Autocomplete
+                                    size="small"
+                                    options={truckOptions}
+                                    value={selectedTruck}
+                                    onChange={(_evento, valor) => setSelectedTruck(valor)}
+                                    isOptionEqualToValue={(a, b) => String(a.value) === String(b.value)}
+                                    getOptionLabel={(opcion) => opcion?.label ?? ''}
+                                    noOptionsText="Sin camiones"
+                                    sx={{ width: 180 }}
+                                    renderInput={(params) => <TextField {...params} label="Camión" />}
+                                />
+                            )}
+                            <TextField
+                                size="small" type="date" label="Fecha" InputLabelProps={{ shrink: true }}
+                                value={dateForm} onChange={e => setDateForm(e.target.value)} sx={{ width: 180 }}
+                            />
+                            <TextField
+                                size="small" type="number" label="Tipo de cambio (opcional)" sx={{ width: 230 }}
+                                value={tipoCambioOrden} onChange={e => setTipoCambioOrden(e.target.value)}
+                            />
                         </Stack>
                     </Paper>
 
-                    <Paper sx={{ p: 3, borderRadius: 2 }} elevation={2}>
-                        <Typography variant="h6" gutterBottom fontWeight={600} color="primary">Agregar Nuevo Servicio</Typography>
-                        <Grid container spacing={2} alignItems="end">
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <TextField 
-                                    select label="Tipo Mantenimiento" fullWidth 
+                    {services.length === 0 && (
+                        <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', mb: 2, textAlign: 'center', borderStyle: 'dashed' }}>
+                            <Typography variant="body2" color="#94a3b8">La orden no tiene servicios.</Typography>
+                        </Paper>
+                    )}
+
+                    {services.map((s, idx) => {
+                        const totalItems = totalConceptos(s.detalles);
+                        return (
+                            <Paper key={s.id_local} elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', mb: 2 }}>
+                                <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1.5 }}>
+                                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Servicio {idx + 1}</Typography>
+                                        {s.punto && (s.punto.origen === 'manual' ? (
+                                            <Chip size="small" label="Pendiente levantado a mano" sx={CHIP_MANUAL_SX} />
+                                        ) : (
+                                            <Chip
+                                                size="small"
+                                                label={`Inspección · ${s.punto.categoria}${s.punto.viaje ? ` · viaje ${s.punto.viaje}` : ''}`}
+                                                sx={CHIP_INFO_SX}
+                                            />
+                                        ))}
+                                        {s.estatus && <Chip size="small" label={s.estatus} sx={chipEstatus(s.estatus)} />}
+                                    </Stack>
+                                    <IconButton size="small" color="error" onClick={() => quitarServicio(s.id_local)}>
+                                        <DeleteOutlineIcon fontSize="small" />
+                                    </IconButton>
+                                </Stack>
+
+                                <TextField
+                                    fullWidth size="small" label="Tipo de Reparación" multiline maxRows={3}
+                                    value={s.tipo_reparacion || ''}
+                                    onChange={e => actualizarServicio(s.id_local, { tipo_reparacion: e.target.value.slice(0, 100) })}
+                                    inputProps={{ maxLength: 100 }}
+                                    sx={{ mb: 2 }}
+                                />
+
+                                <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+                                    <TextField
+                                        select size="small" label="Mantenimiento" sx={{ minWidth: 150 }}
+                                        value={s.tipo_mantenimiento || ''}
+                                        onChange={e => actualizarServicio(s.id_local, { tipo_mantenimiento: e.target.value })}
+                                    >
+                                        <MenuItem value="Correctivo">Correctivo</MenuItem>
+                                        <MenuItem value="Preventivo">Preventivo</MenuItem>
+                                    </TextField>
+                                    <TextField
+                                        select size="small" label="Mantenimiento realizado" sx={{ minWidth: 190 }}
+                                        value={s.origen_servicio || ''}
+                                        onChange={e => actualizarServicio(s.id_local, { origen_servicio: e.target.value })}
+                                    >
+                                        <MenuItem value="Interno">Interno</MenuItem>
+                                        <MenuItem value="Externo">Externo</MenuItem>
+                                    </TextField>
+                                    <TextField
+                                        size="small" label="Costo Mano de Obra" type="number" sx={{ minWidth: 170 }}
+                                        value={s.costo_mano_obra || ''}
+                                        onChange={e => actualizarServicio(s.id_local, { costo_mano_obra: Number(e.target.value) || 0 })}
+                                        InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: '#94a3b8' }}>$</Typography> }}
+                                    />
+                                </Stack>
+
+                                {s.detalles.length > 0 && (
+                                    <>
+                                        <Divider sx={{ my: 2 }} />
+                                        <Typography variant="overline" sx={SECTION_LABEL_SX}>
+                                            Conceptos ({s.detalles.length})
+                                        </Typography>
+                                        <Conceptos detalles={s.detalles} />
+                                    </>
+                                )}
+
+                                <Box sx={{ textAlign: 'right', mt: 1.5 }}>
+                                    <Typography variant="caption" color="#64748b" sx={NUMERO_SX}>
+                                        Mano de obra {money(s.costo_mano_obra)}
+                                        {totalItems > 0 && ` · Conceptos ${money(totalItems)}`}
+                                    </Typography>
+                                    <Typography fontWeight={800} color="#0f172a" sx={NUMERO_SX}>
+                                        {money((s.costo_mano_obra || 0) + totalItems)}
+                                    </Typography>
+                                </Box>
+                            </Paper>
+                        );
+                    })}
+
+                    <Collapse in={nuevoAbierto} unmountOnExit>
+                        <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', mb: 2, borderStyle: 'dashed', borderColor: '#cbd5e1' }}>
+                            <Typography variant="overline" sx={SECTION_LABEL_SX}>Nuevo servicio</Typography>
+
+                            <Autocomplete
+                                freeSolo
+                                size="small"
+                                options={repairOptions}
+                                inputValue={tipoReparacion}
+                                onInputChange={(_evento, valor) => setTipoReparacion(valor.slice(0, 100))}
+                                renderInput={(params) => (
+                                    <TextField {...params} label="Tipo de Reparación" placeholder="Elige una o escribe una nueva" />
+                                )}
+                                sx={{ mt: 1.5, mb: 2 }}
+                            />
+
+                            <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+                                <TextField
+                                    select size="small" label="Mantenimiento" sx={{ minWidth: 150 }}
                                     value={tipoMantenimiento} onChange={e => setTipoMantenimiento(e.target.value)}
                                 >
                                     <MenuItem value="Correctivo">Correctivo</MenuItem>
                                     <MenuItem value="Preventivo">Preventivo</MenuItem>
                                 </TextField>
-                            </Grid>
-                            
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <TextField 
-                                    select label="Mantenimiento realizado" fullWidth 
+                                <TextField
+                                    select size="small" label="Mantenimiento realizado" sx={{ minWidth: 190 }}
                                     value={origenServicio} onChange={e => setOrigenServicio(e.target.value)}
                                 >
                                     <MenuItem value="Interno">Interno</MenuItem>
                                     <MenuItem value="Externo">Externo</MenuItem>
                                 </TextField>
-                            </Grid>
-
-                            <Grid size={{ xs: 12, md: 4 }}>
-                                <TextField 
-                                    label="Costo Mano Obra" type="number" fullWidth 
+                                <TextField
+                                    size="small" label="Costo Mano de Obra" type="number" sx={{ minWidth: 170 }}
                                     value={costoMO} onChange={e => setCostoMO(e.target.value)}
-                                    InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }} 
+                                    InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: '#94a3b8' }}>$</Typography> }}
                                 />
-                            </Grid>
-
-                            <Grid size={12}>
-                                <Typography variant="caption" fontWeight={600}>Tipo de Reparación</Typography>
-                                <CreatableSelect
-                                    isClearable
-                                    options={repairTypes}
-                                    value={tipoReparacion}
-                                    onChange={setTipoReparacion}
-                                    onCreateOption={handleCreateRepair}
-                                    styles={customSelectStyles}
-                                />
-                            </Grid>
-                        </Grid>
-
-                        <Divider sx={{ my: 3 }} />
-                        
-                        <FormControlLabel
-                            control={<Switch checked={usarItems} onChange={e => setUsarItems(e.target.checked)} />}
-                            label={<Typography fontWeight={600}>Agregar Refacciones</Typography>}
-                        />
-
-                        {usarItems && (
-                            <Box sx={{ mt: 2, p: 2, bgcolor: '#f5f5f5', borderRadius: 2 }}>
-                                <Grid container spacing={2} alignItems="flex-end">
-                                    <Grid size={{ xs: 12, md: 6 }}>
-                                        <Select 
-                                            options={invOptions} 
-                                            value={itemSeleccionado} 
-                                            onChange={setItemSeleccionado} 
-                                            placeholder="Buscar artículo..." 
-                                            isLoading={itemsLoading}
-                                            styles={customSelectStyles}
-                                        />
-                                    </Grid>
-                                    <Grid size={{ xs: 6, md: 2 }}>
-                                        <TextField label="Cant." type="number" size="small" fullWidth value={cant} onChange={e => setCant(e.target.value)} />
-                                    </Grid>
-                                    <Grid size={{ xs: 6, md: 4 }}>
-                                        <Stack direction="row" spacing={1}>
-                                            <Button variant="outlined" fullWidth onClick={() => addItemToPending('consumible')}>Consumible</Button>
-                                            <Button variant="contained" fullWidth onClick={() => addItemToPending('refaccion')}>Refacción</Button>
-                                        </Stack>
-                                    </Grid>
-                                </Grid>
-                                {pendItems.length > 0 && (
-                                    <TableContainer component={Paper} sx={{ mt: 2 }} variant="outlined">
-                                        <Table size="small">
-                                            <TableHead>
-                                                <TableRow><TableCell>Desc</TableCell><TableCell>Tipo</TableCell><TableCell align="right">Cant</TableCell><TableCell align="right">$$</TableCell><TableCell></TableCell></TableRow>
-                                            </TableHead>
-                                            <TableBody>
-                                                {pendItems.map(it => (
-                                                    <TableRow key={it.uid}>
-                                                        <TableCell>{it.descripcion}</TableCell>
-                                                        <TableCell>{it.tipo_detalle}</TableCell>
-                                                        <TableCell align="right">{it.cantidad}</TableCell>
-                                                        <TableCell align="right">{money(it.subtotal)}</TableCell>
-                                                        <TableCell align="center"><IconButton size="small" color="error" onClick={() => setPendItems(p => p.filter(x => x.uid !== it.uid))}><DeleteIcon/></IconButton></TableCell>
-                                                    </TableRow>
-                                                ))}
-                                            </TableBody>
-                                        </Table>
-                                    </TableContainer>
-                                )}
-                            </Box>
-                        )}
-
-                        <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
-                            <Button variant="contained" color="success" size="large" startIcon={<AddCircleIcon />} onClick={agregarServicio}>
-                                Agregar Servicio
-                            </Button>
-                        </Box>
-                    </Paper>
-                </Grid>
-
-                <Grid size={{ xs: 12, lg: 4 }}>
-                    <Paper sx={{ p: 3, borderRadius: 2, position: 'sticky', top: 20 }} elevation={4}>
-                        <Typography variant="h6" fontWeight={700} gutterBottom>Detalle de Orden</Typography>
-                        <Divider sx={{ mb: 2 }} />
-
-                        <Stack spacing={2} sx={{ maxHeight: '60vh', overflowY: 'auto', pr: 1 }}>
-                            {services.map((s, idx) => (
-                                <Paper key={s.id_local} variant="outlined" sx={{ p: 2, position: 'relative', bgcolor: '#fafafa' }}>
-                                    <IconButton 
-                                        size="small" color="error" sx={{ position: 'absolute', top: 5, right: 5 }} 
-                                        onClick={() => setServices(prev => prev.filter(x => x.id_local !== s.id_local))}
-                                    >
-                                        <DeleteIcon fontSize="small" />
-                                    </IconButton>
-                                    
-                                    <Typography variant="subtitle2" fontWeight={700}>Servicio #{idx + 1}</Typography>
-                                    <Typography variant="body2">{s.tipo_mantenimiento} — <b>{s.origen_servicio || 'Interno'}</b></Typography>
-                                    <Typography variant="body2" color="text.secondary">{s.tipo_reparacion}</Typography>
-                                    <Typography variant="body2" mt={1}>MO: {money(s.costo_mano_obra)}</Typography>
-                                    <Typography variant="caption">
-                                        {s.detalles.length} Items (aprox. {money(s.detalles.reduce((a,i)=>a+(i.subtotal||(i.cantidad*i.costo)),0))})
-                                    </Typography>
-                                </Paper>
-                            ))}
-                        </Stack>
-
-                        <Box sx={{ mt: 3, pt: 2, borderTop: '2px solid #eee' }}>
-                            <Stack direction="row" justifyContent="space-between" alignItems="center">
-                                <Typography variant="h6">Total:</Typography>
-                                <Typography variant="h4" fontWeight={800} color="primary.main">{money(totalGeneral)}</Typography>
                             </Stack>
-                        </Box>
 
-                        <Button 
-                            fullWidth variant="contained" size="large" sx={{ mt: 3 }}
-                            disabled={saving} onClick={guardarCambios}
-                            startIcon={saving ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />}
+                            <Divider sx={{ my: 2 }} />
+
+                            <FormControlLabel
+                                control={<Switch size="small" checked={usarItems} onChange={e => setUsarItems(e.target.checked)} />}
+                                label={<Typography variant="body2" fontWeight={600} color="#334155">Usar refacciones del inventario</Typography>}
+                            />
+
+                            {usarItems && (
+                                <Box sx={{ mt: 1.5, p: 2, borderRadius: 2, border: '1px dashed #cbd5e1', bgcolor: '#f8fafc' }}>
+                                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                        <Autocomplete
+                                            size="small"
+                                            options={invOptions}
+                                            value={itemSeleccionado}
+                                            onChange={(_evento, valor) => setItemSeleccionado(valor)}
+                                            loading={itemsLoading}
+                                            isOptionEqualToValue={(a, b) => a.value === b.value}
+                                            getOptionLabel={(opcion) => opcion?.label ?? ''}
+                                            renderOption={(props, opcion) => (
+                                                <li {...props} key={opcion.value}>
+                                                    <Box>
+                                                        <Typography variant="body2">{opcion.label}</Typography>
+                                                        <Typography variant="caption" color="#94a3b8">
+                                                            {opcion.cantidad_stock} en stock · {money(opcion.costo_unidad)}
+                                                        </Typography>
+                                                    </Box>
+                                                </li>
+                                            )}
+                                            noOptionsText="Ningún artículo coincide"
+                                            sx={{ flex: '1 1 260px' }}
+                                            renderInput={(params) => <TextField {...params} label="Artículo" placeholder="Buscar artículo…" />}
+                                        />
+                                        <TextField
+                                            size="small" label="Cant." type="number" sx={{ width: 90 }}
+                                            value={cant} onChange={e => setCant(e.target.value)}
+                                        />
+                                        <Button size="small" variant="outlined" sx={GHOST_BTN_SX} onClick={() => addItemToPending('consumible')}>
+                                            Consumible
+                                        </Button>
+                                        <Button size="small" variant="contained" sx={{ ...DARK_BTN_SX, px: 2 }} onClick={() => addItemToPending('refaccion')}>
+                                            Refacción
+                                        </Button>
+                                    </Stack>
+
+                                    {pendItems.length > 0 && (
+                                        <Box sx={{ mt: 1.5 }}>
+                                            <Conceptos
+                                                detalles={pendItems}
+                                                onQuitar={(uid) => setPendItems(p => p.filter(x => x.uid !== uid))}
+                                            />
+                                        </Box>
+                                    )}
+                                </Box>
+                            )}
+
+                            <Stack direction="row" justifyContent="flex-end" spacing={1} sx={{ mt: 2 }}>
+                                <Button color="inherit" onClick={() => { limpiarNuevo(); setNuevoAbierto(false); }} sx={{ textTransform: 'none' }}>
+                                    Cancelar
+                                </Button>
+                                <Button variant="contained" startIcon={<AddIcon />} onClick={agregarServicio} sx={{ ...DARK_BTN_SX, px: 2.5 }}>
+                                    Agregar a la orden
+                                </Button>
+                            </Stack>
+                        </Paper>
+                    </Collapse>
+
+                    {!nuevoAbierto && (
+                        <Button
+                            startIcon={<AddIcon />}
+                            onClick={() => setNuevoAbierto(true)}
+                            sx={{ textTransform: 'none', fontWeight: 700 }}
                         >
-                            {saving ? "Guardando..." : "Guardar Cambios"}
+                            Agregar otro servicio
                         </Button>
-                    </Paper>
-                </Grid>
-            </Grid>
-        </Container>
+                    )}
+                </Box>
+
+                <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', width: { xs: '100%', md: 320 }, flexShrink: 0, position: { md: 'sticky' }, top: 16 }}>
+                    <Typography variant="overline" sx={SECTION_LABEL_SX}>Detalle de orden</Typography>
+
+                    <Stack spacing={1} sx={{ mt: 1.5, mb: 2, maxHeight: '50vh', overflowY: 'auto' }}>
+                        {services.length === 0 && (
+                            <Typography variant="body2" sx={{ fontStyle: 'italic', color: '#94a3b8' }}>
+                                No hay servicios en la orden.
+                            </Typography>
+                        )}
+                        {services.map((s, idx) => (
+                            <Stack key={s.id_local} direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                                <Typography variant="body2" color="#334155" noWrap sx={{ maxWidth: 190 }} title={s.tipo_reparacion}>
+                                    {idx + 1}. {s.tipo_reparacion || 'Sin descripción'}
+                                </Typography>
+                                <Typography variant="body2" fontWeight={700} color="#0f172a" sx={NUMERO_SX}>
+                                    {money((s.costo_mano_obra || 0) + totalConceptos(s.detalles))}
+                                </Typography>
+                            </Stack>
+                        ))}
+                    </Stack>
+
+                    <Divider />
+
+                    <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mt: 2 }}>
+                        <Typography variant="body2" color="#64748b">Total</Typography>
+                        <Typography variant="h5" fontWeight={800} color="#0f172a" sx={NUMERO_SX}>{money(totalGeneral)}</Typography>
+                    </Stack>
+
+                    <Button
+                        fullWidth variant="contained" sx={{ ...DARK_BTN_SX, mt: 3 }}
+                        disabled={saving} onClick={guardarCambios}
+                        startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <SaveIcon />}
+                    >
+                        {saving ? "Guardando…" : "Guardar cambios"}
+                    </Button>
+                    <Button fullWidth color="inherit" onClick={() => navigate(RUTA_ORDENES)} disabled={saving} sx={{ mt: 1, textTransform: 'none' }}>
+                        Cancelar
+                    </Button>
+                </Paper>
+            </Stack>
+        </Box>
     );
 }
