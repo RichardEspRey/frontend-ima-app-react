@@ -257,7 +257,7 @@ const PanelKpi = ({ kpi, personas, asignados, guardando, puedeEditar, onCambiar,
           />
         </Seccion>
 
-        <Seccion titulo="Vista previa · últimos 12 meses (en Inicio se ven 5)">
+        <Seccion titulo="Vista previa · últimos 12 meses">
           <Box sx={{ maxWidth: 560 }}>
             <TarjetaKpi kpi={vistaPrevia} />
           </Box>
