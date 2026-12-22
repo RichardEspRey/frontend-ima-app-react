@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Box, Typography, Stack, CircularProgress } from '@/components/ui/piezas';
 import { BarChart } from '@/components/ui/piezas/graficas';
+import { montoTotalEnMonedaDelPais, repartirPorTipo } from '../../utils/gastosValores';
 
 const MONTH_LABELS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
@@ -46,10 +47,18 @@ export const ExpenseTypeChart = ({ gastos, country, loading }) => {
     const indexByKey = {};
     months.forEach(({ year, month }, i) => { indexByKey[`${year}-${month}`] = i; });
 
+    // Cada gasto aporta su monto total (ver montoTotalEnMonedaDelPais), repartido
+    // entre los tipos de sus conceptos en proporción a sus subtotales.
+    const aportes = [];
+    gastosDelPais.forEach(g => {
+      const [y, m] = String(g.fecha_gasto || '').split('-').map(Number);
+      const idx = indexByKey[`${y}-${m}`];
+      if (idx === undefined) return;
+      aportes.push({ idx, porTipo: repartirPorTipo(g, montoTotalEnMonedaDelPais(g)) });
+    });
+
     const types = new Set();
-    gastosDelPais.forEach(g => (g.detalles || []).forEach(d => {
-      if (d.tipo_gasto) types.add(d.tipo_gasto);
-    }));
+    aportes.forEach(({ porTipo }) => Object.keys(porTipo).forEach(t => types.add(t)));
 
     const buckets = months.map(({ year, month }) => {
       const row = { label: `${MONTH_LABELS_ES[month - 1]} ${String(year).slice(2)}` };
@@ -57,20 +66,8 @@ export const ExpenseTypeChart = ({ gastos, country, loading }) => {
       return row;
     });
 
-    gastosDelPais.forEach(g => {
-      const fecha = g.fecha_gasto;
-      if (!fecha) return;
-      const [y, m] = fecha.split('-').map(Number);
-      if (!y || !m) return;
-      const idx = indexByKey[`${y}-${m}`];
-      if (idx === undefined) return;
-
-      (g.detalles || []).forEach(d => {
-        if (!d.tipo_gasto) return;
-        const cant = parseFloat(d.cantidad_articulo ?? 0) || 0;
-        const pu = parseFloat(d.precio_unitario ?? 0) || 0;
-        buckets[idx][d.tipo_gasto] += cant * pu;
-      });
+    aportes.forEach(({ idx, porTipo }) => {
+      Object.entries(porTipo).forEach(([t, monto]) => { buckets[idx][t] += monto; });
     });
 
     // Orden por total de la ventana (mayor a menor), para que la leyenda quede
