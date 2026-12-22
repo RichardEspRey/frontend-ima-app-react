@@ -65,7 +65,6 @@ export default function TableroCombustiblePage() {
   return (
     <Box sx={{ p: 3 }}>
       <PageHeader
-        seccion="Unidades"
         titulo="Tablero de Combustible"
         descripcion="Monitoreo de niveles, autonomía y estatus de viajes activos."
         acciones={

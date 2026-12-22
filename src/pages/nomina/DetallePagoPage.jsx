@@ -107,11 +107,10 @@ export default function DetallePagoPage() {
   return (
     <Container maxWidth="xl" sx={{ py: 4, pb: 10 }}>
       <PageHeader
-        seccion={`Nómina · corte al ${periodo.fecha_corte || "sin fecha"}`}
         titulo={`Desglose: ${etiquetaPeriodo(periodo)}`}
         descripcion={
           <>
-            Estado:
+            Corte al {periodo.fecha_corte || "sin fecha"} · Estado:
             <Chip
               label={periodo.estado}
               size="small"

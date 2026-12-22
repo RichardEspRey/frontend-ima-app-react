@@ -192,7 +192,7 @@ const TablaInventario = () => {
                                     <TableCell
                                         component="th"
                                         scope="row"
-                                        sx={{ ...CELL_STRONG_SX, borderLeft: `3px solid ${tonoCategoria(item.nombre_categoria).acento}` }}
+                                        sx={CELL_STRONG_SX}
                                     >
                                         {item.nombre_articulo?.trim() || (
                                             <Box component="span" sx={{ color: COLOR.TENUE, fontWeight: 500 }}>Sin nombre</Box>

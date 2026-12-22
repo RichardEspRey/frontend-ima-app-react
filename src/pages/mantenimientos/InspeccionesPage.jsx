@@ -1,7 +1,7 @@
 import { Box, Typography } from "../../shared/ui/piezas"
 
 import TablaInspecciones from "../../features/inspections/ui/TablaInspecciones"
-import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX } from "../../shared/ui/estilos"
+import { PAGE_SHELL_SX, PAGE_TITLE_SX } from "../../shared/ui/estilos"
 import { COLOR } from "../../shared/ui/tokens"
 
 /**
@@ -15,9 +15,6 @@ import { COLOR } from "../../shared/ui/tokens"
 const InspeccionesPage = () => (
   <Box sx={PAGE_SHELL_SX}>
     <Box sx={{ mb: 4 }}>
-      <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
-        Safety · Inspecciones
-      </Typography>
       <Typography
         variant="h4"
         fontWeight={650}

@@ -35,7 +35,7 @@ describe("colorEstadoViaje", () => {
   })
 
   it("un estado desconocido no se queda sin color", () => {
-    expect(colorEstadoViaje("Inventado")).toBe("#64748b")
+    expect(colorEstadoViaje("Inventado")).toBe(COLOR.APAGADO)
   })
 })
 

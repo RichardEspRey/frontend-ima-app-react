@@ -13,7 +13,7 @@ const TripResources = ({
     const { activeDrivers, activeTrucks, activeTrailers, activeExternalTrailers } = options;
 
     return (
-        <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 2, borderTop: `4px solid ${COLOR.INFO}` }}>
+        <Paper variant="outlined" sx={{ p: 3, mb: 4, borderRadius: 2 }}>
             <Typography variant="h6" fontWeight={600} gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <LocalShippingIcon color="primary" /> Recursos del Viaje
             </Typography>

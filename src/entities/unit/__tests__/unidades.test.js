@@ -228,9 +228,9 @@ describe("contra los expedientes reales", () => {
 
 describe("colorCategoria", () => {
   it("da su color a USA y MEX, y ámbar a lo demás", () => {
-    expect(colorCategoria("USA")).toBe("#1976d2")
-    expect(colorCategoria("MEX")).toBe("#388e3c")
-    expect(colorCategoria("Personales")).toBe("#f59e0b")
+    expect(colorCategoria("USA")).toBe("var(--marca-texto)")
+    expect(colorCategoria("MEX")).toBe("var(--c-388e3c)")
+    expect(colorCategoria("Personales")).toBe("var(--amber-500)")
   })
 })
 

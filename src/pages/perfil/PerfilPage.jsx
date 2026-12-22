@@ -23,13 +23,12 @@ import { version } from "../../../package.json"
 import { antiguedad, fechaLarga, iniciales, nombreDeRol, useMiPerfil } from "../../entities/user"
 import { API_BASE } from "../../shared/config/env"
 import {
-  CARD_SX, CHIP_INFO_SX, CHIP_SX, COLOR, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX, TINTE,
+  CARD_SX, CHIP_INFO_SX, CHIP_SX, COLOR, GHOST_BTN_SX, CHIP_NEUTRO_SX, PAGE_SHELL_SX, SECTION_LABEL_SX, TINTE,
 } from "../../shared/ui"
 import { useAuthStore } from "../../store/useAuthStore"
 
 const ICONO_SX = { width: 36, height: 36, borderRadius: 2, display: "grid", placeItems: "center", flexShrink: 0 }
 
-const CHIP_CLARO_SX = { ...CHIP_SX, bgcolor: "rgba(255, 255, 255, 0.12)", color: COLOR.SOBRE_COLOR, border: "1px solid rgba(255, 255, 255, 0.2)" }
 
 const BOTON_SECUNDARIO_SX = { ...GHOST_BTN_SX, py: 0.6, px: 1.75 }
 
@@ -221,18 +220,15 @@ export default function PerfilPage() {
 
   return (
     <Box sx={PAGE_SHELL_SX}>
-      <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mi cuenta</Typography>
-
       <Paper
         elevation={0}
         sx={{
-          mt: 1, mb: 3, p: { xs: 2.5, md: 3.5 }, borderRadius: 3, color: COLOR.SOBRE_COLOR,
-          background: `linear-gradient(135deg, ${COLOR.ACCION_HOVER} 0%, ${COLOR.ACCION} 100%)`,
+          mb: 3, p: { xs: 2.5, md: 3 }, borderRadius: 2, border: `1px solid ${COLOR.BORDE}`, bgcolor: COLOR.BLANCO,
           display: "flex", alignItems: { xs: "flex-start", sm: "center" }, gap: 2.5,
           flexDirection: { xs: "column", sm: "row" },
         }}
       >
-        <Avatar sx={{ width: 72, height: 72, fontSize: "1.6rem", fontWeight: 650, bgcolor: COLOR.BLANCO, color: COLOR.TINTA }}>
+        <Avatar sx={{ width: 64, height: 64, fontSize: "1.375rem", fontWeight: 600, borderRadius: 2, bgcolor: COLOR.ACCION_SUAVE, color: COLOR.ENLACE }}>
           {iniciales(user?.name)}
         </Avatar>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
@@ -241,7 +237,7 @@ export default function PerfilPage() {
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
             <Chip size="small" label={rol} sx={CHIP_INFO_SX} />
-            {user?.id && <Chip size="small" label={`ID ${user.id}`} sx={CHIP_CLARO_SX} />}
+            {user?.id && <Chip size="small" label={`ID ${user.id}`} sx={CHIP_NEUTRO_SX} />}
           </Stack>
         </Box>
         <Button
@@ -249,8 +245,8 @@ export default function PerfilPage() {
           startIcon={<LogoutIcon />}
           onClick={logout}
           sx={{
-            textTransform: "none", fontWeight: 600, borderRadius: 2, color: COLOR.PELIGRO_BORDE, borderColor: "rgba(254, 202, 202, 0.4)",
-            "&:hover": { bgcolor: "#ef4444", color: COLOR.SOBRE_COLOR, borderColor: "var(--red-500)" },
+            textTransform: "none", fontWeight: 600, borderRadius: 2, color: COLOR.PELIGRO, borderColor: COLOR.BORDE_FUERTE,
+            "&:hover": { bgcolor: COLOR.PELIGRO_FONDO, borderColor: COLOR.PELIGRO_BORDE },
           }}
         >
           Cerrar sesión

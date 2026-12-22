@@ -104,7 +104,7 @@ const StageCard = ({
 
     const getHeaderInfo = () => {
         switch (etapa.stageType) {
-            case 'borderCrossing': return { label: 'Cruce Fronterizo', color: COLOR.AVISO };
+            case 'borderCrossing': return { label: 'Cruce Fronterizo', color: COLOR.AVISO_SOLIDO };
             case 'emptyMileage': return { label: 'Etapa Vacía', color: COLOR.TENUE };
             default: return { label: 'Viaje Normal', color: 'var(--c-2196f3)' };
         }
@@ -112,7 +112,7 @@ const StageCard = ({
     const headerInfo = getHeaderInfo();
 
     return (
-        <Paper elevation={3} sx={{ mb: 3, overflow: 'hidden', borderLeft: `6px solid ${headerInfo.color}` }}>
+        <Paper elevation={0} sx={{ mb: 3, overflow: 'hidden', border: `1px solid ${COLOR.BORDE}` }}>
             <Box sx={{ p: 2, bgcolor: COLOR.LIENZO, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--line)' }}>
                 <Stack direction="row" alignItems="center" spacing={1}>
                     <Chip label={index + 1} size="small" style={{ backgroundColor: headerInfo.color, color: COLOR.SOBRE_COLOR, fontWeight: 650 }} />

@@ -217,8 +217,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                     pl: 2 + (level * 4), 
                     py: 1,
                     cursor: hasSubItems ? 'pointer' : 'default',
-                    bgcolor: isAllowed ? 'rgba(25, 118, 210, 0.04)' : 'transparent',
-                    borderLeft: isAllowed ? `4px solid ${COLOR.INFO}` : '4px solid transparent',
+                    bgcolor: isAllowed ? COLOR.ACCION_SUAVE : 'transparent',
                     opacity: existInDB && isParentAllowed ? 1 : 0.6,
                     transition: 'all 0.2s'
                 }}

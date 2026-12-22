@@ -21,7 +21,6 @@ export default function EstatusCajasPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Viajes · Unidades"
         titulo="Estatus de cajas"
         descripcion={`Dónde está cada caja y con qué viaje. ${tablero.resumen.cargadas} cargadas · ${tablero.resumen.vacias} vacías.`}
         acciones={

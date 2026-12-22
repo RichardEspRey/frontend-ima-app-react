@@ -425,7 +425,6 @@ export default function EncuestasPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Viajes · Encuestas"
         titulo="Encuestas"
         descripcion="Calificación de los operadores antes y después de cada viaje."
       />

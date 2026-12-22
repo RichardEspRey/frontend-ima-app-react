@@ -32,7 +32,6 @@ import {
   DIALOG_CONTENT_SX,
   DIALOG_PAPER_SX,
   DIALOG_TITLE_SX,
-  PAGE_OVERLINE_SX,
   SECTION_TITLE_SX,
   Selector,
   notify,
@@ -78,7 +77,6 @@ function Contenido({ encuestas, contextoId, titulo, textoConfirmar, onCancelar, 
   return (
     <>
       <DialogTitle sx={DIALOG_TITLE_SX}>
-        <Typography sx={PAGE_OVERLINE_SX}>Calificación del operador</Typography>
         <Typography variant="h6" sx={SECTION_TITLE_SX}>
           {titulo}
         </Typography>

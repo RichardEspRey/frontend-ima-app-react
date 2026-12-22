@@ -398,7 +398,7 @@ export function TablaEstatusCajas({ cajas, cargando, error, onCapturar }) {
 `pages/<modulo>/<Nombre>Page.jsx`. Composición y nada más:
 
 ```jsx
-import { Box } from "@mui/material"
+import { Box } from "../../shared/ui/piezas"
 import { TablaEstatusCajas, useTableroCajas } from "../../features/estatus-cajas"
 import { BotonActualizar, PAGE_SHELL_SX, PageHeader } from "../../shared/ui"
 
@@ -480,7 +480,7 @@ npm run docs:api  # regenera la referencia, y se commitea
 Y después, **la pantalla abierta en la app**, contra producción:
 
 - La consola sin errores ni avisos de React (`<div>` dentro de `<p>`, llaves repetidas,
-  props desconocidas de MUI).
+  props desconocidas).
 - Primera carga con esqueleto, no con un círculo girando.
 - Un refresco que no vacía la tabla.
 - Un error forzado —desconectar la red— que se ve en la sección, con salida, y no tumba la
@@ -517,7 +517,7 @@ Los que ya están en el repo, con el ejemplo donde copiarlos.
 | **Refresco periódico** | Tableros que se dejan abiertos | `REFRESCO_TABLERO_MS`, `REFRESCO_FLOTA_MS` |
 | **Fábrica de mutaciones** | Varias operaciones que invalidan lo mismo | `entities/document/api/documentos.js` |
 | **Mapa de presentación** | Color, icono o etiqueta por estado | `features/estatus-cajas/ui/coloresEstatus.js` |
-| **Control compartido con un solo aspecto** | Pestañas, selectores segmentados | `shared/ui/Pestanas`, `shared/ui/Selector` (el linter prohíbe los de MUI) |
+| **Control compartido con un solo aspecto** | Pestañas, selectores segmentados | `shared/ui/Pestanas`, `shared/ui/Selector` (el linter prohíbe usar las piezas sueltas) |
 
 ---
 
@@ -604,9 +604,9 @@ Cada uno salió de un caso real.
 | `fetch` en la página "porque es una sola llamada" | Sin caché, sin cancelación, sin validar, sin reintento; y la próxima pantalla lo copia | La entidad, aunque sea una función y un hook |
 | Construir la entidad y no conectarla | Hay 8 entidades con modelo y pruebas que ninguna pantalla usa (ver `refactor/PENDIENTES.md`) | La pantalla pasa a la entidad en el mismo incremento |
 | `useAuthStore` en una feature | Dos puertas a la sesión; la fase 2 tendría que cambiar las dos | `useSesion()` de `shared/auth` |
-| `<Grid item xs={6}>` | MUI 7 ignora esos props: los hijos quedan sin ancho. Hubo 187 en el repo; hoy el lint lo rechaza | `<Grid size={{ xs: 6 }}>` |
+| `<Grid item xs={6}>` | `Grid` no conoce esos props: los hijos quedan sin ancho. Hubo 187 en el repo; hoy el lint lo rechaza | `<Grid size={{ xs: 6 }}>` |
 | Un `<Box>` o un `<Chip>` dentro de `<Typography>` | HTML inválido; React avisa en consola y jsdom no lo detecta | `<Typography component="div">` |
-| `Tabs` o `ToggleButton` de MUI | El linter lo rechaza: el aspecto vive en `Pestanas` y `Selector` | Los de `shared/ui` |
+| `Tabs` o `ToggleButton` de `shared/ui/piezas` | El linter lo rechaza: el aspecto vive en `Pestanas` y `Selector` | Los de `shared/ui` |
 | Detalle que lee `useLocation().state` | El enlace directo y el recargar abren la pantalla vacía | El id en la ruta (`/editar/:id`) y la consulta por id |
 | Restar para contar ("vacías = total − cargadas") | Un estado nuevo se cuela en el conteo sin que nadie lo note | Contar cada estado por su nombre |
 | Un `.catch` que solo hace `console.error` | El fallo desaparece | `notify.error`, o dejar que la sección lo pinte |

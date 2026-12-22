@@ -62,7 +62,8 @@ tokens ni tema, esto habría sido inviable.
 
 ### Lo que ya juega a favor
 
-- El tema de MUI existe y declara `mode`. Cambiarlo es un parámetro.
+- **Hecho en la rama `makeover-refactor`**: el modo oscuro son variables CSS en
+  `shared/ui/hojas/tema.css`, con `SelectorTema` en el encabezado.
 - La paleta está en un solo archivo con nombres **por papel y no por apariencia** —
   `COLOR.TINTA`, no `COLOR.NEGRO`—, que es justo lo que permite darles otro valor en
   oscuro sin que el nombre mienta.

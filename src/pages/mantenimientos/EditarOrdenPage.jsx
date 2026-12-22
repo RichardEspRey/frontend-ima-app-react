@@ -21,7 +21,7 @@ import useFetchInventoryItems from "../../hooks/expense_hooks/useFetchInventoryI
 import useFetchRepairTypes from "../../hooks/service_order/useFetchRepairTypes";
 import { moneda } from "../../shared/lib/formato";
 import {
-    CARD_SX, COLOR, DARK_BTN_SX, EstadoError, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX,
+    CARD_SX, COLOR, DARK_BTN_SX, EstadoError, GHOST_BTN_SX, PAGE_SHELL_SX,
     PAGE_TITLE_SX, SECTION_LABEL_SX, SelectorBusqueda, notify,
 } from "../../shared/ui";
 import { etiquetaUnidad, origenDeServicio, separarManoDeObra, totalDeConceptos, useActualizarOrden, useCamionesDeOrden, useOrden } from "../../entities/service-order";
@@ -241,9 +241,6 @@ export default function EditarOrdenPage() {
         <Box sx={PAGE_SHELL_SX}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
                 <Box>
-                    <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
-                        Mantenimientos · Reparaciones · {unidad}
-                    </Typography>
                     <Stack direction="row" spacing={1.5} alignItems="center" sx={PAGE_TITLE_SX}>
                         <Typography variant="h4" fontWeight={650} color={COLOR.TINTA}>
                             Orden de servicio #{orderId}
@@ -251,7 +248,7 @@ export default function EditarOrdenPage() {
                         <ChipEstatusOrden estatus={estatusOrden} />
                     </Stack>
                     <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-                        Un servicio por cada reparación. Los cambios se guardan hasta que presiones «Guardar cambios».
+                        <Box component="strong" sx={{ color: COLOR.TINTA, fontWeight: 600 }}>{unidad}</Box> · Un servicio por cada reparación. Los cambios se guardan hasta que presiones «Guardar cambios».
                     </Typography>
                 </Box>
                 <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(RUTA_ORDENES)} sx={GHOST_BTN_SX}>

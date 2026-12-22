@@ -16,7 +16,6 @@ export default function AutonomiaPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Mantenimiento · Autonomías"
         titulo="Autonomía (MPG)"
         descripcion={`${flota.camiones.length} unidades. Rendimiento de las últimas ${REGISTROS_POR_CAMION} cargas de más de 100 galones: distancia entre galones.`}
         acciones={

@@ -268,14 +268,14 @@ const ExpenseEdit = () => {
 
   if (loading) {
     return (
-      <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: COLOR.LIENZO, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pt: 12 }}>
+      <Box sx={{ minHeight: 320, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pt: 12 }}>
         <CircularProgress />
       </Box>
     );
   }
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: COLOR.LIENZO }}>
+    <Box>
       <style>{DATEPICKER_CSS}</style>
 
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
@@ -294,7 +294,7 @@ const ExpenseEdit = () => {
                 height: 22, fontWeight: 600, fontSize: '0.7rem', 
                 bgcolor: esMXN ? TINTE.TEAL.fondo : TINTE.INDIGO.fondo,
                 color: esMXN ? TINTE.TEAL.texto : TINTE.INDIGO.texto,
-                border: `1px solid ${esMXN ? '#99f6e4' : '#e0e7ff'}`,
+                border: `1px solid ${esMXN ? TINTE.TEAL.borde : TINTE.INDIGO.borde}`,
               }}
             />
           </Stack>

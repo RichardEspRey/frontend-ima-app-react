@@ -458,7 +458,7 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
 
   if (isLoading) {
     return (
-      <Box sx={{ p: { xs: 2, md: 4 } }}>
+      <Box>
         <PantallaEsqueleto columnas={4} filas={5} />
       </Box>
     )

@@ -173,7 +173,6 @@ export function ResumenPorViaje({ descriptor }) {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion={descriptor.seccionEditor}
         titulo={descriptor.etiquetas.titulo}
         descripcion={descriptor.etiquetas.descripcion}
         acciones={<BotonActualizar onActualizar={actualizar} actualizando={actualizando || isFetching} />}

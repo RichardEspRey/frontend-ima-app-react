@@ -18,17 +18,17 @@ import dayjs from "dayjs"
 
 import { TIPO_PARADA, contarParadas, duracionLegible, useRutaViaje } from "../../../entities/trip"
 import { TILES_BASE } from "../../../shared/config/mapa"
-import { COLOR, EncuadrarRuta, EstadoError, iconoEtiqueta, iconoPunto } from "../../../shared/ui"
+import { COLOR, COLOR_FIJO, EncuadrarRuta, EstadoError, iconoEtiqueta, iconoPunto } from "../../../shared/ui"
 
-const ICONO_SALIDA = iconoPunto(COLOR.EXITO, 20)
-const ICONO_LLEGADA = iconoPunto(COLOR.PELIGRO, 20)
+const ICONO_SALIDA = iconoPunto(COLOR_FIJO.EXITO, 20)
+const ICONO_LLEGADA = iconoPunto(COLOR_FIJO.PELIGRO, 20)
 
 const ALTO = {
-  [TIPO_PARADA.PARADA]: { nombre: "Parada", color: COLOR.PELIGRO, icono: iconoEtiqueta("STOP", COLOR.PELIGRO, { tamano: 22 }) },
+  [TIPO_PARADA.PARADA]: { nombre: "Parada", color: COLOR_FIJO.PELIGRO, icono: iconoEtiqueta("STOP", COLOR_FIJO.PELIGRO, { tamano: 22 }) },
   [TIPO_PARADA.ESTACIONAMIENTO]: {
     nombre: "Estacionamiento",
-    color: COLOR.INFO,
-    icono: iconoEtiqueta("P", COLOR.INFO, { cuadrado: true }),
+    color: COLOR_FIJO.INFO,
+    icono: iconoEtiqueta("P", COLOR_FIJO.INFO, { cuadrado: true }),
   },
 }
 
@@ -126,7 +126,7 @@ function DetalleRuta({ ruta }) {
       <Box sx={{ height: 480, mb: 2, borderRadius: 1, overflow: "hidden", position: "relative", zIndex: 0 }}>
         <MapContainer center={inicio} zoom={6} style={{ height: "100%", width: "100%" }}>
           <TileLayer {...TILES_BASE} />
-          <Polyline positions={track} pathOptions={{ color: COLOR.INFO, weight: 5, opacity: 0.85 }} />
+          <Polyline positions={track} pathOptions={{ color: COLOR_FIJO.INFO, weight: 5, opacity: 0.85 }} />
           {paradas.map((alto, i) => (
             <Marker key={i} position={[alto.lat, alto.lng]} icon={ALTO[alto.tipo].icono}>
               <Popup>

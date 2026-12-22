@@ -4,7 +4,6 @@ import {
   TableBody,
   TableCell,
   TableContainer,
-  TableFooter,
   TableHead,
   TableRow,
   TableSortLabel,
@@ -16,9 +15,6 @@ import GastoRow from "../../../components/GastoRow"
 import {
   HEADER_CELL_SX,
   HEADER_ROW_SX,
-  SECTION_LABEL_SX,
-  money,
-  moneyMXN,
 } from "../estilos"
 import { COLOR } from "../../../shared/ui/tokens"
 import { FilasEsqueleto, Paginacion } from "../../../shared/ui"
@@ -85,10 +81,7 @@ function CeldaOrdenable({ campo, etiqueta, orden, onOrdenar, align = "left" }) {
 }
 
 /**
- * La tabla de gastos, ordenable y con el total de lo filtrado.
- *
- * El renglón de totales solo aparece cuando hay algún filtro puesto: sumar los
- * 1 638 gastos de golpe no dice nada, sumar los que se están mirando sí.
+ * La tabla de gastos, ordenable. Lo que suman va en la barra de filtros.
  *
  * @param {object} props Propiedades del componente.
  * @param {Array} props.gastos Los gastos de la página actual.
@@ -97,7 +90,6 @@ function CeldaOrdenable({ campo, etiqueta, orden, onOrdenar, align = "left" }) {
  * @param {object} props.orden El orden actual.
  * @param {Function} props.onOrdenar Recibe la columna que se tocó.
  * @param {object} props.paginacion Página, tamaño y sus manejadores.
- * @param {object} [props.totales] Lo que suman los gastos filtrados.
  * @param {number} props.mxnRate El tipo de cambio del día.
  * @param {boolean} props.puedeEliminar Si la sesión puede borrar gastos.
  * @param {Function} props.onEliminado Se llama al borrar uno.
@@ -113,7 +105,6 @@ export function TablaGastos({
   orden,
   onOrdenar,
   paginacion,
-  totales,
   mxnRate,
   puedeEliminar,
   onEliminado,
@@ -140,7 +131,7 @@ export function TablaGastos({
                   align={columna.align}
                 />
               ))}
-              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: "center" }}>Acciones</TableCell>
+              <TableCell align="right" sx={HEADER_CELL_SX}>Acciones</TableCell>
             </TableRow>
           </TableHead>
 
@@ -154,7 +145,7 @@ export function TablaGastos({
                     No se encontraron gastos.
                   </Typography>
                   <Typography variant="caption" color={COLOR.TENUE}>
-                    Prueba a quitar algún filtro.
+                    Ajusta los filtros o registra un nuevo gasto.
                   </Typography>
                 </TableCell>
               </TableRow>
@@ -174,39 +165,6 @@ export function TablaGastos({
               ))
             )}
           </TableBody>
-
-          {totales && !cargando && gastos.length > 0 && (
-            <TableFooter>
-              <TableRow
-                sx={{
-                  bgcolor: COLOR.LIENZO,
-                  "& td": { borderTop: `2px solid ${COLOR.BORDE}`, borderBottom: "none" },
-                }}
-              >
-                <TableCell colSpan={5} sx={{ py: 1.75 }}>
-                  <Typography variant="caption" sx={{ ...SECTION_LABEL_SX }}>
-                    Total filtrado
-                  </Typography>
-                  <Typography variant="body2" color={COLOR.APAGADO}>
-                    {totales.cuantos} gasto{totales.cuantos === 1 ? "" : "s"}
-                    {totales.sinConversion > 0 &&
-                      ` · ${totales.sinConversion} sin conversión a pesos`}
-                  </Typography>
-                </TableCell>
-                <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={650} color={COLOR.TINTA}>
-                    {money(totales.usd)}
-                  </Typography>
-                </TableCell>
-                <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={650} color={COLOR.TINTA}>
-                    {moneyMXN(totales.mxn)}
-                  </Typography>
-                </TableCell>
-                <TableCell colSpan={3} />
-              </TableRow>
-            </TableFooter>
-          )}
         </Table>
       </TableContainer>
 
@@ -216,6 +174,7 @@ export function TablaGastos({
         total={total}
         onPagina={paginacion.onPaginaChange}
         onPorPagina={paginacion.onPorPaginaChange}
+        sinMarco
         tamanos={[10, 20, 50, 100]}
       />
     </Paper>

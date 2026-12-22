@@ -229,7 +229,6 @@ export default function EditarViajeProximoPage() {
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <PageHeader
-        seccion="Despacho"
         titulo="Editar Viaje (Up Coming)"
         descripcion="Modifica los parámetros y guarda cambios."
         acciones={

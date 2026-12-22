@@ -30,7 +30,7 @@ import {
 import FieldLabel from '../../../components/Gastos/FieldLabel';
 import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
-    CARD_SX, SECTION_LABEL_SX, PAGE_OVERLINE_SX, INPUT_SX,
+    CARD_SX, SECTION_LABEL_SX, INPUT_SX,
     GHOST_BTN_SX, DARK_BTN_SX, CHIP_SX,
 } from '../../../shared/ui/estilos';
 import { COLOR } from '../../../shared/ui/tokens';
@@ -211,9 +211,6 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             <DialogTitle sx={DIALOG_TITLE_SX}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1.5 }}>
                     <Box>
-                        <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
-                            Safety · Reparaciones
-                        </Typography>
                         <Typography variant="h5" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
                             {editData ? 'Editar Reparación' : 'Nueva Reparación en Carretera'}
                         </Typography>

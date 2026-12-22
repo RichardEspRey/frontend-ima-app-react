@@ -161,7 +161,7 @@ const DocumentosPage = () => {
   const { mexico: mexReqs, usa: usaReqs } = porRegion(requisitos);
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: COLOR.LIENZO }}>
+    <Box>
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} spacing={2} sx={{ mb: 5 }}>
           <Box>
             <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">Centro de Documentos</Typography>

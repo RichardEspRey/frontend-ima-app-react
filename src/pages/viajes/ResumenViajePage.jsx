@@ -92,7 +92,6 @@ function FichaEtapa({ etapa }) {
         height: "100%",
         borderRadius: 2,
         borderColor: COLOR.BORDE,
-        borderLeft: `3px solid ${COLOR_DIRECCION[etapa.travel_direction] ?? COLOR.BORDE_FUERTE}`,
       }}
     >
       <CardContent sx={{ p: 2 }}>
@@ -153,7 +152,7 @@ function FichaEtapa({ etapa }) {
             sx={{
               display: "inline-block",
               bgcolor: COLOR.EXITO_FONDO,
-              border: `1px solid ${COLOR.EXITO}33`,
+              border: `1px solid ${COLOR.EXITO_BORDE}`,
               borderRadius: 1,
               px: 1.2,
               py: 0.5,
@@ -313,10 +312,10 @@ export default function ResumenViajePage() {
               label={viaje.status || "—"}
               size="small"
               sx={{
-                bgcolor: `${colorEstado}1a`,
+                bgcolor: COLOR.BLANCO,
                 color: colorEstado,
                 fontWeight: 600,
-                border: `1px solid ${colorEstado}55`,
+                border: `1px solid ${COLOR.BORDE_FUERTE}`,
               }}
             />
           </Stack>

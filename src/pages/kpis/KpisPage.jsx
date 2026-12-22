@@ -164,7 +164,6 @@ export default function KpisPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Configuración"
         titulo="Gestor de KPIs"
         descripcion="Elige un indicador para ajustar su meta y decidir quién lo ve en Inicio."
       />

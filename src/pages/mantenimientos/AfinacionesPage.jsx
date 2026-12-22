@@ -101,7 +101,6 @@ export default function AfinacionesPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Mantenimiento · Afinaciones"
         titulo="Control de Afinaciones"
         descripcion="Estatus actual de la flota: cambio de aceite y mantenimiento preventivo."
         acciones={

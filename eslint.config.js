@@ -79,7 +79,7 @@ export default [
         },
         {
           selector: 'JSXOpeningElement[name.name="Grid"] > JSXAttribute[name.name=/^(item|xs|sm|md|lg|xl)$/]',
-          message: 'MUI 7 ignora item, xs, sm, md, lg y xl en Grid: el hijo queda sin ancho. Usa size={{ xs: 12, md: 6 }}.',
+          message: 'Grid no conoce item, xs, sm, md, lg ni xl: el hijo queda sin ancho. Usa size={{ xs: 12, md: 6 }}.',
         },
       ],
     },
@@ -151,13 +151,19 @@ export default [
     ignores: ['src/shared/ui/**', 'src/no-usadas/**'],
     rules: {
       'no-restricted-imports': ['error', {
-        paths: [{
-          name: '@mui/material',
-          importNames: ['Tabs', 'Tab', 'ToggleButtonGroup', 'ToggleButton'],
-          message:
-            'Usa <Pestanas> o <Selector> de shared/ui. Si te falta una capacidad, ' +
-            'agrégasela al componente compartido en vez de armar el control aquí.',
-        }],
+        patterns: [
+          {
+            group: ['@mui/*', '@emotion/*'],
+            message: 'La app ya no usa MUI. Las piezas están en shared/ui/piezas y shared/ui/controles.',
+          },
+          {
+            group: ['**/shared/ui/piezas', '**/shared/ui/piezas/*'],
+            importNames: ['Tabs', 'Tab', 'ToggleButtonGroup', 'ToggleButton'],
+            message:
+              'Usa <Pestanas> o <Selector> de shared/ui. Si te falta una capacidad, ' +
+              'agrégasela al componente compartido en vez de armar el control aquí.',
+          },
+        ],
       }],
     },
   },

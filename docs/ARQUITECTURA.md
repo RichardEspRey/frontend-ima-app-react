@@ -12,7 +12,7 @@
 
 ## 1 · Qué es la aplicación
 
-Una aplicación de escritorio **Electron + React 19 + Vite**, con MUI 7 como librería de
+Una aplicación de escritorio **Electron + React 19 + Vite**, con piezas propias (`shared/ui/piezas`) como librería de
 componentes. Habla con una API **PHP** alojada en producción (`VITE_API_HOST`) mediante
 `POST` con `FormData` y un campo `op` que multiplexa las operaciones de cada archivo.
 
@@ -162,7 +162,7 @@ queda para el login, el router y el menú, que todavía no se migran.
 ```
 main.jsx
 └─ App.jsx                         instalarErroresGlobales(), aviso de actualización
-   └─ ThemeProvider                tema MUI desde los tokens; monta AnfitrionAvisos
+   └─ ThemeProvider                ProveedorTooltip; monta AnfitrionAvisos. El tema son variables CSS
       └─ QueryProvider             TanStack Query; errores de fondo → avisarDeFallo
          └─ SessionProvider        usuario y ajustes de zustand → SesionProvider
             └─ AppRouter           HashRouter; login o DashboardLayout

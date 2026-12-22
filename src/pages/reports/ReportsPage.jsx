@@ -211,7 +211,6 @@ export default function ReportsPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Reportes"
         titulo="Reportes financieros"
         descripcion="Facturación, cobranza, mantenimiento y diesel mes por mes."
         acciones={

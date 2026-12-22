@@ -250,7 +250,6 @@ export default function BitacoraPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Configuración · Auditoría"
         titulo="Bitácora"
         descripcion="Quién hizo cada cambio y cuándo. Las horas están en hora de Monterrey."
         acciones={<BotonActualizar onActualizar={() => lista.refetch()} actualizando={lista.isFetching} />}

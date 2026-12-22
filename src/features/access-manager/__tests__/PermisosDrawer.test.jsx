@@ -46,13 +46,13 @@ describe("PermisosDrawer", () => {
     renderPantalla(panel("Driver", { soloDrivers: true }));
     await screen.findByRole("tab", { name: /Datos/ });
     const tipo = selectorDeTipo();
-    expect(tipo).toHaveAttribute("aria-disabled", "true");
+    expect(tipo).toBeDisabled();
   });
 
   it("al administrador sí le deja cambiar el tipo", async () => {
     renderPantalla(panel("Driver"));
     await screen.findByRole("tab", { name: /Datos/ });
     const tipo = selectorDeTipo();
-    expect(tipo).not.toHaveAttribute("aria-disabled", "true");
+    expect(tipo).toBeEnabled();
   });
 });

@@ -225,7 +225,6 @@ export default function AccesosPage() {
   return (
     <Container maxWidth="xl" sx={{ py: 4, pb: 10 }}>
       <PageHeader
-        seccion="Administración"
         titulo="Gestor de Perfiles y Accesos"
         descripcion={
           soloDrivers

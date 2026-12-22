@@ -21,7 +21,7 @@ const ACEPTAR = [{ texto: "Entendido", valor: undefined, principal: true }]
  *
  * El proyecto llegó a tener **tres** librerías para lo mismo: `sweetalert2`,
  * `react-toastify` y `@pablotheblink/flashyjs`. Hoy no tiene ninguna: los avisos
- * se pintan con los componentes de MUI y el tema de la aplicación —ver
+ * se pintan con las piezas de la app y el tema de la aplicación —ver
  * `docs/DECISIONES/0010` y `0011`—, así que un diálogo de confirmación se ve
  * como el resto de la app y no como una librería ajena.
  *
@@ -138,7 +138,7 @@ export const notify = {
    * interna del diálogo. Cerrar sin elegir cuenta como no aceptar.
    *
    * El botón de cancelar va primero y el de aceptar al final, que es donde la
-   * vista termina de leer y donde MUI pone la acción principal.
+   * vista termina de leer y donde el diálogo pone la acción principal.
    *
    * @param {object} opciones Textos del diálogo.
    * @param {string} opciones.titulo Pregunta principal.

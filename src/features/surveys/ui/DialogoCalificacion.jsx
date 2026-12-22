@@ -36,7 +36,6 @@ import {
   GraficaRadar,
   HEADER_CELL_SX,
   HEADER_ROW_SX,
-  PAGE_OVERLINE_SX,
   SECTION_TITLE_SX,
 } from "../../../shared/ui"
 import { COLOR } from "../../../shared/ui/tokens"
@@ -278,7 +277,6 @@ export function DialogoCalificacion({ sujetoId, nombre, onCerrar }) {
   return (
     <Dialog open={Boolean(sujetoId)} onClose={onCerrar} maxWidth="lg" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
       <DialogTitle sx={DIALOG_TITLE_SX}>
-        <Typography sx={PAGE_OVERLINE_SX}>Calificación del operador</Typography>
         <Stack direction="row" alignItems="baseline" spacing={2} flexWrap="wrap">
           <Typography variant="h6" sx={SECTION_TITLE_SX}>
             {datos?.sujeto || nombre}

@@ -33,7 +33,7 @@ import {
  *   ordenar por una columna calculada; por omisión, `fila[id]`.
  * @property {boolean} [ordenable=false] Si la cabecera permite ordenar.
  * @property {string} [align='left'] Alineación de la celda: `left`, `right` o `center`.
- * @property {object} [sx] Estilos MUI para la celda de datos.
+ * @property {object} [sx] Estilos `sx` para la celda de datos.
  */
 
 /**
@@ -92,8 +92,6 @@ function FilaMensaje({ columnas, children, color = "text.secondary" }) {
  * @param {*} [props.contexto] Se pasa a los `valor()` de las columnas calculadas.
  * @param {object} [props.orden] Orden controlado, `{campo, dir}`.
  * @param {Function} [props.onOrdenChange] `(nuevoOrden) => void`; requiere `orden`.
- * @param {string} [props.colorBorde] Acento fino en el borde superior. Opcional:
- *   sin él la tabla usa el estilo neutro del resto del sistema.
  * @param {number} [props.porPagina] Filas por página. Sin este valor no pagina:
  *   una tabla de diez filas no necesita controles que estorben.
  * @returns {object} La tabla renderizada.
@@ -120,7 +118,6 @@ export function DataTable({
   contexto,
   orden: ordenControlado,
   onOrdenChange,
-  colorBorde,
   porPagina,
 }) {
   const [ordenInterno, setOrdenInterno] = useState({ campo: null, dir: null })
@@ -161,10 +158,7 @@ export function DataTable({
     <TableContainer
       component={Paper}
       elevation={0}
-      sx={{
-        ...TABLE_CONTAINER_SX,
-        ...(colorBorde ? { borderTop: `3px solid ${colorBorde}` } : {}),
-      }}
+      sx={TABLE_CONTAINER_SX}
     >
       <Table>
         <TableHead>

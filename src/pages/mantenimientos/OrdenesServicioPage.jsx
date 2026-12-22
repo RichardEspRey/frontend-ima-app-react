@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '../../store/useAuthStore';
 import {
-    PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX,
+    PAGE_SHELL_SX, PAGE_TITLE_SX,
     DARK_BTN_SX,
 } from '../../shared/ui/estilos';
 import TablaOrdenes from '../../features/service-order/ui/TablaOrdenes.jsx';
@@ -61,9 +61,6 @@ const OrdenesServicioPage = () => {
                 mb={4} flexWrap="wrap" gap={2}
             >
                 <Box>
-                    <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
-                        Mantenimientos · Administración
-                    </Typography>
                     <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Administrador de Órdenes de Servicio
                     </Typography>

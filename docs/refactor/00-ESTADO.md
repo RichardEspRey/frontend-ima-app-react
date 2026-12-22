@@ -19,6 +19,10 @@
 
 ## Dónde vamos
 
+> **Diseño nuevo — rama `makeover-refactor`** (2026-12-21). Sale de `refactor-fase-1` y trae el
+> rediseño de la rama `makeover`: sin MUI, modo oscuro, Public Sans y Phosphor. No se integra a
+> `refactor-fase-1` hasta que Emiliano dé el visto bueno. Guía: `src/shared/ui/README.md`.
+
 **Fase 1 (frontend) — incrementos 0 a 8 terminados.**
 Todo vive en la rama larga **`refactor-fase-1`**, con un tag por incremento
 (`incremento-0`, `incremento-1`). No se mergea a `main` hasta estar probada al 100 %.

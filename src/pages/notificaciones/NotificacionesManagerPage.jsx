@@ -29,7 +29,6 @@ export default function NotificacionesManagerPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Configuración"
         titulo="Notificaciones"
         descripcion="Enciende o apaga cada aviso por persona. El cambio se guarda al momento."
       />

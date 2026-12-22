@@ -113,7 +113,6 @@ export default function AfinacionesHistorialPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Mantenimiento · Afinaciones"
         titulo="Historial de Afinaciones"
         descripcion="Cada reinicio de contador con las millas al corte y el aceite restante."
         acciones={

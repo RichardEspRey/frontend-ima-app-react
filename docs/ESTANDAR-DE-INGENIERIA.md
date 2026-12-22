@@ -217,8 +217,8 @@ y usar el de la librería directamente **es un error de linter**, no una nota en
 ```js
 // eslint.config.js — la regla deja de depender de que alguien se acuerde
 'no-restricted-imports': ['error', {
-  paths: [{
-    name: '@mui/material',
+  patterns: [{
+    group: ['**/shared/ui/piezas'],
     importNames: ['Tabs', 'Tab', 'ToggleButtonGroup', 'ToggleButton'],
     message: 'Usa <Pestanas> o <Selector> de shared/ui.',
   }],

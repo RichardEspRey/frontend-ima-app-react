@@ -434,7 +434,6 @@ export function EditorRegistro({ descriptor }) {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion={descriptor.seccionEditor}
         titulo={descriptor.tituloEditor}
         descripcion={descriptor.descripcionEditor}
         acciones={

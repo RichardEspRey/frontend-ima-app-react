@@ -198,14 +198,14 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
 
   if (isLoading) {
     return (
-      <Box sx={{ p: { xs: 2, md: 4 }, minHeight: "100vh", bgcolor: COLOR.LIENZO }}>
+      <Box>
         <PantallaEsqueleto columnas={6} />
       </Box>
     )
   }
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, minHeight: "100vh", bgcolor: COLOR.LIENZO }}>
+    <Box>
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
           {error.message}
@@ -213,7 +213,6 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
       )}
 
       <PageHeader
-        seccion="IMA Manager"
         titulo={descriptor.etiquetas.titulo}
         descripcion={descriptor.etiquetas.descripcion}
         acciones={

@@ -37,7 +37,6 @@ export default function SafetyPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Safety · Cumplimiento"
         titulo="Safety & Cumplimiento"
         descripcion="Control de documentos para viajes completados."
         acciones={

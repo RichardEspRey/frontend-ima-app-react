@@ -4,7 +4,6 @@ import { PanelInspecciones, PanelPendientes } from "../../features/maintenance";
 import TablaOrdenes from "../../features/service-order/ui/TablaOrdenes.jsx";
 import {
   COLOR,
-  PAGE_OVERLINE_SX,
   PAGE_SHELL_SX,
   PAGE_TITLE_SX,
   Pestanas,
@@ -41,9 +40,6 @@ const MantenimientoPage = () => {
 
   return (
     <Box sx={PAGE_SHELL_SX}>
-      <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
-        Mantenimientos
-      </Typography>
       <Typography
         variant="h4"
         fontWeight={650}

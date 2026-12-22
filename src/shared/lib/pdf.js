@@ -19,6 +19,9 @@ const MARGEN_MM = { arriba: 5, derecha: 8, izquierda: 8 }
  * Es una foto del DOM, no un documento generado: sirve cuando lo que se quiere
  * imprimir es exactamente lo que se ve, con su maquetación.
  *
+ * La captura se hace siempre con los colores claros, aunque la app esté en modo
+ * oscuro: es una hoja de papel.
+ *
  * Los elementos marcados con {@link CLASE_NO_IMPRIMIR} se ocultan y **siempre**
  * se vuelven a mostrar, incluso si la captura falla. Sin eso, un error dejaba
  * los botones ocultos hasta recargar la página.
@@ -40,7 +43,12 @@ export async function exportarElementoAPdf({ elemento, nombreArchivo, escala = 2
   })
 
   try {
-    const lienzo = await html2canvas(elemento, { scale: escala, useCORS: true, logging: false })
+    const lienzo = await html2canvas(elemento, {
+      scale: escala,
+      useCORS: true,
+      logging: false,
+      onclone: (copia) => copia.documentElement.setAttribute("data-theme", "light"),
+    })
     const imagen = lienzo.toDataURL("image/jpeg", 1.0)
 
     const documento = new jsPDF("p", "mm", "a4")

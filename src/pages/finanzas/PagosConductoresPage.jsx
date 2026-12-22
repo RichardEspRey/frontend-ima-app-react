@@ -303,7 +303,6 @@ const PagosConductoresPage = () => {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Finanzas · Pagos"
         titulo="Pago a Operadores"
         descripcion="Autorización y pago de viajes por operador, separados por país."
         acciones={

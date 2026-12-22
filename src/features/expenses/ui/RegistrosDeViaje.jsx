@@ -164,7 +164,6 @@ export function RegistrosDeViaje({ descriptor, onAlta, onFuenteMargen, children 
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion={descriptor.seccionEditor}
         titulo={`Viaje ${viaje}`}
         descripcion={`${registros.length} registro${registros.length === 1 ? "" : "s"} en este viaje.`}
         acciones={

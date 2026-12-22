@@ -57,7 +57,7 @@ const acepto = await notify.confirmar({     // devuelve booleano, no {isConfirme
 
 **Por qué existe**: el proyecto usaba tres librerías para lo mismo — `sweetalert2`,
 `react-toastify` y `@pablotheblink/flashyjs` — y las tres se ven distintas entre sí y
-distintas del resto de la app. Hoy no hay ninguna: los avisos se pintan con MUI y el
+distintas del resto de la app. Hoy no hay ninguna: los avisos se pintan con las piezas propias y el
 tema del proyecto.
 
 `notify` no pinta, **encola**: por eso se puede llamar desde un `catch`, desde el
@@ -117,3 +117,24 @@ Pasó dos veces en el incremento 5, una de ellas en este mismo `DataTable`.
 ## Regla
 
 `shared/ui` no importa nada de `entities/`, `features/` ni `pages/`. El linter lo verifica.
+
+## Diseño: de dónde sale el aspecto
+
+La app no usa MUI. Todo lo visual vive aquí:
+
+| Qué | Dónde |
+|---|---|
+| Colores, sombras y tipografía, en claro y oscuro | `hojas/tema.css` (variables) y `tokens.js` (`COLOR`, `TINTE`…) |
+| Piezas con la misma forma de uso que tenía MUI (`sx` incluido) | `piezas/` |
+| Controles nuevos: `Boton`, `Insignia`, `Tabla`, `CampoTexto`, `PestanasLinea`, menús | `controles/` |
+| Íconos (Phosphor), con los nombres que ya se usaban | `iconos.jsx` |
+| Modo claro, oscuro o el del sistema | `temaActivo.js`, `SelectorTema.jsx`, `public/tema-inicial.js` |
+
+Reglas que conviene no romper:
+
+- **Un color nunca se escribe a mano**: se usa `COLOR`, `TINTE` o una clase (`text-fg-muted`),
+  porque un `#fff` fijo no cambia en modo oscuro. La excepción son mapas y PDF: `COLOR_FIJO`.
+- **Fondo de color con texto blanco**: la versión `_SOLIDO` o `.solido`; las demás se aclaran
+  en modo oscuro y el texto dejaría de leerse.
+- El azul es solo para la acción principal y lo activo. Los estatus conservan su color.
+- Sin barras laterales de color, degradados, mayúsculas espaciadas ni rótulos sobre el título.

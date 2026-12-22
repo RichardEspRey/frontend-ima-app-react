@@ -128,7 +128,7 @@ describe("notify.confirmar", () => {
     lanzar(() => notify.confirmar({ titulo: "¿Borrar?" }))
 
     const boton = await screen.findByRole("button", { name: "Sí, continuar" })
-    expect(boton.className).toMatch(/colorError|containedError/)
+    expect(boton.className).toMatch(/tono-error/)
   })
 
   it("permite quitar el rojo cuando la acción no destruye nada", async () => {
@@ -136,7 +136,7 @@ describe("notify.confirmar", () => {
     lanzar(() => notify.confirmar({ titulo: "¿Autorizar?", peligroso: false }))
 
     const boton = await screen.findByRole("button", { name: "Sí, continuar" })
-    expect(boton.className).not.toMatch(/colorError|containedError/)
+    expect(boton.className).not.toMatch(/tono-error/)
   })
 
   it("respeta los textos de los botones", async () => {
@@ -229,7 +229,7 @@ describe("notify.discreto", () => {
     lanzar(() => notify.discreto("algo", "warning"))
 
     const alerta = await screen.findByRole("alert")
-    expect(alerta.className).toMatch(/Warning/)
+    expect(alerta.className).toMatch(/tono-warning/)
   })
 
   it("varios avisos conviven en vez de taparse", async () => {

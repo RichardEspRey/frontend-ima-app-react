@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { StatCard } from "../StatCard"
+import { COLOR } from "../tokens"
 
 describe("StatCard", () => {
   it("muestra etiqueta, cifra y pie", () => {
@@ -25,9 +26,9 @@ describe("StatCard", () => {
     expect(screen.getByText("$1.00")).toHaveStyle({ color: "rgb(21, 128, 61)" })
   })
 
-  it("sin acento usa el gris oscuro del sistema", () => {
+  it("sin acento usa el color de texto del tema, para que se lea en claro y en oscuro", () => {
     render(<StatCard etiqueta="Total" valor="$1.00" />)
-    expect(screen.getByText("$1.00")).toHaveStyle({ color: "rgb(15, 23, 42)" })
+    expect(getComputedStyle(screen.getByText("$1.00")).color).toBe(COLOR.TINTA)
   })
 
   it("el icono es opcional y no rompe el render", () => {

@@ -15,9 +15,9 @@ describe("ModalArchivo", () => {
   it("conserva el archivo elegido aunque la pantalla se vuelva a pintar con un valorActual nuevo", async () => {
     const onSave = vi.fn()
     const props = { isOpen: true, onClose: vi.fn(), onSave, mostrarFechaVencimiento: false, accept: "application/pdf,image/jpeg,image/png" }
-    const { container, rerender } = render(<ModalArchivo {...props} valorActual={docExistente()} />)
+    const { rerender } = render(<ModalArchivo {...props} valorActual={docExistente()} />)
 
-    fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [pdf()] } })
+    fireEvent.change(document.querySelector('input[type="file"]'), { target: { files: [pdf()] } })
     await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled())
 
     rerender(<ModalArchivo {...props} valorActual={docExistente()} />)
@@ -29,9 +29,9 @@ describe("ModalArchivo", () => {
 
   it("al volver a abrirse empieza sin archivo elegido", async () => {
     const props = { onClose: vi.fn(), onSave: vi.fn(), mostrarFechaVencimiento: false, accept: "application/pdf" }
-    const { container, rerender } = render(<ModalArchivo {...props} isOpen valorActual={docExistente()} />)
+    const { rerender } = render(<ModalArchivo {...props} isOpen valorActual={docExistente()} />)
 
-    fireEvent.change(container.querySelector('input[type="file"]'), { target: { files: [pdf()] } })
+    fireEvent.change(document.querySelector('input[type="file"]'), { target: { files: [pdf()] } })
     await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled())
 
     rerender(<ModalArchivo {...props} isOpen={false} valorActual={docExistente()} />)

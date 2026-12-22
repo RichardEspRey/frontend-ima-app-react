@@ -28,6 +28,7 @@ global.Audio = class {
 };
 
 window.scrollTo = () => {};
+Element.prototype.scrollIntoView = () => {};
 global.URL.createObjectURL = () => "blob:mock";
 global.URL.revokeObjectURL = () => {};
 

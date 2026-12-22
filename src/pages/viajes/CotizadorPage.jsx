@@ -256,13 +256,12 @@ export default function CotizadorPage() {
   }
 
   return (
-    <Box sx={{ p: 3, bgcolor: COLOR.LIENZO, minHeight: "100vh" }}>
+    <Box>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
         <Box>
-          <Typography variant="h5" fontWeight={600}>
+          <Typography variant="h4" component="h1">
             Cotizador de viajes
           </Typography>
-          <Box sx={{ width: 44, height: 3, bgcolor: "primary.main", mt: 0.75, borderRadius: 1 }} />
         </Box>
 
         <Stack direction="row" spacing={1.5}>

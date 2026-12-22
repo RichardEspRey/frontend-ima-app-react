@@ -78,13 +78,4 @@ describe("Pestanas", () => {
     fireEvent.click(dos)
     expect(alCambiar).not.toHaveBeenCalled()
   })
-
-  it("no pinta la línea inferior de MUI: la pastilla ya marca la activa", () => {
-    const { container } = render(
-      <Pestanas valor="pendientes" onChange={() => {}} pestanas={PESTANAS} />,
-    )
-
-    const indicador = container.querySelector(".ImaTabs-indicator")
-    expect(indicador).toHaveStyle({ display: "none" })
-  })
 })

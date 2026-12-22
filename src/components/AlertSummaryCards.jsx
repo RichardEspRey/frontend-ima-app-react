@@ -1,4 +1,4 @@
-import { Paper, Stack, Box, Typography, Divider } from '../shared/ui/piezas';
+import { Stack } from '../shared/ui/piezas';
 import { STATUS_OPTIONS } from '../constants/finances';
 
 const money = (v) =>
@@ -11,36 +11,17 @@ const money = (v) =>
 
 
 const SummaryCard = ({ title, data, color, label }) => (
-    <Paper
-        elevation={0}
-        variant="outlined"
-        sx={{
-            p: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            flex: 1, 
-            minWidth: 200,
-            borderLeft: `6px solid ${color}`,
-            bgcolor: 'background.paper',
-            transition: 'transform 0.2s',
-        }}
-    >
-        <Stack direction="row" justifyContent="space-between" alignItems="baseline">
-            <Typography variant="h4" fontWeight={600} sx={{ color: color, mb: 0.5 }}>
-                {data.count || 0}
-            </Typography>
-            <Typography variant="h6" fontWeight={600} sx={{ color: 'text.primary' }}>
-                {money(data.totalAmount)}
-            </Typography>
-        </Stack>
-        
-        <Typography variant="subtitle2" fontWeight={600} color="text.primary">
+    <section className="min-w-[220px] flex-1 rounded-lg border border-line bg-surface p-4">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-fg-2">
+            <span className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
             {title}
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
-            {label}
-        </Typography>
-    </Paper>
+        </h3>
+        <p className="mt-3 flex items-baseline justify-between gap-4 text-fg">
+            <span className="text-2xl font-semibold">{data.count || 0}</span>
+            <span className="text-lg font-semibold">{money(data.totalAmount)}</span>
+        </p>
+        <p className="mt-1 text-xs text-fg-subtle">{label}</p>
+    </section>
 );
 
 export const AlertSummaryCards = ({ globalCounts }) => {
@@ -52,7 +33,7 @@ export const AlertSummaryCards = ({ globalCounts }) => {
         <Stack 
             direction={{ xs: 'column', md: 'row' }} 
             spacing={2} 
-            sx={{ mb: 3, mt: 1 }}
+            
         >
             <SummaryCard 
                 title="Pendientes de Cobrar" 

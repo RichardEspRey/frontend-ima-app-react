@@ -143,7 +143,6 @@ export default function CrearViajePage() {
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <PageHeader
-        seccion="Despacho"
         titulo="Crear Nuevo Viaje"
         descripcion="Configura los parámetros iniciales y selecciona el tipo de operación."
         acciones={

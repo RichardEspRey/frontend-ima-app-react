@@ -25,7 +25,7 @@ describe("SelectorBusqueda · el contrato con react-select", () => {
       <SelectorBusqueda options={PAISES} value={PAISES[0]} onChange={alCambiar} />,
     )
 
-    await userEvent.click(screen.getByLabelText(/clear/i))
+    await userEvent.click(screen.getByLabelText(/limpiar/i))
 
     expect(alCambiar).toHaveBeenCalledWith(null)
   })
@@ -80,7 +80,7 @@ describe("SelectorBusqueda · el contrato con react-select", () => {
         isClearable={false}
       />,
     )
-    expect(screen.queryByLabelText(/clear/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/limpiar/i)).not.toBeInTheDocument()
   })
 
   it("avisa mientras las opciones están llegando", () => {

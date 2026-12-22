@@ -270,7 +270,6 @@ const FinanzasPage = () => {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        seccion="Finanzas · Cobranza"
         titulo="Administrador de Finanzas"
         descripcion="Gestión de cobros y pagos de viajes."
       />

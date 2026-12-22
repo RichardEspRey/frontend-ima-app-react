@@ -1,75 +1,78 @@
-import {
-  Box,
-  Button,
-  Collapse,
-  Divider,
-  FormControl,
-  Grid,
-  InputAdornment,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
-  Stack,
-  TextField,
-  Typography,
-} from "../../../shared/ui/piezas"
-import {
-  AccountTreeOutlined as AccountTreeOutlinedIcon,
-  CategoryOutlined as CategoryOutlinedIcon,
-  FilterList as FilterListIcon,
-  NotesOutlined as NotesOutlinedIcon,
-  PublicOutlined as PublicOutlinedIcon,
-  Search as SearchIcon,
-  SellOutlined as SellOutlinedIcon,
-} from "../../../shared/ui/iconos"
+import { Box, Button, Collapse, Grid, MenuItem, Paper, Stack, TextField, Typography } from "../../../shared/ui/piezas"
+import { FilterList as FilterListIcon, Search as SearchIcon } from "../../../shared/ui/iconos"
 
 import { TODOS } from "../../../entities/expense"
-import { SECTION_LABEL_SX } from "../estilos"
 import { COLOR } from "../../../shared/ui/tokens"
+import { Insignia } from "../../../shared/ui/controles/insignia"
+import { money, moneyMXN } from "../estilos"
 
-const MEDIO = { xs: 12, sm: 6, md: 4 }
 const CUARTO = { xs: 12, sm: 6, md: 3 }
 
-const ICONO_SX = { fontSize: 18, color: COLOR.TENUE }
-
 /**
- * Un selector de filtro con su icono.
+ * Un selector de filtro; la opción que no filtra se lee «Todos» o «Todas».
  *
  * @param {object} props Propiedades del componente.
  * @param {string} props.etiqueta Nombre del filtro.
  * @param {string} props.valor Lo elegido.
  * @param {Array.<string>} props.opciones Las opciones.
  * @param {Function} props.onChange Recibe la opción elegida.
- * @param {object} props.icono El icono de la izquierda.
+ * @param {string} [props.sinFiltro='Todos'] Cómo se lee la opción que no filtra.
+ * @param {boolean} [props.deshabilitado] Si no se puede usar.
+ * @param {string} [props.ayuda] Nota bajo el campo.
  * @returns {object} El selector renderizado.
  */
-function SelectorFiltro({ etiqueta, valor, opciones, onChange, icono }) {
+function SelectorFiltro({ etiqueta, valor, opciones, onChange, sinFiltro = "Todos", deshabilitado, ayuda }) {
   return (
-    <FormControl size="small" fullWidth>
-      <InputLabel>{etiqueta}</InputLabel>
-      <Select
-        value={valor}
-        label={etiqueta}
-        onChange={(e) => onChange(e.target.value)}
-        startAdornment={<InputAdornment position="start">{icono}</InputAdornment>}
-      >
-        {opciones.map((opcion) => (
-          <MenuItem key={opcion} value={opcion}>
-            {opcion}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+    <TextField
+      select
+      size="small"
+      fullWidth
+      label={etiqueta}
+      value={valor}
+      disabled={deshabilitado}
+      helperText={ayuda}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {opciones.map((opcion) => (
+        <MenuItem key={opcion} value={opcion}>
+          {opcion === TODOS ? sinFiltro : opcion}
+        </MenuItem>
+      ))}
+    </TextField>
   )
 }
 
 /**
- * La barra de filtros del Expense Manager.
+ * Cuántos gastos se están mirando y cuánto suman, en las dos monedas.
+ *
+ * @param {object} props Propiedades del componente.
+ * @param {object} props.totales `{cuantos, usd, mxn, sinConversion}`.
+ * @returns {object} El resumen renderizado.
+ */
+function Totales({ totales }) {
+  return (
+    <Stack direction="row" alignItems="baseline" flexWrap="wrap" gap={2.5} sx={{ ml: "auto", color: COLOR.TEXTO_SUAVE }}>
+      <Typography variant="body2">
+        {totales.cuantos} gasto{totales.cuantos === 1 ? "" : "s"}
+        {totales.sinConversion > 0 && ` · ${totales.sinConversion} sin conversión a pesos`}
+      </Typography>
+      <Typography variant="body2">
+        USD <Box component="strong" sx={{ ml: 0.5, color: COLOR.TINTA, fontWeight: 650 }}>{money(totales.usd)}</Box>
+      </Typography>
+      <Typography variant="body2">
+        MXN <Box component="strong" sx={{ ml: 0.5, color: COLOR.TINTA, fontWeight: 650 }}>{moneyMXN(totales.mxn)}</Box>
+      </Typography>
+    </Stack>
+  )
+}
+
+/**
+ * La barra de filtros del Expense Manager, con lo que suman los gastos a la vista.
  *
  * Los tres selectores de clasificación van encadenados: elegir un tipo acota
- * las categorías, y elegir una categoría acota las subcategorías. La de
- * subcategoría solo aparece si la categoría elegida tiene alguna.
+ * las categorías, y elegir una categoría acota las subcategorías. El de
+ * subcategoría siempre está, apagado mientras no haya de dónde elegir, para que
+ * los campos no se muevan de lugar.
  *
  * @param {object} props Propiedades del componente.
  * @param {object} props.filtros Lo que hay puesto.
@@ -79,6 +82,7 @@ function SelectorFiltro({ etiqueta, valor, opciones, onChange, icono }) {
  * @param {Function} props.onAlternar Pliega o despliega el panel.
  * @param {number} props.activos Cuántos filtros están puestos.
  * @param {object} props.opciones Los catálogos ya acotados.
+ * @param {(object|null)} [props.totales] Lo que suman los gastos a la vista.
  * @returns {object} La barra renderizada.
  */
 export function FiltrosGastos({
@@ -89,186 +93,73 @@ export function FiltrosGastos({
   onAlternar,
   activos,
   opciones,
+  totales,
 }) {
   const { paises, tipos, categorias, subcategorias } = opciones
+  const sinCategoria = filtros.filterCategory === TODOS
+  const haySubcategorias = subcategorias.length > 0
+  const texto = (campo) => ({
+    size: "small",
+    fullWidth: true,
+    value: filtros[campo],
+    onChange: (e) => onFiltroChange(campo, e.target.value),
+  })
+  const seleccion = (campo) => ({
+    valor: filtros[campo],
+    onChange: (valor) => onFiltroChange(campo, valor),
+  })
 
   return (
     <>
-      <Box sx={{ mb: 2, display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
-        <Button
-          variant="outlined"
-          startIcon={<FilterListIcon />}
-          onClick={onAlternar}
-          sx={{
-            bgcolor: "var(--surface)",
-            borderColor: activos > 0 ? COLOR.ENLACE : COLOR.BORDE_FUERTE,
-            color: COLOR.TEXTO,
-            fontWeight: 600,
-            textTransform: "none",
-            borderRadius: 2,
-          }}
-        >
-          {abiertos ? "Ocultar Filtros" : "Mostrar Filtros"}
-          {activos > 0 && (
-            <Box
-              component="span"
-              sx={{
-                ml: 1,
-                minWidth: 20,
-                height: 20,
-                px: 0.6,
-                borderRadius: "10px",
-                bgcolor: COLOR.ACCION,
-                color: COLOR.SOBRE_COLOR,
-                fontSize: "0.72rem",
-                fontWeight: 600,
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              {activos}
-            </Box>
-          )}
+      <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1.5} sx={{ mb: 2 }}>
+        <Button variant="outlined" startIcon={<FilterListIcon />} aria-expanded={abiertos} onClick={onAlternar}>
+          {abiertos ? "Ocultar filtros" : "Mostrar filtros"}
+          {activos > 0 && <Insignia tono="marca">{activos}</Insignia>}
         </Button>
-      </Box>
+        {activos > 0 && <Button onClick={onLimpiar}>Limpiar filtros</Button>}
+        {totales && <Totales totales={totales} />}
+      </Stack>
 
       <Collapse in={abiertos}>
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 2, border: `1px solid ${COLOR.BORDE}` }} elevation={0}>
-          <Stack spacing={2.5}>
-            <Box>
-              <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                Búsqueda
-              </Typography>
-              <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                <Grid size={MEDIO}>
-                  <TextField
-                    label="Buscar"
-                    placeholder="ID, país, moneda…"
-                    size="small"
-                    fullWidth
-                    value={filtros.search}
-                    onChange={(e) => onFiltroChange("search", e.target.value)}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <SearchIcon sx={ICONO_SX} />
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                </Grid>
-                <Grid size={MEDIO}>
-                  <SelectorFiltro
-                    etiqueta="País"
-                    valor={filtros.filterCountry}
-                    opciones={paises}
-                    onChange={(valor) => onFiltroChange("filterCountry", valor)}
-                    icono={<PublicOutlinedIcon sx={ICONO_SX} />}
-                  />
-                </Grid>
-                <Grid size={MEDIO}>
-                  <TextField
-                    label="Descripción"
-                    placeholder="Llantas, aceite, filtro…"
-                    size="small"
-                    fullWidth
-                    value={filtros.filterDescription}
-                    onChange={(e) => onFiltroChange("filterDescription", e.target.value)}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <NotesOutlinedIcon sx={ICONO_SX} />
-                        </InputAdornment>
-                      ),
-                    }}
-                  />
-                </Grid>
-              </Grid>
-            </Box>
-
-            <Divider sx={{ borderColor: COLOR.RELLENO }} />
-
-            <Box>
-              <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                Clasificación
-              </Typography>
-              <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                <Grid size={MEDIO}>
-                  <SelectorFiltro
-                    etiqueta="Tipo de Gasto"
-                    valor={filtros.filterType}
-                    opciones={tipos}
-                    onChange={(valor) => onFiltroChange("filterType", valor)}
-                    icono={<SellOutlinedIcon sx={ICONO_SX} />}
-                  />
-                </Grid>
-                <Grid size={MEDIO}>
-                  <SelectorFiltro
-                    etiqueta="Categoría"
-                    valor={filtros.filterCategory}
-                    opciones={categorias}
-                    onChange={(valor) => onFiltroChange("filterCategory", valor)}
-                    icono={<CategoryOutlinedIcon sx={ICONO_SX} />}
-                  />
-                </Grid>
-                <Grid size={MEDIO}>
-                  {subcategorias.length > 0 && (
-                    <SelectorFiltro
-                      etiqueta="Subcategoría"
-                      valor={filtros.filterSubcategory}
-                      opciones={[TODOS, ...subcategorias]}
-                      onChange={(valor) => onFiltroChange("filterSubcategory", valor)}
-                      icono={<AccountTreeOutlinedIcon sx={ICONO_SX} />}
-                    />
-                  )}
-                </Grid>
-              </Grid>
-            </Box>
-
-            <Divider sx={{ borderColor: COLOR.RELLENO }} />
-
-            <Box>
-              <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                Periodo
-              </Typography>
-              <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                <Grid size={CUARTO}>
-                  <TextField
-                    label="Fecha Inicio"
-                    type="date"
-                    size="small"
-                    fullWidth
-                    value={filtros.startDate}
-                    onChange={(e) => onFiltroChange("startDate", e.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                  />
-                </Grid>
-                <Grid size={CUARTO}>
-                  <TextField
-                    label="Fecha Fin"
-                    type="date"
-                    size="small"
-                    fullWidth
-                    value={filtros.endDate}
-                    onChange={(e) => onFiltroChange("endDate", e.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                  />
-                </Grid>
-              </Grid>
-            </Box>
-
-            <Stack direction="row" justifyContent="flex-end">
-              <Button
-                variant="text"
-                disabled={activos === 0}
-                onClick={onLimpiar}
-                sx={{ textTransform: "none", fontWeight: 600, color: COLOR.APAGADO }}
-              >
-                Limpiar Filtros
-              </Button>
-            </Stack>
-          </Stack>
+        <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+          <Grid container spacing={2}>
+            <Grid size={CUARTO}>
+              <TextField
+                label="Buscar"
+                placeholder="ID, país, moneda…"
+                InputProps={{ startAdornment: <SearchIcon fontSize="small" /> }}
+                {...texto("search")}
+              />
+            </Grid>
+            <Grid size={CUARTO}>
+              <TextField label="Descripción" placeholder="Llantas, aceite, filtro…" {...texto("filterDescription")} />
+            </Grid>
+            <Grid size={CUARTO}>
+              <SelectorFiltro etiqueta="País" opciones={paises} {...seleccion("filterCountry")} />
+            </Grid>
+            <Grid size={CUARTO}>
+              <SelectorFiltro etiqueta="Tipo de gasto" opciones={tipos} {...seleccion("filterType")} />
+            </Grid>
+            <Grid size={CUARTO}>
+              <SelectorFiltro etiqueta="Categoría" sinFiltro="Todas" opciones={categorias} {...seleccion("filterCategory")} />
+            </Grid>
+            <Grid size={CUARTO}>
+              <SelectorFiltro
+                etiqueta="Subcategoría"
+                sinFiltro={sinCategoria ? "Elige una categoría primero" : "Todas"}
+                opciones={[TODOS, ...subcategorias]}
+                deshabilitado={!haySubcategorias}
+                ayuda={!sinCategoria && !haySubcategorias ? `"${filtros.filterCategory}" no tiene subcategorías` : undefined}
+                {...seleccion("filterSubcategory")}
+              />
+            </Grid>
+            <Grid size={CUARTO}>
+              <TextField label="Fecha inicio" type="date" {...texto("startDate")} />
+            </Grid>
+            <Grid size={CUARTO}>
+              <TextField label="Fecha fin" type="date" {...texto("endDate")} />
+            </Grid>
+          </Grid>
         </Paper>
       </Collapse>
     </>

@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
-import { Box, Button, Collapse, Paper, Stack, Typography } from "../../shared/ui/piezas"
 import { useLocation } from "react-router-dom"
-import {
-  Add as AddIcon,
-  ExpandLess as ExpandLessIcon,
-  ExpandMore as ExpandMoreIcon,
-  InsertChartOutlined as InsertChartOutlinedIcon,
-} from "../../shared/ui/iconos"
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown"
+import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar"
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus"
+import { Box, Collapse, Paper, Stack, Typography } from "../../shared/ui/piezas"
 
 import { ExpenseTypeChart } from "../../components/Gastos/ExpenseTypeChart"
 import {
@@ -28,7 +25,6 @@ import {
 } from "../../entities/expense"
 import { FiltrosGastos, TablaGastos } from "../../features/expense-manager"
 import { ModalNuevoGasto, SolicitarEliminacionDialog, SolicitudesEliminacion } from "../../features/expense-manager"
-import { DARK_BTN_SX, SECTION_LABEL_SX } from "../../features/expense-manager/estilos"
 import useFetchExchangeRate from "../../hooks/useFetchExchangeRate"
 import { PERMISOS, useSesion } from "../../shared/auth"
 import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from "../../entities/audit"
@@ -36,7 +32,9 @@ import { HistorialDialog } from "../../features/historial"
 import { useAuthStore } from "../../store/useAuthStore"
 import { useGastosFiltrosStore } from "../../store/useGastosFiltrosStore"
 import { COLOR } from "../../shared/ui/tokens"
-import { BotonActualizar, Pestanas, Selector } from "../../shared/ui"
+import { BotonActualizar, PageHeader, Pestanas, Selector } from "../../shared/ui"
+import { cn } from "../../shared/ui/clases"
+import { Boton } from "../../shared/ui/controles/boton"
 import { useActualizarPantalla } from "../../shared/api"
 
 const OPCIONES_PAIS_GRAFICA = [
@@ -169,10 +167,9 @@ export default function ExpenseManagerPage() {
   const activos = contarFiltros(filtros)
 
   const totales = useMemo(() => {
-    if (activos === 0) return null
     const { usd, mxn, sinConversion } = totalesDe(filtrados, (g) => totalMXN(g, mxnRate))
     return { usd, mxn, sinConversion, cuantos: filtrados.length }
-  }, [activos, filtrados, mxnRate])
+  }, [filtrados, mxnRate])
 
   const enPantalla =
     porPagina === -1 ? ordenados : ordenados.slice(pagina * porPagina, pagina * porPagina + porPagina)
@@ -212,67 +209,23 @@ export default function ExpenseManagerPage() {
   }
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, minHeight: "100vh", bgcolor: COLOR.LIENZO }}>
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="flex-end"
-        mb={4}
-        flexWrap="wrap"
-        gap={2}
-      >
-        <Box>
-          <Typography
-            variant="overline"
-            sx={{ ...SECTION_LABEL_SX, fontSize: "0.7rem", lineHeight: 1 }}
-          >
-            Gastos · Administración
-          </Typography>
-          <Typography
-            variant="h4"
-            fontWeight={650}
-            color={COLOR.TINTA}
-            letterSpacing="-0.02em"
-            sx={{ mt: 0.25 }}
-          >
-            Expense Manager
-          </Typography>
-          <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-            Control y administración general de gastos por país, tipo y categoría.
-          </Typography>
-        </Box>
-
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <BotonActualizar onActualizar={actualizar} actualizando={actualizando} />
-
-          <Button
-            variant="outlined"
-            startIcon={<InsertChartOutlinedIcon />}
-            endIcon={graficaAbierta ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-            onClick={() => setGraficaAbierta((abierta) => !abierta)}
-            sx={{
-              bgcolor: "var(--surface)",
-              borderColor: COLOR.BORDE_FUERTE,
-              color: COLOR.TEXTO,
-              fontWeight: 600,
-              textTransform: "none",
-              borderRadius: 2,
-              px: 2.5,
-              py: 1.1,
-            }}
-          >
-            Gráfica de Gastos
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setModalAbierto(true)}
-            sx={DARK_BTN_SX}
-          >
-            Nuevo Gasto
-          </Button>
-        </Stack>
-      </Stack>
+    <Box>
+      <PageHeader
+        titulo="Expense Manager"
+        descripcion="Control y administración general de gastos por país, tipo y categoría."
+        acciones={
+          <>
+            <BotonActualizar onActualizar={actualizar} actualizando={actualizando} />
+            <Boton variant="contorno" aria-expanded={graficaAbierta} onClick={() => setGraficaAbierta((abierta) => !abierta)}>
+              <ChartBarIcon />Gráfica de gastos
+              <CaretDownIcon className={cn("transition-transform duration-200 ease-salida", graficaAbierta && "rotate-180")} />
+            </Boton>
+            <Boton onClick={() => setModalAbierto(true)}>
+              <PlusIcon weight="bold" />Nuevo gasto
+            </Boton>
+          </>
+        }
+      />
 
       {puedeEliminar && (
         <Pestanas
@@ -305,9 +258,6 @@ export default function ExpenseManagerPage() {
             sx={{ mb: 1 }}
           >
             <Box>
-              <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                Analítica
-              </Typography>
               <Typography variant="h6" fontWeight={600} color={COLOR.TINTA} sx={{ lineHeight: 1.3 }}>
                 Gastos por Tipo (Acumulativo Mensual)
               </Typography>
@@ -334,6 +284,7 @@ export default function ExpenseManagerPage() {
         onAlternar={() => setEstado({ showFilters: !filtrosAbiertos })}
         activos={activos}
         opciones={opciones}
+        totales={isLoading ? null : totales}
       />
 
       <TablaGastos
@@ -348,7 +299,6 @@ export default function ExpenseManagerPage() {
           onPaginaChange: (nueva) => setEstado({ page: nueva }),
           onPorPaginaChange: (nuevo) => setEstado({ rowsPerPage: nuevo, page: 0 }),
         }}
-        totales={totales}
         mxnRate={mxnRate}
         puedeEliminar={puedeEliminar}
         onEliminado={() => {

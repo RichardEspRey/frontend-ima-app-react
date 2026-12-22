@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "../app/providers/SessionProvider";
+import { ProveedorTooltip } from "../shared/ui/controles/tooltip";
 import { useAuthStore } from "../store/useAuthStore";
 
 /**
@@ -41,11 +42,13 @@ export function renderPantalla(ui, { path = "/", ruta = "/" } = {}) {
   return render(
     <QueryClientProvider client={cliente}>
       <SessionProvider>
-        <MemoryRouter initialEntries={[ruta]}>
-          <Routes>
-            <Route path={path} element={ui} />
-          </Routes>
-        </MemoryRouter>
+        <ProveedorTooltip>
+          <MemoryRouter initialEntries={[ruta]}>
+            <Routes>
+              <Route path={path} element={ui} />
+            </Routes>
+          </MemoryRouter>
+        </ProveedorTooltip>
       </SessionProvider>
     </QueryClientProvider>,
   );

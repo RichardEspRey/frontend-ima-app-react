@@ -146,7 +146,7 @@ function Decision({ solicitud, decision, idUsuario, onClose }) {
       </DialogTitle>
       <DialogContent sx={DIALOG_CONTENT_SX}>
         {solicitud && (
-          <Box sx={{ mb: 2, pl: 1.5, borderLeft: `3px solid ${TINTE.AMBAR.borde}` }}>
+          <Box sx={{ mb: 2, p: 1.5, borderRadius: 2, bgcolor: COLOR.RELLENO }}>
             <Typography variant="body2" color={COLOR.TINTA} sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
               {solicitud.motivo}
             </Typography>

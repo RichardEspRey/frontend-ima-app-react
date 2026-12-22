@@ -33,7 +33,7 @@ import {
 
 const numberFmt = (n) => new Intl.NumberFormat('en-US').format(Number(n).toFixed(0));
 
-const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
+const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
 
 const BOTON_FILA_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 
@@ -46,15 +46,15 @@ const REINICIAR_CRITICO_SX = {
 const ICONO_SX = { ...ICON_BTN_SX, borderRadius: 2 };
 
 /**
- * Los colores de la barra y del borde según qué tan cerca está del límite.
+ * El color de la barra según qué tan cerca está del límite.
  *
  * @param {number} value El porcentaje recorrido, de 0 a 100.
- * @returns {{barra: string, acento: string}} Los colores.
+ * @returns {{barra: string}} El color.
  */
 const progreso = (value) => {
-    if (value >= 100) return { barra: '#ef4444', acento: 'var(--red-500)' };
-    if (value >= 80) return { barra: '#f59e0b', acento: 'var(--amber-500)' };
-    return { barra: '#22c55e', acento: 'var(--fg-faint)' };
+    if (value >= 100) return { barra: '#ef4444' };
+    if (value >= 80) return { barra: '#f59e0b' };
+    return { barra: '#22c55e' };
 };
 
 /**
@@ -100,7 +100,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
 
                         return (
                             <TableRow key={truck.truck_id} hover sx={{ bgcolor: alarmaActiva ? 'var(--red-50)' : 'inherit' }}>
-                                <TableCell sx={{ borderLeft: `3px solid ${color.acento}`, pl: 2 }}>
+                                <TableCell>
                                     <Stack direction="row" alignItems="center" spacing={1}>
                                         <Typography variant="body1" sx={{ ...CELL_STRONG_SX, fontWeight: 600 }}>{truck.unidad}</Typography>
                                         {alarmaActiva && (
@@ -138,7 +138,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                                 </TableCell>
 
                                 <TableCell align="center">
-                                    <Box sx={{ px: 1.5, py: 1, border: `1px ${alarmaActiva ? 'solid #fecaca' : 'dashed #e2e8f0'}`, borderRadius: 2, display: 'inline-block', bgcolor: alarmaActiva ? 'var(--surface)' : 'transparent', minWidth: 140 }}>
+                                    <Box sx={{ px: 1.5, py: 1, border: `1px ${alarmaActiva ? 'solid var(--red-200)' : 'solid var(--line)'}`, borderRadius: 2, display: 'inline-block', bgcolor: alarmaActiva ? 'var(--surface)' : 'transparent', minWidth: 140 }}>
                                         <Typography variant="caption" sx={{ display: 'block', color: alarmaActiva ? 'var(--red-700)' : 'var(--fg-subtle)', fontWeight: 600 }}>
                                             {alarmaActiva ? 'Nueva captura' : 'Última captura'}
                                         </Typography>
