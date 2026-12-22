@@ -4,13 +4,16 @@ export {
   INTERVALO_INSPECCIONES_MS,
   INTERVALO_SUSCRIPCION_MS,
   useCampanaNotificaciones,
+  sinOcultas,
+} from "./model/useCampanaNotificaciones"
+export {
+  EVENTO_NOTIFICACIONES_LOCALES,
   llaveVistas,
   llaveOcultas,
-  sinOcultas,
-  EVENTO_NOTIFICACIONES_LOCALES,
   contarOcultas,
   restaurarOcultas,
-} from "./model/useCampanaNotificaciones"
+} from "./model/estadoDeAvisos"
+export { useEstadoDeAvisos } from "./model/useEstadoDeAvisos"
 export {
   PESTANA_DESPACHO,
   INTERVALO_MANTENIMIENTO_MS,

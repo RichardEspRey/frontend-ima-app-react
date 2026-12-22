@@ -5,8 +5,8 @@ import {
   llaveOcultas,
   llaveVistas,
   restaurarOcultas,
-  sinOcultas,
-} from "../model/useCampanaNotificaciones"
+} from "../model/estadoDeAvisos"
+import { sinOcultas } from "../model/useCampanaNotificaciones"
 
 describe("sinOcultas", () => {
   it("quita las que la persona ya abrió, sea BL o inspección", () => {

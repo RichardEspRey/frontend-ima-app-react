@@ -6,6 +6,7 @@ Las notificaciones de la campana y quiénes reciben las de viajes.
 
 - `api/notificaciones.js` — `INTERVALO_NOTIFICACIONES_MS`, `obtenerNotificaciones`, `useNotificaciones`, `obtenerNotificacionesNuevas`, `useNotificacionesNuevas`, `obtenerSuscriptores`, `obtenerUsuariosDisponibles`, `suscribir`… (14)
 - `api/suscripciones.js` — `LLAVE_AVISOS`, `obtenerMisCategorias`, `useMisCategorias`, `obtenerSuscriptoresDeAviso`, `suscribirAAviso`, `desuscribirDeAviso`, `hooksDeAviso`… (9)
+- `api/estado.js` — `obtenerEstadoDeAvisos`, `guardarEstadoDeAvisos`: lo leído y lo quitado, guardado en la cuenta
 - `model/avisos.js` — `ZONA_AVISOS`, `HORA_CORTE_DIESEL`, `TIPO_AVISO`, `corteDiario`, `avisosDeDiesel`, `avisosSinFallas`, `avisosSinInspeccion`, `avisosDeProgramacion`… (16) Comentarios de etapa: `avisosDeComentarios`, `fechaUtcALocal` (la bitácora va en UTC).
 - `model/notificaciones.js` — `esquemaNotificacion`, `normalizarNotificaciones`, `sinAnunciar`, `fechaDeNotificacion`, `diasDeDiferencia`, `etiquetaDeDia`… (8)
 
@@ -21,6 +22,8 @@ Pruebas: `notificaciones.test.js`, `presentacion.test.js`.
 | `Notifications.php` | `getAvailableUsers` | `obtenerUsuariosDisponibles()` |
 | `Notifications.php` | `subscribe` | `suscribir()` |
 | `Notifications.php` | `unsubscribe` | `desuscribir()` |
+| `avisos_estado.php` | `getEstado` | `obtenerEstadoDeAvisos()` |
+| `avisos_estado.php` | `read_guardar` | `guardarEstadoDeAvisos()` |
 
 ## Reglas de negocio
 

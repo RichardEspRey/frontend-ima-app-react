@@ -80,3 +80,5 @@ export {
   useSuscribir,
   useDesuscribir,
 } from "./api/notificaciones"
+
+export { obtenerEstadoDeAvisos, guardarEstadoDeAvisos } from "./api/estado"
