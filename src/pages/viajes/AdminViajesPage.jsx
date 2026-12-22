@@ -4,7 +4,7 @@ import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus"
 import { Alert } from "../../shared/ui/piezas"
 import { useNavigate } from "react-router-dom"
 
-import ModalCajaExterna from "../../components/ModalCajaExterna"
+import { ModalCajaExterna, useCrearCajaExterna } from "../../entities/trailer"
 import { useCompanias, useCrearCompania } from "../../entities/company"
 import {
   NUEVO_LAREDO,
@@ -18,7 +18,6 @@ import {
   validarProgramacion,
 } from "../../entities/schedule"
 import { trazarRuta } from "../../entities/tracking"
-import { useCrearCajaExterna } from "../../entities/trailer"
 import {
   ACCION_VIAJE,
   PESTANA_PROGRAMACION,
@@ -30,6 +29,7 @@ import {
   registraStatusCaja,
   useAccionViaje,
   useViajes,
+  useViajesFiltrosStore,
 } from "../../entities/trip"
 import { EVENTO_ENCUESTA, RESULTADO_ENCUESTA } from "../../entities/survey"
 import { useEncuestaEvento } from "../../features/surveys"
@@ -44,10 +44,9 @@ import {
   TablaProgramaciones,
   TablaViajes,
 } from "../../features/trips-admin"
-import { useAuthStore } from "../../store/useAuthStore"
+import { useAuthStore } from "../../entities/session"
 import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from "../../entities/audit"
 import { HistorialDialog } from "../../features/historial"
-import { useViajesFiltrosStore } from "../../store/useViajesFiltrosStore"
 import { notify, BotonActualizar, EstadoError, PageHeader } from "../../shared/ui"
 import { Boton } from "../../shared/ui/controles/boton"
 import { PestanasLinea } from "../../shared/ui/controles/pestanasLinea"

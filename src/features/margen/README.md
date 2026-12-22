@@ -5,6 +5,7 @@ Las gráficas del Reporte de Margen de Utilidad.
 ## Contenido
 
 - `ui/GraficasMargen.jsx` — `GraficasMargen`
+- `ui/MargenRow.jsx` — `MargenRow`
 
 ## Cómo funciona
 

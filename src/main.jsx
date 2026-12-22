@@ -1,12 +1,12 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
+import App from './app/App';
 import './index.css';
 import { version } from '../package.json';
 import { instalarIdentidad, instalarVigilancia } from './shared/api';
 import { ErrorBoundary } from './shared/ui';
 import { API_BASE } from './shared/config/env';
-import { useAuthStore } from './store/useAuthStore';
+import { useAuthStore } from './entities/session';
 
 instalarIdentidad({
   apiHost: API_BASE,

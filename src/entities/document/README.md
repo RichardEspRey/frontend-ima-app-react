@@ -4,8 +4,8 @@ Los documentos corporativos de IMA (IMA Manager): qué requisitos hay por regió
 
 ## Contenido
 
-- `api/documentos.js` — `obtenerDocumentos`, `guardarDocumento`, `crearRequisito`, `eliminarRequisito`, `useDocumentos`, `useGuardarDocumento`… (8)
-- `model/documento.js` — `REGION`, `TIPO_REQUISITO`, `DIAS_POR_VENCER`, `esquemaRequisito`, `esquemaValor`, `ESTADO_DOCUMENTO`… (10)
+- `api/documentos.js` — `LLAVE_DOCUMENTOS`, `obtenerDocumentos`, `guardarDocumento`, `crearRequisito`, `eliminarRequisito`, `useDocumentos`, `useGuardarDocumento`, `useCrearRequisito`… (10)
+- `model/documento.js` — `REGION`, `TIPO_REQUISITO`, `DIAS_POR_VENCER`, `esquemaRequisito`, `esquemaValor`, `ESTADO_DOCUMENTO`, `diasRestantes`, `estadoDocumento`… (10)
 
 Pruebas: `apiReal.test.js`, `documento.test.js`.
 
@@ -17,6 +17,7 @@ Pruebas: `apiReal.test.js`, `documento.test.js`.
 | `IMA_Docsv2.php` | `Alta` | `guardarDocumento()` |
 | `IMA_Docsv2.php` | `addConfig` | `crearRequisito()` |
 | `IMA_Docsv2.php` | `deleteConfig` | `eliminarRequisito()` |
+| `IMA_Docs.php` | `getStatus` | `obtenerConteoDeVencimientos()` |
 
 ## Reglas de negocio
 
@@ -27,4 +28,4 @@ Pruebas: `apiReal.test.js`, `documento.test.js`.
 
 ## Quién lo usa
 
-`pages/documentos`
+`app/layout`, `features/notifications`, `pages/documentos`

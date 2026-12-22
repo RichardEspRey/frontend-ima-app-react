@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { Alert, Box, CircularProgress, Stack, Typography } from "../../shared/ui/piezas"
 
-import TankConfigModal from "../../components/TankConfigModal"
+import TankConfigModal from "../../features/tracking/ui/TankConfigModal"
 import {
   ESPERA_BUSQUEDA_MS,
   MODO_PING,

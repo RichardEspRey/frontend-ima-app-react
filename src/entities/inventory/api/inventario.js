@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query"
 import { ENDPOINTS, postLista } from "../../../shared/api"
 import { normalizarArticulos } from "../model/articulo"
 
@@ -36,14 +35,3 @@ export async function obtenerInventario(opciones = {}) {
   return articulos
 }
 
-/**
- * Inventario completo, cacheado.
- *
- * @returns {object} El resultado de `useQuery`: `{data, isLoading, isError, error}`.
- */
-export function useInventario() {
-  return useQuery({
-    queryKey: LLAVE_INVENTARIO,
-    queryFn: ({ signal }) => obtenerInventario({ signal }),
-  })
-}

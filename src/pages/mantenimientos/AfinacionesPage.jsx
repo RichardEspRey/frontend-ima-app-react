@@ -3,16 +3,17 @@ import { Box, Button, CircularProgress } from "../../shared/ui/piezas";
 import { History as HistoryIcon } from "../../shared/ui/iconos";
 import { useNavigate } from "react-router-dom"; 
 
-import { AfinacionesTable } from "../../components/Afinaciones/AfinacionesTable";
+import { AfinacionesTable } from "../../features/afinaciones/ui/AfinacionesTable";
 import { 
     ResetModal, ManualUpdateModal, LimitModal, 
     CorrectOdometerModal, HistoryModal, PhotoModal 
-} from "../../components/Afinaciones/AfinacionesModals";
+} from "../../features/afinaciones/ui/AfinacionesModals";
 import { GHOST_BTN_SX, PAGE_SHELL_SX, PageHeader, notify } from "../../shared/ui";
 import { avisarFallo } from '../../shared/ui'
 import { mensajeDeError } from '../../shared/api'
-
-const apiHost = import.meta.env.VITE_API_HOST;
+import {
+  actualizarLimite, corregirMillas, corregirOdometro, obtenerAfinaciones, registrarAfinacion,
+} from '../../entities/tuning'
 
 /**
  * Estado de afinación de la flota.
@@ -37,33 +38,19 @@ export default function AfinacionesPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const fdStatus = new FormData();
-      fdStatus.append('op', 'get_maintenance_status');
-      const resStatus = await fetch(`${apiHost}/afinaciones.php`, { method: 'POST', body: fdStatus });
-      const jsonStatus = await resStatus.json();
-      if (jsonStatus.status === 'success') setTrucksStatus(jsonStatus.data);
+      setTrucksStatus(await obtenerAfinaciones());
     } catch (err) { avisarFallo('No se pudieron cargar las afinaciones', err) } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const handleApiRequest = async (op, dataPayload, successMessage) => {
+  const guardar = async (operacion, successMessage) => {
     setSaving(true);
     try {
-        const fd = new FormData();
-        fd.append('op', op);
-        Object.entries(dataPayload).forEach(([k, v]) => fd.append(k, v));
-
-        const res = await fetch(`${apiHost}/afinaciones.php`, { method: 'POST', body: fd });
-        const json = await res.json();
-
-        if (json.status === 'success') {
-            notify.exito(successMessage);
-            closeModal();
-            fetchData();
-        } else {
-            notify.error(json.message);
-        }
+        await operacion();
+        notify.exito(successMessage);
+        closeModal();
+        fetchData();
     } catch (e) {
         notify.error(mensajeDeError(e));
     } finally {
@@ -73,23 +60,23 @@ export default function AfinacionesPage() {
 
   const onConfirmReset = (oilPercentage) => {
       if (!oilPercentage || isNaN(oilPercentage) || oilPercentage < 0 || oilPercentage > 100) return notify.aviso('Ingresa un porcentaje de 0 a 100');
-      handleApiRequest('reset_counter', { truck_id: modalConfig.truck.truck_id, millas_acumuladas: modalConfig.truck.millas_acumuladas, porcentaje_aceite: oilPercentage }, 'El contador se ha reiniciado.');
+      guardar(() => registrarAfinacion({ truckId: modalConfig.truck.truck_id, millasAcumuladas: modalConfig.truck.millas_acumuladas, porcentajeAceite: oilPercentage }), 'El contador se ha reiniciado.');
   };
 
   const onConfirmManual = (manualMiles) => {
       if (manualMiles === '' || isNaN(manualMiles) || manualMiles < 0) return notify.aviso('Ingresa un millaje válido');
-      handleApiRequest('update_manual_mileage', { truck_id: modalConfig.truck.truck_id, nuevo_total: manualMiles }, 'Millas actualizadas.');
+      guardar(() => corregirMillas({ truckId: modalConfig.truck.truck_id, millas: manualMiles }), 'Millas actualizadas.');
   };
 
   const onConfirmLimit = (newLimit) => {
       if (!newLimit || isNaN(newLimit) || newLimit <= 0) return notify.aviso('Ingresa un límite válido mayor a 0');
-      handleApiRequest('update_limit', { truck_id: modalConfig.truck.truck_id, nuevo_limite: newLimit }, 'Nuevo límite establecido.');
+      guardar(() => actualizarLimite({ truckId: modalConfig.truck.truck_id, limite: newLimit }), 'Nuevo límite establecido.');
   };
 
   const onConfirmCorrection = (correctMiles) => {
       if (!correctMiles || isNaN(correctMiles) || correctMiles < 0) return notify.aviso('Ingresa un odómetro válido');
       if (!modalConfig.truck.id_diesel) return notify.aviso('Sin registros para este camión');
-      handleApiRequest('correct_odometer', { diesel_id: modalConfig.truck.id_diesel, nuevo_odometro: correctMiles }, 'Odómetro corregido.');
+      guardar(() => corregirOdometro({ dieselId: modalConfig.truck.id_diesel, odometro: correctMiles }), 'Odómetro corregido.');
   };
 
   if (loading && trucksStatus.length === 0) {

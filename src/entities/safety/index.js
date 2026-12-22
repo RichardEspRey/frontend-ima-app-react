@@ -12,3 +12,5 @@ export {
 } from "./model/cumplimiento"
 
 export { LLAVE_SAFETY, obtenerViajesSafety, useViajesSafety } from "./api/cumplimiento"
+
+export { subirDocumentoSafety, eliminarDocumentoSafety } from "./api/documentos"

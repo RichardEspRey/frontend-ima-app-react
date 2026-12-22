@@ -33,7 +33,7 @@ import {
   CHIP_SX, COLOR, DIALOG_PAPER_SX, FilasEsqueleto, HEADER_CELL_SX, HEADER_ROW_SX, PAGE_SHELL_SX, PageHeader,
   Paginacion, SECTION_LABEL_SX, TABLE_CONTAINER_SX, describirError,
 } from "../../shared/ui"
-import { useAuthStore } from "../../store/useAuthStore"
+import { useAuthStore } from "../../entities/session"
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
 const OPERACION = { I: "Alta", U: "Cambio", D: "Borrado" }

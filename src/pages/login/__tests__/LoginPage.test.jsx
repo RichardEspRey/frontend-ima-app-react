@@ -54,7 +54,7 @@ describe("LoginPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /iniciar sesión/i }))
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalled())
-    const { useAuthStore } = await import("../../../store/useAuthStore")
+    const { useAuthStore } = await import("../../../entities/session")
     expect(useAuthStore.getState().user).toBeNull()
   })
 })

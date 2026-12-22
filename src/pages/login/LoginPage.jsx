@@ -6,11 +6,10 @@ import { UserIcon } from "@phosphor-icons/react/dist/csr/User"
 import fondo from "../../assets/images/hero.jpg"
 import logo from "../../assets/images/logo.png"
 import logoBlanco from "../../assets/images/logo_white.png"
-import { iniciarSesion, validarCredenciales } from "../../entities/session"
+import { iniciarSesion, validarCredenciales, useAuthStore } from "../../entities/session"
 import { notify } from "../../shared/ui"
 import { Boton } from "../../shared/ui/controles/boton"
 import { CampoTexto } from "../../shared/ui/controles/campo"
-import { useAuthStore } from "../../store/useAuthStore"
 
 /**
  * La puerta de entrada a la aplicación.

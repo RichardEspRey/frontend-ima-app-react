@@ -89,10 +89,8 @@ export {
   crearGasto,
   actualizarGasto,
   useGastos,
-  useGasto,
   useCatalogoGastos,
   useCrearGasto,
-  useActualizarGasto,
 } from "./api/gastos"
 
 export { planDeEvidencias, textoDeCambios } from "./model/evidencias"
@@ -118,3 +116,11 @@ export {
   validarMotivo,
   resumenDeGasto,
 } from "./model/solicitudes"
+
+export { capturarGasto } from "./api/gastos"
+export { default as useFetchCategories } from "./api/useFetchCategories"
+export { default as useFetchSubcategories } from "./api/useFetchSubcategories"
+export { default as useFetchExpenseTypes } from "./api/useFetchExpenseTypes"
+export { default as useFetchInventoryItems } from "./api/useFetchInventoryItems"
+export { default as useFetchExchangeRate } from "./api/useFetchExchangeRate"
+export { useGastosFiltrosStore } from "./model/useGastosFiltrosStore"

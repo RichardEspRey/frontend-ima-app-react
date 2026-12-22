@@ -1,6 +1,6 @@
 import { TruckIcon } from "@phosphor-icons/react/dist/csr/Truck"
 
-import { TripRow } from "../../../components/TripRow"
+import { TripRow } from "./TripRow"
 import { API_BASE } from "../../../shared/config/env"
 import { AnuncioCarga, Paginacion } from "../../../shared/ui"
 import { Boton } from "../../../shared/ui/controles/boton"

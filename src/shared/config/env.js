@@ -22,3 +22,12 @@ export const API_BASE = HOST_API.trim().replace(/\/+$/, "")
  * @type {number}
  */
 export const TIMEOUT_PETICION_MS = 20000
+
+/**
+ * Milisegundos que espera un envío con archivos o un alta que no debe repetirse.
+ *
+ * Es más largo a propósito: cortar una subida lenta no la deshace en el servidor,
+ * y quien ve el error vuelve a guardar y la duplica.
+ * @type {number}
+ */
+export const TIMEOUT_ENVIO_MS = 120000

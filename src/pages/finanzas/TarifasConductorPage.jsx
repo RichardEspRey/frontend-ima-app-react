@@ -25,6 +25,8 @@ import {
 } from "../../shared/ui/iconos";
 import { COLOR } from '../../shared/ui/tokens';
 import { PantallaEsqueleto, notify } from '../../shared/ui';
+import { mensajeDeError } from '../../shared/api';
+import { guardarTarifasConductor, obtenerTarifasConductor } from '../../entities/finance';
 
 /**
  * Tarifa por milla de cada conductor.
@@ -33,36 +35,25 @@ import { PantallaEsqueleto, notify } from '../../shared/ui';
  */
 const TarifasConductorPage = () => {
   const navigate = useNavigate();
-  const apiHost = import.meta.env.VITE_API_HOST;
-
   const [loading, setLoading] = useState(true);
   const [rates, setRates] = useState([]);
   const [search, setSearch] = useState("");
 
   const fetchMillas = useCallback(async () => {
     try {
-      const res = await fetch(`${apiHost}/formularios.php`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "op=get_millasDriver"
-      });
-      const json = await res.json();
-
-      if (json.status === "success") {
-        const formatted = json.data.map(d => ({
-          driver_id: d.driver_id,
-          name: d.nombre,
-          rate: d.valor_milla ?? ""
-        }));
-        setRates(formatted);
-      }
+      const filas = await obtenerTarifasConductor();
+      setRates(filas.map(d => ({
+        driver_id: d.driver_id,
+        name: d.nombre,
+        rate: d.valor_milla ?? ""
+      })));
     } catch (err) {
       console.error("Error cargando millas:", err);
       notify.error("No se pudo cargar la lista de conductores");
     } finally {
       setLoading(false);
     }
-  }, [apiHost]);
+  }, []);
 
   useEffect(() => {
     fetchMillas();
@@ -84,26 +75,13 @@ const TarifasConductorPage = () => {
       valor_milla: Number(r.rate) || 0
     }));
 
-    const fd = new FormData();
-    fd.append("op", "I_update_millasDriverBulk");
-    fd.append("items", JSON.stringify(payload));
-
     notify.cargando();
 
     try {
-      const res = await fetch(`${apiHost}/formularios.php`, {
-        method: "POST",
-        body: fd
-      });
-      const json = await res.json();
-
-      if (json.status === "success") {
-        notify.exito("Tarifas actualizadas");
-      } else {
-        notify.error(json.message || "Ocurrió un error inesperado");
-      }
-    } catch {
-      notify.error("No se pudo conectar con el servidor.");
+      await guardarTarifasConductor(payload);
+      notify.exito("Tarifas actualizadas");
+    } catch (err) {
+      notify.error(mensajeDeError(err));
     }
   };
 

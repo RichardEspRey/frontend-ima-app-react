@@ -3,12 +3,12 @@ import { Alert, Box, Container } from "../../../shared/ui/piezas"
 import { useNavigate, useParams } from "react-router-dom"
 import { format, parseISO } from "date-fns"
 
-import EditTripHeader from "../../../components/EditTripForm/EditTripHeader"
-import ModalsContainer from "../../../components/EditTripForm/ModalsContainer"
-import StageList from "../../../components/EditTripForm/StageList"
-import InvoiceModal from "../../../components/InvoiceModal"
-import GeneralTripInfo from "../../../components/trip-form/GeneralTripInfo"
-import GeneralTripInfoComplete from "../../../components/trip-form/GeneralTripInfoComplete"
+import EditTripHeader from "./EditTripHeader"
+import ModalsContainer from "./ModalsContainer"
+import StageList from "./StageList"
+import InvoiceModal from "./InvoiceModal"
+import GeneralTripInfo from "./GeneralTripInfo"
+import GeneralTripInfoComplete from "./GeneralTripInfoComplete"
 
 import { useCompanias, useCrearCompania } from "../../../entities/company"
 import { useConductoresActivos } from "../../../entities/driver"
@@ -19,13 +19,14 @@ import {
   guardarInvoices,
   useGuardarViajeUpcoming,
   useViajeUpcoming,
+  initialBorderCrossingDocs,
+  NORMAL_TRIP_DOCS_BY_COUNTRY,
 } from "../../../entities/trip"
 import { useCamionesActivos, useCamionesActivosCompletos } from "../../../entities/truck"
 import { useBodegas, useCrearBodega } from "../../../entities/warehouse"
 import { API_BASE } from "../../../shared/config/env"
 import { useGuardadoUnico } from "../../../shared/lib/candado"
 import { notify, PantallaEsqueleto, EstadoError } from "../../../shared/ui"
-import { initialBorderCrossingDocs, NORMAL_TRIP_DOCS_BY_COUNTRY } from "../../../utils/tripFormConstants"
 import { admiteFacturas, ajustesDe, estadoPorCi, pideVencimiento } from "../model/modos"
 import { useEnlaceTransnacional } from "../model/useEnlaceTransnacional"
 import { ResumenRutaViaje } from "./ResumenRutaViaje"

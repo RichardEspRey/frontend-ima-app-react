@@ -5,7 +5,7 @@ import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar"
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus"
 import { Box, Collapse, Paper, Stack, Typography } from "../../shared/ui/piezas"
 
-import { ExpenseTypeChart } from "../../components/Gastos/ExpenseTypeChart"
+import { ExpenseTypeChart } from "../../features/expense-manager/ui/ExpenseTypeChart"
 import {
   CATALOGO_GASTOS,
   TODOS,
@@ -22,15 +22,15 @@ import {
   useCatalogoGastos,
   useGastos,
   useIdsConSolicitud,
+  useFetchExchangeRate,
+  useGastosFiltrosStore,
 } from "../../entities/expense"
 import { FiltrosGastos, TablaGastos } from "../../features/expense-manager"
 import { ModalNuevoGasto, SolicitarEliminacionDialog, SolicitudesEliminacion } from "../../features/expense-manager"
-import useFetchExchangeRate from "../../hooks/useFetchExchangeRate"
 import { PERMISOS, useSesion } from "../../shared/auth"
 import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from "../../entities/audit"
 import { HistorialDialog } from "../../features/historial"
-import { useAuthStore } from "../../store/useAuthStore"
-import { useGastosFiltrosStore } from "../../store/useGastosFiltrosStore"
+import { useAuthStore } from "../../entities/session"
 import { COLOR } from "../../shared/ui/tokens"
 import { BotonActualizar, PageHeader, Pestanas, Selector } from "../../shared/ui"
 import { cn } from "../../shared/ui/clases"

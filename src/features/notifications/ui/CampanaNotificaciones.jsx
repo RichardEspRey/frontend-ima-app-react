@@ -23,7 +23,7 @@ import {
 
 import { UNIDAD } from "../../../entities/maintenance-point"
 import { TIPO_AVISO, tiempoRelativo } from "../../../entities/notification"
-import { useViajesFiltrosStore } from "../../../store/useViajesFiltrosStore"
+import { useViajesFiltrosStore } from "../../../entities/trip"
 import { COLOR, TINTE } from "../../../shared/ui"
 import { cn } from "../../../shared/ui/clases"
 import { Boton } from "../../../shared/ui/controles/boton"

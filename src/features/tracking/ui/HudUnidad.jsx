@@ -22,8 +22,8 @@ import {
   Speed as SpeedIcon,
 } from "../../../shared/ui/iconos"
 
-import FuelGauge from "../../../components/FuelGauge"
 import {
+  FuelGauge,
   CAPACIDAD_POR_OMISION,
   colorEstado,
   lecturaTanqueSospechosa,

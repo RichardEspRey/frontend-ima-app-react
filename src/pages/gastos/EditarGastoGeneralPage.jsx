@@ -27,12 +27,8 @@ import {
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
 
-import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategories';
-import useFetchCategories from '../../hooks/expense_hooks/useFetchCategories';
-import useFetchExpenseTypes from '../../hooks/expense_hooks/useFetchExpenseTypes';
-import useFetchExchangeRate from '../../hooks/useFetchExchangeRate';
-import { useAuthStore } from '../../store/useAuthStore';
-import FieldLabel from '../../components/Gastos/FieldLabel';
+import { useAuthStore } from '../../entities/session';
+import FieldLabel from '../../shared/ui/FieldLabel';
 import {
   SECTION_LABEL_SX, CARD_SX, DARK_BTN_SX, GHOST_BTN_SX,
   DATEPICKER_CSS, money,
@@ -41,6 +37,9 @@ import { archivoDelEvento, archivosDelEvento, GRUPOS_ARCHIVO } from '../../share
 import { COLOR, TINTE } from '../../shared/ui/tokens';
 import { SelectorBusqueda, CampoFecha, aTextoFecha, notify } from '../../shared/ui';
 import { mensajeDeError } from '../../shared/api'
+import {
+  actualizarGasto, obtenerGasto, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
+} from '../../entities/expense';
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 
@@ -56,7 +55,6 @@ const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 const ExpenseEdit = () => {
   const { id_gasto } = useParams();
   const navigate = useNavigate();
-  const apiHost = import.meta.env.VITE_API_HOST;
   const { user } = useAuthStore();
 
   const [country, setCountry] = useState(null);
@@ -86,16 +84,7 @@ const ExpenseEdit = () => {
     const fetchExpense = async () => {
       try {
         setLoading(true);
-        const fd = new FormData();
-        fd.append('op', 'getGastoById');
-        fd.append('id_gasto', id_gasto);
-
-        const res = await fetch(`${apiHost}/save_expense.php`, { method: 'POST', body: fd });
-        const json = await res.json();
-
-        if (json.status !== 'success') throw new Error(json.message);
-
-        const data = json.data;
+        const data = await obtenerGasto({ idGasto: id_gasto });
         
         setCountry(countries.find(c => c.value === data.pais) || null);
         if (data.fecha_gasto) setExpenseDate(new Date(`${data.fecha_gasto}T00:00:00`));
@@ -130,7 +119,7 @@ const ExpenseEdit = () => {
       }
     };
     fetchExpense();
-  }, [id_gasto, apiHost]);
+  }, [id_gasto]);
 
   const handleDetailChange = (id, field, value) => {
     setExpenseDetails(prev => prev.map(d => {
@@ -225,17 +214,6 @@ const ExpenseEdit = () => {
       }
       setSaving(true);
       try {
-        const fd = new FormData();
-        fd.append("op", "updateExpense");
-        fd.append("id_gasto", id_gasto);
-        fd.append("pais", country?.value || '');
-        fd.append("fecha_gasto", aTextoFecha(expenseDate));
-        fd.append("moneda", esMXN ? 'MXN' : 'USD');
-        fd.append("monto_total", totalAmount);
-        if (originalAmount !== '' && originalAmount !== null) fd.append("cantidad_original", originalAmount);
-        if (esMXN && exchangeRate) fd.append("tipo_cambio", exchangeRate);
-        fd.append("id_usuario", user?.id);
-
         const detailsToSend = expenseDetails.map(d => ({
             id_detalle_gasto: String(d.id).startsWith('new') ? null : d.id,
             id_tipo_gasto: d.expenseType,
@@ -245,21 +223,26 @@ const ExpenseEdit = () => {
             id_categoria_mantenimiento: d.category || null,
             id_subcategoria_mantenimiento: d.subcategory || null
         }));
-        fd.append("detalles", JSON.stringify(detailsToSend));
-        
-        if (deletedDetails.length) fd.append("eliminados", JSON.stringify(deletedDetails));
-        if (deletedFiles.length) fd.append("archivos_eliminados", JSON.stringify(deletedFiles));
 
-        files.facturasPdf.filter(f => f instanceof File).forEach(f => fd.append("facturaPdf[]", f));
-        if (files.ticketJpg instanceof File) fd.append("ticketJpg", files.ticketJpg);
+        const facturasNuevas = files.facturasPdf.filter(f => f instanceof File);
 
-        const res = await fetch(`${apiHost}/save_expense.php`, { method: "POST", body: fd });
-        const json = await res.json();
-
-        if (json.status === "success") {
-            notify.exito("Gasto actualizado");
-            navigate('/admin-gastos-generales');
-        } else throw new Error(json.message);
+        await actualizarGasto({
+            id_gasto,
+            pais: country?.value || '',
+            fecha_gasto: aTextoFecha(expenseDate),
+            moneda: esMXN ? 'MXN' : 'USD',
+            monto_total: totalAmount,
+            ...(originalAmount !== '' && originalAmount !== null ? { cantidad_original: originalAmount } : {}),
+            ...(esMXN && exchangeRate ? { tipo_cambio: exchangeRate } : {}),
+            id_usuario: user?.id,
+            detalles: detailsToSend,
+            ...(deletedDetails.length ? { eliminados: deletedDetails } : {}),
+            ...(deletedFiles.length ? { archivos_eliminados: deletedFiles } : {}),
+            ...Object.fromEntries(facturasNuevas.map((f, i) => [`facturaPdf[${i}]`, f])),
+            ...(files.ticketJpg instanceof File ? { ticketJpg: files.ticketJpg } : {}),
+        });
+        notify.exito("Gasto actualizado");
+        navigate('/admin-gastos-generales');
 
       } catch (err) {
           notify.error(mensajeDeError(err));

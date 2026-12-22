@@ -1,100 +1,73 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ENDPOINTS, post, postLista } from "../../../shared/api"
-import { normalizarReparaciones } from "../model/reparacion"
+import { ENDPOINTS, postExito, postLista } from "../../../shared/api"
+import { TIMEOUT_ENVIO_MS } from "../../../shared/config/env"
 
 /**
- * Llave de caché de las reparaciones en ruta.
- *
- * @type {Array.<string>}
- */
-export const LLAVE_REPARACIONES = ["reparaciones-ruta"]
-
-/**
- * Trae todas las reparaciones en ruta con sus documentos.
+ * Todas las reparaciones en ruta, como las entrega la API.
  *
  * @endpoint POST roadside_repairs.php · op=getAll
- * @param {object} [opciones] Ajustes de la petición.
- * @param {AbortSignal} [opciones.signal] Señal de cancelación.
- * @returns {Promise.<Array>} Las reparaciones normalizadas.
- * @throws {ApiError} Si la API falla.
+ * @returns {Promise.<Array>} Los registros.
+ * @throws {ApiError} Si la petición falla.
  */
-export async function obtenerReparaciones(opciones = {}) {
-  const filas = await postLista(ENDPOINTS.reparacionesRuta, "getAll", { signal: opciones.signal })
-  const { reparaciones, descartados } = normalizarReparaciones(filas)
-
-  if (descartados > 0) {
-    console.warn(`roadside_repairs.php#getAll descartó ${descartados} reparación(es).`)
-  }
-
-  return reparaciones
+export function obtenerReparaciones() {
+  return postLista(ENDPOINTS.reparacionesRuta, "getAll")
 }
 
 /**
- * Guarda una reparación, nueva o existente.
+ * Los camiones que se pueden elegir en el formulario.
  *
- * **`fecha_suceso` solo viaja si trae valor.** El UPDATE del backend solo toca la
- * columna si el campo llegó en el POST, para que un cliente que no la mande —la
- * app móvil, por ejemplo— no borre la fecha que ya estaba.
+ * @endpoint POST roadside_repairs.php · op=get_trucks
+ * @returns {Promise.<Array>} Los camiones.
+ * @throws {ApiError} Si la petición falla.
+ */
+export function obtenerCamiones() {
+  return postLista(ENDPOINTS.reparacionesRuta, "get_trucks")
+}
+
+/**
+ * Los viajes cuyo número coincide con lo escrito.
+ *
+ * @endpoint POST roadside_repairs.php · op=get_trips
+ * @param {string} texto Lo que se escribió.
+ * @returns {Promise.<Array>} Los viajes.
+ * @throws {ApiError} Si la petición falla.
+ */
+export function buscarViajes(texto) {
+  return postLista(ENDPOINTS.reparacionesRuta, "get_trips", { payload: { search: texto } })
+}
+
+/**
+ * Guarda una reparación, nueva o existente, con sus documentos.
  *
  * @endpoint POST roadside_repairs.php · op=save
- * @param {object} datos Los campos de la reparación.
+ * @param {object} datos Datos del guardado.
+ * @param {object} datos.reparacion Los campos del formulario; lo vacío viaja en blanco.
+ * @param {Array.<File>} datos.archivos Los documentos nuevos.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza la operación.
  */
-export function guardarReparacion(datos) {
-  const { fecha_suceso: fechaSuceso, ...resto } = datos
-  return post(ENDPOINTS.reparacionesRuta, "save", {
-    ...resto,
-    ...(fechaSuceso ? { fecha_suceso: fechaSuceso } : {}),
-  })
+export function guardarReparacion({ reparacion, archivos }) {
+  const campos = Object.entries(reparacion).filter(([campo]) => campo !== "documentos")
+  return postExito(
+    ENDPOINTS.reparacionesRuta,
+    "save",
+    {
+      ...Object.fromEntries(campos.map(([campo, valor]) => [campo, valor ?? ""])),
+      ...Object.fromEntries(archivos.map((archivo, i) => [`invoices[${i}]`, archivo])),
+    },
+    { timeoutMs: TIMEOUT_ENVIO_MS },
+  )
 }
 
 /**
- * Elimina un documento adjunto de una reparación.
+ * Quita un documento adjunto.
  *
  * @endpoint POST roadside_repairs.php · op=delete_doc
- * @param {string} documentoId Documento a borrar.
+ * @param {object} datos Datos del documento.
+ * @param {string} datos.documentoId El documento.
+ * @param {string} datos.registroId El registro al que pertenece.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza la operación.
  */
-export function eliminarDocumento(documentoId) {
-  return post(ENDPOINTS.reparacionesRuta, "delete_doc", { id_documento: documentoId })
-}
-
-/**
- * Reparaciones en ruta, cacheadas.
- *
- * @returns {object} El resultado de `useQuery`.
- */
-export function useReparaciones() {
-  return useQuery({
-    queryKey: LLAVE_REPARACIONES,
-    queryFn: ({ signal }) => obtenerReparaciones({ signal }),
-  })
-}
-
-/**
- * Guarda una reparación y refresca la lista.
- *
- * @returns {object} El resultado de `useMutation`.
- */
-export function useGuardarReparacion() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: guardarReparacion,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_REPARACIONES }),
-  })
-}
-
-/**
- * Elimina un documento y refresca la lista.
- *
- * @returns {object} El resultado de `useMutation`.
- */
-export function useEliminarDocumentoReparacion() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: eliminarDocumento,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_REPARACIONES }),
-  })
+export function eliminarDocumento({ documentoId, registroId }) {
+  return postExito(ENDPOINTS.reparacionesRuta, "delete_doc", { id_doc: documentoId, id_reparacion: registroId })
 }

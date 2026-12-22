@@ -26,14 +26,10 @@ import {
   Close as CloseIcon,
 } from '../../../shared/ui/iconos';
 
-import ModalArchivo from '../../../components/ModalArchivo';
+import ModalArchivo from '../../../shared/ui/ModalArchivo';
 
-import useFetchSubcategories from '../../../hooks/expense_hooks/useFetchSubcategories';
-import useFetchCategories from '../../../hooks/expense_hooks/useFetchCategories';
-import useFetchExpenseTypes from '../../../hooks/expense_hooks/useFetchExpenseTypes';
-import useFetchExchangeRate from '../../../hooks/useFetchExchangeRate';
-import { useAuthStore } from '../../../store/useAuthStore';
-import FieldLabel from '../../../components/Gastos/FieldLabel';
+import { useAuthStore } from '../../../entities/session';
+import FieldLabel from '../../../shared/ui/FieldLabel';
 import {
     SECTION_LABEL_SX, CARD_SX, DARK_BTN_SX, GHOST_BTN_SX, INPUT_SX,
     DATEPICKER_CSS, money,
@@ -41,10 +37,10 @@ import {
 import { COLOR } from '../../../shared/ui/tokens';
 import { archivosDelEvento, GRUPOS_ARCHIVO } from '../../../shared/security';
 import { SelectorBusqueda, CampoFecha, aTextoFecha, notify } from '../../../shared/ui';
-import { faltaSubcategoria } from '../../../entities/expense';
+import {
+    capturarGasto, faltaSubcategoria, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
+} from '../../../entities/expense';
 import { mensajeDeError } from '../../../shared/api'
-
-const apiHost = import.meta.env.VITE_API_HOST;
 
 /**
  * Alta de un gasto general, con sus renglones y sus archivos.
@@ -197,12 +193,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         setSaving(true);
         
         const isMX = country && country.value === 'MX';
-        const apiFormData = new FormData();
-        
-        files.facturasPdf.forEach(f => apiFormData.append('factura_pdf_file[]', f));
-        if (files.ticketJpg) apiFormData.append('ticket_jpg_file', files.ticketJpg);
-
-        const generalData = {
+        const generales = {
             fecha_gasto: aTextoFecha(expenseDate),
             fecha_ticket: aTextoFecha(ticketDate),
             pais: country?.value,
@@ -212,9 +203,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             tipo_cambio: isMX ? exchangeRate : '',
             id_usuario: id
         };
-        apiFormData.append('generalData', JSON.stringify(generalData));
-
-        const detailsData = expenseDetails.map(detail => ({
+        const renglones = expenseDetails.map(detail => ({
             id_tipo_gasto: detail.expenseType,
             id_articulo: detail.itemId,
             descripcion_articulo: detail.itemDescription,
@@ -223,19 +212,11 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             id_categoria_mantenimiento: detail.category || null,
             id_subcategoria_mantenimiento: detail.subcategory || null,
         }));
-        apiFormData.append('detailsData', JSON.stringify(detailsData));
-        apiFormData.append('op', 'Alta');
 
         try {
-            const res = await fetch(`${apiHost}/save_expense.php`, { method: 'POST', body: apiFormData });
-            const result = await res.json();
-            
-            if (result.status === 'success') {
-                notify.discreto('Gasto guardado');
-                onSuccess();
-            } else {
-                throw new Error(result.message);
-            }
+            await capturarGasto({ generales, renglones, facturas: files.facturasPdf, ticket: files.ticketJpg });
+            notify.discreto('Gasto guardado');
+            onSuccess();
         } catch (err) {
             notify.error(mensajeDeError(err));
         } finally {

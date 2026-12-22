@@ -4,17 +4,26 @@ La creación y edición de viajes desde despacho: la configuración común (paí
 
 ## Contenido
 
+- `model/variantes.js` — `VARIANTES_FORMULARIO`, `faltanteDeEtapas`
 - `ui/FormulariosViaje.jsx` — `FormulariosViaje`
 - `ui/PanelConfiguracionViaje.jsx` — `PanelConfiguracionViaje`
+- `ui/formulario/DocButton.jsx` — `DocButton`
+- `ui/formulario/EtapaConCarga.jsx` — `EtapaConCarga`
+- `ui/formulario/FormularioViaje.jsx` — `FormularioViaje`
+- `ui/formulario/StopsSection.jsx` — `StopsSection`
+- `ui/formulario/TripResources.jsx` — `TripResources`
+- `ui/formulario/TripStageItem.jsx` — `TripStageItem`
 
 ## Cómo funciona
 
 - `PanelConfiguracionViaje` es el mismo para crear y para editar.
-- `FormulariosViaje` elige el formulario según el país del viaje; los formularios en sí siguen en `components/` (`TripFormMX`, `TripFormUSA`, `BorderCrossingFormNew2`).
+- Hay **un solo formulario** (`FormularioViaje`) para el cruce, el viaje normal de EUA y el de México. En qué cambia cada uno —documentos, textos, tipo de etapa, si exige la ruta en vacío— está en `VARIANTES_FORMULARIO` (`model/variantes.js`).
+- `FormulariosViaje` elige la variante según el país y la pestaña, y la usa como `key`: cambiar de pestaña empieza un formulario limpio.
+- El gasto de un DTOPS lo compone la página con `features/gasto-dtops`; el formulario solo avisa que se subió (`onDocumentoSubido`).
 
 ## Pendiente
 
-- Los formularios de viaje siguen en la estructura vieja; migrarlos es el siguiente paso de este módulo.
+- `FormularioViaje` maneja su estado con `useState`; falta bajarlo a un controlador.
 
 ## Quién lo usa
 

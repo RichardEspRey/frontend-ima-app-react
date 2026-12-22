@@ -4,7 +4,7 @@ El inventario del taller: refacciones y consumibles con su categoría y existenc
 
 ## Contenido
 
-- `api/inventario.js` — `obtenerInventario`, `useInventario`
+- `api/inventario.js` — `LLAVE_INVENTARIO`, `obtenerInventario`
 - `model/articulo.js` — `esquemaArticulo`, `normalizarArticulos`, `sinNombre`, `estaAgotado`, `agruparPorCategoria`
 
 Pruebas: `articulo.test.js`.
@@ -21,10 +21,6 @@ Pruebas: `articulo.test.js`.
 - Hay artículos sin nombre en la base: se marcan (`sinNombre`) para poder limpiarlos sin esconder sus existencias.
 - El gasto que nace de una orden de servicio no alimenta el inventario (`omitir_inventario`).
 
-## Pendiente
-
-- `features/service-order/ui/TablaInventario.jsx` pide `inventory.php` con `fetch`. Conectarla a esta entidad es parte del incremento de su módulo: ver `docs/refactor/PENDIENTES.md`.
-
 ## Quién lo usa
 
-**Nadie.** Ver *Pendiente*.
+`features/service-order`

@@ -5,23 +5,27 @@ Expense Manager: la tabla de gastos generales con sus filtros, su orden y el alt
 ## Contenido
 
 - `estilos.js` — `DATEPICKER_CSS`, `money`, `moneyMXN`
+- `ui/ExpenseTypeChart.jsx` — `ExpenseTypeChart`
 - `ui/FiltrosGastos.jsx` — `FiltrosGastos`
-- `ui/ModalNuevoGasto.jsx`
+- `ui/GastoRow.jsx` — `GastoRow`
+- `ui/ModalNuevoGasto.jsx` — `ExpenseModal`
+- `ui/SolicitarEliminacionDialog.jsx` — `SolicitarEliminacionDialog`
+- `ui/SolicitudesEliminacion.jsx` — `SolicitudesEliminacion`
 - `ui/TablaGastos.jsx` — `TablaGastos`
 
 ## Cómo funciona
 
 - El filtrado, el orden y los totales son reglas de `entities/expense`; aquí solo se pintan.
-- Los filtros sobreviven a la navegación en `store/useGastosFiltrosStore.js`.
+- Los filtros sobreviven a la navegación en `entities/expense` (`useGastosFiltrosStore`).
 
 ## Pendiente
 
-- `ModalNuevoGasto.jsx` tiene `fetch` propio y pasa de 550 líneas.
+- `ModalNuevoGasto.jsx` pasa de 550 líneas.
 - `estilos.js` exporta formatos de dinero que deberían vivir en `shared/lib/formato.js`.
 
 ## Quién lo usa
 
-`components/GastoRow.jsx`, `pages/gastos`
+`pages/gastos`
 
 ## Solicitudes de eliminación (2026-12-18)
 

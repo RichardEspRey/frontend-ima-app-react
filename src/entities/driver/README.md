@@ -6,8 +6,6 @@ Los conductores activos, para los selectores de los formularios de viaje.
 
 - `api/conductores.js` — `obtenerConductoresActivos`, `useConductoresActivos`
 
-Sin pruebas: no tiene reglas propias, solo peticiones.
-
 ## Endpoints que consume
 
 | Endpoint | op | Función |
@@ -21,4 +19,4 @@ Sin pruebas: no tiene reglas propias, solo peticiones.
 
 ## Quién lo usa
 
-`components/BorderCrossingFormNew2.jsx`, `components/TripFormMX.jsx`, `components/TripFormUSA.jsx`, `features/access-manager`, `features/trip-edit`, `pages/accesos`
+`features/access-manager`, `features/dispatch`, `features/maintenance`, `features/trip-edit`, `pages/accesos`

@@ -157,59 +157,23 @@ toca la fase 3.
 
 ---
 
-## 4 · Entidades construidas que ninguna pantalla usa — 2 de 8 hechas
+## 4 · Entidades que ninguna pantalla usa — HECHO
 
-**Medido el 2026-10-05** con `npm run estandar:medir`, sección 2.
-
-Los incrementos 9a, 9b, 9c, 10 y 11 crearon la entidad —esquema, reglas, peticiones, hooks y
-pruebas— pero las pantallas siguieron con su propio `fetch`. El resultado es lo peor de los
-dos mundos: el código nuevo existe, se mantiene y se prueba, y la pantalla no se beneficia
-de nada (ni caché, ni cancelación, ni validación, ni reintento).
-
-| Entidad | Pantallas que deberían usarla | Lo que hoy hacen |
-|---|---|---|
-| ~~`autonomy`~~ | `pages/mantenimientos/AutonomiaPage.jsx` | **Hecho el 2026-10-06**: `features/autonomia` |
-| `finance` | `pages/finanzas/FinanzasPage.jsx`, `PagosConductoresPage.jsx`, `TarifasConductorPage.jsx` | `fetch` a `formularios.php` |
-| `ifta` | `pages/safety/IftaPage.jsx` | `fetch` a `IFTA.php` |
-| `inspection` | `features/inspections/ui/TablaInspecciones.jsx`, `InspeccionModal.jsx` | `fetch` a `inspecciones.php` |
-| `inventory` | `features/service-order/ui/TablaInventario.jsx` | `fetch` a `inventory.php` |
-| `roadside-repair` | `features/inspections/ui/TablaReparaciones.jsx`, `ReparacionModal.jsx` | `fetch` a `roadside_repairs.php` |
-| ~~`safety`~~ | `pages/safety/SafetyPage.jsx` | **Hecho el 2026-10-06**: `features/safety`. Los modales de subida siguen con `fetch` propio |
-| `tuning` | `pages/mantenimientos/AfinacionesPage.jsx`, `AfinacionesHistorialPage.jsx` | `fetch` a `afinaciones.php` |
-
-`service-order` está a medias: `TablaOrdenes.jsx` usa sus reglas (`nombreUnidad`,
-`etiquetaUnidad`) pero no `useOrdenes`.
-
-### Cómo hacerlo
-
-Por pantalla, siguiendo `docs/CREAR-UNA-PANTALLA.md` desde el paso 6: un controlador en la
-feature que use el hook de la entidad, la interfaz que solo pinta, y la página que compone.
-**Comparar contra la pantalla vieja en `Emiliano`** antes de dar por bueno el cambio: la
-entidad se escribió contra la API real, pero nadie la ha visto pintada.
-
-Orden propuesto, de menor a mayor riesgo: ~~`autonomy` y `safety`~~ (hechas) → `ifta` → `inventory` → `tuning` → `finance` → `inspection` y `roadside-repair` (modales con
-guardado y archivos).
-
-**Esfuerzo:** de medio día (autonomía) a dos días (inspecciones) por pantalla.
+**Resuelto el 2026-12-21.** Todas las pantallas piden y guardan por su entidad. Al conectarlas
+aparecieron tres funciones que nadie usaba y mandaban campos equivocados: los cobros y las
+tarifas en `data` en vez de `items`, y el borrado de documentos con `id_documento` en vez de
+`id_doc` más su registro. Quedaron como las manda `Emiliano`, y `src/test/contratoApi.test.js`
+fija los campos de cada guardado.
 
 ---
 
-## 5 · Los otros `fetch` de la zona nueva
+## 5 · `fetch` directo — HECHO
 
-Además de los ocho anteriores, quedan con `fetch` propio: `MargenPage`, `ResiduosPage` y
-`TicketPagoPage` (finanzas), `CotizadorPage`, `NuevaOrdenPage` e
-`InspeccionFinalPage` (mantenimiento), `ExpenseManagerPage`, `EditarGastoGeneralPage` y
-`ModalNuevoGasto` (gastos). Para estas **no** existe la petición en una entidad: hay que
-escribirla.
+**Resuelto el 2026-12-21**: eran 78 llamadas. Quedan solo las que van a servicios públicos: el
+tipo de cambio (`useFetchExchangeRate`) y las rutas del mapa (`entities/tracking/api/geo.js`).
 
-~~`EditarOrdenPage`~~: **hecha el 2026-10-21**. Carga con `useOrden` (`mtto.php · getOrden`),
-guarda con `useActualizarOrden` y pide los camiones con `useCamionesDeOrden`.
-
-`entities/tracking/api/geo.js` también usa `fetch`, pero contra servicios públicos de mapas,
-no contra la API de IMA. Es una excepción consciente.
-
-En la estructura vieja (`components/`, `hooks/`) quedan 13 archivos más; se resuelven al
-migrar cada uno.
+Lo que sigue en esas pantallas: varias todavía guardan la lista en `useState` en lugar de usar
+un hook con caché, y pasan de 250 líneas. Se baja a un controlador al tocar cada una.
 
 ---
 

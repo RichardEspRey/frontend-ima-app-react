@@ -1,5 +1,5 @@
 import { SesionProvider } from "../../shared/auth"
-import { useAuthStore } from "../../store/useAuthStore"
+import { useAuthStore } from "../../entities/session"
 
 /**
  * Conecta la sesión guardada en zustand con `shared/auth`.

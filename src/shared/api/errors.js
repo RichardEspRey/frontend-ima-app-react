@@ -107,3 +107,11 @@ export function mensajeDeError(error, general = MENSAJE_GENERAL) {
   if (!error?.message || ERRORES_DE_CODIGO.has(error.name) || esCancelacion(error)) return general
   return error.message
 }
+
+/**
+ * Si el fallo fue un «no» de la API y no un problema de conexión.
+ *
+ * @param {*} error Lo que se lanzó.
+ * @returns {boolean} `true` si la API contestó que no se pudo.
+ */
+export const esRechazoDeApi = (error) => error instanceof ApiError && error.causa === CAUSA_ERROR.NEGOCIO

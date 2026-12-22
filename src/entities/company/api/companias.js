@@ -60,3 +60,22 @@ export function useCrearCompania() {
     onSuccess: () => cliente.invalidateQueries({ queryKey: ["companias"] }),
   })
 }
+
+/**
+ * Guarda el nombre y la dirección con que se le factura a una compañía.
+ *
+ * @endpoint POST companies.php · op=save_company_invoice_info
+ * @param {object} datos Datos de facturación.
+ * @param {string} datos.companiaId La compañía.
+ * @param {string} datos.nombre Nombre para la factura.
+ * @param {string} datos.direccion Dirección para la factura.
+ * @returns {Promise.<object>} La respuesta de la API.
+ * @throws {ApiError} Si la API rechaza la operación.
+ */
+export function guardarDatosDeFactura({ companiaId, nombre, direccion }) {
+  return post(ENDPOINTS.companies, "save_company_invoice_info", {
+    company_id: companiaId,
+    nombre_factura: nombre,
+    direccion,
+  })
+}

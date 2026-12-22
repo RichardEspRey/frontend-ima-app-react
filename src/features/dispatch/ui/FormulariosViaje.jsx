@@ -1,8 +1,7 @@
 import { Alert, Box, Paper } from "../../../shared/ui/piezas"
 
-import BorderCrossingFormNew2 from "../../../components/BorderCrossingFormNew2"
-import TripFormMX from "../../../components/TripFormMX"
-import TripFormUSA from "../../../components/TripFormUSA"
+import { VARIANTES_FORMULARIO } from "../model/variantes"
+import { FormularioViaje } from "./formulario/FormularioViaje"
 import { PAIS } from "../../../entities/dispatch"
 import { Pestanas } from "../../../shared/ui"
 
@@ -18,14 +17,17 @@ import { Pestanas } from "../../../shared/ui"
  * @param {number} props.pestana Índice de la pestaña activa.
  * @param {Function} props.onPestanaChange Recibe el índice elegido.
  * @param {object} props.propsFormulario Lo que se pasa al formulario que se dibuje.
+ * @param {Function} [props.onDocumentoDeCruce] Recibe cada documento que se sube en un cruce.
  * @returns {object} Las pestañas y el formulario activo.
  */
-export function FormulariosViaje({ pais, pestana, onPestanaChange, propsFormulario }) {
+export function FormulariosViaje({ pais, pestana, onPestanaChange, propsFormulario, onDocumentoDeCruce }) {
   if (!pais) return <Alert severity="info">Selecciona un país para comenzar.</Alert>
 
-  const esCruce = pais === PAIS.USA && pestana === 0
-  const esNormalUSA = pais === PAIS.USA && pestana === 1
-  const esNormalMX = pais === PAIS.MEXICO && pestana === 0
+  const { key: version, ...resto } = propsFormulario
+  const variante =
+    pais === PAIS.MEXICO
+      ? pestana === 0 && VARIANTES_FORMULARIO.NORMAL_MX
+      : pais === PAIS.USA && [VARIANTES_FORMULARIO.CRUCE, VARIANTES_FORMULARIO.NORMAL_USA][pestana]
 
   return (
     <Box>
@@ -40,9 +42,14 @@ export function FormulariosViaje({ pais, pestana, onPestanaChange, propsFormular
         />
       </Paper>
 
-      {esCruce && <BorderCrossingFormNew2 {...propsFormulario} />}
-      {esNormalUSA && <TripFormUSA {...propsFormulario} />}
-      {esNormalMX && <TripFormMX {...propsFormulario} />}
+      {variante && (
+        <FormularioViaje
+          key={`${variante.clave}-${version}`}
+          {...resto}
+          variante={variante}
+          onDocumentoSubido={variante.esCruce ? onDocumentoDeCruce : undefined}
+        />
+      )}
     </Box>
   )
 }

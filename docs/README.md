@@ -46,13 +46,8 @@ qué endpoints consume, sus reglas de negocio y quién la usa.
 
 ## Estado del proyecto
 
-El código está en pleno refactor por incrementos. Conviven dos estructuras:
-
-- **`src/screens/`, `src/components/`** — estructura antigua, se va vaciando.
-- **`src/{app,pages,features,entities,shared}/`** — estructura destino.
-
-El linter conoce la diferencia: en la estructura nueva, JSDoc y las reglas de dependencia
-son **error**; en la vieja son **warning**. Un módulo que se migra ya no puede regresar.
+Todo el código vive en `src/{app,pages,features,entities,shared}/`. La estructura antigua se
+terminó de vaciar el 2026-12-21. El linter exige JSDoc y las reglas de dependencia entre capas.
 
 ## Comandos
 

@@ -1,121 +1,87 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ENDPOINTS, post, postLista } from "../../../shared/api"
-import { normalizarInspecciones } from "../model/inspeccion"
+import { ENDPOINTS, postExito, postLista } from "../../../shared/api"
+import { TIMEOUT_ENVIO_MS } from "../../../shared/config/env"
 
 /**
- * Llave de caché de las inspecciones.
- *
- * @type {Array.<string>}
- */
-export const LLAVE_INSPECCIONES = ["inspecciones"]
-
-/**
- * Trae todas las inspecciones con sus reportes y documentos.
- *
- * Los reportes llegan ya parseados en `reportes`; el campo `reportes_json` es la
- * misma información como cadena y no hace falta tocarlo.
+ * Todas las inspecciones, como las entrega la API.
  *
  * @endpoint POST inspecciones.php · op=getAll
- * @param {object} [opciones] Ajustes de la petición.
- * @param {AbortSignal} [opciones.signal] Señal de cancelación.
- * @returns {Promise.<Array>} Las inspecciones normalizadas.
- * @throws {ApiError} Si la API falla.
+ * @returns {Promise.<Array>} Los registros.
+ * @throws {ApiError} Si la petición falla.
  */
-export async function obtenerInspecciones(opciones = {}) {
-  const filas = await postLista(ENDPOINTS.inspecciones, "getAll", { signal: opciones.signal })
-  const { inspecciones, descartados } = normalizarInspecciones(filas)
-
-  if (descartados > 0) {
-    console.warn(`inspecciones.php#getAll descartó ${descartados} inspección(es).`)
-  }
-
-  return inspecciones
+export function obtenerInspecciones() {
+  return postLista(ENDPOINTS.inspecciones, "getAll")
 }
 
 /**
- * Guarda una inspección, nueva o existente.
+ * Los camiones que se pueden elegir en el formulario.
  *
- * @endpoint POST inspecciones.php · op=save
- * @param {object} datos Los campos de la inspección.
- * @returns {Promise.<object>} La respuesta de la API.
- * @throws {ApiError} Si la API rechaza la operación.
+ * @endpoint POST inspecciones.php · op=get_trucks
+ * @returns {Promise.<Array>} Los camiones.
+ * @throws {ApiError} Si la petición falla.
  */
-export function guardarInspeccion(datos) {
-  return post(ENDPOINTS.inspecciones, "save", datos)
+export function obtenerCamiones() {
+  return postLista(ENDPOINTS.inspecciones, "get_trucks")
 }
 
 /**
- * Trae el catálogo de descripciones de violación.
+ * Los viajes cuyo número coincide con lo escrito.
+ *
+ * @endpoint POST inspecciones.php · op=get_trips
+ * @param {string} texto Lo que se escribió.
+ * @returns {Promise.<Array>} Los viajes.
+ * @throws {ApiError} Si la petición falla.
+ */
+export function buscarViajes(texto) {
+  return postLista(ENDPOINTS.inspecciones, "get_trips", { payload: { search: texto } })
+}
+
+/**
+ * Las descripciones de violación ya usadas, para sugerirlas.
  *
  * @endpoint POST inspecciones.php · op=get_descriptions
- * @param {object} [opciones] Ajustes de la petición.
- * @param {AbortSignal} [opciones.signal] Señal de cancelación.
- * @returns {Promise.<Array>} Las descripciones.
- * @throws {ApiError} Si la API falla.
+ * @returns {Promise.<Array.<string>>} Las descripciones.
+ * @throws {ApiError} Si la petición falla.
  */
-export function obtenerDescripciones(opciones = {}) {
-  return postLista(ENDPOINTS.inspecciones, "get_descriptions", { signal: opciones.signal })
+export async function obtenerDescripciones() {
+  const filas = await postLista(ENDPOINTS.inspecciones, "get_descriptions")
+  return filas.map((fila) => fila.descripcion)
 }
 
 /**
- * Elimina un documento adjunto de una inspección.
+ * Guarda una inspección, nueva o existente, con sus reportes y sus documentos.
  *
- * @endpoint POST inspecciones.php · op=delete_doc
- * @param {string} documentoId Documento a borrar.
+ * @endpoint POST inspecciones.php · op=save
+ * @param {object} datos Datos del guardado.
+ * @param {object} datos.inspeccion Los campos del formulario; lo vacío viaja en blanco.
+ * @param {Array} datos.reportes Las violaciones reportadas.
+ * @param {Array.<File>} datos.archivos Los documentos nuevos.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza la operación.
  */
-export function eliminarDocumento(documentoId) {
-  return post(ENDPOINTS.inspecciones, "delete_doc", { id_documento: documentoId })
+export function guardarInspeccion({ inspeccion, reportes, archivos }) {
+  const campos = Object.entries(inspeccion).filter(([campo]) => !["trip_number_search", "documentos"].includes(campo))
+  return postExito(
+    ENDPOINTS.inspecciones,
+    "save",
+    {
+      ...Object.fromEntries(campos.map(([campo, valor]) => [campo, valor ?? ""])),
+      reportes,
+      ...Object.fromEntries(archivos.map((archivo, i) => [`invoices[${i}]`, archivo])),
+    },
+    { timeoutMs: TIMEOUT_ENVIO_MS },
+  )
 }
 
 /**
- * Inspecciones, cacheadas.
+ * Quita un documento adjunto.
  *
- * @returns {object} El resultado de `useQuery`.
+ * @endpoint POST inspecciones.php · op=delete_doc
+ * @param {object} datos Datos del documento.
+ * @param {string} datos.documentoId El documento.
+ * @param {string} datos.registroId El registro al que pertenece.
+ * @returns {Promise.<object>} La respuesta de la API.
+ * @throws {ApiError} Si la API rechaza la operación.
  */
-export function useInspecciones() {
-  return useQuery({
-    queryKey: LLAVE_INSPECCIONES,
-    queryFn: ({ signal }) => obtenerInspecciones({ signal }),
-  })
-}
-
-/**
- * Catálogo de descripciones. Se cachea más tiempo: cambia poco.
- *
- * @returns {object} El resultado de `useQuery`.
- */
-export function useDescripciones() {
-  return useQuery({
-    queryKey: ["inspecciones", "descripciones"],
-    queryFn: ({ signal }) => obtenerDescripciones({ signal }),
-    staleTime: 30 * 60 * 1000,
-  })
-}
-
-/**
- * Guarda una inspección y refresca la lista.
- *
- * @returns {object} El resultado de `useMutation`.
- */
-export function useGuardarInspeccion() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: guardarInspeccion,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_INSPECCIONES }),
-  })
-}
-
-/**
- * Elimina un documento y refresca la lista.
- *
- * @returns {object} El resultado de `useMutation`.
- */
-export function useEliminarDocumentoInspeccion() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: eliminarDocumento,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_INSPECCIONES }),
-  })
+export function eliminarDocumento({ documentoId, registroId }) {
+  return postExito(ENDPOINTS.inspecciones, "delete_doc", { id_doc: documentoId, id_inspeccion: registroId })
 }

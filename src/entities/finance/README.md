@@ -4,11 +4,17 @@ Finanzas de los viajes: lo que se cobra por etapa, los pagos pendientes a conduc
 
 ## Contenido
 
-- `api/finanzas.js` — `obtenerViajesFinanzas`, `obtenerPagosConductores`, `obtenerTarifasConductor`, `guardarTarifasConductor`, `registrarCobrosEtapas`, `useViajesFinanzas`… (10)
-- `model/margen.js` — `MESES_CORTOS`, `mesesMoviles`, `margenPorMes`, `estadoDeDestino`, `datosGoingUp`, `millasPracticasTotales`… (11)
-- `model/finanzas.js` — `METODOS_PAGO`, `ESTADO_COBRO`, `ETIQUETA_COBRO`, `ESTADO_PAGO_CONDUCTOR`, `esquemaEtapa`, `esquemaViajeFinanzas`… (16)
+- `api/finanzas.js` — `LLAVE_FINANZAS`, `obtenerViajesFinanzas`, `useViajesFinanzas`, `obtenerFilasVentas`, `obtenerCompaniasVentas`, `registrarCobrosEtapas`, `obtenerCostosDeViajes`
+- `api/pagosConductor.js` — `obtenerPagosConductores`, `marcarTicketPagado`, `avisarAConductor`, `obtenerTarifasConductor`, `guardarTarifasConductor`, `obtenerTicketPago`, `autorizarTicketPago`
+- `api/trayectos.js` — `LLAVE_TRAYECTOS`, `obtenerTrayectos`, `obtenerDatosPagos`, `guardarTrayecto`, `crearTrayectosSinMonto`, `autorizarPagoPorTrayecto`, `useTrayectos`, `useDatosPagos`… (11)
+- `model/cobranza.js` — `money`, `getTripStatusSummary`, `countCriticalStages`, `validateStage`, `buildPayloadItem`, `collectDirtyStages`
+- `model/estatusCobro.js` — `PAYMENT_METHODS`, `STATUS_OPTIONS`
+- `model/finanzas.js` — `METODOS_PAGO`, `ESTADO_COBRO`, `ETIQUETA_COBRO`, `ESTADO_PAGO_CONDUCTOR`, `esquemaEtapa`, `esquemaViajeFinanzas`, `esquemaPagoConductor`, `esquemaTarifaConductor`… (16)
+- `model/margen.js` — `MESES_CORTOS`, `mesesMoviles`, `margenPorMes`, `estadoDeDestino`, `datosGoingUp`, `millasPracticasTotales`, `porMilla`, `valorMostrado`… (11)
+- `model/trayectos.js` — `PAIS`, `PERMISO_PAGOS`, `paisesPermitidos`, `esquemaTrayecto`, `esquemaViajePago`, `esquemaAsignacionTrayecto`, `pesos`, `clavePago`… (12)
+- `model/ventas.js` — `fechaDeFinalizacion`, `finalizacionDeViaje`, `fechaCorta`, `etapasQueCoinciden`, `recortarViaje`, `totalesDeVentas`, `pideFechaDePago`, `fechaDePagoValida`… (11)
 
-Pruebas: `finanzas.test.js`, `margen.test.js`.
+Pruebas: `finanzas.test.js`, `margen.test.js`, `trayectos.test.js`, `ventas.test.js`.
 
 ## Endpoints que consume
 
@@ -23,6 +29,13 @@ Pruebas: `finanzas.test.js`, `margen.test.js`.
 | `pagos_mx.php` | `getDatosPagos` | `obtenerDatosPagos()` |
 | `pagos_mx.php` | `guardarTrayecto` | `guardarTrayecto()` |
 | `pagos_mx.php` + `formularios.php` | `asignarTrayecto` + `send_ticket_pago` | `autorizarPagoPorTrayecto()` |
+| `formularios.php` | `get_all_companies` | `obtenerCompaniasVentas()` |
+| `trips.php` | `residuo_trip` | `obtenerCostosDeViajes()` |
+| `formularios.php` | `update_ticket_pago` | `marcarTicketPagado()` |
+| `Mobile.php` | `send_push` | `avisarAConductor()` |
+| `formularios.php` | `get_ticket_pago` | `obtenerTicketPago()` |
+| `formularios.php` | `send_ticket_pago` | `autorizarTicketPago()` |
+| `pagos_mx.php` | `asignarTrayecto` | `autorizarPagoPorTrayecto()` |
 
 ## Reglas de negocio
 
@@ -33,11 +46,6 @@ Pruebas: `finanzas.test.js`, `margen.test.js`.
 - Broker y estado de Margen salen de la etapa **Going Up** (`travel_direction`); el estado se lee del destino escrito a mano. Las millas prácticas suman todas las etapas, vacías incluidas, y la vista por milla divide los montos entre ellas (`datosGoingUp`, `millasPracticasTotales`, `porMilla`).
 - Los cobros y las tarifas se guardan en lote (`I_pago_stage_bulk`, `I_update_millasDriverBulk`).
 
-## Pendiente
-
-- `pages/finanzas/FinanzasPage.jsx`, `PagosConductoresPage.jsx` y `TarifasConductorPage.jsx` piden `formularios.php` con `fetch`. Conectarla a esta entidad es parte del incremento de su módulo: ver `docs/refactor/PENDIENTES.md`.
-
 ## Quién lo usa
 
-- `pages/finanzas/MargenPage.jsx` — `useViajesFinanzas`: el Total Tarifa de Margen es el Total Rate de Ventas.
-- `features/margen` — `mesesMoviles`, `margenPorMes`.
+`features/fecha-de-pago`, `features/margen`, `features/pagos-mx`, `features/ventas`, `pages/finanzas`

@@ -10,15 +10,22 @@ El Administrador de viajes: la tabla de viajes por pestaña con sus filtros, la 
 - `ui/ModalFinalizarViaje.jsx` — `ModalFinalizarViaje`
 - `ui/ModalProgramacion.jsx` — `ModalProgramacion`
 - `ui/ModalStatusCaja.jsx` — `ModalStatusCaja`
+- `ui/StageEmptyCard.jsx` — `StageEmptyCard`
+- `ui/StageNormalCard.jsx` — `StageNormalCard`
+- `ui/StageUpcomingCard.jsx` — `StageUpcomingCard`
 - `ui/TablaProgramaciones.jsx` — `TablaProgramaciones`
 - `ui/TablaViajes.jsx` — `TablaViajes`
+- `ui/TripExpandedDetails.jsx` — `TripExpandedDetails`
+- `ui/TripRow.jsx` — `TripRow`
+- `ui/TripStatusIndicator.jsx` — `getStatusColor`, `getStatusTonos`, `StatusIndicator`
+- `ui/piezasEtapa.jsx` — `formatTime`, `separarDocumentos`, `Direccion`, `BlFirmado`, `TarjetaEtapa`, `Recorrido`, `Comentarios`, `Documentos`
 
 ## Cómo funciona
 
 - Las pestañas, los filtros y las acciones son reglas de `entities/trip` y `entities/schedule`.
 - `ModalStatusCaja` pregunta el status de la caja antes de marcar un viaje como Almost Over; con caja externa no se abre.
 - `ModalFinalizarViaje` pide la fecha de inicio y la final antes de finalizar un viaje.
-- Los filtros sobreviven a la navegación en `store/useViajesFiltrosStore.js`.
+- Los filtros sobreviven a la navegación en `entities/trip` (`useViajesFiltrosStore`).
 
 ## Pendiente
 

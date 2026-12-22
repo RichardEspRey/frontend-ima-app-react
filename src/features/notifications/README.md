@@ -25,4 +25,4 @@ Pruebas: `useAvisoDeNotificaciones.test.jsx`, `categorias.test.js`, `sinOcultas.
 
 ## Quién lo usa
 
-`components/Header.jsx`, `layouts/DashboardLayout.jsx`, `pages/notificaciones`
+`app/layout`, `pages/inicio`, `pages/notificaciones`

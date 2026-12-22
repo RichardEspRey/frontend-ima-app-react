@@ -11,7 +11,7 @@ import {
   Typography,
 } from "../../../shared/ui/piezas"
 
-import GastoRow from "../../../components/GastoRow"
+import GastoRow from "./GastoRow"
 import {
   HEADER_CELL_SX,
   HEADER_ROW_SX,

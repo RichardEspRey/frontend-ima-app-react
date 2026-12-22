@@ -17,11 +17,13 @@ import {
   guardarInvoices,
   useGuardarViajeUpcoming,
   useViajeUpcoming,
+  NORMAL_TRIP_DOCS_BY_COUNTRY,
+  initialBorderCrossingDocs,
 } from "../../entities/trip"
 import { FormulariosViaje, PanelConfiguracionViaje } from "../../features/dispatch"
+import { GastoDtopsPendiente, useGastoDtopsPendiente } from "../../features/gasto-dtops"
 import { useGuardadoUnico } from "../../shared/lib/candado"
 import { PageHeader, notify, PantallaEsqueleto } from "../../shared/ui"
-import { NORMAL_TRIP_DOCS_BY_COUNTRY, initialBorderCrossingDocs } from "../../utils/tripFormConstants"
 import { COLOR } from "../../shared/ui/tokens"
 import { mensajeDeError } from '../../shared/api'
 
@@ -86,6 +88,7 @@ export default function EditarViajeProximoPage() {
   const [esContinuacion, setEsContinuacion] = useState(false)
   const [cruce, setCruce] = useState("")
   const [movimiento, setMovimiento] = useState("")
+  const gastoDtops = useGastoDtopsPendiente()
   const [pestana, setPestana] = useState(0)
   const [versionFormulario, setVersionFormulario] = useState(1)
   const [datosViaje, setDatosViaje] = useState(DATOS_VIAJE_VACIOS)
@@ -285,7 +288,10 @@ export default function EditarViajeProximoPage() {
         pestana={pestana}
         onPestanaChange={setPestana}
         propsFormulario={propsFormulario}
+        onDocumentoDeCruce={gastoDtops.alSubirDocumento}
       />
+
+      <GastoDtopsPendiente gasto={gastoDtops} />
     </Container>
   )
 }

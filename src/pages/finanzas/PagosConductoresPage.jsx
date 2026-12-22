@@ -35,14 +35,24 @@ import { useNavigate } from 'react-router-dom';
 import { COLOR } from '../../shared/ui/tokens';
 import { BotonActualizar, FilasEsqueleto, Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, GHOST_BTN_SX, Paginacion, notify, describirError } from '../../shared/ui';
 import {
-  PAIS, clavePago, paisesPermitidos, pesos, sugerirTrayecto, useAutorizarPagoPorTrayecto, useCrearTrayectosFaltantes, useDatosPagos, useTrayectos,
+  PAIS,
+  clavePago,
+  paisesPermitidos,
+  pesos,
+  sugerirTrayecto,
+  useAutorizarPagoPorTrayecto,
+  useCrearTrayectosFaltantes,
+  useDatosPagos,
+  useTrayectos,
+  avisarAConductor,
+  marcarTicketPagado,
+  obtenerPagosConductores,
 } from '../../entities/finance';
+import { mensajeDeError } from '../../shared/api';
 import { CatalogoTrayectos } from '../../features/pagos-mx';
 import { useSesion } from '../../shared/auth';
-import { useAuthStore } from '../../store/useAuthStore';
+import { useAuthStore } from '../../entities/session';
 import { avisarFallo } from '../../shared/ui'
-
-const apiHost = import.meta.env.VITE_API_HOST;
 
 const money = (v) =>
   new Intl.NumberFormat("en-US", {
@@ -114,15 +124,7 @@ const PagosConductoresPage = () => {
   const fetchPayments = useCallback(async () => {
     setLoading(true);
     try {
-      const fd = new FormData();
-      fd.append("op", "All_paymentDrivers");
-
-      const res = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fd });
-      
-      const json = await res.json();
-
-      if (json.status === "success" && Array.isArray(json.data)) {
-        const rawData = json.data.map((t) => ({
+        const rawData = (await obtenerPagosConductores()).map((t) => ({
           trip_id: Number(t.trip_id),
           trip_number: t.trip_number,
           driver_id: Number(t.driver_id),
@@ -147,10 +149,6 @@ const PagosConductoresPage = () => {
         const uniqueNorm = Array.from(uniqueTripsMap.values());
 
         setTrips(uniqueNorm);
-
-      } else {
-        setTrips([]);
-      }
     } catch (err) {
       console.error("Error cargando pagos:", err);
       notify.error("No se pudo cargar la información.");
@@ -178,29 +176,17 @@ const PagosConductoresPage = () => {
     }).then(async (confirmado) => {
         if (confirmado) {
             try {
-                const fd = new FormData();
-                fd.append("op", "update_ticket_pago");
-                fd.append("trip_id", tripId);
+                await marcarTicketPagado(tripId);
+                avisarAConductor({
+                  conductorId: driverId,
+                  titulo: "Pago realizado",
+                  mensaje: `Se registró el pago de tu viaje ${nomenclatura}.`,
+                }).catch((err) => avisarFallo('El pago se guardó, pero no se pudo avisar al operador', err));
 
-                const res = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fd });
-                const json = await res.json();
-
-                if (json.status === "success") {
-                  const fdPush = new FormData();
-                  fdPush.append("op", "send_push");
-                  fdPush.append("driver_id", driverId);
-                  fdPush.append("title", "Pago realizado");
-                  fdPush.append("body", `Se registró el pago de tu viaje ${nomenclatura}.`);
-
-                  fetch(`${apiHost}/Mobile.php`, { method: "POST", body: fdPush }).catch((err) => avisarFallo('El pago se guardó, pero no se pudo avisar al operador', err));
-
-                  notify.exito("Pago actualizado");
-                  fetchPayments();
-                } else {
-                  notify.error("No se pudo actualizar el pago");
-                }
-              } catch {
-                notify.error("No se pudo conectar con el servidor");
+                notify.exito("Pago actualizado");
+                fetchPayments();
+              } catch (err) {
+                notify.error(mensajeDeError(err, "No se pudo actualizar el pago"));
               }
         }
     })

@@ -1,5 +1,5 @@
 import { EditorViaje, MODO_EDICION } from "../../features/trip-edit"
-import { ModalGastoDtops, useGastoDtopsPendiente } from "../../features/gasto-dtops"
+import { GastoDtopsPendiente, useGastoDtopsPendiente } from "../../features/gasto-dtops"
 
 /**
  * Edición de un viaje sin restricciones, incluido el enlace transnacional.
@@ -15,15 +15,7 @@ export default function EditarViajeCompletoPage() {
     <>
       <EditorViaje modo={MODO_EDICION.COMPLETO} onDocumentoSubido={gastoDtops.alSubirDocumento} />
 
-      {gastoDtops.pendiente && (
-        <ModalGastoDtops
-          abierto
-          onCerrar={gastoDtops.cerrar}
-          archivo={gastoDtops.pendiente.archivo}
-          viaje={gastoDtops.pendiente.viaje}
-          yaExistia={gastoDtops.pendiente.yaExistia}
-        />
-      )}
+      <GastoDtopsPendiente gasto={gastoDtops} />
     </>
   )
 }

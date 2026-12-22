@@ -38,10 +38,7 @@ const reglasJsdoc = {
 }
 
 export default [
-  // src/no-usadas es código congelado: no se toca, así que tampoco se le
-  // exige el estándar nuevo. Si alguna de esas pantallas vuelve a la vida,
-  // sale de aquí y se migra como las demás.
-  { ignores: ['dist', 'release', 'docs/api', 'node_modules', 'src/no-usadas'] },
+  { ignores: ['dist', 'release', 'docs/api', 'node_modules'] },
 
   {
     files: ['**/*.{js,jsx}'],
@@ -109,7 +106,7 @@ export default [
         policies: [
           {
             from: { element: { type: 'app' } },
-            allow: { to: { element: { types: { anyOf: ['pages', 'features', 'entities', 'shared'] } } } },
+            allow: { to: { element: { types: { anyOf: ['app', 'pages', 'features', 'entities', 'shared'] } } } },
           },
           {
             from: { element: { type: 'pages' } },
@@ -148,7 +145,7 @@ export default [
   // `shared/ui` queda fuera: es justo donde vive la única implementación.
   {
     files: ['src/**/*.{js,jsx}'],
-    ignores: ['src/shared/ui/**', 'src/no-usadas/**'],
+    ignores: ['src/shared/ui/**'],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [

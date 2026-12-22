@@ -30,10 +30,11 @@ export {
   eliminarOrden,
   obtenerCamionesDeOrden,
   cambiarEstatusServicio,
-  useOrdenes,
   useOrden,
   useActualizarOrden,
   useEliminarOrden,
   useCamionesDeOrden,
-  useCambiarEstatusServicio,
 } from "./api/ordenes"
+
+export { obtenerFilasOrdenes, crearOrdenServicio } from "./api/ordenes"
+export { default as useFetchRepairTypes } from "./api/useFetchRepairTypes"

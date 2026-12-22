@@ -17,7 +17,6 @@ El Administrador de Órdenes de Servicio: la tabla de órdenes con sus filtros, 
 
 ## Pendiente
 
-- `TablaOrdenes.jsx` y `TablaInventario.jsx` hacen `fetch` propio en lugar de usar `useOrdenes` y `useInventario`, que ya existen.
 - No tiene controlador.
 
 ## Quién lo usa

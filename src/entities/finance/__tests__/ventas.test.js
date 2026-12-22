@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { recortarViaje, totalesDeVentas, finalizacionDeViaje, fechaCorta, pideFechaDePago, fechaDePagoValida, fechaPagoFinalLocal, tieneEstatus, diasEntre } from '../model/ventas';
-import { buildPayloadItem } from '../../../utils/financeHelpers';
+import { buildPayloadItem } from '../model/cobranza';
 
 const viaje = {
   trip_id: 612,

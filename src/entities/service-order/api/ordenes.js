@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ENDPOINTS, post, postLista } from "../../../shared/api"
+import { ENDPOINTS, post, postExito, postLista } from "../../../shared/api"
+import { TIMEOUT_ENVIO_MS } from "../../../shared/config/env"
 import { LLAVE_MANTENIMIENTO } from "../../maintenance-point"
 import { esquemaOrdenCompleta, normalizarOrdenes } from "../model/orden"
 
@@ -150,18 +151,6 @@ export function cambiarEstatusServicio({ servicioId, estatus }) {
 }
 
 /**
- * Órdenes de servicio, cacheadas.
- *
- * @returns {object} El resultado de `useQuery`: `{data, isLoading, isError, error}`.
- */
-export function useOrdenes() {
-  return useQuery({
-    queryKey: LLAVE_ORDENES,
-    queryFn: ({ signal }) => obtenerOrdenes({ signal }),
-  })
-}
-
-/**
  * Una orden completa para editarla.
  *
  * No se vuelve a pedir sola mientras la pantalla está abierta: una recarga a
@@ -194,19 +183,6 @@ export function useCamionesDeOrden() {
 }
 
 /**
- * Cambia el estatus de un servicio y refresca las órdenes.
- *
- * @returns {object} El resultado de `useMutation`.
- */
-export function useCambiarEstatusServicio() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: cambiarEstatusServicio,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_ORDENES }),
-  })
-}
-
-/**
  * Elimina una orden y refresca las órdenes y el flujo de Reparaciones, a donde
  * regresan sus reparaciones.
  *
@@ -234,4 +210,36 @@ export function useActualizarOrden() {
     mutationFn: actualizarOrden,
     onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_ORDENES }),
   })
+}
+
+/**
+ * Las órdenes con sus servicios, tal como las entrega la API.
+ *
+ * @endpoint POST service_order.php · op=getAllOrdersWithDetails
+ * @returns {Promise.<Array>} Las órdenes.
+ * @throws {ApiError} Si la petición falla.
+ */
+export function obtenerFilasOrdenes() {
+  return postLista(ENDPOINTS.serviceOrder, "getAllOrdersWithDetails")
+}
+
+/**
+ * Crea una orden de servicio.
+ *
+ * @endpoint POST service_order.php · op=AltaOrden
+ * @param {object} orden Datos de la orden.
+ * @param {string} orden.camionId El camión.
+ * @param {string} orden.fecha Fecha, `YYYY-MM-DD`.
+ * @param {string} [orden.tipoCambio] Tipo de cambio, si aplica.
+ * @param {Array} orden.servicios Los servicios con sus artículos.
+ * @returns {Promise.<object>} La respuesta, con `id_orden`.
+ * @throws {ApiError} Si la API rechaza el alta.
+ */
+export function crearOrdenServicio({ camionId, fecha, tipoCambio, servicios }) {
+  return postExito(
+    ENDPOINTS.serviceOrder,
+    "AltaOrden",
+    { truck_id: camionId, fecha, ...(tipoCambio ? { tipo_cambio: tipoCambio } : {}), servicios },
+    { timeoutMs: TIMEOUT_ENVIO_MS },
+  )
 }

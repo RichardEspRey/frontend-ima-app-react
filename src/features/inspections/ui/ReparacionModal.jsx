@@ -27,7 +27,7 @@ import {
   Edit as EditIcon,
   Delete as DeleteIcon,
 } from '../../../shared/ui/iconos';
-import FieldLabel from '../../../components/Gastos/FieldLabel';
+import FieldLabel from '../../../shared/ui/FieldLabel';
 import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
     CARD_SX, SECTION_LABEL_SX, INPUT_SX,
@@ -37,8 +37,7 @@ import { COLOR } from '../../../shared/ui/tokens';
 import { notify } from '../../../shared/ui';
 import { avisarFallo } from '../../../shared/ui'
 import { mensajeDeError } from '../../../shared/api'
-
-const apiHost = import.meta.env.VITE_API_HOST;
+import { buscarViajes, eliminarDocumento, guardarReparacion, obtenerCamiones } from '../../../entities/roadside-repair';
 
 /**
  * Alta y edición de una reparación en ruta.
@@ -98,11 +97,9 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
     }, [open, editData, initialTrip]);
 
     const fetchTrucks = async () => {
-        const fd = new FormData();
-        fd.append('op', 'get_trucks');
-        const res = await fetch(`${apiHost}/roadside_repairs.php`, { method: 'POST', body: fd });
-        const data = await res.json();
-        if (data.status === 'success') setTrucks(data.data);
+        try {
+            setTrucks(await obtenerCamiones());
+        } catch (e) { avisarFallo('No se pudieron cargar los camiones', e) }
     };
 
     const fetchTrips = async (searchStr) => {
@@ -112,14 +109,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
         }
         setLoadingTrips(true);
         try {
-            const fd = new FormData();
-            fd.append('op', 'get_trips');
-            fd.append('search', searchStr);
-            const res = await fetch(`${apiHost}/roadside_repairs.php`, { method: 'POST', body: fd });
-            const data = await res.json();
-            if (data.status === 'success') {
-                setTripOptions(data.data || []);
-            }
+            setTripOptions(await buscarViajes(searchStr));
         } catch (e) { avisarFallo('No se pudieron cargar los viajes', e) } finally {
             setLoadingTrips(false);
         }
@@ -156,15 +146,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
         setDeletingDocId(doc.id_doc);
         try {
-            const fd = new FormData();
-            fd.append('op', 'delete_doc');
-            fd.append('id_doc', doc.id_doc);
-            fd.append('id_reparacion', formData.id_reparacion);
-
-            const res = await fetch(`${apiHost}/roadside_repairs.php`, { method: 'POST', body: fd });
-            const data = await res.json();
-
-            if (data.status !== 'success') throw new Error(data.message || 'No se pudo eliminar el documento.');
+            await eliminarDocumento({ documentoId: doc.id_doc, registroId: formData.id_reparacion });
 
             setFormData(prev => ({
                 ...prev,
@@ -185,22 +167,12 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             return;
         }
 
-        const fd = new FormData();
-        fd.append('op', 'save');
-        Object.keys(formData).forEach(key => fd.append(key, formData[key]));
-        files.forEach(file => fd.append('invoices[]', file));
-
         try {
-            const res = await fetch(`${apiHost}/roadside_repairs.php`, { method: 'POST', body: fd });
-            const data = await res.json();
-            if (data.status === 'success') {
-                notify.exito('Reparación registrada');
-                onSuccess();
-            } else {
-                notify.error(data.message);
-            }
-        } catch {
-            notify.error('No se pudo conectar con el servidor.');
+            await guardarReparacion({ reparacion: formData, archivos: files });
+            notify.exito('Reparación registrada');
+            onSuccess();
+        } catch (error) {
+            notify.error(mensajeDeError(error));
         }
     };
 

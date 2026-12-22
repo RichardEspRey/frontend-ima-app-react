@@ -80,3 +80,15 @@ export { llaveNomenclaturaViaje, useNomenclaturasDeViajes } from "./api/nomencla
 export { DIGITOS_DE_VIAJE, numeroDeViaje, coincideViaje } from "./model/busqueda"
 
 export { leerNomenclaturas, guardarNomenclaturas } from "./model/nomenclaturasGuardadas"
+
+export { etapasParaAlta, archivosParaAlta, crearViaje, generarInvoiceDeEtapa } from "./api/alta"
+export { default as EtapaVacia } from "./ui/EmptyStage"
+export {
+  initialBorderCrossingDocs,
+  initialNormalTripDocs,
+  NORMAL_TRIP_DOCS_BY_COUNTRY,
+  TIPOS_DOCUMENTO_VIAJE,
+  normalizeDocType,
+  getDocumentUrl,
+} from "./model/formulario"
+export { useViajesFiltrosStore } from "./model/useViajesFiltrosStore"

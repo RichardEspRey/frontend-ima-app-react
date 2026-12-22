@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { fechaDia, idPhp, nullable, numeroPhp } from "../../../shared/api/zodPhp"
-import { normalizarTexto } from "../../../utils/texto"
+import { normalizarTexto } from "../../../shared/lib/texto"
 
 /**
  * Estados por los que pasa una orden de servicio y cada uno de sus servicios.

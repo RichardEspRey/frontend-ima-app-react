@@ -63,3 +63,5 @@ export {
   trazarRuta,
   useTrazarRuta,
 } from "./api/geo"
+
+export { default as FuelGauge } from "./ui/FuelGauge"

@@ -72,7 +72,6 @@ Las tres páginas tienen **once líneas**: eligen el tipo y montan `AdminUnidade
 
 ## Pantallas sin uso
 
-Seis archivos de este módulo no los alcanzaba ningún enlace de la aplicación. Están en
-cuarentena en **`src/no-usadas/`** y sus rutas ya no están registradas: una URL vieja cae
-en el comodín del router y va a `/home`. El detalle de cada uno, de por qué dejó de usarse
-y de las doce comprobaciones que se hicieron está en `src/no-usadas/README.md`.
+Seis archivos de este módulo no los alcanzaba ningún enlace de la aplicación y se borraron el
+2026-12-21: una URL vieja cae en el comodín del router y va a `/home`. El detalle de cada uno y
+cómo recuperarlo está en `docs/PANTALLAS-RETIRADAS.md`.

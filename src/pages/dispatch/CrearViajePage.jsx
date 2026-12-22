@@ -20,6 +20,7 @@ import {
 import { useEquipos } from "../../entities/team"
 import { useBodegas } from "../../entities/warehouse"
 import { FormulariosViaje, PanelConfiguracionViaje } from "../../features/dispatch"
+import { GastoDtopsPendiente, useGastoDtopsPendiente } from "../../features/gasto-dtops"
 import { PageHeader, notify } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
 
@@ -51,6 +52,7 @@ export default function CrearViajePage() {
   const [cruce, setCruce] = useState("")
   const [movimiento, setMovimiento] = useState("")
 
+  const gastoDtops = useGastoDtopsPendiente()
   const [pestana, setPestana] = useState(0)
   const [versionFormulario, setVersionFormulario] = useState(1)
 
@@ -201,7 +203,10 @@ export default function CrearViajePage() {
         pestana={pestana}
         onPestanaChange={setPestana}
         propsFormulario={propsFormulario}
+        onDocumentoDeCruce={gastoDtops.alSubirDocumento}
       />
+
+      <GastoDtopsPendiente gasto={gastoDtops} />
     </Container>
   )
 }

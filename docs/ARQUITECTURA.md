@@ -189,28 +189,23 @@ fuera de la app (`will-navigate`). `preload.js` expone solo `window.electron` co
 
 ---
 
-## 7 · Lo que todavía no está en su capa
+## 7 · Lo que quedaba fuera de su capa
 
-La estructura vieja convive con la nueva y se va vaciando. Medido el 2026-10-05:
+**Desde el 2026-12-21 ya no hay estructura vieja.** `components/`, `hooks/`, `store/`,
+`navigation/`, `layouts/`, `config/`, `constants/`, `utils/` y `no-usadas/` se vaciaron y se
+borraron: cada archivo está en su capa y ninguna pantalla llama a `fetch` por su cuenta.
+Las únicas peticiones fuera de `shared/api` van a servicios públicos, no a la API de IMA:
+el tipo de cambio (`entities/expense`) y las rutas del mapa (`entities/tracking/api/geo.js`).
 
-| Carpeta vieja | Archivos | Qué queda ahí | Destino |
-|---|---|---|---|
-| `components/` | 68 | Formularios de viaje (`TripFormMX`, `TripFormUSA`, `BorderCrossingFormNew2`), filas y modales de módulos viejos, `Sidebar`, `Header` | `features/` del módulo, o `shared/ui` si no tienen dominio |
-| `store/` | 6 | Los cuatro stores de zustand | Se quedan: zustand es la herramienta de estado global |
-| `hooks/` | 6 | Hooks de catálogo de gastos y órdenes, tipo de cambio | `entities/*/api` |
-| `navigation/`, `layouts/`, `config/` | 3 | Router, layout, menú | `app/` cuando se migre el arranque |
-| `constants/`, `utils/` | 5 | Constantes de finanzas y utilidades sueltas | La entidad o `shared/lib` |
-| `no-usadas/` | 23 | Código congelado, fuera del lint | Se borra cuando se confirme que nadie lo necesita |
-
-Y dentro de las capas nuevas, la deuda medida —`fetch` directo, entidades sin conectar,
-archivos largos— está en
-[`refactor/PENDIENTES.md`](refactor/PENDIENTES.md).
+Las pantallas que se retiraron y cómo recuperarlas están en
+[`PANTALLAS-RETIRADAS.md`](PANTALLAS-RETIRADAS.md). La deuda que sigue —archivos largos,
+páginas sin controlador— está en [`refactor/PENDIENTES.md`](refactor/PENDIENTES.md).
 
 ### Diferencias con el destino de `refactor/02`
 
 | El destino decía | Hoy | Por qué |
 |---|---|---|
-| `app/router/` | `navigation/AppRouter.jsx` | El router no se ha movido; moverlo es un `git mv` aparte |
+| `app/router/` | `app/navigation/AppRouter.jsx` | Solo cambia el nombre de la carpeta |
 | `React.lazy` por ruta | Importación directa de las 48 páginas | Pendiente; afecta el arranque, no la corrección |
 | `react-hook-form` | No se agregó | Los formularios grandes siguen en `useState`; se evaluará al migrar los de viaje |
 | `shared/hooks/` | No existe | No apareció un hook sin dominio que usaran dos módulos |

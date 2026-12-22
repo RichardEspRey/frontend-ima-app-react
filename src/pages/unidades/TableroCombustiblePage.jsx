@@ -14,8 +14,8 @@ import {
 import { FilterList as FilterListIcon } from "../../shared/ui/iconos"
 import { useQuery } from "@tanstack/react-query"
 
-import TankConfigModal from "../../components/TankConfigModal"
-import UnitCard from "../../components/UnitCard"
+import TankConfigModal from "../../features/tracking/ui/TankConfigModal"
+import UnitCard from "../../features/tracking/ui/UnitCard"
 import {
   ESTATUS_SIN_VIAJE,
   ESTATUS_TABLERO,

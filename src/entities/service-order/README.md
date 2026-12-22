@@ -4,10 +4,11 @@ Las órdenes de servicio del taller con sus servicios anidados.
 
 ## Contenido
 
-- `api/ordenes.js` — `obtenerOrdenes`, `obtenerOrden`, `actualizarOrden`, `eliminarOrden`, `useOrden`, `useEliminarOrden`… (13)
-- `model/orden.js` — `ESTATUS_ORDEN`, `esquemaOrden`, `esquemaOrdenCompleta`, `origenDeServicio`, `separarManoDeObra`, `totalDeConceptos`, `etiquetaUnidad`… (16)
+- `api/ordenes.js` — `LLAVE_ORDENES`, `obtenerOrdenes`, `obtenerOrden`, `obtenerOrigenesServicio`, `actualizarOrden`, `eliminarOrden`, `obtenerCamionesDeOrden`, `cambiarEstatusServicio`… (14)
+- `api/useFetchRepairTypes.js` — `useFetchRepairTypes`
+- `model/orden.js` — `ESTATUS_ORDEN`, `esquemaServicio`, `esquemaOrden`, `DETALLE_MANO_DE_OBRA`, `esquemaDetalleCompleto`, `esquemaServicioCompleto`, `esquemaOrdenCompleta`, `origenDeServicio`… (22)
 
-Pruebas: `orden.test.js`.
+Pruebas: `filtrosOrdenes.test.js`, `orden.test.js`.
 
 ## Endpoints que consume
 
@@ -19,6 +20,8 @@ Pruebas: `orden.test.js`.
 | `mtto.php` | `eliminarOrden` | `eliminarOrden()` |
 | `service_order.php` | `getTrucks` | `obtenerCamionesDeOrden()` |
 | `service_order.php` | `updateDetailStatus` | `cambiarEstatusServicio()` |
+| `mtto.php` | `getOrigenesServicio` | `obtenerOrigenesServicio()` |
+| `service_order.php` | `AltaOrden` | `crearOrdenServicio()` |
 
 ## Reglas de negocio
 

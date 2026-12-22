@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from "@tanstack/react-query"
+import { useQueries } from "@tanstack/react-query"
 import { ENDPOINTS, postLista } from "../../../shared/api"
 
 /**
@@ -49,20 +49,6 @@ export const llaveGrafica = (op, parametros) =>
  */
 export function obtenerGrafica({ op, parametros, signal }) {
   return postLista(ENDPOINTS.charts, op, { payload: parametros, signal })
-}
-
-/**
- * Datos de una gráfica, cacheados.
- *
- * @param {string} op Operación, un valor de `GRAFICAS`.
- * @param {object} [parametros] Parámetros como `period`.
- * @returns {object} El resultado de `useQuery`: `{data, isLoading, isError, error}`.
- */
-export function useGrafica(op, parametros) {
-  return useQuery({
-    queryKey: llaveGrafica(op, parametros),
-    queryFn: ({ signal }) => obtenerGrafica({ op, parametros, signal }),
-  })
 }
 
 /**

@@ -34,10 +34,10 @@ import {
   CHIP_SX, CHIP_DANGER_SX,
 } from '../../shared/ui';
 
+import { obtenerHistorial } from '../../entities/tuning';
+
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
-
-const apiHost = import.meta.env.VITE_API_HOST;
 
 const numberFmt = (n) => new Intl.NumberFormat('en-US').format(Number(n).toFixed(0));
 
@@ -66,16 +66,7 @@ export default function AfinacionesHistorialPage() {
   const fetchHistory = useCallback(async () => {
     setLoading(true);
     try {
-      const fd = new FormData();
-      fd.append('op', 'get_history');
-      const res = await fetch(`${apiHost}/afinaciones.php`, { method: 'POST', body: fd });
-      const json = await res.json();
-
-      if (json.status === 'success') {
-        setHistory(json.data);
-      } else {
-        setHistory([]);
-      }
+      setHistory(await obtenerHistorial());
     } catch (err) {
       console.error("Error cargando historial:", err);
       notify.error('No se pudo cargar el historial');

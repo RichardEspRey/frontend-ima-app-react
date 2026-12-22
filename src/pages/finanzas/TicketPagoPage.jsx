@@ -6,16 +6,17 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { Route as RouteIcon } from "../../shared/ui/iconos";
 
-import TicketHeader from "../../components/TicketPayment/TicketHeader";
-import TicketInfoCards from "../../components/TicketPayment/TicketInfoCards";
-import TicketStagesTable from "../../components/TicketPayment/TicketStagesTable";
-import TicketDeductions from "../../components/TicketPayment/TicketDeductions";
-import TicketSummary from "../../components/TicketPayment/TicketSummary";
-import GastosModal from "../../components/GastosModal";
+import TicketHeader from "../../features/ticket-pago/ui/TicketHeader";
+import TicketInfoCards from "../../features/ticket-pago/ui/TicketInfoCards";
+import TicketStagesTable from "../../features/ticket-pago/ui/TicketStagesTable";
+import TicketDeductions from "../../features/ticket-pago/ui/TicketDeductions";
+import TicketSummary from "../../features/ticket-pago/ui/TicketSummary";
+import GastosModal from "../../features/ticket-pago/ui/GastosModal";
+import { TIPO_REGISTRO, obtenerRegistros } from "../../entities/expense";
+import { autorizarTicketPago, obtenerTicketPago } from "../../entities/finance";
+import { mensajeDeError } from "../../shared/api";
 import { COLOR } from "../../shared/ui/tokens";
 import { EstadoError, avisarFallo, notify } from "../../shared/ui";
-
-const apiHost = import.meta.env.VITE_API_HOST;
 
 /**
  * Ticket de pago de un viaje, con su desglose por etapa.
@@ -43,22 +44,16 @@ const TicketPagoPage = () => {
 
   const fetchTicket = useCallback(async () => {
     try {
-      const fd = new FormData();
-      fd.append("op", "get_ticket_pago");
-      fd.append("trip_id", trip_id);
-      if (location.state?.driver_id) fd.append("driver_id", location.state.driver_id);
+      const ticket = await obtenerTicketPago({ tripId: trip_id, conductorId: location.state?.driver_id });
 
-      const res = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fd });
-      const json = await res.json();
-
-      if (json.status === "success" && json.data?.info_viaje) {
-        setInfo(json.data.info_viaje);
-        setStages(json.data.stages ?? []);
-        setCustomRate(Number(json.data.info_viaje.valor_milla || 0));
+      if (ticket?.info_viaje) {
+        setInfo(ticket.info_viaje);
+        setStages(ticket.stages ?? []);
+        setCustomRate(Number(ticket.info_viaje.valor_milla || 0));
 
         const savedAjustes = {};
-        if(json.data.stages) {
-            json.data.stages.forEach(s => {
+        if(ticket.stages) {
+            ticket.stages.forEach(s => {
                 if (s.ajuste_millas && Number(s.ajuste_millas) !== 0) {
                     savedAjustes[s.stage_number] = Number(s.ajuste_millas);
                 }
@@ -68,20 +63,14 @@ const TicketPagoPage = () => {
 
         let gastosCalculados = 0;
         try {
-            const fdGastos = new FormData();
-            fdGastos.append("op", "get_registers_gasto");
-            fdGastos.append("trip_id", trip_id);
-            const resGastos = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fdGastos });
-            const jsonGastos = await resGastos.json();
-            if (jsonGastos.status === "success" && Array.isArray(jsonGastos.id)) {
-                gastosCalculados = jsonGastos.id.reduce((sum, g) => sum + Number(g.monto || 0), 0);
-            }
+            const registros = await obtenerRegistros({ tipo: TIPO_REGISTRO.GASTO, tripId: trip_id });
+            gastosCalculados = registros.reduce((sum, g) => sum + Number(g.monto || 0), 0);
         } catch (err) { avisarFallo('No se pudieron cargar los gastos del viaje; revisa el total antes de autorizar', err) }
 
-        if (json.data.saved_data) {
-            const valA1 = Number(json.data.saved_data.anticipo_1 || 0);
-            const valA2 = Number(json.data.saved_data.anticipo_2 || 0);
-            const valA3 = Number(json.data.saved_data.anticipo_3 || 0);
+        if (ticket.saved_data) {
+            const valA1 = Number(ticket.saved_data.anticipo_1 || 0);
+            const valA2 = Number(ticket.saved_data.anticipo_2 || 0);
+            const valA3 = Number(ticket.saved_data.anticipo_3 || 0);
 
             setAvances({ a1: valA1, a2: valA2, a3: valA3 });
             let count = 1;
@@ -89,10 +78,10 @@ const TicketPagoPage = () => {
             else if (valA2 > 0) count = 2;
             setVisibleAdvances(count);
 
-            setComentarios(json.data.saved_data.comentarios || ""); 
-            setComentariosOperador(json.data.saved_data.comentarios_operador || "");
+            setComentarios(ticket.saved_data.comentarios || ""); 
+            setComentariosOperador(ticket.saved_data.comentarios_operador || "");
 
-            const savedGastos = Number(json.data.saved_data.gastos_aplicados || 0);
+            const savedGastos = Number(ticket.saved_data.gastos_aplicados || 0);
             setGastos(savedGastos > 0 ? savedGastos : gastosCalculados);
         } else {
             setGastos(gastosCalculados);
@@ -102,11 +91,11 @@ const TicketPagoPage = () => {
       }
     } catch (err) {
       console.error(err);
-      notify.error("No se pudo conectar con el servidor.");
+      notify.error(mensajeDeError(err, "No se pudieron cargar los datos del ticket."));
     } finally {
       setLoading(false);
     }
-  }, [apiHost, trip_id, location.state]);
+  }, [trip_id, location.state]);
 
   useEffect(() => { fetchTicket(); }, [fetchTicket]);
 
@@ -146,29 +135,22 @@ const TicketPagoPage = () => {
     }).then(async (confirmado) => {
         if(confirmado) {
             try {
-                const fd = new FormData();
-                fd.append("op", "send_ticket_pago");
-                fd.append("trip_id", trip_id);
-                fd.append("driver_id", info.driver_id);
-                fd.append("amount", totalPagar);
-                fd.append("rate_per_mile", customRate);
-                fd.append("anticipo_1", avances.a1);
-                fd.append("anticipo_2", avances.a2);
-                fd.append("anticipo_3", avances.a3);
-                fd.append("gastos", gastos);
-                fd.append("ajustes", JSON.stringify(ajustes));
-                fd.append("comentarios", comentarios);
-                fd.append("comentarios_operador", comentariosOperador);
-          
-                const res = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fd });
-                const json = await res.json();
-                if (json.status === "success") {
-                  notify.exito("Pago autorizado");
-                  navigate(`/paymentDrivers`);
-                } else {
-                  notify.error(json.message || "No se pudo autorizar el pago.");
-                }
-              } catch { notify.error("No se pudo procesar la solicitud."); }
+                await autorizarTicketPago({
+                  trip_id,
+                  driver_id: info.driver_id,
+                  amount: totalPagar,
+                  rate_per_mile: customRate,
+                  anticipo_1: avances.a1,
+                  anticipo_2: avances.a2,
+                  anticipo_3: avances.a3,
+                  gastos,
+                  ajustes,
+                  comentarios,
+                  comentarios_operador: comentariosOperador,
+                });
+                notify.exito("Pago autorizado");
+                navigate(`/paymentDrivers`);
+              } catch (err) { notify.error(mensajeDeError(err, "No se pudo autorizar el pago.")); }
         }
     });
   };

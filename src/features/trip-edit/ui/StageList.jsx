@@ -1,0 +1,61 @@
+import { Typography, Stack, Button } from '../../../shared/ui/piezas';
+import StageCard from './StageCard'; 
+
+/**
+ * Las etapas de un viaje en edición.
+ *
+ * @param {object} props Propiedades del componente.
+ * @param {Array} props.etapas Las etapas.
+ * @param {Function} props.handleStageChange Cambia un campo de la etapa.
+ * @param {Function} props.eliminarEtapa Quita la etapa.
+ * @param {Function} props.agregarParadaEnRuta Agrega una parada.
+ * @param {Function} props.eliminarParadaEnRuta Quita una parada.
+ * @param {Function} props.handleStopChange Cambia una parada.
+ * @param {Function} props.abrirModal Abre la ventana de archivo.
+ * @param {boolean} props.isFormDisabled Si no se puede editar.
+ * @param {object} props.options Listas para elegir.
+ * @param {object} props.creators Funciones para dar de alta opciones.
+ * @param {object} props.loadingStates Qué listas están cargando.
+ * @param {string} props.apiHost Dirección base de los archivos.
+ * @param {Function} props.agregarNuevaEtapa Agrega una etapa.
+ * @param {Function} props.handleOpenInvoiceModal Abre el invoice de la etapa.
+ * @returns {object} El componente renderizado.
+ */
+const StageList = ({
+    etapas, handleStageChange, eliminarEtapa, agregarParadaEnRuta, eliminarParadaEnRuta,
+    handleStopChange, abrirModal, isFormDisabled, options, creators, loadingStates, apiHost, agregarNuevaEtapa, handleOpenInvoiceModal
+}) => {
+    return (
+        <>
+            <Typography variant="h6" sx={{ mb: 2, mt: 4, fontWeight: 600 }}>Itinerario (etapas)</Typography>
+
+            {etapas.map((etapa, idx) => (
+                <StageCard
+                    key={etapa.trip_stage_id || `new-stage-${idx}`}
+                    etapa={etapa}
+                    index={idx}
+                    handleStageChange={handleStageChange}
+                    eliminarEtapa={eliminarEtapa}
+                    agregarParadaEnRuta={agregarParadaEnRuta}
+                    eliminarParadaEnRuta={eliminarParadaEnRuta}
+                    handleStopChange={handleStopChange}
+                    abrirModal={abrirModal}
+                    isFormDisabled={isFormDisabled}
+                    options={options}
+                    creators={creators}
+                    loadingStates={loadingStates}
+                    apiHost={apiHost}
+                    handleOpenInvoiceModal={handleOpenInvoiceModal}
+                />
+            ))}
+
+            <Stack direction="row" spacing={2} justifyContent="center" sx={{ mt: 4 }}>
+                <Button variant="contained" color="warning" onClick={() => agregarNuevaEtapa('borderCrossing')}>+ Cruce fronterizo</Button>
+                <Button variant="contained" color="primary" onClick={() => agregarNuevaEtapa('normalTrip')}>+ Viaje normal</Button>
+                <Button variant="contained" color="secondary" onClick={() => agregarNuevaEtapa('emptyMileage')}>+ Etapa vacía</Button>
+            </Stack>
+        </>
+    );
+};
+
+export default StageList;

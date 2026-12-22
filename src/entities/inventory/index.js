@@ -6,4 +6,4 @@ export {
   agruparPorCategoria,
 } from "./model/articulo"
 
-export { LLAVE_INVENTARIO, obtenerInventario, useInventario } from "./api/inventario"
+export { LLAVE_INVENTARIO, obtenerInventario } from "./api/inventario"

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react"
 import { Chip, Typography } from "../../../shared/ui/piezas"
 
-import { DocumentCell } from "../../../components/DocumentCell.jsx"
+import { DocumentCell } from "./DocumentCell"
 import { DOCUMENTOS_REQUERIDOS, NOMBRE_DOCUMENTO, tieneDocumento } from "../../../entities/safety"
 import { archivoDelEvento } from "../../../shared/security"
 import { CHIP_DANGER_SX, COLOR, DataTable } from "../../../shared/ui"

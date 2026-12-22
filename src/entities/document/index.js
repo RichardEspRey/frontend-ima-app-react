@@ -22,3 +22,5 @@ export {
   useCrearRequisito,
   useEliminarRequisito,
 } from "./api/documentos"
+
+export { obtenerConteoDeVencimientos } from "./api/documentos"

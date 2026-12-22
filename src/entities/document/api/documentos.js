@@ -140,3 +140,15 @@ export const useCrearRequisito = crearMutacion(crearRequisito)
  * @returns {object} El resultado de `useMutation`.
  */
 export const useEliminarRequisito = crearMutacion(eliminarRequisito)
+
+/**
+ * Cuántos documentos están vencidos o por vencer, para el menú lateral.
+ *
+ * @endpoint POST IMA_Docs.php · op=getStatus
+ * @returns {Promise.<(object|undefined)>} Los conteos.
+ * @throws {ApiError} Si la petición falla.
+ */
+export async function obtenerConteoDeVencimientos() {
+  const cuerpo = await post(ENDPOINTS.documentos, "getStatus")
+  return cuerpo?.status === "success" ? cuerpo.Users?.[0] : undefined
+}

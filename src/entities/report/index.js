@@ -25,7 +25,6 @@ export {
   GRAFICAS,
   llaveGrafica,
   obtenerGrafica,
-  useGrafica,
   useGraficas,
 } from "./api/graficas"
 

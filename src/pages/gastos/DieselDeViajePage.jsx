@@ -13,7 +13,7 @@ import {
   RegistrosDeViaje,
   cargaEnBlanco,
 } from "../../features/expenses"
-import { useAuthStore } from "../../store/useAuthStore"
+import { useAuthStore } from "../../entities/session"
 import { notify } from "../../shared/ui"
 
 const DESCRIPTOR = descriptorDe(TIPO_REGISTRO.DIESEL)

@@ -15,7 +15,7 @@ El cotizador de viajes: buscar origen y destino, trazar la ruta en el mapa, calc
 
 ## Pendiente
 
-- `pages/viajes/CotizadorPage.jsx` todavía tiene `fetch` propio y pasa de 580 líneas: la lógica debería bajar a un controlador de esta feature.
+- `pages/viajes/CotizadorPage.jsx` pasa de 580 líneas: la lógica debería bajar a un controlador de esta feature.
 
 ## Quién lo usa
 

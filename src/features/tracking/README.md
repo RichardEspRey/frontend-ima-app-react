@@ -8,7 +8,9 @@ El mapa de la flota: la lista de unidades, el panel de la seleccionada, las para
 - `ui/ListaUnidades.jsx` — `ListaUnidades`
 - `ui/MapaFlota.jsx` — `MapaFlota`
 - `ui/ParadasEtapa.jsx` — `ParadasEtapa`
+- `ui/TankConfigModal.jsx` — `TankConfigModal`
 - `ui/TrazadorRuta.jsx` — `TrazadorRuta`
+- `ui/UnitCard.jsx` — `UnitCard`
 - `ui/iconos.js` — `iconoUnidad`, `iconoPunto`, `COLOR_PUNTO_1`, `COLOR_PUNTO_2`
 
 ## Cómo funciona

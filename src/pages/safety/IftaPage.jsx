@@ -38,15 +38,28 @@ import autoTable from 'jspdf-autotable';
 import { COLOR } from '../../shared/ui/tokens';
 import { Pestanas } from '../../shared/ui';
 import {
-    PERIODO_VACIO, etiquetaPeriodo, filtrosTotalesIfta, totalConAjuste,
-    periodosDisponibles, filtrarPeriodos, llavePeriodo, totalesIfta,
-    describirFiltrosTotales, describirFiltrosPeriodos,
-    obtenerGalonesIfta, obtenerDetalleGalonesIfta, obtenerMillasUnidades,
-    agruparUnidadesPorEstado, llaveAjusteUnidad, ajusteDeUnidad, ajusteDeEstado,
+  PERIODO_VACIO,
+  etiquetaPeriodo,
+  filtrosTotalesIfta,
+  totalConAjuste,
+  periodosDisponibles,
+  filtrarPeriodos,
+  llavePeriodo,
+  totalesIfta,
+  describirFiltrosTotales,
+  describirFiltrosPeriodos,
+  obtenerGalonesIfta,
+  obtenerDetalleGalonesIfta,
+  obtenerMillasUnidades,
+  agruparUnidadesPorEstado,
+  llaveAjusteUnidad,
+  ajusteDeUnidad,
+  ajusteDeEstado,
+  obtenerTotalesPorEstado,
+  obtenerViajesDeEstado,
+  obtenerViajesIfta,
 } from '../../entities/ifta';
 import { avisarFallo } from '../../shared/ui'
-
-const apiHost = import.meta.env.VITE_API_HOST;
 
 const fmt = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const fmtDate = (d) => d ? d.split('T')[0] : '—';
@@ -73,11 +86,7 @@ export default function IftaPage() {
     const fetchTrips = async () => {
         setLoadingTrips(true);
         try {
-            const fd = new FormData();
-            fd.append('op', 'get_ifta_trips');
-            const res  = await fetch(`${apiHost}/IFTA.php`, { method: 'POST', body: fd });
-            const json = await res.json();
-            if (json.status === 'success') setTrips(json.data);
+            setTrips(await obtenerViajesIfta());
         } catch (err) { avisarFallo('No se pudieron cargar los viajes', err) } finally {
             setLoadingTrips(false);
         }
@@ -116,24 +125,14 @@ export default function IftaPage() {
 
     const buildFilters = () => filtrosTotalesIfta(filtrosEnPantalla);
 
-    const appendFilters = (fd, filters) => {
-        Object.entries(filters).forEach(([k, v]) => { if (v) fd.append(k, v); });
-    };
-
     const fetchTotals = async () => {
         setLoadingTotals(true);
         try {
             const filters = buildFilters();
-            const fd = new FormData();
-            fd.append('op', 'get_ifta_totals_by_state');
-            appendFilters(fd, filters);
-            const res  = await fetch(`${apiHost}/IFTA.php`, { method: 'POST', body: fd });
-            const json = await res.json();
-            if (json.status === 'success') {
-                setAppliedFilters(filters);
-                setTotals(json.data);
-                return json.data;
-            }
+            const data = await obtenerTotalesPorEstado(filters);
+            setAppliedFilters(filters);
+            setTotals(data);
+            return data;
         } catch (err) { avisarFallo('No se pudieron cargar los totales por estado', err) } finally {
             setLoadingTotals(false);
         }
@@ -164,13 +163,8 @@ export default function IftaPage() {
 
         setLoadingStateTrips(state);
         try {
-            const fd = new FormData();
-            fd.append('op', 'get_ifta_trips_by_state');
-            fd.append('state', state);
-            appendFilters(fd, appliedFilters);
-            const res  = await fetch(`${apiHost}/IFTA.php`, { method: 'POST', body: fd });
-            const json = await res.json();
-            if (json.status === 'success') setStateTrips(prev => ({ ...prev, [state]: json.data }));
+            const viajes = await obtenerViajesDeEstado({ estado: state, filtros: appliedFilters });
+            setStateTrips(prev => ({ ...prev, [state]: viajes }));
         } catch (err) { avisarFallo('No se pudieron cargar los viajes del estado', err) } finally {
             setLoadingStateTrips(null);
         }

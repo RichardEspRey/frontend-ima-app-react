@@ -4,11 +4,12 @@ El seguimiento de la flota: posición por GPS, telemetría de IMA, paradas de la
 
 ## Contenido
 
-- `api/flota.js` — `REFRESCO_FLOTA_MS`, `TIMEOUT_GPS_MS`, `obtenerUnidadesGps`, `obtenerTablero`, `obtenerFlota`, `obtenerParadasEtapa`… (10)
-- `api/geo.js` — `SERVICIO_RUTAS`, `SERVICIO_LUGARES`, `MAXIMO_LUGARES`, `buscarLugares`, `ubicarLugar`, `nombreCortoDeLugar`… (8)
-- `model/flota.js` — `COLORES_UNIDAD`, `CAPACIDAD_POR_OMISION`, `COLOR_ESTADO`, `colorEstado`, `esquemaUnidadGps`, `esquemaUnidadTablero`… (17)
+- `api/flota.js` — `REFRESCO_FLOTA_MS`, `REFRESCO_FLOTA_OCULTA_MS`, `TIMEOUT_GPS_MS`, `LLAVE_FLOTA`, `llaveParadas`, `obtenerUnidadesGps`, `obtenerTablero`, `obtenerFlota`… (13)
+- `api/geo.js` — `SERVICIO_RUTAS`, `SERVICIO_LUGARES`, `MAXIMO_LUGARES`, `buscarLugares`, `ubicarLugar`, `nombreCortoDeLugar`, `trazarRuta`, `useTrazarRuta`
+- `model/flota.js` — `COLORES_UNIDAD`, `CAPACIDAD_POR_OMISION`, `COLOR_ESTADO`, `colorEstado`, `esquemaUnidadGps`, `esquemaUnidadTablero`, `emparejarUnidad`, `direccionDeUnidad`… (17)
 - `model/paradas.js` — `ESTADO_PARADA`, `ETIQUETA_PARADA`, `ordenarParadas`, `estadoDeParadas`, `avanceParadas`, `tramoActivo`
-- `model/ruta.js` — `MODO_PING`, `ESPERA_BUSQUEDA_MS`, `puntoDesdeMapa`, `puntoDesdeBusqueda`, `puntoDesdeUnidad`, `coordenadasDeRuta`… (8)
+- `model/ruta.js` — `MODO_PING`, `ESPERA_BUSQUEDA_MS`, `puntoDesdeMapa`, `puntoDesdeBusqueda`, `puntoDesdeUnidad`, `coordenadasDeRuta`, `METROS_POR_MILLA`, `resumenRuta`
+- `ui/FuelGauge.jsx` — `FuelGauge`
 
 Pruebas: `flota.test.js`, `paradas.test.js`, `ruta.test.js`.
 

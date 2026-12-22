@@ -6,9 +6,8 @@ El alta del gasto de un DTOPS en Expense Manager al subir el documento en una et
 
 - `model/useGastoDtops.js` — `MONTO_MANUAL`, `useGastoDtops`
 - `model/useGastoDtopsPendiente.js` — `useGastoDtopsPendiente`
+- `ui/GastoDtopsPendiente.jsx` — `GastoDtopsPendiente`
 - `ui/ModalGastoDtops.jsx` — `ModalGastoDtops`
-
-Pruebas: `useGastoDtopsPendiente.test.js`.
 
 ## Cómo funciona
 
@@ -17,4 +16,4 @@ Pruebas: `useGastoDtopsPendiente.test.js`.
 
 ## Quién lo usa
 
-`components/BorderCrossingFormNew2.jsx`, `pages/viajes`
+`pages/dispatch`, `pages/viajes`

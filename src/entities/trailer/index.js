@@ -38,3 +38,5 @@ export {
 } from "./api/estatusCajas"
 
 export { subirFianza, useSubirFianza } from "./api/fianzas"
+
+export { default as ModalCajaExterna } from "./ui/ModalCajaExterna"

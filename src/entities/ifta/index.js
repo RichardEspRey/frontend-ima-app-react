@@ -24,11 +24,14 @@ export {
 } from "./model/ifta"
 
 export {
-  llaveTotalesIfta,
   obtenerGalonesIfta,
   obtenerDetalleGalonesIfta,
   obtenerMillasUnidades,
-  obtenerTotalesPorEstado,
   obtenerViajesIfta,
-  useTotalesPorEstado,
+  obtenerTotalesPorEstado,
+  obtenerViajesDeEstado,
+  obtenerEstadosDeViaje,
+  guardarEstadosDeViaje,
+  eliminarEstadoDeViaje,
+  eliminarMillasDeViaje,
 } from "./api/ifta"

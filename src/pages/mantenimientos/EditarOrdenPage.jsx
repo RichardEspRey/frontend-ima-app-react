@@ -17,14 +17,22 @@ import {
 import { Save as SaveIcon, Add as AddIcon, ArrowBack as ArrowBackIcon } from "../../shared/ui/iconos";
 import { useNavigate, useParams } from "react-router-dom";
 
-import useFetchInventoryItems from "../../hooks/expense_hooks/useFetchInventoryItems";
-import useFetchRepairTypes from "../../hooks/service_order/useFetchRepairTypes";
+import { useFetchInventoryItems } from "../../entities/expense";
+import {
+  useFetchRepairTypes,
+  etiquetaUnidad,
+  origenDeServicio,
+  separarManoDeObra,
+  totalDeConceptos,
+  useActualizarOrden,
+  useCamionesDeOrden,
+  useOrden,
+} from "../../entities/service-order";
 import { moneda } from "../../shared/lib/formato";
 import {
     CARD_SX, COLOR, DARK_BTN_SX, EstadoError, GHOST_BTN_SX, PAGE_SHELL_SX,
     PAGE_TITLE_SX, SECTION_LABEL_SX, SelectorBusqueda, notify,
 } from "../../shared/ui";
-import { etiquetaUnidad, origenDeServicio, separarManoDeObra, totalDeConceptos, useActualizarOrden, useCamionesDeOrden, useOrden } from "../../entities/service-order";
 import { ChipEstatusOrden, ConceptosDeServicio, ServiciosDeOrden } from "../../features/service-order";
 
 const RUTA_ORDENES = "/mantenimiento?pestana=ordenes";

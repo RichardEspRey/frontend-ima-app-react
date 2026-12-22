@@ -25,7 +25,7 @@ import { API_BASE } from "../../shared/config/env"
 import {
   CARD_SX, CHIP_INFO_SX, CHIP_SX, COLOR, GHOST_BTN_SX, CHIP_NEUTRO_SX, PAGE_SHELL_SX, SECTION_LABEL_SX, TINTE,
 } from "../../shared/ui"
-import { useAuthStore } from "../../store/useAuthStore"
+import { useAuthStore } from "../../entities/session"
 
 const ICONO_SX = { width: 36, height: 36, borderRadius: 2, display: "grid", placeItems: "center", flexShrink: 0 }
 

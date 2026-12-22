@@ -135,9 +135,8 @@ es deuda del refactor y no de la estructura vieja. Detalle y orden en `PENDIENTE
 - Repasar `07-VERIFICACION-FASE-1.md`, que lista lo que la fase 1 **no** arregla: HTTPS,
   autenticación de la API y las contraseñas en claro son fase 2.
 
-Las **ocho pantallas sin uso** (~2 150 líneas) están en cuarentena en `src/no-usadas/`,
-fuera del router y fuera del paquete compilado. No se borran todavía: se revisa dentro de
-unos meses. Ver `src/no-usadas/README.md`.
+Las **ocho pantallas sin uso** se borraron el 2026-12-21, junto con lo que quedaba de la
+estructura vieja. Ver `docs/PANTALLAS-RETIRADAS.md` y `docs/ARQUITECTURA.md` §7.
 
 Lo primero al volver, sobre todo si pasaron días: `npm run refactor:sync`. Si la red no
 deja hacer fetch, el script sigue con lo local y lo avisa.

@@ -1,17 +1,5 @@
-import { useQuery } from "@tanstack/react-query"
-import { ENDPOINTS, postLista } from "../../../shared/api"
-import { anioCorto, esquemaTotalEstado, normalizarGalonesIfta, normalizarLista } from "../model/ifta"
-
-/**
- * Llave de caché de los totales por estado.
- *
- * Los filtros entran en la llave para que cada combinación tenga su propio
- * resultado en vez de pisar el anterior.
- *
- * @param {object} [filtros] Estado y rango de fechas.
- * @returns {Array} La llave para `useQuery`.
- */
-export const llaveTotalesIfta = (filtros) => ["ifta", "totales", filtros ?? {}]
+import { ENDPOINTS, esRechazoDeApi, postExito, postLista } from "../../../shared/api"
+import { anioCorto, normalizarGalonesIfta } from "../model/ifta"
 
 /**
  * Trae los galones cargados por estado y periodo.
@@ -75,65 +63,99 @@ export function obtenerMillasUnidades({ anio, viajeDesde, viajeHasta, signal } =
 }
 
 /**
- * Trae las millas totales por estado, con filtros opcionales.
- *
- * Cada filtro solo viaja si trae valor: mandar un rango vacío cambiaría el
- * resultado en vez de dejarlo sin filtrar.
- *
- * @endpoint POST IFTA.php · op=get_ifta_totals_by_state
- * @param {object} [filtros] Ajustes de la consulta.
- * @param {string} [filtros.estado] Código del estado, por ejemplo `TX`.
- * @param {string} [filtros.desde] Fecha inicial, `YYYY-MM-DD`.
- * @param {string} [filtros.hasta] Fecha final, `YYYY-MM-DD`.
- * @param {AbortSignal} [filtros.signal] Señal de cancelación.
- * @returns {Promise.<Array>} Los totales por estado.
- * @throws {ApiError} Si la API falla.
- */
-export async function obtenerTotalesPorEstado({ estado, desde, hasta, signal } = {}) {
-  const filas = await postLista(ENDPOINTS.ifta, "get_ifta_totals_by_state", {
-    payload: {
-      ...(estado ? { state: estado.trim().toUpperCase() } : {}),
-      ...(desde ? { date_from: desde } : {}),
-      ...(hasta ? { date_to: hasta } : {}),
-    },
-    signal,
-  })
-  const { validos } = normalizarLista(filas, esquemaTotalEstado)
-  return validos
-}
-
-/**
- * Trae los viajes que componen un total de IFTA.
+ * Los viajes con sus millas por estado.
  *
  * @endpoint POST IFTA.php · op=get_ifta_trips
- * @param {object} [filtros] Ajustes de la consulta.
- * @param {string} [filtros.estado] Código del estado, por ejemplo `TX`.
- * @param {string} [filtros.desde] Fecha inicial, `YYYY-MM-DD`.
- * @param {string} [filtros.hasta] Fecha final, `YYYY-MM-DD`.
- * @param {AbortSignal} [filtros.signal] Señal de cancelación.
+ * @param {object} [opciones] Ajustes de la petición.
+ * @param {AbortSignal} [opciones.signal] Señal de cancelación.
  * @returns {Promise.<Array>} Los viajes.
- * @throws {ApiError} Si la API falla.
+ * @throws {ApiError} Si la petición falla.
  */
-export function obtenerViajesIfta({ estado, desde, hasta, signal } = {}) {
-  return postLista(ENDPOINTS.ifta, "get_ifta_trips", {
-    payload: {
-      ...(estado ? { state: estado.trim().toUpperCase() } : {}),
-      ...(desde ? { date_from: desde } : {}),
-      ...(hasta ? { date_to: hasta } : {}),
-    },
-    signal,
-  })
+export function obtenerViajesIfta({ signal } = {}) {
+  return postLista(ENDPOINTS.ifta, "get_ifta_trips", { signal })
 }
 
 /**
- * Totales por estado según los filtros activos.
+ * El total de millas por estado.
  *
- * @param {object} [filtros] Estado y rango de fechas.
- * @returns {object} El resultado de `useQuery`.
+ * @endpoint POST IFTA.php · op=get_ifta_totals_by_state
+ * @param {object} filtros Lo que entrega `filtrosTotalesIfta`.
+ * @returns {Promise.<Array.<{state: string, total: number}>>} Los totales.
+ * @throws {ApiError} Si la petición falla.
  */
-export function useTotalesPorEstado(filtros) {
-  return useQuery({
-    queryKey: llaveTotalesIfta(filtros),
-    queryFn: ({ signal }) => obtenerTotalesPorEstado({ ...filtros, signal }),
-  })
+export async function obtenerTotalesPorEstado(filtros) {
+  const { data } = await postExito(ENDPOINTS.ifta, "get_ifta_totals_by_state", filtros)
+  return data
+}
+
+/**
+ * Los viajes que componen el total de un estado.
+ *
+ * @endpoint POST IFTA.php · op=get_ifta_trips_by_state
+ * @param {object} consulta Datos de la consulta.
+ * @param {string} consulta.estado El estado.
+ * @param {object} consulta.filtros Los mismos filtros con que se pidió el total.
+ * @returns {Promise.<Array>} Los viajes del estado.
+ * @throws {ApiError} Si la petición falla.
+ */
+export async function obtenerViajesDeEstado({ estado, filtros }) {
+  const { data } = await postExito(ENDPOINTS.ifta, "get_ifta_trips_by_state", { state: estado, ...filtros })
+  return data
+}
+
+/**
+ * Las millas por estado capturadas en un viaje.
+ *
+ * @endpoint POST IFTA.php · op=get_ifta_states
+ * @param {string} tripId El viaje.
+ * @returns {Promise.<Array>} Los renglones; vacío si no hay.
+ * @throws {ApiError} Si la petición falla.
+ */
+export function obtenerEstadosDeViaje(tripId) {
+  return postLista(ENDPOINTS.ifta, "get_ifta_states", { payload: { trip_id: tripId } })
+}
+
+/**
+ * Guarda las millas por estado de un viaje.
+ *
+ * @endpoint POST IFTA.php · op=insert_ifta
+ * @param {object} datos Datos del guardado.
+ * @param {string} datos.tripId El viaje.
+ * @param {Array} datos.estados Los renglones.
+ * @returns {Promise.<object>} La respuesta de la API.
+ * @throws {ApiError} Si la API rechaza el guardado.
+ */
+export function guardarEstadosDeViaje({ tripId, estados }) {
+  return postExito(ENDPOINTS.ifta, "insert_ifta", { trip_id: tripId, states: estados })
+}
+
+/**
+ * Quita un estado de un viaje.
+ *
+ * @endpoint POST IFTA.php · op=delete_ifta_state
+ * @param {object} datos Datos del renglón.
+ * @param {string} datos.id El renglón.
+ * @param {string} datos.tripId El viaje.
+ * @returns {Promise.<object>} La respuesta de la API.
+ * @throws {ApiError} Si la API rechaza la operación.
+ */
+export function eliminarEstadoDeViaje({ id, tripId }) {
+  return postExito(ENDPOINTS.ifta, "delete_ifta_state", { id, trip_id: tripId })
+}
+
+/**
+ * Quita todas las millas de un viaje. Que la API diga que no había nada que
+ * quitar no es un fallo; quedarse sin conexión, sí.
+ *
+ * @endpoint POST IFTA.php · op=delete_ifta_trip
+ * @param {string} tripId El viaje.
+ * @returns {Promise.<void>} Termina cuando la API contesta.
+ * @throws {ApiError} Si no hubo conexión.
+ */
+export async function eliminarMillasDeViaje(tripId) {
+  try {
+    await postExito(ENDPOINTS.ifta, "delete_ifta_trip", { trip_id: tripId })
+  } catch (error) {
+    if (!esRechazoDeApi(error)) throw error
+  }
 }

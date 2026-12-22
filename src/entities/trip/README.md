@@ -4,20 +4,27 @@ Los viajes: la lista paginada con sus filtros, las acciones que cambian su estad
 
 ## Contenido
 
+- `api/alta.js` — `etapasParaAlta`, `archivosParaAlta`, `crearViaje`, `generarInvoiceDeEtapa`
+- `api/edicion.js` — `llaveViajeUpcoming`, `obtenerViajePorId`, `OP_GUARDADO`, `guardarViajeUpcoming`, `guardarInvoices`, `useViajeUpcoming`, `useGuardarViajeUpcoming`
 - `api/nomenclatura.js` — `llaveNomenclaturaViaje`, `useNomenclaturasDeViajes`
-- `api/edicion.js` — `obtenerViajePorId`, `OP_GUARDADO`, `guardarViajeUpcoming`, `guardarInvoices`, `useViajeUpcoming`, `useGuardarViajeUpcoming`
-- `api/resumen.js` — `obtenerResumenViaje`, `useResumenViaje`
+- `api/origenes.js` — `obtenerOrigenes`, `useOrigenes`
+- `api/resumen.js` — `llaveResumenViaje`, `obtenerResumenViaje`, `useResumenViaje`
 - `api/ruta.js` — `obtenerRutaViaje`, `useRutaViaje`
-- `api/viajes.js` — `ACCION_VIAJE`, `obtenerViajes`, `ejecutarAccionViaje`, `useViajes`, `useAccionViaje`
-- `model/edicion.js` — `PREFIJO_ID_NUEVO`, `esNuevo`, `idParaGuardar`, `normalizarTipoDocumento`, `nombreDeArchivo`, `documentoDesdeApi`… (17)
-- `model/pestanas.js` — `PESTANAS_VIAJES`, `PESTANA_PROGRAMACION`, `PESTANA_PROXIMOS`, `pestanasPermitidas`, `pestanaDeReemplazo`, `FILTROS_VIAJES`… (8)
-- `model/resumen.js` — `totalesViaje`, `utilidadCuadra`, `utilidadNeta`, `etapasDeResumen`, `dieselDeResumen`, `gastosDeResumen`… (7)
+- `api/viajes.js` — `llaveViajes`, `ACCION_VIAJE`, `obtenerViajes`, `ejecutarAccionViaje`, `useViajes`, `useAccionViaje`
+- `model/busqueda.js` — `DIGITOS_DE_VIAJE`, `numeroDeViaje`, `coincideViaje`
+- `model/edicion.js` — `PREFIJO_ID_NUEVO`, `esNuevo`, `idParaGuardar`, `normalizarTipoDocumento`, `nombreDeArchivo`, `documentoDesdeApi`, `urlDeDocumento`, `documentoParaModal`… (17)
 - `model/finalizacion.js` — `ahoraParaCampo`, `validarFechasFinalizacion`, `cuerpoFinalizacion`
-- `model/ruta.js` — `esquemaRutaViaje`, `esquemaResumenRuta`, `esquemaParada`, `TIPO_PARADA`, `contarParadas`, `duracionLegible`
+- `model/formulario.js` — `initialBorderCrossingDocs`, `initialNormalTripDocs`, `NORMAL_TRIP_DOCS_BY_COUNTRY`, `normalizeDocType`, `TIPOS_DOCUMENTO_VIAJE`, `getDocumentUrl`
+- `model/nomenclaturasGuardadas.js` — `leerNomenclaturas`, `guardarNomenclaturas`
+- `model/pestanas.js` — `PESTANAS_VIAJES`, `PESTANA_PROGRAMACION`, `PESTANA_PROXIMOS`, `pestanasPermitidas`, `pestanaDeReemplazo`, `FILTROS_VIAJES`, `DIRECCION_TODAS`, `filtrosActivos`
+- `model/resumen.js` — `totalesViaje`, `utilidadCuadra`, `utilidadNeta`, `etapasDeResumen`, `dieselDeResumen`, `gastosDeResumen`, `galonesDeResumen`
+- `model/ruta.js` — `TIPO_PARADA`, `esquemaResumenRuta`, `esquemaParada`, `esquemaRutaViaje`, `contarParadas`, `duracionLegible`
 - `model/statusCaja.js` — `STATUS_CAJA_POR_PAIS`, `statusCajaDe`, `statusCajaValido`, `registraStatusCaja`
+- `model/useViajesFiltrosStore.js` — `useViajesFiltrosStore`
 - `model/viaje.js` — `ESTADO_VIAJE`, `ESTADO_POR_OMISION`, `COLOR_ESTADO_VIAJE`, `colorEstadoViaje`, `TIPO_ETAPA`, `etiquetaTipoEtapa`, `nomenclaturaViaje`
+- `ui/EmptyStage.jsx` — `EmptyStage`
 
-Pruebas: `edicion.test.js`, `pestanas.test.js`, `resumen.test.js`, `statusCaja.test.js`.
+Pruebas: `busqueda.test.js`, `edicion.test.js`, `finalizacion.test.js`, `nomenclatura.test.js`, `nomenclaturasGuardadas.test.js`, `pestanas.test.js`, `resumen.test.js`, `ruta.test.js`, `statusCaja.test.js`, `useViajesFiltrosStore.test.js`.
 
 ## Endpoints que consume
 
@@ -30,6 +37,9 @@ Pruebas: `edicion.test.js`, `pestanas.test.js`, `resumen.test.js`, `statusCaja.t
 | `new_tripsv2.php` | `getPaginated` | `obtenerViajes()` |
 | `new_trips.php` / `new_tripsv2.php` | `—` | `ejecutarAccionViaje()` |
 | `new_trips.php` | `getTripRoute` | `obtenerRutaViaje()` |
+| `new_tripsv2.php` | `Alta` | `crearViaje()` |
+| `new_tripsv2.php` | `save_stage_invoice` | `generarInvoiceDeEtapa()` |
+| `new_tripsv2.php` | `get_origenes` | `obtenerOrigenes()` |
 
 ## Reglas de negocio
 
@@ -45,4 +55,4 @@ Pruebas: `edicion.test.js`, `pestanas.test.js`, `resumen.test.js`, `statusCaja.t
 
 ## Quién lo usa
 
-`features/trip-edit`, `features/trips-admin`, `pages/dispatch`, `pages/viajes`
+`features/dispatch`, `features/notifications`, `features/trip-edit`, `features/trips-admin`, `pages/dispatch`, `pages/finanzas`, `pages/viajes`

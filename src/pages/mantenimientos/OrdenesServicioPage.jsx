@@ -3,7 +3,7 @@ import { Box, Typography, Stack, Button, Alert } from '../../shared/ui/piezas';
 import { Add as AddIcon } from '../../shared/ui/iconos';
 import { useNavigate } from 'react-router-dom';
 
-import { useAuthStore } from '../../store/useAuthStore';
+import { useAuthStore } from '../../entities/session';
 import {
     PAGE_SHELL_SX, PAGE_TITLE_SX,
     DARK_BTN_SX,

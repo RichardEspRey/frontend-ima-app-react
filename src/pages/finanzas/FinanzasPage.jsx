@@ -31,19 +31,30 @@ import {
   Business as BusinessIcon,
 } from '../../shared/ui/iconos';
 
-import { TripFinanceRow } from '../../components/TripFinanceRow';
-import { AlertSummaryCards } from '../../components/AlertSummaryCards';
-import { getTripStatusSummary, validateStage, buildPayloadItem, collectDirtyStages, money } from '../../utils/financeHelpers';
-import { recortarViaje, totalesDeVentas, pideFechaDePago, fechaPagoFinalLocal, tieneEstatus } from '../../entities/finance';
+import { TripFinanceRow } from '../../features/ventas/ui/TripFinanceRow';
+import { AlertSummaryCards } from '../../features/ventas/ui/AlertSummaryCards';
+import {
+  getTripStatusSummary,
+  validateStage,
+  buildPayloadItem,
+  collectDirtyStages,
+  money,
+  recortarViaje,
+  totalesDeVentas,
+  pideFechaDePago,
+  fechaPagoFinalLocal,
+  tieneEstatus,
+  obtenerCompaniasVentas,
+  obtenerFilasVentas,
+  registrarCobrosEtapas,
+  STATUS_OPTIONS,
+} from '../../entities/finance';
 import { DialogoFechaDePago } from '../../features/fecha-de-pago';
-import { STATUS_OPTIONS } from '../../constants/finances'; 
 import { COLOR } from '../../shared/ui/tokens';
 import { Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, Paginacion, notify } from '../../shared/ui';
 import { coincideViaje } from '../../entities/trip';
 import { avisarFallo } from '../../shared/ui'
 import { mensajeDeError } from '../../shared/api'
-
-const apiHost = import.meta.env.VITE_API_HOST;
 
 const STATUS_PAID = 3;
 
@@ -74,26 +85,15 @@ const FinanzasPage = () => {
 
   const fetchCompanies = useCallback(async () => {
     try {
-        const fd = new FormData();
-        fd.append('op', 'get_all_companies');
-        const res = await fetch(`${apiHost}/formularios.php`, { method: 'POST', body: fd });
-        const json = await res.json();
-        if (json.status === 'success') {
-            setCompaniesList(json.data);
-        }
+        setCompaniesList(await obtenerCompaniasVentas());
     } catch (e) { avisarFallo('No se pudieron cargar las compañías', e) }
   }, []);
 
   const fetchFinanzas = useCallback(async () => {
     setLoading(true);
     try {
-      const fd = new FormData();
-      fd.append('op', 'All_finanzas');
-      const res = await fetch(`${apiHost}/formularios.php`, { method: 'POST', body: fd });
-      const json = await res.json();
-
-      if (json.status === 'success' && Array.isArray(json.data)) {
-        const norm = json.data.map(t => {
+      const filas = await obtenerFilasVentas();
+        const norm = filas.map(t => {
             const stages = Array.isArray(t.stages) ? t.stages
             .filter(s => String(s.stageType ?? '').toLowerCase() !== 'emptymileage')
             .map(s => ({
@@ -128,11 +128,8 @@ const FinanzasPage = () => {
             };
         });
         setTrips(norm);
-      } else {
-        setTrips([]);
-      }
     } catch (e) {
-      console.error('Error cargando finanzas:', e);
+      avisarFallo('No se pudieron cargar las ventas', e);
       setTrips([]);
     } finally {
       setLoading(false);
@@ -247,19 +244,9 @@ const FinanzasPage = () => {
     notify.cargando();
 
     try {
-      const fd = new FormData();
-      fd.append('op', 'I_pago_stage_bulk');
-      fd.append('items', JSON.stringify(dirty.map(({ stage }) => buildPayloadItem(stage))));
-
-      const res = await fetch(`${apiHost}/formularios.php`, { method: 'POST', body: fd });
-      const json = await res.json();
-      
-      if (json.status === 'success') {
-        notify.exito(`Se actualizaron ${dirty.length} registros`);
-        await fetchFinanzas();
-      } else {
-        throw new Error(json.message);
-      }
+      await registrarCobrosEtapas(dirty.map(({ stage }) => buildPayloadItem(stage)));
+      notify.exito(`Se actualizaron ${dirty.length} registros`);
+      await fetchFinanzas();
     } catch (e) {
       notify.error(mensajeDeError(e, 'No se pudo conectar con el servidor'));
     } finally {

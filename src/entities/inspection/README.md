@@ -4,7 +4,8 @@ Las inspecciones operativas hechas a un camión en ruta, con sus violaciones, su
 
 ## Contenido
 
-- `api/inspecciones.js` — `obtenerInspecciones`, `guardarInspeccion`, `obtenerDescripciones`, `eliminarDocumento`, `useInspecciones`, `useDescripciones`… (8)
+- `api/inspeccionFinal.js` — `obtenerInspeccionesFinales`, `obtenerHallazgosFinales`, `finalizarInspeccion`
+- `api/inspecciones.js` — `obtenerInspecciones`, `obtenerCamiones`, `buscarViajes`, `obtenerDescripciones`, `guardarInspeccion`, `eliminarDocumento`
 - `model/inspeccion.js` — `esquemaReporte`, `esquemaInspeccion`, `sinMulta`, `cuentaViolaciones`, `totalCuadra`, `normalizarInspecciones`
 
 Pruebas: `inspeccion.test.js`.
@@ -17,16 +18,17 @@ Pruebas: `inspeccion.test.js`.
 | `inspecciones.php` | `save` | `guardarInspeccion()` |
 | `inspecciones.php` | `get_descriptions` | `obtenerDescripciones()` |
 | `inspecciones.php` | `delete_doc` | `eliminarDocumento()` |
+| `formularios.php` | `All_CL_Final` | `obtenerInspeccionesFinales()` |
+| `formularios.php` | `collapse_CL_Final` | `obtenerHallazgosFinales()` |
+| `formularios.php` | `U_CL_Final` | `finalizarInspeccion()` |
+| `inspecciones.php` | `get_trucks` | `obtenerCamiones()` |
+| `inspecciones.php` | `get_trips` | `buscarViajes()` |
 
 ## Reglas de negocio
 
 - La multa se divide en lo que paga IMA y lo que paga el conductor; el `total` lo calcula el backend y aquí solo se comprueba que cuadre (`totalCuadra`).
 - Los reportes llegan ya parseados en `reportes`; `reportes_json` es lo mismo como texto y no se toca.
 
-## Pendiente
-
-- `features/inspections` pide `inspecciones.php` con `fetch`. Conectarla a esta entidad es parte del incremento de su módulo: ver `docs/refactor/PENDIENTES.md`.
-
 ## Quién lo usa
 
-**Nadie.** Ver *Pendiente*.
+`features/inspections`, `pages/mantenimientos`

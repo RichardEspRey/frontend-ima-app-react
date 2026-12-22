@@ -86,8 +86,6 @@ src/
   entities/   el dominio: viaje, caja, gasto, orden de servicio…
   shared/     sin negocio: cliente de API, UI base, sesión, utilidades
 
-  components/, hooks/, store/, navigation/, layouts/   estructura vieja, se va vaciando
-  no-usadas/                                           código congelado; no se toca
 
 docs/         documentación; empieza por docs/README.md
 scripts/      sincronización del refactor, documentación, medición, humo de Electron
@@ -97,7 +95,7 @@ preload.js    el puente entre Electron y la página
 
 Para encontrar el código de una pantalla, parte de su ruta:
 
-1. Busca la ruta en `src/navigation/AppRouter.jsx` → te da la página.
+1. Busca la ruta en `src/app/navigation/AppRouter.jsx` → te da la página.
 2. La página importa su feature → ahí está el controlador (`model/use*.js`) y la interfaz.
 3. La feature importa su entidad → ahí están las reglas y la llamada al endpoint.
 

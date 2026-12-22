@@ -20,7 +20,7 @@ import {
   Edit as EditIcon,
   PictureAsPdf as PictureAsPdfIcon,
 } from '../../../shared/ui/iconos';
-import { fechaCorta } from '../../../utils/fechas';
+import { fechaCorta } from '../../../shared/lib/fechas';
 import RoadRepairModal from '../../../features/inspections/ui/ReparacionModal';
 import {
     HEADER_ROW_SX, HEADER_CELL_SX,
@@ -30,8 +30,7 @@ import {
 import { COLOR } from '../../../shared/ui/tokens';
 import { FilasEsqueleto, usePaginacion, Paginacion } from '../../../shared/ui';
 import { avisarFallo } from '../../../shared/ui'
-
-const apiHost = import.meta.env.VITE_API_HOST;
+import { obtenerReparaciones } from '../../../entities/roadside-repair';
 
 const money = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val || 0);
 
@@ -53,13 +52,7 @@ const TablaReparaciones = () => {
     const fetchRepairs = async () => {
         setLoading(true);
         try {
-            const fd = new FormData();
-            fd.append('op', 'getAll');
-            const res = await fetch(`${apiHost}/roadside_repairs.php`, { method: 'POST', body: fd });
-            const data = await res.json();
-            if (data.status === 'success') {
-                setRepairs(data.data);
-            }
+            setRepairs(await obtenerReparaciones());
         } catch (error) { avisarFallo('No se pudieron cargar las reparaciones', error) } finally {
             setLoading(false);
         }

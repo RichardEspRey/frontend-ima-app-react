@@ -1,11 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ENDPOINTS, post, postLista } from "../../../shared/api"
-import {
-  esquemaPagoConductor,
-  esquemaTarifaConductor,
-  esquemaViajeFinanzas,
-  normalizarLista,
-} from "../model/finanzas"
+import { useQuery } from "@tanstack/react-query"
+import { ENDPOINTS, postExito, postLista } from "../../../shared/api"
+import { esquemaViajeFinanzas, normalizarLista } from "../model/finanzas"
 
 /**
  * Llave de caché de los viajes vistos desde finanzas.
@@ -13,20 +8,6 @@ import {
  * @type {Array.<string>}
  */
 export const LLAVE_FINANZAS = ["finanzas", "viajes"]
-
-/**
- * Llave de caché de los pagos a conductores.
- *
- * @type {Array.<string>}
- */
-export const LLAVE_PAGOS = ["finanzas", "pagos-conductores"]
-
-/**
- * Llave de caché de las tarifas por milla.
- *
- * @type {Array.<string>}
- */
-export const LLAVE_TARIFAS = ["finanzas", "tarifas-conductor"]
 
 /**
  * Trae los viajes con su cobro y sus etapas anidadas.
@@ -49,69 +30,6 @@ export async function obtenerViajesFinanzas(opciones = {}) {
 }
 
 /**
- * Trae los pagos pendientes a conductores.
- *
- * @endpoint POST formularios.php · op=All_paymentDrivers
- * @param {object} [opciones] Ajustes de la petición.
- * @param {AbortSignal} [opciones.signal] Señal de cancelación.
- * @returns {Promise.<Array>} Los pagos normalizados.
- * @throws {ApiError} Si la API falla.
- */
-export async function obtenerPagosConductores(opciones = {}) {
-  const filas = await postLista(ENDPOINTS.formularios, "All_paymentDrivers", {
-    signal: opciones.signal,
-  })
-  const { validos, descartados } = normalizarLista(filas, esquemaPagoConductor)
-
-  if (descartados > 0) {
-    console.warn(`formularios.php#All_paymentDrivers descartó ${descartados} pago(s).`)
-  }
-
-  return validos
-}
-
-/**
- * Trae la tarifa por milla de cada conductor.
- *
- * @endpoint POST formularios.php · op=get_millasDriver
- * @param {object} [opciones] Ajustes de la petición.
- * @param {AbortSignal} [opciones.signal] Señal de cancelación.
- * @returns {Promise.<Array>} Las tarifas normalizadas.
- * @throws {ApiError} Si la API falla.
- */
-export async function obtenerTarifasConductor(opciones = {}) {
-  const filas = await postLista(ENDPOINTS.formularios, "get_millasDriver", {
-    signal: opciones.signal,
-  })
-  const { validos } = normalizarLista(filas, esquemaTarifaConductor)
-  return validos
-}
-
-/**
- * Guarda varias tarifas por milla de una vez.
- *
- * @endpoint POST formularios.php · op=I_update_millasDriverBulk
- * @param {Array} tarifas Las tarifas a guardar.
- * @returns {Promise.<object>} La respuesta de la API.
- * @throws {ApiError} Si la API rechaza la operación.
- */
-export function guardarTarifasConductor(tarifas) {
-  return post(ENDPOINTS.formularios, "I_update_millasDriverBulk", { data: tarifas })
-}
-
-/**
- * Registra el cobro de varias etapas a la vez.
- *
- * @endpoint POST formularios.php · op=I_pago_stage_bulk
- * @param {Array} pagos Los cobros a registrar.
- * @returns {Promise.<object>} La respuesta de la API.
- * @throws {ApiError} Si la API rechaza la operación.
- */
-export function registrarCobrosEtapas(pagos) {
-  return post(ENDPOINTS.formularios, "I_pago_stage_bulk", { data: pagos })
-}
-
-/**
  * Viajes de finanzas, cacheados.
  *
  * @returns {object} El resultado de `useQuery`.
@@ -124,52 +42,48 @@ export function useViajesFinanzas() {
 }
 
 /**
- * Pagos a conductores, cacheados.
+ * Los viajes con sus etapas por cobrar, tal como los entrega la API. La pantalla
+ * de ventas edita cada etapa, así que arma sus propios campos.
  *
- * @returns {object} El resultado de `useQuery`.
+ * @endpoint POST formularios.php · op=All_finanzas
+ * @returns {Promise.<Array>} Los viajes.
+ * @throws {ApiError} Si la petición falla.
  */
-export function usePagosConductores() {
-  return useQuery({
-    queryKey: LLAVE_PAGOS,
-    queryFn: ({ signal }) => obtenerPagosConductores({ signal }),
-  })
+export function obtenerFilasVentas() {
+  return postLista(ENDPOINTS.formularios, "All_finanzas")
 }
 
 /**
- * Tarifas por milla. Es un catálogo: se cachea más tiempo.
+ * Las compañías que aparecen en el filtro de ventas.
  *
- * @returns {object} El resultado de `useQuery`.
+ * @endpoint POST formularios.php · op=get_all_companies
+ * @returns {Promise.<Array>} Las compañías.
+ * @throws {ApiError} Si la petición falla.
  */
-export function useTarifasConductor() {
-  return useQuery({
-    queryKey: LLAVE_TARIFAS,
-    queryFn: ({ signal }) => obtenerTarifasConductor({ signal }),
-    staleTime: 30 * 60 * 1000,
-  })
+export function obtenerCompaniasVentas() {
+  return postLista(ENDPOINTS.formularios, "get_all_companies")
 }
 
 /**
- * Guarda las tarifas y refresca su lista.
+ * Guarda de una vez los cobros editados de varias etapas.
  *
- * @returns {object} El resultado de `useMutation`.
+ * @endpoint POST formularios.php · op=I_pago_stage_bulk
+ * @param {Array} cobros Una entrada por etapa, como la arma `buildPayloadItem`.
+ * @returns {Promise.<object>} La respuesta de la API.
+ * @throws {ApiError} Si la API rechaza el guardado.
  */
-export function useGuardarTarifasConductor() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: guardarTarifasConductor,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_TARIFAS }),
-  })
+export function registrarCobrosEtapas(cobros) {
+  return postExito(ENDPOINTS.formularios, "I_pago_stage_bulk", { items: cobros })
 }
 
 /**
- * Registra cobros y refresca los viajes de finanzas.
+ * Ingresos y costos de cada viaje, para margen y residuos.
  *
- * @returns {object} El resultado de `useMutation`.
+ * @endpoint POST trips.php · op=residuo_trip
+ * @returns {Promise.<Array>} Los viajes.
+ * @throws {ApiError} Si la petición falla o la API no la confirma.
  */
-export function useRegistrarCobrosEtapas() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: registrarCobrosEtapas,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_FINANZAS }),
-  })
+export async function obtenerCostosDeViajes() {
+  const { data } = await postExito(ENDPOINTS.trips, "residuo_trip")
+  return Array.isArray(data) ? data : []
 }

@@ -6,8 +6,6 @@ Los camiones activos, para los selectores de los formularios de viaje.
 
 - `api/camiones.js` — `obtenerCamionesActivos`, `useCamionesActivos`, `obtenerCamionesActivosCompletos`, `useCamionesActivosCompletos`
 
-Sin pruebas: no tiene reglas propias, solo peticiones.
-
 ## Endpoints que consume
 
 | Endpoint | op | Función |
@@ -21,4 +19,4 @@ Sin pruebas: no tiene reglas propias, solo peticiones.
 
 ## Quién lo usa
 
-`components/BorderCrossingFormNew2.jsx`, `components/TripFormMX.jsx`, `components/TripFormUSA.jsx`, `features/maintenance`, `features/trip-edit`
+`features/dispatch`, `features/maintenance`, `features/trip-edit`

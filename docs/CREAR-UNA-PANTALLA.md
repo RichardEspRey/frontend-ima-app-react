@@ -437,11 +437,11 @@ export default function EstatusCajasPage() {
 
 ### Paso 9 · La ruta, el menú y el permiso
 
-1. **Ruta**, en `src/navigation/AppRouter.jsx`, dentro del bloque autenticado:
+1. **Ruta**, en `src/app/navigation/AppRouter.jsx`, dentro del bloque autenticado:
    ```jsx
    <Route path="/estatus-cajas" element={<EstatusCajasPage />} />
    ```
-2. **Menú**, si va en él, en `src/config/menuConfig.js`:
+2. **Menú**, si va en él, en `src/shared/config/menuConfig.js`:
    ```js
    { name: "Reparaciones", featureKey: "mant_inspeccion_final", route: "/mantenimiento" }
    ```
@@ -453,7 +453,7 @@ export default function EstatusCajasPage() {
 
    | Quién pregunta | Qué consulta | Quién ve la pantalla |
    |---|---|---|
-   | El menú lateral (`components/Sidebar.jsx`) | `userPermissions` de `features.php`, vía `useAuthStore` | Los roles totales, y quien tenga la clave en `true` en `features.php`. **Lo que da el rol no cuenta** |
+   | El menú lateral (`app/layout/Sidebar.jsx`) | `userPermissions` de `features.php`, vía `useAuthStore` | Los roles totales, y quien tenga la clave en `true` en `features.php`. **Lo que da el rol no cuenta** |
    | `<Can>`, `usePermisos()`, `useSesion().can` | `calcularPermisosEfectivos`: rol + ajustes de `features.php` | Los roles totales, los roles cuyo `PERMISOS_POR_ROL` incluye el grupo, y los ajustes por persona |
 
    Para que alguien que no es rol total vea la entrada del menú hay que concederle la

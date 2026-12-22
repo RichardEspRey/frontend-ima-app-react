@@ -4,7 +4,7 @@ Las compañías (clientes y brokers) a las que se asigna una etapa de viaje.
 
 ## Contenido
 
-- `api/companias.js` — `obtenerCompanias`, `useCompanias`, `crearCompania`, `useCrearCompania`
+- `api/companias.js` — `obtenerCompanias`, `useCompanias`, `crearCompania`, `useCrearCompania`, `guardarDatosDeFactura`
 
 Pruebas: `catalogos.test.jsx`.
 
@@ -14,6 +14,7 @@ Pruebas: `catalogos.test.jsx`.
 |---|---|---|
 | `companies.php` | `getCompanies` | `obtenerCompanias()` |
 | `companies.php` | `CreateCompany` | `crearCompania()` |
+| `companies.php` | `save_company_invoice_info` | `guardarDatosDeFactura()` |
 
 ## Reglas de negocio
 
@@ -22,4 +23,4 @@ Pruebas: `catalogos.test.jsx`.
 
 ## Quién lo usa
 
-`components/BorderCrossingFormNew2.jsx`, `components/TripFormMX.jsx`, `components/TripFormUSA.jsx`, `features/trip-edit`, `pages/dispatch`, `pages/viajes`
+`features/dispatch`, `features/trip-edit`, `pages/dispatch`, `pages/viajes`

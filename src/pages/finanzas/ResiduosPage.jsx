@@ -12,9 +12,8 @@ import {
   Typography,
   Button,
 } from '../../shared/ui/piezas';
-import { FilasEsqueleto, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, usePaginacion, Paginacion } from '../../shared/ui';
-
-const apiHost = import.meta.env.VITE_API_HOST;
+import { obtenerCostosDeViajes } from '../../entities/finance';
+import { avisarFallo, FilasEsqueleto, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, usePaginacion, Paginacion } from '../../shared/ui';
 
 /**
  * Formatea una cantidad como `$#,###.##`, sin el prefijo MX.
@@ -38,16 +37,7 @@ const ResiduosPage = () => {
   const fetchResiduoTrips = async () => {
     setLoading(true);
     try {
-      const fd = new FormData();
-      fd.append('op', 'residuo_trip');
-      const res = await fetch(`${apiHost}/trips.php`, {
-        method: 'POST',
-        body: fd,
-      });
-      const json = await res.json();
-
-      if (json.status === 'success' && Array.isArray(json.data)) {
-        const norm = json.data.map((t) => {
+        const norm = (await obtenerCostosDeViajes()).map((t) => {
           const rate = Number(t.rate_tarifa ?? 0);
           const diesel = Number(t.diesel ?? 0);
           const gastos = Number(t.gastos ?? 0);
@@ -64,12 +54,8 @@ const ResiduosPage = () => {
           };
         });
         setRows(norm);
-      } else {
-        console.error(json.message || 'Respuesta no exitosa');
-        setRows([]);
-      }
     } catch (e) {
-      console.error('Error cargando residuo_trip:', e);
+      avisarFallo('No se pudieron cargar los residuos', e);
       setRows([]);
     } finally {
       setLoading(false);

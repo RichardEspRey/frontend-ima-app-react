@@ -4,10 +4,10 @@ IFTA: millas recorridas y galones comprados por estado de EUA, por periodo y con
 
 ## Contenido
 
-- `api/ifta.js` — `llavePeriodosIfta`, `obtenerPeriodosIfta`, `obtenerTotalesPorEstado`, `obtenerViajesIfta`, `usePeriodosIfta`, `useTotalesPorEstado`
-- `model/ifta.js` — `esquemaPeriodoIfta`, `esquemaTotalEstado`, `rendimientoEstado`, `totalesIfta`, `agruparPorAnio`, `normalizarLista`, `PERIODO_VACIO`, `etiquetaPeriodo`, `anioCorto`, `anioConsultable`, `describirFiltrosTotales`, `describirFiltrosPeriodos`, `filtrosTotalesIfta`, `totalConAjuste`, `periodosDisponibles`, `filtrarPeriodos`, `llavePeriodo`
+- `api/ifta.js` — `obtenerGalonesIfta`, `obtenerDetalleGalonesIfta`, `obtenerMillasUnidades`, `obtenerViajesIfta`, `obtenerTotalesPorEstado`, `obtenerViajesDeEstado`, `obtenerEstadosDeViaje`, `guardarEstadosDeViaje`… (10)
+- `model/ifta.js` — `esquemaPeriodoIfta`, `esquemaTotalEstado`, `rendimientoEstado`, `totalesIfta`, `agruparPorAnio`, `normalizarLista`, `PERIODO_VACIO`, `etiquetaPeriodo`… (22)
 
-Pruebas: `ifta.test.js`, `filtros.test.js`.
+Pruebas: `filtros.test.js`, `ifta.test.js`.
 
 ## Endpoints que consume
 
@@ -16,8 +16,14 @@ Pruebas: `ifta.test.js`, `filtros.test.js`.
 | `IFTA.php` | `periodos` | `obtenerPeriodosIfta()` |
 | `IFTA.php` | `get_ifta_totals_by_state` | `obtenerTotalesPorEstado()` |
 | `IFTA.php` | `get_ifta_trips` | `obtenerViajesIfta()` |
-| `IFTA.php` | `get_ifta_trips_by_state` | la página (`fetch`) |
-| `IFTA.php` | `periodo_trips` | la página (`fetch`) |
+| `IFTA.php` | `galones_ifta` | `obtenerGalonesIfta()` |
+| `IFTA.php` | `galones_ifta_detalle` | `obtenerDetalleGalonesIfta()` |
+| `IFTA.php` | `millas_unidades` | `obtenerMillasUnidades()` |
+| `IFTA.php` | `get_ifta_trips_by_state` | `obtenerViajesDeEstado()` |
+| `IFTA.php` | `get_ifta_states` | `obtenerEstadosDeViaje()` |
+| `IFTA.php` | `insert_ifta` | `guardarEstadosDeViaje()` |
+| `IFTA.php` | `delete_ifta_state` | `eliminarEstadoDeViaje()` |
+| `IFTA.php` | `delete_ifta_trip` | `eliminarMillasDeViaje()` |
 
 ## Reglas de negocio
 
@@ -27,10 +33,6 @@ Pruebas: `ifta.test.js`, `filtros.test.js`.
 - Las millas se pueden ajustar a mano por estado antes de exportar el PDF; el ajuste no se guarda (`totalConAjuste`).
 - Un filtro solo viaja si trae valor: mandar un rango vacío cambiaría el resultado.
 
-## Pendiente
-
-- `pages/safety/IftaPage.jsx` pide `IFTA.php` con `fetch`. Conectarla a esta entidad es parte del incremento de su módulo: ver `docs/refactor/PENDIENTES.md`.
-
 ## Quién lo usa
 
-`pages/safety/IftaPage.jsx` usa las reglas de `model/`; la parte de `api/` todavía no. Ver *Pendiente*.
+`features/safety`, `pages/safety`

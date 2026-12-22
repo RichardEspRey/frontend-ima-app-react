@@ -4,7 +4,7 @@ Las reparaciones en ruta: averías atendidas durante un viaje, con su costo y su
 
 ## Contenido
 
-- `api/reparaciones.js` — `obtenerReparaciones`, `guardarReparacion`, `eliminarDocumento`, `useReparaciones`, `useGuardarReparacion`, `useEliminarDocumentoReparacion`
+- `api/reparaciones.js` — `obtenerReparaciones`, `obtenerCamiones`, `buscarViajes`, `guardarReparacion`, `eliminarDocumento`
 - `model/reparacion.js` — `esquemaDocumento`, `esquemaReparacion`, `fechaRelevante`, `totalCuadra`, `tieneDocumentos`, `normalizarReparaciones`
 
 Pruebas: `reparacion.test.js`.
@@ -16,16 +16,14 @@ Pruebas: `reparacion.test.js`.
 | `roadside_repairs.php` | `getAll` | `obtenerReparaciones()` |
 | `roadside_repairs.php` | `save` | `guardarReparacion()` |
 | `roadside_repairs.php` | `delete_doc` | `eliminarDocumento()` |
+| `roadside_repairs.php` | `get_trucks` | `obtenerCamiones()` |
+| `roadside_repairs.php` | `get_trips` | `buscarViajes()` |
 
 ## Reglas de negocio
 
 - `fecha_suceso` es cuándo ocurrió la avería y `fecha_registro` cuándo se capturó. `fecha_suceso` solo viaja si trae valor, para que un cliente que no la manda —la app móvil— no la borre.
 - El total lo calcula el backend; aquí solo se detecta si no cuadra.
 
-## Pendiente
-
-- `features/inspections/ui/TablaReparaciones.jsx` y `ReparacionModal.jsx` piden `roadside_repairs.php` con `fetch`. Conectarla a esta entidad es parte del incremento de su módulo: ver `docs/refactor/PENDIENTES.md`.
-
 ## Quién lo usa
 
-**Nadie.** Ver *Pendiente*.
+`features/inspections`

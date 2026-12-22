@@ -30,7 +30,7 @@ import {
   Edit as EditIcon,
 } from '../../../shared/ui/iconos';
 
-import FieldLabel from '../../../components/Gastos/FieldLabel';
+import FieldLabel from '../../../shared/ui/FieldLabel';
 import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
     CARD_SX, SECTION_LABEL_SX, INPUT_SX,
@@ -40,8 +40,9 @@ import { COLOR } from '../../../shared/ui/tokens';
 import { BloqueEsqueleto, notify } from '../../../shared/ui';
 import { avisarFallo } from '../../../shared/ui'
 import { mensajeDeError } from '../../../shared/api'
-
-const apiHost = import.meta.env.VITE_API_HOST;
+import {
+    buscarViajes, eliminarDocumento, guardarInspeccion, obtenerCamiones, obtenerDescripciones,
+} from '../../../entities/inspection';
 
 const initialForm = {
     id_inspeccion: '',
@@ -132,21 +133,10 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
     const fetchInitialData = async () => {
         setLoading(true);
         try {
-            const fdTrucks = new FormData();
-            fdTrucks.append('op', 'get_trucks');
-            const resTrucks = await fetch(`${apiHost}/inspecciones.php`, { method: 'POST', body: fdTrucks });
-            const dataTrucks = await resTrucks.json();
-            if (dataTrucks.status === 'success') setTrucks(dataTrucks.data);
-
-            const fdDesc = new FormData();
-            fdDesc.append('op', 'get_descriptions');
-            const resDesc = await fetch(`${apiHost}/inspecciones.php`, { method: 'POST', body: fdDesc });
-            const dataDesc = await resDesc.json();
-            if (dataDesc.status === 'success') {
-                const descArray = dataDesc.data.map(d => d.descripcion);
-                setDescriptions(descArray);
-            }
-        } catch (error) { avisarFallo('No se pudieron cargar las descripciones', error) } finally {
+            const [camiones, descripciones] = await Promise.all([obtenerCamiones(), obtenerDescripciones()]);
+            setTrucks(camiones);
+            setDescriptions(descripciones);
+        } catch (error) { avisarFallo('No se pudieron cargar los camiones y las descripciones', error) } finally {
             setLoading(false);
         }
     };
@@ -160,14 +150,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
         setLoadingTrips(true);
         try {
-            const fd = new FormData();
-            fd.append('op', 'get_trips');
-            fd.append('search', value);
-            const res = await fetch(`${apiHost}/inspecciones.php`, { method: 'POST', body: fd });
-            const data = await res.json();
-            if (data.status === 'success') {
-                setTripsOptions(data.data);
-            }
+            setTripsOptions(await buscarViajes(value));
         } catch (error) { avisarFallo('No se pudieron cargar los viajes', error) } finally {
             setLoadingTrips(false);
         }
@@ -238,15 +221,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
         setDeletingDocId(doc.id_doc);
         try {
-            const fd = new FormData();
-            fd.append('op', 'delete_doc');
-            fd.append('id_doc', doc.id_doc);
-            fd.append('id_inspeccion', formData.id_inspeccion);
-
-            const res = await fetch(`${apiHost}/inspecciones.php`, { method: 'POST', body: fd });
-            const data = await res.json();
-
-            if (data.status !== 'success') throw new Error(data.message || 'No se pudo eliminar el documento.');
+            await eliminarDocumento({ documentoId: doc.id_doc, registroId: formData.id_inspeccion });
 
             setFormData(prev => ({
                 ...prev,
@@ -283,30 +258,10 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
         setSaving(true);
 
-        const dataToSend = new FormData();
-        dataToSend.append('op', 'save');
-        Object.entries(formData).forEach(([key, value]) => {
-            if (key !== 'trip_number_search') {
-                dataToSend.append(key, value === null || value === undefined ? '' : value);
-            }
-        });
-
-        dataToSend.append('reportes', JSON.stringify(finalReportesList));
-
-        files.forEach((file) => {
-            dataToSend.append('invoices[]', file);
-        });
-
         try {
-            const res = await fetch(`${apiHost}/inspecciones.php`, { method: 'POST', body: dataToSend });
-            const result = await res.json();
-
-            if (result.status === 'success') {
-                notify.discreto('Cambios guardados');
-                onSuccess();
-            } else {
-                throw new Error(result.message);
-            }
+            await guardarInspeccion({ inspeccion: formData, reportes: finalReportesList, archivos: files });
+            notify.discreto('Cambios guardados');
+            onSuccess();
         } catch (error) {
             notify.error(mensajeDeError(error));
         } finally {

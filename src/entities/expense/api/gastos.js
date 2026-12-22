@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ENDPOINTS, FRESCURA_CATALOGO_MS, post, postLista } from "../../../shared/api"
+import { ENDPOINTS, FRESCURA_CATALOGO_MS, post, postExito, postLista } from "../../../shared/api"
+import { TIMEOUT_ENVIO_MS } from "../../../shared/config/env"
 
 /**
  * Llave de caché de la lista de gastos generales.
@@ -70,7 +71,7 @@ export function crearGasto(gasto) {
  * @throws {ApiError} Si la API rechaza el guardado.
  */
 export function actualizarGasto(gasto) {
-  return post(ENDPOINTS.gastos, "updateExpense", gasto)
+  return postExito(ENDPOINTS.gastos, "updateExpense", gasto, { timeoutMs: TIMEOUT_ENVIO_MS })
 }
 
 /**
@@ -130,20 +131,6 @@ export function useGastos() {
 }
 
 /**
- * Un gasto suelto. No consulta hasta tener el id.
- *
- * @param {string} idGasto Gasto a consultar.
- * @returns {object} El resultado de `useQuery`.
- */
-export function useGasto(idGasto) {
-  return useQuery({
-    queryKey: llaveGasto(idGasto),
-    enabled: Boolean(idGasto),
-    queryFn: ({ signal }) => obtenerGasto({ idGasto, signal }),
-  })
-}
-
-/**
  * Uno de los catálogos del formulario.
  *
  * Es un catálogo: se cachea {@link FRESCURA_CATALOGO_MS} y se comparte, así que
@@ -174,14 +161,27 @@ export function useCrearGasto() {
 }
 
 /**
- * Guarda un gasto y refresca la lista.
+ * Captura un gasto con sus renglones, sus facturas y la foto del ticket.
  *
- * @returns {object} El resultado de `useMutation`.
+ * @endpoint POST save_expense.php · op=Alta
+ * @param {object} datos Datos del gasto.
+ * @param {object} datos.generales Fechas, país, moneda y totales.
+ * @param {Array} datos.renglones Los conceptos.
+ * @param {Array.<File>} datos.facturas Las facturas en PDF.
+ * @param {(File|null)} datos.ticket La foto del ticket.
+ * @returns {Promise.<object>} La respuesta de la API.
+ * @throws {ApiError} Si la API rechaza el alta.
  */
-export function useActualizarGasto() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: actualizarGasto,
-    onSuccess: () => cliente.invalidateQueries({ queryKey: LLAVE_GASTOS }),
-  })
+export function capturarGasto({ generales, renglones, facturas, ticket }) {
+  return postExito(
+    ENDPOINTS.gastos,
+    "Alta",
+    {
+      generalData: generales,
+      detailsData: renglones,
+      ...Object.fromEntries(facturas.map((archivo, i) => [`factura_pdf_file[${i}]`, archivo])),
+      ticket_jpg_file: ticket,
+    },
+    { timeoutMs: TIMEOUT_ENVIO_MS },
+  )
 }

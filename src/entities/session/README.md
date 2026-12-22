@@ -5,7 +5,9 @@ El inicio de sesión contra `Auth.php`.
 ## Contenido
 
 - `api/auth.js` — `iniciarSesion`
+- `api/permisos.js` — `obtenerPermisosDeSesion`
 - `model/credenciales.js` — `validarCredenciales`
+- `model/useAuthStore.js` — `useAuthStore`
 
 Pruebas: `credenciales.test.js`.
 
@@ -14,6 +16,7 @@ Pruebas: `credenciales.test.js`.
 | Endpoint | op | Función |
 |---|---|---|
 | `Auth.php` | `new_login` | `iniciarSesion()` |
+| `features.php` | `get_user_features` | `obtenerPermisosDeSesion()` |
 
 ## Reglas de negocio
 
@@ -22,4 +25,4 @@ Pruebas: `credenciales.test.js`.
 
 ## Quién lo usa
 
-`pages/login`
+`app/layout`, `app/navigation`, `app/providers`, `features/expense-manager`, `features/ventas`, `main.jsx`, `pages/accesos`, `pages/bitacora`, `pages/finanzas`, `pages/gastos`, `pages/kpis`, `pages/login`, `pages/mantenimientos`, `pages/perfil`, `pages/unidades`, `pages/viajes`

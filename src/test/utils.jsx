@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "../app/providers/SessionProvider";
 import { ProveedorTooltip } from "../shared/ui/controles/tooltip";
-import { useAuthStore } from "../store/useAuthStore";
+import { useAuthStore } from "../entities/session";
 
 /**
  * Deja la sesión lista antes de renderizar.

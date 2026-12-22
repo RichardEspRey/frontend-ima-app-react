@@ -4,8 +4,8 @@ El flujo de Reparaciones: los puntos que el operador reporta en la inspección f
 
 ## Contenido
 
-- `api/puntos.js` — `obtenerInspeccionesMtto`, `obtenerPuntos`, `obtenerPendientes`, `obtenerNomenclaturas`, `useNomenclaturas`, `resolverPuntos`, `descartarPendientes`, `useInspeccionesPorAtender`, `useAvisosDeInspecciones`, `useSuscriptoresInspeccion`, `useRecibeAvisoInspeccion`… (35)
-- `model/punto.js` — `UNIDAD`, `ESTATUS_PUNTO`, `ESTATUS_LADO`, `ETIQUETA_ESTATUS`, `RUBROS`, `esPuntoSinFalla`, `esDescartada`, `contarPorAtender`, `avisosDeInspecciones`… (21)
+- `api/puntos.js` — `LLAVE_MANTENIMIENTO`, `llaveInspecciones`, `llavePuntos`, `llavePendientes`, `obtenerInspeccionesMtto`, `LLAVE_SIN_FALLAS`, `obtenerInspeccionesSinFallas`, `LLAVE_SIN_INSPECCION`… (42)
+- `model/punto.js` — `UNIDAD`, `ESTATUS_PUNTO`, `ETIQUETA_ESTATUS`, `ESTATUS_LADO`, `RUBROS`, `esPuntoSinFalla`, `esquemaInspeccionMtto`, `esquemaRenglonReporte`… (25)
 
 Pruebas: `punto.test.js`.
 
@@ -26,6 +26,9 @@ Pruebas: `punto.test.js`.
 | `mtto.php` | `getDisponiblesInspeccion` | `obtenerDisponiblesInspeccion()` |
 | `mtto.php` | `suscribirInspeccion` | `suscribirInspeccion()` |
 | `mtto.php` | `desuscribirInspeccion` | `desuscribirInspeccion()` |
+| `mtto.php` | `getSinFallas` | `obtenerInspeccionesSinFallas()` |
+| `mtto.php` | `getSinInspeccion` | `obtenerViajesSinInspeccion()` |
+| `mtto.php` | `actualizarPendiente` | `actualizarPendiente()` |
 
 ## Reglas de negocio
 
@@ -42,4 +45,4 @@ Pruebas: `punto.test.js`.
 
 ## Quién lo usa
 
-`components/Sidebar.jsx`, `entities/service-order`, `features/maintenance`
+`app/layout`, `entities/service-order`, `features/maintenance`, `features/notifications`

@@ -6,9 +6,10 @@ Las cajas: las propias y las externas para los formularios de viaje, el tablero 
 
 - `api/cajas.js` — `obtenerCajasActivas`, `useCajasActivas`, `obtenerCajasActivasCompletas`, `useCajasActivasCompletas`
 - `api/cajasExternas.js` — `obtenerCajasExternasActivas`, `useCajasExternasActivas`, `crearCajaExterna`, `useCrearCajaExterna`
-- `api/estatusCajas.js` — `REFRESCO_TABLERO_MS`, `obtenerEstatusCajas`, `useEstatusCajas`, `guardarEstatusCaja`, `useGuardarEstatusCaja`
+- `api/estatusCajas.js` — `LLAVE_ESTATUS_CAJAS`, `REFRESCO_TABLERO_MS`, `obtenerEstatusCajas`, `useEstatusCajas`, `guardarEstatusCaja`, `useGuardarEstatusCaja`
 - `api/fianzas.js` — `subirFianza`, `useSubirFianza`
-- `model/estatusCaja.js` — `UBICACION_CAJA`, `UBICACIONES_CAJA`, `UBICACIONES_SIN_OPERADOR`, `operadorVisible`, `OBSERVACION_CAJA`, `OBSERVACIONES_CAJA`… (13)
+- `model/estatusCaja.js` — `UBICACION_CAJA`, `UBICACIONES_CAJA`, `UBICACIONES_SIN_OPERADOR`, `operadorVisible`, `OBSERVACION_CAJA`, `OBSERVACIONES_CAJA`, `LARGO_COMENTARIO`, `recortarComentario`… (13)
+- `ui/ModalCajaExterna.jsx` — `ModalCajaExterna`
 
 Pruebas: `estatusCaja.test.js`.
 
@@ -35,4 +36,4 @@ Pruebas: `estatusCaja.test.js`.
 
 ## Quién lo usa
 
-`components/BorderCrossingFormNew2.jsx`, `components/TripFormMX.jsx`, `components/TripFormUSA.jsx`, `features/estatus-cajas`, `features/maintenance`, `features/trip-edit`, `pages/viajes`
+`features/dispatch`, `features/estatus-cajas`, `features/maintenance`, `features/trip-edit`, `pages/viajes`

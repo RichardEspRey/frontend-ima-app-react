@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { render, act } from "@testing-library/react";
-import App from "../App";
-import { useAuthStore } from "../store/useAuthStore";
+import App from "../app/App";
+import { useAuthStore } from "../entities/session";
 
 const RUTAS = [
   "/CrearViaje",

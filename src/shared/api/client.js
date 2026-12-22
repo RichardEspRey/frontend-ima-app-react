@@ -1,4 +1,4 @@
-import { API_BASE, TIMEOUT_PETICION_MS } from "../config/env"
+import { API_BASE, TIMEOUT_ENVIO_MS, TIMEOUT_PETICION_MS } from "../config/env"
 import { limpiarProfundo } from "../security/texto"
 import { ApiError, CAUSA_ERROR } from "./errors"
 
@@ -41,6 +41,8 @@ export function construirFormData(op, payload = {}) {
   return fd
 }
 
+const llevaArchivos = (payload) => Object.values(payload ?? {}).some((valor) => valor instanceof Blob)
+
 /**
  * Llama a una operación de la API de IMA.
  *
@@ -54,7 +56,8 @@ export function construirFormData(op, payload = {}) {
  * @param {object} [payload] Campos del POST.
  * @param {object} [opciones] Ajustes de la petición.
  * @param {AbortSignal} [opciones.signal] Señal externa; se combina con el timeout.
- * @param {number} [opciones.timeoutMs] Sobrescribe el timeout por omisión.
+ * @param {number} [opciones.timeoutMs] Sobrescribe el timeout por omisión, que es
+ *   más largo cuando el envío lleva archivos.
  * @returns {Promise.<object>} El cuerpo de la respuesta ya parseado.
  * @throws {ApiError} Si falla la red, se agota el tiempo, el HTTP no es 2xx,
  *   el cuerpo no es JSON, o la API responde `status: 'error'`. Una cancelación
@@ -66,7 +69,7 @@ export function construirFormData(op, payload = {}) {
  * const respuesta = await post(ENDPOINTS.personalAdmin, 'getAll')
  */
 export async function post(endpoint, op, payload = {}, opciones = {}) {
-  const { signal, timeoutMs = TIMEOUT_PETICION_MS } = opciones
+  const { signal, timeoutMs = llevaArchivos(payload) ? TIMEOUT_ENVIO_MS : TIMEOUT_PETICION_MS } = opciones
   const control = new AbortController()
   const temporizador = setTimeout(() => control.abort(), timeoutMs)
 
@@ -159,4 +162,29 @@ export async function postLista(endpoint, op, opciones = {}) {
   const cuerpo = await post(endpoint, op, payload, { signal, timeoutMs })
   const lista = cuerpo?.[campo]
   return Array.isArray(lista) ? lista : []
+}
+
+/**
+ * Igual que {@link post}, pero exige que la API confirme con `status: 'success'`.
+ *
+ * Es para lo que guarda, borra o autoriza: una respuesta sin confirmación no se
+ * puede dar por buena.
+ *
+ * @param {string} endpoint Valor de `ENDPOINTS`.
+ * @param {string} op Operación.
+ * @param {object} [payload] Campos del POST.
+ * @param {object} [opciones] Los mismos ajustes que {@link post}.
+ * @returns {Promise.<object>} El cuerpo de la respuesta.
+ * @throws {ApiError} Lo mismo que {@link post}, y además si falta la confirmación.
+ */
+export async function postExito(endpoint, op, payload = {}, opciones = {}) {
+  const cuerpo = await post(endpoint, op, payload, opciones)
+  if (cuerpo?.status === "success") return cuerpo
+  throw new ApiError({
+    mensaje: cuerpo?.message || "La operación no se pudo completar.",
+    causa: CAUSA_ERROR.NEGOCIO,
+    endpoint,
+    op,
+    detalle: cuerpo,
+  })
 }

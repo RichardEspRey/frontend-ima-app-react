@@ -35,7 +35,7 @@ import {
 } from '../../../shared/ui/estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import {
-    ORIGENES_SERVICIO, conOrigenes, etiquetaUnidad, nombreUnidad, obtenerOrigenesServicio, ordenTieneOrigen,
+    ORIGENES_SERVICIO, conOrigenes, etiquetaUnidad, nombreUnidad, obtenerFilasOrdenes, obtenerOrigenesServicio, ordenTieneOrigen,
     recortarPorReparacion, reparacionesDeOrdenes, useEliminarOrden,
 } from '../../../entities/service-order';
 import { useSesion } from '../../../shared/auth';
@@ -43,8 +43,6 @@ import { FilasEsqueleto, Paginacion, CampoFecha, notify } from '../../../shared/
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
-
-const apiHost = import.meta.env.VITE_API_HOST;
 
 /**
  * Tabla de órdenes de servicio con sus servicios desplegables.
@@ -78,22 +76,15 @@ const TablaOrdenes = () => {
 
     const fetchOrders = useCallback(async () => {
         setLoading(true);
-        const formData = new FormData();
-        formData.append('op', 'getAllOrdersWithDetails');
         try {
-            const [response, origenes] = await Promise.all([
-                fetch(`${apiHost}/service_order.php`, { method: 'POST', body: formData }),
+            const [filas, origenes] = await Promise.all([
+                obtenerFilasOrdenes(),
                 obtenerOrigenesServicio().catch((error) => {
                     console.error('Error al cargar el mantenimiento realizado:', error);
                     return new Map();
                 }),
             ]);
-            const result = await response.json();
-            if (result.status === 'success' && Array.isArray(result.data)) {
-                setOrders(conOrigenes(result.data, origenes));
-            } else {
-                setOrders([]);
-            }
+            setOrders(conOrigenes(filas, origenes));
         } catch (error) {
             console.error('Error al cargar las órdenes de servicio:', error);
             setOrders([]);

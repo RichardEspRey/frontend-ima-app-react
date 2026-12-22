@@ -8,13 +8,12 @@ export {
 } from "./model/inspeccion"
 
 export {
-  LLAVE_INSPECCIONES,
   obtenerInspecciones,
+  obtenerCamiones,
+  buscarViajes,
   obtenerDescripciones,
   guardarInspeccion,
   eliminarDocumento,
-  useInspecciones,
-  useDescripciones,
-  useGuardarInspeccion,
-  useEliminarDocumentoInspeccion,
 } from "./api/inspecciones"
+
+export { obtenerInspeccionesFinales, obtenerHallazgosFinales, finalizarInspeccion } from "./api/inspeccionFinal"

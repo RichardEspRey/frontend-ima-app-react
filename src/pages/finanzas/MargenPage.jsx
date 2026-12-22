@@ -26,15 +26,14 @@ import {
   FilterAltOffOutlined as FilterAltOffOutlinedIcon,
 } from '../../shared/ui/iconos';
 
-import { MargenRow } from '../../components/MargenRow'; 
+import { MargenRow } from '../../features/margen/ui/MargenRow'; 
 import { COLOR } from '../../shared/ui/tokens';
 import { PantallaEsqueleto, Pestanas, Paginacion, notify } from '../../shared/ui';
 import {
-  useViajesFinanzas, datosGoingUp, millasPracticasTotales, ordenarViajes, siguienteOrden, opcionesUnicas,
+  useViajesFinanzas, obtenerCostosDeViajes, datosGoingUp, millasPracticasTotales, ordenarViajes, siguienteOrden, opcionesUnicas,
 } from '../../entities/finance';
+import { mensajeDeError } from '../../shared/api';
 import { GraficasMargen } from '../../features/margen';
-
-const apiHost = import.meta.env.VITE_API_HOST;
 
 const SIN_ORDEN = { campo: null, dir: 'desc' };
 
@@ -111,27 +110,15 @@ const MargenPage = () => {
   const fetchMarginData = useCallback(async () => {
     setLoading(true);
     try {
-        const fd = new FormData();
-        fd.append('op', 'residuo_trip'); 
-        
-        const res = await fetch(`${apiHost}/trips.php`, { method: 'POST', body: fd }); 
-        const json = await res.json();
-        
-        if (json.status === 'success' && Array.isArray(json.data)) {
-            setTrips(json.data); 
-        } else {
-             setTrips([]); 
-             notify.error('No se pudieron cargar los datos financieros.', 'No se pudo consultar la información');
-        }
-
+        setTrips(await obtenerCostosDeViajes());
     } catch (error) {
         console.error('Error cargando datos de margen:', error);
-        notify.error('No se pudo conectar con el servidor.', 'No se pudo conectar con el servidor');
+        notify.error(mensajeDeError(error), 'No se pudieron cargar los datos financieros');
         setTrips([]);
     } finally {
         setLoading(false);
     }
-  }, [apiHost]);
+  }, []);
 
   useEffect(() => { fetchMarginData(); }, [fetchMarginData]);
 

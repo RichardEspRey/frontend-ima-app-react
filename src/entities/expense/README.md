@@ -4,16 +4,25 @@ Los gastos: los generales de Expense Manager (`save_expense.php`), los de viaje 
 
 ## Contenido
 
-- `api/formularios.js` — `obtenerResumen`, `obtenerRegistros`, `obtenerRegistro`, `obtenerTickets`, `guardarRegistro`, `eliminarRegistro`… (16)
-- `api/gastos.js` — `obtenerGastos`, `obtenerGasto`, `crearGasto`, `actualizarGasto`, `obtenerCatalogo`, `CATALOGO_GASTOS`… (11)
-- `model/dtops.js` — `MONTOS_DTOPS`, `DOCUMENTO_DTOPS`, `SUBCATEGORIA_DTOPS`, `PAIS_DTOPS`, `MONEDA_DTOPS`, `resolverClasificacionDtops`… (9)
-- `model/gastos.js` — `TODOS`, `renglonesDe`, `filtrarGastos`, `paisesDe`, `etiquetasDe`, `categoriasDeTipo`, `TIPO_GASTO_MANTENIMIENTO`, `faltaSubcategoria`… (11)
+- `api/formularios.js` — `llaveResumen`, `llaveRegistros`, `llaveRegistro`, `obtenerResumen`, `obtenerRegistros`, `obtenerRegistro`, `obtenerTickets`, `subirEvidencias`… (22)
+- `api/gastos.js` — `LLAVE_GASTOS`, `llaveGasto`, `obtenerGastos`, `obtenerGasto`, `crearGasto`, `actualizarGasto`, `obtenerCatalogo`, `CATALOGO_GASTOS`… (13)
+- `api/solicitudes.js` — `LLAVE_SOLICITUDES`, `obtenerIdsConSolicitud`, `solicitarEliminacion`, `listarSolicitudes`, `misSolicitudes`, `resolverSolicitud`, `aprobarSolicitud`, `useIdsConSolicitud`… (9)
+- `api/useFetchCategories.js` — `useFetchCategories`
+- `api/useFetchExchangeRate.js` — `useFetchExchangeRate`
+- `api/useFetchExpenseTypes.js` — `useFetchExpenseTypes`
+- `api/useFetchInventoryItems.js` — `useFetchInventoryItems`
+- `api/useFetchSubcategories.js` — `useFetchSubcategories`
+- `model/dtops.js` — `MONTOS_DTOPS`, `DOCUMENTO_DTOPS`, `SUBCATEGORIA_DTOPS`, `PAIS_DTOPS`, `MONEDA_DTOPS`, `resolverClasificacionDtops`, `requiereGastoDtops`, `montoDtopsValido`… (9)
+- `model/evidencias.js` — `planDeEvidencias`, `textoDeCambios`
+- `model/gastos.js` — `TODOS`, `renglonesDe`, `filtrarGastos`, `paisesDe`, `etiquetasDe`, `TIPO_GASTO_MANTENIMIENTO`, `faltaSubcategoria`, `categoriasDeTipo`… (11)
 - `model/orden.js` — `ORDEN_ACCESSORS`, `ordenarGastos`
-- `model/registros.js` — `PAIS_REGISTRO`, `PERIODO_FISCAL`, `periodosDe`, `esquemaResumenViaje`, `identificadorViaje`, `filtrarResumen`… (11)
+- `model/registros.js` — `PAIS_REGISTRO`, `PERIODO_FISCAL`, `periodosDe`, `textoDePeriodos`, `esquemaResumenViaje`, `identificadorViaje`, `filtrarResumen`, `totalDe`… (12)
+- `model/solicitudes.js` — `LARGO_MINIMO_MOTIVO`, `LARGO_MAXIMO_MOTIVO`, `MOTIVOS_SUGERIDOS`, `validarMotivo`, `resumenDeGasto`
 - `model/tipos.js` — `TIPO_REGISTRO`, `CAMPO_RESPUESTA`, `CATALOGO_REGISTRO`, `descriptorDe`
-- `model/valores.js` — `esGastoMXN`, `totalDeDetalles`, `totalUSD`, `totalMXN`, `tipoGastoPrincipal`, `montoTotalEnMonedaDelPais`, `repartirPorTipo`
+- `model/useGastosFiltrosStore.js` — `useGastosFiltrosStore`
+- `model/valores.js` — `esGastoMXN`, `totalDeDetalles`, `totalUSD`, `totalMXN`, `tipoGastoPrincipal`, `SIN_TIPO`, `montoTotalEnMonedaDelPais`, `repartirPorTipo`
 
-Pruebas: `dtops.test.js`, `gastos.test.js`, `orden.test.js`, `registros.test.js`.
+Pruebas: `dtops.test.js`, `evidencias.test.js`, `evidenciasApi.test.js`, `gastos.test.js`, `orden.test.js`, `registros.test.js`, `solicitudes.test.js`, `useGastosFiltrosStore.test.js`, `valores.test.js`.
 
 ## Endpoints que consume
 
@@ -32,6 +41,14 @@ Pruebas: `dtops.test.js`, `gastos.test.js`, `orden.test.js`, `registros.test.js`
 | `save_expense.php` | `Alta` | `crearGasto()` |
 | `save_expense.php` | `updateExpense` | `actualizarGasto()` |
 | `save_expense.php` | `—` | `obtenerCatalogo()` |
+| `formularios.php` | `tickets` | `subirEvidencias()` |
+| `formularios.php` | `delete_ticket` | `quitarEvidencias()` |
+| `save_expense.php` | `deleteExpense` | `borrarGasto()` |
+| `solicitudes_gastos.php` | `pendientes_ids` | `obtenerIdsConSolicitud()` |
+| `solicitudes_gastos.php` | `crear` | `solicitarEliminacion()` |
+| `solicitudes_gastos.php` | `listar` | `listarSolicitudes()` |
+| `solicitudes_gastos.php` | `mias` | `misSolicitudes()` |
+| `solicitudes_gastos.php` | `resolver` | `resolverSolicitud()` |
 
 ## Reglas de negocio
 
@@ -47,4 +64,4 @@ Pruebas: `dtops.test.js`, `gastos.test.js`, `orden.test.js`, `registros.test.js`
 
 ## Quién lo usa
 
-`components/GastoRow.jsx`, `features/expense-manager`, `features/expenses`, `features/gasto-dtops`, `features/maintenance`, `hooks/expense_hooks/useFetchCategories.jsx`, `hooks/expense_hooks/useFetchExpenseTypes.jsx`, `hooks/expense_hooks/useFetchSubcategories.jsx`, `pages/gastos`
+`features/expense-manager`, `features/expenses`, `features/gasto-dtops`, `features/maintenance`, `features/notifications`, `features/ticket-pago`, `pages/finanzas`, `pages/gastos`, `pages/mantenimientos`

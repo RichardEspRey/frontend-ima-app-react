@@ -1,5 +1,5 @@
-import { DocPreviewModal } from "../../../components/DocPreviewModal.jsx"
-import { PCMillerModal } from "../../../components/PCMillerModal.jsx"
+import { DocPreviewModal } from "./DocPreviewModal"
+import { PCMillerModal } from "./PCMillerModal"
 import { DOCUMENTOS_REQUERIDOS, NOMBRE_DOCUMENTO } from "../../../entities/safety"
 
 /**

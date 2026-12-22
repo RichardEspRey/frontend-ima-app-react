@@ -26,15 +26,13 @@ import {
 import { Delete as DeleteIcon, Save as SaveIcon, AddCircle as AddCircleIcon } from "../../shared/ui/iconos";
 import { useNavigate } from "react-router-dom";
 
-import useFetchInventoryItems from "../../hooks/expense_hooks/useFetchInventoryItems";
-import useFetchRepairTypes from "../../hooks/service_order/useFetchRepairTypes";
+import { useFetchInventoryItems } from "../../entities/expense";
+import { crearOrdenServicio, obtenerCamionesDeOrden, useFetchRepairTypes } from "../../entities/service-order";
 import { COLOR } from "../../shared/ui/tokens";
 import { SelectorBusqueda, notify } from "../../shared/ui";
 import { hoyLocal } from "../../shared/lib/formato";
 import { avisarFallo } from '../../shared/ui'
 import { mensajeDeError } from '../../shared/api'
-
-const apiHost = import.meta.env.VITE_API_HOST;
 
 const money = (v) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "USD" }).format(Number(v || 0));
 
@@ -52,12 +50,8 @@ export default function NuevaOrdenPage() {
 
     useEffect(() => {
         const fetchTrucks = async () => {
-            const formData = new FormData();
-            formData.append("op", "getTrucks");
             try {
-                const res = await fetch(`${apiHost}/service_order.php`, { method: "POST", body: formData });
-                const json = await res.json();
-                if (json.status === "success") setTrucks(json.data || []);
+                setTrucks(await obtenerCamionesDeOrden());
             } catch (e) { avisarFallo('No se pudieron cargar los camiones', e) }
         };
         fetchTrucks();
@@ -135,29 +129,15 @@ export default function NuevaOrdenPage() {
         if (services.length === 0) return notify.aviso("Agrega al menos un servicio", "Sin servicios");
         setSaving(true);
         
-        const payload = {
-            truck_id: selectedTruck.value,
-            fecha: dateForm,
-            tipo_cambio: tipoCambioOrden,
-            servicios: services
-        };
-
-        const fd = new FormData();
-        fd.append("op", "AltaOrden");
-        fd.append("truck_id", payload.truck_id);
-        fd.append("fecha", payload.fecha);
-        if(payload.tipo_cambio) fd.append("tipo_cambio", payload.tipo_cambio);
-        fd.append("servicios", JSON.stringify(payload.servicios));
-
         try {
-            const res = await fetch(`${apiHost}/service_order.php`, { method: "POST", body: fd });
-            const json = await res.json();
-            if (json.status === "success") {
-                notify.exito(`Folio: ${json.id_orden}`, "Orden creada");
-                navigate('/admin-service-order');
-            } else {
-                throw new Error(json.message);
-            }
+            const { id_orden: folio } = await crearOrdenServicio({
+                camionId: selectedTruck.value,
+                fecha: dateForm,
+                tipoCambio: tipoCambioOrden,
+                servicios: services,
+            });
+            notify.exito(`Folio: ${folio}`, "Orden creada");
+            navigate('/admin-service-order');
         } catch (e) {
             notify.error(mensajeDeError(e));
         } finally {

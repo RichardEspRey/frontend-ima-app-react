@@ -12,10 +12,10 @@ import {
 } from "../../shared/ui/piezas"
 import { Group as GroupIcon, PersonAdd as PersonAddIcon } from "../../shared/ui/iconos"
 
-import { GESTOR_ACCESOS_DRIVERS, menuItemsConfig } from "../../config/menuConfig"
+import { GESTOR_ACCESOS_DRIVERS, menuItemsConfig } from "../../shared/config/menuConfig"
 import { useConductoresActivos } from "../../entities/driver"
 import { PERMISOS, useSesion } from "../../shared/auth"
-import { useAuthStore } from "../../store/useAuthStore"
+import { useAuthStore } from "../../entities/session"
 import { DataTable, PageHeader, notify, Pestanas } from "../../shared/ui"
 import { DARK_BTN_SX, GHOST_BTN_SX, CELL_STRONG_SX, CHIP_SX } from "../../shared/ui/estilos"
 import {

@@ -1,4 +1,4 @@
-import { normalizarTexto } from "../../../utils/texto"
+import { normalizarTexto } from "../../../shared/lib/texto"
 import { totalUSD } from "./valores"
 
 /**

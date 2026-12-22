@@ -6,8 +6,6 @@ Las bodegas de origen y destino de las etapas.
 
 - `api/bodegas.js` — `obtenerBodegas`, `useBodegas`, `crearBodega`, `useCrearBodega`
 
-Sin pruebas: no tiene reglas propias, solo peticiones.
-
 ## Endpoints que consume
 
 | Endpoint | op | Función |
@@ -21,4 +19,4 @@ Sin pruebas: no tiene reglas propias, solo peticiones.
 
 ## Quién lo usa
 
-`components/BorderCrossingFormNew2.jsx`, `components/TripFormMX.jsx`, `components/TripFormUSA.jsx`, `features/trip-edit`, `pages/dispatch`
+`features/dispatch`, `features/trip-edit`, `pages/dispatch`

@@ -23,7 +23,7 @@ import { MiniSerieKpi, PanelKpi } from "../../features/kpis"
 import {
   COLOR, EstadoError, INPUT_SX, PAGE_SHELL_SX, PageHeader, SECTION_LABEL_SX, describirError, notify,
 } from "../../shared/ui"
-import { useAuthStore } from "../../store/useAuthStore"
+import { useAuthStore } from "../../entities/session"
 
 const TODOS = "todos"
 

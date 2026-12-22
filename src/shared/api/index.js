@@ -1,5 +1,5 @@
-export { post, postLista, construirFormData } from "./client"
-export { ApiError, CAUSA_ERROR, mensajeDeError, esCancelacion } from "./errors"
+export { post, postLista, postExito, construirFormData } from "./client"
+export { ApiError, CAUSA_ERROR, mensajeDeError, esCancelacion, esRechazoDeApi } from "./errors"
 export { instalarVigilancia, escucharConexion, sinConexion } from "./conexion"
 export { ENDPOINTS } from "./endpoints"
 export { idPhp, numeroPhp, booleanoPhp, nullable, fechaDia } from "./zodPhp"

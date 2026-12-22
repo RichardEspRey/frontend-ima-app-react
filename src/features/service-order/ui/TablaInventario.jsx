@@ -27,6 +27,7 @@ import {
 import { COLOR, TINTE } from '../../../shared/ui/tokens';
 import { FilasEsqueleto, Paginacion } from '../../../shared/ui';
 import { notify } from '../../../shared/ui/notify';
+import { obtenerInventario } from '../../../entities/inventory';
 
 const CATEGORIES = ['Todas', 'Consumibles', 'Refacciones', 'Herramientas'];
 
@@ -59,7 +60,6 @@ const tonoStock = (cantidad) => (
  */
 const TablaInventario = () => {
     const [inventoryList, setInventoryList] = useState([]);
-    const apiHost = import.meta.env.VITE_API_HOST;
     const [searchTerm, setSearchTerm] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('Todas');
     const [loading, setLoading] = useState(true);
@@ -69,26 +69,16 @@ const TablaInventario = () => {
 
     const fetchInventory = useCallback(async () => {
         setLoading(true);
-        const formData = new FormData();
-        formData.append('op', 'getFullInventoryList');
 
         try {
-            const response = await fetch(`${apiHost}/inventory.php`, {
-                method: 'POST',
-                body: formData
-            });
-            const result = await response.json();
-            
-            if (result.status === 'success') {
-                setInventoryList(result.data);
-            }
+            setInventoryList(await obtenerInventario());
         } catch (error) {
             console.error("Error al cargar el inventario:", error);
             notify.error("No se pudo cargar el inventario.");
         } finally {
             setLoading(false);
         }
-    }, [apiHost]);
+    }, []);
 
     useEffect(() => {
         fetchInventory();

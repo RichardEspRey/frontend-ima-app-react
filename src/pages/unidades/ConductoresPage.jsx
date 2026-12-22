@@ -4,7 +4,7 @@ import { TIPO_UNIDAD } from "../../entities/unit"
 import { HistorialDialog } from "../../features/historial"
 import { DialogoCalificacion } from "../../features/surveys"
 import { AdminUnidades } from "../../features/units"
-import { useAuthStore } from "../../store/useAuthStore"
+import { useAuthStore } from "../../entities/session"
 
 /**
  * Administrador de conductores: plantilla, vigencias, altas y bajas, el detalle

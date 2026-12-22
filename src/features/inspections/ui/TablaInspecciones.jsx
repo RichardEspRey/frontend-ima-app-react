@@ -20,7 +20,7 @@ import {
   Edit as EditIcon,
   PictureAsPdf as PictureAsPdfIcon,
 } from '../../../shared/ui/iconos';
-import { fechaCorta } from '../../../utils/fechas';
+import { fechaCorta } from '../../../shared/lib/fechas';
 import InspectionModal from '../../../features/inspections/ui/InspeccionModal';
 import {
     HEADER_ROW_SX, HEADER_CELL_SX,
@@ -30,8 +30,7 @@ import {
 import { COLOR } from '../../../shared/ui/tokens';
 import { FilasEsqueleto, usePaginacion, Paginacion } from '../../../shared/ui';
 import { avisarFallo } from '../../../shared/ui'
-
-const apiHost = import.meta.env.VITE_API_HOST;
+import { obtenerInspecciones } from '../../../entities/inspection';
 
 const formatMoney = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val || 0);
 
@@ -53,13 +52,7 @@ const TablaInspecciones = () => {
     const fetchInspections = async () => {
         setLoading(true);
         try {
-            const fd = new FormData();
-            fd.append('op', 'getAll');
-            const res = await fetch(`${apiHost}/inspecciones.php`, { method: 'POST', body: fd });
-            const data = await res.json();
-            if (data.status === 'success') {
-                setInspections(data.data);
-            }
+            setInspections(await obtenerInspecciones());
         } catch (error) { avisarFallo('No se pudieron cargar las inspecciones', error) } finally {
             setLoading(false);
         }

@@ -4,10 +4,22 @@ El editor de viaje que comparten la edición normal y la completa: etapas, parad
 
 ## Contenido
 
-- `model/modos.js` — `MODO_EDICION`, `AJUSTES_MODO`, `ajustesDe`, `DOCUMENTOS_SIN_VENCIMIENTO`, `pideVencimiento`, `ESTADOS_FACTURABLES`… (8)
+- `escaneo/model/coincidencia.js` — `LADO_ESCANEO`, `CAMPOS_DE_ETAPA`, `bodegaParecida`, `paradaDelLado`, `camposPropuestos`, `valoresMarcados`, `cambiosDeEtapa`
+- `escaneo/model/documentoCarga.js` — `agruparRenglones`, `leerFecha`, `leerHora`, `combinarParadas`, `interpretarDocumentoCarga`, `puntaje`
+- `escaneo/model/ocr.js` — `leerDocumentoCarga`
+- `escaneo/ui/ModalLeerDocumento.jsx` — `ModalLeerDocumento`
+- `model/modos.js` — `MODO_EDICION`, `AJUSTES_MODO`, `ajustesDe`, `DOCUMENTOS_SIN_VENCIMIENTO`, `pideVencimiento`, `ESTADOS_FACTURABLES`, `admiteFacturas`, `estadoPorCi`
 - `model/useEnlaceTransnacional.js` — `useEnlaceTransnacional`
+- `ui/EditTripHeader.jsx` — `EditTripHeader`
 - `ui/EditorViaje.jsx` — `EditorViaje`
+- `ui/GeneralTripInfo.jsx` — `GeneralTripInfo`
+- `ui/GeneralTripInfoComplete.jsx` — `GeneralTripInfoComplete`
+- `ui/InvoiceModal.jsx` — `InvoiceModal`
+- `ui/InvoicePreview.jsx` — `InvoicePreview`
+- `ui/ModalsContainer.jsx` — `ModalsContainer`
 - `ui/ResumenRutaViaje.jsx` — `ResumenRutaViaje`
+- `ui/StageCard.jsx` — `StageCard`
+- `ui/StageList.jsx` — `StageList`
 
 ## Cómo funciona
 

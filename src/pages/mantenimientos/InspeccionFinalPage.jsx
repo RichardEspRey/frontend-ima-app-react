@@ -14,14 +14,11 @@ import {
   Stack,
 } from '../../shared/ui/piezas';
 
-import { InspeccionRow } from '../../components/InspeccionRow'; 
+import { InspeccionRow } from '../../features/inspections/ui/InspeccionRow'; 
+import { finalizarInspeccion, obtenerHallazgosFinales, obtenerInspeccionesFinales } from '../../entities/inspection';
+import { mensajeDeError } from '../../shared/api';
 import { Pestanas, Selector, usePaginacion, Paginacion, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, notify } from '../../shared/ui';
 
-const OPS = {
-  SUMMARY: 'All_CL_Final',          
-  DETAIL: 'collapse_CL_Final',    
-  DETAIL_TRIP_PARAM: 'trip_id',     
-};
 
 /**
  * Inspección final de un viaje, antes de cerrarlo.
@@ -29,8 +26,6 @@ const OPS = {
  * @returns {object} La pantalla.
  */
 const InspeccionFinalPage = () => {
-  const apiHost = import.meta.env.VITE_API_HOST;
-
   const [rows, setRows] = useState([]);                      
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [errorSummary, setErrorSummary] = useState('');
@@ -60,11 +55,6 @@ const InspeccionFinalPage = () => {
     return result;
   }, [rows, tabValue, countryFilter]);
 
-  const toFormBody = useCallback((obj) =>
-    Object.entries(obj)
-      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v ?? '')}`)
-      .join('&'), []);
-
   const groupIfNeeded = useCallback((data) => {
     if (data.motor || data.exterior || data.neumaticos || data.cabina || data.remolque || data.otro) {
         return {
@@ -91,14 +81,7 @@ const InspeccionFinalPage = () => {
     setLoadingSummary(true);
     setErrorSummary('');
     try {
-      const resp = await fetch(`${apiHost}/formularios.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: toFormBody({ op: OPS.SUMMARY }),
-      });
-      const data = await resp.json();
-      if (data.status === 'success') {
-       const list = data.rows || data.row || data.data || [];
+       const list = await obtenerInspeccionesFinales();
 
         const normalized = list.map(r => ({
         ...r,
@@ -109,15 +92,12 @@ const InspeccionFinalPage = () => {
         }));
 
         setRows(normalized);
-      } else {
-        setErrorSummary(data.message || 'No se pudo cargar el resumen.');
-      }
-    } catch {
-      setErrorSummary('No se pudo cargar el resumen. Revisa tu conexión.');
+    } catch (e) {
+      setErrorSummary(mensajeDeError(e, 'No se pudo cargar el resumen.'));
     } finally {
       setLoadingSummary(false);
     }
-  }, [apiHost, toFormBody]);
+  }, []);
 
   useEffect(() => {
     fetchSummary();
@@ -128,24 +108,14 @@ const InspeccionFinalPage = () => {
     setLoadingByTrip((p) => ({ ...p, [viajeId]: true }));
     setErrorByTrip((p) => ({ ...p, [viajeId]: '' }));
     try {
-      const resp = await fetch(`${apiHost}/formularios.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: toFormBody({ op: OPS.DETAIL, [OPS.DETAIL_TRIP_PARAM]: viajeId }),
-      });
-      const data = await resp.json();
-      if (data.status === 'success') {
-        const grouped = groupIfNeeded(data);
+        const grouped = groupIfNeeded(await obtenerHallazgosFinales(viajeId));
         setDetailsByTrip((p) => ({ ...p, [viajeId]: grouped }));
-      } else {
-        setErrorByTrip((p) => ({ ...p, [viajeId]: data.message || 'No se pudo cargar el detalle.' }));
-      }
-    } catch {
-      setErrorByTrip((p) => ({ ...p, [viajeId]: 'No se pudo cargar el detalle. Revisa tu conexión.' }));
+    } catch (e) {
+      setErrorByTrip((p) => ({ ...p, [viajeId]: mensajeDeError(e, 'No se pudo cargar el detalle.') }));
     } finally {
       setLoadingByTrip((p) => ({ ...p, [viajeId]: false }));
     }
-  }, [apiHost, detailsByTrip, toFormBody, groupIfNeeded]);
+  }, [detailsByTrip, groupIfNeeded]);
 
   const toggleOpen = async (viajeId) => {
     const next = !openByTrip[viajeId];
@@ -154,9 +124,6 @@ const InspeccionFinalPage = () => {
   };
 
   const handleFinalizar = async (viajeId) => {
-      const formDataToSend = new FormData();
-      formDataToSend.append('op', 'U_CL_Final');
-      formDataToSend.append('trip_id', viajeId);
       
       const confirmado = await notify.confirmar({
             titulo: '¿Finalizar inspección?',
@@ -167,22 +134,11 @@ const InspeccionFinalPage = () => {
       if (!confirmado) return;
 
     try {
-      const response = await fetch(`${apiHost}/formularios.php`, {
-        method: 'POST',
-        body: formDataToSend,
-      });
-
-      const data = await response.json();
-    
-      if (data.status === 'success' || data.status === 'successU') {
-         notify.exito('Inspección finalizada');
-         fetchSummary();
-      } else {
-        notify.error(data.message || 'No se pudo finalizar la inspección.');
-      }
-
-    } catch {
-      notify.error('No se pudo finalizar. Revisa tu conexión.');
+      await finalizarInspeccion(viajeId);
+      notify.exito('Inspección finalizada');
+      fetchSummary();
+    } catch (e) {
+      notify.error(mensajeDeError(e, 'No se pudo finalizar la inspección.'));
     }
   };
 

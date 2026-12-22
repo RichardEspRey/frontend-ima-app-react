@@ -8,11 +8,9 @@ export {
 } from "./model/reparacion"
 
 export {
-  LLAVE_REPARACIONES,
   obtenerReparaciones,
+  obtenerCamiones,
+  buscarViajes,
   guardarReparacion,
   eliminarDocumento,
-  useReparaciones,
-  useGuardarReparacion,
-  useEliminarDocumentoReparacion,
 } from "./api/reparaciones"
