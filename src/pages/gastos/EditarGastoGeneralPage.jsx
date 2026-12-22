@@ -215,6 +215,7 @@ const ExpenseEdit = () => {
   }, 0), [expenseDetails]);
 
   const handleSubmit = async () => {
+      if (!fechaISO) return notify.aviso('Selecciona la fecha del gasto.', 'Falta la fecha');
       if (faltaTasa) {
         return notify.aviso(
           'Un gasto en pesos necesita un tipo de cambio mayor a cero: sin él, el Total (USD) se queda con el monto en pesos.',

@@ -9,7 +9,7 @@ import {
   categoriasDeTipo,
   subcategoriasDeCategoria,
   TIPO_GASTO_MANTENIMIENTO,
-  llevaSubcategoria,
+  faltaSubcategoria,
   filaPorEtiqueta,
   totalesDe,
 } from "../model/gastos"
@@ -189,14 +189,15 @@ describe("totalesDe", () => {
   })
 })
 
-describe("llevaSubcategoria", () => {
-  it("mantenimiento se queda en categoría", () => {
-    expect(llevaSubcategoria(TIPO_GASTO_MANTENIMIENTO)).toBe(false)
-    expect(llevaSubcategoria(3)).toBe(false)
+describe("faltaSubcategoria", () => {
+  it("un renglón de mantenimiento con categoría la necesita", () => {
+    expect(faltaSubcategoria({ expenseType: TIPO_GASTO_MANTENIMIENTO, category: "1", subcategory: null })).toBe(true)
+    expect(faltaSubcategoria({ expenseType: 3, category: "1", subcategory: "12" })).toBe(false)
   })
 
-  it("los demás tipos siguen hasta subcategoría", () => {
-    expect(llevaSubcategoria("1")).toBe(true)
-    expect(llevaSubcategoria(null)).toBe(true)
+  it("los demás renglones no se detienen", () => {
+    expect(faltaSubcategoria({ expenseType: "10", category: "10", subcategory: null })).toBe(false)
+    expect(faltaSubcategoria({ expenseType: "3", category: null, subcategory: null })).toBe(false)
+    expect(faltaSubcategoria(undefined)).toBe(false)
   })
 })

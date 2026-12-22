@@ -41,7 +41,7 @@ import {
 import { COLOR } from '../../../shared/ui/tokens';
 import { archivosDelEvento, GRUPOS_ARCHIVO } from '../../../shared/security';
 import { SelectorBusqueda, CampoFecha, aTextoFecha, notify } from '../../../shared/ui';
-import { llevaSubcategoria } from '../../../entities/expense';
+import { faltaSubcategoria } from '../../../entities/expense';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -123,7 +123,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                 updated.category = null;
                 updated.subcategory = null;
             }
-            if (field === 'category' && llevaSubcategoria(d.expenseType)) {
+            if (field === 'category') {
                 const propias = subcategories.filter(sub => String(sub.id_categoria) === String(value));
                 updated.subcategory = propias.length === 1 ? propias[0].value : null;
             }
@@ -185,6 +185,14 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             return notify.aviso('Selecciona país y agrega al menos un detalle', 'Faltan datos');
         }
 
+        if (!aTextoFecha(expenseDate) || !aTextoFecha(ticketDate)) {
+            return notify.aviso('Selecciona la fecha del ticket y la fecha contable.', 'Falta la fecha');
+        }
+
+        if (expenseDetails.some(faltaSubcategoria)) {
+            return notify.aviso('Los conceptos de Mantenimiento necesitan una subcategoría para poder guardarse.', 'Falta la subcategoría');
+        }
+
         setSaving(true);
         
         const isMX = country && country.value === 'MX';
@@ -212,7 +220,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             cantidad_articulo: detail.quantity,
             precio_unitario: detail.price,
             id_categoria_mantenimiento: detail.category || null,
-            id_subcategoria_mantenimiento: llevaSubcategoria(detail.expenseType) ? (detail.subcategory || null) : null,
+            id_subcategoria_mantenimiento: detail.subcategory || null,
         }));
         apiFormData.append('detailsData', JSON.stringify(detailsData));
         apiFormData.append('op', 'Alta');
@@ -355,9 +363,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                 {expenseDetails.map((detail) => {
                                     const relevantCategories = maintenanceCategories.filter(c => String(c.id_tipo_gasto) === String(detail.expenseType));
                                     const hasCategories = relevantCategories.length > 0;
-                                    const relevantSubs = llevaSubcategoria(detail.expenseType)
-                                        ? subcategories.filter(s => String(s.id_categoria) === String(detail.category))
-                                        : [];
+                                    const relevantSubs = subcategories.filter(s => String(s.id_categoria) === String(detail.category));
                                     const hasSubcategories = relevantSubs.length > 0;
 
                                     let mdSelectSize = 12;

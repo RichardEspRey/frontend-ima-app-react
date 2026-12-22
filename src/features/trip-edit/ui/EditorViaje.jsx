@@ -23,6 +23,7 @@ import {
 import { useCamionesActivos, useCamionesActivosCompletos } from "../../../entities/truck"
 import { useBodegas, useCrearBodega } from "../../../entities/warehouse"
 import { API_BASE } from "../../../shared/config/env"
+import { useGuardadoUnico } from "../../../shared/lib/candado"
 import { notify, PantallaEsqueleto, EstadoError } from "../../../shared/ui"
 import { initialBorderCrossingDocs, NORMAL_TRIP_DOCS_BY_COUNTRY } from "../../../utils/tripFormConstants"
 import { admiteFacturas, ajustesDe, estadoPorCi, pideVencimiento } from "../model/modos"
@@ -117,6 +118,7 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
 
   const { data: viaje, isLoading, error, refetch: recargar } = useViajeUpcoming(tripId)
   const guardarViaje = useGuardarViajeUpcoming()
+  const { guardando, conCandado } = useGuardadoUnico()
 
   const conductores = useConductoresActivos()
   const camionesNormales = useCamionesActivos()
@@ -422,13 +424,22 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
         formatearFecha: fechaApi,
       })
 
+      let invoicesGuardados = true
       try {
         await guardarInvoices({ tripId, etapas })
       } catch (fallo) {
+        invoicesGuardados = false
         console.warn("No se pudieron guardar las facturas:", fallo)
       }
 
-      await notify.exito(respuesta?.message || "Los cambios se guardaron.", "Guardado")
+      if (invoicesGuardados) {
+        await notify.exito(respuesta?.message || "Los cambios se guardaron.", "Guardado")
+      } else {
+        await notify.aviso(
+          "El viaje se guardó, pero los números de invoice no. Ábrelo y guárdalo otra vez.",
+          "Viaje guardado, invoices no",
+        )
+      }
       navigate("/admin-trips")
     } catch (fallo) {
       notify.error(fallo)
@@ -474,7 +485,8 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
       <EditTripHeader
         formData={datosViaje}
         tripId={tripId}
-        handleSaveChanges={guardarCambios}
+        handleSaveChanges={() => conCandado(guardarCambios)}
+        guardando={guardando}
         navigate={navigate}
       />
 
