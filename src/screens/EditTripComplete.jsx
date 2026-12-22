@@ -17,6 +17,8 @@ import GeneralTripInfoComplete from '../components/trip-form/GeneralTripInfoComp
 import { initialBorderCrossingDocs, NORMAL_TRIP_DOCS_BY_COUNTRY, getDocumentUrl, normalizeDocType } from '../utils/tripFormConstants';
 import '@/styles/formularioClasico.css';
 
+import useGuardadoUnico from '../hooks/useGuardadoUnico';
+import { comprobarGuardado } from '../utils/comprobarGuardado';
 import EditTripHeader from '../components/EditTripForm/EditTripHeader';
 import StageList from '../components/EditTripForm/StageList';
 import ModalsContainer from '../components/EditTripForm/ModalsContainer';
@@ -32,6 +34,7 @@ const EditTripComplete = () => {
     const [initialTripData, setInitialTripData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const { guardando, conCandado } = useGuardadoUnico();
     const [isCreatingCompany, setIsCreatingCompany] = useState(false);
     const [isCreatingWarehouse, setIsCreatingWarehouse] = useState(false);
     const [tripMode, setTripMode] = useState('individual');
@@ -372,12 +375,15 @@ const EditTripComplete = () => {
             const res = await fetch(`${apiHost}/new_trips.php`, { method: 'POST', body: fd });
             const result = await res.json();
             if (result.status === 'success') {
+                let invoicesGuardados = true;
                 try {
                     const invoicesPayload = etapas.map(e => ({ stage_number: e.stage_number, invoice_number: e.invoice_number }));
                     const fdInv = new FormData(); fdInv.append('op', 'update_invoices'); fdInv.append('trip_id', tripId); fdInv.append('invoices', JSON.stringify(invoicesPayload));
-                    await fetch(`${apiHost}/update_invoices.php`, { method: 'POST', body: fdInv });
-                } catch (invErr) { console.warn("Error guardando invoices:", invErr); }
-                Swal.fire('Guardado', result.message, 'success'); navigate('/admin-trips');
+                    await comprobarGuardado(await fetch(`${apiHost}/update_invoices.php`, { method: 'POST', body: fdInv }));
+                } catch (invErr) { invoicesGuardados = false; console.warn("Error guardando invoices:", invErr); }
+                if (invoicesGuardados) Swal.fire('Guardado', result.message, 'success');
+                else Swal.fire('Viaje guardado, invoices no', 'El viaje se guardó, pero los números de invoice no. Ábrelo y guárdalo otra vez.', 'warning');
+                navigate('/admin-trips');
             } else { throw new Error(result.message); }
         } catch (e) { Swal.fire('Error', e.message, 'error'); }
     };
@@ -410,7 +416,8 @@ const EditTripComplete = () => {
             <EditTripHeader 
                 formData={formData} 
                 tripId={tripId} 
-                handleSaveChanges={handleSaveChanges} 
+                handleSaveChanges={() => conCandado(handleSaveChanges)}
+                guardando={guardando}
                 navigate={navigate} 
             />
 

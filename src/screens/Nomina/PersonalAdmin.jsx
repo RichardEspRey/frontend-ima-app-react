@@ -8,6 +8,7 @@ import {
   EditOutlined as EditOutlinedIcon, DeleteOutline as DeleteOutlineIcon, Add as AddIcon,
   ArrowBack as ArrowBackIcon,
 } from '../../components/ui/iconos';
+import { comprobarGuardado } from '../../utils/comprobarGuardado';
 import Swal from 'sweetalert2';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -60,9 +61,11 @@ export default function PersonalAdmin() {
         fd.append('op', form.id ? 'update' : 'add');
         Object.entries(form).forEach(([k, v]) => fd.append(k, v));
 
-        await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd });
-        Swal.fire('Éxito', 'Guardado correctamente', 'success');
-        setOpen(false); fetchPersonal();
+        try {
+            await comprobarGuardado(await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd }));
+            Swal.fire('Éxito', 'Guardado correctamente', 'success');
+            setOpen(false); fetchPersonal();
+        } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
     };
 
     const handleDelete = async (id) => {
@@ -72,8 +75,10 @@ export default function PersonalAdmin() {
         });
         if (confirm.isConfirmed) {
             const fd = new FormData(); fd.append('op', 'delete'); fd.append('id', id);
-            await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd });
-            fetchPersonal();
+            try {
+                await comprobarGuardado(await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd }));
+                fetchPersonal();
+            } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
         }
     };
 

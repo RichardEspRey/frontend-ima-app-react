@@ -29,7 +29,7 @@ const initialEtapaStateBase = {
     documentos: { ...initialNormalTripDocs }, time_of_delivery: '', date_of_departure: new Date(), stops_in_transit: []
 };
 
-const TripFormMX = ({ teamId,tripNumber, countryCode, tripYear, isTransnational, isContinuation, transnationalNumber, movementNumber, origenId, onSuccess, etapas: etapasProp, setEtapas: setEtapasProp, formData: formDataProp, setFormData: setFormDataProp, onSaveOverride, initialFormDataOverrides, initialStageOverrides }) => {
+const TripFormMX = ({ teamId,tripNumber, countryCode, tripYear, isTransnational, isContinuation, transnationalNumber, movementNumber, origenId, onSuccess, etapas: etapasProp, setEtapas: setEtapasProp, formData: formDataProp, setFormData: setFormDataProp, onSaveOverride, guardando = false, initialFormDataOverrides, initialStageOverrides }) => {
 
     // Hooks
     const { activeDrivers, loading: loadingDrivers, error: errorDrivers } = useFetchActiveDrivers();
@@ -44,6 +44,7 @@ const TripFormMX = ({ teamId,tripNumber, countryCode, tripYear, isTransnational,
     const etapas = etapasProp ?? etapasLocal;
     const setEtapas = setEtapasProp ?? setEtapasLocal;
     const [loadingSave, setLoadingSave] = useState(false);
+    const enviando = loadingSave || guardando;
     const [tripMode, setTripMode] = useState(() => formDataProp?.driver_id_second ? 'team' : 'individual');
     
     // Modales
@@ -323,8 +324,8 @@ const TripFormMX = ({ teamId,tripNumber, countryCode, tripYear, isTransnational,
             {/* 4. FOOTER FLOTANTE */}
             <Paper elevation={10} sx={{ position: 'fixed', bottom: 0, left: '250px', right: 0, p: 2, zIndex: 1000, textAlign: 'right', bgcolor: 'var(--surface)' }}>
                 <Box sx={{ maxWidth: '1600px', mx: 'auto' }}>
-                    <Button variant="contained" size="large" color="success" startIcon={loadingSave ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={onSaveOverride ?? handleSubmit} disabled={loadingSave} sx={{ px: 6 }}>
-                        {loadingSave ? "Guardando..." : "GUARDAR VIAJE"}
+                    <Button variant="contained" size="large" color="success" startIcon={enviando ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={onSaveOverride ?? handleSubmit} disabled={enviando} sx={{ px: 6 }}>
+                        {enviando ? "Guardando..." : "GUARDAR VIAJE"}
                     </Button>
                 </Box>
             </Paper>

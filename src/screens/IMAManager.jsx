@@ -6,6 +6,8 @@ import {
   WarningAmber as WarningAmberIcon, HelpOutline as HelpOutlineIcon,
 } from '../components/ui/iconos';
 
+import { comprobarGuardado } from '../utils/comprobarGuardado';
+import { fechaISOLocal } from '../utils/fechas';
 import Swal from 'sweetalert2';
 
 import DocumentCard from '../components/ImaManager/DocumentCard';
@@ -52,11 +54,13 @@ const ImaManager = () => {
     fd.append('tipo', newField.tipo);
     fd.append('tiene_vencimiento', newField.tiene_vencimiento ? 1 : 0);
 
-    await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd });
-    setOpenConfigModal(false);
-    setNewField({ label: '', region: 'USA', tipo: 'file', tiene_vencimiento: true });
-    fetchData();
-    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
+    try {
+      await comprobarGuardado(await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd }));
+      setOpenConfigModal(false);
+      setNewField({ label: '', region: 'USA', tipo: 'file', tiene_vencimiento: true });
+      fetchData();
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
+    } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
@@ -67,8 +71,10 @@ const ImaManager = () => {
     const fd = new FormData();
     fd.append('op', 'deleteConfig');
     fd.append('key_name', key_name);
-    await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd });
-    fetchData();
+    try {
+      await comprobarGuardado(await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd }));
+      fetchData();
+    } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
   };
 
   const openEditor = (req) => {
@@ -87,13 +93,15 @@ const ImaManager = () => {
     fd.append('op', 'Alta');
     fd.append('tipo_documento', editItem.key_name);
     if (editItem.tipo === 'text') fd.append('valor_texto', editData.valor_texto);
-    if (editItem.tiene_vencimiento == 1 && editData.fecha_vencimiento) fd.append('fecha_vencimiento', editData.fecha_vencimiento.toISOString().split('T')[0]);
+    if (editItem.tiene_vencimiento == 1 && editData.fecha_vencimiento) fd.append('fecha_vencimiento', fechaISOLocal(editData.fecha_vencimiento));
     if (editData.file) fd.append('documento', editData.file);
 
-    await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd });
-    setOpenEditModal(false);
-    fetchData();
-    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Guardado correctamente', showConfirmButton: false, timer: 2000 });
+    try {
+      await comprobarGuardado(await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd }));
+      setOpenEditModal(false);
+      fetchData();
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Guardado correctamente', showConfirmButton: false, timer: 2000 });
+    } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
   };
 
   const getCardTheme = (req) => {

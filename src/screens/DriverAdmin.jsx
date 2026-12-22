@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper, Tabs, Tab, Dialog, DialogTitle, DialogContent, DialogActions, Alert } from '@/components/ui/piezas';
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
+import { comprobarGuardado } from '../utils/comprobarGuardado';
 import Swal from 'sweetalert2';
 
 import DriverTable from '../components/DriverAdmin/DriverTable';
@@ -111,11 +112,13 @@ const DriverAdmin = () => {
       fd.append('op', 'addConfig');
       Object.keys(newField).forEach(k => fd.append(k, k === 'tiene_vencimiento' ? (newField[k] ? 1 : 0) : newField[k]));
       
-      await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
-      setOpenConfigModal(false);
-      setNewField({ label: '', categoria: 'Viaje', tipo: 'file', tiene_vencimiento: true });
-      fetchData();
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
+      try {
+          await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
+          setOpenConfigModal(false);
+          setNewField({ label: '', categoria: 'Viaje', tipo: 'file', tiene_vencimiento: true });
+          fetchData();
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
+      } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
@@ -125,8 +128,10 @@ const DriverAdmin = () => {
       });
       if (!isConfirmed) return;
       const fd = new FormData(); fd.append('op', 'deleteConfig'); fd.append('key_name', key_name);
-      await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
-      fetchData();
+      try {
+          await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
+          fetchData();
+      } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
   };
 
   const openDriverEditor = (driver = null) => {
@@ -158,10 +163,10 @@ const DriverAdmin = () => {
       });
 
       try {
-          await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
+          await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenDriverModal(false); fetchData();
           Swal.fire('Guardado', 'Conductor actualizado.', 'success');
-      } catch(e) { Swal.fire('Error', 'Problema al guardar.', 'error'); setLoading(false); }
+      } catch(e) { Swal.fire('No se guardó', e.message, 'error'); setLoading(false); }
   };
 
   const handleOpenBaja = (driver) => {
@@ -201,7 +206,10 @@ const DriverAdmin = () => {
       const { isConfirmed } = await Swal.fire({ title: '¿Eliminar Conductor?', icon: 'error', showCancelButton: true });
       if (!isConfirmed) return;
       const fd = new FormData(); fd.append('op', 'deleteDriver'); fd.append('driver_id', driver_id);
-      await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }); fetchData();
+      try {
+          await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
+          fetchData();
+      } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
   };
 
   // ==========================================

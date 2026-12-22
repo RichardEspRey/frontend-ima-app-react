@@ -16,6 +16,7 @@ import Swal from 'sweetalert2';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
 
+import { fechaISOLocal } from '../../utils/fechas';
 import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategories';
 import useFetchCategories from '../../hooks/expense_hooks/useFetchCategories';
 import useFetchExpenseTypes from '../../hooks/expense_hooks/useFetchExpenseTypes';
@@ -199,6 +200,7 @@ const ExpenseEdit = () => {
   }, 0), [expenseDetails]);
 
   const handleSubmit = async () => {
+      if (!fechaISO) return Swal.fire('Falta la fecha', 'Selecciona la fecha del gasto.', 'warning');
       if (faltaTasa) {
         return Swal.fire(
           'Falta el tipo de cambio',
@@ -212,7 +214,7 @@ const ExpenseEdit = () => {
         fd.append("op", "updateExpense");
         fd.append("id_gasto", id_gasto);
         fd.append("pais", country?.value || '');
-        fd.append("fecha_gasto", expenseDate.toISOString().split('T')[0]);
+        fd.append("fecha_gasto", fechaISOLocal(expenseDate));
         fd.append("moneda", esMXN ? 'MXN' : 'USD');
         fd.append("monto_total", totalAmount);
         // El backend solo escribe las columnas que recibe: omitir las vacías
