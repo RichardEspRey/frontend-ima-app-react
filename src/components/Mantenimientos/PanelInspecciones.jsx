@@ -27,6 +27,7 @@ import {
     TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABS_WRAPPER_SX, TAB_SX, DARK_BTN_SX,
     PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camión' },
@@ -68,7 +69,7 @@ const PanelInspecciones = () => {
         try {
             setFilas(await obtenerInspeccionesDeLado(lado));
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setCargando(false);
         }
@@ -148,7 +149,7 @@ const PanelInspecciones = () => {
             const puntos = await obtenerPuntos(viajeId, lado);
             setDetalles(prev => ({ ...prev, [viajeId]: puntos }));
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setCargandoDetalle(false);
         }
@@ -194,7 +195,7 @@ const PanelInspecciones = () => {
             await resolverPuntos({ items, estatus, usuarioId: usuario?.id });
             await recargarPuntos();
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeDeError(err), 'error');
         }
     };
 
@@ -221,7 +222,7 @@ const PanelInspecciones = () => {
             setAbierta(null);
             cargar();
         } catch (err) {
-            Swal.fire('Falta resolver puntos', err.message, 'warning');
+            Swal.fire('Falta resolver puntos', mensajeDeError(err), 'warning');
         }
     };
 

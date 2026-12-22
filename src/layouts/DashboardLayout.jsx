@@ -3,6 +3,8 @@ import { Box } from '@mui/material';
 import { toast } from 'react-toastify';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
+import AvisoSinConexion from '../components/AvisoSinConexion';
+import ErrorBoundary from '../components/ErrorBoundary';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../store/useAuthStore';
@@ -72,7 +74,7 @@ const DashboardLayout = () => {
           toast.info(n.Mensaje, { position: 'top-right' });
         });
 
-        new Audio(notiSound).play();
+        new Audio(notiSound).play().catch(() => {});
         window.dispatchEvent(new Event(EVENTO_NOTIFICACIONES_NUEVAS));
       } catch (error) {
         console.error('[Notifications] Error al consultar notificaciones:', error);
@@ -98,6 +100,7 @@ const DashboardLayout = () => {
       <Sidebar />
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <Header />
+        <AvisoSinConexion />
         <Box 
           key={pathname}
           sx={{ 
@@ -110,7 +113,9 @@ const DashboardLayout = () => {
             ...ENTRADA_PANTALLA_SX,
           }}
         >
-          <Outlet />
+          <ErrorBoundary clave={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </Box>
       </Box>
     </Box>

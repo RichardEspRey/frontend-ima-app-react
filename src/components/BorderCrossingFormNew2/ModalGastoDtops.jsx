@@ -13,6 +13,7 @@ import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategori
 import { useAuthStore } from '../../store/useAuthStore';
 import { MONTOS_DTOPS, formatearMontoDtops, montoDtopsValido, resolverClasificacionDtops } from '../../utils/gastoDtops';
 import { crearGastoDtops } from '../../services/gastoDtops';
+import { mensajeDeError } from '../../utils/errores';
 
 const ResumenFila = ({ etiqueta, valor }) => (
     <Stack direction="row" justifyContent="space-between" spacing={2}>
@@ -64,7 +65,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
             });
             onClose();
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeDeError(err), 'error');
         } finally {
             setGuardando(false);
         }

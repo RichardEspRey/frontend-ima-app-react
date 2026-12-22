@@ -11,6 +11,7 @@ import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
     CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, GHOST_BTN_SX,
 } from '../../styles/estilosTabla';
+import { avisarFallo } from '../../utils/avisarFallo';
 
 const EDITAR_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 
@@ -55,9 +56,7 @@ const GastosDetalle = () => {
             }));
             setRegistros(formatted);
         }
-    } catch (error) {
-        console.error('Error al obtener gastos:', error);
-    } finally {
+    } catch (error) { avisarFallo('No se pudieron cargar los gastos', error); } finally {
         setLoading(false);
     }
   }, [tripId]);

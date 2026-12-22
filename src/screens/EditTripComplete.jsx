@@ -24,6 +24,7 @@ import StageList from '../components/EditTripForm/StageList';
 import ModalsContainer from '../components/EditTripForm/ModalsContainer';
 import { esDtopsConGasto } from '../utils/gastoDtops';
 import InvoiceModal from '../components/InvoiceModal';
+import { mensajeDeError } from '../utils/errores';
 
 const EditTripComplete = () => {
     const apiHost = import.meta.env.VITE_API_HOST;
@@ -138,7 +139,7 @@ const EditTripComplete = () => {
                     setEtapas(processedEtapas);
 
                 } else { throw new Error(result.message || 'Error al cargar viaje'); }
-            } catch (err) { setError(err.message); Swal.fire('Error', err.message, 'error'); }
+            } catch (err) { setError(mensajeDeError(err)); Swal.fire('Error', mensajeDeError(err), 'error'); }
             finally { setLoading(false); }
         };
         fetchTripDetails();
@@ -251,7 +252,7 @@ const EditTripComplete = () => {
                 if (stageIdx === null) handleFormChange(fieldKey, id); else handleStageChange(stageIdx, fieldKey, id);
                 Swal.fire('Éxito', `Creado: ${label}`, 'success'); return { value: id, label: label };
             } else { throw new Error(result.message); }
-        } catch (e) { Swal.fire('Error', e.message, 'error'); } finally { setter(false); }
+        } catch (e) { Swal.fire('Error', mensajeDeError(e), 'error'); } finally { setter(false); }
     };
 
     // --- MODAL & DOCS ---
@@ -385,7 +386,7 @@ const EditTripComplete = () => {
                 else Swal.fire('Viaje guardado, invoices no', 'El viaje se guardó, pero los números de invoice no. Ábrelo y guárdalo otra vez.', 'warning');
                 navigate('/admin-trips');
             } else { throw new Error(result.message); }
-        } catch (e) { Swal.fire('Error', e.message, 'error'); }
+        } catch (e) { Swal.fire('Error', mensajeDeError(e), 'error'); }
     };
 
     const handleSaveExternalCaja = async (cajaData) => {
@@ -397,7 +398,7 @@ const EditTripComplete = () => {
                 handleFormChange('caja_externa_id', r.caja.caja_externa_id); handleFormChange('caja_externa_no_caja', r.caja.no_caja);
                 handleFormChange('caja_id', ''); refetchExternalTrailers(); setIsModalCajaExternaOpen(false); Swal.fire('Éxito', 'Caja creada', 'success');
             } else { throw new Error(r.message); }
-        } catch (e) { Swal.fire('Error', e.message, 'error'); }
+        } catch (e) { Swal.fire('Error', mensajeDeError(e), 'error'); }
     };
 
     const options = {

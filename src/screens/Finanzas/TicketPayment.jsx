@@ -14,6 +14,8 @@ import TicketStagesTable from "../../components/TicketPayment/TicketStagesTable"
 import TicketDeductions from "../../components/TicketPayment/TicketDeductions";
 import TicketSummary from "../../components/TicketPayment/TicketSummary";
 import GastosModal from "../../components/GastosModal";
+import PantallaDeError from "../../components/PantallaDeError";
+import { avisarFallo } from '../../utils/avisarFallo';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -46,9 +48,9 @@ const TicketPayment = () => {
       const res = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fd });
       const json = await res.json();
 
-      if (json.status === "success") {
+      if (json.status === "success" && json.data?.info_viaje) {
         setInfo(json.data.info_viaje);
-        setStages(json.data.stages);
+        setStages(json.data.stages ?? []);
         setCustomRate(Number(json.data.info_viaje.valor_milla || 0));
 
         const savedAjustes = {};
@@ -71,7 +73,7 @@ const TicketPayment = () => {
             if (jsonGastos.status === "success" && Array.isArray(jsonGastos.id)) {
                 gastosCalculados = jsonGastos.id.reduce((sum, g) => sum + Number(g.monto || 0), 0);
             }
-        } catch (err) { console.error("Error al precargar gastos:", err); }
+        } catch (err) { avisarFallo('No se pudieron cargar los gastos del viaje; revisa el total antes de autorizar', err); }
 
         if (json.data.saved_data) {
             const valA1 = Number(json.data.saved_data.anticipo_1 || 0);
@@ -290,6 +292,18 @@ const TicketPayment = () => {
   };
 
   if (loading) return <Box p={5} textAlign="center"><Typography>Cargando información del ticket...</Typography></Box>;
+
+  if (!info) {
+    return (
+      <PantallaDeError
+        titulo="No se pudo cargar el pago"
+        mensaje="No se recibieron los datos del viaje. Intenta de nuevo."
+        onReintentar={() => { setLoading(true); fetchTicket(); }}
+        onInicio={() => navigate(-1)}
+        textoInicio="Volver"
+      />
+    );
+  }
 
   return (
     <Box sx={{ p: 3, maxWidth: 1200, margin: '0 auto' }}>

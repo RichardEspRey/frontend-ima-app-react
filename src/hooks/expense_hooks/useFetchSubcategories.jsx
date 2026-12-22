@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 
 import { postConReintento } from '../../utils/peticionConReintento';
+import { avisarFallo } from '../../utils/avisarFallo';
 
 // Este hook ahora trae TODAS las subcategorías de una vez.
 const useFetchSubcategories = () => {
@@ -20,9 +21,7 @@ const useFetchSubcategories = () => {
                     // para poder filtrar. Ej: { value: 10, label: 'Sub X', id_categoria: 1 }
                     setSubcategories(result.data);
                 }
-            } catch (error) {
-                console.error("Error fetching all subcategories:", error);
-            } finally {
+            } catch (error) { avisarFallo('No se pudieron cargar las subcategorías', error); } finally {
                 setLoading(false);
             }
     }, [apiHost]);

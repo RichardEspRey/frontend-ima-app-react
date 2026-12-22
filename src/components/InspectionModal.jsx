@@ -19,6 +19,8 @@ import {
     CARD_SX, SECTION_LABEL_SX, PAGE_OVERLINE_SX, INPUT_SX,
     GHOST_BTN_SX, DARK_BTN_SX, CHIP_SX,
 } from '../styles/estilosTabla';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -116,9 +118,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 const descArray = dataDesc.data.map(d => d.descripcion);
                 setDescriptions(descArray);
             }
-        } catch (error) {
-            console.error(error);
-        } finally {
+        } catch (error) { avisarFallo('No se pudieron cargar las descripciones', error); } finally {
             setLoading(false);
         }
     };
@@ -140,9 +140,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             if (data.status === 'success') {
                 setTripsOptions(data.data);
             }
-        } catch (error) {
-            console.error(error);
-        } finally {
+        } catch (error) { avisarFallo('No se pudieron cargar los viajes', error); } finally {
             setLoadingTrips(false);
         }
     };
@@ -236,7 +234,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             onDocumentsChanged?.();
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Documento eliminado', showConfirmButton: false, timer: 2000 });
         } catch (error) {
-            Swal.fire('Error', error.message || 'Problema de conexión.', 'error');
+            Swal.fire('Error', mensajeDeError(error, 'Problema de conexión.'), 'error');
         } finally {
             setDeletingDocId(null);
         }
@@ -295,7 +293,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 throw new Error(result.message);
             }
         } catch (error) {
-            Swal.fire('Error', error.message, 'error');
+            Swal.fire('Error', mensajeDeError(error), 'error');
         } finally {
             setSaving(false);
         }

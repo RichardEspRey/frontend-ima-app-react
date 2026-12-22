@@ -5,6 +5,7 @@ import ModalArchivo from '../components/ModalArchivo.jsx';
 import Swal from 'sweetalert2';
 import DatePicker from 'react-datepicker'; 
 import DriverInput from '../components/DriverInput';
+import { mensajeDeError } from '../utils/errores';
 
 
 const DriverScreen = () => {
@@ -161,7 +162,7 @@ const DriverScreen = () => {
       Swal.fire({
         icon: 'error',
         title: 'Error de Guardado',
-        text: err?.message || 'Ocurrió un error al guardar los datos principales.',
+        text: mensajeDeError(err, 'Ocurrió un error al guardar los datos principales.'),
       });
     }
   };

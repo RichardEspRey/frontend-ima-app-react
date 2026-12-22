@@ -8,6 +8,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -113,7 +114,7 @@ export default function ReporteTotalModal({ open, onClose }) {
             setConsultado({ desde, hasta });
         } catch (e) {
             console.error('Error al obtener el reporte total', e);
-            setError(e.message || 'No se pudo generar el reporte.');
+            setError(mensajeDeError(e, 'No se pudo generar el reporte.'));
         } finally {
             setCargando(false);
         }

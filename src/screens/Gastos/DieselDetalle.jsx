@@ -29,6 +29,8 @@ import Swal from 'sweetalert2';
 import dayjs from 'dayjs';
 
 import { useAuthStore } from '../../store/useAuthStore';
+import { avisarFallo } from '../../utils/avisarFallo';
+import { mensajeDeError } from '../../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -96,7 +98,7 @@ const DieselDetalle = () => {
 
         setRegistros(formatted);
       }
-    } catch (error) { console.error('Error al obtener diesel:', error); } finally { setLoading(false); }
+    } catch (error) { avisarFallo('No se pudieron cargar las cargas de diesel', error); } finally { setLoading(false); }
   }, [apiHost, tripId]);
 
   useEffect(() => { fetchDiesel(); }, [fetchDiesel]);
@@ -188,7 +190,7 @@ const DieselDetalle = () => {
               throw new Error(result.message);
           }
       } catch (error) {
-          Swal.fire('Error', error.message, 'error');
+          Swal.fire('Error', mensajeDeError(error), 'error');
       }
   };
 

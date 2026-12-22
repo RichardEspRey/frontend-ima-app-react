@@ -17,6 +17,8 @@ import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from '../utils/historial';
 import { obtenerCalificaciones } from '../services/encuestas';
 import DialogoCalificacion from '../components/Encuestas/DialogoCalificacion';
 import { indicePorSujeto } from '../utils/encuestas';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'drivers_v2.php';
@@ -71,7 +73,7 @@ const DriverAdmin = () => {
             setConfigFields(data.requisitos);
             setDrivers(data.drivers);
         }
-    } catch (error) { console.error('Error fetching data:', error); }
+    } catch (error) { avisarFallo('No se pudieron cargar los conductores', error); }
     finally { setLoading(false); }
   }, []);
 
@@ -104,7 +106,7 @@ const DriverAdmin = () => {
           if (result.status !== 'success') throw new Error(result.message || 'No se pudo actualizar la columna.');
           setConfigFields(prev => prev.map(f => f.key_name === key_name ? { ...f, oculto_en_tabla: nextOculto } : f));
       } catch (e) {
-          Swal.fire('Error', e.message, 'error');
+          Swal.fire('Error', mensajeDeError(e), 'error');
       }
   };
 
@@ -120,7 +122,7 @@ const DriverAdmin = () => {
           setNewField({ label: '', categoria: 'Viaje', tipo: 'file', tiene_vencimiento: true });
           fetchData();
           Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
-      } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
+      } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
@@ -133,7 +135,7 @@ const DriverAdmin = () => {
       try {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           fetchData();
-      } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
+      } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
   };
 
   const openDriverEditor = (driver = null) => {
@@ -168,7 +170,7 @@ const DriverAdmin = () => {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenDriverModal(false); fetchData();
           Swal.fire('Guardado', 'Conductor actualizado.', 'success');
-      } catch(e) { Swal.fire('No se guardó', e.message, 'error'); setLoading(false); }
+      } catch(e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); setLoading(false); }
   };
 
   const handleOpenBaja = (driver) => {
@@ -211,7 +213,7 @@ const DriverAdmin = () => {
       try {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           fetchData();
-      } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
+      } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
   };
 
   // ==========================================

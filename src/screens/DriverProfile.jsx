@@ -4,6 +4,8 @@ import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgres
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import Swal from 'sweetalert2';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -56,7 +58,7 @@ const DriverProfile = () => {
               setDocsData(formattedDocs);
           }
       }
-    } catch (error) { console.error(error); } finally { setLoading(false); }
+    } catch (error) { avisarFallo('No se pudo cargar el conductor', error); } finally { setLoading(false); }
   }, [apiHost, id, isEditing]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -110,7 +112,7 @@ const DriverProfile = () => {
           });
 
       } catch (err) {
-          Swal.fire('Error', err.message, 'error');
+          Swal.fire('Error', mensajeDeError(err), 'error');
       } finally {
           setLoading(false);
       }

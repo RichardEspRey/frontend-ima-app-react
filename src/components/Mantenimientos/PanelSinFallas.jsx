@@ -12,6 +12,7 @@ import { COLOR_INSPECCION, UNIDAD, obtenerInspeccionesSinFallas } from '../../se
 import {
     TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const SIN_FILTROS = { viaje: '', operador: '', camion: '', caja: '', desde: '', hasta: '' };
 
@@ -32,7 +33,7 @@ const PanelSinFallas = () => {
         try {
             setFilas(await obtenerInspeccionesSinFallas());
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setCargando(false);
         }

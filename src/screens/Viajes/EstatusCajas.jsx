@@ -17,6 +17,7 @@ import {
     subirFianzaCaja
 } from '../../services/estatusCajas';
 import { HEADER_ROW_SX, HEADER_CELL_SX } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -124,7 +125,7 @@ const EstatusCajas = () => {
         try {
             setCajas(await obtenerEstatusCajas());
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             if (!silencioso) setLoading(false);
         }
@@ -160,7 +161,7 @@ const EstatusCajas = () => {
             cargar(true);
         } catch (err) {
             setCajas(previo);
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeDeError(err), 'error');
         } finally {
             setGuardando(null);
         }
@@ -179,7 +180,7 @@ const EstatusCajas = () => {
             });
             cargar();
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeDeError(err), 'error');
         }
     };
 

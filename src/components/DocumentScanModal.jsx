@@ -7,6 +7,7 @@ import {
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { readLoadDocument } from '../utils/documentOcr';
+import { mensajeDeError } from '../utils/errores';
 
 const STOP_WORDS = new Set(['inc', 'llc', 'co', 'corp', 'corporation', 'company', 'the', 'de', 'sa', 'cv', 'ltd']);
 const tokens = (s) => (s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !STOP_WORDS.has(w));
@@ -88,7 +89,7 @@ const DocumentScanModal = ({ open, onClose, target = 'origin', warehouseOptions,
             setFields(buildFields(rec, warehouseOptions));
         } catch (e) {
             console.error(e);
-            setError(e.message || 'No se pudo leer el documento.');
+            setError(mensajeDeError(e, 'No se pudo leer el documento.'));
         } finally {
             setStatus(null);
         }

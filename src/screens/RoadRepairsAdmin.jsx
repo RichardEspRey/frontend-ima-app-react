@@ -13,6 +13,7 @@ import {
     TABLE_CONTAINER_SX, DARK_BTN_SX, CHIP_SX, CHIP_DANGER_SX, ICON_BTN_SX,
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../styles/estilosTabla';
+import { avisarFallo } from '../utils/avisarFallo';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -34,9 +35,7 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
             if (data.status === 'success') {
                 setRepairs(data.data);
             }
-        } catch (error) {
-            console.error("Error fetching repairs:", error);
-        } finally {
+        } catch (error) { avisarFallo('No se pudieron cargar las reparaciones', error); } finally {
             setLoading(false);
         }
     };

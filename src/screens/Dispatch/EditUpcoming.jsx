@@ -11,6 +11,7 @@ import TripConfigPanel from "../../components/EditUpcoming/TripConfigPanel";
 import TripFormRenderer from "../../components/EditUpcoming/TripFormRenderer";
 
 import { initialBorderCrossingDocs, NORMAL_TRIP_DOCS_BY_COUNTRY, normalizeDocType } from "../../utils/tripFormConstants";
+import { mensajeDeError } from '../../utils/errores';
 
 const EditUpComing = () => {
     const { tripId } = useParams();
@@ -131,7 +132,7 @@ const EditUpComing = () => {
                     setEtapas(processedEtapas);
                     if ((trip.country_code || "") === "MX") setActiveForm(0);
                 } else throw new Error(result.message || "Error al cargar viaje");
-            } catch (err) { setError(err.message); Swal.fire("Error", err.message, "error"); } 
+            } catch (err) { setError(mensajeDeError(err)); Swal.fire("Error", mensajeDeError(err), "error"); } 
             finally { setLoading(false); }
         };
         fetchTripDetails();
@@ -234,7 +235,7 @@ const EditUpComing = () => {
                 else Swal.fire("Viaje guardado, invoices no", "El viaje se guardó, pero los números de invoice no. Ábrelo y guárdalo otra vez.", "warning");
                 navigate("/admin-trips");
             } else throw new Error(result.message);
-        } catch (e) { Swal.fire("Error", e.message, "error"); }
+        } catch (e) { Swal.fire("Error", mensajeDeError(e), "error"); }
     };
 
     // Objeto consolidado para pasarlo limpio al renderer

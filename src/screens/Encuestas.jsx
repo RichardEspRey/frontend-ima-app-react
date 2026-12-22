@@ -21,6 +21,7 @@ import {
   HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, PAGINATION_BOX_SX, PAGINATION_SX,
   CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, CHIP_NEUTRO_SX, CHIP_INFO_SX, CHIP_WARN_SX, GHOST_BTN_SX,
 } from '../styles/estilosTabla';
+import { mensajeDeError } from '../utils/errores';
 
 const PESTANAS = { PENDIENTES: 0, RESPONDIDAS: 1, CONDUCTORES: 2 };
 
@@ -45,7 +46,7 @@ const Pendientes = ({ catalogo, onRespondida }) => {
   const cargar = useCallback(async () => {
     setCargando(true);
     try { setFilas(await obtenerPendientes()); }
-    catch (err) { Swal.fire('Error', err.message, 'error'); setFilas([]); }
+    catch (err) { Swal.fire('Error', mensajeDeError(err), 'error'); setFilas([]); }
     finally { setCargando(false); }
   }, []);
 
@@ -147,7 +148,7 @@ const FilaRespondida = ({ fila }) => {
     setAbierta(abrir);
     if (abrir && valores === null) {
       try { setValores(await obtenerDetalle(fila.id)); }
-      catch (err) { setValores([]); Swal.fire('Error', err.message, 'error'); }
+      catch (err) { setValores([]); Swal.fire('Error', mensajeDeError(err), 'error'); }
     }
   };
 
@@ -214,7 +215,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
     setCargando(true);
     obtenerRespondidas({ pagina: page, porPagina: rowsPerPage, encuestaId: filtroEncuesta?.id, sujetoId: filtroConductor?.sujeto_id })
       .then(r => { if (vigente) { setFilas(r.respuestas); setTotal(r.total); } })
-      .catch(err => { if (vigente) { setFilas([]); setTotal(0); Swal.fire('Error', err.message, 'error'); } })
+      .catch(err => { if (vigente) { setFilas([]); setTotal(0); Swal.fire('Error', mensajeDeError(err), 'error'); } })
       .finally(() => { if (vigente) setCargando(false); });
     return () => { vigente = false; };
   }, [page, rowsPerPage, filtroEncuesta, filtroConductor, version]);
@@ -325,7 +326,7 @@ const Encuestas = () => {
   }, []);
 
   useEffect(() => {
-    obtenerCatalogo().then(setCatalogo).catch(err => setError(err.message));
+    obtenerCatalogo().then(setCatalogo).catch(err => setError(mensajeDeError(err)));
     cargarConductores();
   }, [cargarConductores]);
 

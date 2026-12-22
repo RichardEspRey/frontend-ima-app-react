@@ -9,6 +9,8 @@ import useFetchInventoryItems from '../hooks/expense_hooks/useFetchInventoryItem
 import useFetchRepairTypes from '../hooks/service_order/useFetchRepairTypes'; 
 
 import DatePicker from 'react-datepicker';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 import 'react-datepicker/dist/react-datepicker.css';
 import './css/ServiceOrderScreen.css';
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -23,7 +25,7 @@ const useFetchTrucks = () => {
                 const response = await fetch(`${apiHost}/service_order.php`, { method: 'POST', body: formData });
                 const result = await response.json();
                 if (result.status === 'success') setTrucks(result.data);
-            } catch (error) { console.error("Error fetching trucks:", error); }
+            } catch (error) { avisarFallo('No se pudieron cargar los camiones', error); }
         };
         fetchTrucks();
     }, []);
@@ -85,7 +87,7 @@ const ServiceOrderScreenOld = () => {
             throw new Error(result.message);
         }
     } catch (error) {
-        Swal.fire('Error', error.message, 'error');
+        Swal.fire('Error', mensajeDeError(error), 'error');
     }
 };
     useEffect(() => {
@@ -208,7 +210,7 @@ const ServiceOrderScreenOld = () => {
                 throw new Error(result.message);
             }
         } catch (error) {
-            Swal.fire('Error', error.message, 'error');
+            Swal.fire('Error', mensajeDeError(error), 'error');
         }
     };
 

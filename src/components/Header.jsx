@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import { iniciales, nombreDeRol } from "../utils/perfil";
 import NotificationBell from "./NotificationBell";
+import ErrorBoundary from './ErrorBoundary';
 
 const AVATAR_SX = {
   background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
@@ -49,7 +50,9 @@ const Header = () => {
       }}
     >
       <Stack direction="row" spacing={2} alignItems="center">
-        <NotificationBell />
+        <ErrorBoundary oculto>
+          <NotificationBell />
+        </ErrorBoundary>
 
         <ButtonBase
           onClick={(e) => setAncla(e.currentTarget)}

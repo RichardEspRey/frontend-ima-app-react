@@ -14,6 +14,7 @@ import Select from 'react-select';
 import Swal from 'sweetalert2';
 import { format } from 'date-fns';
 import ModalCajaExterna from './ModalCajaExterna';
+import { mensajeDeError } from '../utils/errores';
 
 
 const initialBorderCrossingDocs = {
@@ -445,7 +446,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
             Swal.fire({
                 icon: 'error',
                 title: 'Error de Conexión',
-                text: 'No se pudo comunicar con el servidor. Verifica tu conexión o contacta al administrador. Detalles: ' + error.message,
+                text: mensajeDeError(error),
             });
 
         }
@@ -476,7 +477,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
             }
         } catch (error) {
             console.error('Error en la llamada fetch:', error);
-            Swal.fire('Error de Conexión', `No se pudo comunicar con el servidor: ${error.message}`, 'error');
+            Swal.fire('Error de Conexión', mensajeDeError(error), 'error');
         }
     };
 

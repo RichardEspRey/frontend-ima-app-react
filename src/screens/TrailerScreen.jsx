@@ -6,6 +6,7 @@ import ModalArchivo from '../components/ModalArchivo.jsx';
 import Swal from 'sweetalert2';
 // 🚨 Importamos el componente TruckInput (lo usaremos para Cajas/Trailers)
 import TruckInput from '../components/TruckInput'; 
+import { mensajeDeError } from '../utils/errores';
 
 
 const TrailerScreen = () => {
@@ -151,7 +152,7 @@ const TrailerScreen = () => {
         Swal.fire({
           icon: 'error',
           title: 'Error',
-          text: err?.message || 'Ocurrió un problema al guardar.',
+          text: mensajeDeError(err, 'Ocurrió un problema al guardar.'),
         });
       }
     };

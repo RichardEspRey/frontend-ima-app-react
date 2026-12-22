@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { format, parseISO } from 'date-fns';
+import { mensajeDeError } from '../../utils/errores';
 
 const dotIcon = (color, size) => L.divIcon({
     className: '',
@@ -61,7 +62,7 @@ const TripRouteSummary = ({ tripId, apiHost }) => {
                 if (!res.ok || result.status !== 'success') throw new Error(result.message || 'Error al obtener la ruta');
                 if (!cancelado) setData(result);
             } catch (err) {
-                if (!cancelado) setError(err.message);
+                if (!cancelado) setError(mensajeDeError(err));
             } finally {
                 if (!cancelado) setLoading(false);
             }

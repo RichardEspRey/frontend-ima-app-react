@@ -14,6 +14,8 @@ import Swal from 'sweetalert2';
 import DocumentCard from '../components/ImaManager/DocumentCard';
 import ConfigRequirementModal from '../components/ImaManager/ConfigRequirementModal';
 import EditValueModal from '../components/ImaManager/EditValueModal';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -40,7 +42,7 @@ const ImaManager = () => {
         setRequisitos(data.requisitos);
         setValores(data.valores);
       }
-    } catch (error) { console.error(error); }
+    } catch (error) { avisarFallo('No se pudieron cargar los documentos', error); }
     finally { setLoading(false); }
   }, [apiHost]);
 
@@ -61,7 +63,7 @@ const ImaManager = () => {
       setNewField({ label: '', region: 'USA', tipo: 'file', tiene_vencimiento: true });
       fetchData();
       Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
-    } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
+    } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
@@ -75,7 +77,7 @@ const ImaManager = () => {
     try {
       await comprobarGuardado(await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd }));
       fetchData();
-    } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
+    } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
   };
 
   const openEditor = (req) => {
@@ -102,7 +104,7 @@ const ImaManager = () => {
       setOpenEditModal(false);
       fetchData();
       Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Guardado correctamente', showConfirmButton: false, timer: 2000 });
-    } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
+    } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
   };
 
   const getCardTheme = (req) => {

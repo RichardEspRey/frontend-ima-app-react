@@ -50,6 +50,7 @@ import { selectStyles } from '../../utils/tripFormConstants';
 import { HEADER_ROW_SX, HEADER_CELL_SX } from '../../styles/estilosTabla';
 import { useEncuestaEvento } from '../../hooks/useEncuestaEvento';
 import { EVENTOS_ENCUESTA, RESULTADO_ENCUESTA } from '../../utils/encuestas';
+import { mensajeDeError } from '../../utils/errores';
 
 // ── Map helpers (ruta camión → Nuevo Laredo) ────────────────────────────────
 
@@ -240,8 +241,8 @@ const TripAdmin = () => {
                 throw new Error(result.message || 'Error al obtener los viajes.');
             }
         } catch (err) {
-            setError(err.message);
-            Swal.fire('Error', `No se pudieron cargar los viajes: ${err.message}`, 'error');
+            setError(mensajeDeError(err));
+            Swal.fire('Error', `No se pudieron cargar los viajes: ${mensajeDeError(err)}`, 'error');
             setTrips([]);
         } finally {
             setLoading(false);
@@ -268,7 +269,7 @@ const TripAdmin = () => {
                 throw new Error(result.message || 'Error al cargar datos.');
             }
         } catch (err) {
-            Swal.fire('Error', `No se pudieron cargar los datos de programación: ${err.message}`, 'error');
+            Swal.fire('Error', `No se pudieron cargar los datos de programación: ${mensajeDeError(err)}`, 'error');
         } finally {
             setLoadingProgramacion(false);
         }
@@ -287,7 +288,7 @@ const TripAdmin = () => {
                 throw new Error(result.message || 'Error al cargar programaciones.');
             }
         } catch (err) {
-            Swal.fire('Error', `No se pudieron cargar las programaciones: ${err.message}`, 'error');
+            Swal.fire('Error', `No se pudieron cargar las programaciones: ${mensajeDeError(err)}`, 'error');
         } finally {
             setLoadingScheduled(false);
         }
@@ -343,7 +344,7 @@ const TripAdmin = () => {
             setMapRouteCoords(route.coords);
             setMapMarkers({ truck: truckGeo, destination: NUEVO_LAREDO });
         } catch (err) {
-            setMapError(err.message || 'Error al calcular la ruta.');
+            setMapError(mensajeDeError(err, 'Error al calcular la ruta.'));
         } finally {
             setMapLoading(false);
         }
@@ -378,7 +379,7 @@ const TripAdmin = () => {
                 fetchTrips();
             }
             else throw new Error(result.error || result.message);
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        } catch (err) { Swal.fire('Error', mensajeDeError(err), 'error'); }
     };
 
     const handleOpenAlmostOverModal = (tripId, tripNumber, countryCode, isCajaExterna) => {
@@ -410,7 +411,7 @@ const TripAdmin = () => {
             setAlmostOverModal({ open: false, tripId: null, tripNumber: null, countryCode: null });
             await handleAlmostOverTrip(tripId, tripNumber);
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeDeError(err), 'error');
         } finally {
             setSavingCajaStatus(false);
         }
@@ -453,7 +454,7 @@ const TripAdmin = () => {
                 const result = await response.json();
                 if (response.ok && result.status === 'success') { Swal.fire('¡Finalizado!', result.message, 'success'); fetchTrips(); }
                 else throw new Error(result.error || result.message);
-            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+            } catch (err) { Swal.fire('Error', mensajeDeError(err), 'error'); }
         }
     };
 
@@ -479,7 +480,7 @@ const TripAdmin = () => {
             const responseResult = await response.json();
             if (response.ok && responseResult.status === 'success') { Swal.fire('¡Éxito!', `Viaje reactivado.`, 'success'); fetchTrips(); }
             else throw new Error(responseResult.error || responseResult.message);
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        } catch (err) { Swal.fire('Error', mensajeDeError(err), 'error'); }
     };
 
     const handleSalida = async (tripId, tripNumber) => {
@@ -505,7 +506,7 @@ const TripAdmin = () => {
                 fetchTrips();
             }
             else throw new Error(result.message || result.error);
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        } catch (err) { Swal.fire('Error', mensajeDeError(err), 'error'); }
     };
 
     const handleDeleteTrip = async (tripId, tripNumber) => {
@@ -518,7 +519,7 @@ const TripAdmin = () => {
             const result = await response.json();
             if (response.ok && result.status === 'success') { Swal.fire('Eliminado', result.message, 'success'); fetchTrips(); }
             else throw new Error(result.message || result.error);
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        } catch (err) { Swal.fire('Error', mensajeDeError(err), 'error'); }
     };
 
     const handleOpenScheduleModal = (trip = null) => {
@@ -576,7 +577,7 @@ const TripAdmin = () => {
                 throw new Error(result.message || 'Error al registrar la caja externa.');
             }
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeDeError(err), 'error');
         }
     };
 
@@ -598,7 +599,7 @@ const TripAdmin = () => {
                 throw new Error(result.message);
             }
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeDeError(err), 'error');
         } finally {
             setIsCreatingCompany(false);
         }
@@ -633,7 +634,7 @@ const TripAdmin = () => {
                 throw new Error(result.message || 'Error al guardar.');
             }
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeDeError(err), 'error');
         }
     };
 
@@ -658,7 +659,7 @@ const TripAdmin = () => {
                 throw new Error(result.message || 'Error al eliminar.');
             }
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeDeError(err), 'error');
         }
     };
 

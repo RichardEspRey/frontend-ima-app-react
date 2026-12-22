@@ -18,6 +18,7 @@ import { money, moneyMXN } from '../screens/Gastos/estilosGastos';
 import Swal from 'sweetalert2';
 import { useAuthStore } from '../store/useAuthStore';
 import { eliminarGasto as eliminarGastoEnServidor } from '../services/solicitudesGastos';
+import { mensajeDeError } from '../utils/errores';
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 const fileName = (path = '') => path.split('/').pop() || '';
@@ -72,7 +73,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
       Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Gasto eliminado', showConfirmButton: false, timer: 2000 });
       onEliminado?.();
     } catch (err) {
-      Swal.fire('Error', err.message, 'error');
+      Swal.fire('Error', mensajeDeError(err), 'error');
     } finally {
       setEliminando(false);
     }

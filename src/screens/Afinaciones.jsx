@@ -10,6 +10,8 @@ import {
     ResetModal, ManualUpdateModal, LimitModal, 
     CorrectOdometerModal, HistoryModal, PhotoModal 
 } from "../components/Afinaciones/AfinacionesModals";
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -32,7 +34,7 @@ export default function Afinaciones() {
       const resStatus = await fetch(`${apiHost}/afinaciones.php`, { method: 'POST', body: fdStatus });
       const jsonStatus = await resStatus.json();
       if (jsonStatus.status === 'success') setTrucksStatus(jsonStatus.data);
-    } catch (err) { console.error(err); } finally { setLoading(false); }
+    } catch (err) { avisarFallo('No se pudieron cargar las afinaciones', err); } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -56,7 +58,7 @@ export default function Afinaciones() {
             Swal.fire('Error', json.message, 'error');
         }
     } catch (e) {
-        Swal.fire('Error', e.message, 'error');
+        Swal.fire('Error', mensajeDeError(e), 'error');
     } finally {
         setSaving(false);
     }

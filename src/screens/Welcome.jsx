@@ -26,6 +26,7 @@ import TarjetaKpi from '../components/Kpis/TarjetaKpi';
 import { MESES_EN_INICIO } from '../utils/kpis';
 
 import logoWhite from '../assets/images/logo_white.png';
+import { mensajeDeError } from '../utils/errores';
 
 // Las 6 tarjetas van en una sola retícula para que el número de columnas
 // siempre divida exacto a 6 y no quede ninguna huérfana a media fila.
@@ -290,7 +291,7 @@ const PanelIndicadores = () => {
       setKpis(await obtenerMisKpis());
       setError('');
     } catch (err) {
-      setError(err.message || 'No se pudieron cargar los indicadores.');
+      setError(mensajeDeError(err, 'No se pudieron cargar los indicadores.'));
       setKpis((previos) => previos ?? []);
     }
   }, []);

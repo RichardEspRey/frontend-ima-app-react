@@ -15,6 +15,8 @@ import {
     CARD_SX, SECTION_LABEL_SX, PAGE_OVERLINE_SX, INPUT_SX,
     GHOST_BTN_SX, DARK_BTN_SX, CHIP_SX,
 } from '../styles/estilosTabla';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -90,9 +92,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             if (data.status === 'success') {
                 setTripOptions(data.data || []);
             }
-        } catch (e) {
-            console.error(e);
-        } finally {
+        } catch (e) { avisarFallo('No se pudieron cargar los viajes', e); } finally {
             setLoadingTrips(false);
         }
     };
@@ -153,7 +153,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             onDocumentsChanged?.();
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Documento eliminado', showConfirmButton: false, timer: 2000 });
         } catch (err) {
-            Swal.fire('Error', err.message || 'Problema de conexión.', 'error');
+            Swal.fire('Error', mensajeDeError(err, 'Problema de conexión.'), 'error');
         } finally {
             setDeletingDocId(null);
         }

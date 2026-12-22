@@ -17,6 +17,8 @@ import {
     CARD_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_SX, CHIP_WARN_SX, DARK_BTN_SX,
     GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, PAGE_TITLE_SX, SECTION_LABEL_SX,
 } from "../styles/estilosTabla";
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -83,7 +85,7 @@ export default function ServiceOrderScreenEdit() {
                 const res = await fetch(`${apiHost}/service_order.php`, { method: "POST", body: formData });
                 const json = await res.json();
                 setTrucks(json.data || []);
-            } catch (e) { console.error(e); }
+            } catch (e) { avisarFallo('No se pudieron cargar los camiones', e); }
         };
         fetchTrucks();
     }, []);
@@ -169,7 +171,7 @@ export default function ServiceOrderScreenEdit() {
                     };
                 }));
             } catch (e) {
-                Swal.fire("No se pudo cargar la orden", e.message, "error");
+                Swal.fire("No se pudo cargar la orden", mensajeDeError(e), "error");
             } finally { setLoadingData(false); }
         };
         loadOrder();
@@ -274,7 +276,7 @@ export default function ServiceOrderScreenEdit() {
                 throw new Error(json.message);
             }
         } catch (e) {
-            Swal.fire("Error", e.message, "error");
+            Swal.fire("Error", mensajeDeError(e), "error");
         } finally {
             setSaving(false);
         }

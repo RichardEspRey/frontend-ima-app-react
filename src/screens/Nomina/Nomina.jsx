@@ -14,6 +14,7 @@ import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
     CELL_STRONG_SX, CELL_MUTED_SX, DARK_BTN_SX, GHOST_BTN_SX, CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_INFO_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -71,7 +72,7 @@ export default function PagosAdministrativos() {
                 Swal.fire('Autorizado', 'Semana cerrada correctamente', 'success');
                 fetchWeeks();
             } catch (e) {
-                Swal.fire('No se autorizó la semana', e.message, 'error');
+                Swal.fire('No se autorizó la semana', mensajeDeError(e), 'error');
             }
         }
     };

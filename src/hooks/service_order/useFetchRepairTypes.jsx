@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { avisarFallo } from '../../utils/avisarFallo';
 
 // 1. Cambiamos el nombre del hook para que sea específico a su función.
 const useFetchRepairTypes = () => {
@@ -26,9 +27,7 @@ const useFetchRepairTypes = () => {
                 // La data ya viene como { value, label }, perfecta para react-select.
                 setRepairTypes(result.data);
             }
-        } catch (error) {
-            console.error("Error fetching repair types:", error);
-        } finally {
+        } catch (error) { avisarFallo('No se pudieron cargar los tipos de reparación', error); } finally {
             setLoading(false);
         }
     };

@@ -5,6 +5,7 @@ import ModalArchivo from '../components/ModalArchivo.jsx';
 import Swal from 'sweetalert2';
 import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+import { avisarFallo } from '../utils/avisarFallo';
 
 const TruckScreen = () => {
   const navigate = useNavigate();
@@ -209,9 +210,7 @@ const TruckScreen = () => {
         setDocumentos(nuevosDocumentos);
         setOriginalDocumentos(nuevosDocumentos);
       }
-    } catch (error) {
-      console.error('Error al obtener el camión:', error);
-    }
+    } catch (error) { avisarFallo('No se pudo cargar el camión', error); }
   };
 
   useEffect(() => {

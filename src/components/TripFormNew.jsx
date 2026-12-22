@@ -18,6 +18,7 @@ import useFetchActiveTrailers from '../hooks/useFetchActiveTrailers';
 import useFetchActiveExternalTrailers from '../hooks/useFetchActiveExternalTrailers';
 import useFetchCompanies from '../hooks/useFetchCompanies';
 import useFetchWarehouses from '../hooks/useFetchWarehouses';
+import { mensajeDeError } from '../utils/errores';
 
 
 const initialBorderCrossingDocs = {
@@ -413,7 +414,7 @@ const TripFormNew = ({
             Swal.close();
             Swal.fire({
                 icon: 'error', title: 'Error de Conexión',
-                text: `No se pudo comunicar con el servidor. ${error.message}`,
+                text: mensajeDeError(error),
             });
         }
     };
@@ -453,7 +454,7 @@ const TripFormNew = ({
 
         } catch (error) {
             console.error('Error en la llamada fetch:', error);
-            Swal.fire('Error de Conexión', `No se pudo comunicar con el servidor: ${error.message}`, 'error');
+            Swal.fire('Error de Conexión', mensajeDeError(error), 'error');
         }
     };
 

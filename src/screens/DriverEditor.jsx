@@ -7,6 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivo.jsx'; 
 import DriverInput from '../components/DriverInput';
 import Swal from 'sweetalert2';
+import { avisarFallo } from '../utils/avisarFallo';
 
 
 const DriverEditor = () => {
@@ -105,9 +106,7 @@ const DriverEditor = () => {
         setOriginalDocumentos(nuevosDocumentos);
       }
 
-    } catch (error) {
-      console.error('Error al obtener los conductores:', error);
-    } finally {
+    } catch (error) { avisarFallo('No se pudo cargar el conductor', error); } finally {
         setLoading(false);
     }
   }, [apiHost, id]);

@@ -13,6 +13,7 @@ import RequirementConfigModal from '../components/TruckAdmin/RequirementConfigMo
 import TruckMasterFormModal from '../components/TruckAdmin/TruckMasterFormModal';
 
 import { useAuthStore } from '../store/useAuthStore';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'trucks_v2.php';
@@ -82,7 +83,7 @@ const TruckAdmin = () => {
           if (result.status !== 'success') throw new Error(result.message || 'No se pudo actualizar la columna.');
           setConfigFields(prev => prev.map(f => f.key_name === key_name ? { ...f, oculto_en_tabla: nextOculto } : f));
       } catch (e) {
-          Swal.fire('Error', e.message, 'error');
+          Swal.fire('Error', mensajeDeError(e), 'error');
       }
   };
 
@@ -98,7 +99,7 @@ const TruckAdmin = () => {
           setNewField({ label: '', categoria: 'USA', tipo: 'file', tiene_vencimiento: true });
           fetchData();
           Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
-      } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
+      } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
@@ -108,7 +109,7 @@ const TruckAdmin = () => {
       try {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           fetchData();
-      } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
+      } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
   };
 
   const openTruckEditor = (truck = null) => {
@@ -137,7 +138,7 @@ const TruckAdmin = () => {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenTruckModal(false); fetchData();
           Swal.fire('Guardado', 'Camión actualizado.', 'success');
-      } catch(e) { Swal.fire('No se guardó', e.message, 'error'); setLoading(false); }
+      } catch(e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); setLoading(false); }
   };
 
   const deleteTruck = async (truck_id) => {
@@ -147,7 +148,7 @@ const TruckAdmin = () => {
       try {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           fetchData();
-      } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
+      } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
   };
 
   // ==========================================

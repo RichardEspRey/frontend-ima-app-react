@@ -13,6 +13,7 @@ import {
   DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, PAGE_OVERLINE_SX, CARD_SX,
   HEADER_ROW_SX, HEADER_CELL_SX, CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, CHIP_NEUTRO_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const ListaEvaluaciones = ({ perfil }) => (
   <Table size="small">
@@ -140,7 +141,7 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
     setEje(null);
     obtenerPerfil(sujetoId)
       .then(p => { if (vigente) setPerfil(p); })
-      .catch(err => { if (vigente) setError(err.message); });
+      .catch(err => { if (vigente) setError(mensajeDeError(err)); });
     return () => { vigente = false; };
   }, [sujetoId]);
 
