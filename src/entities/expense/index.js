@@ -71,7 +71,7 @@ export {
   categoriasDeTipo,
   subcategoriasDeCategoria,
   TIPO_GASTO_MANTENIMIENTO,
-  llevaSubcategoria,
+  faltaSubcategoria,
   filaPorEtiqueta,
   totalesDe,
 } from "./model/gastos"

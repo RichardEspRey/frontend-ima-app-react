@@ -132,16 +132,21 @@ export const etiquetasDe = (catalogo = []) => [
 export const TIPO_GASTO_MANTENIMIENTO = "3"
 
 /**
- * Indica si los renglones de un tipo de gasto se clasifican hasta subcategoría.
+ * Indica si a un renglón le falta la subcategoría que el servidor exige.
  *
- * Mantenimiento se queda en categoría desde el 2026-10-15: las órdenes de
- * Reparaciones lo capturan así, y el gasto que se da de alta a mano tiene que
- * quedar igual que el que nace de una orden.
+ * Sus tres categorías —Refacciones, Herramienta y Consumibles— alimentan el
+ * inventario, y `save_expense.php#Alta` truena si la subcategoría va vacía. Del
+ * 2026-10-15 al 2026-12-21 la pantalla no la pedía y ningún gasto de
+ * Mantenimiento con categoría se podía dar de alta desde la computadora. Las órdenes de
+ * Reparaciones sí se quedan en categoría: mandan `omitir_inventario`.
  *
- * @param {*} tipoGasto El id del tipo de gasto.
- * @returns {boolean} `true` si el renglón lleva subcategoría.
+ * @param {object} renglon Un renglón del formulario.
+ * @returns {boolean} `true` si es de Mantenimiento, con categoría y sin subcategoría.
  */
-export const llevaSubcategoria = (tipoGasto) => String(tipoGasto) !== TIPO_GASTO_MANTENIMIENTO
+export const faltaSubcategoria = (renglon) =>
+  String(renglon?.expenseType) === TIPO_GASTO_MANTENIMIENTO &&
+  Boolean(renglon?.category) &&
+  !renglon?.subcategory
 
 /**
  * Las categorías que cuelgan de un tipo de gasto.

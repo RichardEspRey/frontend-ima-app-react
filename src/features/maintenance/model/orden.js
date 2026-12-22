@@ -124,8 +124,9 @@ export const totalDeOrden = (servicios = []) =>
  *
  * Un gasto no se puede crear a medias: sin país no hay moneda, y sin categoría
  * el Administrador de Gastos no lo puede clasificar —y el servidor truena con un
- * error fatal que no deja mensaje—. La subcategoría no se pide: mantenimiento se
- * queda en categoría (`llevaSubcategoria` de `entities/expense`).
+ * error fatal que no deja mensaje—. La subcategoría no se pide: el gasto de una
+ * orden no toca el inventario, a diferencia del capturado a mano (`faltaSubcategoria`
+ * de `entities/expense`).
  *
  * @param {object} gasto El gasto a revisar.
  * @returns {boolean} `true` si todavía no se puede guardar.

@@ -19,6 +19,7 @@ import {
   useViajeUpcoming,
 } from "../../entities/trip"
 import { FormulariosViaje, PanelConfiguracionViaje } from "../../features/dispatch"
+import { useGuardadoUnico } from "../../shared/lib/candado"
 import { PageHeader, notify, PantallaEsqueleto } from "../../shared/ui"
 import { NORMAL_TRIP_DOCS_BY_COUNTRY, initialBorderCrossingDocs } from "../../utils/tripFormConstants"
 import { COLOR } from "../../shared/ui/tokens"
@@ -98,6 +99,7 @@ export default function EditarViajeProximoPage() {
     anioApi,
   )
   const guardarViaje = useGuardarViajeUpcoming()
+  const { guardando, conCandado } = useGuardadoUnico()
 
   useEffect(() => {
     if (!viaje?.trip) return
@@ -167,13 +169,22 @@ export default function EditarViajeProximoPage() {
         formatearFecha: fechaApi,
       })
 
+      let invoicesGuardados = true
       try {
         await guardarInvoices({ tripId, etapas })
       } catch (fallo) {
+        invoicesGuardados = false
         console.warn("No se pudieron guardar las facturas:", fallo)
       }
 
-      await notify.exito(respuesta?.message || "Los cambios se guardaron.", "Guardado")
+      if (invoicesGuardados) {
+        await notify.exito(respuesta?.message || "Los cambios se guardaron.", "Guardado")
+      } else {
+        await notify.aviso(
+          "El viaje se guardó, pero los números de invoice no. Ábrelo y guárdalo otra vez.",
+          "Viaje guardado, invoices no",
+        )
+      }
       navigate("/admin-trips")
     } catch (fallo) {
       notify.error(fallo)
@@ -215,7 +226,8 @@ export default function EditarViajeProximoPage() {
     setEtapas,
     formData: datosViaje,
     setFormData: setDatosViaje,
-    onSaveOverride: guardarCambios,
+    onSaveOverride: () => conCandado(guardarCambios),
+    guardando,
   }
 
   if (isLoading) {
