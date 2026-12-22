@@ -52,6 +52,7 @@ import { notify, BotonActualizar, EstadoError, PageHeader } from "../../shared/u
 import { Boton } from "../../shared/ui/controles/boton"
 import { PestanasLinea } from "../../shared/ui/controles/pestanasLinea"
 import { useActualizarPantalla } from "../../shared/api"
+import { mensajeDeError } from '../../shared/api'
 
 /**
  * Quiénes pueden abrir la edición sin restricciones.
@@ -417,7 +418,7 @@ export default function AdminViajesPage() {
       const { coordenadas } = await trazarRuta({ desde: posicion, hasta: NUEVO_LAREDO })
       setTrazo(coordenadas)
     } catch (fallo) {
-      setErrorRuta(fallo.message || "No se pudo calcular la ruta.")
+      setErrorRuta(mensajeDeError(fallo, "No se pudo calcular la ruta."))
     } finally {
       setCargandoRuta(false)
     }

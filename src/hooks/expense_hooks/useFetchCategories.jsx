@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 
 import { CATALOGO_GASTOS, useCatalogoGastos } from "../../entities/expense"
+import { mensajeDeError } from '../../shared/api'
 
 const VACIO = []
 
@@ -26,7 +27,7 @@ function useFetchCategories() {
   return {
     maintenanceCategories,
     loading: isLoading,
-    error: error ? error.message : null,
+    error: error ? mensajeDeError(error) : null,
     refetch,
   }
 }

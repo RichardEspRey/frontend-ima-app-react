@@ -16,6 +16,7 @@ import {
   useDetallePeriodo,
 } from "../../entities/payroll"
 import { COLOR, TINTE } from "../../shared/ui/tokens"
+import { mensajeDeError } from '../../shared/api'
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
 
@@ -167,7 +168,7 @@ export default function DetallePagoPage() {
         columnas={columnas}
         claveFila="nombre"
         cargando={isLoading}
-        error={isError ? error.message : null}
+        error={isError ? mensajeDeError(error) : null}
         vacio="No hubo empleados registrados activos antes de la fecha de corte."
       />
     </Container>

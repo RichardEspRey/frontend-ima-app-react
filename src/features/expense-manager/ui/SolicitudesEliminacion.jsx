@@ -56,6 +56,7 @@ import {
   TINTE,
   notify,
 } from "../../../shared/ui"
+import { mensajeDeError } from '../../../shared/api'
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
 
@@ -221,7 +222,7 @@ export function SolicitudesEliminacion({ idUsuario }) {
       <TableRow>
         <TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6 }}>
           <Typography color={COLOR.TENUE} variant="body2">
-            {error ? error.message : PESTANAS.find((p) => p.id === pestana).vacio}
+            {error ? mensajeDeError(error) : PESTANAS.find((p) => p.id === pestana).vacio}
           </Typography>
         </TableCell>
       </TableRow>

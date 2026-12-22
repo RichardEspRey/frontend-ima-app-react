@@ -31,6 +31,7 @@ import {
     validarFormularioEmpleado,
 } from '../../entities/personal';
 import { COLOR } from '../../shared/ui/tokens';
+import { mensajeDeError } from '../../shared/api'
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` };
 
@@ -151,7 +152,7 @@ export default function PersonalAdmin() {
                 filas={personal}
                 columnas={columnas}
                 cargando={isLoading}
-                error={isError ? error.message : null}
+                error={isError ? mensajeDeError(error) : null}
                 vacio="No hay personal registrado activo."
             />
 

@@ -42,6 +42,7 @@ import { COLOR } from '../../../shared/ui/tokens';
 import { archivosDelEvento, GRUPOS_ARCHIVO } from '../../../shared/security';
 import { SelectorBusqueda, CampoFecha, aTextoFecha, notify } from '../../../shared/ui';
 import { faltaSubcategoria } from '../../../entities/expense';
+import { mensajeDeError } from '../../../shared/api'
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -236,7 +237,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                 throw new Error(result.message);
             }
         } catch (err) {
-            notify.error(err.message);
+            notify.error(mensajeDeError(err));
         } finally {
             setSaving(false);
         }

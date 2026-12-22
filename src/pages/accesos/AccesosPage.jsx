@@ -34,6 +34,7 @@ import { EquiposDialog } from "../../features/access-manager/ui/EquiposDialog"
 import { NuevoUsuarioDialog } from "../../features/access-manager/ui/NuevoUsuarioDialog"
 import PermisosDrawer from "../../features/access-manager/ui/PermisosDrawer"
 import { COLOR } from "../../shared/ui/tokens"
+import { mensajeDeError } from '../../shared/api'
 
 const PESTANAS_ACCESOS = [
   { id: "personal", etiqueta: "Personal", incluye: (u, esConductor) => estaActivo(u) && !esConductor(u) },
@@ -284,7 +285,7 @@ export default function AccesosPage() {
         filas={visibles}
         columnas={columnas}
         cargando={isLoading}
-        error={isError ? error.message : null}
+        error={isError ? mensajeDeError(error) : null}
         vacio={
           busqueda
             ? "Sin resultados."

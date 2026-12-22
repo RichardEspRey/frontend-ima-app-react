@@ -18,6 +18,7 @@ import {
 import { HudPlegado, HudUnidad, ListaUnidades, MapaFlota, TrazadorRuta } from "../../features/tracking"
 import { notify } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
+import { mensajeDeError } from '../../shared/api'
 
 const AVISO_MODO = {
   [MODO_PING.MAPA]: "Haz clic en el mapa para colocar Ping 2",
@@ -158,7 +159,7 @@ export default function TrackingPage() {
     } catch (fallo) {
       setTrazo([])
       setResumen(null)
-      notify.aviso(fallo.message, "Sin ruta")
+      notify.aviso(mensajeDeError(fallo), "Sin ruta")
     }
   }
 
@@ -202,7 +203,7 @@ export default function TrackingPage() {
       >
         {error && (
           <Alert severity="error" sx={{ borderRadius: 0 }}>
-            {error.message}
+            {mensajeDeError(error)}
           </Alert>
         )}
 

@@ -6,7 +6,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../store/useAuthStore';
 import { useAvisoDeNotificaciones } from '../features/notifications';
-import { ENTRADA_PANTALLA_SX, ErrorBoundary } from '../shared/ui';
+import { AvisoSinConexion, ENTRADA_PANTALLA_SX, ErrorBoundary } from '../shared/ui';
 import { sondear } from '../shared/lib/sondeo';
 
 const PERMISOS_MS = 15 * 1000;
@@ -64,13 +64,14 @@ const DashboardLayout = () => {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
+        <AvisoSinConexion />
         <Box
           component="main"
           key={pathname}
           className="flex-1 overflow-y-auto px-4 py-5 lg:px-7 lg:py-6"
           sx={ENTRADA_PANTALLA_SX}
         >
-          <ErrorBoundary clave={pathname}>
+          <ErrorBoundary clave={pathname} usuario={user?.id}>
             <Outlet />
           </ErrorBoundary>
         </Box>

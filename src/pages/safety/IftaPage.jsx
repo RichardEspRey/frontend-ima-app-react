@@ -44,6 +44,7 @@ import {
     obtenerGalonesIfta, obtenerDetalleGalonesIfta, obtenerMillasUnidades,
     agruparUnidadesPorEstado, llaveAjusteUnidad, ajusteDeUnidad, ajusteDeEstado,
 } from '../../entities/ifta';
+import { avisarFallo } from '../../shared/ui'
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -77,9 +78,7 @@ export default function IftaPage() {
             const res  = await fetch(`${apiHost}/IFTA.php`, { method: 'POST', body: fd });
             const json = await res.json();
             if (json.status === 'success') setTrips(json.data);
-        } catch (err) {
-            console.error('IFTA fetchTrips:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudieron cargar los viajes', err) } finally {
             setLoadingTrips(false);
         }
     };
@@ -135,9 +134,7 @@ export default function IftaPage() {
                 setTotals(json.data);
                 return json.data;
             }
-        } catch (err) {
-            console.error('IFTA fetchTotals:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudieron cargar los totales por estado', err) } finally {
             setLoadingTotals(false);
         }
         return null;
@@ -174,9 +171,7 @@ export default function IftaPage() {
             const res  = await fetch(`${apiHost}/IFTA.php`, { method: 'POST', body: fd });
             const json = await res.json();
             if (json.status === 'success') setStateTrips(prev => ({ ...prev, [state]: json.data }));
-        } catch (err) {
-            console.error('IFTA fetchStateTrips:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudieron cargar los viajes del estado', err) } finally {
             setLoadingStateTrips(null);
         }
     };
@@ -243,9 +238,7 @@ export default function IftaPage() {
         setLoadingPeriodos(true);
         try {
             setPeriodos(await obtenerGalonesIfta());
-        } catch (err) {
-            console.error('IFTA galones_ifta:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudieron cargar los periodos', err) } finally {
             setLoadingPeriodos(false);
         }
     };
@@ -281,9 +274,7 @@ export default function IftaPage() {
         try {
             const detalle = await obtenerDetalleGalonesIfta({ estado: row.estado, periodo: row.periodo });
             setPeriodoTrips(prev => ({ ...prev, [key]: detalle }));
-        } catch (err) {
-            console.error('IFTA galones_ifta_detalle:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudo cargar el detalle del periodo', err) } finally {
             setLoadingPeriodoTrips(null);
         }
     };
@@ -346,9 +337,7 @@ export default function IftaPage() {
         try {
             setUnidades(await obtenerMillasUnidades({ anio: unidYear, viajeDesde: unidTripFrom, viajeHasta: unidTripTo }));
             setAjustesUnidades({});
-        } catch (err) {
-            console.error('IFTA millas_unidades:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudieron cargar las millas por unidad', err) } finally {
             setLoadingUnidades(false);
         }
     };

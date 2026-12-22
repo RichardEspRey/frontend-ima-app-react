@@ -1,4 +1,4 @@
-import { ApiError } from "../shared/api/errors"
+import { ApiError, esCancelacion } from "../shared/api/errors"
 import { notify } from "../shared/ui/notify"
 
 /**
@@ -40,13 +40,16 @@ export const olvidarAvisos = () => ultimoAviso.clear()
 /**
  * Qué decir cuando algo falla fuera del árbol de React.
  *
+ * Se calla ante las cancelaciones, los sonidos que el navegador bloquea y los
+ * eventos sin error, como «ResizeObserver loop», que no son fallos.
+ *
  * @param {*} error Lo que se rechazó o se lanzó.
  * @returns {(string|null)} El texto a mostrar, o `null` si no hay que decir nada.
  */
 export function mensajeDeFallo(error) {
-  if (error instanceof ApiError) {
-    return error.fueCancelada ? null : error.message
-  }
+  if (!error || esCancelacion(error) || error.name === "NotAllowedError") return null
+
+  if (error instanceof ApiError) return error.message
 
   if (error instanceof TypeError && /fetch/i.test(error.message ?? "")) {
     return "No se pudo conectar con el servidor. Revisa tu conexión."

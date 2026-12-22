@@ -31,6 +31,7 @@ import { ModalRequisitos } from "./ModalRequisitos"
 import { ModalUnidad } from "./ModalUnidad"
 import { TablaUnidades } from "./TablaUnidades"
 import { COLOR } from "../../../shared/ui/tokens"
+import { mensajeDeError } from '../../../shared/api'
 
 const REQUISITO_EN_BLANCO = { label: "", categoria: "USA", tipo: "file", tiene_vencimiento: true }
 const BAJA_EN_BLANCO = { motivo: "", fecha: "", observaciones: "" }
@@ -210,7 +211,7 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
     <Box>
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
-          {error.message}
+          {mensajeDeError(error)}
         </Alert>
       )}
 

@@ -38,6 +38,8 @@ import {
 } from '../../../shared/ui/estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { BloqueEsqueleto, notify } from '../../../shared/ui';
+import { avisarFallo } from '../../../shared/ui'
+import { mensajeDeError } from '../../../shared/api'
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -144,9 +146,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 const descArray = dataDesc.data.map(d => d.descripcion);
                 setDescriptions(descArray);
             }
-        } catch (error) {
-            console.error(error);
-        } finally {
+        } catch (error) { avisarFallo('No se pudieron cargar las descripciones', error) } finally {
             setLoading(false);
         }
     };
@@ -168,9 +168,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             if (data.status === 'success') {
                 setTripsOptions(data.data);
             }
-        } catch (error) {
-            console.error(error);
-        } finally {
+        } catch (error) { avisarFallo('No se pudieron cargar los viajes', error) } finally {
             setLoadingTrips(false);
         }
     };
@@ -257,7 +255,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             onDocumentsChanged?.();
             notify.discreto('Documento eliminado');
         } catch (error) {
-            notify.error(error.message || 'No se pudo conectar con el servidor.');
+            notify.error(mensajeDeError(error, 'No se pudo conectar con el servidor.'));
         } finally {
             setDeletingDocId(null);
         }
@@ -310,7 +308,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 throw new Error(result.message);
             }
         } catch (error) {
-            notify.error(error.message);
+            notify.error(mensajeDeError(error));
         } finally {
             setSaving(false);
         }

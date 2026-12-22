@@ -48,6 +48,8 @@ import {
 } from "../../features/cotizador"
 import { notify } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
+import { avisarFallo } from '../../shared/ui'
+import { mensajeDeError } from '../../shared/api'
 
 const TITULO_SX = { letterSpacing: 0.5 }
 
@@ -176,7 +178,7 @@ export default function CotizadorPage() {
       const total = millasTotales(ruta.resumen.millas, vacias)
       setCifras((previas) => recalcularTarifa(previas, "millas", total.toFixed(0)))
     } catch (fallo) {
-      setError(fallo.message || "No se pudieron calcular las distancias.")
+      setError(mensajeDeError(fallo, "No se pudieron calcular las distancias."))
     } finally {
       setCalculando(false)
     }
@@ -240,7 +242,7 @@ export default function CotizadorPage() {
         camion: cotizacion.origenCamion?.geo ?? null,
       })
     } catch (fallo) {
-      console.warn("No se pudo calcular la ruta de la cotización guardada:", fallo)
+      avisarFallo('No se pudo calcular la ruta de la cotización', fallo)
     } finally {
       setCargandoPrevia(false)
     }

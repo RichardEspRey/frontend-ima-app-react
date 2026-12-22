@@ -40,6 +40,7 @@ import {
 import { CatalogoTrayectos } from '../../features/pagos-mx';
 import { useSesion } from '../../shared/auth';
 import { useAuthStore } from '../../store/useAuthStore';
+import { avisarFallo } from '../../shared/ui'
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -191,7 +192,7 @@ const PagosConductoresPage = () => {
                   fdPush.append("title", "Pago realizado");
                   fdPush.append("body", `Se registró el pago de tu viaje ${nomenclatura}.`);
 
-                  fetch(`${apiHost}/Mobile.php`, { method: "POST", body: fdPush }).catch(() => {});
+                  fetch(`${apiHost}/Mobile.php`, { method: "POST", body: fdPush }).catch((err) => avisarFallo('El pago se guardó, pero no se pudo avisar al operador', err));
 
                   notify.exito("Pago actualizado");
                   fetchPayments();

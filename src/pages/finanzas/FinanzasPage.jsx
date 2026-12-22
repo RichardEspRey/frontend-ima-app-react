@@ -40,6 +40,8 @@ import { STATUS_OPTIONS } from '../../constants/finances';
 import { COLOR } from '../../shared/ui/tokens';
 import { Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, Paginacion, notify } from '../../shared/ui';
 import { coincideViaje } from '../../entities/trip';
+import { avisarFallo } from '../../shared/ui'
+import { mensajeDeError } from '../../shared/api'
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -79,9 +81,7 @@ const FinanzasPage = () => {
         if (json.status === 'success') {
             setCompaniesList(json.data);
         }
-    } catch (e) {
-        console.error("Error fetching companies", e);
-    }
+    } catch (e) { avisarFallo('No se pudieron cargar las compañías', e) }
   }, []);
 
   const fetchFinanzas = useCallback(async () => {
@@ -261,7 +261,7 @@ const FinanzasPage = () => {
         throw new Error(json.message);
       }
     } catch (e) {
-      notify.error(e.message || 'No se pudo conectar con el servidor');
+      notify.error(mensajeDeError(e, 'No se pudo conectar con el servidor'));
     } finally {
       setSaving(false);
     }

@@ -29,6 +29,12 @@ beforeEach(() => {
 })
 
 describe("mensajeDeFallo", () => {
+  it("se calla ante lo que no es un fallo", () => {
+    expect(mensajeDeFallo(undefined)).toBeNull()
+    expect(mensajeDeFallo(new DOMException("x", "AbortError"))).toBeNull()
+    expect(mensajeDeFallo(new DOMException("x", "NotAllowedError"))).toBeNull()
+  })
+
   it("respeta el mensaje de un ApiError, que ya está escrito para leerse", () => {
     expect(mensajeDeFallo(apiError(CAUSA_ERROR.RED))).toBe(
       "No se pudo conectar con el servidor.",

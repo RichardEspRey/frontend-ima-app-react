@@ -23,6 +23,7 @@ import { useGuardadoUnico } from "../../shared/lib/candado"
 import { PageHeader, notify, PantallaEsqueleto } from "../../shared/ui"
 import { NORMAL_TRIP_DOCS_BY_COUNTRY, initialBorderCrossingDocs } from "../../utils/tripFormConstants"
 import { COLOR } from "../../shared/ui/tokens"
+import { mensajeDeError } from '../../shared/api'
 
 const DATOS_VIAJE_VACIOS = {
   trip_number: "",
@@ -256,7 +257,7 @@ export default function EditarViajeProximoPage() {
 
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
-          {error.message}
+          {mensajeDeError(error)}
         </Alert>
       )}
 

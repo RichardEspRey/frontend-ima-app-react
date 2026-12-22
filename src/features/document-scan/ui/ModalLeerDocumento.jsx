@@ -22,6 +22,7 @@ import { CloudUpload as CloudUploadIcon, ExpandMore as ExpandMoreIcon } from "..
 import { COLOR } from "../../../shared/ui"
 import { LADO_ESCANEO, camposPropuestos, paradaDelLado, valoresMarcados } from "../model/coincidencia"
 import { leerDocumentoCarga } from "../model/ocr"
+import { mensajeDeError } from '../../../shared/api'
 
 const TEXTOS = {
   [LADO_ESCANEO.ORIGEN]: {
@@ -121,7 +122,7 @@ export function ModalLeerDocumento({ abierto, lado = LADO_ESCANEO.ORIGEN, bodega
       setResultado({ ...leido, parada })
       setCampos(camposPropuestos(parada, bodegas))
     } catch (fallo) {
-      setError(fallo.message || "No se pudo leer el documento.")
+      setError(mensajeDeError(fallo, "No se pudo leer el documento."))
     } finally {
       setEstado(null)
     }

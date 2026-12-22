@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { avisarFallo } from '../../shared/ui'
 
 const useFetchRepairTypes = () => {
     const apiHost = import.meta.env.VITE_API_HOST;
@@ -20,9 +21,7 @@ const useFetchRepairTypes = () => {
             if (result.status === 'success') {
                 setRepairTypes(result.data);
             }
-        } catch (error) {
-            console.error("Error fetching repair types:", error);
-        } finally {
+        } catch (error) { avisarFallo('No se pudieron cargar los tipos de reparación', error) } finally {
             setLoading(false);
         }
     };

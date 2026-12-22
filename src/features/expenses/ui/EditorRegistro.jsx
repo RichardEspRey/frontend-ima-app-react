@@ -58,6 +58,7 @@ import {
   SECTION_LABEL_SX,
   notify,
 } from "../../../shared/ui"
+import { mensajeDeError } from '../../../shared/api'
 
 const BOTON_BORRAR_SX = {
   ...GHOST_BTN_SX,
@@ -381,7 +382,7 @@ export function EditorRegistro({ descriptor }) {
         await aplicarCambiosDeEvidencia({ tipo: descriptor.clave, id, tripId, plan })
       } catch (fallo) {
         await notify.aviso(
-          `Los datos se guardaron, pero hubo un problema con ${textoDeCambios(plan)}: ${fallo.message} Revisa la evidencia que quedó.`,
+          `Los datos se guardaron, pero hubo un problema con ${textoDeCambios(plan)}: ${mensajeDeError(fallo)} Revisa la evidencia que quedó.`,
           "Evidencia incompleta",
         )
         evidencias.reiniciar()
@@ -417,7 +418,7 @@ export function EditorRegistro({ descriptor }) {
       <Box sx={{ ...PAGE_SHELL_SX, display: "flex", justifyContent: "center", alignItems: "center" }}>
         {error ? (
           <Stack alignItems="center" spacing={2}>
-            <Typography color="text.secondary">{error.message}</Typography>
+            <Typography color="text.secondary">{mensajeDeError(error)}</Typography>
             <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={volver}>
               Volver
             </Button>

@@ -32,6 +32,7 @@ import { borrarGasto, esGastoMXN, totalUSD, totalMXN, tipoGastoPrincipal } from 
 import { money, moneyMXN } from '../features/expense-manager/estilos';
 import { useAuthStore } from '../store/useAuthStore';
 import { notify } from '../shared/ui';
+import { mensajeDeError } from '../shared/api'
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 const fileName = (path = '') => path.split('/').pop() || '';
@@ -79,7 +80,7 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
       notify.discreto('Gasto eliminado');
       onEliminado?.();
     } catch (err) {
-      notify.error(err.message);
+      notify.error(mensajeDeError(err));
     } finally {
       setEliminando(false);
     }

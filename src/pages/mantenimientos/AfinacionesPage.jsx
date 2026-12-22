@@ -9,6 +9,8 @@ import {
     CorrectOdometerModal, HistoryModal, PhotoModal 
 } from "../../components/Afinaciones/AfinacionesModals";
 import { GHOST_BTN_SX, PAGE_SHELL_SX, PageHeader, notify } from "../../shared/ui";
+import { avisarFallo } from '../../shared/ui'
+import { mensajeDeError } from '../../shared/api'
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -40,7 +42,7 @@ export default function AfinacionesPage() {
       const resStatus = await fetch(`${apiHost}/afinaciones.php`, { method: 'POST', body: fdStatus });
       const jsonStatus = await resStatus.json();
       if (jsonStatus.status === 'success') setTrucksStatus(jsonStatus.data);
-    } catch (err) { console.error(err); } finally { setLoading(false); }
+    } catch (err) { avisarFallo('No se pudieron cargar las afinaciones', err) } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -63,7 +65,7 @@ export default function AfinacionesPage() {
             notify.error(json.message);
         }
     } catch (e) {
-        notify.error(e.message);
+        notify.error(mensajeDeError(e));
     } finally {
         setSaving(false);
     }

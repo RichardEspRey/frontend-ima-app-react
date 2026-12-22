@@ -7,6 +7,7 @@ import { UserIcon } from '@phosphor-icons/react/dist/csr/User';
 import { useAuthStore } from '../store/useAuthStore';
 import { iniciales, nombreDeRol } from '../entities/user';
 import { CampanaNotificaciones } from '../features/notifications';
+import { ErrorBoundary } from '../shared/ui/ErrorBoundary';
 import { migasDe } from '../config/migas';
 import { SelectorTema } from '../shared/ui';
 import { cn } from '../shared/ui/clases';
@@ -79,7 +80,9 @@ const Header = () => {
 
       <div className="flex shrink-0 items-center gap-1">
         <SelectorTema />
-        <CampanaNotificaciones />
+        <ErrorBoundary oculto>
+          <CampanaNotificaciones />
+        </ErrorBoundary>
         <span className="mx-2 h-6 w-px bg-line" />
 
         <Menu>

@@ -10,7 +10,9 @@ gasto, un viaje o un empleado. Si un componente necesita saberlo, va en `feature
 | `DataTable` | Tabla con columnas declarativas, orden por columna y los tres estados (cargando, error, vacío). Sustituye el patrón copiado en **45 archivos**. |
 | `PageHeader` | Sección, título, descripción y acciones. Estaba copiado con variaciones en casi todas las pantallas. |
 | `StatCard` | Tarjeta de cifra: etiqueta, número grande y nota al pie. |
-| `ErrorBoundary` | Aísla el fallo de una pantalla para que no deje la app en blanco. Se monta **por página**, no una vez arriba. |
+| `ErrorBoundary` | Aísla el fallo de una pantalla para que no deje la app en blanco. Se monta **por página** en el layout; `general` envuelve la app entera en `main.jsx` y `oculto` envuelve lo accesorio (la campana). |
+| `avisarFallo` | Aviso discreto para lo que no cargó. Un `catch` nunca se queda solo en la consola. |
+| `AvisoSinConexion` | Franja mientras la API no responde. Se quita sola. |
 | `notify` | Avisos y confirmaciones. Envuelve una sola librería. |
 | `estilos` | Los tokens del sistema de diseño: cabeceras, tarjetas, botones, chips. |
 | `movimiento` | La entrada de cada pantalla (`ENTRADA_PANTALLA_SX`) y la curva de las animaciones. Se aplica una vez en `DashboardLayout`. |
@@ -155,3 +157,11 @@ Lo que lee la oficina sigue estas reglas en toda la app:
 - **De tú, sin «por favor»**, sin emojis ni signos de exclamación.
 - **Nada técnico a la vista**: ni nombres de campos, ni tablas, ni milisegundos.
 - `…` y no `...`; «Ej.» y no «Ej:».
+
+## Qué hacer cuando algo falla
+
+- **Falló algo que la persona pidió** (guardar, borrar): `notify.error(mensajeDeError(error, "No se pudo guardar el viaje."))`,
+  y el diálogo se queda abierto con lo capturado.
+- **No cargó un dato de la pantalla**: `avisarFallo("No se pudieron cargar los viajes", error)`.
+- **No cargó nada y sin eso la pantalla no sirve**: `<EstadoError onReintentar={…} />`.
+- **Nunca `error.message` directo**: puede ser un error de programación. `mensajeDeError` lo distingue.

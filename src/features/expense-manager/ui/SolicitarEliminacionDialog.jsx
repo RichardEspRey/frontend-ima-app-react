@@ -23,6 +23,7 @@ import {
   TINTE,
   notify,
 } from "../../../shared/ui"
+import { mensajeDeError } from '../../../shared/api'
 
 /**
  * Diálogo para pedir que se elimine un gasto, con el motivo.
@@ -58,7 +59,7 @@ export function SolicitarEliminacionDialog({ gasto, onClose }) {
       notify.discreto("Solicitud enviada a revisión.", "success")
       onClose()
     } catch (fallo) {
-      setError(fallo.message)
+      setError(mensajeDeError(fallo))
     } finally {
       setEnviando(false)
     }

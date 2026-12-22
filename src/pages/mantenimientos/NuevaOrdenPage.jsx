@@ -31,6 +31,8 @@ import useFetchRepairTypes from "../../hooks/service_order/useFetchRepairTypes";
 import { COLOR } from "../../shared/ui/tokens";
 import { SelectorBusqueda, notify } from "../../shared/ui";
 import { hoyLocal } from "../../shared/lib/formato";
+import { avisarFallo } from '../../shared/ui'
+import { mensajeDeError } from '../../shared/api'
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -56,7 +58,7 @@ export default function NuevaOrdenPage() {
                 const res = await fetch(`${apiHost}/service_order.php`, { method: "POST", body: formData });
                 const json = await res.json();
                 if (json.status === "success") setTrucks(json.data || []);
-            } catch (e) { console.error(e); }
+            } catch (e) { avisarFallo('No se pudieron cargar los camiones', e) }
         };
         fetchTrucks();
     }, []);
@@ -157,7 +159,7 @@ export default function NuevaOrdenPage() {
                 throw new Error(json.message);
             }
         } catch (e) {
-            notify.error(e.message);
+            notify.error(mensajeDeError(e));
         } finally {
             setSaving(false);
         }

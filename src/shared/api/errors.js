@@ -74,3 +74,36 @@ export class ApiError extends Error {
     return `ApiError(${this.endpoint}#${this.op}, ${this.causa}): ${this.message}`
   }
 }
+
+const MENSAJE_GENERAL = "Ocurrió un error inesperado."
+const MENSAJE_SIN_RED = "No se pudo conectar con el servidor. Revisa tu conexión."
+const ERRORES_DE_CODIGO = new Set(["TypeError", "ReferenceError", "SyntaxError", "RangeError"])
+
+/**
+ * Indica si lo que falló fue una petición cancelada, venga de `post` o de un `fetch` suelto.
+ *
+ * @param {*} error Lo que se lanzó.
+ * @returns {boolean} `true` si fue una cancelación y no un fallo.
+ */
+export const esCancelacion = (error) => error?.name === "AbortError" || error?.fueCancelada === true
+
+/**
+ * Elige qué texto enseñar de un error.
+ *
+ * Lo que contesta el servidor («Ese folio ya existe») se respeta. Un error de
+ * programación («Cannot read properties of undefined») no le sirve a quien usa la
+ * app, así que se cambia por el texto de respaldo.
+ *
+ * @param {*} error Lo que se lanzó.
+ * @param {string} [general] Texto de respaldo.
+ * @returns {string} El texto para la persona.
+ *
+ * @example
+ * notify.error(mensajeDeError(error, "No se pudo guardar el viaje."))
+ */
+export function mensajeDeError(error, general = MENSAJE_GENERAL) {
+  if (typeof error === "string") return error || general
+  if (error?.name === "TypeError" && /fetch|network|load failed/i.test(error.message ?? "")) return MENSAJE_SIN_RED
+  if (!error?.message || ERRORES_DE_CODIGO.has(error.name) || esCancelacion(error)) return general
+  return error.message
+}

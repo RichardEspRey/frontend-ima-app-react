@@ -1,5 +1,6 @@
 export { post, postLista, construirFormData } from "./client"
-export { ApiError, CAUSA_ERROR } from "./errors"
+export { ApiError, CAUSA_ERROR, mensajeDeError, esCancelacion } from "./errors"
+export { instalarVigilancia, escucharConexion, sinConexion } from "./conexion"
 export { ENDPOINTS } from "./endpoints"
 export { idPhp, numeroPhp, booleanoPhp, nullable, fechaDia } from "./zodPhp"
 export { crearQueryClient, debeReintentar, FRESCURA_CATALOGO_MS } from "./queryClient"

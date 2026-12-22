@@ -22,6 +22,8 @@ import {
 import InvoicePreview from './InvoicePreview';
 import { COLOR } from '../shared/ui/tokens';
 import { notify } from '../shared/ui';
+import { avisarFallo } from '../shared/ui'
+import { mensajeDeError } from '../shared/api'
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -67,7 +69,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
             .then(data => {
                 if (data.status === 'success' && Array.isArray(data.companies)) setCompanyOptions(data.companies);
             })
-            .catch(err => console.error('No se pudieron cargar las empresas:', err))
+            .catch((err) => avisarFallo('No se pudieron cargar las empresas', err))
             .finally(() => setLoadingCompanies(false));
     }, [isOpen]);
 
@@ -158,9 +160,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                     fdCompany.append('nombre_factura', invoiceForm.client_name);
                     fdCompany.append('direccion', invoiceForm.client_address);
                     await fetch(`${apiHost}/companies.php`, { method: 'POST', body: fdCompany });
-                } catch (companyErr) {
-                    console.error('No se pudo guardar la información de facturación de la empresa:', companyErr);
-                }
+                } catch (companyErr) { avisarFallo('El invoice se guardó, pero no los datos de facturación de la empresa', companyErr) }
             }
 
             onSaveInvoice?.({
@@ -172,7 +172,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
             onClose();
             await notify.exito('Invoice generado');
         } catch (e) {
-            notify.error(e.message);
+            notify.error(mensajeDeError(e));
         } finally {
             setSaving(false);
         }

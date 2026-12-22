@@ -1,4 +1,5 @@
 import { CATALOGO_GASTOS, useCatalogoGastos } from "../../entities/expense"
+import { mensajeDeError } from '../../shared/api'
 
 const VACIO = []
 
@@ -13,7 +14,7 @@ const VACIO = []
  */
 const useFetchExpenseTypes = () => {
   const { data, isLoading, error } = useCatalogoGastos(CATALOGO_GASTOS.TIPOS)
-  return { expenseTypes: data ?? VACIO, loading: isLoading, error: error ? error.message : null }
+  return { expenseTypes: data ?? VACIO, loading: isLoading, error: error ? mensajeDeError(error) : null }
 }
 
 export default useFetchExpenseTypes

@@ -90,6 +90,59 @@ describe("ErrorBoundary", () => {
   })
 })
 
+describe("ErrorBoundary · usos y salidas", () => {
+  it("reintentar vuelve a montar la pantalla, y si falla otra vez pide enviar el reporte", async () => {
+    render(
+      <ErrorBoundary clave="/a">
+        <Bomba falla />
+      </ErrorBoundary>,
+    )
+    expect(screen.getByText(/Si tenías cambios sin guardar/)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }))
+    expect(screen.getByText(/El problema continúa/)).toBeInTheDocument()
+  })
+
+  it("copia un reporte con la versión, la persona y el error", async () => {
+    const usuario = userEvent.setup()
+    const escribir = vi.spyOn(navigator.clipboard, "writeText")
+    render(
+      <ErrorBoundary clave="/a" usuario={14}>
+        <Bomba falla />
+      </ErrorBoundary>,
+    )
+
+    await usuario.click(screen.getByRole("button", { name: "Copiar reporte" }))
+    const texto = escribir.mock.calls[0][0]
+    expect(texto).toMatch(/IMA Desktop \d/)
+    expect(texto).toMatch(/Usuario: 14/)
+    expect(texto).toMatch(/Cannot read properties/)
+    expect(await screen.findByRole("button", { name: "Reporte copiado" })).toBeInTheDocument()
+  })
+
+  it("lo accesorio desaparece sin tumbar lo demás", () => {
+    render(
+      <div>
+        <ErrorBoundary oculto>
+          <Bomba falla />
+        </ErrorBoundary>
+        <p>resto</p>
+      </div>,
+    )
+    expect(screen.getByText("resto")).toBeInTheDocument()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
+  it("el general ofrece recargar la aplicación", () => {
+    render(
+      <ErrorBoundary general>
+        <Bomba falla />
+      </ErrorBoundary>,
+    )
+    expect(screen.getByRole("button", { name: "Recargar la aplicación" })).toBeInTheDocument()
+  })
+})
+
 describe("describirError", () => {
   it("respeta el mensaje de un ApiError y le añade qué hacer", () => {
     const info = describirError(

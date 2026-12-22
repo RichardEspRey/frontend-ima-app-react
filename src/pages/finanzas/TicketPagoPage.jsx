@@ -13,7 +13,7 @@ import TicketDeductions from "../../components/TicketPayment/TicketDeductions";
 import TicketSummary from "../../components/TicketPayment/TicketSummary";
 import GastosModal from "../../components/GastosModal";
 import { COLOR } from "../../shared/ui/tokens";
-import { notify } from "../../shared/ui";
+import { EstadoError, avisarFallo, notify } from "../../shared/ui";
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -76,7 +76,7 @@ const TicketPagoPage = () => {
             if (jsonGastos.status === "success" && Array.isArray(jsonGastos.id)) {
                 gastosCalculados = jsonGastos.id.reduce((sum, g) => sum + Number(g.monto || 0), 0);
             }
-        } catch (err) { console.error("Error al precargar gastos:", err); }
+        } catch (err) { avisarFallo('No se pudieron cargar los gastos del viaje; revisa el total antes de autorizar', err) }
 
         if (json.data.saved_data) {
             const valA1 = Number(json.data.saved_data.anticipo_1 || 0);
@@ -292,7 +292,17 @@ const TicketPagoPage = () => {
   };
 
   if (loading) return <Box p={5} textAlign="center"><Typography>Cargando información del ticket…</Typography></Box>;
-  if (!info) return <Box p={5} textAlign="center"><Typography>No se encontró la información del ticket.</Typography></Box>;
+  if (!info) {
+    return (
+      <EstadoError
+        titulo="No se pudo cargar el pago"
+        mensaje="No se recibieron los datos del viaje. Intenta de nuevo."
+        onReintentar={() => { setLoading(true); fetchTicket(); }}
+        onInicio={() => navigate(`/paymentDrivers`)}
+        textoInicio="Volver a pagos"
+      />
+    );
+  }
 
   return (
     <Box sx={{ p: 3, maxWidth: 1200, margin: '0 auto' }}>

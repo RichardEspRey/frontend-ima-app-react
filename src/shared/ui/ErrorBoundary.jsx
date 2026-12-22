@@ -2,6 +2,7 @@ import { Component } from "react"
 import { Box } from "./piezas"
 import { RELLENO_PANTALLA } from "./tokens"
 import { EstadoError } from "./EstadoError"
+import { crearReporte } from "../lib/reporte"
 
 /**
  * Aísla el fallo de una pantalla para que no tumbe la aplicación entera.
@@ -12,6 +13,10 @@ import { EstadoError } from "./EstadoError"
  * abrir. Por eso se monta **dentro** del layout, alrededor del contenido de la
  * página: el menú y la cabecera sobreviven al fallo y se puede navegar a otro
  * lado sin reiniciar nada.
+ *
+ * Hay otros dos usos. Con `general` envuelve la app entera, para lo que falle fuera
+ * de una pantalla (el menú, un proveedor); ahí la salida es recargar. Con `oculto`
+ * envuelve algo accesorio, como la campana: si falla, desaparece y lo demás sigue.
  *
  * @example
  * <ErrorBoundary clave={location.pathname}>
@@ -26,7 +31,7 @@ export class ErrorBoundary extends Component {
    */
   constructor(props) {
     super(props)
-    this.state = { error: null, clave: props.clave }
+    this.state = { error: null, componentes: "", clave: props.clave, intentos: 0 }
   }
 
   /**
@@ -53,7 +58,7 @@ export class ErrorBoundary extends Component {
    */
   static getDerivedStateFromProps(props, estado) {
     if (props.clave !== estado.clave) {
-      return { error: null, clave: props.clave }
+      return { error: null, componentes: "", clave: props.clave, intentos: 0 }
     }
     return null
   }
@@ -67,6 +72,16 @@ export class ErrorBoundary extends Component {
    */
   componentDidCatch(error, info) {
     console.error("Fallo en la pantalla:", error, info?.componentStack)
+    this.setState({ componentes: info?.componentStack ?? "" })
+  }
+
+  /**
+   * Vuelve a montar la pantalla y cuenta el intento.
+   *
+   * @returns {void}
+   */
+  reintentar() {
+    this.setState(({ intentos }) => ({ error: null, componentes: "", intentos: intentos + 1 }))
   }
 
   /**
@@ -75,12 +90,23 @@ export class ErrorBoundary extends Component {
    * @returns {object} El contenido renderizado.
    */
   render() {
-    if (!this.state.error) return this.props.children
+    const { error, componentes, intentos } = this.state
+    const { children, general, oculto, usuario } = this.props
+
+    if (!error) return children
+    if (oculto) return null
+
+    const reporte = crearReporte({
+      error,
+      componentes,
+      usuario,
+      pantalla: window.location.hash.replace(/^#/, ""),
+    })
 
     return (
       <Box
         sx={{
-          minHeight: "100%",
+          minHeight: general ? "100vh" : "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -89,12 +115,20 @@ export class ErrorBoundary extends Component {
       >
         <Box sx={{ width: "100%" }}>
           <EstadoError
-            error={this.state.error}
-            titulo="No se pudo mostrar esta pantalla"
-            onReintentar={() => this.setState({ error: null })}
+            error={error}
+            titulo={general ? "La aplicación dejó de responder" : "No se pudo mostrar esta pantalla"}
+            mensaje={
+              intentos > 0
+                ? "El problema continúa. Copia el reporte y envíalo a soporte."
+                : "Si tenías cambios sin guardar en esta pantalla, vuelve a capturarlos. Lo ya guardado no se afectó."
+            }
+            reporte={reporte}
+            textoReintentar={general ? "Recargar la aplicación" : "Reintentar"}
+            onReintentar={() => (general ? window.location.reload() : this.reintentar())}
             onInicio={() => {
               window.location.hash = "#/home"
-              this.setState({ error: null })
+              if (general) window.location.reload()
+              else this.reintentar()
             }}
           />
         </Box>

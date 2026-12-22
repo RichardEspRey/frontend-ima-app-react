@@ -76,15 +76,29 @@ export function describirError(error) {
  *   cuando el fallo es de la pantalla entera: reintentar puede volver a fallar, y sin una
  *   segunda salida la persona se queda encerrada.
  * @param {string} [props.titulo] Sobrescribe el título deducido del error.
+ * @param {string} [props.mensaje] Sobrescribe la explicación deducida del error.
+ * @param {string} [props.reporte] Texto para soporte; si se pasa, aparece «Copiar reporte».
+ * @param {string} [props.textoReintentar] Texto del botón principal.
+ * @param {string} [props.textoInicio] Texto del botón de salida.
  * @param {boolean} [props.compacto=false] Versión de una línea, para un panel pequeño.
  * @returns {object} El estado de error renderizado.
  *
  * @example
  * if (error) return <EstadoError error={error} onReintentar={refetch} />
  */
-export function EstadoError({ error, onReintentar, onInicio, titulo, compacto = false }) {
+export function EstadoError({ error, onReintentar, onInicio, titulo, mensaje, reporte, textoReintentar = "Reintentar", textoInicio = "Ir al inicio", compacto = false }) {
   const [abierto, setAbierto] = useState(false)
+  const [copiado, setCopiado] = useState(false)
   const info = describirError(error)
+
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(reporte)
+      setCopiado(true)
+    } catch {
+      setAbierto(true)
+    }
+  }
 
   if (compacto) {
     return (
@@ -105,6 +119,7 @@ export function EstadoError({ error, onReintentar, onInicio, titulo, compacto = 
 
   return (
     <Paper
+      role="alert"
       elevation={0}
       sx={{
         px: { xs: 3, md: 6 },
@@ -138,7 +153,7 @@ export function EstadoError({ error, onReintentar, onInicio, titulo, compacto = 
       </Typography>
 
       <Typography variant="body1" sx={{ color: COLOR.TEXTO_SUAVE, lineHeight: 1.7 }}>
-        {info.mensaje}
+        {mensaje ?? info.mensaje}
       </Typography>
 
       {info.sugerencia && (
@@ -165,7 +180,7 @@ export function EstadoError({ error, onReintentar, onInicio, titulo, compacto = 
             onClick={onReintentar}
             sx={DARK_BTN_SX}
           >
-            Reintentar
+            {textoReintentar}
           </Button>
         )}
         {onInicio && (
@@ -176,45 +191,54 @@ export function EstadoError({ error, onReintentar, onInicio, titulo, compacto = 
             onClick={onInicio}
             sx={GHOST_BTN_SX}
           >
-            Ir al inicio
+            {textoInicio}
+          </Button>
+        )}
+        {reporte && (
+          <Button variant="text" size="large" onClick={copiar} sx={{ color: COLOR.TEXTO_SUAVE }}>
+            {copiado ? "Reporte copiado" : "Copiar reporte"}
           </Button>
         )}
       </Stack>
 
-      <Divider sx={{ mt: 4, mb: 2 }} />
+      {(reporte || error) && <Divider sx={{ mt: 4, mb: 2 }} />}
 
-      <Button
-        variant="text"
-        size="small"
-        onClick={() => setAbierto((v) => !v)}
-        endIcon={abierto ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-        sx={{ color: COLOR.APAGADO, fontWeight: 600 }}
-      >
-        {abierto ? "Ocultar detalle" : "Ver detalle técnico"}
-      </Button>
+      {(reporte || error) && (
+        <>
+          <Button
+            variant="text"
+            size="small"
+            onClick={() => setAbierto((v) => !v)}
+            endIcon={abierto ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+            sx={{ color: COLOR.APAGADO, fontWeight: 600 }}
+          >
+            {abierto ? "Ocultar detalle técnico" : "Ver detalle técnico"}
+          </Button>
 
-      <Collapse in={abierto} unmountOnExit>
-        <Box
-          component="pre"
-          sx={{
-            mt: 2,
-            p: 2.5,
-            textAlign: "left",
-            bgcolor: COLOR.RELLENO,
-            border: BORDE,
-            borderRadius: `${RADIO.NORMAL}px`,
-            fontSize: "0.75rem",
-            lineHeight: 1.6,
-            color: COLOR.TEXTO_SUAVE,
-            overflowX: "auto",
-            whiteSpace: "pre-wrap",
-            maxHeight: 260,
-            overflowY: "auto",
-          }}
-        >
-          {info.tecnico}
-        </Box>
-      </Collapse>
+          <Collapse in={abierto} unmountOnExit>
+            <Box
+              component="pre"
+              sx={{
+                mt: 2,
+                p: 2.5,
+                textAlign: "left",
+                bgcolor: COLOR.RELLENO,
+                border: BORDE,
+                borderRadius: `${RADIO.NORMAL}px`,
+                fontSize: "0.75rem",
+                lineHeight: 1.6,
+                color: COLOR.TEXTO_SUAVE,
+                overflowX: "auto",
+                whiteSpace: "pre-wrap",
+                maxHeight: 260,
+                overflowY: "auto",
+              }}
+            >
+              {reporte ?? info.tecnico}
+            </Box>
+          </Collapse>
+        </>
+      )}
     </Paper>
   )
 }

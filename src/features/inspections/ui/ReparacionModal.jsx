@@ -35,6 +35,8 @@ import {
 } from '../../../shared/ui/estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { notify } from '../../../shared/ui';
+import { avisarFallo } from '../../../shared/ui'
+import { mensajeDeError } from '../../../shared/api'
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -118,9 +120,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             if (data.status === 'success') {
                 setTripOptions(data.data || []);
             }
-        } catch (e) {
-            console.error(e);
-        } finally {
+        } catch (e) { avisarFallo('No se pudieron cargar los viajes', e) } finally {
             setLoadingTrips(false);
         }
     };
@@ -173,7 +173,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             onDocumentsChanged?.();
             notify.discreto('Documento eliminado');
         } catch (err) {
-            notify.error(err.message || 'No se pudo conectar con el servidor.');
+            notify.error(mensajeDeError(err, 'No se pudo conectar con el servidor.'));
         } finally {
             setDeletingDocId(null);
         }

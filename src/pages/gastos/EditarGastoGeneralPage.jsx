@@ -40,6 +40,7 @@ import {
 import { archivoDelEvento, archivosDelEvento, GRUPOS_ARCHIVO } from '../../shared/security';
 import { COLOR, TINTE } from '../../shared/ui/tokens';
 import { SelectorBusqueda, CampoFecha, aTextoFecha, notify } from '../../shared/ui';
+import { mensajeDeError } from '../../shared/api'
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 
@@ -123,7 +124,7 @@ const ExpenseEdit = () => {
         });
 
       } catch (err) {
-        notify.error(err.message);
+        notify.error(mensajeDeError(err));
       } finally {
         setLoading(false);
       }
@@ -261,7 +262,7 @@ const ExpenseEdit = () => {
         } else throw new Error(json.message);
 
       } catch (err) {
-          notify.error(err.message);
+          notify.error(mensajeDeError(err));
       } finally {
           setSaving(false);
       }

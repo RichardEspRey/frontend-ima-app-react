@@ -16,6 +16,8 @@ import { useCamionesActivos } from '../entities/truck';
 import { useBodegas } from '../entities/warehouse';
 import { COLOR } from '../shared/ui/tokens';
 import { notify } from '../shared/ui';
+import { avisarFallo } from '../shared/ui'
+import { mensajeDeError } from '../shared/api'
 
 const VACIO = []
 
@@ -70,7 +72,7 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
           .then((data) => {
             if (data.status === "success") setOrigenes(data.data);
           })
-          .catch((err) => console.error("Error cargando orígenes:", err));
+          .catch((err) => avisarFallo('No se pudieron cargar los orígenes', err));
     }, [apiHost]);
 
     const [formDataLocal, setFormDataLocal] = useState({
@@ -185,7 +187,7 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
                 setForm('caja_externa_id', result.caja.caja_externa_id); setForm('caja_id', '');
                 refetchExternalTrailers(); setIsModalCajaExternaOpen(false);
             }
-        } catch (e) { notify.error(e.message); }
+        } catch (e) { notify.error(mensajeDeError(e)); }
     };
 
     const handleTripModeChange = (mode) => { setTripMode(mode); if (mode === 'individual') setForm('driver_id_second', ''); };
@@ -249,7 +251,7 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
             const result = await res.json();
             if (res.ok && result.status === 'success') { notify.exito('Viaje guardado'); onSuccess?.(); } 
             else throw new Error(result.message);
-        } catch (err) { notify.error(err.message); } finally { setLoadingSave(false); }
+        } catch (err) { notify.error(mensajeDeError(err)); } finally { setLoadingSave(false); }
     };
 
     return (

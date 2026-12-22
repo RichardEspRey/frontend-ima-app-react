@@ -1,4 +1,5 @@
 import { CATALOGO_GASTOS, useCatalogoGastos } from "../../entities/expense"
+import { mensajeDeError } from '../../shared/api'
 
 const VACIO = []
 
@@ -16,7 +17,7 @@ function useFetchSubcategories() {
   return {
     subcategories: data ?? VACIO,
     loading: isLoading,
-    error: error ? error.message : null,
+    error: error ? mensajeDeError(error) : null,
     refetch,
   }
 }

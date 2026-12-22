@@ -29,6 +29,7 @@ import {
 } from '../../../shared/ui/estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { FilasEsqueleto, usePaginacion, Paginacion } from '../../../shared/ui';
+import { avisarFallo } from '../../../shared/ui'
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -59,9 +60,7 @@ const TablaReparaciones = () => {
             if (data.status === 'success') {
                 setRepairs(data.data);
             }
-        } catch (error) {
-            console.error("Error fetching repairs:", error);
-        } finally {
+        } catch (error) { avisarFallo('No se pudieron cargar las reparaciones', error) } finally {
             setLoading(false);
         }
     };
