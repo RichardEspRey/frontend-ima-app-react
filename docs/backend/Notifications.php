@@ -19,6 +19,8 @@ include_once 'conexion.php';
 // desuscribir      · lo da de baja
 // getComentariosViaje · comentarios de etapas que se subieron o cambiaron (2026-12-17)
 // getViajesSinDiesel  · viajes de EE. UU. que pasaron a Almost Over sin cargas de diesel (2026-12-18)
+// getEstadoAvisos     · lo que una persona ya leyó y lo que quitó de la campana (2026-12-22)
+// read_guardar_avisos · guarda lo que leyó, quitó o regresó (2026-12-22)
 //
 // Solo leen y escriben `notif_suscriptores` (SQL 010). No usan procedimientos ni
 // tocan las tablas de los BL. Los avisos en sí no se guardan en el servidor: los
@@ -103,6 +105,46 @@ function usuarioDeAviso() {
         throw new Exception("user_id es requerido.");
     }
     return (int)$user_id;
+}
+
+// ── Lo leído y lo quitado de la campana (2026-12-22) ─────────────────────────
+// Una fila por persona y aviso en `avisos_estado` (SQL 038), para que la campana cuente lo
+// mismo en todos los navegadores. Leído nunca se deshace; quitado sí («Deshacer»), y solo
+// cambia si `oculto` viene en el cambio. Se conservan los más recientes de cada persona.
+//
+// `read_guardar_avisos` empieza con «read» a propósito: así la bitácora la toma como consulta
+// y no guarda un renglón por cada aviso que alguien abre.
+
+define('AVISOS_POR_PERSONA', 2000);
+define('HOLGURA_DE_LIMPIEZA', 200);
+define('CAMBIOS_POR_ENVIO', 300);
+define('LARGO_AVISO_ID', 190);
+
+function personaDeEstado() {
+    $user_id = usuarioDeAviso();
+    $quien = $_POST['_usuario'] ?? '';
+    if ($quien !== '' && (string)$quien !== (string)$user_id) {
+        throw new Exception("solo puedes ver y cambiar tus propios avisos.");
+    }
+    return $user_id;
+}
+
+function cambiosDeEstado() {
+    $lista = json_decode((string)($_POST['cambios'] ?? ''), true);
+    if (!is_array($lista)) throw new Exception("los cambios no son válidos.");
+    if (count($lista) > CAMBIOS_POR_ENVIO) throw new Exception("son demasiados cambios en un envío.");
+
+    $cambios = [];
+    foreach ($lista as $cambio) {
+        $id = is_array($cambio) && is_scalar($cambio['id'] ?? null) ? trim((string)$cambio['id']) : '';
+        if ($id === '' || strlen($id) > LARGO_AVISO_ID) continue;
+        $cambios[] = [
+            'id'     => $id,
+            'leido'  => empty($cambio['leido']) ? 0 : 1,
+            'oculto' => array_key_exists('oculto', $cambio) ? (empty($cambio['oculto']) ? 0 : 1) : null,
+        ];
+    }
+    return $cambios;
 }
 
 $option = $_REQUEST['op'];
@@ -625,6 +667,96 @@ switch ($option) {
             echo json_encode([
                 "status" => "error",
                 "message" => "Error al dar de baja del aviso: " . $e->getMessage()
+            ]);
+        }
+
+        exit();
+    break;
+
+    // Campana: lo leído y lo quitado, del más viejo al más nuevo.
+    case 'getEstadoAvisos':
+        header("Content-Type: application/json; charset=utf-8");
+
+        try {
+            $user_id = personaDeEstado();
+
+            $database = new Conexion();
+            $db = $database->getConnection();
+            $db->exec("SET NAMES utf8mb4");
+
+            $stmt = $db->prepare("
+                SELECT aviso_id, leido, oculto FROM avisos_estado
+                 WHERE usuario_id = ?
+              ORDER BY actualizado_en DESC
+                 LIMIT " . AVISOS_POR_PERSONA);
+            $stmt->execute([$user_id]);
+
+            $leidos = [];
+            $ocultos = [];
+            foreach (array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC)) as $fila) {
+                if ((int)$fila['leido'] === 1) $leidos[] = (string)$fila['aviso_id'];
+                if ((int)$fila['oculto'] === 1) $ocultos[] = (string)$fila['aviso_id'];
+            }
+
+            echo json_encode(["status" => "success", "leidos" => $leidos, "ocultos" => $ocultos], JSON_UNESCAPED_UNICODE);
+        } catch (Exception $e) {
+            echo json_encode([
+                "status" => "error",
+                "message" => "Error al obtener lo leído en la campana: " . $e->getMessage()
+            ]);
+        }
+
+        exit();
+    break;
+
+    // Campana: guarda lo que la persona leyó, quitó o regresó.
+    case 'read_guardar_avisos':
+        header("Content-Type: application/json; charset=utf-8");
+
+        $db = null;
+        try {
+            $user_id = personaDeEstado();
+            $cambios = cambiosDeEstado();
+
+            $database = new Conexion();
+            $db = $database->getConnection();
+            $db->exec("SET NAMES utf8mb4");
+
+            $stmt = $db->prepare("SELECT 1 FROM " . PERSONAS_DE_OFICINA . " AND uc.id = ?");
+            $stmt->execute([$user_id]);
+            if (!$stmt->fetchColumn()) throw new Exception("la cuenta no está activa.");
+            $stmt->closeCursor();
+
+            $db->beginTransaction();
+            $guardar = $db->prepare("
+                INSERT INTO avisos_estado (usuario_id, aviso_id, leido, oculto, actualizado_en)
+                VALUES (?, ?, ?, ?, UTC_TIMESTAMP())
+                ON DUPLICATE KEY UPDATE
+                    leido = GREATEST(leido, VALUES(leido)),
+                    oculto = IF(? = 1, VALUES(oculto), oculto),
+                    actualizado_en = VALUES(actualizado_en)
+            ");
+            foreach ($cambios as $c) {
+                $guardar->execute([$user_id, $c['id'], $c['leido'], $c['oculto'] ?? 0, $c['oculto'] === null ? 0 : 1]);
+            }
+
+            $stmt = $db->prepare("SELECT COUNT(*) FROM avisos_estado WHERE usuario_id = ?");
+            $stmt->execute([$user_id]);
+            $total = (int)$stmt->fetchColumn();
+            $stmt->closeCursor();
+            if ($total > AVISOS_POR_PERSONA + HOLGURA_DE_LIMPIEZA) {
+                $sobran = $total - AVISOS_POR_PERSONA;
+                $limpiar = $db->prepare("DELETE FROM avisos_estado WHERE usuario_id = ? ORDER BY actualizado_en ASC LIMIT $sobran");
+                $limpiar->execute([$user_id]);
+            }
+            $db->commit();
+
+            echo json_encode(["status" => "success", "guardados" => count($cambios)]);
+        } catch (Exception $e) {
+            if ($db && $db->inTransaction()) $db->rollBack();
+            echo json_encode([
+                "status" => "error",
+                "message" => "Error al guardar lo leído en la campana: " . $e->getMessage()
             ]);
         }
 

@@ -20,7 +20,7 @@ Pruebas: `useAvisoDeNotificaciones.test.jsx`, `categorias.test.js`, `sinOcultas.
 ## Cómo funciona
 
 - `useCampanaNotificaciones` filtra entre todas, sin leer y leídas. Abrir una la marca leída; la ✕ la quita (`sinOcultas`).
-- Lo leído y lo quitado se guarda en la cuenta (`avisos_estado.php`, SQL 038) con copia en el navegador: marcar es inmediato y se envía después. Sin conexión, o sin ese PHP, funciona como antes, por navegador. Se conservan 2,000 por persona.
+- Lo leído y lo quitado se guarda en la cuenta (`Notifications.php`, SQL 038) con copia en el navegador: marcar es inmediato y se envía después. Sin conexión, o sin esas operaciones en el servidor, funciona como antes, por navegador. Se conservan 2,000 por persona.
 - La campana junta los BL firmados con las inspecciones que llegan a Reparaciones, solo para quien está en la lista de Inspecciones (`mtto.php` · `getSuscriptoresInspeccion`). El clic en una inspección abre Reparaciones en Inspecciones, con su lado (`?lado=`).
 - Notificaciones manager pinta una tarjeta por aviso (`CATEGORIAS_DE_AVISO`): cómo se ve, quién lo recibe, quitar y agregar. «Administrar» está arriba del panel de la campana.
 - `useAvisoDeNotificaciones` anuncia también las inspecciones nuevas, pero no las que ya estaban al entrar.

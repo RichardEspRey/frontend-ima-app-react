@@ -10,7 +10,6 @@ export const ENDPOINTS = {
   afinaciones: "afinaciones.php",
   auth: "Auth.php",
   autonomia: "autonomia.php",
-  avisosEstado: "avisos_estado.php",
   bitacora: "bitacora.php",
   cajas: "cajas.php",
   cajasDocs: "cajas_docs.php",

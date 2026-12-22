@@ -1,7 +1,7 @@
 -- 038 · Campana: lo leído y lo quitado se guardan en la cuenta
 --
 -- Hasta hoy cada navegador llevaba su propia lista y la misma persona veía cantidades
--- distintas en cada uno. Una fila por persona y aviso. La usa `avisos_estado.php` (nuevo).
+-- distintas en cada uno. Una fila por persona y aviso. La usan `getEstadoAvisos` y `read_guardar_avisos` de `Notifications.php`.
 --
 -- Un solo envío. No toca ninguna tabla existente y se puede correr más de una vez.
 -- `aviso_id` es el identificador que arma la app («sin-diesel-812», «comentario-4410») o el

@@ -22,8 +22,8 @@ Pruebas: `notificaciones.test.js`, `presentacion.test.js`.
 | `Notifications.php` | `getAvailableUsers` | `obtenerUsuariosDisponibles()` |
 | `Notifications.php` | `subscribe` | `suscribir()` |
 | `Notifications.php` | `unsubscribe` | `desuscribir()` |
-| `avisos_estado.php` | `getEstado` | `obtenerEstadoDeAvisos()` |
-| `avisos_estado.php` | `read_guardar` | `guardarEstadoDeAvisos()` |
+| `Notifications.php` | `getEstadoAvisos` | `obtenerEstadoDeAvisos()` |
+| `Notifications.php` | `read_guardar_avisos` | `guardarEstadoDeAvisos()` |
 
 ## Reglas de negocio
 
