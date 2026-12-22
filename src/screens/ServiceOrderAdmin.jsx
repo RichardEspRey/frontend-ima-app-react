@@ -24,6 +24,7 @@ import {
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CARD_SX,
     SECTION_LABEL_SX, PAGINATION_BOX_SX, PAGINATION_SX, GHOST_BTN_SX, ICON_BTN_SX,
 } from '../styles/estilosTabla';
+import { mensajeDeError } from '../utils/errores';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -103,7 +104,7 @@ const ServiceOrderAdmin = () => {
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Orden #${order.id_orden} eliminada`, showConfirmButton: false, timer: 2000 });
             fetchOrders();
         } catch (error) {
-            Swal.fire('No se pudo completar la operación', error.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(error), 'error');
         }
     };
 

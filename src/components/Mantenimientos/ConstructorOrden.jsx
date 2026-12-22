@@ -15,6 +15,7 @@ import {
     CARD_SX, DARK_BTN_SX, DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX,
     DIALOG_TITLE_SX, SECTION_LABEL_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const servicioDesdePunto = (punto, inspeccion) => ({
     clave: `punto-${punto.clave}`,
@@ -164,7 +165,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
             const gastosCreados = servicate.reduce((suma, s) => suma + s.gastos.length, 0);
             onCreada(resultado.id_orden, gastosCreados);
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setGuardando(false);
         }

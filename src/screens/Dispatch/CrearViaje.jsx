@@ -20,6 +20,7 @@ import TripFormMX from "../../components/TripFormMX";
 import BorderCrossingFormNew2 from "../../components/BorderCrossingFormNew2";
 import useFetchCompanies from "../../hooks/useFetchCompanies";
 import useFetchWarehouses from "../../hooks/useFetchWarehouses";
+import { avisarFallo } from '../../utils/avisarFallo';
 
 const CrearViaje = () => {
   const navigate = useNavigate();
@@ -100,7 +101,7 @@ const CrearViaje = () => {
       .then((data) => {
         if (data.status === "success") setTeams(data.data);
       })
-      .catch((err) => console.error("Error cargando equipos:", err));
+      .catch((err) => avisarFallo('No se pudieron cargar los equipos', err));
   }, [apiHost]);
 
   // Obtener siguiente número de viaje

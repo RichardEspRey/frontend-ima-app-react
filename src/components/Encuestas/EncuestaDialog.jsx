@@ -13,6 +13,7 @@ import {
 import {
   DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, PAGE_OVERLINE_SX, CARD_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const COLOR_POR_VALOR = { 1: 'var(--red-700)', 2: 'var(--orange-600)', 3: 'var(--yellow-600)', 4: 'var(--green-600)', 5: 'var(--green-700)' };
 
@@ -58,7 +59,7 @@ const EncuestaDialog = ({ open, encuestas = [], contextoId, titulo, textoConfirm
       }
       onGuardado();
     } catch (err) {
-      Swal.fire('No se guardó la encuesta', err.message, 'error');
+      Swal.fire('No se guardó la encuesta', mensajeDeError(err), 'error');
     } finally {
       setGuardando(false);
     }

@@ -12,6 +12,7 @@ import { agruparPorModulo, mesesConEstado, textoMeta } from '../utils/kpis';
 import { COLORES_ESTADO } from '../components/Kpis/coloresKpi';
 import PanelKpi from '../components/Kpis/PanelKpi';
 import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, INPUT_SX } from '../styles/estilosTabla';
+import { mensajeDeError } from '../utils/errores';
 
 const TODOS = 'todos';
 
@@ -113,7 +114,7 @@ const KpisManager = () => {
       setPersonas(lista.personas);
       setAsignados(new Set(lista.suscripciones.map((s) => llave(s.kpi, s.user_id))));
     } catch (err) {
-      setError(err.message || 'No se pudo cargar el Gestor de KPIs.');
+      setError(mensajeDeError(err, 'No se pudo cargar el Gestor de KPIs.'));
     } finally {
       setCargando(false);
     }
@@ -163,7 +164,7 @@ const KpisManager = () => {
     if (fallidas.length > 0) {
       poner(fallidas, !dentro);
       const primero = resultados.find((r) => r.status === 'rejected');
-      Flashy.error(primero.reason?.message || `No se pudo cambiar ${kpi.nombre} para ${fallidas.length} ${fallidas.length === 1 ? 'persona' : 'personas'}.`);
+      Flashy.error(mensajeDeError(primero.reason, '') || `No se pudo cambiar ${kpi.nombre} para ${fallidas.length} ${fallidas.length === 1 ? 'persona' : 'personas'}.`);
     }
     ocupar(llaves, false);
   };

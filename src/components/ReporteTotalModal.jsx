@@ -8,6 +8,7 @@ import {
   Search as SearchIcon, ArrowBack as ArrowBackIcon, KeyboardArrowRight as KeyboardArrowRightIcon,
   KeyboardArrowDown as KeyboardArrowDownIcon,
 } from './ui/iconos';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -113,7 +114,7 @@ export default function ReporteTotalModal({ open, onClose }) {
             setConsultado({ desde, hasta });
         } catch (e) {
             console.error('Error al obtener el reporte total', e);
-            setError(e.message || 'No se pudo generar el reporte.');
+            setError(mensajeDeError(e, 'No se pudo generar el reporte.'));
         } finally {
             setCargando(false);
         }

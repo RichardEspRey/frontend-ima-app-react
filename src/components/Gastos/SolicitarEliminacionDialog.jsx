@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import { LARGO_MAXIMO_MOTIVO, MOTIVOS_SUGERIDOS, validarMotivo } from '../../utils/solicitudesGastos';
 import { solicitarEliminacion } from '../../services/solicitudesGastos';
 import { DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX, DIALOG_TITLE_SX, GHOST_BTN_SX } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
   const [motivo, setMotivo] = useState('');
@@ -30,7 +31,7 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
       onEnviada?.(gasto.id_gasto);
       onClose();
     } catch (err) {
-      setError(err.message);
+      setError(mensajeDeError(err));
     } finally {
       setEnviando(false);
     }

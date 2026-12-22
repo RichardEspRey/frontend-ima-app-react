@@ -13,6 +13,7 @@ import {
 } from '../../utils/kpis';
 import { iniciales } from '../../utils/perfil';
 import { INPUT_SX } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const ETIQUETA_SX = {
   color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem',
@@ -63,7 +64,7 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador, onGuardado }) => 
       await onGuardado();
       Flashy.success(`Se guardó la meta de ${kpi.nombre}.`);
     } catch (err) {
-      setError(err.message || 'No se pudo guardar la meta.');
+      setError(mensajeDeError(err, 'No se pudo guardar la meta.'));
     } finally {
       setGuardando(false);
     }

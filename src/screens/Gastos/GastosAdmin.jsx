@@ -12,6 +12,7 @@ import {
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CHIP_NEUTRO_SX, CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX,
     GHOST_BTN_SX, INPUT_SX,
 } from '../../styles/estilosTabla';
+import { avisarFallo } from '../../utils/avisarFallo';
 
 const PILDORAS_SX = { minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } };
 const VER_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
@@ -59,9 +60,7 @@ const GastosAdmin = () => {
         }));
         setRegistros(formatted);
       }
-    } catch (error) {
-      console.error('Error al obtener gastos de viaje:', error);
-    } finally {
+    } catch (error) { avisarFallo('No se pudieron cargar los gastos de viaje', error); } finally {
         setLoading(false);
     }
   }, [apiHost]);

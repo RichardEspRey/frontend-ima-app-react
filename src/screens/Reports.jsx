@@ -19,6 +19,7 @@ import {
   DARK_BTN_SX, HEADER_CELL_SX, HEADER_ROW_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, PAGE_TITLE_SX, SECTION_LABEL_SX,
   TABLE_CONTAINER_SX,
 } from '../styles/estilosTabla';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -64,7 +65,7 @@ const useGrafica = (op, campos) => {
     try {
       setEstado({ datos: await pedirGrafica(op, JSON.parse(llave)), cargando: false, error: '' });
     } catch (err) {
-      setEstado({ datos: [], cargando: false, error: err.message || 'No se pudo cargar la gráfica.' });
+      setEstado({ datos: [], cargando: false, error: mensajeDeError(err, 'No se pudo cargar la gráfica.') });
     }
   }, [op, llave]);
 

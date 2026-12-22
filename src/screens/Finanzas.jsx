@@ -18,6 +18,8 @@ import { STATUS_OPTIONS } from '../constants/finances';
 import { coincideViaje } from '../utils/buscarViaje';
 import { recortarViaje, totalesDeVentas, pideFechaDePago, fechaPagoFinalLocal, tieneEstatus } from '../utils/ventas';
 import { DialogoFechaDePago } from '../components/DialogoFechaDePago';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -52,9 +54,7 @@ const Finanzas = () => {
         if (json.status === 'success') {
             setCompaniesList(json.data);
         }
-    } catch (e) {
-        console.error("Error fetching companies", e);
-    }
+    } catch (e) { avisarFallo('No se pudieron cargar las compañías', e); }
   }, []);
 
   const fetchFinanzas = useCallback(async () => {
@@ -238,7 +238,7 @@ const Finanzas = () => {
         throw new Error(json.message);
       }
     } catch (e) {
-      Swal.fire('No se pudo completar la operación', e.message || 'No se pudo conectar con el servidor', 'error');
+      Swal.fire('No se pudo completar la operación', mensajeDeError(e, 'No se pudo conectar con el servidor'), 'error');
     } finally {
       setSaving(false);
     }

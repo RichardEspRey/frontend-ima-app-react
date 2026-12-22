@@ -15,6 +15,8 @@ import useFetchActiveTrailers from '../hooks/useFetchActiveTrailers';
 import useFetchActiveExternalTrailers from '../hooks/useFetchActiveExternalTrailers';
 import useFetchCompanies from '../hooks/useFetchCompanies';
 import useFetchWarehouses from '../hooks/useFetchWarehouses';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -70,7 +72,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
           .then((data) => {
             if (data.status === "success") setOrigenes(data.data);
           })
-          .catch((err) => console.error("Error cargando orígenes:", err));
+          .catch((err) => avisarFallo('No se pudieron cargar los orígenes', err));
     }, [apiHost]);
 
     const [formDataLocal, setFormDataLocal] = useState({
@@ -181,7 +183,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
                 setForm('caja_externa_id', result.caja.caja_externa_id); setForm('caja_id', '');
                 refetchExternalTrailers(); setIsModalCajaExternaOpen(false);
             }
-        } catch (e) { Swal.fire('No se pudo completar la operación', e.message, 'error'); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error'); }
     };
 
     // Submits y Handlers simples
@@ -242,7 +244,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
             const result = await res.json();
             if (res.ok && result.status === 'success') { Swal.fire('Viaje guardado', '', 'success'); onSuccess?.(); } 
             else throw new Error(result.message);
-        } catch (err) { Swal.fire('No se pudo completar la operación', err.message, 'error'); } finally { setLoadingSave(false); }
+        } catch (err) { Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error'); } finally { setLoadingSave(false); }
     };
 
     return (

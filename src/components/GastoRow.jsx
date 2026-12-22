@@ -16,6 +16,7 @@ import { money, moneyMXN } from '../screens/Gastos/estilosGastos';
 import Swal from '@/components/ui/dialogo';
 import { useAuthStore } from '../store/useAuthStore';
 import { eliminarGasto as eliminarGastoEnServidor } from '../services/solicitudesGastos';
+import { mensajeDeError } from '../utils/errores';
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 const fileName = (path = '') => path.split('/').pop() || '';
@@ -70,7 +71,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
       Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Gasto eliminado', showConfirmButton: false, timer: 2000 });
       onEliminado?.();
     } catch (err) {
-      Swal.fire('No se pudo completar la operación', err.message, 'error');
+      Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
     } finally {
       setEliminando(false);
     }

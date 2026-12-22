@@ -20,6 +20,8 @@ import { InputAdornment, Chip } from '@/components/ui/piezas';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, DARK_BTN_SX, GHOST_BTN_SX,
 } from '../styles/estilosTabla';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const ADMIN_TYPES = new Set(["admin"]);
 
@@ -90,7 +92,7 @@ const ProfileAccessManager = () => {
 
             setFeaturesDesktop(allFeatures.filter(f => f.plataform === 'Desktop'));
             setFeaturesMobile(allFeatures.filter(f => f.plataform === 'Mobile'));
-        } catch (err) { console.error(err); }
+        } catch (err) { avisarFallo('No se pudieron cargar los permisos', err); }
         setFeaturesLoading(false);
     };
 
@@ -200,7 +202,7 @@ const ProfileAccessManager = () => {
             await refrescarUsuario(userId);
             return true;
         } catch (err) {
-            setSnackbar({ open: true, message: err.message || 'No se pudo dar de baja.', severity: 'error' });
+            setSnackbar({ open: true, message: mensajeDeError(err, 'No se pudo dar de baja.'), severity: 'error' });
             return false;
         }
     };
@@ -212,7 +214,7 @@ const ProfileAccessManager = () => {
             await refrescarUsuario(userId);
             return true;
         } catch (err) {
-            setSnackbar({ open: true, message: err.message || 'No se pudo reactivar.', severity: 'error' });
+            setSnackbar({ open: true, message: mensajeDeError(err, 'No se pudo reactivar.'), severity: 'error' });
             return false;
         }
     };
@@ -233,7 +235,7 @@ const ProfileAccessManager = () => {
             const res2 = await fetch(`${apiHost}/teams.php`, { method: 'POST', body: fd2 });
             const data2 = await res2.json();
             if(data2.status === 'success') setAllUsersList(data2.data);
-        } catch(e) { console.error(e); }
+        } catch (e) { avisarFallo('No se pudieron cargar los equipos', e); }
     };
 
     const handleCreateTeam = async () => {
@@ -245,12 +247,13 @@ const ProfileAccessManager = () => {
             fd.append('description', newTeamForm.description);
             const res = await fetch(`${apiHost}/teams.php`, { method: 'POST', body: fd });
             const data = await res.json();
-            if(data.status === 'success') {
-                Flashy.success(data.message);
-                setNewTeamForm({ name: '', description: '' });
-                loadTeamsAndUsers();
-            }
-        } catch(e) { console.error(e); }
+            if (data.status !== 'success') throw new Error(data.message || 'No se pudo crear el equipo.');
+            Flashy.success(data.message);
+            setNewTeamForm({ name: '', description: '' });
+            loadTeamsAndUsers();
+        } catch (e) {
+            setSnackbar({ open: true, message: mensajeDeError(e, 'No se pudo crear el equipo.'), severity: 'error' });
+        }
     };
 
     const handleSelectTeam = async (teamId) => {
@@ -262,7 +265,7 @@ const ProfileAccessManager = () => {
             const res = await fetch(`${apiHost}/teams.php`, { method: 'POST', body: fd });
             const data = await res.json();
             if(data.status === 'success') setTeamMembers(data.data); // Array de IDs
-        } catch(e) { console.error(e); }
+        } catch (e) { avisarFallo('No se pudieron cargar los integrantes del equipo', e); }
     };
 
     const handleToggleMember = (userId) => {
@@ -279,10 +282,11 @@ const ProfileAccessManager = () => {
             fd.append('users', JSON.stringify(teamMembers));
             const res = await fetch(`${apiHost}/teams.php`, { method: 'POST', body: fd });
             const data = await res.json();
-            if(data.status === 'success') {
-                setSnackbar({ open: true, message: 'Integrantes guardados', severity: 'success' });
-            }
-        } catch(e) { console.error(e); }
+            if (data.status !== 'success') throw new Error(data.message || 'No se guardaron los integrantes.');
+            setSnackbar({ open: true, message: 'Integrantes guardados', severity: 'success' });
+        } catch (e) {
+            setSnackbar({ open: true, message: mensajeDeError(e, 'No se guardaron los integrantes.'), severity: 'error' });
+        }
     };
 
     const confirmDeleteTeam = async () => {
@@ -293,17 +297,18 @@ const ProfileAccessManager = () => {
             fd.append('team_id', teamToDelete);
             const res = await fetch(`${apiHost}/teams.php`, { method: 'POST', body: fd });
             const data = await res.json();
-            if(data.status === 'success') {
-                setSnackbar({ open: true, message: 'Equipo eliminado', severity: 'success' });
-                
-                if (selectedTeamId === teamToDelete) {
-                    setSelectedTeamId('');
-                    setTeamMembers([]);
-                }
-                setTeamToDelete(null);
-                loadTeamsAndUsers();
+            if (data.status !== 'success') throw new Error(data.message || 'No se pudo eliminar el equipo.');
+            setSnackbar({ open: true, message: 'Equipo eliminado', severity: 'success' });
+            
+            if (selectedTeamId === teamToDelete) {
+                setSelectedTeamId('');
+                setTeamMembers([]);
             }
-        } catch(e) { console.error(e); }
+            setTeamToDelete(null);
+            loadTeamsAndUsers();
+        } catch (e) {
+            setSnackbar({ open: true, message: mensajeDeError(e, 'No se pudo eliminar el equipo.'), severity: 'error' });
+        }
     };
 
     const handleEditClick = (team) => {
@@ -326,12 +331,13 @@ const ProfileAccessManager = () => {
             fd.append('description', newTeamForm.description);
             const res = await fetch(`${apiHost}/teams.php`, { method: 'POST', body: fd });
             const data = await res.json();
-            if(data.status === 'success') {
-                Flashy.success('Equipo actualizado');
-                handleCancelEdit();
-                loadTeamsAndUsers();
-            }
-        } catch(e) { console.error(e); }
+            if (data.status !== 'success') throw new Error(data.message || 'No se pudo actualizar el equipo.');
+            Flashy.success('Equipo actualizado');
+            handleCancelEdit();
+            loadTeamsAndUsers();
+        } catch (e) {
+            setSnackbar({ open: true, message: mensajeDeError(e, 'No se pudo actualizar el equipo.'), severity: 'error' });
+        }
     };
 
     const handleCloseSnackbar = () => setSnackbar(prev => ({ ...prev, open: false }));

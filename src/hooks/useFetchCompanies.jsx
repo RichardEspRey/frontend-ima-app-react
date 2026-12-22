@@ -1,6 +1,7 @@
 // hooks/useFetchCompanies.js
 import { useState, useEffect } from 'react';
 import { pedirCatalogo, VIGENCIA_CATALOGO_MS } from '../utils/catalogos';
+import { mensajeDeError } from '../utils/errores';
 
 function useFetchCompanies() {
   const [activeCompanies, setActiveCompanies] = useState([]);
@@ -18,7 +19,7 @@ function useFetchCompanies() {
         setError(data.message || 'Error al obtener compañías.');
       }
     } catch (err) {
-      setError(err.message || 'Error de red al cargar compañías.');
+      setError(mensajeDeError(err, 'Error de red al cargar compañías.'));
     } finally {
       setLoading(false);
     }

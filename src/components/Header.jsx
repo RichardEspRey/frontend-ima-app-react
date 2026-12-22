@@ -9,6 +9,7 @@ import { iniciales, nombreDeRol } from '../utils/perfil';
 import { migasDe } from '../utils/migas';
 import { cn } from '@/lib/utils';
 import NotificationBell from './NotificationBell';
+import ErrorBoundary from './ErrorBoundary';
 import SelectorTema from './SelectorTema';
 import { Menu, MenuContenido, MenuDisparador, MenuOpcion, MenuSeparador } from './ui/menu';
 
@@ -60,7 +61,9 @@ const Header = () => {
 
       <div className="flex shrink-0 items-center gap-1">
         <SelectorTema />
-        <NotificationBell />
+        <ErrorBoundary oculto>
+          <NotificationBell />
+        </ErrorBoundary>
         <span className="mx-2 h-6 w-px bg-line" />
 
         <Menu>

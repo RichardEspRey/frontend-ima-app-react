@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress, Chip } from '@/components/ui/piezas'; 
 import { CloudUpload as CloudUploadIcon, OpenInNew as OpenInNewIcon } from '../components/ui/iconos';
 import Swal from '@/components/ui/dialogo';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -55,7 +57,7 @@ const DriverProfile = () => {
               setDocsData(formattedDocs);
           }
       }
-    } catch (error) { console.error(error); } finally { setLoading(false); }
+    } catch (error) { avisarFallo('No se pudo cargar el conductor', error); } finally { setLoading(false); }
   }, [apiHost, id, isEditing]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -109,7 +111,7 @@ const DriverProfile = () => {
           });
 
       } catch (err) {
-          Swal.fire('No se pudo completar la operación', err.message, 'error');
+          Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
       } finally {
           setLoading(false);
       }

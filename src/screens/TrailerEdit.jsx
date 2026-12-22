@@ -5,6 +5,7 @@ import ModalArchivo from '../components/ModalArchivo.jsx';
 import Swal from '@/components/ui/dialogo';
 import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+import { avisarFallo } from '../utils/avisarFallo';
 
 const TrailerEdit = () => {
   const navigate = useNavigate();
@@ -179,9 +180,7 @@ const TrailerEdit = () => {
         setDocumentos(nuevosDocumentos);
         setOriginalDocumentos(nuevosDocumentos);
       }
-    } catch (error) {
-      console.error('Error al obtener la caja:', error);
-    }
+    } catch (error) { avisarFallo('No se pudo cargar la caja', error); }
   };
 
   useEffect(() => {

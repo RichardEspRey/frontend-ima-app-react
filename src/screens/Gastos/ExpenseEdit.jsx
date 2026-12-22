@@ -27,6 +27,7 @@ import {
   SECTION_LABEL_SX, CARD_SX, DARK_BTN_SX, GHOST_BTN_SX,
   customSelectStyles, DATEPICKER_CSS, money,
 } from './estilosGastos';
+import { mensajeDeError } from '../../utils/errores';
 
 // La app móvil puede subir el "ticket" como PDF escaneado en vez de imagen
 // (ej. archivos "scan_*.pdf"), no solo JPG/PNG. Un <img> no puede mostrar un PDF.
@@ -106,7 +107,7 @@ const ExpenseEdit = () => {
         });
 
       } catch (err) {
-        Swal.fire('No se pudo completar la operación', err.message, 'error');
+        Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
       } finally {
         setLoading(false);
       }
@@ -249,7 +250,7 @@ const ExpenseEdit = () => {
         } else throw new Error(json.message);
 
       } catch (err) {
-          Swal.fire('No se pudo completar la operación', err.message, 'error');
+          Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
       } finally {
           setSaving(false);
       }

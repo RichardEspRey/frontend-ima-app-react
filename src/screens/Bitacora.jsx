@@ -14,6 +14,8 @@ import {
   TABLE_CONTAINER_SX, PAGINATION_BOX_SX, PAGINATION_SX, CHIP_SX, CHIP_OK_SX, CHIP_DANGER_SX, CELL_STRONG_SX,
   CELL_SX, CELL_MUTED_SX, DIALOG_PAPER_SX,
 } from '../styles/estilosTabla';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: 'var(--surface-2)', color: 'var(--fg-muted)', border: '1px solid var(--line)' };
 
@@ -43,7 +45,7 @@ const Detalle = ({ id, onCerrar }) => {
     setEstado({ cargando: true, error: null, fila: null, cambios: [] });
     detalleBitacora(id)
       .then(({ fila, cambios }) => vigente && setEstado({ cargando: false, error: null, fila, cambios }))
-      .catch((err) => vigente && setEstado({ cargando: false, error: err.message, fila: null, cambios: [] }));
+      .catch((err) => vigente && setEstado({ cargando: false, error: mensajeDeError(err), fila: null, cambios: [] }));
     return () => {
       vigente = false;
     };
@@ -180,7 +182,7 @@ const Bitacora = () => {
       });
       if (numero === ultima.current) setDatos(resultado);
     } catch (err) {
-      if (numero === ultima.current) setError(err.message);
+      if (numero === ultima.current) setError(mensajeDeError(err));
     } finally {
       if (numero === ultima.current) setCargando(false);
     }
@@ -194,7 +196,7 @@ const Bitacora = () => {
 
   useEffect(() => {
     if (!puedeVer) return;
-    filtrosBitacora().then(setOpciones).catch(() => {});
+    filtrosBitacora().then(setOpciones).catch((err) => avisarFallo('No se pudieron cargar las opciones de los filtros', err));
   }, [puedeVer]);
 
   const modulos = useMemo(

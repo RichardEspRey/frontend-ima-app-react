@@ -25,6 +25,8 @@ import {
   PAIS, autorizarPagoPorTrayecto, crearTrayectosSinMonto, obtenerDatosPagos, obtenerTrayectos, pesos, sugerirTrayecto,
   trayectosPorCrear
 } from '../../services/pagosMx';
+import { avisarFallo } from '../../utils/avisarFallo';
+import { mensajeDeError } from '../../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -95,7 +97,7 @@ const PaymentDrivers = () => {
       setTrayectosListos(true);
       setErrorTrayectos(null);
     } catch (err) {
-      setErrorTrayectos(err.message);
+      setErrorTrayectos(mensajeDeError(err));
     }
   }, []);
 
@@ -188,7 +190,7 @@ const PaymentDrivers = () => {
                   fdPush.append("title", "Pago realizado");
                   fdPush.append("body", `Se registró el pago de tu viaje ${nomenclatura}.`);
 
-                  fetch(`${apiHost}/Mobile.php`, { method: "POST", body: fdPush }).catch(() => {});
+                  fetch(`${apiHost}/Mobile.php`, { method: "POST", body: fdPush }).catch((err) => avisarFallo('El pago se guardó, pero no se pudo avisar al operador', err));
 
                   Swal.fire('Pago actualizado', '', "success");
                   fetchPayments();
@@ -259,7 +261,7 @@ const PaymentDrivers = () => {
       });
       await Promise.all([fetchPayments(), cargarTrayectos()]);
     } catch (err) {
-      Swal.fire('No se pudo completar la operación', err.message, "error");
+      Swal.fire('No se pudo completar la operación', mensajeDeError(err), "error");
     } finally {
       setAutorizando(null);
     }

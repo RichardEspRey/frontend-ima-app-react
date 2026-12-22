@@ -11,6 +11,7 @@ import TripConfigPanel from "../../components/EditUpcoming/TripConfigPanel";
 import TripFormRenderer from "../../components/EditUpcoming/TripFormRenderer";
 
 import { initialBorderCrossingDocs, NORMAL_TRIP_DOCS_BY_COUNTRY, normalizeDocType } from "../../utils/tripFormConstants";
+import { mensajeDeError } from '../../utils/errores';
 
 const EditUpComing = () => {
     const { tripId } = useParams();
@@ -131,7 +132,7 @@ const EditUpComing = () => {
                     setEtapas(processedEtapas);
                     if ((trip.country_code || "") === "MX") setActiveForm(0);
                 } else throw new Error(result.message || "No se pudo cargar el viaje");
-            } catch (err) { setError(err.message); Swal.fire('No se pudo completar la operación', err.message, "error"); } 
+            } catch (err) { setError(mensajeDeError(err)); Swal.fire('No se pudo completar la operación', mensajeDeError(err), "error"); } 
             finally { setLoading(false); }
         };
         fetchTripDetails();
@@ -234,7 +235,7 @@ const EditUpComing = () => {
                 else Swal.fire("Invoices sin guardar", "El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.", "warning");
                 navigate("/admin-trips");
             } else throw new Error(result.message);
-        } catch (e) { Swal.fire('No se pudo completar la operación', e.message, "error"); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', mensajeDeError(e), "error"); }
     };
 
     // Objeto consolidado para pasarlo limpio al renderer

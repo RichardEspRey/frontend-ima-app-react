@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Typography, Stack, Button } from '@/components/ui/piezas';
 import StageCard from '../trip-form/StageCard'; 
+import { avisarFallo } from '../../utils/avisarFallo';
 
 const StageList = ({
     etapas, handleStageChange, eliminarEtapa, agregarParadaEnRuta, eliminarParadaEnRuta,
@@ -14,7 +15,7 @@ const StageList = ({
         fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: fd })
             .then((res) => res.json())
             .then((data) => { if (data.status === 'success') setOrigenes(data.data); })
-            .catch((err) => console.error('Error cargando orígenes:', err));
+            .catch((err) => avisarFallo('No se pudieron cargar los orígenes', err));
     }, [apiHost]);
 
     return (

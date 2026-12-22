@@ -17,6 +17,7 @@ import { Button } from '../components/ui/button';
 import { Pestanas } from '../components/ui/pestanas';
 import { MESES_EN_INICIO } from '../utils/kpis';
 import { cn } from '@/lib/utils';
+import { mensajeDeError } from '../utils/errores';
 
 const AVISOS_POR_TARJETA = 4;
 const FOCO = 'focus-visible:ring-[3px] focus-visible:ring-anillo';
@@ -190,7 +191,7 @@ const PanelIndicadores = () => {
       setKpis(await obtenerMisKpis());
       setError('');
     } catch (err) {
-      setError(err.message || 'No se pudieron cargar los indicadores.');
+      setError(mensajeDeError(err, 'No se pudieron cargar los indicadores.'));
       setKpis((previos) => previos ?? []);
     }
   }, []);

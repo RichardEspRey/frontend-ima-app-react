@@ -9,6 +9,7 @@ import {
 } from '../ui/iconos';
 
 import { guardarTrayecto, pesos } from '../../services/pagosMx';
+import { mensajeDeError } from '../../utils/errores';
 
 const VACIO = { id: '', nombre: '', monto: '', activo: true };
 
@@ -30,7 +31,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
             setEdicion(null);
             await onCambio();
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setGuardando(false);
         }

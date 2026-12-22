@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from '@/components/ui/dialogo';
 
 import DocumentCard from '../components/DocumentCard';
+import { avisarFallo } from '../utils/avisarFallo';
 
 
 const ImaAdmin = () => {
@@ -72,9 +73,7 @@ const ImaAdmin = () => {
 
         setDocumentos(nuevosDocumentos);
       }
-    } catch (error) {
-      console.error('Error al obtener los documentos:', error);
-    } finally {
+    } catch (error) { avisarFallo('No se pudieron cargar los documentos', error); } finally {
         setLoading(false);
     }
   }, [apiHost]);

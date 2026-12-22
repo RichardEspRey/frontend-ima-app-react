@@ -8,6 +8,7 @@ import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
   CELL_STRONG_SX, CHIP_OK_SX, CHIP_WARN_SX, CHIP_DANGER_SX, CHIP_NEUTRO_SX,
 } from '../styles/estilosTabla';
+import { avisarFallo } from '../utils/avisarFallo';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -46,9 +47,7 @@ export default function Autonomia() {
         setTrucks([]);
         console.warn("No data or error:", json);
       }
-    } catch (err) {
-      console.error('Error fetching autonomia:', err);
-    } finally {
+    } catch (err) { avisarFallo('No se pudo cargar la autonomía', err); } finally {
       setLoading(false);
     }
   }, []);

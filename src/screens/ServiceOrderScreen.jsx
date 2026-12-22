@@ -14,6 +14,8 @@ import CreatableSelect from "react-select/creatable";
 
 import useFetchInventoryItems from "../hooks/expense_hooks/useFetchInventoryItems";
 import useFetchRepairTypes from "../hooks/service_order/useFetchRepairTypes";
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -38,7 +40,7 @@ export default function ServiceOrderScreen() {
                 const res = await fetch(`${apiHost}/service_order.php`, { method: "POST", body: formData });
                 const json = await res.json();
                 if (json.status === "success") setTrucks(json.data || []);
-            } catch (e) { console.error(e); }
+            } catch (e) { avisarFallo('No se pudieron cargar los camiones', e); }
         };
         fetchTrucks();
     }, []);
@@ -145,7 +147,7 @@ export default function ServiceOrderScreen() {
                 throw new Error(json.message);
             }
         } catch (e) {
-            Swal.fire('No se pudo completar la operación', e.message, "error");
+            Swal.fire('No se pudo completar la operación', mensajeDeError(e), "error");
         } finally {
             setSaving(false);
         }

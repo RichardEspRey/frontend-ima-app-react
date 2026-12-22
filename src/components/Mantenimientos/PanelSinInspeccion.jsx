@@ -11,6 +11,7 @@ import {
     CARD_SX, SECTION_LABEL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX,
     PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const SIN_FILTROS = { viaje: '', operador: '', camion: '', desde: '', hasta: '' };
 
@@ -32,7 +33,7 @@ const PanelSinInspeccion = () => {
         try {
             setFilas(await obtenerViajesSinInspeccion());
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setCargando(false);
         }

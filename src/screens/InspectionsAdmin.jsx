@@ -11,6 +11,7 @@ import {
     TABLE_CONTAINER_SX, DARK_BTN_SX, CHIP_SX, CHIP_DANGER_SX, ICON_BTN_SX,
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../styles/estilosTabla';
+import { avisarFallo } from '../utils/avisarFallo';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -32,9 +33,7 @@ const InspectionsAdmin = ({ embedded = false }) => {
             if (data.status === 'success') {
                 setInspections(data.data);
             }
-        } catch (error) {
-            console.error(error);
-        } finally {
+        } catch (error) { avisarFallo('No se pudieron cargar las inspecciones', error); } finally {
             setLoading(false);
         }
     };

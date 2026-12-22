@@ -8,6 +8,7 @@ import { INICIO_BITACORA, TABLA_RAIZ, agruparHistorial } from '../utils/historia
 import {
   CHIP_DANGER_SX, CHIP_INFO_SX, CHIP_OK_SX, DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX, DIALOG_TITLE_SX, GHOST_BTN_SX, SECTION_LABEL_SX,
 } from '../styles/estilosTabla';
+import { mensajeDeError } from '../utils/errores';
 
 const CHIP_OPERACION = { I: CHIP_OK_SX, U: CHIP_INFO_SX, D: CHIP_DANGER_SX };
 const NOMBRE_OPERACION = { I: 'Alta', U: 'Cambio', D: 'Baja' };
@@ -79,7 +80,7 @@ const HistorialDialog = ({ entidad, id, titulo, onClose }) => {
         if (!vigente) return;
         setEstado({ cargando: false, error: '', grupos: agruparHistorial(cambios, { raiz: TABLA_RAIZ[entidad] }), recortado, total: cambios.length });
       })
-      .catch((err) => { if (vigente) setEstado({ cargando: false, error: err.message, grupos: [], recortado: false, total: 0 }); });
+      .catch((err) => { if (vigente) setEstado({ cargando: false, error: mensajeDeError(err), grupos: [], recortado: false, total: 0 }); });
     return () => { vigente = false; };
   }, [abierto, entidad, id]);
 

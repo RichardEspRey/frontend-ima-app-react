@@ -7,6 +7,7 @@ import Swal from '@/components/ui/dialogo';
 
 import UnitCard from "../components/UnitCard";
 import TankConfigModal from "../components/TankConfigModal";
+import { avisarFallo } from '../utils/avisarFallo';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -30,9 +31,7 @@ export default function EstatusUnidades() {
             } else {
                 console.error("Error data:", json);
             }
-        } catch (e) {
-            console.error(e);
-        } finally {
+        } catch (e) { avisarFallo('No se pudo cargar el tablero de combustible', e); } finally {
             setLoading(false);
         }
     }, []);

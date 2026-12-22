@@ -7,6 +7,8 @@ import { textoDeCambios } from '../../utils/evidencias';
 import { TIPO_EVIDENCIA, aplicarCambiosDeEvidencia } from '../../services/evidencias';
 import { useEvidenciasEditables } from '../../hooks/useEvidenciasEditables';
 import { INPUT_SX } from '../../styles/estilosTabla';
+import { avisarFallo } from '../../utils/avisarFallo';
+import { mensajeDeError } from '../../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -84,7 +86,7 @@ const GastoEditor = () => {
             await Swal.fire({
               icon: "warning",
               title: "Datos guardados, evidencia incompleta",
-              text: `Los datos se guardaron, pero no se pudo procesar ${textoDeCambios(plan)}: ${errorEvidencia.message} Verifica la evidencia.`,
+              text: `Los datos se guardaron, pero no se pudo procesar ${textoDeCambios(plan)}: ${mensajeDeError(errorEvidencia)} Verifica la evidencia.`,
             });
             evidencias.reiniciar();
             fetchRegisters();
@@ -146,7 +148,7 @@ const GastoEditor = () => {
       }
     } catch (err) {
       Swal.close();
-      Swal.fire({ icon: 'error', title: "No se pudo completar la operación", text: err?.message || 'No se pudo eliminar el registro.' });
+      Swal.fire({ icon: 'error', title: "No se pudo completar la operación", text: mensajeDeError(err, 'No se pudo eliminar el registro.') });
     }
   };
 
@@ -204,9 +206,7 @@ const GastoEditor = () => {
         setTickets([]);
       }
 
-    } catch (error) {
-      console.error('Error cargando datos:', error);
-    } finally {
+    } catch (error) { avisarFallo('No se pudo cargar el gasto', error); } finally {
       setLoading(false);
     }
   }, [apiHost, id, trip_id]);

@@ -6,6 +6,7 @@ import ModalArchivo from '../components/ModalArchivo.jsx';
 import Swal from '@/components/ui/dialogo';
 // 🚨 Importamos el componente TruckInput (lo usaremos para Cajas/Trailers)
 import TruckInput from '../components/TruckInput'; 
+import { mensajeDeError } from '../utils/errores';
 
 
 const TrailerScreen = () => {
@@ -143,7 +144,7 @@ const TrailerScreen = () => {
         Swal.fire({
           icon: 'error',
           title: "No se pudo completar la operación",
-          text: err?.message || 'No se pudo guardar.',
+          text: mensajeDeError(err, 'No se pudo guardar.'),
         });
       }
     };

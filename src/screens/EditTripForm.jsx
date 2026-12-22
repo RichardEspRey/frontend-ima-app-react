@@ -22,6 +22,7 @@ import ModalsContainer from '../components/EditTripForm/ModalsContainer';
 import { esDtopsConGasto } from '../utils/gastoDtops';
 import InvoiceModal from '../components/InvoiceModal';
 import TripRouteSummary from '../components/EditTripForm/TripRouteSummary';
+import { mensajeDeError } from '../utils/errores';
 
 const EditTripForm = () => {
     const apiHost = import.meta.env.VITE_API_HOST;
@@ -129,7 +130,7 @@ const EditTripForm = () => {
                     setEtapas(processedEtapas);
 
                 } else { throw new Error(result.message || 'No se pudo cargar el viaje'); }
-            } catch (err) { setError(err.message); Swal.fire('No se pudo completar la operación', err.message, 'error'); }
+            } catch (err) { setError(mensajeDeError(err)); Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error'); }
             finally { setLoading(false); }
         };
         fetchTripDetails();
@@ -208,7 +209,7 @@ const EditTripForm = () => {
                 if (stageIdx === null) handleFormChange(fieldKey, id); else handleStageChange(stageIdx, fieldKey, id);
                 Swal.fire(`Creado: ${label}`, '', 'success'); return { value: id, label: label };
             } else { throw new Error(result.message); }
-        } catch (e) { Swal.fire('No se pudo completar la operación', e.message, 'error'); } finally { setter(false); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error'); } finally { setter(false); }
     };
 
     // --- MODAL & DOCS ---
@@ -342,7 +343,7 @@ const EditTripForm = () => {
                 else Swal.fire('Invoices sin guardar', 'El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.', 'warning');
                 navigate('/admin-trips');
             } else { throw new Error(result.message); }
-        } catch (e) { Swal.fire('No se pudo completar la operación', e.message, 'error'); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error'); }
     };
 
     const handleSaveExternalCaja = async (cajaData) => {
@@ -354,7 +355,7 @@ const EditTripForm = () => {
                 handleFormChange('caja_externa_id', r.caja.caja_externa_id); handleFormChange('caja_externa_no_caja', r.caja.no_caja);
                 handleFormChange('caja_id', ''); refetchExternalTrailers(); setIsModalCajaExternaOpen(false); Swal.fire('Caja creada', '', 'success');
             } else { throw new Error(r.message); }
-        } catch (e) { Swal.fire('No se pudo completar la operación', e.message, 'error'); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error'); }
     };
 
     const options = {

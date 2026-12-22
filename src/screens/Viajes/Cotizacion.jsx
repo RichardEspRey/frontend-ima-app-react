@@ -13,6 +13,8 @@ import {
   DeleteOutline as DeleteOutlineIcon, Place as PlaceIcon, History as HistoryIcon, Save as SaveIcon,
   Close as CloseIcon,
 } from '../../components/ui/iconos';
+import { avisarFallo } from '../../utils/avisarFallo';
+import { mensajeDeError } from '../../utils/errores';
 
 // ── API base ────────────────────────────────────────────────────────────────
 
@@ -272,7 +274,7 @@ export default function Cotizacion() {
   useEffect(() => {
     apiFetchHistorial()
       .then(setHistorial)
-      .catch(() => {});
+      .catch((err) => avisarFallo('No se pudo cargar el historial de cotizaciones', err));
   }, []);
 
   // ── Tarifa / Millas / Rate cross-calc ─────────────────────────────────────
@@ -361,7 +363,7 @@ export default function Cotizacion() {
       else if (rate !== "")
         setTarifa((parseFloat(rate) * total).toFixed(2));
     } catch (e) {
-      setError(e.message || "No se pudieron calcular las distancias.");
+      setError(mensajeDeError(e, "No se pudieron calcular las distancias."));
     } finally {
       setLoading(false);
     }
@@ -401,13 +403,13 @@ export default function Cotizacion() {
       const json = await res.json();
       if (json.status !== "success") throw new Error(json.message);
 
-      const refreshed = await apiFetchHistorial();
-      setHistorial(refreshed);
-    } catch (e) {
-      console.error("Error al guardar cotización:", e.message);
-    } finally {
       setSaveModalOpen(false);
       setSaveName("");
+      apiFetchHistorial()
+        .then(setHistorial)
+        .catch((err) => avisarFallo('La cotización se guardó, pero no se actualizó el historial', err));
+    } catch (e) {
+      avisarFallo('No se guardó la cotización', e);
     }
   };
 
@@ -440,7 +442,7 @@ export default function Cotizacion() {
         truck:       quote.origenCamionLoc?.geo ?? null,
       });
     } catch (e) {
-      console.error("Error al calcular ruta del historial:", e.message);
+      avisarFallo('No se pudo calcular la ruta de la cotización', e);
     } finally {
       setPreviewMapLoading(false);
     }
@@ -458,7 +460,7 @@ export default function Cotizacion() {
       setHistorial((prev) => prev.filter((q) => q.id !== id));
       if (previewQuote?.id === id) setPreviewQuote(null);
     } catch (e) {
-      console.error("Error al eliminar cotización:", e.message);
+      avisarFallo('No se eliminó la cotización', e);
     }
   };
 

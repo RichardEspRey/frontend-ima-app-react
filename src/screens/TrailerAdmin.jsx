@@ -11,6 +11,8 @@ import RequirementConfigModal from '../components/TrailerAdmin/RequirementConfig
 import TrailerMasterFormModal from '../components/TrailerAdmin/TrailerMasterFormModal';
 
 import { useAuthStore } from '../store/useAuthStore';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'cajas_v2.php';
@@ -54,7 +56,7 @@ const TrailerAdmin = () => {
             setConfigFields(data.requisitos || []);
             setCajas(data.cajas || []);
         }
-    } catch (error) { console.error(error); }
+    } catch (error) { avisarFallo('No se pudieron cargar las cajas', error); }
     finally { setLoading(false); }
   }, []);
 
@@ -77,7 +79,7 @@ const TrailerAdmin = () => {
           setNewField({ label: '', categoria: 'USA', tipo: 'file', tiene_vencimiento: true });
           fetchData();
           Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito creado', showConfirmButton: false, timer: 2000 });
-      } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
+      } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
@@ -87,7 +89,7 @@ const TrailerAdmin = () => {
       try {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           fetchData();
-      } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
+      } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
   };
 
   const openTrailerEditor = (caja = null) => {
@@ -116,7 +118,7 @@ const TrailerAdmin = () => {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenTrailerModal(false); fetchData();
           Swal.fire('Caja actualizada', '', 'success');
-      } catch(e) { Swal.fire('No se guardó', e.message, 'error'); setLoading(false); }
+      } catch(e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); setLoading(false); }
   };
 
   const deleteTrailer = async (caja_id) => {
@@ -126,7 +128,7 @@ const TrailerAdmin = () => {
       try {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           fetchData();
-      } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
+      } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
   };
 
   // ==========================================

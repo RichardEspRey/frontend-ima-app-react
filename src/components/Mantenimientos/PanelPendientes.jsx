@@ -23,6 +23,7 @@ import {
     TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, DARK_BTN_SX,
     PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camiones', columna: 'Camión' },
@@ -90,7 +91,7 @@ const PanelPendientes = () => {
             setPendientes(await obtenerPendientes(lado));
             setElegidos([]);
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setCargando(false);
         }
@@ -160,7 +161,7 @@ const PanelPendientes = () => {
             await descartarPendientes({ ids: seleccion.map(r => r.id), usuarioId: usuario?.id });
             cargar();
         } catch (err) {
-            Swal.fire('No se pudo completar la operación', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
         }
     };
 
@@ -171,7 +172,7 @@ const PanelPendientes = () => {
             setLado(datos.unidadTipo);
             cargar();
         } catch (err) {
-            Swal.fire('No se pudo completar la operación', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
         }
     };
 
@@ -181,7 +182,7 @@ const PanelPendientes = () => {
             setEnEdicion(null);
             cargar();
         } catch (err) {
-            Swal.fire('No se pudo completar la operación', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
         }
     };
 

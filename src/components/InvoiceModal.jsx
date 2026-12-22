@@ -7,6 +7,8 @@ import { PictureAsPdf as PictureAsPdfIcon, Save as SaveIcon, ArrowBack as ArrowB
 import Swal from '@/components/ui/dialogo';
 import InvoicePreview from './InvoicePreview';
 import { invalidarCatalogo } from '../utils/catalogos';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -58,7 +60,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
             .then(data => {
                 if (data.status === 'success' && Array.isArray(data.companies)) setCompanyOptions(data.companies);
             })
-            .catch(err => console.error('No se pudieron cargar las empresas:', err))
+            .catch((err) => avisarFallo('No se pudieron cargar las empresas', err))
             .finally(() => setLoadingCompanies(false));
     }, [isOpen]);
 
@@ -155,9 +157,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                     fdCompany.append('direccion', invoiceForm.client_address);
                     await fetch(`${apiHost}/companies.php`, { method: 'POST', body: fdCompany });
                     invalidarCatalogo('companies.php');
-                } catch (companyErr) {
-                    console.error('No se pudo guardar la información de facturación de la empresa:', companyErr);
-                }
+                } catch (companyErr) { avisarFallo('El invoice se guardó, pero no los datos de facturación de la empresa', companyErr); }
             }
 
             onSaveInvoice?.({
@@ -169,7 +169,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
             onClose();
             await Swal.fire('Invoice generado', '', 'success');
         } catch (e) {
-            Swal.fire('No se pudo completar la operación', e.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error');
         } finally {
             setSaving(false);
         }

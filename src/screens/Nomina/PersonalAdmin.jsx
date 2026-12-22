@@ -17,6 +17,7 @@ import {
     CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_INFO_SX,
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, SECTION_TITLE_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -65,7 +66,7 @@ export default function PersonalAdmin() {
             await comprobarGuardado(await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd }));
             Swal.fire('Cambios guardados', '', 'success');
             setOpen(false); fetchPersonal();
-        } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
+        } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
     };
 
     const handleDelete = async (id) => {
@@ -78,7 +79,7 @@ export default function PersonalAdmin() {
             try {
                 await comprobarGuardado(await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd }));
                 fetchPersonal();
-            } catch (e) { Swal.fire('No se eliminó', e.message, 'error'); }
+            } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
         }
     };
 

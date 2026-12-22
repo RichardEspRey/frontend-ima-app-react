@@ -14,6 +14,7 @@ import Select from 'react-select';
 import Swal from '@/components/ui/dialogo';
 import { format } from 'date-fns';
 import ModalCajaExterna from './ModalCajaExterna';
+import { mensajeDeError } from '../utils/errores';
 
 
 const initialBorderCrossingDocs = {
@@ -482,7 +483,7 @@ const BorderCrossingFormNew = ({
             }
 
         } catch (error) {
-            Swal.fire('No se pudo completar la operación', error.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(error), 'error');
         }
     };
 
@@ -512,7 +513,7 @@ const BorderCrossingFormNew = ({
             }
         } catch (error) {
             console.error('Error en la llamada fetch:', error);
-            Swal.fire('No se pudo conectar con el servidor', `No se pudo comunicar con el servidor: ${error.message}`, 'error');
+            Swal.fire('No se pudo conectar con el servidor', mensajeDeError(error), 'error');
         }
     };
 

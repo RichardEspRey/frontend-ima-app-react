@@ -13,6 +13,7 @@ import {
   DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX, DIALOG_TITLE_SX, GHOST_BTN_SX,
   HEADER_CELL_SX, HEADER_ROW_SX, TABLE_CONTAINER_SX, TABS_WRAPPER_SX, TAB_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const ESTADO = {
   pendiente: { label: 'Pendiente', sx: CHIP_WARN_SX },
@@ -53,7 +54,7 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
       toast.success(aprobar ? `Gasto #${solicitud.id_gasto} eliminado.` : 'Solicitud rechazada.');
       onClose();
     } catch (err) {
-      toast.error(err.message);
+      toast.error(mensajeDeError(err));
     } finally {
       onHecho();
       setGuardando(false);
@@ -117,7 +118,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
       const [pendiente, resueltas] = await Promise.all([listarSolicitudes('pendiente'), listarSolicitudes('resueltas')]);
       setListas({ pendiente, resueltas });
     } catch (err) {
-      setError(err.message);
+      setError(mensajeDeError(err));
       setListas({ pendiente: [], resueltas: [] });
     }
   }, []);

@@ -37,6 +37,7 @@ import {
 import { suscriptoresDe } from "../services/avisos";
 import { CATEGORIA, buscarPersonas, nombreDePersona, personasDeListas } from "../utils/avisos";
 import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, INPUT_SX, TABLE_CONTAINER_SX } from "../styles/estilosTabla";
+import { mensajeDeError } from '../utils/errores';
 
 const ADMIN_TYPES = new Set(["admin"]);
 
@@ -378,7 +379,7 @@ const NotificationsManager = () => {
       else await categoria.suscribir({ userId: persona.id, usuarioId: user.id });
     } catch (err) {
       poner(estaba);
-      Flashy.error(err.message || `No se pudo cambiar ${categoria.nombre} para ${nombreDePersona(persona)}.`);
+      Flashy.error(mensajeDeError(err, `No se pudo cambiar ${categoria.nombre} para ${nombreDePersona(persona)}.`));
     } finally {
       setGuardando((previas) => {
         const siguientes = new Set(previas);

@@ -27,6 +27,7 @@ import {
     SECTION_LABEL_SX, CARD_SX, DARK_BTN_SX, GHOST_BTN_SX, INPUT_SX,
     customSelectStyles, DATEPICKER_CSS, money,
 } from './estilosGastos';
+import { mensajeDeError } from '../../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -213,7 +214,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                 throw new Error(result.message);
             }
         } catch (err) {
-            Swal.fire('No se pudo completar la operación', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
         } finally {
             setSaving(false);
         }

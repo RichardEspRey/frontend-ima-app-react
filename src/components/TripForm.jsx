@@ -13,6 +13,7 @@ import CreatableSelect from 'react-select/creatable';
 import Select from 'react-select';
 import Swal from '@/components/ui/dialogo';
 import { format } from 'date-fns';
+import { mensajeDeError } from '../utils/errores';
 
 const initialBorderCrossingDocs = {
     ima_invoice: null, carta_porte: null, ci: null, entry: null,
@@ -447,7 +448,7 @@ const TripForm = ({ tripNumber, onSuccess }) => {
             Swal.close();
             Swal.fire({
                 icon: 'error', title: 'No se pudo conectar con el servidor',
-                text: `No se pudo comunicar con el servidor. ${error.message}`,
+                text: mensajeDeError(error),
             });
         }
     };
@@ -489,7 +490,7 @@ const TripForm = ({ tripNumber, onSuccess }) => {
 
         } catch (error) {
             console.error('Error en la llamada fetch:', error);
-            Swal.fire('No se pudo conectar con el servidor', `No se pudo comunicar con el servidor: ${error.message}`, 'error');
+            Swal.fire('No se pudo conectar con el servidor', mensajeDeError(error), 'error');
         }
     };
 
