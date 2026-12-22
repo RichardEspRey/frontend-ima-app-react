@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { Box, Typography, Container, Alert, Paper, Stack, CircularProgress, Button } from "@mui/material";
 import { useParams, useNavigate } from "react-router-dom";
+import useGuardadoUnico from '../../hooks/useGuardadoUnico';
+import { comprobarGuardado } from '../../utils/comprobarGuardado';
 import Swal from "sweetalert2";
 import { parseISO, format } from "date-fns";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -29,6 +31,7 @@ const EditUpComing = () => {
     const [formKey, setFormKey] = useState(1);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const { guardando, conCandado } = useGuardadoUnico();
     const [initialTripData, setInitialTripData] = useState(null);
 
     const [formData, setFormData] = useState({
@@ -221,12 +224,15 @@ const EditUpComing = () => {
             const res = await fetch(`${apiHost}/new_trips.php`, { method: "POST", body: fd });
             const result = await res.json();
             if (result.status === "success") {
+                let invoicesGuardados = true;
                 try {
                     const invoicesPayload = etapas.map((e) => ({ stage_number: e.stage_number, invoice_number: e.invoice_number }));
                     const fdInv = new FormData(); fdInv.append("op", "update_invoices"); fdInv.append("trip_id", tripId); fdInv.append("invoices", JSON.stringify(invoicesPayload));
-                    await fetch(`${apiHost}/update_invoices.php`, { method: "POST", body: fdInv });
-                } catch (invErr) { console.warn("Error guardando invoices:", invErr); }
-                Swal.fire("Guardado", result.message, "success"); navigate("/admin-trips");
+                    await comprobarGuardado(await fetch(`${apiHost}/update_invoices.php`, { method: "POST", body: fdInv }));
+                } catch (invErr) { invoicesGuardados = false; console.warn("Error guardando invoices:", invErr); }
+                if (invoicesGuardados) Swal.fire("Guardado", result.message, "success");
+                else Swal.fire("Viaje guardado, invoices no", "El viaje se guardó, pero los números de invoice no. Ábrelo y guárdalo otra vez.", "warning");
+                navigate("/admin-trips");
             } else throw new Error(result.message);
         } catch (e) { Swal.fire("Error", e.message, "error"); }
     };
@@ -236,7 +242,7 @@ const EditUpComing = () => {
         key: `tn-${formKey}`, tripNumber, countryCode: pais, tripYear: anio,
         isTransnational: viajeTransnacional, isContinuation, transnationalNumber: selectedTransnational,
         movementNumber, onSuccess: handleFormSuccess, initialTripData, etapas, setEtapas,
-        formData, setFormData, onSaveOverride: handleSaveChanges
+        formData, setFormData, onSaveOverride: () => conCandado(handleSaveChanges), guardando
     };
 
     if (loading) {

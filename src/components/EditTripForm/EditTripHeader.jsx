@@ -1,7 +1,7 @@
 import { Box, Typography, Stack, Button, Paper } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
-const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate }) => {
+const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardando = false }) => {
     return (
         <Paper sx={{ p: 2, mb: 3, position: 'sticky', top: 10, zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: 3 }}>
             <Box>
@@ -51,8 +51,8 @@ const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate }) => {
                 >
                     Cancelar
                 </Button>
-                <Button variant="contained" onClick={handleSaveChanges} disabled={formData.status === 'Completed'}>
-                    Guardar
+                <Button variant="contained" onClick={handleSaveChanges} disabled={guardando || formData.status === 'Completed'}>
+                    {guardando ? 'Guardando…' : 'Guardar'}
                 </Button>
             </Stack>
         </Paper>

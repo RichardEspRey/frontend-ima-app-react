@@ -4,6 +4,7 @@ import {
     TableCell, TableBody, Stack, Chip, Box, TableContainer, CircularProgress,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { comprobarGuardado } from '../../utils/comprobarGuardado';
 import Swal from 'sweetalert2';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import LockOpenIcon from '@mui/icons-material/LockOpen';
@@ -66,11 +67,11 @@ export default function PagosAdministrativos() {
             fd.append('fecha_corte', week.fecha_corte);
 
             try {
-                await fetch(`${apiHost}/pagos_admin.php`, { method: 'POST', body: fd });
+                await comprobarGuardado(await fetch(`${apiHost}/pagos_admin.php`, { method: 'POST', body: fd }));
                 Swal.fire('Autorizado', 'Semana cerrada correctamente', 'success');
                 fetchWeeks();
-            } catch {
-                Swal.fire('Error', 'Hubo un problema al autorizar la semana', 'error');
+            } catch (e) {
+                Swal.fire('No se autorizó la semana', e.message, 'error');
             }
         }
     };

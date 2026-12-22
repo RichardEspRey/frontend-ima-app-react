@@ -24,6 +24,7 @@ import useFetchExpenseTypes from '../../hooks/expense_hooks/useFetchExpenseTypes
 import useFetchExchangeRate from '../../hooks/useFetchExchangeRate';
 import { useAuthStore } from '../../store/useAuthStore';
 import FieldLabel from '../../components/Gastos/FieldLabel';
+import { fechaISOLocal } from '../../utils/fechas';
 import { TIPO_GASTO_MANTENIMIENTO } from '../../services/mantenimiento';
 import {
     SECTION_LABEL_SX, CARD_SX, DARK_BTN_SX, GHOST_BTN_SX, INPUT_SX,
@@ -98,7 +99,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                 updated.category = null;
                 updated.subcategory = null;
             }
-            if (field === 'category' && !esMantenimiento(d.expenseType)) {
+            if (field === 'category') {
                 const propias = subcategories.filter(sub => String(sub.id_categoria) === String(value));
                 updated.subcategory = propias.length === 1 ? propias[0].value : null;
             }
@@ -163,6 +164,15 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             return Swal.fire('Faltan datos', 'Selecciona país y agrega al menos un detalle', 'warning');
         }
 
+        if (!fechaISOLocal(expenseDate) || !fechaISOLocal(ticketDate)) {
+            return Swal.fire('Falta la fecha', 'Selecciona la fecha del ticket y la fecha contable.', 'warning');
+        }
+
+        const sinSubcategoria = expenseDetails.some(d => esMantenimiento(d.expenseType) && d.category && !d.subcategory);
+        if (sinSubcategoria) {
+            return Swal.fire('Falta la subcategoría', 'Los conceptos de Mantenimiento necesitan una subcategoría para poder guardarse.', 'warning');
+        }
+
         setSaving(true);
         
         const isMX = country && country.value === 'MX';
@@ -172,8 +182,8 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         if (files.ticketJpg) apiFormData.append('ticket_jpg_file', files.ticketJpg);
 
         const generalData = {
-            fecha_gasto: expenseDate.toISOString().split('T')[0],
-            fecha_ticket: ticketDate.toISOString().split('T')[0],
+            fecha_gasto: fechaISOLocal(expenseDate),
+            fecha_ticket: fechaISOLocal(ticketDate),
             pais: country?.value,
             moneda: isMX ? 'MXN' : 'USD',
             monto_total: totalAmount,
@@ -190,7 +200,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             cantidad_articulo: detail.quantity,
             precio_unitario: detail.price,
             id_categoria_mantenimiento: detail.category || null,
-            id_subcategoria_mantenimiento: esMantenimiento(detail.expenseType) ? null : (detail.subcategory || null),
+            id_subcategoria_mantenimiento: detail.subcategory || null,
         }));
         apiFormData.append('detailsData', JSON.stringify(detailsData));
         apiFormData.append('op', 'Alta');
@@ -341,9 +351,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                 {expenseDetails.map((detail) => {
                                     const relevantCategories = maintenanceCategories.filter(c => String(c.id_tipo_gasto) === String(detail.expenseType));
                                     const hasCategories = relevantCategories.length > 0;
-                                    const relevantSubs = esMantenimiento(detail.expenseType)
-                                        ? []
-                                        : subcategories.filter(s => String(s.id_categoria) === String(detail.category));
+                                    const relevantSubs = subcategories.filter(s => String(s.id_categoria) === String(detail.category));
                                     const hasSubcategories = relevantSubs.length > 0;
 
                                     let mdSelectSize = 12;

@@ -8,6 +8,7 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete';
 import SaveIcon from '@mui/icons-material/Save';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
+import { fechaISOLocal } from '../utils/fechas';
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
 import Select from "react-select";
@@ -52,7 +53,7 @@ export default function ServiceOrderScreen() {
 
     // --- Estados Generales ---
     const [selectedTruck, setSelectedTruck] = useState(null);
-    const [dateForm, setDateForm] = useState(new Date().toISOString().slice(0, 10));
+    const [dateForm, setDateForm] = useState(() => fechaISOLocal());
     const [tipoCambioOrden, setTipoCambioOrden] = useState("");
     
     // --- Estados Builder (Servicio actual) ---
