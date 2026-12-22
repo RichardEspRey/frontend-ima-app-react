@@ -7,15 +7,15 @@ const apiHost = import.meta.env.VITE_API_HOST;
 const DriverMasterFormModal = ({ open, onClose, driverData, setDriverData, driverDocs, setDriverDocs, configFields, categories, handleSaveDriver, loading }) => {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: { borderRadius: 3, height: '90vh' } }}>
-            <DialogTitle sx={{ bgcolor: 'var(--sidebar)', color: 'white', fontWeight: 650 }}>
+            <DialogTitle sx={{ bgcolor: 'var(--surface)', color: 'var(--fg)', borderBottom: '1px solid var(--line)', fontWeight: 650 }}>
                 {driverData.driver_id ? `Editando: ${driverData.nombre}` : 'Alta de Nuevo Conductor'}
             </DialogTitle>
             <DialogContent sx={{ p: 0, bgcolor: 'var(--surface-2)' }}>
                 <Box sx={{ p: 3 }}>
                     <Grid container spacing={4}>
                         {/* INFO BASE */}
-                        <Grid item xs={12} md={4}>
-                            <Typography variant="h6" fontWeight={600} color="primary" gutterBottom>1. Datos Base</Typography>
+                        <Grid size={{ xs: 12, md: 4 }}>
+                            <Typography variant="h6" fontWeight={600} color="text.primary" gutterBottom>1. Datos Base</Typography>
                             <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)', borderRadius: 2 }}>
                                 <Stack spacing={2}>
                                     <TextField label="Nombre Completo" fullWidth size="small" value={driverData.nombre || ''} onChange={e => setDriverData({...driverData, nombre: e.target.value})} />
@@ -36,11 +36,11 @@ const DriverMasterFormModal = ({ open, onClose, driverData, setDriverData, drive
                         </Grid>
 
                         {/* REQUISITOS DINÁMICOS POR CATEGORÍA */}
-                        <Grid item xs={12} md={8}>
-                            <Typography variant="h6" fontWeight={600} color="primary" gutterBottom>2. Requisitos Dinámicos</Typography>
+                        <Grid size={{ xs: 12, md: 8 }}>
+                            <Typography variant="h6" fontWeight={600} color="text.primary" gutterBottom>2. Requisitos Dinámicos</Typography>
                             <Grid container spacing={2}>
                                 {categories.map(cat => (
-                                    <Grid item xs={12} sm={6} key={cat}>
+                                    <Grid size={{ xs: 12, sm: 6 }} key={cat}>
                                         <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)', borderRadius: 2, height: '100%' }}>
                                             <Typography variant="subtitle2" fontWeight={650} color="var(--fg-muted)" gutterBottom sx={{ borderBottom: '1px dashed var(--line-strong)', pb: 1 }}>{cat.toUpperCase()}</Typography>
                                             <Stack spacing={2} mt={2}>

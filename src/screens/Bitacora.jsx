@@ -300,7 +300,7 @@ const Bitacora = () => {
             ) : (
               datos.filas.map((fila) => (
                 <TableRow key={fila.id} hover onClick={() => setAbierto(fila.id)} sx={{ cursor: 'pointer', opacity: cargando ? 0.6 : 1 }}>
-                  <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{horaLocal(fila.fecha_utc)}</TableCell>
+                  <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{horaLocal(fila.fecha_utc)}</TableCell>
                   <TableCell sx={nombreDeUsuario(fila) ? CELL_STRONG_SX : { color: 'var(--fg-subtle)' }}>{nombreDeUsuario(fila) || 'Sin usuario'}</TableCell>
                   <TableCell>
                     <Typography variant="body2" sx={CELL_SX}>{accionDe(fila.archivo, fila.op)}</Typography>

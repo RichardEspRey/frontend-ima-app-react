@@ -113,7 +113,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
                                     divider
                                     sx={{
                                         bgcolor: isAllowed ? 'rgba(25, 118, 210, 0.04)' : 'transparent',
-                                        borderLeft: isAllowed ? '4px solid var(--marca-texto)' : '4px solid transparent',
+                                        borderLeft: 'none',
                                         transition: 'all 0.2s'
                                     }}
                                 >

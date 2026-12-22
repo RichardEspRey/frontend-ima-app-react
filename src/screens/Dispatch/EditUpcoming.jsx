@@ -241,16 +241,16 @@ const EditUpComing = () => {
 
     if (loading) {
         return (
-            <Container maxWidth="xl" sx={{ py: 6 }}><Paper sx={{ p: 4, borderRadius: 3 }}><Stack direction="row" spacing={2} alignItems="center"><CircularProgress /><Typography>Cargando viaje...</Typography></Stack></Paper></Container>
+            <Container maxWidth={false} disableGutters sx={{ pb: 4 }}><Paper sx={{ p: 4, borderRadius: 3 }}><Stack direction="row" spacing={2} alignItems="center"><CircularProgress /><Typography>Cargando viaje...</Typography></Stack></Paper></Container>
         );
     }
 
     return (
-        <Container maxWidth="xl" sx={{ py: 4 }}>
+        <Container maxWidth={false} disableGutters sx={{ pb: 4 }}>
             {/* Header */}
             <Box sx={{ mb: 4, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2 }}>
                 <Box>
-                    <Typography variant="h4" fontWeight={650} color="primary.main" gutterBottom>Editar Viaje (Up Coming)</Typography>
+                    <Typography variant="h4" fontWeight={650} color="text.primary" gutterBottom>Editar Viaje (Up Coming)</Typography>
                     <Typography variant="body1" color="text.secondary">Modifica los parámetros y guarda cambios.</Typography>
                     {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
                 </Box>

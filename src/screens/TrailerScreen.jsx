@@ -169,7 +169,7 @@ const TrailerScreen = () => {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
 
       {/* Título Principal */}
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
@@ -189,7 +189,7 @@ const TrailerScreen = () => {
         <Grid container spacing={4}>
           
           {/* Columna 1: Datos Generales */}
-          <Grid item xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                 Registros Generales
             </Typography>
@@ -201,7 +201,7 @@ const TrailerScreen = () => {
           </Grid>
               
           {/* Columna 2: Documentos (Unificado) */}
-          <Grid item xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                 Documentos de Cumplimiento
             </Typography>

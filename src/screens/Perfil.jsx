@@ -210,13 +210,12 @@ const Perfil = () => {
       <Paper
         elevation={0}
         sx={{
-          mt: 1, mb: 3, p: { xs: 2.5, md: 3.5 }, borderRadius: 3, color: '#fff',
-          background: 'linear-gradient(135deg, var(--accion-hover) 0%, var(--accion) 100%)',
+          mb: 3, p: { xs: 2.5, md: 3 }, borderRadius: 2, border: '1px solid var(--line)', bgcolor: 'var(--surface)',
           display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2.5,
           flexDirection: { xs: 'column', sm: 'row' },
         }}
       >
-        <Avatar sx={{ width: 72, height: 72, fontSize: '1.6rem', fontWeight: 650, bgcolor: 'var(--surface)', color: 'var(--fg)' }}>
+        <Avatar sx={{ width: 64, height: 64, fontSize: '1.375rem', fontWeight: 600, borderRadius: 2, bgcolor: 'var(--accion-suave)', color: 'var(--marca-texto)' }}>
           {iniciales(user?.name)}
         </Avatar>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
@@ -233,8 +232,8 @@ const Perfil = () => {
           startIcon={<LogoutIcon />}
           onClick={logout}
           sx={{
-            textTransform: 'none', fontWeight: 600, borderRadius: 2, color: 'var(--red-200)', borderColor: 'rgba(254, 202, 202, 0.4)',
-            '&:hover': { bgcolor: '#ef4444', color: '#fff', borderColor: 'var(--red-500)' },
+            textTransform: 'none', fontWeight: 600, borderRadius: 2, color: 'var(--red-700)', borderColor: 'var(--line-strong)',
+            '&:hover': { bgcolor: 'var(--red-50)', borderColor: 'var(--red-200)' },
           }}
         >
           Cerrar sesión

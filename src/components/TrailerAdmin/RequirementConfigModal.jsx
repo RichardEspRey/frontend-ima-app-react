@@ -25,14 +25,14 @@ const RequirementConfigModal = ({ open, onClose, configFields, newField, setNewF
                     <Typography variant="subtitle2" fontWeight={600}>Crear Nuevo Requisito</Typography>
                     <TextField label="Nombre del Requisito" fullWidth size="small" value={newField.label} onChange={(e) => setNewField({...newField, label: e.target.value})} placeholder="Ej. Certificado Sanitario" />
                     <Grid container spacing={2}>
-                        <Grid item xs={6}>
+                        <Grid size={{ xs: 6 }}>
                             <TextField select label="Categoría" size="small" fullWidth value={newField.categoria} onChange={(e) => setNewField({...newField, categoria: e.target.value})}>
                                 <MenuItem value="USA">USA</MenuItem>
                                 <MenuItem value="MEX">MEX</MenuItem>
                                 <MenuItem value="Otros">Otros</MenuItem>
                             </TextField>
                         </Grid>
-                        <Grid item xs={6}>
+                        <Grid size={{ xs: 6 }}>
                             <TextField select label="Tipo de Dato" size="small" fullWidth value={newField.tipo} onChange={(e) => setNewField({...newField, tipo: e.target.value})}>
                                 <MenuItem value="file">Subir Archivo</MenuItem>
                                 <MenuItem value="text">Texto Libre</MenuItem>

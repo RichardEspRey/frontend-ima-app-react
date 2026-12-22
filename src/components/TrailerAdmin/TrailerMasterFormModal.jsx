@@ -7,16 +7,16 @@ const apiHost = import.meta.env.VITE_API_HOST;
 const TrailerMasterFormModal = ({ open, onClose, trailerData, setTrailerData, trailerDocs, setTrailerDocs, configFields, categories, handleSaveTrailer, loading }) => {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: { borderRadius: 3, height: '90vh' } }}>
-            <DialogTitle sx={{ bgcolor: 'var(--sidebar)', color: 'white', fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <DialogTitle sx={{ bgcolor: 'var(--surface)', color: 'var(--fg)', borderBottom: '1px solid var(--line)', fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 {trailerData.caja_id ? `Editando Caja: ${trailerData.no_caja}` : 'Alta de Nueva Caja'}
-                <IconButton onClick={onClose} size="small" sx={{ color: 'white' }}><CloseIcon /></IconButton>
+                <IconButton onClick={onClose} size="small" sx={{ color: 'var(--fg-subtle)' }}><CloseIcon /></IconButton>
             </DialogTitle>
             <DialogContent sx={{ p: 0, bgcolor: 'var(--surface-2)' }}>
                 <Box sx={{ p: 3 }}>
                     <Grid container spacing={4}>
                         {/* COLUMNA 1: INFO BASE */}
-                        <Grid item xs={12} md={4}>
-                            <Typography variant="h6" fontWeight={600} color="primary" gutterBottom>1. Datos del Remolque</Typography>
+                        <Grid size={{ xs: 12, md: 4 }}>
+                            <Typography variant="h6" fontWeight={600} color="text.primary" gutterBottom>1. Datos del Remolque</Typography>
                             <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)', borderRadius: 2 }}>
                                 <Stack spacing={2.5}>
                                     <TextField label="Número de Caja" fullWidth size="small" value={trailerData.no_caja || ''} onChange={e => setTrailerData({...trailerData, no_caja: e.target.value})} />
@@ -28,11 +28,11 @@ const TrailerMasterFormModal = ({ open, onClose, trailerData, setTrailerData, tr
                         </Grid>
 
                         {/* COLUMNA 2 Y 3: REQUISITOS DINÁMICOS POR CATEGORÍA */}
-                        <Grid item xs={12} md={8}>
-                            <Typography variant="h6" fontWeight={600} color="primary" gutterBottom>2. Expediente Documental</Typography>
+                        <Grid size={{ xs: 12, md: 8 }}>
+                            <Typography variant="h6" fontWeight={600} color="text.primary" gutterBottom>2. Expediente Documental</Typography>
                             <Grid container spacing={2}>
                                 {categories.map(cat => (
-                                    <Grid item xs={12} sm={6} key={cat}>
+                                    <Grid size={{ xs: 12, sm: 6 }} key={cat}>
                                         <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)', borderRadius: 2, height: '100%' }}>
                                             <Typography variant="subtitle2" fontWeight={650} color="var(--fg-muted)" gutterBottom sx={{ borderBottom: `2px solid ${cat==='USA'?'#1976d2':(cat==='MEX'?'#388e3c':'#f59e0b')}`, pb: 1 }}>{cat.toUpperCase()}</Typography>
                                             <Stack spacing={2} mt={2}>

@@ -33,7 +33,7 @@ const TABS_SX = {
 const CONTEO_SX = (activa) => ({
     ml: 1, px: 0.9, py: 0.1, borderRadius: 10, fontSize: '0.72rem', fontWeight: 600, lineHeight: 1.6,
     bgcolor: activa ? 'var(--accion)' : 'var(--surface-3)', color: activa ? '#fff' : 'var(--fg-subtle)',
-    fontVariantNumeric: 'tabular-nums',
+    fontVariantNumeric: 'lining-nums',
 });
 
 const PUNTO_SX = { width: 8, height: 8, borderRadius: '50%', bgcolor: '#22c55e', flexShrink: 0 };

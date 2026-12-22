@@ -84,7 +84,7 @@ export default function EstatusUnidades() {
     });
 
     return (
-        <Box sx={{ p: 3 }}>
+        <Box>
             <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="center" justifyContent="space-between" mb={3} spacing={2}>
                 <Box>
                     <Stack direction="row" alignItems="center" spacing={2}>
@@ -133,7 +133,7 @@ export default function EstatusUnidades() {
                 <Grid container spacing={3}>
                     {filteredUnits.length > 0 ? (
                         filteredUnits.map(truck => (
-                            <Grid item xs={12} sm={6} md={4} lg={3} key={truck.truck_id}>
+                            <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={truck.truck_id}>
                                 <UnitCard 
                                     truck={truck} 
                                     onUpdate={handleUpdateTruck} 
@@ -142,7 +142,7 @@ export default function EstatusUnidades() {
                             </Grid>
                         ))
                     ) : (
-                        <Grid item xs={12}>
+                        <Grid size={{ xs: 12 }}>
                             <Paper sx={{ p: 4, textAlign: 'center', bgcolor: 'var(--surface-3)' }}>
                                 <Typography color="text.secondary">
                                     No hay unidades con el estatus "{statusFilter}"

@@ -103,13 +103,13 @@ const MillasDriversTable = () => {
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth={false} disableGutters sx={{ pb: 4 }}>
       
       <Paper elevation={2} sx={{ p: 3, mb: 3, borderRadius: 2 }}>
         <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems="center" spacing={2}>
           
           <Box>
-            <Typography variant="h5" fontWeight={600} color="primary">
+            <Typography variant="h5" fontWeight={600} color="text.primary">
               Tarifas por Conductor
             </Typography>
             <Typography variant="body2" color="text.secondary">

@@ -405,7 +405,7 @@ const EditTripComplete = () => {
     if (error) return <Alert severity="error">{error}</Alert>;
 
     return (
-        <Container maxWidth="xl" sx={{ py: 3, pb: 10 }}>
+        <Container maxWidth={false} disableGutters sx={{ pb: 10 }}>
             {/* Header Limpio */}
             <EditTripHeader 
                 formData={formData} 

@@ -176,7 +176,7 @@ const DriverScreen = () => {
 
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
 
       {/* Título Principal */}
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
@@ -194,7 +194,7 @@ const DriverScreen = () => {
 
         <Grid container spacing={4}>
             {/* Columna 1: Información Principal y Documentos Personales */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Datos del Conductor
                 </Typography>
@@ -240,7 +240,7 @@ const DriverScreen = () => {
             </Grid>
 
             {/* Columna 2: Documentos de Viaje */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Documentos de Viaje
                 </Typography>
@@ -283,7 +283,7 @@ const DriverScreen = () => {
 
 
             {/* Columna 3: Campos sin Asignar / Reserva (Mantener estructura de 3 columnas) */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Otros Documentos
                 </Typography>

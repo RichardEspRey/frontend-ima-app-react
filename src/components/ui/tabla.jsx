@@ -12,7 +12,7 @@ export const Tabla = ({ className, pie, children, ...props }) => (
 export const Encabezado = ({ children }) => <thead className="bg-surface-2"><tr>{children}</tr></thead>;
 
 export const Th = ({ className, ...props }) => (
-  <th data-slot="th" scope="col" className={cn('h-9 border-b border-line px-3 text-left text-xs font-semibold whitespace-nowrap text-fg-subtle', className)} {...props} />
+  <th data-slot="th" scope="col" className={cn('h-9 border-b border-line px-2 text-left 2xl:px-3 text-xs font-semibold whitespace-nowrap text-fg-subtle', className)} {...props} />
 );
 
 export const Tr = ({ className, ...props }) => (
@@ -20,7 +20,7 @@ export const Tr = ({ className, ...props }) => (
 );
 
 export const Td = ({ className, ...props }) => (
-  <td data-slot="td" className={cn('h-12 border-b border-line px-3 py-1.5 align-middle', className)} {...props} />
+  <td data-slot="td" className={cn('h-12 border-b border-line px-2 py-1.5 2xl:px-3 align-middle', className)} {...props} />
 );
 
 const ANCHOS = ['w-24', 'w-36', 'w-12', 'w-16', 'w-20', 'w-24', 'w-28', 'w-16'];

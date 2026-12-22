@@ -19,7 +19,7 @@ import {
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
-const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
+const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
 
 const BORRAR_BTN_SX = {
     ...ICON_BTN_SX, borderRadius: 2, color: 'var(--red-700)', borderColor: 'var(--red-200)',

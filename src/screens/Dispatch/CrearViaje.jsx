@@ -194,10 +194,10 @@ const CrearViaje = () => {
   };
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
+    <Container maxWidth={false} disableGutters sx={{ pb: 4 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} sx={{ mb: 4 }} spacing={2}>
         <Box>
-          <Typography variant="h4" fontWeight={650} color="primary.main" gutterBottom>
+          <Typography variant="h4" component="h1" color="text.primary" gutterBottom>
             Crear Nuevo Viaje
           </Typography>
           <Typography variant="body1" color="text.secondary">
@@ -239,22 +239,22 @@ const CrearViaje = () => {
 
         <Grid container spacing={3} alignItems="flex-start">
           
-          <Grid item xs={12} md={3}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <TextField select label="País Base" value={pais} onChange={(e) => setPais(e.target.value)} fullWidth size="small" InputProps={{ startAdornment: <LanguageIcon fontSize="small" sx={{ mr: 1 }} /> }}>
               <MenuItem value="MX">México (MX)</MenuItem>
               <MenuItem value="US">Estados Unidos (US)</MenuItem>
             </TextField>
           </Grid>
 
-          <Grid item xs={12} md={2}>
+          <Grid size={{ xs: 12, md: 2 }}>
             <TextField label="Año" type="number" value={anio} onChange={(e) => setAnio(Number(e.target.value))} fullWidth size="small" InputProps={{ startAdornment: <CalendarTodayIcon fontSize="small" sx={{ mr: 1 }} /> }} />
           </Grid>
 
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <TextField label="Trip Number" value={tripNumber} fullWidth size="small" disabled helperText={pais && tripNumber ? `ID Final: ${pais}${tripYear2Digits}-${tripNumber}` : "Seleccione país y año"} InputProps={{ startAdornment: <NumbersIcon fontSize="small" sx={{ mr: 1 }} /> }} />
           </Grid>
 
-          <Grid item xs={12} md={3}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <TextField select label="Asignar a Equipo" value={selectedTeam} onChange={(e) => setSelectedTeam(e.target.value)} fullWidth size="small" sx={{ minWidth: '150px' }} InputProps={{ startAdornment: <GroupIcon fontSize="small" sx={{ mr: 1 }} /> }}>
               <MenuItem value=""><em>-- Visible para todos --</em></MenuItem>
               {teams.map((t) => (
@@ -264,7 +264,7 @@ const CrearViaje = () => {
           </Grid>
 
           {/* ====== TRANSNACIONAL ====== */}
-          <Grid item xs={12}>
+          <Grid size={{ xs: 12 }}>
             <Paper variant="outlined" sx={{ p: 2, bgcolor: "var(--surface-2)", borderRadius: 2 }}>
               <Stack spacing={1}>
                 <FormControlLabel control={<Checkbox checked={viajeTransnacional} onChange={handleTransnationalChange} />} label="Viaje transnacional" />

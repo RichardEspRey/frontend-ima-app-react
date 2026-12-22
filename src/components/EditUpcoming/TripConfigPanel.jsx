@@ -21,7 +21,7 @@ const TripConfigPanel = ({
 
             <Grid container spacing={3} alignItems="flex-start">
                 {/* País */}
-                <Grid item xs={12} md={2}>
+                <Grid size={{ xs: 12, md: 2 }}>
                     <TextField
                         select label="País Base" value={pais} onChange={(e) => setPais(e.target.value)}
                         fullWidth size="small"
@@ -33,7 +33,7 @@ const TripConfigPanel = ({
                 </Grid>
 
                 {/* Año */}
-                <Grid item xs={12} md={2}>
+                <Grid size={{ xs: 12, md: 2 }}>
                     <TextField
                         label="Año" type="number" value={anio} onChange={(e) => setAnio(Number(e.target.value))}
                         fullWidth size="small"
@@ -42,7 +42,7 @@ const TripConfigPanel = ({
                 </Grid>
 
                 {/* Trip Number */}
-                <Grid item xs={12} md={3}>
+                <Grid size={{ xs: 12, md: 3 }}>
                     <TextField
                         label="Trip Number" value={tripNumber} fullWidth size="small" disabled
                         helperText={pais && tripNumber ? `ID Final: ${pais}${tripYear2Digits}-${tripNumber}` : "Seleccione país y año"}
@@ -51,7 +51,7 @@ const TripConfigPanel = ({
                 </Grid>
 
                 {/* Transnacional */}
-                <Grid item xs={12} md={5}>
+                <Grid size={{ xs: 12, md: 5 }}>
                     <Paper variant="outlined" sx={{ p: 2, bgcolor: "var(--surface-2)", borderRadius: 2 }}>
                         <Stack spacing={1}>
                             <FormControlLabel

@@ -74,7 +74,7 @@ const ListaAvisos = ({ avisos, abrir }) => (
               <span className={cn('block truncate text-sm', a.leida ? 'font-medium text-fg-muted' : 'font-semibold text-fg')}>{a.titulo}</span>
               {a.subtitulo && <span className="block truncate text-xs text-fg-subtle">{a.subtitulo}</span>}
             </span>
-            <span className="flex shrink-0 items-center gap-2 pt-0.5 text-xs text-fg-subtle tabular-nums">
+            <span className="flex shrink-0 items-center gap-2 pt-0.5 text-xs text-fg-subtle">
               {haceCuanto(a.created_at)}
               <span className={cn('size-2 rounded-full', a.leida ? 'bg-transparent' : 'bg-accion')} />
             </span>
@@ -107,10 +107,10 @@ const SeccionAvisos = ({ grupo, abierta, onAlternar, abrir }) => {
       >
         <Icono sx={{ fontSize: 20, color: aspecto.color }} />
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg-2">{grupo.titulo}</span>
-        <span className="text-xs text-fg-subtle tabular-nums">{total} {total === 1 ? 'aviso' : 'avisos'}</span>
+        <span className="text-xs text-fg-subtle">{total} {total === 1 ? 'aviso' : 'avisos'}</span>
         <span className="flex w-14 justify-end">
           {sinLeer > 0 ? (
-            <span title={`${sinLeer} sin leer`} className="flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-accion px-1.5 text-xs font-semibold text-white tabular-nums">{sinLeer}</span>
+            <span title={`${sinLeer} sin leer`} className="flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-accion px-1.5 text-xs font-semibold text-white">{sinLeer}</span>
           ) : (
             <span className="text-xs text-fg-subtle">Al día</span>
           )}

@@ -150,7 +150,7 @@ const DriverProfile = () => {
   };
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, bgcolor: 'var(--surface)' }}>
+    <Box sx={{ p: 0 }}>
         <Stack direction="row" justifyContent="space-between" mb={3}>
             <Typography variant="h4" fontWeight={650}>{isEditing ? `Editar Chofer: ${baseData.nombre}` : 'Nuevo Chofer'}</Typography>
             <Stack direction="row" spacing={2}>
@@ -161,7 +161,7 @@ const DriverProfile = () => {
 
         <Grid container spacing={4}>
             {/* COLUMNA 1: Datos Base (Duros) */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h6" fontWeight={600} borderBottom="2px solid var(--marca-texto)" pb={1} mb={3}>1. Datos Base</Typography>
                 <TextField label="Nombre Completo" fullWidth size="small" sx={{ mb: 2 }} value={baseData.nombre} onChange={e => handleBaseChange('nombre', e.target.value)} />
                 <TextField type="date" label="Fecha Ingreso" fullWidth size="small" InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} value={baseData.fecha_ingreso} onChange={e => handleBaseChange('fecha_ingreso', e.target.value)} />
@@ -173,14 +173,14 @@ const DriverProfile = () => {
             </Grid>
 
             {/* COLUMNA 2: Dinámicos Personales y Viaje */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h6" fontWeight={600} borderBottom="2px solid var(--blue-500)" pb={1} mb={3}>2. Personales y RRHH</Typography>
                 {reqsPersonales.map(renderDynamicField)}
                 {reqsOtros.map(renderDynamicField)}
             </Grid>
 
             {/* COLUMNA 3: Dinámicos Viaje */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h6" fontWeight={600} borderBottom="2px solid var(--emerald-500)" pb={1} mb={3}>3. Documentos de Viaje</Typography>
                 {reqsViaje.map(renderDynamicField)}
             </Grid>

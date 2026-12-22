@@ -8,7 +8,7 @@ import {
 import { hoyLocal, fechaDePagoValida, fechaDeFinalizacion, fechaCorta, diasEntre } from '../utils/ventas';
 import { money } from '../utils/financeHelpers';
 
-const NUMERO_SX = { fontVariantNumeric: 'tabular-nums' };
+const NUMERO_SX = { fontVariantNumeric: 'lining-nums' };
 
 const Dato = ({ etiqueta, children }) => (
   <Box sx={{ minWidth: 0 }}>

@@ -253,7 +253,7 @@ const DriverEditor = () => {
 
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
 
       {/* Título Principal */}
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
@@ -271,7 +271,7 @@ const DriverEditor = () => {
 
         <Grid container spacing={4}>
             {/* Columna 1: Información Personal y Documentos MX */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Datos Personales
                 </Typography>
@@ -298,7 +298,7 @@ const DriverEditor = () => {
             </Grid>
 
             {/* Columna 2: Documentos de Viaje y Contacto */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Documentos de Viaje
                 </Typography>
@@ -322,7 +322,7 @@ const DriverEditor = () => {
 
 
             {/* Columna 3: Otros Documentos */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Otros Documentos
                 </Typography>

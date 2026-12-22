@@ -36,7 +36,7 @@ const DetailRow = ({
 
             <Grid container spacing={2} alignItems="flex-end">
                 {/* Fila 1: Tipo de Gasto, Precio, Cantidad */}
-                <Grid item xs={12} sm={4}>
+                <Grid size={{ xs: 12, sm: 4 }}>
                     <ExpenseSelect
                         label="Expense Type:"
                         options={expenseTypes}
@@ -45,21 +45,21 @@ const DetailRow = ({
                         onChange={(selection) => handleDetailChange(detail.id, { expenseType: selection ? selection.value : null })}
                     />
                 </Grid>
-                <Grid item xs={6} sm={3}>
+                <Grid size={{ xs: 6, sm: 3 }}>
                     <TextField
                         fullWidth size="small" type="number" label="Price:"
                         value={detail.price}
                         onChange={(e) => handleDetailChange(detail.id, { price: e.target.value })}
                     />
                 </Grid>
-                <Grid item xs={6} sm={3}>
+                <Grid size={{ xs: 6, sm: 3 }}>
                     <TextField
                         fullWidth size="small" type="number" label="Quantity:"
                         value={detail.quantity}
                         onChange={(e) => handleDetailChange(detail.id, { quantity: e.target.value })}
                     />
                 </Grid>
-                <Grid item xs={12} sm={2} sx={{ mb: 2 }}>
+                <Grid size={{ xs: 12, sm: 2 }} sx={{ mb: 2 }}>
                     <InputLabel sx={{ fontWeight: 600, fontSize: '0.9rem' }}>Subtotal:</InputLabel>
                     <Typography variant="body1" fontWeight={600}>${getSubtotal(detail.price, detail.quantity)}</Typography>
                 </Grid>
@@ -68,7 +68,7 @@ const DetailRow = ({
                 {/* Fila 2: Campos de Mantenimiento (Condicional) */}
                 {detail.expenseType === ID_MANTENIMIENTO && (
                     <>
-                        <Grid item xs={12} md={4}>
+                        <Grid size={{ xs: 12, md: 4 }}>
                             <ExpenseSelect
                                 label="Category (Maint.):"
                                 options={maintenanceCategories}
@@ -77,7 +77,7 @@ const DetailRow = ({
                                 onChange={(selection) => handleDetailChange(detail.id, { category: selection ? selection.value : null })}
                             />
                         </Grid>
-                        <Grid item xs={12} md={4}>
+                        <Grid size={{ xs: 12, md: 4 }}>
                             <ExpenseSelect
                                 label="Subcategory (Maint.):"
                                 options={filteredSubcategories}
@@ -87,7 +87,7 @@ const DetailRow = ({
                                 isDisabled={!detail.category || subcategoriesLoading}
                             />
                         </Grid>
-                        <Grid item xs={12} md={4}>
+                        <Grid size={{ xs: 12, md: 4 }}>
                             <ExpenseSelect
                                 label="Item (Maint.):" isCreatable
                                 options={filteredItems}

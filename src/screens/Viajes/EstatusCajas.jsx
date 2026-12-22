@@ -192,9 +192,6 @@ const EstatusCajas = () => {
         <Box sx={{ p: 0 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={2} sx={{ mb: 4 }}>
                 <Box>
-                    <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, }}>
-                        Viajes · Unidades
-                    </Typography>
                     <Typography variant="h4" fontWeight={650} color="var(--fg)">Estatus de cajas</Typography>
                     <Typography variant="body1" color="text.secondary">
                         Dónde está cada caja y con qué viaje. {resumen.cargadas} cargadas · {resumen.vacias} vacías.

@@ -223,7 +223,7 @@ function SummaryRow({ label, value, bold }) {
       </Typography>
       <Typography
         variant="body2"
-        fontWeight={650 ? 700 : 500}
+        fontWeight={bold ? 650 : 500}
         sx={{ textAlign: "right", wordBreak: "break-word", maxWidth: "60%" }}
       >
         {value || "—"}
@@ -483,12 +483,11 @@ export default function Cotizacion() {
   const allCoords = [...(routeCoords ?? []), ...(emptyCoords ?? [])];
 
   return (
-    <Box sx={{ p: 3, bgcolor: "var(--surface-3)", minHeight: "100vh" }}>
+    <Box>
       {/* Title */}
       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
         <Box>
-          <Typography variant="h5" fontWeight={600}>Cotizador de viajes</Typography>
-          <Box sx={{ width: 44, height: 3, bgcolor: "primary.main", mt: 0.75, borderRadius: 1 }} />
+          <Typography variant="h4" component="h1">Cotizador de viajes</Typography>
         </Box>
 
         <Stack direction="row" spacing={1.5}>
@@ -520,7 +519,7 @@ export default function Cotizacion() {
           sx={{ flex: "0 0 300px", p: 3, borderRadius: 2, border: "1px solid var(--line)" }}
         >
           <Typography variant="subtitle2" fontWeight={600} color="text.secondary"
-            sx={{ mb: 2, textTransform: "uppercase", letterSpacing: 0.5 }}>
+            sx={{ mb: 2 }}>
             Ruta
           </Typography>
 
@@ -603,7 +602,7 @@ export default function Cotizacion() {
           <Divider sx={{ my: 3 }} />
 
           <Typography variant="subtitle2" fontWeight={600} color="text.secondary"
-            sx={{ mb: 2, textTransform: "uppercase", letterSpacing: 0.5 }}>
+            sx={{ mb: 2 }}>
             Cotización
           </Typography>
           <Stack spacing={2}>
@@ -623,7 +622,7 @@ export default function Cotizacion() {
         >
           <Box sx={{ px: 2.5, py: 1.5, borderBottom: "1px solid var(--line)" }}>
             <Typography variant="subtitle2" fontWeight={600} color="text.secondary"
-              sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
+              sx={{  }}>
               Mapa de Ruta
             </Typography>
           </Box>
@@ -721,7 +720,7 @@ export default function Cotizacion() {
           </Stack>
 
           <Typography variant="caption" fontWeight={600} color="primary"
-            sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
+            sx={{  }}>
             Ruta
           </Typography>
           <Box sx={{ mt: 1, mb: 2 }}>
@@ -736,7 +735,7 @@ export default function Cotizacion() {
             <>
               <Divider sx={{ my: 1.5 }} />
               <Typography variant="caption" fontWeight={600} color="primary"
-                sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
+                sx={{  }}>
                 Distancias
               </Typography>
               <Box sx={{ mt: 1, mb: 2 }}>
@@ -755,7 +754,7 @@ export default function Cotizacion() {
 
           <Divider sx={{ my: 1.5 }} />
           <Typography variant="caption" fontWeight={600} color="primary"
-            sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
+            sx={{  }}>
             Cotización
           </Typography>
           <Box sx={{ mt: 1 }}>
@@ -797,7 +796,7 @@ export default function Cotizacion() {
           <Box sx={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
             <Box sx={{ flex: "1 1 220px" }}>
               <Typography variant="caption" fontWeight={600} color="primary"
-                sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
+                sx={{  }}>
                 Ruta
               </Typography>
               <Box sx={{ mt: 1 }}>
@@ -814,7 +813,7 @@ export default function Cotizacion() {
 
             <Box sx={{ flex: "1 1 220px" }}>
               <Typography variant="caption" fontWeight={600} color="primary"
-                sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
+                sx={{  }}>
                 Distancias
               </Typography>
               <Box sx={{ mt: 1 }}>
@@ -832,7 +831,7 @@ export default function Cotizacion() {
 
             <Box sx={{ flex: "1 1 220px" }}>
               <Typography variant="caption" fontWeight={600} color="primary"
-                sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
+                sx={{  }}>
                 Cotización
               </Typography>
               <Box sx={{ mt: 1 }}>
@@ -855,7 +854,7 @@ export default function Cotizacion() {
         >
           <Box sx={{ px: 2.5, py: 1.5, borderBottom: "1px solid var(--line)" }}>
             <Typography variant="subtitle2" fontWeight={600} color="text.secondary"
-              sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
+              sx={{  }}>
               Mapa de Ruta — {previewQuote.name}
             </Typography>
           </Box>

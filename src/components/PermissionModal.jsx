@@ -42,7 +42,7 @@ const PermissionModal = ({ open, handleClose, user, sectionsToManage, handlePerm
                 <Card variant="outlined" sx={{ p: 2 }}>
                     <Grid container spacing={2}>
                         {sectionsToManage.map(section => (
-                            <Grid item xs={12} sm={6} md={4} key={section.name}>
+                            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={section.name}>
                                 <Paper elevation={1} sx={{ p: 2, backgroundColor: (theme) => theme.palette.grey[50] }}>
                                     
                                     {/* Encabezado de la Sección */}

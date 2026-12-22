@@ -462,7 +462,7 @@ export default function IFTA() {
 
     // ── Render ────────────────────────────────────────────────────────────────
     return (
-        <Box sx={{ p: 3 }}>
+        <Box>
             <Typography variant="h5" fontWeight={600} mb={2.5}>
                 IFTA — Registros
             </Typography>

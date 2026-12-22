@@ -433,31 +433,31 @@ export default function Tracking() {
 
   const btnBase = {
     border: "none", borderRadius: "6px", cursor: "pointer",
-    padding: "6px 10px", fontSize: "12px", fontWeight: "bold",
+    padding: "6px 10px", fontSize: "12px", fontWeight: 650,
   };
 
   return (
-    <Box sx={{ display: "flex", height: "calc(100vh - 70px)", width: "100%", overflow: 'hidden', bgcolor: '#f8fafc' }}>
+    <Box sx={{ display: "flex", height: "calc(100vh - 104px)", width: "100%", overflow: 'hidden', bgcolor: 'var(--surface-2)' }}>
 
       {/* SIDEBAR */}
-      <Box sx={{ width: { xs: 300, lg: 380 }, bgcolor: "#fff", borderRight: "1px solid #e2e8f0", display: 'flex', flexDirection: 'column', zIndex: 2 }}>
+      <Box sx={{ width: { xs: 300, lg: 380 }, bgcolor: "var(--surface)", borderRight: "1px solid var(--line)", display: 'flex', flexDirection: 'column', zIndex: 2 }}>
 
-        <Box sx={{ p: 2, borderBottom: "1px solid #e2e8f0", bgcolor: '#0f172a', color: 'white' }}>
-          <Typography variant="h6" fontWeight={800}>Centro de Comando</Typography>
+        <Box sx={{ p: 2, borderBottom: "1px solid var(--line)", bgcolor: 'var(--surface)', color: 'var(--fg)' }}>
+          <Typography variant="h6" fontWeight={650}>Centro de Comando</Typography>
           <Typography variant="caption" sx={{ opacity: 0.7 }}>Rastreo Satelital & Telemetría Activa</Typography>
 
           <TextField
             fullWidth size="small" placeholder="Buscar unidad..." value={search}
             onChange={(e) => setSearch(e.target.value)}
-            sx={{ mt: 2, bgcolor: 'rgba(255,255,255,0.1)', borderRadius: 1, '& input': { color: 'white' } }}
-            InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ color: 'white' }} fontSize="small" /></InputAdornment> }}
+            sx={{ mt: 2 }}
+            InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ color: 'var(--fg-subtle)' }} fontSize="small" /></InputAdornment> }}
           />
         </Box>
 
         {/* Panel trazador de ruta */}
         {ping1 && (
-          <Box sx={{ p: 1.5, bgcolor: '#f0f4ff', borderBottom: '2px solid #4363d8' }}>
-            <Typography variant="subtitle2" fontWeight={700} color="#4363d8" mb={1}>Trazador de ruta</Typography>
+          <Box sx={{ p: 1.5, bgcolor: 'var(--surface-3)', borderBottom: '2px solid #4363d8' }}>
+            <Typography variant="subtitle2" fontWeight={600} color="#4363d8" mb={1}>Trazador de ruta</Typography>
 
             <PingRow number="1" color="#4363d8" name={ping1.name} />
 
@@ -468,19 +468,19 @@ export default function Tracking() {
                 <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>Seleccionar Ping 2:</Typography>
                 <Stack direction="row" spacing={0.5}>
                   <button
-                    style={{ ...btnBase, flex: 1, background: ping2Mode === 'search' ? "#4363d8" : "#e8eaf6", color: ping2Mode === 'search' ? "white" : "#4363d8", fontSize: "11px", padding: "6px 4px" }}
+                    style={{ ...btnBase, flex: 1, background: ping2Mode === 'search' ? "#4363d8" : "var(--surface-4)", color: ping2Mode === 'search' ? "white" : "#4363d8", fontSize: "11px", padding: "6px 4px" }}
                     onClick={() => togglePing2Mode('search')}
                   >
                     Búsqueda
                   </button>
                   <button
-                    style={{ ...btnBase, flex: 1, background: ping2Mode === 'map' ? "#4363d8" : "#e8eaf6", color: ping2Mode === 'map' ? "white" : "#4363d8", fontSize: "11px", padding: "6px 4px" }}
+                    style={{ ...btnBase, flex: 1, background: ping2Mode === 'map' ? "#4363d8" : "var(--surface-4)", color: ping2Mode === 'map' ? "white" : "#4363d8", fontSize: "11px", padding: "6px 4px" }}
                     onClick={() => togglePing2Mode('map')}
                   >
                     {ping2Mode === 'map' ? "Clic mapa…" : "En el mapa"}
                   </button>
                   <button
-                    style={{ ...btnBase, flex: 1, background: ping2Mode === 'truck' ? "#4363d8" : "#e8eaf6", color: ping2Mode === 'truck' ? "white" : "#4363d8", fontSize: "11px", padding: "6px 4px" }}
+                    style={{ ...btnBase, flex: 1, background: ping2Mode === 'truck' ? "#4363d8" : "var(--surface-4)", color: ping2Mode === 'truck' ? "white" : "#4363d8", fontSize: "11px", padding: "6px 4px" }}
                     onClick={() => togglePing2Mode('truck')}
                   >
                     {ping2Mode === 'truck' ? "Eligiendo…" : "2° camión"}
@@ -508,7 +508,7 @@ export default function Tracking() {
                           </InputAdornment>
                         ) : null,
                       }}
-                      sx={{ bgcolor: 'white', borderRadius: 1 }}
+                      sx={{ bgcolor: 'var(--surface)', borderRadius: 1 }}
                     />
                     {ping2SearchResults.length > 0 && (
                       <Paper elevation={6} sx={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 20, maxHeight: 200, overflowY: 'auto', mt: 0.5, borderRadius: 1 }}>
@@ -518,12 +518,12 @@ export default function Tracking() {
                             onClick={() => selectSearchResult(result)}
                             sx={{
                               px: 1.5, py: 0.75, cursor: 'pointer',
-                              borderBottom: '1px solid #f1f5f9',
-                              '&:hover': { bgcolor: '#eef5ff' },
+                              borderBottom: '1px solid var(--line)',
+                              '&:hover': { bgcolor: 'var(--surface-3)' },
                               '&:last-child': { borderBottom: 'none' }
                             }}
                           >
-                            <Typography variant="caption" display="block" color="#1e293b" fontWeight={600} sx={{ lineHeight: 1.3, fontSize: '0.68rem' }}>
+                            <Typography variant="caption" display="block" color="var(--fg)" fontWeight={600} sx={{ lineHeight: 1.3, fontSize: '0.72rem' }}>
                               {result.display_name}
                             </Typography>
                           </Box>
@@ -539,15 +539,15 @@ export default function Tracking() {
               <button
                 onClick={traceRoute}
                 disabled={isTracing}
-                style={{ ...btnBase, width: "100%", padding: "8px", marginTop: "6px", fontSize: "13px", background: isTracing ? "#aaa" : "#3cb44b", color: "white", cursor: isTracing ? "default" : "pointer" }}
+                style={{ ...btnBase, width: "100%", padding: "8px", marginTop: "6px", fontSize: "13px", background: isTracing ? "var(--fg-subtle)" : "#3cb44b", color: "white", cursor: isTracing ? "default" : "pointer" }}
               >
                 {isTracing ? "Trazando…" : "Trazar ruta"}
               </button>
             )}
 
             {routeInfo && (
-              <Box sx={{ mt: 1, p: 1.5, bgcolor: 'white', borderRadius: 1, border: '1px solid #c5cae9' }}>
-                <Typography variant="caption" fontWeight={700} display="block" mb={0.5}>Resumen de ruta</Typography>
+              <Box sx={{ mt: 1, p: 1.5, bgcolor: 'var(--surface)', borderRadius: 1, border: '1px solid #c5cae9' }}>
+                <Typography variant="caption" fontWeight={600} display="block" mb={0.5}>Resumen de ruta</Typography>
                 <Typography variant="caption" display="block">Distancia: <strong>{routeInfo.distance} km</strong></Typography>
                 <Typography variant="caption" display="block">Duración estimada: <strong>{routeInfo.duration} min</strong></Typography>
               </Box>
@@ -555,7 +555,7 @@ export default function Tracking() {
 
             <button
               onClick={clearRoute}
-              style={{ ...btnBase, width: "100%", marginTop: "8px", background: "transparent", color: "#999", border: "1px solid #ddd", fontWeight: "normal" }}
+              style={{ ...btnBase, width: "100%", marginTop: "8px", background: "transparent", color: "var(--fg-subtle)", border: "1px solid var(--line-strong)", fontWeight: "normal" }}
             >
               Limpiar ruta
             </button>
@@ -563,7 +563,7 @@ export default function Tracking() {
         )}
 
         {ping2Mode && ping2Mode !== 'search' && (
-          <Box sx={{ px: 1.5, py: 1, bgcolor: '#fff8e1', borderBottom: '1px solid #ffe082' }}>
+          <Box sx={{ px: 1.5, py: 1, bgcolor: 'var(--c-fff8e1)', borderBottom: '1px solid #ffe082' }}>
             <Typography variant="caption" color="#7b5e00">
               {ping2Mode === 'map' ? "Haz clic en el mapa para colocar Ping 2" : "Haz clic en otro camión para usarlo como Ping 2"}
             </Typography>
@@ -582,17 +582,17 @@ export default function Tracking() {
                 key={truck.id} elevation={0} onClick={() => selectUnit(truck)}
                 sx={{
                   p: 1.5, mb: 1, cursor: "pointer", border: '1px solid',
-                  borderColor: isPing1 ? '#4363d8' : isPing2 ? '#e6194b' : isSelected ? '#3b82f6' : '#e2e8f0',
-                  bgcolor: isPing1 ? "#eef5ff" : isPing2 ? "#fff0f0" : isSelected ? "#eff6ff" : "white",
-                  transition: '0.2s', '&:hover': { borderColor: '#93c5fd' }
+                  borderColor: isPing1 ? '#4363d8' : isPing2 ? '#e6194b' : isSelected ? 'var(--blue-500)' : 'var(--line)',
+                  bgcolor: isPing1 ? "var(--surface-3)" : isPing2 ? "var(--surface-3)" : isSelected ? "var(--accion-suave)" : "var(--surface)",
+                  transition: '0.2s', '&:hover': { borderColor: 'var(--blue-300)' }
                 }}
               >
                 <Stack direction="row" alignItems="center" spacing={1.5}>
                   <Box sx={{ width: 6, height: 40, bgcolor: truck.color, borderRadius: 1 }} />
                   <Box sx={{ flexGrow: 1 }}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center">
-                      <Typography variant="subtitle2" fontWeight={800} color="#0f172a">{truck.name}</Typography>
-                      <Typography variant="caption" fontWeight={700} color={truck.speed > 0 ? '#10b981' : '#64748b'}>
+                      <Typography variant="subtitle2" fontWeight={650} color="var(--fg)">{truck.name}</Typography>
+                      <Typography variant="caption" fontWeight={600} color={truck.speed > 0 ? 'var(--emerald-500)' : 'var(--fg-subtle)'}>
                         {truck.speed > 0 ? `${truck.speed} km/h` : 'Detenido'}
                       </Typography>
                     </Stack>
@@ -603,10 +603,10 @@ export default function Tracking() {
 
                     {truck.truck_id && (
                       <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <LocalGasStationIcon sx={{ fontSize: 14, color: fuelPercent < 20 ? '#ef4444' : '#64748b' }} />
+                        <LocalGasStationIcon sx={{ fontSize: 14, color: fuelPercent < 20 ? 'var(--red-500)' : 'var(--fg-subtle)' }} />
                         <LinearProgress
                           variant="determinate" value={fuelPercent}
-                          sx={{ flexGrow: 1, height: 6, borderRadius: 3, bgcolor: '#e2e8f0', '& .MuiLinearProgress-bar': { bgcolor: fuelPercent < 20 ? '#ef4444' : '#10b981' } }}
+                          sx={{ flexGrow: 1, height: 6, borderRadius: 3, bgcolor: 'var(--surface-4)', '& .MuiLinearProgress-bar': { bgcolor: fuelPercent < 20 ? '#ef4444' : '#10b981' } }}
                         />
                       </Box>
                     )}
@@ -689,7 +689,7 @@ export default function Tracking() {
             }}>
               <Box sx={{ bgcolor: selected.color, p: { xs: 1.5, md: 2 }, color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <Box>
-                  <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: '1.2rem', md: '1.5rem' } }}>{selected.name}</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 650, fontSize: { xs: '1.2rem', md: '1.5rem' } }}>{selected.name}</Typography>
                   <Typography variant="caption" sx={{ opacity: 0.9 }}>Placa: {selected.placa}</Typography>
                 </Box>
 
@@ -709,33 +709,33 @@ export default function Tracking() {
               </Box>
 
               <Box sx={{ p: { xs: 1.5, md: 2 } }}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2, p: 1, bgcolor: '#f8fafc', borderRadius: 2, border: '1px dashed #cbd5e1' }}>
-                  <Typography variant="caption" fontWeight={700} color="#475569">
+                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2, p: 1, bgcolor: 'var(--surface-2)', borderRadius: 2, border: '1px dashed var(--line-strong)' }}>
+                  <Typography variant="caption" fontWeight={600} color="var(--fg-muted)">
                     {selected.trip_number ? `Viaje: #${selected.trip_number}` : 'Unidad Libre'}
                   </Typography>
                   {selected.trip_number && (
-                    <Chip label={selected.status} size="small" sx={{ height: 20, fontSize: '0.65rem', fontWeight: 800, color: 'white', bgcolor: getStatusColor(selected.status) }} />
+                    <Chip label={selected.status} size="small" sx={{ height: 20, fontSize: '0.72rem', fontWeight: 650, color: 'white', bgcolor: getStatusColor(selected.status) }} />
                   )}
                 </Stack>
 
                 {selected.current_stage_number && (
-                  <Box sx={{ mb: 2, p: 1.5, bgcolor: '#eff6ff', borderRadius: 2, border: '1px solid #bfdbfe' }}>
+                  <Box sx={{ mb: 2, p: 1.5, bgcolor: 'var(--blue-50)', borderRadius: 2, border: '1px solid var(--blue-200)' }}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5}>
-                       <Typography variant="caption" fontWeight={800} color="#1d4ed8">
+                       <Typography variant="caption" fontWeight={650} color="var(--blue-700)">
                           Etapa {selected.current_stage_number}
                        </Typography>
                        {selected.current_stop && (
-                          <Chip label="En ruta a parada" size="small" sx={{ height: 18, fontSize: '0.6rem', bgcolor: '#f59e0b', color: 'white', fontWeight: 'bold' }} />
+                          <Chip label="En ruta a parada" size="small" sx={{ height: 18, fontSize: '0.72rem', bgcolor: '#f59e0b', color: 'white', fontWeight: 650 }} />
                        )}
                     </Stack>
                     {/* El backend solo manda la parada inmediata pendiente (current_stop).
                         Mostramos siempre origen -> ese punto como el tramo activo; cuando
                         current_stop pasa a null, ya no quedan paradas y se muestra el destino final. */}
-                    <Typography variant="caption" display="block" color="#334155" fontWeight={600}>
+                    <Typography variant="caption" display="block" color="var(--fg-2)" fontWeight={600}>
                        {selected.current_origin} ➔ {selected.current_stop || selected.current_destination}
                     </Typography>
                     {selected.current_stop && (
-                       <Typography variant="caption" display="block" color="#64748b" sx={{ mt: 0.3 }}>
+                       <Typography variant="caption" display="block" color="var(--fg-subtle)" sx={{ mt: 0.3 }}>
                           Destino final: {selected.current_destination}
                        </Typography>
                     )}
@@ -743,11 +743,11 @@ export default function Tracking() {
                     {stageStopsLoading ? (
                         <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 1.5 }}>
                             <CircularProgress size={12} />
-                            <Typography variant="caption" color="#94a3b8">Cargando paradas...</Typography>
+                            <Typography variant="caption" color="var(--fg-subtle)">Cargando paradas...</Typography>
                         </Stack>
                     ) : stageStops.length > 0 && (
-                        <Stack spacing={0.6} sx={{ mt: 1.5, pt: 1, borderTop: '1px dashed #bfdbfe' }}>
-                            <Typography variant="caption" fontWeight={700} color="#1d4ed8">
+                        <Stack spacing={0.6} sx={{ mt: 1.5, pt: 1, borderTop: '1px dashed var(--blue-200)' }}>
+                            <Typography variant="caption" fontWeight={600} color="var(--blue-700)">
                                 Paradas Adicionales ({stageStops.filter(s => s.stopStatus === 'completed').length}/{stageStops.length} completadas)
                             </Typography>
                             {stageStops.map((stop, i) => {
@@ -756,17 +756,17 @@ export default function Tracking() {
                                 return (
                                     <Stack key={stop.stop_id || i} direction="row" alignItems="center" spacing={1}>
                                         {isCompleted ? (
-                                            <CheckCircleIcon sx={{ fontSize: 16, color: '#16a34a', flexShrink: 0 }} />
+                                            <CheckCircleIcon sx={{ fontSize: 16, color: 'var(--green-600)', flexShrink: 0 }} />
                                         ) : isCurrent ? (
-                                            <LocalShippingIcon sx={{ fontSize: 16, color: '#f59e0b', flexShrink: 0 }} />
+                                            <LocalShippingIcon sx={{ fontSize: 16, color: 'var(--amber-500)', flexShrink: 0 }} />
                                         ) : (
-                                            <RadioButtonUncheckedIcon sx={{ fontSize: 16, color: '#cbd5e1', flexShrink: 0 }} />
+                                            <RadioButtonUncheckedIcon sx={{ fontSize: 16, color: 'var(--fg-faint)', flexShrink: 0 }} />
                                         )}
                                         <Typography
                                             variant="caption"
                                             sx={{
                                                 flexGrow: 1,
-                                                color: isCompleted ? '#16a34a' : isCurrent ? '#b45309' : '#94a3b8',
+                                                color: isCompleted ? 'var(--green-600)' : isCurrent ? 'var(--amber-700)' : 'var(--fg-subtle)',
                                                 fontWeight: isCurrent ? 700 : 500,
                                                 textDecoration: isCompleted ? 'line-through' : 'none',
                                             }}
@@ -777,9 +777,9 @@ export default function Tracking() {
                                             label={isCompleted ? 'Completada' : isCurrent ? 'En curso' : 'Pendiente'}
                                             size="small"
                                             sx={{
-                                                height: 16, fontSize: '0.58rem', fontWeight: 700, px: 0.3,
-                                                bgcolor: isCompleted ? '#dcfce7' : isCurrent ? '#fef3c7' : '#f1f5f9',
-                                                color: isCompleted ? '#16a34a' : isCurrent ? '#b45309' : '#94a3b8',
+                                                height: 16, fontSize: '0.58rem', fontWeight: 600, px: 0.3,
+                                                bgcolor: isCompleted ? 'var(--green-100)' : isCurrent ? 'var(--amber-100)' : 'var(--surface-3)',
+                                                color: isCompleted ? 'var(--green-600)' : isCurrent ? 'var(--amber-700)' : 'var(--fg-subtle)',
                                             }}
                                         />
                                     </Stack>
@@ -792,18 +792,18 @@ export default function Tracking() {
 
                 <Stack spacing={1.5} sx={{ mb: 2 }}>
                   <Stack direction="row" spacing={1.5} alignItems="flex-start">
-                    <LocationOnIcon sx={{ color: '#ef4444', fontSize: 20, mt: 0.2 }} />
-                    <Typography variant="body2" color="#334155" fontWeight={600} lineHeight={1.3} sx={{ wordBreak: 'break-word' }}>
+                    <LocationOnIcon sx={{ color: 'var(--red-500)', fontSize: 20, mt: 0.2 }} />
+                    <Typography variant="body2" color="var(--fg-2)" fontWeight={600} lineHeight={1.3} sx={{ wordBreak: 'break-word' }}>
                       {selected.address}
                     </Typography>
                   </Stack>
                   <Stack direction="row" spacing={1.5} alignItems="center">
-                    <SpeedIcon sx={{ color: '#3b82f6', fontSize: 20 }} />
-                    <Typography variant="body2" color="#334155" fontWeight={700}>{selected.speed} km/h</Typography>
+                    <SpeedIcon sx={{ color: 'var(--blue-500)', fontSize: 20 }} />
+                    <Typography variant="body2" color="var(--fg-2)" fontWeight={600}>{selected.speed} km/h</Typography>
                   </Stack>
                   <Stack direction="row" spacing={1.5} alignItems="center">
-                    <AccessTimeIcon sx={{ color: '#94a3b8', fontSize: 20 }} />
-                    <Typography variant="caption" color="#64748b">
+                    <AccessTimeIcon sx={{ color: 'var(--fg-subtle)', fontSize: 20 }} />
+                    <Typography variant="caption" color="var(--fg-subtle)">
                       Últ. act: {selected.timestamp ? new Date(selected.timestamp * 1000).toLocaleTimeString() : '---'}
                     </Typography>
                   </Stack>
@@ -813,7 +813,7 @@ export default function Tracking() {
 
                 {selected.truck_id ? (
                   <Box>
-                    <Typography variant="subtitle2" fontWeight={800} color="#0f172a" mb={1} textAlign="center">
+                    <Typography variant="subtitle2" fontWeight={650} color="var(--fg)" mb={1} textAlign="center">
                       Niveles y Autonomía
                     </Typography>
 
@@ -827,37 +827,37 @@ export default function Tracking() {
 
                     <Box sx={{ mb: 1, px: 2 }}>
                       <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5}>
-                        <Typography variant="caption" fontWeight={700} color="text.secondary">Calibración Manual (Galones)</Typography>
+                        <Typography variant="caption" fontWeight={600} color="text.secondary">Calibración Manual (Galones)</Typography>
                         {fuelDirty && (
-                          <Button size="small" variant="contained" onClick={saveManualAdjustment} sx={{ minWidth: 50, py: 0, fontSize: '0.6rem', height: 20, bgcolor: '#0f172a' }}>
+                          <Button size="small" variant="contained" onClick={saveManualAdjustment} sx={{ minWidth: 50, py: 0, fontSize: '0.72rem', height: 20, bgcolor: 'var(--accion)' }}>
                             Guardar
                           </Button>
                         )}
                       </Stack>
                       <Slider
                         value={tempFuel} min={0} max={selected.tank_capacity || 200} onChange={handleSliderChange}
-                        size="small" sx={{ color: (tempFuel / selected.tank_capacity) < 0.2 ? '#ef4444' : '#3b82f6' }}
+                        size="small" sx={{ color: (tempFuel / selected.tank_capacity) < 0.2 ? 'var(--red-500)' : 'var(--blue-500)' }}
                       />
                     </Box>
 
-                    <Grid container spacing={1} sx={{ pt: 1, borderTop: '1px dashed #e2e8f0' }}>
-                      <Grid item xs={6} sx={{ textAlign: 'center', borderRight: '1px solid #e2e8f0' }}>
-                        <Typography variant="caption" color="#64748b" display="block" fontWeight={600}>Rendimiento</Typography>
-                        <Typography variant="h6" fontWeight={800} color="#3b82f6" sx={{ fontSize: { xs: '1rem', md: '1.25rem' } }}>
+                    <Grid container spacing={1} sx={{ pt: 1, borderTop: '1px dashed var(--line)' }}>
+                      <Grid size={{ xs: 6 }} sx={{ textAlign: 'center', borderRight: '1px solid var(--line)' }}>
+                        <Typography variant="caption" color="var(--fg-subtle)" display="block" fontWeight={600}>Rendimiento</Typography>
+                        <Typography variant="h6" fontWeight={650} color="var(--blue-500)" sx={{ fontSize: { xs: '1rem', md: '1.25rem' } }}>
                           {selected.avg_mpg > 0 ? Number(selected.avg_mpg).toFixed(2) : '--'} <span style={{ fontSize: '0.5em' }}>MPG</span>
                         </Typography>
                       </Grid>
-                      <Grid item xs={6} sx={{ textAlign: 'center' }}>
-                        <Typography variant="caption" color="#64748b" display="block" fontWeight={600}>Alcance</Typography>
-                        <Typography variant="h6" fontWeight={800} color="#10b981" sx={{ fontSize: { xs: '1rem', md: '1.25rem' } }}>
+                      <Grid size={{ xs: 6 }} sx={{ textAlign: 'center' }}>
+                        <Typography variant="caption" color="var(--fg-subtle)" display="block" fontWeight={600}>Alcance</Typography>
+                        <Typography variant="h6" fontWeight={650} color="var(--emerald-500)" sx={{ fontSize: { xs: '1rem', md: '1.25rem' } }}>
                           {selected.estimated_range > 0 ? Number(selected.estimated_range).toFixed(0) : '--'} <span style={{ fontSize: '0.5em' }}>mi</span>
                         </Typography>
                       </Grid>
                     </Grid>
                   </Box>
                 ) : (
-                  <Box sx={{ p: 1.5, textAlign: 'center', bgcolor: '#f1f5f9', borderRadius: 2 }}>
-                    <Typography variant="caption" color="#64748b" fontWeight={600}>
+                  <Box sx={{ p: 1.5, textAlign: 'center', bgcolor: 'var(--surface-3)', borderRadius: 2 }}>
+                    <Typography variant="caption" color="var(--fg-subtle)" fontWeight={600}>
                       Telemetría no disponible. Unidad no registrada internamente.
                     </Typography>
                   </Box>
@@ -876,7 +876,7 @@ export default function Tracking() {
                 '&:hover': { transform: 'scale(1.05)', opacity: 0.9 }
               }}
             >
-              <Typography variant="subtitle2" fontWeight={800} sx={{ mr: 1, fontSize: '0.9rem' }}>
+              <Typography variant="subtitle2" fontWeight={650} sx={{ mr: 1, fontSize: '0.9rem' }}>
                 {selected.name}
               </Typography>
               <KeyboardArrowUpIcon fontSize="small" />
@@ -903,11 +903,11 @@ function PingRow({ number, color, name }) {
       <Box sx={{
         width: 22, height: 22, borderRadius: '50%', bgcolor: color,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: 'white', fontSize: 12, fontWeight: 'bold', flexShrink: 0,
+        color: 'white', fontSize: 12, fontWeight: 650, flexShrink: 0,
       }}>
         {number}
       </Box>
-      <Typography variant="caption" color="#333">{name}</Typography>
+      <Typography variant="caption" color="var(--fg)">{name}</Typography>
     </Stack>
   );
 }

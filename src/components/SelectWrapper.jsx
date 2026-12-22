@@ -6,10 +6,10 @@ import { InputLabel, Box, Typography } from '@mui/material';
 const selectStyles = {
     control: (provided) => ({
         ...provided,
-        padding: '4px',
-        borderRadius: '5px',
+        padding: 0,
+        borderRadius: '6px',
         border: '1px solid var(--line-strong)',
-        fontSize: '16px',
+        fontSize: '0.8125rem',
         minHeight: '40px',
     }),
     menu: (provided) => ({
@@ -30,7 +30,7 @@ const SelectWrapper = ({ label, isCreatable, value, onChange, onCreateOption, op
 
     return (
         <Box sx={{ mb: 2 }}>
-            <InputLabel sx={{ fontWeight: 600, mb: 0.5, fontSize: '0.9rem', color: 'text.primary' }}>{label}</InputLabel>
+            <InputLabel sx={{ fontWeight: 600, mb: 0.5, fontSize: '0.75rem', color: 'text.secondary' }}>{label}</InputLabel>
             <Component
                 value={value}
                 onChange={onChange}

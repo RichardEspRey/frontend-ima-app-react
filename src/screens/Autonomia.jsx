@@ -11,7 +11,7 @@ import {
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
-const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
+const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
 
 const RENDIMIENTO = {
   bueno: { chip: CHIP_OK_SX, texto: 'var(--green-700)' },

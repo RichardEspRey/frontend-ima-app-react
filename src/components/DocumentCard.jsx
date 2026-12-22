@@ -22,7 +22,6 @@ const DocumentCard = ({ docKey, documento, getIconByFecha, abrirModalConDocument
                 height: '100%',
                 justifyContent: 'space-between',
                 minWidth: { xs: '200px', sm: '250px' },
-                borderLeft: doc?.vencimiento ? '4px solid var(--marca-texto)' : '4px solid var(--line-strong)',
             }}
         >
             <Box>

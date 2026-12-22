@@ -269,10 +269,10 @@ const DieselDetalle = () => {
                             )}
                         </TableCell>
                         <TableCell sx={CELL_STRONG_SX}>{row.trip_number}</TableCell>
-                        <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{row.odometro} mi</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{row.galones} gal</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                        <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.odometro} mi</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.galones} gal</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>
                             {money(row.monto)}
                         </TableCell>
                         <TableCell>

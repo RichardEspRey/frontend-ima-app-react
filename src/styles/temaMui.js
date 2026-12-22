@@ -16,7 +16,7 @@ const CLARO = {
 
 const OSCURO = {
   primary: { main: '#86abff', dark: '#6b97fb', light: '#a9c3ff', contrastText: '#0d131f' },
-  secondary: { main: '#a2aec0', contrastText: '#0d131f' },
+  secondary: { main: '#465268', contrastText: '#ffffff' },
   success: { main: '#5fcb80', dark: '#46b369', light: '#86dba0', contrastText: '#0d131f' },
   warning: { main: '#f3b550', dark: '#dc9c34', light: '#f8cd85', contrastText: '#0d131f' },
   error: { main: '#ff8f89', dark: '#ec7670', light: '#ffb3ae', contrastText: '#0d131f' },
@@ -155,7 +155,7 @@ export const temaMui = createTheme({
       styleOverrides: {
         root: { color: 'var(--fg-muted)' },
         selectLabel: { fontSize: '0.78rem' },
-        displayedRows: { fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' },
+        displayedRows: { fontSize: '0.78rem', fontVariantNumeric: 'lining-nums' },
         toolbar: { minHeight: 48 },
       },
     },

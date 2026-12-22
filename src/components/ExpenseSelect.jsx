@@ -5,10 +5,10 @@ import { Box, InputLabel } from '@mui/material';
 const customSelectStyles = {
     control: (provided) => ({
         ...provided,
-        padding: '4px',
+        padding: 0,
         borderRadius: '5px',
         border: '1px solid var(--line-strong)',
-        fontSize: '16px',
+        fontSize: '0.8125rem',
         minHeight: '40px',
     }),
     menu: (provided) => ({

@@ -181,7 +181,7 @@ const Inspeccion_final = () => {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
       {/* Título Principal  */}
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Inspecciones de Camiones

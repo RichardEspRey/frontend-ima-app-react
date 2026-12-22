@@ -244,37 +244,30 @@ const Finanzas = () => {
   };
 
   return (
-    <Paper sx={{ m: 2, p: 3, minHeight: '85vh' }}>
+    <Box>
       
       <Box sx={{ mb: 3 }}>
         <Typography variant="h4" fontWeight={650} color="text.primary">Administrador de Finanzas</Typography>
         <Typography variant="body2" color="text.secondary">Gestión de cobros y pagos de viajes</Typography>
       </Box>
 
-      <Paper elevation={0} variant="outlined" sx={{ mb: 4, borderRadius: 2, overflow: 'hidden' }}>
-        <Tabs 
-            value={tabValue} 
-            onChange={handleTabChange} 
-            variant="fullWidth" 
-            indicatorColor="primary"
-            textColor="primary"
-            sx={{ bgcolor: 'var(--surface-2)' }}
-        >
-            <Tab icon={<AccessTimeIcon />} label="Pendientes de Cobrar" iconPosition="start" sx={{ fontWeight: 600, py: 3 }} />
-            <Tab icon={<CheckCircleIcon />} label="Pagados / Histórico" iconPosition="start" sx={{ fontWeight: 600, py: 3 }} />
+      <Box sx={{ mb: 3, borderBottom: '1px solid var(--line)' }}>
+        <Tabs value={tabValue} onChange={handleTabChange}>
+            <Tab icon={<AccessTimeIcon />} label="Pendientes de Cobrar" iconPosition="start" />
+            <Tab icon={<CheckCircleIcon />} label="Pagados / Histórico" iconPosition="start" />
         </Tabs>
-      </Paper>
+      </Box>
 
       {!loading && tabValue === 0 && (
         <Box sx={{ mb: 4 }}>
-             <Typography variant="subtitle2" textTransform="uppercase" fontWeight={600} color="text.secondary" mb={2}>
-                Resumen de Pendientes
+             <Typography variant="subtitle1" fontWeight={600} color="text.primary" mb={1.5}>
+                Resumen de pendientes
              </Typography>
              <AlertSummaryCards globalCounts={globalAlertCounts} />
         </Box>
       )}
 
-      <Paper elevation={0} sx={{ p: 2, mb: 3, bgcolor: 'var(--surface-3)', borderRadius: 2, border: '1px solid var(--line)' }}>
+      <Paper elevation={0} sx={{ p: 2, mb: 3, bgcolor: 'var(--surface)', borderRadius: 2, border: '1px solid var(--line)' }}>
         <Grid container spacing={2} alignItems="center">
             
             <Grid size={{ xs: 12, sm: 6, md: 2 }}>
@@ -498,7 +491,7 @@ const Finanzas = () => {
         labelRowsPerPage="Filas:"
       />
       <DialogoFechaDePago etapa={porPagar?.etapa ?? null} onConfirmar={confirmarFechaDePago} onCancelar={() => setPorPagar(null)} />
-    </Paper>
+    </Box>
   );
 };
 

@@ -48,7 +48,7 @@ const FichaTooltip = ({ titulo, datos }) => (
   </div>
 );
 
-const CON_FICHA = 'w-fit cursor-help underline decoration-line-strong decoration-dotted underline-offset-4';
+const CON_FICHA = 'w-fit whitespace-nowrap cursor-help underline decoration-line-strong decoration-dotted underline-offset-4';
 
 export const TripRow = ({
   trip, isCompletedTab, onEdit, onFinalize, onAlmostOver, onReactivate, onSpecialEdit, isAdmin, canSpecialEdit, canManageInvoice, getDocumentUrl,

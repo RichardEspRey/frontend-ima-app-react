@@ -161,7 +161,7 @@ const ImaAdmin = () => {
 
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Documents Administrator IMA EXPRESS LCC
       </Typography>
@@ -177,7 +177,7 @@ const ImaAdmin = () => {
 
         <Grid container spacing={3}>
             {documentKeys.map(key => (
-                <Grid item xs={12} sm={6} md={3} lg={2} key={key}>
+                <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2 }} key={key}>
                     <DocumentCard
                         docKey={key}
                         documento={documentos}

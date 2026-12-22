@@ -133,9 +133,9 @@ const GastosDetalle = () => {
                 <TableRow key={row.id} hover>
                     <TableCell sx={CELL_MUTED_SX}>{idx + 1}</TableCell>
                     <TableCell sx={CELL_STRONG_SX}>{row.trip_number}</TableCell>
-                    <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
+                    <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
                     <TableCell sx={CELL_SX}>{row.tipo}</TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 600, color: 'var(--red-700)', fontVariantNumeric: 'tabular-nums' }}>
+                    <TableCell align="right" sx={{ fontWeight: 600, color: 'var(--red-700)', fontVariantNumeric: 'lining-nums' }}>
                         {money(row.monto)}
                     </TableCell>
                     <TableCell sx={CELL_SX}>{row.nombre}</TableCell>

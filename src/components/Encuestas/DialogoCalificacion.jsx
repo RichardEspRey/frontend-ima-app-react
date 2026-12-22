@@ -36,7 +36,7 @@ const ListaEvaluaciones = ({ perfil }) => (
               {e.encuestas.map(n => <Chip key={n} size="small" label={n} sx={CHIP_NEUTRO_SX} />)}
             </Stack>
           </TableCell>
-          <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+          <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' }}>
             {formatoCalificacion(e.obtenidos)} / {formatoCalificacion(e.posibles)}
           </TableCell>
           <TableCell align="right">
@@ -74,7 +74,7 @@ const ListaDeEje = ({ eje }) => (
               ))}
             </Stack>
           </TableCell>
-          <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+          <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' }}>
             <b>{formatoCalificacion(v.promedio)}</b> · {etiquetaRadar(v.promedio)}
           </TableCell>
         </TableRow>
@@ -116,7 +116,7 @@ const ListaIncompletas = ({ incompletas }) => (
                   {e.faltan.map(n => <Chip key={n} size="small" label={n} variant="outlined" color="warning" />)}
                 </Stack>
               </TableCell>
-              <TableCell align="right" sx={{ ...CELL_MUTED_SX, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+              <TableCell align="right" sx={{ ...CELL_MUTED_SX, fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' }}>
                 {formatoCalificacion(e.obtenidos)} / {formatoCalificacion(e.posibles)}
               </TableCell>
             </TableRow>
@@ -154,7 +154,7 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
         <Stack direction="row" alignItems="baseline" spacing={2} flexWrap="wrap">
           <Typography variant="h6" fontWeight={650} color="var(--fg)">{perfil?.sujeto || nombre}</Typography>
           {perfil?.calificacion !== null && perfil?.calificacion !== undefined && (
-            <Typography variant="h6" fontWeight={650} color="var(--fg)" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            <Typography variant="h6" fontWeight={650} color="var(--fg)" sx={{ fontVariantNumeric: 'lining-nums' }}>
               {formatoCalificacion(perfil.calificacion)} <Typography component="span" color="var(--fg-subtle)">/ {perfil.base}</Typography>
             </Typography>
           )}

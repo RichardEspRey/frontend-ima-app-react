@@ -5,7 +5,7 @@ import { Comentarios } from './piezasEtapa';
 const Millas = ({ nombre, valor }) => (
   <div className="flex-1 rounded-md bg-surface-2 px-3 py-2.5">
     <dt className="text-xs text-fg-subtle">{nombre}</dt>
-    <dd className="mt-0.5 text-lg font-semibold text-fg tabular-nums">
+    <dd className="mt-0.5 text-lg font-semibold text-fg">
       {valor || '0'} <span className="text-xs font-medium text-fg-subtle">mi</span>
     </dd>
   </div>

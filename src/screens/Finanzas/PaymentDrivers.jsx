@@ -492,7 +492,7 @@ const PaymentDrivers = () => {
                         </TableCell>
                       </>
                     ) : (
-                      <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{t.total_millas_cortas}</TableCell>
+                      <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{t.total_millas_cortas}</TableCell>
                     )}
 
                     <TableCell align="right">

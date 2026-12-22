@@ -3,7 +3,7 @@ import { ArrowBack as ArrowBackIcon } from '../ui/iconos';
 
 const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate }) => {
     return (
-        <Paper sx={{ p: 2, mb: 3, position: 'sticky', top: 10, zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: 3 }}>
+        <Paper sx={{ p: 2, mb: 3, position: 'sticky', top: { xs: -20, lg: -24 }, zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid var(--line)', boxShadow: 'var(--sombra-2)' }}>
             <Box>
                 <Typography variant="h5" fontWeight={600}>Editar Viaje #{formData.trip_number || tripId}</Typography>
                 

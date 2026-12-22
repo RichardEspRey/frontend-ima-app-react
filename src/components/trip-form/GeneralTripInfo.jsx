@@ -19,12 +19,12 @@ const GeneralTripInfo = ({
 }) => {
     return (
         <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" color="primary" gutterBottom fontWeight={600}>
+            <Typography variant="h6" color="text.primary" gutterBottom fontWeight={600}>
                 Información General
             </Typography>
 
             <Grid container spacing={2} alignItems="flex-end"> 
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                     <ToggleButtonGroup
                         color="primary"
                         value={tripMode}
@@ -38,7 +38,7 @@ const GeneralTripInfo = ({
                     </ToggleButtonGroup>
                 </Grid>
 
-                <Grid item xs={12} md={4}>
+                <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Trip Number
                     </Typography>
@@ -56,7 +56,7 @@ const GeneralTripInfo = ({
                     />
                 </Grid>
 
-                <Grid item xs={12} md={4}>
+                <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Fecha de Regreso
                     </Typography>
@@ -73,7 +73,7 @@ const GeneralTripInfo = ({
                     </div>
                 </Grid>
 
-                <Grid item xs={12} md={4}>
+                <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Driver Principal
                     </Typography>
@@ -94,7 +94,7 @@ const GeneralTripInfo = ({
                 </Grid>
 
                 {tripMode === 'team' && (
-                    <Grid item xs={12} md={4}>
+                    <Grid size={{ xs: 12, md: 4 }}>
                         <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                             Segundo Driver
                         </Typography>
@@ -114,7 +114,7 @@ const GeneralTripInfo = ({
                     </Grid>
                 )}
 
-                <Grid item xs={12} md={4}>
+                <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Camión (Truck)
                     </Typography>
@@ -138,7 +138,7 @@ const GeneralTripInfo = ({
             <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed var(--line)' }}>
                 <Typography variant="subtitle2" gutterBottom>Configuración de Caja (Trailer)</Typography>
                 <Grid container spacing={2} alignItems="center">
-                    <Grid item>
+                    <Grid>
                         <ToggleButtonGroup
                             value={trailerType}
                             exclusive
@@ -151,7 +151,7 @@ const GeneralTripInfo = ({
                         </ToggleButtonGroup>
                     </Grid>
                     
-                    <Grid item xs={12} md={6}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         {trailerType === 'interna' ? (
                             <Select
                                 value={formData.caja_id ? { value: formData.caja_id, label: formData.caja_no_caja || `ID: ${formData.caja_id}` } : null}

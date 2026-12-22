@@ -260,9 +260,9 @@ const DieselAdmin = () => {
               slice.map((row) => (
                 <TableRow key={row.trip_id} hover>
                   <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{row.nomenclatura || row.trip_number}</TableCell>
-                  <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
-                  <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{row.total_galones.toFixed(2)} gal</TableCell>
-                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{money(row.total_monto)}</TableCell>
+                  <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
+                  <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.total_galones.toFixed(2)} gal</TableCell>
+                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>{money(row.total_monto)}</TableCell>
                   <TableCell sx={CELL_SX}>{row.nombre}</TableCell>
                   <TableCell align="center">
                     <Contador valor={row.state_pending_count} titulo={`Faltan ${row.state_pending_count} estados`} sx={CHIP_DANGER_SX} />

@@ -481,7 +481,7 @@ const TripFormNew = ({
 
                 <Grid container spacing={4}>
                     {/* Columna 1: Driver Principal / Segundo Driver / Truck */}
-                    <Grid item xs={12} md={4}>
+                    <Grid size={{ xs: 12, md: 4 }}>
                         <SelectWrapper
                             label="Driver Principal:"
                             isCreatable={false}
@@ -517,7 +517,7 @@ const TripFormNew = ({
                     </Grid>
 
                     {/* Columna 2: Tipo de Viaje / Selector de Modo */}
-                    <Grid item xs={12} md={4}>
+                    <Grid size={{ xs: 12, md: 4 }}>
                         <InputLabel sx={{ fontWeight: 600, mb: 0.5, color: 'text.primary' }}>Tipo de Viaje:</InputLabel>
                         <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
                             <Button variant={tripMode === 'individual' ? 'contained' : 'outlined'} size="small" onClick={() => handleTripModeChange('individual')}>Viaje Individual</Button>
@@ -526,7 +526,7 @@ const TripFormNew = ({
                     </Grid>
 
                     {/* Columna 3: Tipo de Trailer / Selector de Caja */}
-                    <Grid item xs={12} md={4}>
+                    <Grid size={{ xs: 12, md: 4 }}>
                         <InputLabel sx={{ fontWeight: 600, mb: 0.5, color: 'text.primary' }}>Tipo de Trailer:</InputLabel>
                         <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
                             <Button variant={trailerType === 'interna' ? 'contained' : 'outlined'} size="small" onClick={() => handleTrailerTypeChange('interna')}>Caja Interna</Button>
@@ -584,7 +584,7 @@ const TripFormNew = ({
 
                         <Grid container spacing={3}>
                             {/* Fila 1: Compañía, Dirección, CI */}
-                            <Grid item xs={12} md={4}>
+                            <Grid size={{ xs: 12, md: 4 }}>
                                 <SelectWrapper
                                     label="Company:" isCreatable
                                     value={companyOptions.find(c => c.value === etapa.company_id) || null}
@@ -595,7 +595,7 @@ const TripFormNew = ({
                                     formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={4}>
+                            <Grid size={{ xs: 12, md: 4 }}>
                                 <SelectWrapper
                                     label="Travel Direction:" isCreatable={false}
                                     value={etapa.travel_direction ? { value: etapa.travel_direction, label: etapa.travel_direction } : null}
@@ -604,12 +604,12 @@ const TripFormNew = ({
                                     placeholder="Seleccionar Dirección"
                                 />
                             </Grid>
-                            <Grid item xs={12} md={4}>
+                            <Grid size={{ xs: 12, md: 4 }}>
                                 <TextField fullWidth size="small" label="CI Number:" value={etapa.ci_number} onChange={(e) => handleEtapaChange(index, 'ci_number', e.target.value)} />
                             </Grid>
 
                             {/* Fila 2: Bodegas Origen/Destino */}
-                            <Grid item xs={12} md={6}>
+                            <Grid size={{ xs: 12, md: 6 }}>
                                 <SelectWrapper
                                     label="Origin Warehouse:" isCreatable
                                     value={warehouseOptions.find(w => w.value === etapa.warehouse_origin_id) || null}
@@ -620,7 +620,7 @@ const TripFormNew = ({
                                     formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={6}>
+                            <Grid size={{ xs: 12, md: 6 }}>
                                 <SelectWrapper
                                     label="Destination Warehouse:" isCreatable
                                     value={warehouseOptions.find(w => w.value === etapa.warehouse_destination_id) || null}
@@ -633,60 +633,60 @@ const TripFormNew = ({
                             </Grid>
 
                             {/* Fila 3: Origen/Destino (Ciudad/Zip) */}
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <TextField fullWidth size="small" label="Origin City/State:" value={etapa.origin} onChange={(e) => handleEtapaChange(index, 'origin', e.target.value)} />
                             </Grid>
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <TextField fullWidth size="small" label="Destination City/State:" value={etapa.destination} onChange={(e) => handleEtapaChange(index, 'destination', e.target.value)} />
                             </Grid>
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <TextField fullWidth size="small" label="Zip Code Origin:" value={etapa.zip_code_origin} onChange={(e) => handleEtapaChange(index, 'zip_code_origin', e.target.value)} />
                             </Grid>
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <TextField fullWidth size="small" label="Zip Code Destination:" value={etapa.zip_code_destination} onChange={(e) => handleEtapaChange(index, 'zip_code_destination', e.target.value)} />
                             </Grid>
 
                             {/* Fila 4: Fechas */}
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <InputLabel sx={{ fontWeight: 600, mb: 0.5, fontSize: '0.9rem' }}>Loading Date:</InputLabel>
                                 <DatePicker
                                     selected={etapa.loading_date} onChange={(date) => handleEtapaChange(index, 'loading_date', date)}
                                     dateFormat="dd/MM/yyyy" placeholderText="Fecha Carga" className="form-input date-picker-full-width" isClearable
                                 />
                             </Grid>
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <InputLabel sx={{ fontWeight: 600, mb: 0.5, fontSize: '0.9rem' }}>Delivery Date:</InputLabel>
                                 <DatePicker
                                     selected={etapa.delivery_date} onChange={(date) => handleEtapaChange(index, 'delivery_date', date)}
                                     dateFormat="dd/MM/yyyy" placeholderText="Fecha Entrega" className="form-input date-picker-full-width" isClearable
                                 />
                             </Grid>
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <TextField fullWidth size="small" label="Cita Entrega (Hora):" value={etapa.time_of_delivery || ''} onChange={(e) => handleEtapaChange(index, 'time_of_delivery', e.target.value)} />
                             </Grid>
 
                             {/* Fila 5: Rates / Millas */}
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <TextField fullWidth size="small" type="number" label="Rate Tarifa:" value={etapa.rate_tarifa} onChange={(e) => handleEtapaChange(index, 'rate_tarifa', e.target.value)} />
                             </Grid>
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <TextField fullWidth size="small" type="number" label="Millas PC Miller Cortas:" value={etapa.millas_pcmiller} onChange={(e) => handleEtapaChange(index, 'millas_pcmiller', e.target.value)} />
                             </Grid>
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <TextField fullWidth size="small" type="number" label="Millas PC Miller Practicas:" value={etapa.millas_pcmiller_practicas} onChange={(e) => handleEtapaChange(index, 'millas_pcmiller_practicas', e.target.value)} />
                             </Grid>
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{ xs: 12, md: 3 }}>
                                 <TextField fullWidth size="small" multiline rows={3} label="Comments:" value={etapa.comments} onChange={(e) => handleEtapaChange(index, 'comments', e.target.value)} />
                             </Grid>
 
                             {/* Fila 6: Documentos */}
-                            <Grid item xs={12}>
+                            <Grid size={{ xs: 12 }}>
                                 <Typography variant="subtitle1" fontWeight={600} sx={{ mt: 2, mb: 1, borderTop: '1px dashed var(--line-strong)', pt: 1 }}>
                                     Documentos de Etapa
                                 </Typography>
                             </Grid>
 
-                            <Grid item xs={12}>
+                            <Grid size={{ xs: 12 }}>
                                 <Stack direction="row" spacing={3} sx={{ flexWrap: 'wrap' }}>
                                     {/* Mapeo de Documentos NormalTrip/BorderCrossing */}
                                     {etapa.stageType === 'normalTrip' && (

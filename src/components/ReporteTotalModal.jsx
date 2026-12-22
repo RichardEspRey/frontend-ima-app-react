@@ -47,7 +47,7 @@ function Fila({ concepto, detalle, total, bold, sangria, zebra, expandible, abie
         py: 0.4,
         px: 1,
         fontSize: '0.85rem',
-        fontWeight: 650 ? 700 : 400,
+        fontWeight: bold ? 650 : 400,
         borderBottom: '1px solid #fff',
         bgcolor: zebra ? COLOR_FILA_B : COLOR_FILA_A,
     };

@@ -70,7 +70,7 @@ const Insignias = ({ counts }) => {
         <span className="ml-auto flex shrink-0 items-center gap-1">
             {insignias.map((insignia) => (
                 <Tooltip key={insignia.titulo} texto={insignia.titulo} lado="right">
-                    <span className="flex h-5 min-w-5 items-center justify-center gap-1 rounded-[5px] bg-sidebar-3 px-1.5 text-2xs font-semibold text-sidebar-fg-fuerte tabular-nums">
+                    <span className="flex h-5 min-w-5 items-center justify-center gap-1 rounded-[5px] bg-sidebar-3 px-1.5 text-2xs font-semibold text-sidebar-fg-fuerte">
                         <span className="size-1.5 rounded-full" style={{ backgroundColor: insignia.color }} />
                         {insignia.valor}
                     </span>

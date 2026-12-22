@@ -244,7 +244,7 @@ const ImaScreen = () => {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Document Upload IMA EXPRESS LCC
       </Typography>
@@ -260,7 +260,7 @@ const ImaScreen = () => {
 
         <Grid container spacing={4}>
             {/* Columna 1: USA Documents */}
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     USA Documents
                 </Typography>
@@ -275,7 +275,7 @@ const ImaScreen = () => {
             </Grid>
 
             {/* Columna 2: MEX Documents */}
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     MEX Documents
                 </Typography>

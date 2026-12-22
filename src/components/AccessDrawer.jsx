@@ -211,7 +211,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                     py: 1,
                     cursor: hasSubItems ? 'pointer' : 'default',
                     bgcolor: isAllowed ? 'rgba(25, 118, 210, 0.04)' : 'transparent',
-                    borderLeft: isAllowed ? '4px solid var(--marca-texto)' : '4px solid transparent',
+                    borderLeft: 'none',
                     opacity: existInDB && isParentAllowed ? 1 : 0.6,
                     transition: 'all 0.2s'
                 }}
@@ -366,10 +366,10 @@ const AccessDrawer = ({
                 sx: { width: { xs: '100%', sm: 450 }, padding: 0, display: 'flex', flexDirection: 'column' }
             }}
         >
-            <Box sx={{ p: 3, bgcolor: 'var(--sidebar)', color: 'white', flexShrink: 0 }}>
+            <Box sx={{ p: 3, bgcolor: 'var(--surface)', color: 'var(--fg)', borderBottom: '1px solid var(--line)', flexShrink: 0 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                     <Stack direction="row" spacing={2} alignItems="center">
-                        <Avatar sx={{ bgcolor: 'rgba(255,255,255,0.12)', color: 'white', fontWeight: 650 }}>
+                        <Avatar sx={{ bgcolor: 'var(--accion-suave)', color: 'var(--marca-texto)', fontWeight: 650 }}>
                             {getInitials(user.name)}
                         </Avatar>
                         <Box>
@@ -383,7 +383,7 @@ const AccessDrawer = ({
                                 <Chip
                                     label={nombreDeRol(user.type)}
                                     size="small"
-                                    sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none' }}
+                                    sx={{ bgcolor: 'var(--surface-3)', color: 'var(--fg-2)', border: 'none' }}
                                 />
                                 {!estaActivo(user) && (
                                     <Chip label="Dado de baja" size="small" sx={{ bgcolor: 'var(--red-200)', color: 'var(--red-800)', fontWeight: 600, border: 'none' }} />
@@ -391,7 +391,7 @@ const AccessDrawer = ({
                             </Stack>
                         </Box>
                     </Stack>
-                    <IconButton onClick={handleClose} sx={{ color: 'white' }}>
+                    <IconButton onClick={handleClose} sx={{ color: 'var(--fg-subtle)' }}>
                         <CloseIcon />
                     </IconButton>
                 </Stack>

@@ -446,7 +446,7 @@ const ProfileAccessManager = () => {
                         
                         {/* Panel Izquierdo: Lista y Edición de Equipos */}
                         <Box sx={{ width: { xs: '100%', sm: '40%' }, backgroundColor: 'var(--surface)', p: 2, borderRadius: 2, boxShadow: '0 2px 10px rgba(0,0,0,0.05)' }}>
-                            <Typography variant="subtitle1" fontWeight={650} mb={2} color="primary">
+                            <Typography variant="subtitle1" fontWeight={650} mb={2} color="text.primary">
                                 {editingTeamId ? '✏️ Editar Equipo' : '➕ Crear Equipo'}
                             </Typography>
                             <Stack spacing={1.5} mb={3}>

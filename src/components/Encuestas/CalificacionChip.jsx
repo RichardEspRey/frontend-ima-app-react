@@ -22,7 +22,7 @@ const CalificacionChip = ({ calificacion, evaluaciones, base = BASE_CALIFICACION
       label={hay ? `${formatoCalificacion(calificacion)}${evaluaciones ? ` (${evaluaciones})` : ''}` : 'Sin calificar'}
       onClick={clicable ? onClick : undefined}
       sx={{
-        bgcolor: c.bg, color: c.fg, border: `1px solid ${c.borde}`, fontWeight: 600, fontVariantNumeric: 'tabular-nums',
+        bgcolor: c.bg, color: c.fg, border: `1px solid ${c.borde}`, fontWeight: 600, fontVariantNumeric: 'lining-nums',
         cursor: clicable ? 'pointer' : 'default',
         '&:hover': clicable ? { filter: 'brightness(0.96)' } : undefined,
       }}

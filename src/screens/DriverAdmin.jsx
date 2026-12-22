@@ -286,7 +286,7 @@ const DriverAdmin = () => {
 
       {/* MODAL DE BAJAS A AGREGAR ANTES DE CERRAR EL BOX PRINCIPAL */}
       <Dialog open={openBajaModal} onClose={() => setOpenBajaModal(false)} maxWidth="sm" fullWidth>
-          <DialogTitle sx={{ fontWeight: 650, bgcolor: 'var(--sidebar)', color: 'white' }}>
+          <DialogTitle sx={{ fontWeight: 650, bgcolor: 'var(--surface)', color: 'var(--fg)', borderBottom: '1px solid var(--line)' }}>
               Dar de baja a conductor
           </DialogTitle>
           <DialogContent sx={{ mt: 2 }}>

@@ -130,7 +130,7 @@ const Indicador = ({ etiqueta, valor, detalle, cambio, subirEsBueno }) => {
   return (
     <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: '1px solid var(--line)' }}>
       <Typography sx={{ ...SECTION_LABEL_SX }}>{etiqueta}</Typography>
-      <Typography sx={{ fontSize: '1.75rem', fontWeight: 650, color: 'var(--fg)', lineHeight: 1.2, mt: 0.75, fontVariantNumeric: 'tabular-nums' }}>
+      <Typography sx={{ fontSize: '1.75rem', fontWeight: 650, color: 'var(--fg)', lineHeight: 1.2, mt: 0.75, fontVariantNumeric: 'lining-nums' }}>
         {valor}
       </Typography>
       <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.5, minHeight: 20 }}>
@@ -354,14 +354,14 @@ export default function Reports() {
                   {[...dieselMeses].reverse().map((m) => (
                     <TableRow key={m.periodo} hover>
                       <TableCell sx={{ color: 'var(--fg)', fontWeight: 600, textTransform: 'capitalize' }}>{m.etiqueta}</TableCell>
-                      <TableCell align="right" sx={{ color: 'var(--fg-2)', fontVariantNumeric: 'tabular-nums' }}>{numero(m.galones, 2)}</TableCell>
-                      <TableCell align="right" sx={{ color: 'var(--fg-2)', fontVariantNumeric: 'tabular-nums' }}>{dinero(m.monto, 2)}</TableCell>
-                      <TableCell align="right" sx={{ color: 'var(--fg-2)', fontVariantNumeric: 'tabular-nums' }}>{dinero(m.fleetone, 2)}</TableCell>
-                      <TableCell align="right" sx={{ color: 'var(--fg)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{dinero(m.precio, 2)}</TableCell>
+                      <TableCell align="right" sx={{ color: 'var(--fg-2)', fontVariantNumeric: 'lining-nums' }}>{numero(m.galones, 2)}</TableCell>
+                      <TableCell align="right" sx={{ color: 'var(--fg-2)', fontVariantNumeric: 'lining-nums' }}>{dinero(m.monto, 2)}</TableCell>
+                      <TableCell align="right" sx={{ color: 'var(--fg-2)', fontVariantNumeric: 'lining-nums' }}>{dinero(m.fleetone, 2)}</TableCell>
+                      <TableCell align="right" sx={{ color: 'var(--fg)', fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>{dinero(m.precio, 2)}</TableCell>
                     </TableRow>
                   ))}
                   {dieselMeses.length > 0 && (
-                    <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'tabular-nums' } }}>
+                    <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'lining-nums' } }}>
                       <TableCell>Total</TableCell>
                       <TableCell align="right">{numero(totalGalones, 2)}</TableCell>
                       <TableCell align="right">{dinero(totalMonto, 2)}</TableCell>

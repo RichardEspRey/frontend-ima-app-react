@@ -304,7 +304,7 @@ const TicketPayment = () => {
         
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3} pb={2} borderBottom="1px solid var(--line)">
             <Box>
-                <Typography variant="h4" fontWeight={650} color="primary.main">Ticket de Pago</Typography>
+                <Typography variant="h4" fontWeight={650} color="text.primary">Ticket de Pago</Typography>
                 <Typography variant="body2" color="text.secondary">ID Transacción: {trip_id}</Typography>
             </Box>
             <Box textAlign="right">
@@ -330,7 +330,7 @@ const TicketPayment = () => {
         <Divider sx={{ mb: 4 }} />
 
         <Grid container spacing={4}>
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
                 <TicketDeductions 
                     avances={avances}
                     handleAvanceChange={handleAvanceChange}
@@ -343,10 +343,10 @@ const TicketPayment = () => {
                 />
             </Grid>
 
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
                 <Grid container spacing={3}> 
 
-                    <Grid item xs={12} sm={6}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                         <TicketSummary 
                             totalMillasAjustadas={totalMillasAjustadas}
                             customRate={customRate}
@@ -356,7 +356,7 @@ const TicketPayment = () => {
                         />
                     </Grid>
                     
-                    <Grid item xs={12} sm={6}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                         <Stack spacing={2} sx={{ height: '100%' }}>
                             <Paper elevation={0} sx={{ p: 2, bgcolor: 'var(--surface-2)', border: '1px dashed var(--line-strong)', borderRadius: 2 }}>
                                 <Typography variant="caption" fontWeight={600} color="text.secondary" gutterBottom sx={{ mb: 1.5, display: 'block' }}>

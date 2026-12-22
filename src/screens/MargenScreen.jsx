@@ -169,7 +169,7 @@ const MargenScreen = () => {
   );
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 1 }}>
         Reporte de Margen de Utilidad
       </Typography>

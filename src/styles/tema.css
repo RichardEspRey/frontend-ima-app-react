@@ -58,7 +58,7 @@
   --fg: #10192b;
   --fg-2: #333f52;
   --fg-muted: #4f5b6e;
-  --fg-subtle: #657084;
+  --fg-subtle: #616c80;
   --fg-faint: #a3adbc;
 
   --accion: #1554e3;
@@ -632,6 +632,21 @@ div.swal2-popup.swal2-toast {
   font-size: 0.8125rem;
 }
 
+.react-datepicker-wrapper {
+  width: 100%;
+}
+
+.react-datepicker__input-container input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: 40px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  color: var(--fg);
+  background-color: var(--surface);
+}
+
 .react-datepicker-popper {
   z-index: 1400 !important;
 }
@@ -728,4 +743,32 @@ div.swal2-popup.swal2-toast {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+[class*="-control"][class^="css-"],
+[class*="-menu"][class^="css-"]:not([class*="Mui"]) {
+  background-color: var(--surface) !important;
+  border-color: var(--line-strong) !important;
+}
+
+[class*="-control"][class^="css-"]:focus-within {
+  border-color: var(--marca-texto) !important;
+  box-shadow: 0 0 0 3px var(--anillo) !important;
+}
+
+[class^="css-"][class$="-singleValue"],
+[class^="css-"][class*="-Input"]:not([class*="Mui"]) {
+  color: var(--fg) !important;
+}
+
+[class^="css-"][class$="-placeholder"]:not([class*="Mui"]) {
+  color: var(--fg-subtle) !important;
+}
+
+[class^="css-"][class$="-indicatorSeparator"] {
+  background-color: var(--line) !important;
+}
+
+[class^="css-"][class$="-option"]:not([class*="Mui"]):not([aria-selected="true"]) {
+  color: var(--fg-2) !important;
 }

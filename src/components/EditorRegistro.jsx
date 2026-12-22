@@ -72,7 +72,7 @@ export const ResumenRegistro = ({ datos }) => (
             variant={destacado ? 'h6' : 'body1'}
             fontWeight={destacado ? 650 : 600}
             color={destacado ? 'var(--fg)' : 'var(--fg-2)'}
-            sx={{ mt: 0.25, fontVariantNumeric: 'tabular-nums' }}
+            sx={{ mt: 0.25, fontVariantNumeric: 'lining-nums' }}
           >
             {valor || '—'}
           </Typography>

@@ -10,7 +10,7 @@ const TripStageItem = (props) => {
     const isEmpty = etapa.stageType === 'emptyMileage';
 
     return (
-        <Paper elevation={2} sx={{ overflow: 'hidden', borderLeft: `6px solid ${isEmpty ? '#757575' : '#ff9800'}` }}>
+        <Paper elevation={0} sx={{ overflow: 'hidden', border: '1px solid var(--line)' }}>
             
             <Box sx={{ bgcolor: isEmpty ? 'var(--surface-4)' : 'var(--c-fff3e0)', px: 2, py: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Stack direction="row" spacing={1} alignItems="center">

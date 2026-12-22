@@ -155,7 +155,7 @@ const TruckScreen = () => {
 
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
 
       {/* Título Principal */}
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
@@ -173,7 +173,7 @@ const TruckScreen = () => {
 
         <Grid container spacing={4}>
           
-            <Grid item xs={12} md={4} 
+            <Grid size={{ xs: 12, md: 4 }} 
                 // 🚨 AÑADIMOS ESTOS ESTILOS PARA FORZAR LA FLEXIBILIDAD Y MINIMIZAR EL ANCHO 🚨
                 sx={{ 
                     display: 'flex', 
@@ -195,7 +195,7 @@ const TruckScreen = () => {
                 <TextField label="Numero de VIN" fullWidth size="small" sx={{ mb: 2 }} value={formData.Numero} onChange={(e) => handleInputChange('Numero', e.target.value)} />
             </Grid>
               
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Registros USA
                 </Typography>
@@ -213,7 +213,7 @@ const TruckScreen = () => {
                 <TextField label="Laredo TAG" fullWidth size="small" sx={{ mb: 2, mt: 2 }} value={formData.Tag} onChange={(e) => handleInputChange('Tag', e.target.value)} />
             </Grid>
             
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Registros MEX
                 </Typography>

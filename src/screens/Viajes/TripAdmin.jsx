@@ -900,7 +900,7 @@ const TripAdmin = () => {
                         >
                             <FunnelSimpleIcon />{showFilters ? 'Ocultar filtros' : 'Mostrar filtros'}
                             {activeFilterCount > 0 && (
-                                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded bg-accion px-1 text-2xs font-semibold text-white tabular-nums">{activeFilterCount}</span>
+                                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded bg-accion px-1 text-2xs font-semibold text-white">{activeFilterCount}</span>
                             )}
                         </Button>
 
