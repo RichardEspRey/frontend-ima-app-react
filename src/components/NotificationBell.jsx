@@ -43,13 +43,7 @@ import { useAvisosDerivados } from "../hooks/useAvisosDerivados";
 import { guardarNomenclaturas, leerNomenclaturas } from "../utils/nomenclaturasGuardadas";
 import { useViajesFiltrosStore } from "../store/useViajesFiltrosStore";
 import { useAvisosStore } from "../store/useAvisosStore";
-import {
-  EVENTO_NOTIFICACIONES_LOCALES,
-  guardarIds,
-  leerIds,
-  llaveLeidas as seenKey,
-  llaveOcultas as hiddenKey,
-} from "../utils/notificacionesLocales";
+import { useEstadoAvisos } from "../hooks/useEstadoAvisos";
 
 const LISTA_MS = 5 * 60 * 1000;
 const SUSCRIPTORES_MS = 5 * 60 * 1000;
@@ -117,19 +111,9 @@ const NotificationBell = () => {
   const conocidas = useRef(null);
   const [nomenclaturas, setNomenclaturas] = useState(() => leerNomenclaturas());
   const pedidas = useRef(new Set(Object.keys(nomenclaturas)));
-  const [seenIds, setSeenIds] = useState(() => leerIds(seenKey(user?.id)));
-  const [ocultas, setOcultas] = useState(() => leerIds(hiddenKey(user?.id)));
+  const { leidas: seenIds, ocultas, marcarLeidas, quitar, devolver } = useEstadoAvisos(user?.id);
 
   const open = Boolean(anchorEl);
-
-  useEffect(() => {
-    const releer = () => {
-      setSeenIds(leerIds(seenKey(user?.id)));
-      setOcultas(leerIds(hiddenKey(user?.id)));
-    };
-    window.addEventListener(EVENTO_NOTIFICACIONES_LOCALES, releer);
-    return () => window.removeEventListener(EVENTO_NOTIFICACIONES_LOCALES, releer);
-  }, [user?.id]);
 
   const fetchNotifications = async () => {
     if (!user?.id) return;
@@ -206,7 +190,7 @@ const NotificationBell = () => {
   const todas = useMemo(
     () =>
       [...notifications, ...inspecciones, ...derivados]
-        .filter((n) => !ocultas.has(n.id))
+        .filter((n) => !ocultas.has(String(n.id)))
         .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))),
     [notifications, inspecciones, derivados, ocultas]
   );
@@ -270,7 +254,7 @@ const NotificationBell = () => {
     });
   }, [notifications, apiHost]);
 
-  const unreadCount = todas.filter((n) => !seenIds.has(n.id)).length;
+  const unreadCount = todas.filter((n) => !seenIds.has(String(n.id))).length;
 
   useEffect(() => {
     const presentadas = todas.map((n) => ({
@@ -278,7 +262,7 @@ const NotificationBell = () => {
       id: n.id,
       tipo: n.tipo || "bl",
       created_at: n.created_at,
-      leida: seenIds.has(n.id),
+      leida: seenIds.has(String(n.id)),
     }));
     useAvisosStore.getState().publicar(presentadas, (aviso) => abrir(aviso, aviso.destino));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -293,45 +277,18 @@ const NotificationBell = () => {
     setAnchorEl(null);
   };
 
-  const marcarLeida = (n) => {
-    const updated = new Set(seenIds);
-    updated.add(n.id);
-    setSeenIds(updated);
-    guardarIds(seenKey(user?.id), updated);
-  };
+  const marcarLeida = (n) => marcarLeidas([n.id]);
 
-  const ocultar = (n) => {
-    const updated = new Set(ocultas);
-    updated.add(n.id);
-    setOcultas(updated);
-    guardarIds(hiddenKey(user?.id), updated);
-  };
+  const ocultar = (n) => quitar([n.id]);
 
-  const leidas = todas.filter((n) => seenIds.has(n.id));
+  const leidas = todas.filter((n) => seenIds.has(String(n.id)));
 
-  const marcarTodasLeidas = () => {
-    const updated = new Set(seenIds);
-    todas.forEach((n) => updated.add(n.id));
-    setSeenIds(updated);
-    guardarIds(seenKey(user?.id), updated);
-  };
-
-  const devolverOcultas = (ids) => {
-    setOcultas((previas) => {
-      const updated = new Set(previas);
-      ids.forEach((id) => updated.delete(id));
-      guardarIds(hiddenKey(user?.id), updated);
-      return updated;
-    });
-  };
+  const marcarTodasLeidas = () => marcarLeidas(todas.map((n) => n.id));
 
   const limpiarLeidas = () => {
     const ids = leidas.map((n) => n.id);
     if (ids.length === 0) return;
-    const updated = new Set(ocultas);
-    ids.forEach((id) => updated.add(id));
-    setOcultas(updated);
-    guardarIds(hiddenKey(user?.id), updated);
+    quitar(ids);
     toast(
       ({ closeToast }) => (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
@@ -341,7 +298,7 @@ const NotificationBell = () => {
           <Button
             size="small"
             onClick={() => {
-              devolverOcultas(ids);
+              devolver(ids);
               closeToast();
             }}
             sx={{ textTransform: "none", fontWeight: 800 }}
@@ -355,8 +312,8 @@ const NotificationBell = () => {
   };
 
   const filtered = useMemo(() => {
-    if (tab === 1) return todas.filter((n) => !seenIds.has(n.id));
-    if (tab === 2) return todas.filter((n) => seenIds.has(n.id));
+    if (tab === 1) return todas.filter((n) => !seenIds.has(String(n.id)));
+    if (tab === 2) return todas.filter((n) => seenIds.has(String(n.id)));
     return todas;
   }, [todas, seenIds, tab]);
 
@@ -458,7 +415,7 @@ const NotificationBell = () => {
               </Typography>
               <List disablePadding>
                 {items.map((n) => {
-                  const isUnread = !seenIds.has(n.id);
+                  const isUnread = !seenIds.has(String(n.id));
                   const { aspecto, titulo, subtitulo, detalle, destino } = presentar(n);
                   const Icono = aspecto.icono;
                   return (
