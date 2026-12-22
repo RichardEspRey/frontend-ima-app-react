@@ -6,11 +6,11 @@ const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardan
     return (
         <Paper sx={{ p: 2, mb: 3, position: 'sticky', top: 10, zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: 3 }}>
             <Box>
-                <Typography variant="h5" fontWeight={600}>Editar Viaje #{formData.trip_number || tripId}</Typography>
+                <Typography variant="h5" fontWeight={600}>Editar viaje #{formData.trip_number || tripId}</Typography>
                 
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
                     <Typography variant="body1" fontWeight={600} color="primary.main">
-                        {formData.driver_nombre || 'Sin Conductor Asignado'}
+                        {formData.driver_nombre || 'Sin conductor asignado'}
                     </Typography>
                     
                     {formData.truck_unidad && (

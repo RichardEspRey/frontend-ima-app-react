@@ -102,8 +102,8 @@ export function EquiposDialog({ abierto, onCerrar }) {
   const borrarEquipo = async (equipo) => {
     const acepto = await notify.confirmar({
       titulo: `¿Eliminar el equipo ${equipo.name}?`,
-      mensaje: "Los usuarios no se borran, solo dejan de estar agrupados.",
-      confirmar: "Sí, eliminar",
+      mensaje: "Los usuarios conservan su cuenta. Los viajes del equipo quedarán visibles para todos.",
+      confirmar: "Eliminar",
     })
     if (!acepto) return
 
@@ -175,7 +175,7 @@ export function EquiposDialog({ abierto, onCerrar }) {
         <List dense sx={{ mb: 3 }}>
           {equipos.length === 0 && (
             <Typography variant="body2" color="text.secondary" fontStyle="italic" sx={{ py: 1 }}>
-              Todavía no hay equipos.
+              No hay equipos.
             </Typography>
           )}
           {equipos.map((equipo) => (

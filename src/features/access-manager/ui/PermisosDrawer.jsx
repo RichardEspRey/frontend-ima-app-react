@@ -112,7 +112,7 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
                     fontWeight={isAllowed ? 600 : 500}
                     color={isAllowed ? 'primary.main' : 'text.primary'}
                     sx={{ lineHeight: 1.2, wordBreak: 'break-word', display: 'block' }}
-                    title={!existInDB ? 'Falta dar de alta en BD' : undefined}
+                    title={!existInDB ? 'Permiso sin registrar en el servidor' : undefined}
                 >
                     {node.name}{!existInDB && ' ⚠'}
                 </Typography>
@@ -241,7 +241,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                             </Stack>
                         ) : node.name
                     }
-                    secondary={!existInDB ? "⚠ Falta dar de alta en BD" : (isRoot && hasSubItems ? "Desplegar opciones" : (node.description || (!node.route ? "Control de Pestaña/Vista" : "Acceso a pantalla")))}
+                    secondary={!existInDB ? "Permiso sin registrar en el servidor" : (isRoot && hasSubItems ? "Desplegar opciones" : (node.description || (!node.route ? "Control de pestaña/vista" : "Acceso a pantalla")))}
                     primaryTypographyProps={hasSubItems ? undefined : { fontWeight: isRoot ? 500 : 400, variant: isRoot ? 'body1' : 'body2' }}
                     secondaryTypographyProps={{ variant: 'caption', color: !existInDB ? 'error.main' : 'textSecondary' }}
                 />
@@ -459,7 +459,7 @@ const PermisosDrawer = ({
                                 </>
                             )}
                             <TextField
-                                label="Contraseña" type={showPass ? 'text' : 'password'} value={form.pass} onChange={handleFormChange('pass')} fullWidth size="small" placeholder="Dejar vacío para no cambiar" helperText="Solo completa si deseas cambiar la contraseña"
+                                label="Contraseña" type={showPass ? 'text' : 'password'} value={form.pass} onChange={handleFormChange('pass')} fullWidth size="small" placeholder="Sin cambios" helperText="Deja el campo vacío para conservar la contraseña actual"
                                 InputProps={{ endAdornment: (<InputAdornment position="end"><IconButton onClick={() => setShowPass(prev => !prev)} edge="end" size="small">{showPass ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}</IconButton></InputAdornment>) }}
                             />
                             <FormControl fullWidth size="small">
@@ -494,13 +494,13 @@ const PermisosDrawer = ({
                     featuresLoading ? <Box sx={{ p: 2 }}><TarjetasEsqueleto cantidad={5} alto={64} conIcono={false} /></Box> : (
                         <Box sx={{ p: 2 }}>
                             <TextField
-                                fullWidth placeholder="Buscar permiso..." variant="outlined" size="small"
+                                fullWidth placeholder="Buscar permiso…" variant="outlined" size="small"
                                 value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
                                 InputProps={{ startAdornment: <SearchIcon color="action" sx={{ mr: 1 }} /> }}
                                 sx={{ mb: 2 }}
                             />
                             <Typography variant="overline" color="text.secondary" fontWeight={650}>
-                                Configuración de Accesos
+                                Configuración de accesos
                             </Typography>
                             <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
                                 {filteredDesktopSections.map((section) => (
@@ -525,7 +525,7 @@ const PermisosDrawer = ({
                         ) : (
                             <Box sx={{ p: 2 }}>
                                 <Typography variant="overline" color="text.secondary" fontWeight={650}>
-                                    Configuración de Accesos
+                                    Configuración de accesos
                                 </Typography>
                                 <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
                                     {mobileSections.map((section) => (

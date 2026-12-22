@@ -86,7 +86,7 @@ function Contenido({ etapa, onConfirmar, onCancelar }) {
     <>
       <DialogTitle sx={DIALOG_TITLE_SX}>
         <Typography variant="h6" sx={SECTION_TITLE_SX}>
-          ¿En qué fecha se hizo el pago?
+          Fecha del pago
         </Typography>
         <Typography variant="body2" sx={{ color: COLOR.APAGADO }}>
           Con esta fecha se calculan los días de crédito.

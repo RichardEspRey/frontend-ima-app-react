@@ -124,6 +124,7 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
     const confirmado = await notify.confirmar({
       titulo: descriptor.etiquetas.confirmarBorrado,
       mensaje: "Esta acción no se puede deshacer.",
+      confirmar: "Eliminar",
     })
     if (!confirmado) return
 
@@ -137,7 +138,7 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
 
   const confirmarBaja = async () => {
     if (!datosBaja.motivo || !datosBaja.fecha) {
-      return notify.aviso("El motivo y la fecha son obligatorios.", "Faltan datos")
+      return notify.aviso("El motivo y la fecha son obligatorios.", "Campos obligatorios")
     }
 
     try {
@@ -165,7 +166,8 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
   const quitarRequisito = async (requisito) => {
     const confirmado = await notify.confirmar({
       titulo: `¿Eliminar "${requisito.label}"?`,
-      mensaje: "Los documentos ya subidos siguen guardados; lo que desaparece es la exigencia.",
+      mensaje: "Dejará de solicitarse. Los documentos cargados se conservan.",
+      confirmar: "Eliminar",
     })
     if (!confirmado) return
 

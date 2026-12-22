@@ -21,12 +21,12 @@ import { BORDE, COLOR, RADIO } from "./tokens"
  * @readonly
  */
 const SUGERENCIA = {
-  [CAUSA_ERROR.RED]: "Revisa tu conexión y vuelve a intentarlo.",
+  [CAUSA_ERROR.RED]: "Revisa tu conexión e intenta de nuevo.",
   [CAUSA_ERROR.TIEMPO_AGOTADO]:
-    "El servidor tardó demasiado en responder. Suele funcionar al segundo intento.",
-  [CAUSA_ERROR.HTTP]: "Es un problema del servidor, no de lo que hiciste. Inténtalo de nuevo en un momento.",
+    "El servidor tardó demasiado en responder. Intenta de nuevo.",
+  [CAUSA_ERROR.HTTP]: "Error del servidor. Intenta de nuevo más tarde.",
   [CAUSA_ERROR.RESPUESTA_INVALIDA]:
-    "El servidor respondió algo que la aplicación no entiende. Avísale a soporte si sigue pasando.",
+    "La respuesta del servidor no es válida. Si el problema continúa, contacta a soporte.",
   [CAUSA_ERROR.NEGOCIO]: null,
 }
 
@@ -54,9 +54,9 @@ export function describirError(error) {
   }
 
   return {
-    titulo: "Algo salió mal",
-    mensaje: "Esta parte de la pantalla no se pudo mostrar.",
-    sugerencia: "El resto de la aplicación sigue funcionando.",
+    titulo: "Ocurrió un error inesperado",
+    mensaje: "No se pudo mostrar esta sección.",
+    sugerencia: null,
     tecnico: error?.stack ?? String(error),
   }
 }

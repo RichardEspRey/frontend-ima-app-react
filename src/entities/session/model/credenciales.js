@@ -8,7 +8,7 @@
  */
 export function validarCredenciales({ usuario, contrasena } = {}) {
   if (!usuario?.trim() || !contrasena) {
-    return "Por favor, ingresa tu usuario y contraseña."
+    return "Ingresa tu usuario y contraseña."
   }
   return null
 }

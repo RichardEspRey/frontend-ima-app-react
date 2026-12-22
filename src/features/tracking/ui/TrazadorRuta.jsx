@@ -137,7 +137,7 @@ export function TrazadorRuta({
               <TextField
                 fullWidth
                 size="small"
-                placeholder="Escribe una dirección..."
+                placeholder="Escribe una dirección…"
                 value={busqueda}
                 onChange={(e) => onBusquedaChange(e.target.value)}
                 autoFocus

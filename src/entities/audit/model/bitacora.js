@@ -94,7 +94,7 @@ const ACCIONES = {
   "formularios.php#I_pago_stage_bulk": "Guardó cobros de etapas en Ventas",
   "formularios.php#I_update_millasDriverBulk": "Cambió las tarifas por milla de conductores",
   "formularios.php#U_CL_Final": "Editó una inspección final",
-  "formularios.php#add_manual_diesel": "Capturó diesel a mano",
+  "formularios.php#add_manual_diesel": "Capturó diesel manualmente",
   "formularios.php#delete_diesel": "Borró una carga de diesel",
   "formularios.php#delete_gasto": "Borró un gasto de viaje",
   "formularios.php#edit_diesel": "Editó una carga de diesel",

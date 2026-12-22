@@ -90,7 +90,7 @@ export class ErrorBoundary extends Component {
         <Box sx={{ width: "100%" }}>
           <EstadoError
             error={this.state.error}
-            titulo="Esta pantalla no se pudo mostrar"
+            titulo="No se pudo mostrar esta pantalla"
             onReintentar={() => this.setState({ error: null })}
             onInicio={() => {
               window.location.hash = "#/home"

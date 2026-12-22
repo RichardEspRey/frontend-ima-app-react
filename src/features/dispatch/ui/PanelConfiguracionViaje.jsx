@@ -85,7 +85,7 @@ export function PanelConfiguracionViaje({
         gutterBottom
         sx={{ display: "flex", alignItems: "center", gap: 1 }}
       >
-        <LocalShippingIcon color="primary" /> Configuración General
+        <LocalShippingIcon color="primary" /> Configuración general
       </Typography>
       <Divider sx={{ mb: 3 }} />
 
@@ -93,7 +93,7 @@ export function PanelConfiguracionViaje({
         <Grid size={{ xs: 12, md: 3 }}>
           <TextField
             select
-            label="País Base"
+            label="País base"
             value={pais}
             onChange={(e) => onPaisChange(e.target.value)}
             fullWidth
@@ -126,8 +126,8 @@ export function PanelConfiguracionViaje({
             disabled
             helperText={
               pais && numeroViaje
-                ? `ID Final: ${pais}${anioDosDigitos}-${numeroViaje}`
-                : "Seleccione país y año"
+                ? `ID final: ${pais}${anioDosDigitos}-${numeroViaje}`
+                : "Selecciona país y año"
             }
             InputProps={{ startAdornment: <NumbersIcon fontSize="small" sx={{ mr: 1 }} /> }}
           />
@@ -137,7 +137,7 @@ export function PanelConfiguracionViaje({
           <Grid size={{ xs: 12, md: 3 }}>
             <TextField
               select
-              label="Asignar a Equipo"
+              label="Asignar a equipo"
               value={equipoSeleccionado}
               onChange={(e) => onEquipoChange(e.target.value)}
               fullWidth
@@ -145,7 +145,7 @@ export function PanelConfiguracionViaje({
               InputProps={{ startAdornment: <GroupIcon fontSize="small" sx={{ mr: 1 }} /> }}
             >
               <MenuItem value="">
-                <em>-- Visible para todos --</em>
+                <em>Visible para todos</em>
               </MenuItem>
               {equipos.map((equipo) => (
                 <MenuItem key={equipo.team_id} value={equipo.team_id}>
@@ -185,14 +185,14 @@ export function PanelConfiguracionViaje({
                   {esContinuacion && (
                     <TextField
                       select
-                      label={`Vincular con Viaje ${paisOpuesto}`}
+                      label={`Vincular con viaje ${paisOpuesto}`}
                       value={cruceSeleccionado}
                       onChange={(e) => onCruceChange(e.target.value)}
                       fullWidth
                       size="small"
                       margin="dense"
                     >
-                      <MenuItem value="">-- Seleccione --</MenuItem>
+                      <MenuItem value="">Seleccionar</MenuItem>
                       {viajesTransnacionales.map((viaje) => (
                         <MenuItem key={viaje.trip_id} value={valorViajeTransnacional(viaje)}>
                           {etiquetaViajeTransnacional(viaje)}

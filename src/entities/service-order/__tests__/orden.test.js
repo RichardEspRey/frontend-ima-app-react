@@ -202,7 +202,7 @@ describe("origenDeServicio", () => {
   })
 
   it("la pendiente levantada a mano no tiene viaje", () => {
-    expect(origenDeServicio({ punto_origen: "manual" })).toBe("Pendiente levantada a mano")
+    expect(origenDeServicio({ punto_origen: "manual" })).toBe("Pendiente registrado manualmente")
   })
 })
 

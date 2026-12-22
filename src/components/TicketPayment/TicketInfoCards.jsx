@@ -44,7 +44,7 @@ const TicketInfoCards = ({ driverName, unidad, customRate, setCustomRate }) => {
       <Grid size={{ xs: 12, md: 4 }}>
             <Card variant="outlined" sx={{ height: '100%', borderColor: 'primary.light', bgcolor: COLOR.INFO_FONDO }}>
               <CardContent>
-                  <Typography variant="caption" textTransform="uppercase" fontWeight={600} color="primary.main">Tarifa por Milla</Typography>
+                  <Typography variant="caption" textTransform="uppercase" fontWeight={600} color="primary.main">Tarifa por milla</Typography>
                   <Box mt={1}>
                       <TextField 
                           value={customRate}

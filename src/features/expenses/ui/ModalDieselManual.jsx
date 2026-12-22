@@ -35,7 +35,7 @@ const CAMPOS = [
   { clave: "fecha", etiqueta: "Fecha y hora", tipo: "datetime-local", ancho: 12 },
   { clave: "odometro", etiqueta: "Odómetro *", tipo: "number", sufijo: "mi", ancho: 6 },
   { clave: "galones", etiqueta: "Galones *", tipo: "number", sufijo: "gal", ancho: 6 },
-  { clave: "monto", etiqueta: "Monto Total *", tipo: "number", prefijo: "$", ancho: 6 },
+  { clave: "monto", etiqueta: "Monto total *", tipo: "number", prefijo: "$", ancho: 6 },
   { clave: "estado", etiqueta: "Estado (State)", ayuda: "Ej. TX", ancho: 6 },
   { clave: "fleetone", etiqueta: "Fleet One", tipo: "number", prefijo: "$", ancho: 6 },
   { clave: "periodo", etiqueta: "Periodo", ayuda: "Ej. Q2", ancho: 6 },
@@ -105,7 +105,7 @@ export function ModalDieselManual({
           Gastos · Diesel
         </Typography>
         <Typography variant="h6" component="span" fontWeight={650} color={COLOR.TINTA}>
-          Registrar carga de diesel a mano
+          Registrar carga manual de diesel
         </Typography>
       </DialogTitle>
 

@@ -114,8 +114,8 @@ export function programacionParaGuardar(formulario) {
  * @returns {(string|null)} Qué falta, o `null` si está completo.
  */
 export function validarProgramacion(formulario) {
-  if (!formulario?.destino) return "Por favor completa el destino."
-  if (!formulario?.salida) return "Por favor completa la fecha de salida."
+  if (!formulario?.destino) return "Completa el destino."
+  if (!formulario?.salida) return "Completa la fecha de salida."
   return null
 }
 

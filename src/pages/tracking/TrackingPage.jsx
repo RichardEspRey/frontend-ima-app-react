@@ -175,7 +175,7 @@ export default function TrackingPage() {
     return (
       <Stack alignItems="center" justifyContent="center" spacing={2} sx={{ height: "calc(100vh - 70px)" }}>
         <CircularProgress />
-        <Typography color="text.secondary">Sincronizando satélite y telemetría…</Typography>
+        <Typography color="text.secondary">Cargando unidades…</Typography>
       </Stack>
     )
   }

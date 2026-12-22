@@ -8,7 +8,7 @@ describe("Expense Manager", () => {
 
   it("monta y dibuja el encabezado", async () => {
     renderPantalla(<ExpenseManagerPage />);
-    expect(await screen.findByText("Expense Manager")).toBeInTheDocument();
+    expect(await screen.findByText("Administrador de gastos")).toBeInTheDocument();
   });
 
   it("pide los gastos al backend al montar", async () => {

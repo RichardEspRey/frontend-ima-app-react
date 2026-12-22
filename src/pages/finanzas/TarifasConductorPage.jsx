@@ -58,7 +58,7 @@ const TarifasConductorPage = () => {
       }
     } catch (err) {
       console.error("Error cargando millas:", err);
-      notify.error("No se pudo cargar la lista de conductores", "Error");
+      notify.error("No se pudo cargar la lista de conductores");
     } finally {
       setLoading(false);
     }
@@ -98,12 +98,12 @@ const TarifasConductorPage = () => {
       const json = await res.json();
 
       if (json.status === "success") {
-        notify.exito("Tarifas actualizadas correctamente.", "¡Guardado!");
+        notify.exito("Tarifas actualizadas");
       } else {
-        notify.error(json.message || "Error desconocido", "Error");
+        notify.error(json.message || "Ocurrió un error inesperado");
       }
     } catch {
-      notify.error("No se pudo conectar al servidor.", "Error");
+      notify.error("No se pudo conectar con el servidor.");
     }
   };
 
@@ -129,10 +129,7 @@ const TarifasConductorPage = () => {
           
           <Box>
             <Typography variant="h5" fontWeight={600} color="primary">
-              Tarifas por Conductor
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Configura el pago por milla para cada operador activo.
+              Tarifas por conductor
             </Typography>
           </Box>
 
@@ -150,7 +147,7 @@ const TarifasConductorPage = () => {
                 startIcon={<SaveIcon />} 
                 onClick={handleSave}
             >
-              Guardar Cambios
+              Guardar cambios
             </Button>
           </Stack>
 
@@ -160,7 +157,7 @@ const TarifasConductorPage = () => {
             <TextField
                 fullWidth
                 size="small"
-                placeholder="Buscar conductor por nombre..."
+                placeholder="Buscar conductor por nombre…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 InputProps={{
@@ -180,7 +177,7 @@ const TarifasConductorPage = () => {
           <TableHead sx={{ bgcolor: COLOR.LIENZO }}>
             <TableRow>
               <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', width: 80 }}>#</TableCell>
-              <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Nombre del Operador</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Nombre del operador</TableCell>
               <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', width: 200 }} align="center">
                 Tarifa ($/milla)
               </TableCell>
@@ -242,7 +239,7 @@ const TarifasConductorPage = () => {
             onClick={handleSave}
             sx={{ px: 4, borderRadius: 3 }}
         >
-            Guardar Todo
+            Guardar todo
         </Button>
       </Box>
 

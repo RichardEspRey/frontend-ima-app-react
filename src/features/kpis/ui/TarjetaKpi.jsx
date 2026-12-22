@@ -141,7 +141,7 @@ export function TarjetaKpi({ kpi: completo, meses: cuantos }) {
             <>
               <Box component="span" sx={{ fontWeight: 650, color: COLOR.TINTA }}>{cumplidos} de {evaluados}</Box> meses con la meta cumplida
             </>
-          ) : 'Captura una meta para ver qué meses la cumplieron'}
+          ) : 'Sin meta definida'}
         </Typography>
         {kpi.sin_fecha > 0 && (
           <Tooltip title={textoSinFecha(kpi).detalle}>

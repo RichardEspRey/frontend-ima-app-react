@@ -44,8 +44,7 @@ const GASTO = {
   etiquetas: {
     singular: "Gasto",
     plural: "Gastos",
-    titulo: "Travel Expense Manager",
-    descripcion: "Gastos de viaje capturados por los operadores.",
+    titulo: "Gastos de viajes",
     vacioResumen: "No se encontraron registros de gastos de viaje.",
     vacioDetalle: "Este viaje no tiene gastos registrados.",
     confirmarBorrado: "¿Eliminar este gasto?",
@@ -73,12 +72,11 @@ const GASTO = {
   campos: [
     { clave: "trip_number", etiqueta: "Trip Number", soloLectura: true },
     { clave: "nombre", etiqueta: "Driver", soloLectura: true },
-    { clave: "tipo_gasto", etiqueta: "Expense Type", ayuda: "e.g. Comida, Peaje" },
+    { clave: "tipo_gasto", etiqueta: "Expense Type", ayuda: "Ej. Comida, Peaje" },
     { clave: "monto", etiqueta: "Total Cost", tipo: "number", prefijo: "$" },
   ],
-  tituloEditor: "Expense Log Editor",
+  tituloEditor: "Editar gasto de viaje",
   seccionEditor: "Gastos · Viajes",
-  descripcionEditor: "Corrige el tipo y el monto de este gasto. A la derecha puedes quitar, reemplazar o agregar tickets.",
 }
 
 const DIESEL = {
@@ -96,8 +94,7 @@ const DIESEL = {
   etiquetas: {
     singular: "Carga de diesel",
     plural: "Diesel",
-    titulo: "Diesel Manager",
-    descripcion: "Cargas de combustible por viaje, con su periodo fiscal.",
+    titulo: "Gastos de diesel",
     vacioResumen: "No se encontraron registros de diesel.",
     vacioDetalle: "Este viaje no tiene cargas de diesel registradas.",
     confirmarBorrado: "¿Eliminar esta carga de diesel?",
@@ -113,7 +110,7 @@ const DIESEL = {
     { clave: "nombre", etiqueta: "Driver" },
     { clave: "state_pending_count", etiqueta: "State Pending", alineacion: "center", tipo: "pendiente", color: COLOR.PELIGRO, aviso: "estados" },
     { clave: "fleetone_pending_count", etiqueta: "Fleet One Pending", alineacion: "center", tipo: "pendiente", color: COLOR.AVISO, aviso: "Fleet One" },
-    { clave: "manual_count", etiqueta: "Manuales", alineacion: "center", tipo: "pendiente", color: COLOR.AVISO, aviso: "Registros ingresados a mano" },
+    { clave: "manual_count", etiqueta: "Manuales", alineacion: "center", tipo: "pendiente", color: COLOR.AVISO, aviso: "Registros manuales" },
     { clave: "periodo", etiqueta: "Periodo", alineacion: "center", tipo: "periodos" },
   ],
   columnasDetalle: [
@@ -136,11 +133,10 @@ const DIESEL = {
     { clave: "odometro", etiqueta: "Odometer", tipo: "number", sufijo: "mi", ancho: 6 },
     { clave: "galones", etiqueta: "Gallons", tipo: "number", sufijo: "gal", ancho: 6 },
     { clave: "monto", etiqueta: "Total Cost", tipo: "number", prefijo: "$", ancho: 6 },
-    { clave: "periodo", etiqueta: "Periodo", ayuda: "Ej. Q1, Q2...", ancho: 6 },
+    { clave: "periodo", etiqueta: "Periodo", ayuda: "Ej. Q1, Q2…", ancho: 6 },
   ],
-  tituloEditor: "Diesel Log Editor",
+  tituloEditor: "Editar carga de diesel",
   seccionEditor: "Gastos · Diesel",
-  descripcionEditor: "Corrige los datos de esta carga. A la derecha puedes quitar, reemplazar o agregar tickets.",
   conPendientes: true,
   conPaginacion: true,
   conFiltroPeriodo: true,

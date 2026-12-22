@@ -182,7 +182,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         e.preventDefault();
         
         if (!country || expenseDetails.length === 0) {
-            return notify.aviso('Selecciona país y agrega al menos un detalle', 'Faltan datos');
+            return notify.aviso('Selecciona el país y agrega al menos un concepto', 'Campos obligatorios');
         }
 
         if (!aTextoFecha(expenseDate) || !aTextoFecha(ticketDate)) {
@@ -190,7 +190,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         }
 
         if (expenseDetails.some(faltaSubcategoria)) {
-            return notify.aviso('Los conceptos de Mantenimiento necesitan una subcategoría para poder guardarse.', 'Falta la subcategoría');
+            return notify.aviso('Los conceptos de Mantenimiento requieren una subcategoría.', 'Falta la subcategoría');
         }
 
         setSaving(true);
@@ -236,7 +236,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                 throw new Error(result.message);
             }
         } catch (err) {
-            notify.error(err.message, 'Error');
+            notify.error(err.message);
         } finally {
             setSaving(false);
         }
@@ -262,10 +262,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                             Gastos · Nuevo
                         </Typography>
                         <Typography variant="h5" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
-                            Nuevo Gasto
-                        </Typography>
-                        <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-                            Captura los datos generales, los conceptos y adjunta los documentos.
+                            Nuevo gasto
                         </Typography>
                     </Box>
                     <IconButton onClick={onClose} sx={{ color: COLOR.APAGADO }} disabled={saving}>
@@ -283,7 +280,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                         }}>
                         
                         <Paper sx={{ ...CARD_SX, mb: 3 }} elevation={0}>
-                            <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos Generales</Typography>
+                            <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos generales</Typography>
                             <Grid container spacing={2} sx={{ mt: 0.25 }}>
                                 <Grid
                                     size={{
@@ -301,7 +298,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Fecha de Ticket</FieldLabel>
+                                    <FieldLabel>Fecha de ticket</FieldLabel>
                                     <CampoFecha
                                         value={ticketDate} onChange={setTicketDate}
                                     />
@@ -311,7 +308,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Fecha Contable</FieldLabel>
+                                    <FieldLabel>Fecha contable</FieldLabel>
                                     <CampoFecha
                                         value={expenseDate} onChange={setExpenseDate}
                                     />
@@ -322,7 +319,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Monto Original ({country?.value === 'MX' ? 'MXN' : 'USD'})</FieldLabel>
+                                    <FieldLabel>Monto original ({country?.value === 'MX' ? 'MXN' : 'USD'})</FieldLabel>
                                     <TextField fullWidth type="number" size="small" value={originalAmount} onChange={e => setOriginalAmount(e.target.value)} InputProps={{ sx: INPUT_SX }} />
                                 </Grid>
                                 {country?.value === 'MX' && (
@@ -331,7 +328,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                             xs: 12,
                                             md: 4
                                         }}>
-                                        <FieldLabel>Tipo de Cambio</FieldLabel>
+                                        <FieldLabel>Tipo de cambio</FieldLabel>
                                         <TextField fullWidth type="number" size="small" value={exchangeRate} onChange={e => setExchangeRate(e.target.value)} InputProps={{ sx: INPUT_SX }} />
                                     </Grid>
                                 )}
@@ -340,7 +337,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Total Calculado (USD)</FieldLabel>
+                                    <FieldLabel>Total calculado (USD)</FieldLabel>
                                     <TextField fullWidth value={money(totalAmount)} size="small" InputProps={{ readOnly: true, sx: { ...INPUT_SX, bgcolor: COLOR.LIENZO } }} />
                                 </Grid>
                             </Grid>
@@ -471,7 +468,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600} sx={{ mt: 1 }}>
                                             Este gasto no tiene conceptos.
                                         </Typography>
-                                        <Typography variant="caption" color={COLOR.TENUE}>Agrega al menos uno antes de guardar.</Typography>
+                                        <Typography variant="caption" color={COLOR.TENUE}>Agrega al menos uno para guardar.</Typography>
                                     </Box>
                                 )}
                             </Stack>
@@ -518,7 +515,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                             </Stack>
 
                             {expenseDetails.length === 0 ? (
-                                <Typography variant="body2" color={COLOR.TENUE}>Sin conceptos todavía.</Typography>
+                                <Typography variant="body2" color={COLOR.TENUE}>Sin conceptos.</Typography>
                             ) : (
                                 <Stack spacing={0.75}>
                                     {expenseDetails.map((d, i) => (
@@ -544,7 +541,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         </Paper>
                                     ))}
                                     <Button variant="outlined" component="label" fullWidth startIcon={<AttachFileIcon/>} sx={GHOST_BTN_SX}>
-                                        {files.facturasPdf.length ? 'Agregar otra factura (PDF)' : 'Adjuntar Facturas (PDF)'}
+                                        {files.facturasPdf.length ? 'Agregar otra factura (PDF)' : 'Adjuntar facturas (PDF)'}
                                         <input hidden type="file" accept="application/pdf" multiple onChange={handleAddFacturas} />
                                     </Button>
                                 </Stack>
@@ -556,7 +553,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                     </Paper>
                                 ) : (
                                     <Button variant="outlined" fullWidth startIcon={<AttachFileIcon/>} onClick={() => setModalState({ isOpen: true, fileType: 'ticketJpg' })} sx={GHOST_BTN_SX}>
-                                        Adjuntar Ticket (IMG)
+                                        Adjuntar ticket (IMG)
                                     </Button>
                                 )}
                             </Stack>
@@ -568,8 +565,8 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                     isOpen={modalState.isOpen}
                     onClose={() => setModalState({ isOpen: false, fileType: null })}
                     onSave={handleSaveFromModal}
-                    title="Adjuntar Ticket de Gasto"
-                    saveButtonText="Seleccionar Archivo"
+                    title="Adjuntar ticket de gasto"
+                    saveButtonText="Seleccionar archivo"
                     accept="image/*"
                     mostrarFechaVencimiento={false}
                 />
@@ -586,7 +583,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                     startIcon={saving ? <CircularProgress size={18} sx={{ color: COLOR.SOBRE_COLOR }}/> : <SaveIcon/>}
                     sx={DARK_BTN_SX}
                 >
-                    {saving ? 'Guardando…' : 'Guardar Gasto'}
+                    {saving ? 'Guardando…' : 'Guardar gasto'}
                 </Button>
             </DialogActions>
         </Dialog>

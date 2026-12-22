@@ -211,8 +211,7 @@ export default function ExpenseManagerPage() {
   return (
     <Box>
       <PageHeader
-        titulo="Expense Manager"
-        descripcion="Control y administración general de gastos por país, tipo y categoría."
+        titulo="Administrador de gastos"
         acciones={
           <>
             <BotonActualizar onActualizar={actualizar} actualizando={actualizando} />
@@ -259,7 +258,7 @@ export default function ExpenseManagerPage() {
           >
             <Box>
               <Typography variant="h6" fontWeight={600} color={COLOR.TINTA} sx={{ lineHeight: 1.3 }}>
-                Gastos por Tipo (Acumulativo Mensual)
+                Gastos por tipo (acumulativo mensual)
               </Typography>
               <Typography variant="body2" color={COLOR.APAGADO}>
                 Últimos 12 meses · Total por mes dividido por Expense Type, en{" "}

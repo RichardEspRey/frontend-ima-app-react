@@ -314,7 +314,7 @@ export default function IftaPage() {
         autoTable(doc, {
             startY: margin + 32,
             margin: { left: margin, right: margin, top: margin, bottom: margin },
-            head: [['Estado', 'Periodo', 'Total Galones']],
+            head: [['Estado', 'Periodo', 'Total galones']],
             body: rows,
             styles: { fontSize: 9, cellPadding: 5 },
             headStyles: { fillColor: [245, 245, 245], textColor: 0, fontStyle: 'bold' },
@@ -395,7 +395,7 @@ export default function IftaPage() {
         autoTable(doc, {
             startY: margin + 32,
             margin: { left: margin, right: margin, top: margin, bottom: margin },
-            head: [['Estado / Unidad', 'Total final']],
+            head: [['Estado / unidad', 'Total final']],
             body: rows,
             styles: { fontSize: 9, cellPadding: 5 },
             headStyles: { fillColor: [245, 245, 245], textColor: 0, fontStyle: 'bold' },
@@ -427,7 +427,7 @@ export default function IftaPage() {
                 valor={tabValue}
                 onChange={setTabValue}
                 pestanas={[
-                    { etiqueta: 'Por Viaje' },
+                    { etiqueta: 'Por viaje' },
                     { etiqueta: 'Millas IFTA' },
                     { etiqueta: 'Galones IFTA' },
                     { etiqueta: 'Millas Unidades' },
@@ -440,7 +440,7 @@ export default function IftaPage() {
                     <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
                         <TextField
                             size="small"
-                            placeholder="Buscar por viaje o estado..."
+                            placeholder="Buscar por viaje o estado…"
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             sx={{ width: 300 }}
@@ -459,7 +459,7 @@ export default function IftaPage() {
                     {loadingTrips ? (
                         <Box display="flex" alignItems="center" gap={1.5} py={4}>
                             <CircularProgress size={22} />
-                            <Typography color="text.secondary">Cargando viajes IFTA...</Typography>
+                            <Typography color="text.secondary">Cargando viajes IFTA…</Typography>
                         </Box>
                     ) : (
                         <TableContainer component={Paper} variant="outlined">
@@ -467,9 +467,9 @@ export default function IftaPage() {
                                 <TableHead>
                                     <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
                                         <TableCell sx={{ fontWeight: 600 }}>Viaje #</TableCell>
-                                        <TableCell sx={{ fontWeight: 600 }}>Fecha Carga</TableCell>
-                                        <TableCell sx={{ fontWeight: 600 }}>Fecha Entrega</TableCell>
-                                        <TableCell sx={{ fontWeight: 600 }}>Estados / Millas</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Fecha carga</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Fecha entrega</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Estados / millas</TableCell>
                                         <TableCell sx={{ fontWeight: 600 }} align="right">Total Mi</TableCell>
                                     </TableRow>
                                 </TableHead>
@@ -619,7 +619,7 @@ export default function IftaPage() {
                     {loadingTotals ? (
                         <Box display="flex" alignItems="center" gap={1.5} py={4}>
                             <CircularProgress size={22} />
-                            <Typography color="text.secondary">Calculando totales...</Typography>
+                            <Typography color="text.secondary">Calculando totales…</Typography>
                         </Box>
                     ) : (
                         <TableContainer component={Paper} variant="outlined">
@@ -628,8 +628,8 @@ export default function IftaPage() {
                                     <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
                                         <TableCell sx={{ fontWeight: 600 }}>Estado</TableCell>
                                         <TableCell sx={{ fontWeight: 600 }} align="right">Total Mi</TableCell>
-                                        <TableCell sx={{ fontWeight: 600 }} align="right">Modificar Millas</TableCell>
-                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total Final</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Modificar millas</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total final</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -687,7 +687,7 @@ export default function IftaPage() {
                             {loadingStateTrips === expandedState ? (
                                 <Box display="flex" alignItems="center" gap={1.5}>
                                     <CircularProgress size={18} />
-                                    <Typography variant="body2" color="text.secondary">Cargando viajes...</Typography>
+                                    <Typography variant="body2" color="text.secondary">Cargando viajes…</Typography>
                                 </Box>
                             ) : !stateTrips[expandedState]?.length ? (
                                 <Typography variant="body2" color="text.secondary">Sin viajes.</Typography>
@@ -696,8 +696,8 @@ export default function IftaPage() {
                                     <TableHead>
                                         <TableRow>
                                             <TableCell sx={{ fontWeight: 600 }}>Viaje #</TableCell>
-                                            <TableCell sx={{ fontWeight: 600 }}>Fecha Carga</TableCell>
-                                            <TableCell sx={{ fontWeight: 600 }}>Fecha Entrega</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Fecha carga</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Fecha entrega</TableCell>
                                             <TableCell sx={{ fontWeight: 600 }} align="right">Mi en {expandedState}</TableCell>
                                         </TableRow>
                                     </TableHead>
@@ -784,7 +784,7 @@ export default function IftaPage() {
                     {loadingPeriodos ? (
                         <Box display="flex" alignItems="center" gap={1.5} py={4}>
                             <CircularProgress size={22} />
-                            <Typography color="text.secondary">Cargando galones por periodo...</Typography>
+                            <Typography color="text.secondary">Cargando galones por periodo…</Typography>
                         </Box>
                     ) : (
                         <TableContainer component={Paper} variant="outlined">
@@ -793,7 +793,7 @@ export default function IftaPage() {
                                     <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
                                         <TableCell sx={{ fontWeight: 600 }}>Estado</TableCell>
                                         <TableCell sx={{ fontWeight: 600 }}>Periodo</TableCell>
-                                        <TableCell sx={{ fontWeight: 600,  textAlign: 'right'}}>Total Galones</TableCell>
+                                        <TableCell sx={{ fontWeight: 600,  textAlign: 'right'}}>Total galones</TableCell>
 
                                     </TableRow>
                                 </TableHead>
@@ -849,7 +849,7 @@ export default function IftaPage() {
                             {loadingPeriodoTrips === expandedPeriodo ? (
                                 <Box display="flex" alignItems="center" gap={1.5}>
                                     <CircularProgress size={18} />
-                                    <Typography variant="body2" color="text.secondary">Cargando viajes...</Typography>
+                                    <Typography variant="body2" color="text.secondary">Cargando viajes…</Typography>
                                 </Box>
                             ) : !periodoTrips[expandedPeriodo]?.length ? (
                                 <Typography variant="body2" color="text.secondary">Sin viajes.</Typography>
@@ -915,14 +915,14 @@ export default function IftaPage() {
                     {loadingUnidades ? (
                         <Box display="flex" alignItems="center" gap={1.5} py={4}>
                             <CircularProgress size={22} />
-                            <Typography color="text.secondary">Cargando millas por unidad...</Typography>
+                            <Typography color="text.secondary">Cargando millas por unidad…</Typography>
                         </Box>
                     ) : (
                         <TableContainer component={Paper} variant="outlined">
                             <Table size="small">
                                 <TableHead>
                                     <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
-                                        <TableCell sx={{ fontWeight: 600 }}>Estado / Unidad</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Estado / unidad</TableCell>
                                         <TableCell sx={{ fontWeight: 600 }} align="right">Millas</TableCell>
                                         <TableCell sx={{ fontWeight: 600 }} align="center">Modificar millas</TableCell>
                                         <TableCell sx={{ fontWeight: 600 }} align="right">Total final</TableCell>

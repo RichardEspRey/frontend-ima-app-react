@@ -87,7 +87,7 @@ export function ModalBaja({
             size="small"
             multiline
             rows={3}
-            placeholder="Opcional..."
+            placeholder="Opcional…"
             value={datos.observaciones}
             onChange={(e) => onDatosChange({ ...datos, observaciones: e.target.value })}
           />

@@ -146,7 +146,7 @@ export function TablaEstatusCajas({
       claveFila="caja_id"
       cargando={cargando}
       error={error}
-      vacio="No hay cajas que mostrar."
+      vacio="No hay cajas."
     />
   )
 }

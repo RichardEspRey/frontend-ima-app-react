@@ -13,10 +13,10 @@ import TablaInspecciones from "../../features/inspections/ui/TablaInspecciones.j
 import { BotonActualizar, PAGE_SHELL_SX, PageHeader, Pestanas } from "../../shared/ui"
 
 const PESTANAS = [
-  { etiqueta: "Pendientes de Documentación", vista: VISTA_CUMPLIMIENTO.PENDIENTES },
-  { etiqueta: "Cumplimiento Completo", vista: VISTA_CUMPLIMIENTO.COMPLETOS },
-  { etiqueta: "Reparaciones en Ruta" },
-  { etiqueta: "Inspecciones Operativas" },
+  { etiqueta: "Pendientes de documentación", vista: VISTA_CUMPLIMIENTO.PENDIENTES },
+  { etiqueta: "Cumplimiento completo", vista: VISTA_CUMPLIMIENTO.COMPLETOS },
+  { etiqueta: "Reparaciones en ruta" },
+  { etiqueta: "Inspecciones operativas" },
 ]
 
 /**
@@ -37,8 +37,7 @@ export default function SafetyPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        titulo="Safety & Cumplimiento"
-        descripcion="Control de documentos para viajes completados."
+        titulo="Safety"
         acciones={
           esCumplimiento && (
             <BotonActualizar

@@ -20,7 +20,7 @@ const StopsSection = ({ stops, stageIndex, updateStop, removeStop, openDocModal 
                             <TextField label="Hora" type="time" size="small" fullWidth InputLabelProps={{ shrink: true }} value={stop.time_of_delivery} onChange={e => updateStop(stageIndex, si, 'time_of_delivery', e.target.value)} />
                         </Grid>
                         <Grid size={{ xs: 3 }}>
-                            <DocButton label="BL Parada" doc={stop.bl_firmado_doc} onClick={() => openDocModal(stageIndex, 'bl_firmado_doc', si)} />
+                            <DocButton label="BL parada" doc={stop.bl_firmado_doc} onClick={() => openDocModal(stageIndex, 'bl_firmado_doc', si)} />
                         </Grid>
                         <Grid size={{ xs: 1 }}>
                             <IconButton size="small" color="error" onClick={() => removeStop(stageIndex, si)}>

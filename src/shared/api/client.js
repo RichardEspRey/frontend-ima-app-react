@@ -91,7 +91,7 @@ export async function post(endpoint, op, payload = {}, opciones = {}) {
     }
     if (control.signal.aborted) {
       throw fallar(
-        "La operación tardó demasiado. Revisa tu conexión e inténtalo de nuevo.",
+        "La operación tardó demasiado. Revisa tu conexión e intenta de nuevo.",
         CAUSA_ERROR.TIEMPO_AGOTADO,
         error,
       )
@@ -119,7 +119,7 @@ export async function post(endpoint, op, payload = {}, opciones = {}) {
     cuerpo = JSON.parse(texto)
   } catch {
     throw fallar(
-      "El servidor devolvió una respuesta que no se pudo interpretar.",
+      "La respuesta del servidor no es válida.",
       CAUSA_ERROR.RESPUESTA_INVALIDA,
       texto.slice(0, 500),
     )

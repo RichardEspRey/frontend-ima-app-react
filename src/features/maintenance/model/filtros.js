@@ -44,7 +44,7 @@ export const SIN_FILTROS_PENDIENTE = { unidad: "", texto: "", origen: "" }
 export const ORIGENES = [
   { id: "", etiqueta: "Todos" },
   { id: "inspeccion", etiqueta: "Del operador" },
-  { id: "manual", etiqueta: "Levantados a mano" },
+  { id: "manual", etiqueta: "Registro manual" },
 ]
 
 /**

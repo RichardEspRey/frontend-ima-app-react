@@ -106,7 +106,7 @@ export function HistorialDialog({ entidad, id, titulo, onClose }) {
           <Box>
             <Typography variant="h6" fontWeight={650} color={COLOR.TINTA}>Historial · {titulo}</Typography>
             <Typography variant="body2" color={COLOR.APAGADO}>
-              Todo lo que se ha guardado, con quién y cuándo. La bitácora registra desde el {INICIO_BITACORA}.
+              Cambios registrados desde el {INICIO_BITACORA}.
             </Typography>
           </Box>
         </Stack>

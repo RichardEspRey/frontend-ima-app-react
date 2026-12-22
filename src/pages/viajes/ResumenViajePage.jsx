@@ -35,7 +35,6 @@ import { notify } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
 
 const FILA_RESUMEN = { border: "none", borderBottom: `1px solid ${COLOR.RELLENO}`, py: 1.2 }
-const NOTA_BD = { color: COLOR.TENUE, fontStyle: "italic", fontSize: "0.75rem" }
 
 const COLOR_DIRECCION = { "Going Up": COLOR.EXITO, "Going Down": COLOR.AVISO }
 
@@ -111,10 +110,10 @@ function FichaEtapa({ etapa }) {
                 <strong>Compañía:</strong> {etapa.nombre_compania || "—"}
               </Typography>
               <Typography variant="caption" sx={{ fontSize: "0.72rem", color: COLOR.TEXTO }}>
-                <strong>Bodega Origen:</strong> {etapa.warehouse_origin_name || "—"}
+                <strong>Bodega origen:</strong> {etapa.warehouse_origin_name || "—"}
               </Typography>
               <Typography variant="caption" sx={{ fontSize: "0.72rem", color: COLOR.TEXTO }}>
-                <strong>Bodega Destino:</strong> {etapa.warehouse_destination_name || "—"}
+                <strong>Bodega destino:</strong> {etapa.warehouse_destination_name || "—"}
               </Typography>
               <Typography variant="caption" sx={{ fontSize: "0.72rem", color: COLOR.TEXTO }}>
                 <strong>Millas:</strong>{" "}
@@ -144,7 +143,7 @@ function FichaEtapa({ etapa }) {
               Millas PC*Miler: {etapa.millas_pcmiller ?? "—"}
             </Typography>
             <Typography variant="body2" color="var(--blue-900)">
-              Millas Prácticas: {etapa.millas_pcmiller_practicas ?? "—"}
+              Millas prácticas: {etapa.millas_pcmiller_practicas ?? "—"}
             </Typography>
           </Box>
         ) : (
@@ -179,11 +178,10 @@ function FichaEtapa({ etapa }) {
  * @param {object} props Propiedades del componente.
  * @param {string} props.concepto Qué se está sumando.
  * @param {number} props.importe Cuánto.
- * @param {string} [props.nota] De dónde sale el dato.
  * @param {boolean} [props.ultima] Si es la última, para quitarle la línea.
  * @returns {object} La fila renderizada.
  */
-function FilaTotal({ concepto, importe, nota = "Dato de la Base de datos", ultima }) {
+function FilaTotal({ concepto, importe, ultima }) {
   const estilo = ultima ? { border: "none", py: 1.2 } : FILA_RESUMEN
 
   return (
@@ -196,7 +194,6 @@ function FilaTotal({ concepto, importe, nota = "Dato de la Base de datos", ultim
       >
         {moneda(importe)}
       </TableCell>
-      <TableCell sx={{ ...estilo, ...NOTA_BD }}>{nota}</TableCell>
     </TableRow>
   )
 }
@@ -231,7 +228,7 @@ export default function ResumenViajePage() {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "50vh" }}>
         <CircularProgress />
-        <Typography ml={2}>Cargando resumen del viaje...</Typography>
+        <Typography ml={2}>Cargando resumen del viaje…</Typography>
       </Box>
     )
   }
@@ -275,7 +272,7 @@ export default function ResumenViajePage() {
             color: COLOR.TEXTO,
           }}
         >
-          Volver a TripAdmin
+          Volver a viajes
         </Button>
       </Box>
 
@@ -321,7 +318,7 @@ export default function ResumenViajePage() {
           </Stack>
         </Box>
 
-        <TituloSeccion color={COLOR.INFO}>Detalles de Etapas y Documentos</TituloSeccion>
+        <TituloSeccion color={COLOR.INFO}>Detalles de etapas y documentos</TituloSeccion>
         <Grid container spacing={2}>
           {etapas.map((etapa) => (
             <Grid key={etapa.trip_stage_id} size={{ xs: 12, md: 4 }}>
@@ -431,22 +428,21 @@ export default function ResumenViajePage() {
           </Table>
         </TableContainer>
 
-        <TituloSeccion color={COLOR.TINTA}>Trip Summary</TituloSeccion>
+        <TituloSeccion color={COLOR.TINTA}>Resumen del viaje</TituloSeccion>
         <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2, borderColor: COLOR.BORDE }}>
           <Table size="small">
             <TableBody>
               <FilaTotal
-                concepto="Total invoice (suma de los rates de las etapas del viaje)"
+                concepto="Total invoice (suma de las tarifas de las etapas)"
                 importe={totales.tarifa}
-                nota="Dato de la Base de datos (totales.rate)"
               />
               <FilaTotal
-                concepto="Diesel (suma de las cargas de diesel del viaje)"
+                concepto="Diesel (suma de las cargas del viaje)"
                 importe={totales.diesel}
               />
-              <FilaTotal concepto="Driver Pay (Pagos Autorizados)" importe={totales.pagoConductor} />
+              <FilaTotal concepto="Pago al operador (autorizado)" importe={totales.pagoConductor} />
               <FilaTotal
-                concepto="Expenses (suma de los gastos misc del viaje)"
+                concepto="Gastos del viaje"
                 importe={totales.gastos}
                 ultima
               />

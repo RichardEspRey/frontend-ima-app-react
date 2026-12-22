@@ -18,7 +18,7 @@ export const CODIGO_CUENTA_DADA_DE_BAJA = "cuenta_dada_de_baja"
  * @type {string}
  */
 export const MENSAJE_CUENTA_DADA_DE_BAJA =
-  "Tu cuenta está dada de baja. Si crees que es un error, habla con un administrador."
+  "Tu cuenta está dada de baja. Contacta a un administrador."
 
 /**
  * Si un usuario es Admin, con el tipo crudo (`type`) o el de la sesión (`tipo_usuario`).
@@ -44,11 +44,11 @@ const activo = (usuario) => Number(usuario?.active) === 1
  * @returns {string|null} El motivo, o `null`.
  */
 export function motivoParaNoDarDeBaja(actor, objetivo, usuarios = []) {
-  if (!actor?.id) return "No se sabe quién hace la baja. Cierra sesión y vuelve a entrar."
-  if (!esAdmin(actor)) return "Solo un Admin puede dar de baja usuarios."
+  if (!actor?.id) return "No se pudo verificar tu sesión. Inicia sesión de nuevo."
+  if (!esAdmin(actor)) return "Solo un administrador puede dar de baja usuarios."
   if (!objetivo) return "El usuario no existe."
   if (String(actor.id) === String(objetivo.id)) return "No puedes darte de baja a ti mismo."
-  if (!activo(objetivo)) return "Ese usuario ya estaba dado de baja."
+  if (!activo(objetivo)) return "El usuario ya está dado de baja."
   if (esAdmin(objetivo) && usuarios.filter((u) => esAdmin(u) && activo(u)).length <= 1) {
     return "Es el último Admin activo; da de alta otro Admin antes."
   }
@@ -63,10 +63,10 @@ export function motivoParaNoDarDeBaja(actor, objetivo, usuarios = []) {
  * @returns {string|null} El motivo, o `null`.
  */
 export function motivoParaNoReactivar(actor, objetivo) {
-  if (!actor?.id) return "No se sabe quién hace el cambio. Cierra sesión y vuelve a entrar."
-  if (!esAdmin(actor)) return "Solo un Admin puede reactivar usuarios."
+  if (!actor?.id) return "No se pudo verificar tu sesión. Inicia sesión de nuevo."
+  if (!esAdmin(actor)) return "Solo un administrador puede reactivar usuarios."
   if (!objetivo) return "El usuario no existe."
-  if (activo(objetivo)) return "Ese usuario ya está activo."
+  if (activo(objetivo)) return "El usuario ya está activo."
   return null
 }
 

@@ -33,7 +33,7 @@ const NormalStage = ({
                     value={companyOptions.find(c => c.value === etapa.company_id) || null}
                     onChange={(selected) => handleEtapaChange(index, 'company_id', selected ? selected.value : '')}
                     onCreateOption={(inputValue) => handleCreateCompany(inputValue, index)}
-                    options={companyOptions} placeholder="Seleccionar o Crear Compañía"
+                    options={companyOptions} placeholder="Seleccionar o crear compañía"
                     isLoading={loadingStates.companies || loadingStates.creatingCompany}
                     formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`}
                 />
@@ -62,10 +62,10 @@ const NormalStage = ({
                             renderInput={(params) => (
                                 <TextField 
                                     {...params} 
-                                    label="Ciudad Origen" 
+                                    label="Ciudad origen" 
                                     size="small" 
                                     fullWidth 
-                                    placeholder="Ej: Laredo, TX"
+                                    placeholder="Ej. Laredo, TX"
                                     onChange={(e) => updateStage(index, 'origin', e.target.value)}
                                 />
                             )}
@@ -80,7 +80,7 @@ const NormalStage = ({
                                 onChange={e => updateStage(index, 'zip_code_origin', e.target.value)} 
                             />
                             <TextField 
-                                label="Fecha de Salida" 
+                                label="Fecha de salida" 
                                 type="date" 
                                 InputLabelProps={{ shrink: true }} 
                                 size="small" 
@@ -106,7 +106,7 @@ const NormalStage = ({
                                 value={warehouseOptions.find(w => w.value === etapa.warehouse_destination_id) || null}
                                 onChange={(selected) => handleEtapaChange(index, 'warehouse_destination_id', selected ? selected.value : '')}
                                 onCreateOption={(inputValue) => handleCreateWarehouse(inputValue, index, 'warehouse_destination_id')}
-                                options={warehouseOptions} placeholder="Seleccionar o Crear Bodega Destino"
+                                options={warehouseOptions} placeholder="Seleccionar o crear bodega destino"
                                 isLoading={loadingStates.warehouses || loadingStates.creatingWarehouse}
                                 formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`}
                             />
@@ -117,8 +117,8 @@ const NormalStage = ({
                         </Stack>
                         
                         <Stack direction="row" spacing={1}>
-                            <TextField label="Fecha Entrega" type="date" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.delivery_date ? format(etapa.delivery_date, 'yyyy-MM-dd') : ''} onChange={e => updateStage(index, 'delivery_date', e.target.value ? new Date(e.target.value + 'T12:00:00') : null)} />
-                            <TextField label="Hora Entrega" type="time" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.time_of_delivery || ''} onChange={e => updateStage(index, 'time_of_delivery', e.target.value)} />
+                            <TextField label="Fecha entrega" type="date" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.delivery_date ? format(etapa.delivery_date, 'yyyy-MM-dd') : ''} onChange={e => updateStage(index, 'delivery_date', e.target.value ? new Date(e.target.value + 'T12:00:00') : null)} />
+                            <TextField label="Hora entrega" type="time" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.time_of_delivery || ''} onChange={e => updateStage(index, 'time_of_delivery', e.target.value)} />
                         </Stack>
 
                     </Stack>

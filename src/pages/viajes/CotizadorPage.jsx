@@ -176,7 +176,7 @@ export default function CotizadorPage() {
       const total = millasTotales(ruta.resumen.millas, vacias)
       setCifras((previas) => recalcularTarifa(previas, "millas", total.toFixed(0)))
     } catch (fallo) {
-      setError(fallo.message || "Error al calcular distancias.")
+      setError(fallo.message || "No se pudieron calcular las distancias.")
     } finally {
       setCalculando(false)
     }
@@ -346,7 +346,7 @@ export default function CotizadorPage() {
                 "&:hover": { borderColor: COLOR.AVISO, borderStyle: "dashed" },
               }}
             >
-              Agregar Parada
+              Agregar parada
             </Button>
 
             <BuscadorUbicacion
@@ -358,8 +358,8 @@ export default function CotizadorPage() {
             />
 
             <BuscadorUbicacion
-              etiqueta="Origen Camión"
-              placeholder="Ciudad o CP — millas vacías"
+              etiqueta="Origen camión"
+              placeholder="Ciudad o código postal"
               valor={origenCamion}
               onChange={setOrigenCamion}
               icono={<LocalShippingIcon sx={{ mr: 1, color: "primary.main", fontSize: 18 }} />}
@@ -375,7 +375,7 @@ export default function CotizadorPage() {
               disableElevation
               sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
             >
-              {calculando ? "Calculando..." : "Buscar Millas"}
+              {calculando ? "Calculando…" : "Buscar millas"}
             </Button>
 
             {error && (
@@ -477,7 +477,7 @@ export default function CotizadorPage() {
                   ))}
                 <FilaResumen etiqueta="Destino" valor={vistaPrevia.destino?.input} />
                 {vistaPrevia.origenCamion?.input && (
-                  <FilaResumen etiqueta="Origen Camión" valor={vistaPrevia.origenCamion.input} />
+                  <FilaResumen etiqueta="Origen camión" valor={vistaPrevia.origenCamion.input} />
                 )}
               </BloqueResumen>
             </Box>
@@ -485,16 +485,16 @@ export default function CotizadorPage() {
             <Box sx={{ flex: "1 1 220px" }}>
               <BloqueResumen titulo="Distancias">
                 <FilaResumen
-                  etiqueta="Millas de Viaje"
+                  etiqueta="Millas de viaje"
                   valor={formatearMillas(vistaPrevia.millasViaje)}
                 />
                 <FilaResumen
-                  etiqueta="Millas Vacías"
+                  etiqueta="Millas vacías"
                   valor={formatearMillas(vistaPrevia.millasVacias)}
                 />
                 {vistaPrevia.millasViaje != null && (
                   <FilaResumen
-                    etiqueta="Total Millas"
+                    etiqueta="Total millas"
                     valor={formatearMillas(
                       millasTotales(vistaPrevia.millasViaje, vistaPrevia.millasVacias),
                     )}

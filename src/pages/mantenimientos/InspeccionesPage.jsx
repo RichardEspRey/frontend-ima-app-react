@@ -22,10 +22,7 @@ const InspeccionesPage = () => (
         letterSpacing="-0.02em"
         sx={PAGE_TITLE_SX}
       >
-        Inspecciones Operativas
-      </Typography>
-      <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-        Inspecciones realizadas a las unidades durante un viaje.
+        Inspecciones operativas
       </Typography>
     </Box>
 

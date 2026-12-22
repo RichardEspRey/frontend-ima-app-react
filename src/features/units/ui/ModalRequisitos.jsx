@@ -58,7 +58,7 @@ export function ModalRequisitos({
       <DialogTitle
         sx={{ fontWeight: 650, display: "flex", justifyContent: "space-between", alignItems: "center" }}
       >
-        Configurar Requisitos de {descriptor.etiquetas.singular}
+        Configurar requisitos de {descriptor.etiquetas.singular}
         <IconButton onClick={onCerrar} size="small" sx={{ color: "text.secondary" }}>
           <CloseIcon />
         </IconButton>
@@ -68,7 +68,7 @@ export function ModalRequisitos({
         <Stack spacing={3} sx={{ mt: 1 }}>
           <Box sx={{ bgcolor: COLOR.LIENZO, p: 2, borderRadius: 2, border: `1px solid ${COLOR.BORDE}` }}>
             <Typography variant="subtitle2" fontWeight={600} mb={1}>
-              Requisitos Activos:
+              Requisitos activos:
             </Typography>
             <Stack direction="row" flexWrap="wrap" gap={1}>
               {requisitos.map((requisito) => (
@@ -87,11 +87,11 @@ export function ModalRequisitos({
           <Divider />
 
           <Typography variant="subtitle2" fontWeight={600}>
-            Crear Nuevo Requisito
+            Crear nuevo requisito
           </Typography>
 
           <TextField
-            label="Nombre del Requisito"
+            label="Nombre del requisito"
             fullWidth
             size="small"
             value={nuevo.label}
@@ -119,14 +119,14 @@ export function ModalRequisitos({
             <Grid size={{ xs: 6 }}>
               <TextField
                 select
-                label="Tipo de Dato"
+                label="Tipo de dato"
                 size="small"
                 fullWidth
                 value={nuevo.tipo}
                 onChange={(e) => onNuevoChange({ ...nuevo, tipo: e.target.value })}
               >
-                <MenuItem value="file">Subir Archivo</MenuItem>
-                <MenuItem value="text">Texto Libre</MenuItem>
+                <MenuItem value="file">Subir archivo</MenuItem>
+                <MenuItem value="text">Texto libre</MenuItem>
               </TextField>
             </Grid>
           </Grid>
@@ -139,12 +139,12 @@ export function ModalRequisitos({
                   onChange={(e) => onNuevoChange({ ...nuevo, tiene_vencimiento: e.target.checked })}
                 />
               }
-              label="Requiere Vencimiento"
+              label="Requiere vencimiento"
             />
           )}
 
           <Button variant="contained" onClick={onCrear} disableElevation disabled={guardando}>
-            Agregar al Expediente
+            Agregar al expediente
           </Button>
         </Stack>
       </DialogContent>

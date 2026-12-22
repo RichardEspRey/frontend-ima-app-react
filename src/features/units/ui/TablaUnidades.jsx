@@ -78,7 +78,7 @@ function AccionesConductor({ unidad, onEditar, onDarDeBaja, onHistorial }) {
             }}
             sx={{ color: "error.main" }}
           >
-            <DeleteOutlineIcon sx={{ mr: 1, fontSize: "small" }} /> Dar de Baja
+            <DeleteOutlineIcon sx={{ mr: 1, fontSize: "small" }} /> Dar de baja
           </MenuItem>
         )}
       </Menu>

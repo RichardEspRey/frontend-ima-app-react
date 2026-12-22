@@ -18,7 +18,7 @@ const GeneralTripInfo = ({
     return (
         <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
             <Typography variant="h6" color="primary" gutterBottom fontWeight={600}>
-                Información General
+                Información general
             </Typography>
 
             <Grid container spacing={2} alignItems="flex-end"> 
@@ -28,8 +28,8 @@ const GeneralTripInfo = ({
                         onChange={handleTripModeChange}
                         deshabilitado={isFormDisabled}
                         opciones={[
-                            { valor: 'individual', etiqueta: 'Viaje Individual' },
-                            { valor: 'team', etiqueta: 'Viaje en Equipo' },
+                            { valor: 'individual', etiqueta: 'Viaje individual' },
+                            { valor: 'team', etiqueta: 'Viaje en equipo' },
                         ]}
                     />
                 </Grid>
@@ -40,7 +40,7 @@ const GeneralTripInfo = ({
                     </Typography>
                     <TextField
                         fullWidth
-                        placeholder="Ingrese número..."
+                        placeholder="Ingrese número…"
                         value={formData.trip_number}
                         onChange={(e) => handleFormChange('trip_number', e.target.value)}
                         disabled={isFormDisabled}
@@ -54,7 +54,7 @@ const GeneralTripInfo = ({
 
                 <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
-                        Fecha de Regreso
+                        Fecha de regreso
                     </Typography>
                     <div className="custom-datepicker-wrapper">
                         <CampoFecha
@@ -67,7 +67,7 @@ const GeneralTripInfo = ({
 
                 <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
-                        Driver Principal
+                        Driver principal
                     </Typography>
                     <SelectorBusqueda
                         value={formData.driver_id ? { value: formData.driver_id, label: formData.driver_nombre || `ID: ${formData.driver_id}` } : null}
@@ -79,7 +79,7 @@ const GeneralTripInfo = ({
                         options={options.drivers}
                         isLoading={loadingStates.drivers}
                         isDisabled={isFormDisabled}
-                        placeholder="Seleccionar..."
+                        placeholder="Seleccionar…"
                         isClearable
                     />
                 </Grid>
@@ -98,7 +98,7 @@ const GeneralTripInfo = ({
                             options={options.drivers.filter(d => d.value !== formData.driver_id)}
                             isLoading={loadingStates.drivers}
                             isDisabled={isFormDisabled}
-                            placeholder="Seleccionar..."
+                            placeholder="Seleccionar…"
                             isClearable
                         />
                     </Grid>
@@ -118,14 +118,14 @@ const GeneralTripInfo = ({
                         options={options.trucks}
                         isLoading={loadingStates.trucks}
                         isDisabled={isFormDisabled}
-                        placeholder="Seleccionar..."
+                        placeholder="Seleccionar…"
                         isClearable
                     />
                 </Grid>
             </Grid>
 
             <Box sx={{ mt: 3, pt: 2, borderTop: `1px dashed ${COLOR.BORDE}` }}>
-                <Typography variant="subtitle2" gutterBottom>Configuración de Caja (Trailer)</Typography>
+                <Typography variant="subtitle2" gutterBottom>Configuración de caja (Trailer)</Typography>
                 <Grid container spacing={2} alignItems="center">
                     <Grid>
                         <Selector
@@ -150,7 +150,7 @@ const GeneralTripInfo = ({
                                 options={options.trailers}
                                 isLoading={loadingStates.trailers}
                                 isDisabled={isFormDisabled}
-                                placeholder="Seleccionar Caja Interna"
+                                placeholder="Seleccionar caja interna"
                                 isClearable
                             />
                         ) : (
@@ -165,7 +165,7 @@ const GeneralTripInfo = ({
                                         options={options.externalTrailers}
                                         isLoading={loadingStates.externalTrailers}
                                         isDisabled={isFormDisabled}
-                                        placeholder="Seleccionar Caja Externa"
+                                        placeholder="Seleccionar caja externa"
                                         isClearable
                                     />
                                 </Box>

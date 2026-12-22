@@ -71,7 +71,7 @@ export function MapaRutaCamion({ unidad, posicionCamion, trazo, cargando, error 
           color={COLOR.TEXTO_SUAVE}
           sx={{ letterSpacing: 0.5 }}
         >
-          Ruta a Nuevo Laredo — Camión {unidad || ""}
+          Ruta a Nuevo Laredo, camión {unidad || ""}
         </Typography>
       </Box>
 

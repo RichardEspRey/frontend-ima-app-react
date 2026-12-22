@@ -47,7 +47,7 @@ export function ModalColumnas({
       <DialogTitle
         sx={{ fontWeight: 650, display: "flex", justifyContent: "space-between", alignItems: "center" }}
       >
-        Mostrar Columnas
+        Mostrar columnas
         <IconButton onClick={onCerrar} size="small" sx={{ color: "text.secondary" }}>
           <CloseIcon />
         </IconButton>
@@ -55,13 +55,13 @@ export function ModalColumnas({
 
       <DialogContent>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Toca las etiquetas para encender o apagar las columnas de la tabla de{" "}
+          Selecciona las columnas visibles en la tabla de{" "}
           {descriptor.etiquetas.plural.toLowerCase()}.
         </Typography>
 
         {descriptor.columnasPersistidas ? (
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            El cambio aplica para todos los usuarios de inmediato.
+            El cambio aplica para todos los usuarios.
           </Typography>
         ) : (
           <Alert severity="info" sx={{ mb: 3 }}>

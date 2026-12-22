@@ -71,7 +71,7 @@ function CampoRequisito({ requisito, documento = {}, tieneArchivoNuevo, onDocume
               <input type="file" hidden onChange={async (e) => { const f = await archivoDelEvento(e); if (f) onArchivo(f) }} />
             </Button>
             {documento.url_pdf && (
-              <Tooltip title="Ver Archivo">
+              <Tooltip title="Ver archivo">
                 <IconButton
                   size="small"
                   color="info"
@@ -197,7 +197,7 @@ export function ModalUnidad({
 
             <Grid size={{ xs: 12, md: 8 }}>
               <Typography variant="h6" fontWeight={600} color="primary" gutterBottom>
-                2. Expediente Dinámico
+                2. Expediente dinámico
               </Typography>
               <Grid container spacing={2}>
                 {categoriasDe(requisitos).map((categoria) => (

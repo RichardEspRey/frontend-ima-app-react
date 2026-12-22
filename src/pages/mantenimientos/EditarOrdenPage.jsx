@@ -143,7 +143,7 @@ export default function EditarOrdenPage() {
     };
 
     const agregarServicio = () => {
-        if (!tipoReparacion) return notify.aviso("", "Falta reparación");
+        if (!tipoReparacion) return notify.aviso("", "Falta la reparación");
         setServices(prev => [...prev, {
             id_local: seq.current++,
             id_servicio: null,
@@ -169,7 +169,7 @@ export default function EditarOrdenPage() {
         (acc, s) => acc + totalDeConceptos(s.detalles) + (s.costo_mano_obra || 0), 0), [services]);
 
     const guardarCambios = async () => {
-        if (!dateForm) return notify.aviso("", "Falta fecha");
+        if (!dateForm) return notify.aviso("", "Falta la fecha");
 
         setSaving(true);
 
@@ -209,7 +209,7 @@ export default function EditarOrdenPage() {
                 },
                 servicios: serviciosPayload,
             });
-            notify.exito("La orden se actualizó correctamente", "Actualizado");
+            notify.exito("Orden actualizada", "Actualizado");
             navigate(RUTA_ORDENES);
         } catch (e) {
             notify.error(e);
@@ -248,7 +248,7 @@ export default function EditarOrdenPage() {
                         <ChipEstatusOrden estatus={estatusOrden} />
                     </Stack>
                     <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-                        <Box component="strong" sx={{ color: COLOR.TINTA, fontWeight: 600 }}>{unidad}</Box> · Un servicio por cada reparación. Los cambios se guardan hasta que presiones «Guardar cambios».
+                        <Box component="strong" sx={{ color: COLOR.TINTA, fontWeight: 600 }}>{unidad}</Box> · Agrega un servicio por cada reparación.
                     </Typography>
                 </Box>
                 <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(RUTA_ORDENES)} sx={GHOST_BTN_SX}>
@@ -291,8 +291,8 @@ export default function EditarOrdenPage() {
 
                             <SelectorBusqueda
                                 permitirCrear
-                                label="Tipo de Reparación"
-                                placeholder="Elige una o escribe una nueva"
+                                label="Tipo de reparación"
+                                placeholder="Selecciona o escribe una nueva"
                                 options={repairTypes}
                                 value={tipoReparacion}
                                 onChange={setTipoReparacion}
@@ -316,7 +316,7 @@ export default function EditarOrdenPage() {
                                     <MenuItem value="Externo">Externo</MenuItem>
                                 </TextField>
                                 <TextField
-                                    size="small" label="Costo Mano de Obra" type="number" sx={{ minWidth: 170 }}
+                                    size="small" label="Costo mano de obra" type="number" sx={{ minWidth: 170 }}
                                     value={costoMO} onChange={e => setCostoMO(e.target.value)}
                                     InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: COLOR.TENUE }}>$</Typography> }}
                                 />

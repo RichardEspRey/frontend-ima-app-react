@@ -9,14 +9,14 @@ const TicketHeader = ({ onBack, onPrint, onAuthorize }) => {
   return (
     <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
       <Button startIcon={<ArrowBackIcon />} onClick={onBack} sx={{ color: 'text.secondary' }}>
-          Volver a Pagos
+          Volver a pagos
       </Button>
       <Stack direction="row" spacing={2}>
           <Button variant="outlined" startIcon={<PrintIcon />} onClick={onPrint}>
               Imprimir PDF
           </Button>
           <Button variant="contained" color="success" startIcon={<CheckCircleIcon />} onClick={onAuthorize}>
-              Autorizar Pago
+              Autorizar pago
           </Button>
       </Stack>
     </Stack>

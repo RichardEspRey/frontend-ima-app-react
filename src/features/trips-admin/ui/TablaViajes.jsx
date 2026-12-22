@@ -53,8 +53,8 @@ export function TablaViajes({ viajes = [], total, cargando, vista, onLimpiarFilt
         {!conDocumentos && <Th>Initial Date</Th>}
         <Th>Estatus</Th>
         {!conDocumentos && <Th>Return Date</Th>}
-        {conDocumentos && <Th>Documentos Faltantes</Th>}
-        {enRuta && <Th className="text-center">Copiar Info</Th>}
+        {conDocumentos && <Th>Documentos faltantes</Th>}
+        {enRuta && <Th className="text-center">Copiar info</Th>}
         <Th className="text-right">Acciones</Th>
         {conAdmin && <Th className="text-center">Admin</Th>}
       </Encabezado>
@@ -70,7 +70,7 @@ export function TablaViajes({ viajes = [], total, cargando, vista, onLimpiarFilt
             columnas={columnas}
             icono={TruckIcon}
             titulo="No hay viajes en esta pestaña"
-            texto={filtrando ? "Ningún viaje coincide con los filtros." : "Cuando un viaje pase a esta etapa aparecerá aquí."}
+            texto={filtrando ? "Ningún viaje coincide con los filtros." : undefined}
             accion={filtrando && <Boton size="sm" variant="contorno" onClick={onLimpiarFiltros}>Limpiar filtros</Boton>}
           />
         ) : (

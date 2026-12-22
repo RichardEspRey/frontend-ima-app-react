@@ -20,7 +20,7 @@ export default function NotificacionesManagerPage() {
     return (
       <Box sx={PAGE_SHELL_SX}>
         <Alert severity="error">
-          Acceso denegado. Solo los administradores pueden ver esta sección.
+          No tienes permiso para ver esta sección.
         </Alert>
       </Box>
     )
@@ -30,7 +30,7 @@ export default function NotificacionesManagerPage() {
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
         titulo="Notificaciones"
-        descripcion="Enciende o apaga cada aviso por persona. El cambio se guarda al momento."
+        descripcion="Avisos que recibe cada persona. Los cambios se guardan automáticamente."
       />
 
       <SuscriptoresDeAvisos />

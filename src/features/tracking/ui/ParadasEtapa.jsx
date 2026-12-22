@@ -34,7 +34,7 @@ export function ParadasEtapa({ paradas = [], cargando }) {
       <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 1.5 }}>
         <CircularProgress size={12} />
         <Typography variant="caption" color={COLOR.TENUE}>
-          Cargando paradas...
+          Cargando paradas…
         </Typography>
       </Stack>
     )
@@ -47,7 +47,7 @@ export function ParadasEtapa({ paradas = [], cargando }) {
   return (
     <Stack spacing={0.6} sx={{ mt: 1.5, pt: 1, borderTop: `1px dashed ${COLOR.INFO_BORDE}` }}>
       <Typography variant="caption" fontWeight={600} color={COLOR.INFO}>
-        Paradas Adicionales ({completadas}/{total} completadas)
+        Paradas adicionales ({completadas}/{total} completadas)
       </Typography>
 
       {paradas.map((parada, indice) => {

@@ -62,7 +62,7 @@ export const MargenRow = ({ trip, enMillas = false }) => {
             
             <TableCell align="right">
                 <Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={1}>
-                    <Tooltip title={isDieselOk ? "Información Completa" : "Falta Estado o Fleet One"}>
+                    <Tooltip title={isDieselOk ? "Información completa" : "Falta Estado o Fleet One"}>
                         {isDieselOk ? (
                             <CheckCircleIcon color="success" fontSize="small" />
                         ) : (
@@ -75,7 +75,7 @@ export const MargenRow = ({ trip, enMillas = false }) => {
 
             <TableCell align="right">
                 <Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={1}>
-                    <Tooltip title={isDriverPaid ? "Chofer Pagado" : "Pago Pendiente / Autorizado"}>
+                    <Tooltip title={isDriverPaid ? "Chofer pagado" : "Pago pendiente / autorizado"}>
                         {isDriverPaid ? (
                             <CheckCircleIcon color="success" fontSize="small" />
                         ) : (

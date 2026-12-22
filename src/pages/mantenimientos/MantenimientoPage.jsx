@@ -48,9 +48,6 @@ const MantenimientoPage = () => {
       >
         Reparaciones
       </Typography>
-      <Typography variant="body2" color={COLOR.APAGADO} sx={{ mb: 3 }}>
-        De lo que reportó el operador a la orden de servicio, sin salir de aquí.
-      </Typography>
 
       <Pestanas
         valor={pestana}

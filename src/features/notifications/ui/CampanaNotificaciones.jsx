@@ -91,7 +91,7 @@ function presentarAviso(notificacion, viaje) {
 
   return {
     aspecto: ASPECTO_BL,
-    titulo: "BL Firmado",
+    titulo: "BL firmado",
     subtitulo: viaje,
     destino: notificacion.trip_id ? { ruta: `/edit-trip/${notificacion.trip_id}` } : null,
   }
@@ -291,7 +291,7 @@ export function CampanaNotificaciones() {
               {limpiadas ? (
                 <>
                   <p className="pl-2 text-sm text-fg-muted" role="status">
-                    {limpiadas.length === 1 ? "Se quitó 1 leída." : `Se quitaron ${limpiadas.length} leídas.`}
+                    {limpiadas.length === 1 ? "1 notificación eliminada." : `${limpiadas.length} notificaciones eliminadas.`}
                   </p>
                   <Boton size="sm" variant="discreto" onClick={deshacer}>Deshacer</Boton>
                 </>

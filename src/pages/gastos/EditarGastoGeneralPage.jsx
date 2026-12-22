@@ -123,7 +123,7 @@ const ExpenseEdit = () => {
         });
 
       } catch (err) {
-        notify.error(err.message, 'Error');
+        notify.error(err.message);
       } finally {
         setLoading(false);
       }
@@ -218,7 +218,7 @@ const ExpenseEdit = () => {
       if (!fechaISO) return notify.aviso('Selecciona la fecha del gasto.', 'Falta la fecha');
       if (faltaTasa) {
         return notify.aviso(
-          'Un gasto en pesos necesita un tipo de cambio mayor a cero: sin él, el Total (USD) se queda con el monto en pesos.',
+          'Los gastos en pesos requieren un tipo de cambio mayor a cero para calcular el total en USD.',
           'Falta el tipo de cambio',
         );
       }
@@ -256,12 +256,12 @@ const ExpenseEdit = () => {
         const json = await res.json();
 
         if (json.status === "success") {
-            notify.exito("Gasto actualizado", "Éxito");
+            notify.exito("Gasto actualizado");
             navigate('/admin-gastos-generales');
         } else throw new Error(json.message);
 
       } catch (err) {
-          notify.error(err.message, "Error");
+          notify.error(err.message);
       } finally {
           setSaving(false);
       }
@@ -299,9 +299,6 @@ const ExpenseEdit = () => {
               }}
             />
           </Stack>
-          <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-            Actualiza los datos generales, los conceptos y los documentos del gasto.
-          </Typography>
         </Box>
 
         <Stack direction="row" spacing={1.5}>
@@ -315,7 +312,7 @@ const ExpenseEdit = () => {
             startIcon={saving ? <CircularProgress size={18} sx={{ color: COLOR.SOBRE_COLOR }} /> : <SaveIcon />}
             sx={DARK_BTN_SX}
           >
-            {saving ? 'Guardando…' : 'Guardar Cambios'}
+            {saving ? 'Guardando…' : 'Guardar cambios'}
           </Button>
         </Stack>
       </Stack>
@@ -327,7 +324,7 @@ const ExpenseEdit = () => {
             md: 8
           }}>
           <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-            <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos Generales</Typography>
+            <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos generales</Typography>
             <Grid container spacing={2} sx={{ mt: 0.25 }}>
               <Grid
                 size={{
@@ -348,7 +345,7 @@ const ExpenseEdit = () => {
                   sm: 6,
                   md: 3
                 }}>
-                <FieldLabel>Fecha del Gasto</FieldLabel>
+                <FieldLabel>Fecha del gasto</FieldLabel>
                 <CampoFecha
                   value={expenseDate}
                   onChange={setExpenseDate}
@@ -360,7 +357,7 @@ const ExpenseEdit = () => {
                   sm: 6,
                   md: 3
                 }}>
-                <FieldLabel>Monto Original ({esMXN ? 'MXN' : 'USD'})</FieldLabel>
+                <FieldLabel>Monto original ({esMXN ? 'MXN' : 'USD'})</FieldLabel>
                 <TextField
                   fullWidth size="small" type="number" value={originalAmount}
                   onChange={e => setOriginalAmount(e.target.value)}
@@ -375,7 +372,7 @@ const ExpenseEdit = () => {
                     sm: 6,
                     md: 3
                   }}>
-                  <FieldLabel>Tipo de Cambio</FieldLabel>
+                  <FieldLabel>Tipo de cambio</FieldLabel>
                   <TextField
                     fullWidth size="small" type="number" value={exchangeRate}
                     onChange={e => setExchangeRate(e.target.value)}
@@ -419,7 +416,7 @@ const ExpenseEdit = () => {
                 </Typography>
               ) : (
                 <Typography variant="caption" color={COLOR.TENUE} sx={{ display: 'block', mt: 2 }}>
-                  El total en USD se recalcula solo al cambiar el monto original o el tipo de cambio; también puedes escribirlo a mano.
+                  El total en USD se recalcula al cambiar el monto original o el tipo de cambio. También puede editarse.
                 </Typography>
               )
             )}
@@ -446,7 +443,7 @@ const ExpenseEdit = () => {
                 <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600} sx={{ mt: 1 }}>
                   Este gasto no tiene conceptos.
                 </Typography>
-                <Typography variant="caption" color={COLOR.TENUE}>Agrega al menos uno antes de guardar.</Typography>
+                <Typography variant="caption" color={COLOR.TENUE}>Agrega al menos uno para guardar.</Typography>
               </Box>
             ) : (
               <Stack spacing={2}>
@@ -504,7 +501,7 @@ const ExpenseEdit = () => {
                             xs: 12,
                             md: mdSelectSize
                           }}>
-                          <FieldLabel>Tipo de Gasto</FieldLabel>
+                          <FieldLabel>Tipo de gasto</FieldLabel>
                           <SelectorBusqueda 
                             options={expenseTypes} 
                             value={expenseTypes.find(t => String(t.value) === String(detail.expenseType)) || null}
@@ -644,7 +641,7 @@ const ExpenseEdit = () => {
 
               {esMXN && (
                 <Typography variant="caption" color={COLOR.TENUE} sx={{ display: 'block', mt: 2 }}>
-                  Este gasto se capturó en pesos: los precios de los conceptos están en MXN y el total en USD.
+                  Gasto capturado en pesos: los conceptos están en MXN y el total en USD.
                 </Typography>
               )}
             </Paper>
@@ -733,7 +730,7 @@ const ExpenseEdit = () => {
                   );
                 })() : (
                   <Button variant="outlined" component="label" fullWidth startIcon={<AttachFileIcon />} sx={GHOST_BTN_SX}>
-                    Subir Ticket
+                    Subir ticket
                     <input hidden type="file" accept="image/*" onChange={e => handleFileChange('ticketJpg', e)} />
                   </Button>
                 )}

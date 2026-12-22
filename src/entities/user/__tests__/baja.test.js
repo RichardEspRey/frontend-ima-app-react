@@ -25,14 +25,14 @@ describe("motivoParaNoDarDeBaja", () => {
   })
 
   it("no deja a quien no es Admin ni darse de baja a sí mismo", () => {
-    expect(motivoParaNoDarDeBaja({ id: "19", tipo_usuario: "Administrativo" }, israel, todos)).toMatch(/Solo un Admin/)
+    expect(motivoParaNoDarDeBaja({ id: "19", tipo_usuario: "Administrativo" }, israel, todos)).toMatch(/Solo un administrador/)
     expect(motivoParaNoDarDeBaja(sesionRichard, richard, todos)).toMatch(/ti mismo/)
   })
 
   it("no deja sin Admin activo y avisa si ya estaba de baja", () => {
     const conUnSoloAdmin = [richard, { ...israel, active: 0 }, mia]
     expect(motivoParaNoDarDeBaja({ id: "99", tipo_usuario: "Admin" }, richard, conUnSoloAdmin)).toMatch(/último Admin/)
-    expect(motivoParaNoDarDeBaja(sesionRichard, { ...mia, active: 0 }, todos)).toMatch(/ya estaba/)
+    expect(motivoParaNoDarDeBaja(sesionRichard, { ...mia, active: 0 }, todos)).toMatch(/ya está dado de baja/)
   })
 })
 
@@ -40,7 +40,7 @@ describe("motivoParaNoReactivar", () => {
   it("solo un Admin reactiva y solo cuentas dadas de baja", () => {
     expect(motivoParaNoReactivar(sesionRichard, { ...mia, active: 0 })).toBeNull()
     expect(motivoParaNoReactivar(sesionRichard, mia)).toMatch(/ya está activo/)
-    expect(motivoParaNoReactivar({ id: "19", tipo_usuario: "Administrativo" }, { ...mia, active: 0 })).toMatch(/Solo un Admin/)
+    expect(motivoParaNoReactivar({ id: "19", tipo_usuario: "Administrativo" }, { ...mia, active: 0 })).toMatch(/Solo un administrador/)
   })
 })
 

@@ -40,7 +40,7 @@ const DocButton = ({ label, doc, onClick, disabled, apiHost }) => (
             fullWidth
             sx={{ textTransform: 'none', justifyContent: 'flex-start' }}
         >
-            Subir/Ver
+            Subir/ver
         </Button>
         {doc && (
             <Typography variant="caption" display="block" sx={{ mt: 0.5, fontStyle: 'italic', wordBreak: 'break-all' }}>
@@ -104,9 +104,9 @@ const StageCard = ({
 
     const getHeaderInfo = () => {
         switch (etapa.stageType) {
-            case 'borderCrossing': return { label: 'Cruce Fronterizo', color: COLOR.AVISO_SOLIDO };
-            case 'emptyMileage': return { label: 'Etapa Vacía', color: COLOR.TENUE };
-            default: return { label: 'Viaje Normal', color: 'var(--c-2196f3)' };
+            case 'borderCrossing': return { label: 'Cruce fronterizo', color: COLOR.AVISO_SOLIDO };
+            case 'emptyMileage': return { label: 'Etapa vacía', color: COLOR.TENUE };
+            default: return { label: 'Viaje normal', color: 'var(--c-2196f3)' };
         }
     };
     const headerInfo = getHeaderInfo();
@@ -166,17 +166,17 @@ const StageCard = ({
                                     options={options.companies}
                                     isLoading={loadingStates.companies}
                                     isDisabled={isFormDisabled}
-                                    placeholder="Seleccionar/Crear..."
+                                    placeholder="Seleccionar/crear…"
                                 />
                             </Grid>
                             <Grid size={{ xs: 12, md: 4 }}>
-                                <Typography variant="caption" color="textSecondary">Dirección Viaje</Typography>
+                                <Typography variant="caption" color="textSecondary">Dirección viaje</Typography>
                                 <SelectorBusqueda
                                     value={etapa.travel_direction ? { value: etapa.travel_direction, label: etapa.travel_direction } : null}
                                     onChange={(sel) => handleStageChange(index, 'travel_direction', sel?.value || '')}
                                     options={[{ value: 'Going Up', label: 'Going Up' }, { value: 'Going Down', label: 'Going Down' }]}
                                     isDisabled={isFormDisabled}
-                                    placeholder="Seleccionar..."
+                                    placeholder="Seleccionar…"
                                 />
                             </Grid>
                             {canManageInvoice && (
@@ -188,7 +188,7 @@ const StageCard = ({
                             )}
 
                             <Grid size={{ xs: 12, md: 6 }}>
-                                <EncabezadoBodega etiqueta="Bodega Origen" onLeer={() => setLadoEscaneo(LADO_ESCANEO.ORIGEN)} disabled={isFormDisabled} />
+                                <EncabezadoBodega etiqueta="Bodega origen" onLeer={() => setLadoEscaneo(LADO_ESCANEO.ORIGEN)} disabled={isFormDisabled} />
                                 <SelectorBusqueda permitirCrear
                                     value={options.warehouses.find(opt => opt.value === etapa.warehouse_origin_id) || null}
                                     onChange={(sel) => handleStageChange(index, 'warehouse_origin_id', sel?.value || '')}
@@ -196,9 +196,9 @@ const StageCard = ({
                                     options={options.warehouses}
                                     isLoading={loadingStates.warehouses}
                                     isDisabled={isFormDisabled}
-                                    placeholder="Seleccionar/Crear..."
+                                    placeholder="Seleccionar/crear…"
                                 />
-                                <TextField fullWidth placeholder="Ciudad/Estado Origen" size="small" margin="dense"
+                                <TextField fullWidth placeholder="Ciudad/estado origen" size="small" margin="dense"
                                     value={etapa.origin} onChange={(e) => handleStageChange(index, 'origin', e.target.value)} disabled={isFormDisabled} />
                                 <TextField fullWidth placeholder="Zip Code Origen" size="small" margin="dense"
                                     value={etapa.zip_code_origin} onChange={(e) => handleStageChange(index, 'zip_code_origin', e.target.value)} disabled={isFormDisabled} />
@@ -208,7 +208,7 @@ const StageCard = ({
                             </Grid>
 
                             <Grid size={{ xs: 12, md: 6 }}>
-                                <EncabezadoBodega etiqueta="Bodega Destino" onLeer={() => setLadoEscaneo(LADO_ESCANEO.DESTINO)} disabled={isFormDisabled} />
+                                <EncabezadoBodega etiqueta="Bodega destino" onLeer={() => setLadoEscaneo(LADO_ESCANEO.DESTINO)} disabled={isFormDisabled} />
                                 <SelectorBusqueda permitirCrear
                                     value={options.warehouses.find(opt => opt.value === etapa.warehouse_destination_id) || null}
                                     onChange={(sel) => handleStageChange(index, 'warehouse_destination_id', sel?.value || '')}
@@ -216,9 +216,9 @@ const StageCard = ({
                                     options={options.warehouses}
                                     isLoading={loadingStates.warehouses}
                                     isDisabled={isFormDisabled}
-                                    placeholder="Seleccionar/Crear..."
+                                    placeholder="Seleccionar/crear…"
                                 />
-                                <TextField fullWidth placeholder="Ciudad/Estado Destino" size="small" margin="dense"
+                                <TextField fullWidth placeholder="Ciudad/estado destino" size="small" margin="dense"
                                     value={etapa.destination} onChange={(e) => handleStageChange(index, 'destination', e.target.value)} disabled={isFormDisabled} />
                                 <TextField fullWidth placeholder="Zip Code Destino" size="small" margin="dense"
                                     value={etapa.zip_code_destination} onChange={(e) => handleStageChange(index, 'zip_code_destination', e.target.value)} disabled={isFormDisabled} />
@@ -246,16 +246,16 @@ const StageCard = ({
                                 </Grid>
                             )}
                             <Grid size={{ xs: 6, md: 3 }}>
-                                <TextField fullWidth label="Millas Cortas" type="number" size="small"
+                                <TextField fullWidth label="Millas cortas" type="number" size="small"
                                     value={etapa.millas_pcmiller} onChange={(e) => handleStageChange(index, 'millas_pcmiller', e.target.value)} disabled={isFormDisabled} />
                             </Grid>
                             <Grid size={{ xs: 6, md: 3 }}>
-                                <TextField fullWidth label="Millas Prácticas" type="number" size="small"
+                                <TextField fullWidth label="Millas prácticas" type="number" size="small"
                                     value={etapa.millas_pcmiller_practicas} onChange={(e) => handleStageChange(index, 'millas_pcmiller_practicas', e.target.value)} disabled={isFormDisabled} />
                             </Grid>
                             {canManageInvoice && (
                                 <Grid size={{ xs: 12, sm: 6 }}>
-                                    <Typography variant="caption" display="block" fontWeight={500}>Invoice Generado (PDF)</Typography>
+                                    <Typography variant="caption" display="block" fontWeight={500}>Invoice generado (PDF)</Typography>
                                     <Button
                                         variant="outlined"
                                         size="small"
@@ -269,7 +269,7 @@ const StageCard = ({
                                         fullWidth
                                         sx={{ textTransform: 'none', justifyContent: 'flex-start' }}
                                     >
-                                        {etapa.invoice_file_path ? 'Ver / Descargar Invoice' : 'Invoice no generado aún'}
+                                        {etapa.invoice_file_path ? 'Ver invoice' : 'Invoice no generado aún'}
                                     </Button>
                                 </Grid>
                             )}
@@ -312,7 +312,7 @@ const StageCard = ({
                                         <Grid size={{ xs: 12, sm: 4, md: 3 }}>
                                             <TextField
                                                 fullWidth
-                                                label="Cita Entrega"
+                                                label="Cita entrega"
                                                 type="time"
                                                 size="small"
                                                 InputLabelProps={{ shrink: true }}
@@ -329,7 +329,7 @@ const StageCard = ({
 
                         {Array.isArray(etapa.stops_in_transit) && etapa.stops_in_transit.length > 0 && (
                             <Box sx={{ mt: 3, p: 2, bgcolor: COLOR.AVISO_FONDO, borderRadius: 2 }}>
-                                <Typography variant="subtitle2" gutterBottom color="warning.dark">Paradas en Ruta ({etapa.stops_in_transit.length})</Typography>
+                                <Typography variant="subtitle2" gutterBottom color="warning.dark">Paradas en ruta ({etapa.stops_in_transit.length})</Typography>
                                 {etapa.stops_in_transit.map((stop, stopIndex) => (
                                     <Paper key={stop.stop_id || `stop-${stopIndex}`} sx={{ p: 2, mb: 1, position: 'relative' }}>
                                         <IconButton size="small" sx={{ position: 'absolute', top: 5, right: 5 }} onClick={() => eliminarParadaEnRuta(index, stopIndex)} disabled={isFormDisabled}>
@@ -337,15 +337,15 @@ const StageCard = ({
                                         </IconButton>
                                         <Grid container spacing={2}>
                                             <Grid size={{ xs: 12, sm: 6 }}>
-                                                <TextField fullWidth label={`Destino Parada #${stopIndex + 1}`} size="small" placeholder="Ciudad, Estado, Zip"
+                                                <TextField fullWidth label={`Destino parada #${stopIndex + 1}`} size="small" placeholder="Ciudad, Estado, Zip"
                                                     value={stop.location} onChange={(e) => handleStopChange(index, stopIndex, 'location', e.target.value)} disabled={isFormDisabled} />
                                             </Grid>
                                             <Grid size={{ xs: 6, sm: 3 }}>
-                                                <TextField fullWidth label="Hora Entrega" type="time" size="small" InputLabelProps={{ shrink: true }}
+                                                <TextField fullWidth label="Hora entrega" type="time" size="small" InputLabelProps={{ shrink: true }}
                                                     value={stop.time_of_delivery || ''} onChange={(e) => handleStopChange(index, stopIndex, 'time_of_delivery', e.target.value)} disabled={isFormDisabled} />
                                             </Grid>
                                             <Grid size={{ xs: 6, sm: 3 }}>
-                                                <DocButton label="BL Firmado (Parada)" doc={stop.bl_firmado_doc} onClick={() => abrirModal('bl_firmado_doc', index, stopIndex)} disabled={isFormDisabled} apiHost={apiHost} />
+                                                <DocButton label="BL firmado (parada)" doc={stop.bl_firmado_doc} onClick={() => abrirModal('bl_firmado_doc', index, stopIndex)} disabled={isFormDisabled} apiHost={apiHost} />
                                             </Grid>
                                         </Grid>
                                     </Paper>

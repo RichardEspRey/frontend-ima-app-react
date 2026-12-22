@@ -109,14 +109,14 @@ const TablaOrdenes = () => {
     const handleDeleteOrder = async (order) => {
         const confirmado = await notify.confirmar({
             titulo: `¿Eliminar la orden #${order.id_orden}?`,
-            mensaje: `Se borra la orden de ${etiquetaUnidad(order) || 'sin unidad'} con sus ${order.servicios_totales ?? (order.servicios || []).length} servicio(s).`,
+            mensaje: `Se eliminará la orden de ${etiquetaUnidad(order) || 'sin unidad'} con ${order.servicios_totales ?? (order.servicios || []).length} servicio(s).`,
             detalle: {
                 lista: [
-                    'Las reparaciones que atendía regresan a pendientes.',
-                    'Si generó un gasto, ese se queda en el Administrador de Gastos.',
+                    'Sus reparaciones regresan a pendientes.',
+                    'El gasto generado, si existe, se conserva.',
                 ],
             },
-            confirmar: 'Sí, eliminar',
+            confirmar: 'Eliminar',
         });
         if (!confirmado) return;
 
@@ -185,14 +185,14 @@ const TablaOrdenes = () => {
         <Box>
             <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
                 <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                    Filtros de Búsqueda
+                    Filtros de búsqueda
                 </Typography>
                 
                 <Grid container spacing={2} alignItems="center">
                     
                     <Grid size={{ xs: 6, sm: 4, md: 2 }}>
                         <TextField
-                            label="ID Orden"
+                            label="ID orden"
                             placeholder="#"
                             variant="outlined"
                             size="small"
@@ -205,7 +205,7 @@ const TablaOrdenes = () => {
                     <Grid size={{ xs: 6, sm: 4, md: 2 }}>
                         <TextField
                             label="Unidad (Exacto)"
-                            placeholder="Ej: 101"
+                            placeholder="Ej. 101"
                             variant="outlined"
                             size="small"
                             fullWidth
@@ -254,7 +254,7 @@ const TablaOrdenes = () => {
                             onInputChange={(_, valor) => { setFilterRepair(valor); setPage(0); }}
                             noOptionsText="Ninguna reparación coincide"
                             renderInput={(params) => (
-                                <TextField {...params} label="Tipo Reparación" placeholder="Escribe una palabra, ej: frenos" />
+                                <TextField {...params} label="Tipo reparación" placeholder="Ej. frenos" />
                             )}
                         />
                     </Grid>
@@ -322,7 +322,7 @@ const TablaOrdenes = () => {
                                         No se encontraron órdenes.
                                     </Typography>
                                     <Typography variant="caption" color={COLOR.TENUE}>
-                                        Ajusta los filtros o crea una nueva orden.
+                                        Ajusta los filtros o crea una orden.
                                     </Typography>
                                 </TableCell>
                             </TableRow>

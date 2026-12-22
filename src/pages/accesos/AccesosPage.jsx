@@ -83,7 +83,7 @@ export default function AccesosPage() {
     return (
       <Container maxWidth="lg" sx={{ mt: 4 }}>
         <Alert severity="error">
-          Acceso denegado. No tienes permiso para ver esta sección.
+          No tienes permiso para ver esta sección.
         </Alert>
       </Container>
     )
@@ -95,8 +95,8 @@ export default function AccesosPage() {
     if (esMovil && concedido && permiso && permisosMovilesPara([permiso], usuarioEnEdicion?.type).length === 0) {
       return notify.aviso(
         usuarioEnEdicion?.type === TIPO_USUARIO_API.DRIVER
-          ? "A los Drivers solo se les da Mis viajes y Mis pagos."
-          : "Mis viajes y Mis pagos son solo para Drivers.",
+          ? "Los operadores solo pueden tener los permisos Mis viajes y Mis pagos."
+          : "Los permisos Mis viajes y Mis pagos son exclusivos de operadores.",
       )
     }
     try {
@@ -225,11 +225,11 @@ export default function AccesosPage() {
   return (
     <Container maxWidth="xl" disableGutters>
       <PageHeader
-        titulo="Gestor de Perfiles y Accesos"
+        titulo="Gestor de accesos"
         descripcion={
           soloDrivers
-            ? "Da de alta a los operadores y decide qué pueden usar en la app móvil."
-            : "Usuarios, permisos por plataforma y equipos de trabajo."
+            ? "Altas de operadores y permisos de la app móvil."
+            : undefined
         }
         acciones={
           <>
@@ -276,8 +276,7 @@ export default function AccesosPage() {
 
       {soloDrivers ? (
         <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-          Tienes acceso al gestor solo para los operadores: puedes darlos de alta, editar sus
-          datos y sus permisos del móvil.
+          Tu acceso permite administrar únicamente operadores: altas, datos y permisos de la app móvil.
         </Alert>
       ) : null}
 
@@ -288,8 +287,8 @@ export default function AccesosPage() {
         error={isError ? error.message : null}
         vacio={
           busqueda
-            ? "Nadie coincide con la búsqueda."
-            : verBajas ? "Nadie está dado de baja." : "No hay usuarios registrados."
+            ? "Sin resultados."
+            : verBajas ? "No hay usuarios dados de baja." : "No hay usuarios registrados."
         }
         porPagina={10}
       />

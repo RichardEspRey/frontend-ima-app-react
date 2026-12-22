@@ -1,6 +1,28 @@
 import { abrirCargando, anunciar, cerrarAbierto, pedir } from "./avisos/cola"
 
-const ACEPTAR = [{ texto: "Entendido", valor: undefined, principal: true }]
+const ACEPTAR = [{ texto: "Aceptar", valor: undefined, principal: true }]
+
+const LARGO_MAXIMO_TITULO = 80
+
+/**
+ * Reparte un texto entre el título y el cuerpo del aviso.
+ *
+ * Una frase corta va sola como título: «Viaje guardado» no necesita encima un
+ * «Éxito» que no agrega nada. Lo largo, o lo que trae más de una frase, va en el
+ * cuerpo bajo un título general.
+ *
+ * @param {string} mensaje Lo que se quiere decir.
+ * @param {(string|undefined)} titulo El título pedido por quien llama.
+ * @param {string} general El título para los mensajes largos.
+ * @returns {{titulo: string, mensaje: (string|undefined)}} Qué pintar en cada lugar.
+ */
+function repartir(mensaje, titulo, general) {
+  if (titulo) return { titulo, mensaje }
+  const texto = String(mensaje ?? "").trim()
+  if (!texto) return { titulo: general, mensaje: undefined }
+  const cabe = texto.length <= LARGO_MAXIMO_TITULO && !/[.:;]\s/.test(texto)
+  return cabe ? { titulo: texto.replace(/\.$/, ""), mensaje: undefined } : { titulo: general, mensaje: texto }
+}
 
 /**
  * Contenido estructurado que acompaña a un aviso.
@@ -37,11 +59,11 @@ export const notify = {
    * Confirma que una operación salió bien.
    *
    * @param {string} mensaje Qué ocurrió, en lenguaje de la persona.
-   * @param {string} [titulo='Listo'] Encabezado del aviso.
+   * @param {string} [titulo] Encabezado; sin él, un mensaje corto pasa a ser el título.
    * @returns {Promise} Se resuelve al cerrarse el aviso.
    */
-  exito(mensaje, titulo = "Listo") {
-    return pedir({ icono: "success", titulo, mensaje, acciones: ACEPTAR })
+  exito(mensaje, titulo) {
+    return pedir({ icono: "success", ...repartir(mensaje, titulo, "Cambios guardados"), acciones: ACEPTAR })
   },
 
   /**
@@ -52,11 +74,11 @@ export const notify = {
    * etiquetas al pintarse.
    *
    * @param {Detalle} detalle El contenido estructurado.
-   * @param {string} [titulo='Atención'] Encabezado del aviso.
+   * @param {string} [titulo='Revisa los datos'] Encabezado del aviso.
    * @param {string} [icono='warning'] Icono a mostrar.
    * @returns {Promise} Se resuelve al cerrarse el aviso.
    */
-  conDetalle(detalle, titulo = "Atención", icono = "warning") {
+  conDetalle(detalle, titulo = "Revisa los datos", icono = "warning") {
     return pedir({ icono, titulo, detalle, acciones: ACEPTAR })
   },
 
@@ -91,12 +113,12 @@ export const notify = {
    * de sacar el `.message`.
    *
    * @param {(string|Error)} problema Mensaje, o el error capturado.
-   * @param {string} [titulo='No se pudo completar'] Encabezado del aviso.
+   * @param {string} [titulo] Encabezado; sin él, un mensaje corto pasa a ser el título.
    * @returns {Promise} Se resuelve al cerrarse el aviso.
    */
-  error(problema, titulo = "No se pudo completar") {
+  error(problema, titulo) {
     const mensaje = problema instanceof Error ? problema.message : problema
-    return pedir({ icono: "error", titulo, mensaje, acciones: ACEPTAR })
+    return pedir({ icono: "error", ...repartir(mensaje, titulo, "No se pudo completar la operación"), acciones: ACEPTAR })
   },
 
   /**
@@ -124,11 +146,11 @@ export const notify = {
    * Advierte de algo que impide continuar, como un campo obligatorio vacío.
    *
    * @param {string} mensaje Qué falta o qué está mal.
-   * @param {string} [titulo='Atención'] Encabezado del aviso.
+   * @param {string} [titulo] Encabezado; sin él, un mensaje corto pasa a ser el título.
    * @returns {Promise} Se resuelve al cerrarse el aviso.
    */
-  aviso(mensaje, titulo = "Atención") {
-    return pedir({ icono: "warning", titulo, mensaje, acciones: ACEPTAR })
+  aviso(mensaje, titulo) {
+    return pedir({ icono: "warning", ...repartir(mensaje, titulo, "Revisa los datos"), acciones: ACEPTAR })
   },
 
   /**
@@ -145,12 +167,12 @@ export const notify = {
    * @param {string} [opciones.mensaje] Consecuencia de aceptar; conviene ser explícito.
    * @param {Detalle} [opciones.detalle] Contenido estructurado bajo el mensaje:
    *   una lista de puntos, o un resumen de renglones con su total.
-   * @param {string} [opciones.confirmar='Sí, continuar'] Texto del botón de aceptar.
+   * @param {string} [opciones.confirmar='Continuar'] Texto del botón de aceptar.
    * @param {string} [opciones.cancelar='Cancelar'] Texto del botón de cancelar.
    * @param {boolean} [opciones.peligroso=true] Pinta de rojo el botón de aceptar.
    * @returns {Promise.<boolean>} `true` si la persona aceptó.
    */
-  async confirmar({ titulo, mensaje, detalle, confirmar = "Sí, continuar", cancelar = "Cancelar", peligroso = true }) {
+  async confirmar({ titulo, mensaje, detalle, confirmar = "Continuar", cancelar = "Cancelar", peligroso = true }) {
     const elegido = await pedir({
       icono: "warning",
       titulo,

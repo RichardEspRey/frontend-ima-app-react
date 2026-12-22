@@ -48,10 +48,10 @@ const iconMap = {
     'Encuestas': ChatTextIcon,
     'Bitácora': ClockCounterClockwiseIcon,
     'Gestor de KPIs': ChartLineUpIcon,
-    'Gestor de Acceso': UserGearIcon,
+    'Gestor de accesos': UserGearIcon,
 };
 
-const MANAGEMENT_ITEM = { name: 'Gestor de Acceso', route: '/access-manager' };
+const MANAGEMENT_ITEM = { name: 'Gestor de accesos', route: '/access-manager' };
 const menuItems = [ ...menuItemsConfig, MANAGEMENT_ITEM ];
 
 const FOCO = 'focus-visible:ring-2 focus-visible:ring-sidebar-marca focus-visible:ring-inset';

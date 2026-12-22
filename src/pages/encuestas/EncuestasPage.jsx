@@ -153,7 +153,7 @@ function Pendientes({ catalogo }) {
                         Responder
                       </Button>
                     ) : (
-                      <Tooltip title="Pídele a alguien con permiso para responder esta encuesta, o que te lo den en el Gestor de accesos.">
+                      <Tooltip title="Responder esta encuesta requiere un permiso del Gestor de accesos.">
                         <Typography variant="caption" color={COLOR.TENUE}>
                           Sin permiso para responder
                         </Typography>
@@ -202,7 +202,7 @@ function FilaRespondida({ fila }) {
             {fila.completa === false && (
               <Tooltip
                 arrow
-                title={`Falta: ${fila.faltan.join(", ")}. Este viaje no cuenta para la calificación del operador hasta que tenga las dos encuestas.`}
+                title={`Falta: ${fila.faltan.join(", ")}. El viaje no se incluye en la calificación hasta contar con ambas encuestas.`}
               >
                 <Chip size="small" label="Incompleto" sx={CHIP_WARN_SX} />
               </Tooltip>
@@ -326,7 +326,7 @@ function Respondidas({ catalogo, operadores }) {
                 <CircularProgress size={24} />
               </Vacio>
             ) : filas.length === 0 ? (
-              <Vacio columnas={7}>Todavía no hay encuestas respondidas.</Vacio>
+              <Vacio columnas={7}>No hay encuestas respondidas.</Vacio>
             ) : (
               filas.map((f) => <FilaRespondida key={f.id} fila={f} />)
             )}
@@ -381,7 +381,7 @@ function Operadores({ operadores, cargando }) {
                 <CircularProgress size={24} />
               </Vacio>
             ) : ordenados.length === 0 ? (
-              <Vacio columnas={columnas}>Todavía no hay operadores calificados.</Vacio>
+              <Vacio columnas={columnas}>No hay operadores calificados.</Vacio>
             ) : (
               ordenados.map((c) => (
                 <TableRow key={c.sujeto_id} hover sx={{ cursor: "pointer" }} onClick={() => setCalificando(c)}>
@@ -426,7 +426,6 @@ export default function EncuestasPage() {
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
         titulo="Encuestas"
-        descripcion="Calificación de los operadores antes y después de cada viaje."
       />
 
       {catalogo.error && <EstadoError error={catalogo.error} onReintentar={catalogo.refetch} />}

@@ -103,7 +103,7 @@ export function RubrosInspeccion({ puntos, seleccionados, onAlternar, onAlternar
   if (rubros.length === 0) {
     return (
       <Typography variant="body2" sx={{ fontStyle: "italic", color: COLOR.TENUE, py: 2 }}>
-        El operador no reportó nada que atender de este lado.
+        Sin fallas reportadas.
       </Typography>
     )
   }

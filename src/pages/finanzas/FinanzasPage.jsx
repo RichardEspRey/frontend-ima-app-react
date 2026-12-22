@@ -255,13 +255,13 @@ const FinanzasPage = () => {
       const json = await res.json();
       
       if (json.status === 'success') {
-        notify.exito(`Se actualizaron ${dirty.length} registros`, 'Guardado');
+        notify.exito(`Se actualizaron ${dirty.length} registros`);
         await fetchFinanzas();
       } else {
         throw new Error(json.message);
       }
     } catch (e) {
-      notify.error(e.message || 'Error de conexión', 'Error');
+      notify.error(e.message || 'No se pudo conectar con el servidor');
     } finally {
       setSaving(false);
     }
@@ -270,16 +270,15 @@ const FinanzasPage = () => {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        titulo="Administrador de Finanzas"
-        descripcion="Gestión de cobros y pagos de viajes."
+        titulo="Administrador de finanzas"
       />
 
       <Pestanas
         valor={tabValue}
         onChange={(valor) => handleTabChange(null, valor)}
         pestanas={[
-          { etiqueta: 'Pendientes de Cobrar', icono: <AccessTimeIcon fontSize="small" /> },
-          { etiqueta: 'Pagados / Histórico', icono: <CheckCircleIcon fontSize="small" /> },
+          { etiqueta: 'Pendientes de cobrar', icono: <AccessTimeIcon fontSize="small" /> },
+          { etiqueta: 'Pagados / histórico', icono: <CheckCircleIcon fontSize="small" /> },
         ]}
         sx={{ mb: 4 }}
       />
@@ -287,7 +286,7 @@ const FinanzasPage = () => {
       {!loading && tabValue === 0 && (
         <Box sx={{ mb: 4 }}>
              <Typography variant="subtitle2" textTransform="uppercase" fontWeight={600} color="text.secondary" mb={2}>
-                Resumen de Pendientes
+                Resumen de pendientes
              </Typography>
              <AlertSummaryCards globalCounts={globalAlertCounts} />
         </Box>
@@ -301,7 +300,7 @@ const FinanzasPage = () => {
                     fullWidth
                     size="small" 
                     label="Buscar Trip #"
-                    placeholder="Ej. 1 encuentra el 001"
+                    placeholder="Ej. 001"
                     value={search} 
                     onChange={(e) => { setSearch(e.target.value); setPage(0); }} 
                     InputProps={{
@@ -315,7 +314,7 @@ const FinanzasPage = () => {
                 <TextField 
                     fullWidth
                     size="small" 
-                    label="Buscar Invoice"
+                    label="Buscar invoice"
                     placeholder="Ej. INV-2023" 
                     value={invoiceSearch} 
                     onChange={(e) => { setInvoiceSearch(e.target.value); setPage(0); }} 
@@ -338,8 +337,8 @@ const FinanzasPage = () => {
                     renderInput={(params) => (
                         <TextField 
                             {...params} 
-                            label="Buscar Compañía" 
-                            placeholder="Seleccionar..." 
+                            label="Buscar compañía" 
+                            placeholder="Seleccionar…" 
                             size="small"
                             sx={{ bgcolor: 'var(--surface)' }}
                             InputProps={{
@@ -362,7 +361,7 @@ const FinanzasPage = () => {
                     select
                     fullWidth
                     size="small"
-                    label="Filtrar por Estatus"
+                    label="Filtrar por estatus"
                     value={statusFilter}
                     onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
                     InputProps={{
@@ -449,9 +448,9 @@ const FinanzasPage = () => {
               <TableCell sx={HEADER_CELL_SX}>Trip #</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Etapas</TableCell>
               <TableCell align="right" sx={HEADER_CELL_SX}>Total Tarifa</TableCell>
-              <TableCell align="right" sx={HEADER_CELL_SX}>Total Pagado</TableCell>
+              <TableCell align="right" sx={HEADER_CELL_SX}>Total pagado</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Finalización</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Estatus General</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Estatus general</TableCell>
               <TableCell align="center" sx={HEADER_CELL_SX}>Alertas</TableCell>
             </TableRow>
           </TableHead>
@@ -463,7 +462,7 @@ const FinanzasPage = () => {
                   <TableCell colSpan={8} align="center" sx={{ py: 5 }}>
                     <Typography color="text.secondary" variant="body1">
                         {tabValue === 0 
-                            ? "¡Todo al día! No hay viajes pendientes de cobrar." 
+                            ? "No hay viajes pendientes de cobrar." 
                             : "No se encontraron viajes en el histórico."}
                     </Typography>
                   </TableCell>

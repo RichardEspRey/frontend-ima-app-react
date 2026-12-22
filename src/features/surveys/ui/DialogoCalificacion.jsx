@@ -141,7 +141,7 @@ function ListaIncompletas({ incompletas }) {
           Viajes incompletos
         </Typography>
         <Typography variant="caption" color={COLOR.APAGADO}>
-          Les falta una encuesta; no cuentan para la calificación hasta que tengan las dos.
+          Falta una encuesta. No se incluyen en la calificación hasta contar con ambas.
         </Typography>
       </Box>
       <Box sx={{ overflowX: "auto" }}>
@@ -204,8 +204,8 @@ function Contenido({ perfil }) {
       <>
         <Alert severity="info">
           {incompletas.length > 0
-            ? "Este operador todavía no tiene viajes con las dos encuestas contestadas."
-            : "Este operador todavía no tiene encuestas contestadas."}
+            ? "El operador no tiene viajes con ambas encuestas contestadas."
+            : "El operador no tiene encuestas contestadas."}
         </Alert>
         {incompletas.length > 0 && <ListaIncompletas incompletas={incompletas} />}
       </>
@@ -220,7 +220,7 @@ function Contenido({ perfil }) {
             Por categoría (1 a 5)
           </Typography>
           <Typography variant="caption" color={COLOR.APAGADO}>
-            Toca una punta para ver las calificaciones que la forman.
+            Selecciona una categoría para ver su detalle.
           </Typography>
           <GraficaRadar
             ejes={ejesParaRadar(perfil.ejes)}

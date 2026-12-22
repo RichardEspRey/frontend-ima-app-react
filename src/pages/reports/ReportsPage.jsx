@@ -212,7 +212,6 @@ export default function ReportsPage() {
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
         titulo="Reportes financieros"
-        descripcion="Facturación, cobranza, mantenimiento y diesel mes por mes."
         acciones={
           <Stack direction="row" spacing={1.5} alignItems="center">
             <Pestanas valor={meses} onChange={setMeses} pestanas={comoPestanas(RANGOS_HISTORIAL)} sx={PESTANAS_SX} />
@@ -232,7 +231,7 @@ export default function ReportsPage() {
       <Stack spacing={3}>
         <Tarjeta
           titulo="Facturación y cobranza"
-          descripcion="La barra completa es lo facturado en el mes de entrega; la parte de arriba es lo que falta cobrar."
+          descripcion="Total facturado por mes de entrega. La parte superior corresponde a lo pendiente de cobro."
           accion={<Pestanas valor={fuenteFacturacion} onChange={setFuenteFacturacion} pestanas={FACTURACION} sx={PESTANAS_SX} />}
         >
           <Estado consulta={fuente} vacio={facturacion.length === 0}>
@@ -283,7 +282,6 @@ export default function ReportsPage() {
         <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", lg: "repeat(2, minmax(0, 1fr))" } }}>
           <Tarjeta
             titulo="Precio del diesel por galón"
-            descripcion="Precio promedio pagado en cada periodo"
             accion={<Pestanas valor={periodoPrecio} onChange={setPeriodoPrecio} pestanas={comoPestanas(PERIODOS_PRECIO)} sx={PESTANAS_SX} />}
           >
             <Estado consulta={precios} vacio={serieDePrecio.length === 0}>
@@ -323,7 +321,7 @@ export default function ReportsPage() {
           </Tarjeta>
         </Box>
 
-        <Tarjeta titulo="Detalle de diesel por mes" descripcion="Galones, gasto y precio promedio de cada mes del rango">
+        <Tarjeta titulo="Detalle de diesel por mes">
           {diesel.isLoading ? (
             <Stack alignItems="center" sx={{ py: 5 }}><CircularProgress size={24} /></Stack>
           ) : (

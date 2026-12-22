@@ -100,7 +100,7 @@ export function ResumenCotizacion({ ubicaciones, distancias, cifras }) {
         <FilaResumen etiqueta="Origen" valor={ubicaciones.origen.input} />
         <FilaResumen etiqueta="Destino" valor={ubicaciones.destino.input} />
         {ubicaciones.origenCamion.input && (
-          <FilaResumen etiqueta="Origen Camión" valor={ubicaciones.origenCamion.input} />
+          <FilaResumen etiqueta="Origen camión" valor={ubicaciones.origenCamion.input} />
         )}
       </BloqueResumen>
 
@@ -109,14 +109,14 @@ export function ResumenCotizacion({ ubicaciones, distancias, cifras }) {
           <Divider sx={{ my: 1.5 }} />
           <BloqueResumen titulo="Distancias">
             {millasViaje !== null && (
-              <FilaResumen etiqueta="Millas de Viaje" valor={millas(millasViaje)} />
+              <FilaResumen etiqueta="Millas de viaje" valor={millas(millasViaje)} />
             )}
             {millasVacias !== null && (
-              <FilaResumen etiqueta="Millas Vacías" valor={millas(millasVacias)} />
+              <FilaResumen etiqueta="Millas vacías" valor={millas(millasVacias)} />
             )}
             {millasViaje !== null && (
               <FilaResumen
-                etiqueta="Total Millas"
+                etiqueta="Total millas"
                 valor={millas(millasViaje + (millasVacias ?? 0))}
                 destacada
               />

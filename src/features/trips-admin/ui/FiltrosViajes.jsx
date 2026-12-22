@@ -15,7 +15,7 @@ import { Boton } from "../../../shared/ui/controles/boton"
 import { CampoOpciones, CampoTexto } from "../../../shared/ui/controles/campo"
 
 const DIRECCIONES = [
-  { value: DIRECCION_TODAS, label: "Todas las Direcciones" },
+  { value: DIRECCION_TODAS, label: "Todas las direcciones" },
   { value: "Going Up", label: "Going Up" },
   { value: "Going Down", label: "Going Down" },
 ]

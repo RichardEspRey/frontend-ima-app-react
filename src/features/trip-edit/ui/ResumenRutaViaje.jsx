@@ -181,7 +181,7 @@ export function ResumenRutaViaje({ tripId }) {
     if (isLoading) {
       return (
         <Alert severity="info" icon={false}>
-          Consultando la ruta en Wialon. La primera vez puede tardar hasta un minuto…
+          Consultando la ruta en Wialon. Puede tardar hasta un minuto…
         </Alert>
       )
     }

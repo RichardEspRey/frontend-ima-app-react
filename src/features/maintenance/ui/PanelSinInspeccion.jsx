@@ -83,8 +83,7 @@ export function PanelSinInspeccion() {
   return (
     <>
       <Alert severity="warning" icon={<ReportProblemOutlinedIcon />} sx={{ mb: 2, borderRadius: 2 }}>
-        Viajes terminados de los que el operador no mandó la inspección final. Cuentan desde que
-        existe la inspección en la app móvil; los viajes que todavía no terminan no aparecen.
+        Viajes terminados sin inspección final, desde que está disponible en la app móvil. No incluye viajes en curso.
       </Alert>
 
       <BarraFiltros

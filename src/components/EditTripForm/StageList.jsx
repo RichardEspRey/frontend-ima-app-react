@@ -7,7 +7,7 @@ const StageList = ({
 }) => {
     return (
         <>
-            <Typography variant="h6" sx={{ mb: 2, mt: 4, fontWeight: 600 }}>Itinerario (Etapas)</Typography>
+            <Typography variant="h6" sx={{ mb: 2, mt: 4, fontWeight: 600 }}>Itinerario (etapas)</Typography>
 
             {etapas.map((etapa, idx) => (
                 <StageCard
@@ -30,9 +30,9 @@ const StageList = ({
             ))}
 
             <Stack direction="row" spacing={2} justifyContent="center" sx={{ mt: 4 }}>
-                <Button variant="contained" color="warning" onClick={() => agregarNuevaEtapa('borderCrossing')}>+ Cruce Fronterizo</Button>
-                <Button variant="contained" color="primary" onClick={() => agregarNuevaEtapa('normalTrip')}>+ Viaje Normal</Button>
-                <Button variant="contained" color="secondary" onClick={() => agregarNuevaEtapa('emptyMileage')}>+ Etapa Vacía</Button>
+                <Button variant="contained" color="warning" onClick={() => agregarNuevaEtapa('borderCrossing')}>+ Cruce fronterizo</Button>
+                <Button variant="contained" color="primary" onClick={() => agregarNuevaEtapa('normalTrip')}>+ Viaje normal</Button>
+                <Button variant="contained" color="secondary" onClick={() => agregarNuevaEtapa('emptyMileage')}>+ Etapa vacía</Button>
             </Stack>
         </>
     );

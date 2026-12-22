@@ -323,7 +323,7 @@ function Tickets({ tickets = [], quitados, nuevos, onQuitar, onRestaurar, onReem
       </Grid>
       {(quitados.size > 0 || nuevos.length > 0) && (
         <Typography variant="caption" color={COLOR.AVISO} sx={{ display: "block", mt: 1.5 }}>
-          Los cambios en la evidencia se aplican al darle Save Changes.
+          Los cambios en la evidencia se aplican al guardar.
         </Typography>
       )}
     </>
@@ -391,7 +391,7 @@ export function EditorRegistro({ descriptor }) {
       cliente.invalidateQueries({ queryKey: [...llaveRegistro(descriptor.clave, id), "tickets"] })
     }
 
-    await notify.exito("Los cambios se guardaron.")
+    await notify.exito("Cambios guardados")
     volver()
   }
 
@@ -399,6 +399,7 @@ export function EditorRegistro({ descriptor }) {
     const confirmado = await notify.confirmar({
       titulo: descriptor.etiquetas.confirmarBorrado,
       mensaje: "Esta acción no se puede deshacer.",
+      confirmar: "Eliminar",
     })
     if (!confirmado) return
 
@@ -439,7 +440,7 @@ export function EditorRegistro({ descriptor }) {
         acciones={
           <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
             <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={volver} sx={GHOST_BTN_SX}>
-              Cancel
+              Cancelar
             </Button>
             <Button
               variant="outlined"
@@ -448,7 +449,7 @@ export function EditorRegistro({ descriptor }) {
               disabled={eliminar.isPending}
               sx={BOTON_BORRAR_SX}
             >
-              Delete
+              Eliminar
             </Button>
             <Button
               variant="contained"
@@ -457,7 +458,7 @@ export function EditorRegistro({ descriptor }) {
               disabled={guardar.isPending}
               sx={DARK_BTN_SX}
             >
-              Save Changes
+              Guardar cambios
             </Button>
           </Stack>
         }

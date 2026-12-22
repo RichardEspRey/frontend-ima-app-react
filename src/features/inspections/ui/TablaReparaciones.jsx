@@ -97,7 +97,7 @@ const TablaReparaciones = () => {
                             <TableCell sx={HEADER_CELL_SX}>ID</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Camión</TableCell>
-                            <TableCell sx={HEADER_CELL_SX}>Viaje Asociado</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Viaje asociado</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Costo Rep.</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Costo Ref.</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Total</TableCell>
@@ -113,9 +113,6 @@ const TablaReparaciones = () => {
                                 <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600}>
                                         No hay reparaciones registradas.
-                                    </Typography>
-                                    <Typography variant="caption" color={COLOR.TENUE}>
-                                        Agrega la primera con el botón de arriba.
                                     </Typography>
                                 </TableCell>
                             </TableRow>

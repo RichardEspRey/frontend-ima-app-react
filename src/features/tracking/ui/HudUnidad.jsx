@@ -179,7 +179,7 @@ export function HudUnidad({
           sx={{ mb: 2, p: 1, bgcolor: COLOR.LIENZO, borderRadius: 2, border: `1px dashed ${COLOR.BORDE_FUERTE}` }}
         >
           <Typography variant="caption" fontWeight={600} color={COLOR.TEXTO_SUAVE}>
-            {unidad.trip_number ? `Viaje: #${unidad.trip_number}` : "Unidad Libre"}
+            {unidad.trip_number ? `Viaje: #${unidad.trip_number}` : "Unidad libre"}
           </Typography>
           {unidad.trip_number && (
             <Chip
@@ -256,7 +256,7 @@ export function HudUnidad({
         {unidad.truck_id ? (
           <Box>
             <Typography variant="subtitle2" fontWeight={650} color={COLOR.TINTA} mb={1} textAlign="center">
-              Niveles y Autonomía
+              Niveles y autonomía
             </Typography>
 
             {sospechosa && (
@@ -284,7 +284,7 @@ export function HudUnidad({
             <Box sx={{ mb: 1, px: 2 }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5}>
                 <Typography variant="caption" fontWeight={600} color="text.secondary">
-                  Calibración Manual (Galones)
+                  Calibración manual (galones)
                 </Typography>
                 {ajustado && (
                   <Button

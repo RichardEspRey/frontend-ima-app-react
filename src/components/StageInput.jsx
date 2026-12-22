@@ -36,7 +36,7 @@ const StageInput = ({ label, docType, stageIndex, documentos, abrirModal }) => {
                         </Typography>
                     </Paper>
                 ) : (
-                    <Typography variant="body2" color="text.secondary">Sin Archivo</Typography>
+                    <Typography variant="body2" color="text.secondary">Sin archivo</Typography>
                 )}
             </Stack>
         </Box>

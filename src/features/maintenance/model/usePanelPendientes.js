@@ -79,8 +79,8 @@ export function usePanelPendientes() {
 
     const confirmado = await notify.confirmar({
       titulo: `¿Descartar ${seleccion.length} reparación(es)?`,
-      mensaje: "Se quedan en la lista como descartadas y ya no pueden entrar a una orden.",
-      confirmar: "Sí, descartar",
+      mensaje: "Quedarán como descartadas y no podrán agregarse a una orden.",
+      confirmar: "Descartar",
     })
     if (!confirmado) return
 
@@ -151,7 +151,7 @@ export function usePanelPendientes() {
       setElegidos([])
       notify.exito(
         gastos > 0
-          ? `Se levantó la orden #${idOrden} y su gasto quedó en el Administrador de Gastos.`
+          ? `Se levantó la orden #${idOrden} y su gasto quedó en el Administrador de gastos.`
           : `Se levantó la orden #${idOrden}.`,
         "Orden creada",
       )

@@ -33,7 +33,7 @@ export default function LoginPage() {
     evento.preventDefault()
 
     const falta = validarCredenciales({ usuario, contrasena })
-    if (falta) return notify.aviso(falta, "Campos incompletos")
+    if (falta) return notify.aviso(falta, "Campos obligatorios")
 
     setEntrando(true)
     try {
@@ -60,8 +60,7 @@ export default function LoginPage() {
           <img src={logo} alt="IMA Express" className="mb-12 h-16 object-contain dark:hidden" />
           <img src={logoBlanco} alt="IMA Express" className="mb-12 hidden h-16 object-contain dark:block" />
 
-          <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg">Bienvenido de nuevo</h1>
-          <p className="mt-1.5 text-base text-fg-muted">Ingresa tus credenciales para acceder a la plataforma.</p>
+          <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg">Iniciar sesión</h1>
 
           <form onSubmit={entrar} className="mt-8 flex flex-col gap-5">
             <CampoTexto

@@ -135,7 +135,7 @@ const DatosCuenta = ({ user, rol }) => {
       tinte={TINTE.INDIGO.fondo}
       color={TINTE.INDIGO.texto}
       titulo="Datos de la cuenta"
-      subtitulo="El correo y la fecha de entrada los captura quien administra el Gestor de accesos"
+      subtitulo="El correo y la fecha de entrada se administran en el Gestor de accesos"
     >
       {isLoading ? (
         <CircularProgress size={20} sx={{ alignSelf: "center", my: 2 }} />
@@ -176,7 +176,6 @@ const Aplicacion = () => {
       tinte={COLOR.RELLENO}
       color={COLOR.TEXTO}
       titulo="Aplicación"
-      subtitulo="Lo que tiene instalado esta computadora"
     >
       <Stack direction="row" spacing={4} flexWrap="wrap" useFlexGap>
         <Dato etiqueta="Versión" valor={version} />
@@ -196,7 +195,7 @@ const Aplicacion = () => {
             Buscar actualizaciones
           </Button>
           {buscando && (
-            <Typography variant="caption" color={COLOR.APAGADO}>Si hay una versión nueva, te avisará.</Typography>
+            <Typography variant="caption" color={COLOR.APAGADO}>Buscando actualizaciones…</Typography>
           )}
         </Stack>
       )}

@@ -116,7 +116,7 @@ describe('fechaDePagoValida', () => {
     expect(fechaDePagoValida('2026-11-28', naranja, hoy)).toBeNull();
   });
   it('rechaza vacía, futura o anterior al cobro', () => {
-    expect(fechaDePagoValida('', naranja, hoy)).toMatch(/Elige/);
+    expect(fechaDePagoValida('', naranja, hoy)).toMatch(/Selecciona/);
     expect(fechaDePagoValida('2026-11-29', naranja, hoy)).toMatch(/futura/);
     expect(fechaDePagoValida('2026-11-02', naranja, hoy)).toMatch(/anterior/);
   });

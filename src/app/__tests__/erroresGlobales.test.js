@@ -48,7 +48,7 @@ describe("mensajeDeFallo", () => {
       new TypeError("Cannot read properties of undefined (reading 'x')"),
     )
     expect(mensaje).not.toMatch(/undefined/)
-    expect(mensaje).toMatch(/segundo plano/)
+    expect(mensaje).toMatch(/error inesperado/)
   })
 })
 

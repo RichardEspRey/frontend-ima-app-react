@@ -230,21 +230,21 @@ export function ReporteTotalModal({ open, onClose }) {
               IMA Express
             </Typography>
             <Typography fontWeight={600} fontSize="0.9rem">
-              Estado de Resultados del {fechaLarga(consultado.desde)} al {fechaLarga(consultado.hasta)}
+              Estado de resultados del {fechaLarga(consultado.desde)} al {fechaLarga(consultado.hasta)}
             </Typography>
           </Box>
           <Box sx={{ bgcolor: AZUL_FILA_A, textAlign: "center", py: 0.25, borderTop: `1px solid ${COLOR.BLANCO}` }}>
-            <Typography fontSize="0.85rem">Estado de Resultados Analítico</Typography>
+            <Typography fontSize="0.85rem">Estado de resultados analítico</Typography>
           </Box>
           <Table size="small">
             <TableBody>
               <Separador />
-              <Fila concepto="Ventas Totales" total={datos.ventas_totales} negritas />
+              <Fila concepto="Ventas totales" total={datos.ventas_totales} negritas />
               <Separador />
-              <Fila concepto="Gastos de Operación" negritas cebra />
+              <Fila concepto="Gastos de operación" negritas cebra />
               {filasDeGastos(datos.gastos_operacion, totales.operacion)}
               <Separador />
-              <Fila concepto="Gastos de Administración" negritas cebra />
+              <Fila concepto="Gastos de administración" negritas cebra />
               {filasDeAdministracion(datos.gastos_administracion, totales.administracion, abiertas, alternar)}
               <Separador />
               <Fila concepto="Utilidad de operación" total={totales.utilidad} negritas cebra />

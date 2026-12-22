@@ -331,8 +331,8 @@ describe("expedienteParaGuardar", () => {
 
 describe("validarUnidad", () => {
   it("avisa del campo obligatorio que falta, con su nombre en pantalla", () => {
-    expect(validarUnidad(TIPO_UNIDAD.CAMION, {})).toBe("Número de Unidad es obligatorio.")
-    expect(validarUnidad(TIPO_UNIDAD.CONDUCTOR, {})).toBe("Nombre Completo es obligatorio.")
+    expect(validarUnidad(TIPO_UNIDAD.CAMION, {})).toBe("Número de unidad es obligatorio.")
+    expect(validarUnidad(TIPO_UNIDAD.CONDUCTOR, {})).toBe("Nombre completo es obligatorio.")
   })
 
   it("con el obligatorio puesto no se queja", () => {

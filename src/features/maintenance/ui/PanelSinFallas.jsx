@@ -96,12 +96,12 @@ function FilaSinFallas({ fila, abierta, onAbrir }) {
           <Collapse in={abierta} timeout="auto" unmountOnExit>
             <Box sx={{ py: 2, bgcolor: COLOR.LIENZO, px: 2, borderRadius: 2, my: 1.5 }}>
               <Typography variant="caption" color={COLOR.APAGADO} sx={{ display: "block", mb: 1 }}>
-                Lo que escribió el operador
+                Reporte del operador
               </Typography>
 
               {fila.reporte.length === 0 ? (
                 <Typography variant="body2" color={COLOR.APAGADO}>
-                  La inspección llegó sin ningún renglón.
+                  La inspección no contiene puntos registrados.
                 </Typography>
               ) : null}
 
@@ -137,8 +137,7 @@ export function PanelSinFallas() {
   return (
     <>
       <Alert severity="success" icon={<CheckCircleOutlineIcon />} sx={{ mb: 2, borderRadius: 2 }}>
-        Inspecciones en las que el operador no reportó nada que reparar. No requieren orden de
-        servicio; se muestran aquí para llevar el control de qué viajes sí mandaron su inspección.
+        Inspecciones recibidas sin fallas reportadas. No requieren orden de servicio.
       </Alert>
 
       <BarraFiltros

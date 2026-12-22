@@ -4,7 +4,7 @@ import { resumenDeGasto, validarMotivo } from "../model/solicitudes"
 describe("validarMotivo", () => {
   it("pide un motivo con al menos 10 letras", () => {
     expect(validarMotivo("dup").ok).toBe(false)
-    expect(validarMotivo("   ").error).toMatch(/al menos 10/)
+    expect(validarMotivo("   ").error).toMatch(/mínimo 10/)
   })
 
   it("limpia espacios de más", () => {

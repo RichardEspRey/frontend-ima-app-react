@@ -12,7 +12,7 @@ const ModalCajaExterna = ({ isOpen, onClose, onSave }) => {
 
     const handleSave = () => {
         if (!noCaja.trim() || !noVin.trim()) {
-            notify.aviso('El Número de Caja y el VIN son obligatorios.', 'Campos Requeridos');
+            notify.aviso('El número de caja y el VIN son obligatorios.', 'Campos obligatorios');
             return;
         }
         onSave({ no_caja: noCaja, no_vin: noVin, modelo, anio, placas, estado });

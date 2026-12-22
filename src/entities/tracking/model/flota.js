@@ -197,7 +197,7 @@ export function direccionDeUnidad(unidadGps) {
   if (esDireccionReal(location)) return location
   if (esDireccionReal(pos?.a)) return pos.a
   if (pos) return `Coordenadas: ${pos.y}, ${pos.x}`
-  return "Dirección satelital resolviendo..."
+  return "Buscando dirección…"
 }
 
 /**

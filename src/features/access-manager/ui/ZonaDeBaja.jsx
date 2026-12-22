@@ -80,8 +80,7 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
           <Box>
             <Typography variant="subtitle2" fontWeight={650} color={COLOR.PELIGRO}>Dar de baja</Typography>
             <Typography variant="caption" color={COLOR.TEXTO_SUAVE}>
-              Para quien ya no trabaja en IMA. No podrá entrar a la app de escritorio ni a la móvil, y si tiene la
-              sesión abierta se le cierra. Sus gastos, viajes y la bitácora se conservan, y se puede reactivar.
+              La persona perderá el acceso a la aplicación de escritorio y a la móvil, y se cerrará su sesión. Sus registros se conservan y la cuenta puede reactivarse.
             </Typography>
           </Box>
           {bloqueo ? <Typography variant="caption" color={COLOR.APAGADO}>{bloqueo}</Typography> : null}
@@ -119,7 +118,7 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
         <DialogTitle sx={{ fontWeight: 650 }}>¿Dar de baja a {usuario.name}?</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Ya no podrá iniciar sesión. Sus permisos se guardan por si se reactiva.
+            No podrá iniciar sesión. Sus permisos se conservan en caso de reactivación.
           </Typography>
           <TextField
             autoFocus
@@ -130,7 +129,7 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
             placeholder="Ej. Renunció el 12 de diciembre"
             value={motivo}
             onChange={(e) => setMotivo(e.target.value.slice(0, 255))}
-            helperText={motivoValido(motivo) ? `${motivo.length}/255` : `Escribe al menos ${MINIMO_MOTIVO} letras`}
+            helperText={motivoValido(motivo) ? `${motivo.length}/255` : `Escribe al menos ${MINIMO_MOTIVO} caracteres`}
           />
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>

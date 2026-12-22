@@ -20,10 +20,10 @@ const TicketDeductions = ({
 }) => {
   return (
     <>
-      <Typography variant="subtitle2" textTransform="uppercase" color="text.secondary" mb={2}>Deducciones y Gastos</Typography>
+      <Typography variant="subtitle2" textTransform="uppercase" color="text.secondary" mb={2}>Deducciones y gastos</Typography>
       <Stack spacing={2}>
           <Box sx={{ border: '1px dashed var(--line-strong)', p: 2, borderRadius: 1 }}>
-              <Typography variant="caption" fontWeight={600} color="primary" gutterBottom>Anticipos / Avances</Typography>
+              <Typography variant="caption" fontWeight={600} color="primary" gutterBottom>Anticipos / avances</Typography>
               <Stack spacing={1}>
                   <TextField 
                       fullWidth size="small" label="Avance 1" type="number" 
@@ -70,7 +70,7 @@ const TicketDeductions = ({
 
           <Stack direction="row" spacing={1}>
               <TextField
-                  fullWidth size="small" label="Gastos de Viaje" type="number"
+                  fullWidth size="small" label="Gastos de viaje" type="number"
                   value={gastos} onChange={(e) => setGastos(e.target.value)}
                   InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
               />

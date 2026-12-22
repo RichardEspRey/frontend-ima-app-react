@@ -52,14 +52,14 @@ export default function NominaPage() {
   const alAutorizar = async (periodo) => {
     const acepto = await notify.confirmar({
       titulo: `¿Autorizar ${etiquetaPeriodo(periodo)}?`,
-      mensaje: "Se cerrará el corte y no se podrán agregar más pagos a esta semana.",
-      confirmar: "Sí, autorizar",
+      mensaje: "El corte se cerrará y no podrán agregarse pagos a esta semana.",
+      confirmar: "Autorizar",
     })
     if (!acepto) return
 
     try {
       await autorizar.mutateAsync(periodo)
-      notify.exito("Semana cerrada correctamente", "Autorizado")
+      notify.exito("Semana cerrada", "Autorizado")
     } catch (e) {
       notify.error(e, "No se pudo autorizar la semana")
     }
@@ -174,8 +174,7 @@ export default function NominaPage() {
   return (
     <Container maxWidth="xl" disableGutters>
       <PageHeader
-        titulo="Nómina Administrativa"
-        descripcion="Control de nómina semanal y autorización de pagos."
+        titulo="Nómina"
         acciones={
           <Button
             variant="contained"
@@ -183,7 +182,7 @@ export default function NominaPage() {
             onClick={() => navigate("/personal")}
             sx={DARK_BTN_SX}
           >
-            Administrar Personal
+            Administrar personal
           </Button>
         }
       />

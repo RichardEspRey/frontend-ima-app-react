@@ -49,16 +49,13 @@ export function ListaUnidades({
     <>
       <Box sx={{ p: 2, borderBottom: `1px solid ${COLOR.BORDE}`, bgcolor: COLOR.ACCION, color: "white" }}>
         <Typography variant="h6" fontWeight={650}>
-          Centro de Comando
-        </Typography>
-        <Typography variant="caption" sx={{ opacity: 0.7 }}>
-          Rastreo Satelital &amp; Telemetría Activa
+          Unidades
         </Typography>
 
         <TextField
           fullWidth
           size="small"
-          placeholder="Buscar unidad..."
+          placeholder="Buscar unidad…"
           value={busqueda}
           onChange={(e) => onBusquedaChange(e.target.value)}
           sx={{ mt: 2, bgcolor: "rgba(255,255,255,0.1)", borderRadius: 1, "& input": { color: "white" } }}

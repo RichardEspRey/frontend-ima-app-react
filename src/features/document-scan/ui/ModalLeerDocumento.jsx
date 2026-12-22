@@ -25,17 +25,17 @@ import { leerDocumentoCarga } from "../model/ocr"
 
 const TEXTOS = {
   [LADO_ESCANEO.ORIGEN]: {
-    titulo: "Cargar ORIGEN desde documento",
-    fecha: "Fecha Carga",
-    bodega: "Bodega Origen",
-    ciudad: "Ciudad/Estado Origen",
+    titulo: "Cargar origen desde documento",
+    fecha: "Fecha carga",
+    bodega: "Bodega origen",
+    ciudad: "Ciudad/estado origen",
     zip: "Zip Code Origen",
   },
   [LADO_ESCANEO.DESTINO]: {
-    titulo: "Cargar DESTINO desde documento",
-    fecha: "Fecha Entrega",
-    bodega: "Bodega Destino",
-    ciudad: "Ciudad/Estado Destino",
+    titulo: "Cargar destino desde documento",
+    fecha: "Fecha entrega",
+    bodega: "Bodega destino",
+    ciudad: "Ciudad/estado destino",
     zip: "Zip Code Destino",
   },
 }
@@ -116,7 +116,7 @@ export function ModalLeerDocumento({ abierto, lado = LADO_ESCANEO.ORIGEN, bodega
       const leido = await leerDocumentoCarga(archivo, (texto, progreso) => setEstado({ texto, progreso }))
       const parada = paradaDelLado(leido, lado)
       if (!parada) {
-        setError("No se encontraron datos reconocibles. Revisa el texto detectado o intenta con una imagen más nítida.")
+        setError("No se encontraron datos. Revisa el texto detectado o usa una imagen más nítida.")
       }
       setResultado({ ...leido, parada })
       setCampos(camposPropuestos(parada, bodegas))
@@ -176,7 +176,7 @@ export function ModalLeerDocumento({ abierto, lado = LADO_ESCANEO.ORIGEN, bodega
         >
           <CloudUploadIcon color="primary" sx={{ fontSize: campos ? 24 : 40 }} />
           <Typography variant="body2">
-            {campos ? "Subir otro documento" : "Haz clic, arrastra una imagen/PDF o pega una captura (Ctrl+V)"}
+            {campos ? "Subir otro documento" : "Selecciona, arrastra o pega (Ctrl+V) una imagen o PDF"}
           </Typography>
           <input
             ref={entrada}

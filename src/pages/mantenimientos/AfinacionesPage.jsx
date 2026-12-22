@@ -56,37 +56,37 @@ export default function AfinacionesPage() {
         const json = await res.json();
 
         if (json.status === 'success') {
-            notify.exito(successMessage, 'Éxito');
+            notify.exito(successMessage);
             closeModal();
             fetchData();
         } else {
-            notify.error(json.message, 'Error');
+            notify.error(json.message);
         }
     } catch (e) {
-        notify.error(e.message, 'Error');
+        notify.error(e.message);
     } finally {
         setSaving(false);
     }
   };
 
   const onConfirmReset = (oilPercentage) => {
-      if (!oilPercentage || isNaN(oilPercentage) || oilPercentage < 0 || oilPercentage > 100) return notify.aviso('Porcentaje inválido (0-100)', 'Atención');
+      if (!oilPercentage || isNaN(oilPercentage) || oilPercentage < 0 || oilPercentage > 100) return notify.aviso('Ingresa un porcentaje de 0 a 100');
       handleApiRequest('reset_counter', { truck_id: modalConfig.truck.truck_id, millas_acumuladas: modalConfig.truck.millas_acumuladas, porcentaje_aceite: oilPercentage }, 'El contador se ha reiniciado.');
   };
 
   const onConfirmManual = (manualMiles) => {
-      if (manualMiles === '' || isNaN(manualMiles) || manualMiles < 0) return notify.aviso('Ingresa un millaje válido', 'Atención');
+      if (manualMiles === '' || isNaN(manualMiles) || manualMiles < 0) return notify.aviso('Ingresa un millaje válido');
       handleApiRequest('update_manual_mileage', { truck_id: modalConfig.truck.truck_id, nuevo_total: manualMiles }, 'Millas actualizadas.');
   };
 
   const onConfirmLimit = (newLimit) => {
-      if (!newLimit || isNaN(newLimit) || newLimit <= 0) return notify.aviso('Ingresa un límite válido mayor a 0', 'Error');
+      if (!newLimit || isNaN(newLimit) || newLimit <= 0) return notify.aviso('Ingresa un límite válido mayor a 0');
       handleApiRequest('update_limit', { truck_id: modalConfig.truck.truck_id, nuevo_limite: newLimit }, 'Nuevo límite establecido.');
   };
 
   const onConfirmCorrection = (correctMiles) => {
-      if (!correctMiles || isNaN(correctMiles) || correctMiles < 0) return notify.aviso('Ingresa un odómetro válido', 'Error');
-      if (!modalConfig.truck.id_diesel) return notify.aviso('No hay registros para este camión aún.', 'Info');
+      if (!correctMiles || isNaN(correctMiles) || correctMiles < 0) return notify.aviso('Ingresa un odómetro válido');
+      if (!modalConfig.truck.id_diesel) return notify.aviso('Sin registros para este camión');
       handleApiRequest('correct_odometer', { diesel_id: modalConfig.truck.id_diesel, nuevo_odometro: correctMiles }, 'Odómetro corregido.');
   };
 
@@ -101,11 +101,10 @@ export default function AfinacionesPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        titulo="Control de Afinaciones"
-        descripcion="Estatus actual de la flota: cambio de aceite y mantenimiento preventivo."
+        titulo="Control de afinaciones"
         acciones={
           <Button variant="outlined" startIcon={<HistoryIcon />} onClick={() => navigate('/registros-afinaciones')} sx={GHOST_BTN_SX}>
-            Ver Historial
+            Ver historial
           </Button>
         }
       />

@@ -55,7 +55,7 @@ function PendientesPrevios({ orden }) {
     <Alert severity="warning" sx={{ mb: 2 }}>
       <Typography fontWeight={600} sx={{ mb: 1 }}>
         {orden.lado === UNIDAD.CAJA ? "Esta caja" : "Este camión"} trae {deLaUnidad.length}{" "}
-        reparación(es) pendiente(s). Marca las que entran a esta orden.
+        reparación(es) pendiente(s). Selecciona las que se incluirán en la orden.
       </Typography>
       {deLaUnidad.map((pendiente) => (
         <FormControlLabel
@@ -168,10 +168,10 @@ export function ConstructorOrden({ apertura, onCerrar, onCreada }) {
             Mantenimiento · {esCaja ? "Caja" : "Camión"} {orden.etiquetaUnidad}
           </Typography>
           <Typography variant="h5" fontWeight={650} color={COLOR.TINTA}>
-            Nueva Orden de Servicio
+            Nueva orden de servicio
           </Typography>
           <Typography variant="body2" color={COLOR.APAGADO}>
-            Un servicio por cada reparación.
+            Agrega un servicio por cada reparación.
             {orden.inspeccion?.nomenclatura || orden.inspeccion?.trip_number
               ? ` Del viaje ${orden.inspeccion.nomenclatura || orden.inspeccion.trip_number}.`
               : " De las reparaciones pendientes."}

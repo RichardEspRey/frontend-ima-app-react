@@ -134,7 +134,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
     const handleFileChange = async (e) => {
         const selectedFiles = await archivosDelEvento(e, { grupo: GRUPOS_ARCHIVO.SOLO_PDF });
         if (selectedFiles.length > 3) {
-            notify.aviso('Solo puedes subir un máximo de 3 documentos PDF.', 'Atención');
+            notify.aviso('Solo puedes subir un máximo de 3 documentos PDF.');
             return;
         }
         setFiles(selectedFiles.slice(0, 3));
@@ -150,7 +150,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
         const confirmado = await notify.confirmar({
             titulo: '¿Eliminar documento?',
             mensaje: `Se eliminará «${doc.file_name || 'este documento'}» de forma permanente.`,
-            confirmar: 'Sí, eliminar',
+            confirmar: 'Eliminar',
         });
         if (!confirmado) return;
 
@@ -173,7 +173,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             onDocumentsChanged?.();
             notify.discreto('Documento eliminado');
         } catch (err) {
-            notify.error(err.message || 'Problema de conexión.', 'Error');
+            notify.error(err.message || 'No se pudo conectar con el servidor.');
         } finally {
             setDeletingDocId(null);
         }
@@ -181,7 +181,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
     const handleSubmit = async () => {
         if (!formData.truck_id || !formData.operador || !formData.fallo || !formData.tipo_reparacion) {
-            notify.error('Por favor llena los campos obligatorios.', 'Error');
+            notify.error('Completa los campos obligatorios.');
             return;
         }
 
@@ -194,13 +194,13 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             const res = await fetch(`${apiHost}/roadside_repairs.php`, { method: 'POST', body: fd });
             const data = await res.json();
             if (data.status === 'success') {
-                notify.exito('La reparación ha sido registrada.', '¡Guardado!');
+                notify.exito('Reparación registrada');
                 onSuccess();
             } else {
-                notify.error(data.message, 'Error');
+                notify.error(data.message);
             }
         } catch {
-            notify.error('Problema de conexión.', 'Error');
+            notify.error('No se pudo conectar con el servidor.');
         }
     };
 
@@ -212,10 +212,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1.5 }}>
                     <Box>
                         <Typography variant="h5" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
-                            {editData ? 'Editar Reparación' : 'Nueva Reparación en Carretera'}
-                        </Typography>
-                        <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-                            Registra la unidad, la falla y los comprobantes del gasto.
+                            {editData ? 'Editar reparación' : 'Nueva reparación en carretera'}
                         </Typography>
                     </Box>
                     <Stack direction="row" alignItems="center" spacing={1}>
@@ -235,7 +232,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 </Stack>
                 {(!formData.trip_id || editingTrip) && (
                   <Box sx={{ maxWidth: 320, mt: 1 }}>
-                    <FieldLabel>Viaje Asociado</FieldLabel>
+                    <FieldLabel>Viaje asociado</FieldLabel>
                     <Autocomplete
                         fullWidth
                         disabled={!!initialTrip}
@@ -257,7 +254,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             }
                         }}
                         loading={loadingTrips}
-                        noOptionsText="Ingresa el número exacto del viaje..."
+                        noOptionsText="Número de viaje"
                         renderInput={(params) => (
                             <TextField
                                 {...params}
@@ -286,10 +283,10 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 <Stack spacing={3} sx={{ mt: 1 }}>
 
                     <Paper elevation={0} sx={CARD_SX}>
-                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos de la Unidad</Typography>
+                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos de la unidad</Typography>
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, sm: 6 }}>
-                                <FieldLabel>Unidad (Camión) *</FieldLabel>
+                                <FieldLabel>Unidad (camión) *</FieldLabel>
                                 <TextField
                                     select
                                     fullWidth
@@ -311,7 +308,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                     </Paper>
 
                     <Paper elevation={0} sx={CARD_SX}>
-                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Reporte de Falla</Typography>
+                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Reporte de falla</Typography>
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, sm: 4 }}>
                                 <FieldLabel>Ciudad</FieldLabel>
@@ -322,7 +319,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 <TextField fullWidth name="estado" placeholder="Estado/Provincia" value={formData.estado} onChange={handleChange} {...inputProps} />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 4 }}>
-                                <FieldLabel>Fecha del Suceso</FieldLabel>
+                                <FieldLabel>Fecha del suceso</FieldLabel>
                                 <TextField
                                     fullWidth
                                     type="date"
@@ -333,7 +330,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 7 }}>
-                                <FieldLabel>Fallo Reportado *</FieldLabel>
+                                <FieldLabel>Fallo reportado *</FieldLabel>
                                 <TextField fullWidth name="fallo" placeholder="Ej. Falla en sistema de frenos" value={formData.fallo} onChange={handleChange} {...inputProps} />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 5 }}>
@@ -348,22 +345,22 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                     SelectProps={{ sx: { minWidth: '200px' } }}
                                 >
                                     <MenuItem value="Operador">Operador</MenuItem>
-                                    <MenuItem value="Interno">Taller Interno</MenuItem>
+                                    <MenuItem value="Interno">Taller interno</MenuItem>
                                     <MenuItem value="Road Services">Road Services</MenuItem>
                                 </TextField>
                             </Grid>
                             <Grid size={{ xs: 12 }}>
                                 <FieldLabel>Comentarios</FieldLabel>
-                                <TextField fullWidth multiline rows={2} placeholder="Notas adicionales..." name="comentarios" value={formData.comentarios} onChange={handleChange} {...inputProps} helperText={`${formData.comentarios.length}/300`} />
+                                <TextField fullWidth multiline rows={2} placeholder="Notas adicionales…" name="comentarios" value={formData.comentarios} onChange={handleChange} {...inputProps} helperText={`${formData.comentarios.length}/300`} />
                             </Grid>
                         </Grid>
                     </Paper>
 
                     <Paper elevation={0} sx={CARD_SX}>
-                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Administración y Comprobantes</Typography>
+                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Administración y comprobantes</Typography>
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, sm: 6 }}>
-                                <FieldLabel>Mano de Obra</FieldLabel>
+                                <FieldLabel>Mano de obra</FieldLabel>
                                 <TextField fullWidth name="costo_reparacion" type="number" value={formData.costo_reparacion} onChange={handleChange} {...inputProps} InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }} />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 6 }}>
@@ -377,7 +374,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                         DOCUMENTOS YA GUARDADOS
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                                        Da clic en el documento para abrirlo, o en el bote de basura para eliminarlo permanentemente.
+                                        Haz clic en un documento para abrirlo. La eliminación es permanente.
                                     </Typography>
                                     <Stack spacing={1}>
                                         {formData.documentos.map((doc) => {
@@ -442,7 +439,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 }} component="label">
                                     <CloudUploadIcon sx={{ fontSize: 40, color: COLOR.INFO, mb: 1 }} />
                                     <Typography variant="button" fontWeight={600} color="primary" sx={{ display: 'block', width: '100%' }}>
-                                        Seleccionar Invoices (PDF)
+                                        Seleccionar invoices (PDF)
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
                                         Máximo 3 archivos permitidos
@@ -474,7 +471,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             <DialogActions sx={DIALOG_ACTIONS_SX}>
                 <Button variant="outlined" onClick={onClose} sx={GHOST_BTN_SX}>Cancelar</Button>
                 <Button onClick={handleSubmit} variant="contained" sx={DARK_BTN_SX}>
-                    Guardar Registro
+                    Guardar registro
                 </Button>
             </DialogActions>
         </Dialog>

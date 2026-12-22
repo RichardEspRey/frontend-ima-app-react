@@ -74,10 +74,10 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                 onUploadSuccess?.();
                 onClose();
             } else {
-                setError(json.message || 'Error al subir el documento.');
+                setError(json.message || 'No se pudo subir el documento.');
             }
         } catch {
-            setError('Error de conexión al subir el documento.');
+            setError('No se pudo subir el documento. Revisa tu conexión.');
         } finally {
             setUploading(false);
         }
@@ -106,10 +106,10 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                 onDeleteSuccess?.();
                 onClose();
             } else {
-                setError(json.message || 'Error al eliminar el documento.');
+                setError(json.message || 'No se pudo eliminar el documento.');
             }
         } catch {
-            setError('Error de conexión al eliminar.');
+            setError('No se pudo eliminar. Revisa tu conexión.');
         } finally {
             setDeleting(false);
         }
@@ -157,7 +157,7 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                     disabled={uploading || deleting}
                     startIcon={deleting ? <CircularProgress size={16} color="inherit" /> : <DeleteIcon />}
                 >
-                    {deleting ? 'Eliminando...' : 'Eliminar'}
+                    {deleting ? 'Eliminando…' : 'Eliminar'}
                 </Button>
 
                 <Box sx={{ display: 'flex', gap: 1 }}>
@@ -191,7 +191,7 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                             disabled={uploading}
                             startIcon={uploading ? <CircularProgress size={16} color="inherit" /> : <CloudUploadIcon />}
                         >
-                            {uploading ? 'Subiendo...' : filename ? 'Reemplazar documento' : 'Subir documento'}
+                            {uploading ? 'Subiendo…' : filename ? 'Reemplazar documento' : 'Subir documento'}
                         </Button>
                     )}
                 </Box>

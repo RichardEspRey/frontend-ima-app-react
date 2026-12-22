@@ -140,8 +140,8 @@ function Decision({ solicitud, decision, idUsuario, onClose }) {
         </Typography>
         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
           {aprobar
-            ? "Se elimina igual que con el botón de borrar: se revierte el stock que haya sumado al inventario y deja de aparecer en la lista."
-            : "El gasto se queda como está. A quien lo pidió le llega un aviso con tu nota."}
+            ? "El gasto dejará de aparecer en la lista y se revertirá el stock que haya sumado al inventario."
+            : "El gasto se conserva. El solicitante recibirá un aviso con tu nota."}
         </Typography>
       </DialogTitle>
       <DialogContent sx={DIALOG_CONTENT_SX}>
@@ -157,7 +157,7 @@ function Decision({ solicitud, decision, idUsuario, onClose }) {
         )}
         <TextField
           id="nota-revision"
-          label={aprobar ? "Nota (opcional)" : "Por qué se rechaza (opcional)"}
+          label={aprobar ? "Nota (opcional)" : "Motivo del rechazo (opcional)"}
           value={nota}
           onChange={(e) => setNota(e.target.value.slice(0, LARGO_MAXIMO_MOTIVO))}
           multiline
@@ -183,7 +183,7 @@ function Decision({ solicitud, decision, idUsuario, onClose }) {
             "&:hover": { bgcolor: aprobar ? COLOR.PELIGRO_SOLIDO : COLOR.ACCION_HOVER },
           }}
         >
-          {guardando ? "Guardando…" : aprobar ? "Sí, eliminar" : "Rechazar"}
+          {guardando ? "Guardando…" : aprobar ? "Eliminar" : "Rechazar"}
         </Button>
       </DialogActions>
     </Dialog>

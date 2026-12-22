@@ -139,7 +139,7 @@ export const pideFechaDePago = (etapa, nuevoStatus) =>
  * @returns {(string|null)} Qué está mal, o `null` si es válida.
  */
 export function fechaDePagoValida(fecha, etapa, hoy) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "")) return "Elige la fecha del pago"
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "")) return "Selecciona la fecha del pago"
   if (fecha > hoy) return "La fecha del pago no puede ser futura"
   const inicio = fechaDeFinalizacion(etapa)
   if (inicio && fecha < inicio) return `La fecha del pago no puede ser anterior al cobro (${fechaCorta(inicio)})`

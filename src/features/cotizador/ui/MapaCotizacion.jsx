@@ -25,7 +25,7 @@ const LEYENDA = [
   { color: COLOR_COTIZACION.ORIGEN, texto: "Origen" },
   { color: COLOR_COTIZACION.PARADA, texto: "Paradas" },
   { color: COLOR_COTIZACION.DESTINO, texto: "Destino" },
-  { color: COLOR_COTIZACION.CAMION, texto: "Origen Camión" },
+  { color: COLOR_COTIZACION.CAMION, texto: "Origen camión" },
 ]
 
 /**
@@ -139,7 +139,7 @@ export function MapaCotizacion({
             position={[puntos.camion.lat, puntos.camion.lon]}
             icon={iconoPunto(COLOR_COTIZACION.CAMION, 16)}
           >
-            <Popup>Origen Camión: {etiquetas.camion}</Popup>
+            <Popup>Origen camión: {etiquetas.camion}</Popup>
           </Marker>
         )}
         {puntos?.origen && (
@@ -184,7 +184,7 @@ export function MapaCotizacion({
           color="text.secondary"
           sx={{ letterSpacing: 0.5 }}
         >
-          Mapa de Ruta
+          Mapa de ruta
         </Typography>
       </Box>
       <Leyenda />

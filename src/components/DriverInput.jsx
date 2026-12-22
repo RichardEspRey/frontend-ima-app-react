@@ -28,7 +28,7 @@ const DriverInput = ({ label, documentKey, documentos, abrirModal, handleClear }
                     size="small"
                     sx={{ minWidth: '130px' }}
                 >
-                    Subir Documento
+                    Subir documento
                 </Button>
                 
                 {doc ? (
@@ -56,7 +56,7 @@ const DriverInput = ({ label, documentKey, documentos, abrirModal, handleClear }
                         </Button>
                     </Paper>
                 ) : (
-                    <Typography variant="body2" color="text.secondary">Sin Archivo</Typography>
+                    <Typography variant="body2" color="text.secondary">Sin archivo</Typography>
                 )}
             </Stack>
         </Box>

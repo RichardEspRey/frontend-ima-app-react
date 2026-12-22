@@ -89,8 +89,7 @@ const ResiduosPage = () => {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        titulo="Residuo Trips"
-        descripcion="Viajes con saldo pendiente de conciliar."
+        titulo="Residuos de viajes"
         acciones={
           <>
             <TextField

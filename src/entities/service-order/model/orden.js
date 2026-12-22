@@ -137,7 +137,7 @@ export const esquemaOrdenCompleta = z.object({
  */
 export function origenDeServicio(servicio) {
   if (!servicio?.punto_origen) return null
-  if (servicio.punto_origen === "manual") return "Pendiente levantada a mano"
+  if (servicio.punto_origen === "manual") return "Pendiente registrado manualmente"
 
   const partes = ["Inspección", servicio.punto_categoria, servicio.trip_number && `viaje ${servicio.trip_number}`]
   return partes.filter(Boolean).join(" · ")

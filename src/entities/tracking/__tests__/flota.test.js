@@ -85,7 +85,7 @@ describe("direccionDeUnidad", () => {
   })
 
   it("sin posición avisa en vez de dejar el hueco", () => {
-    expect(direccionDeUnidad({})).toBe("Dirección satelital resolviendo...")
+    expect(direccionDeUnidad({})).toBe("Buscando dirección…")
   })
 
   it('"Unknown address" no es una dirección: enseña las coordenadas', () => {

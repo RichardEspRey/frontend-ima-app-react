@@ -45,7 +45,7 @@ const CHIP_GASTO_SX = { ...CHIP_OK_SX, height: 20, fontSize: "0.72rem" }
 
 const CHIP_ESTATUS = { abierta: CHIP_WARN_SX, pendiente: CHIP_INFO_SX, completado: CHIP_OK_SX }
 
-const ORIGEN_MANUAL = "Pendiente levantada a mano"
+const ORIGEN_MANUAL = "Pendiente registrado manualmente"
 
 /**
  * El importe de un concepto: cantidad por costo, o el subtotal que ya traiga.
@@ -174,7 +174,7 @@ export function ServiciosDeOrden({ servicios, onCambiar, onQuitar }) {
         </Stack>
 
         <TextField
-          label="Tipo de Reparación"
+          label="Tipo de reparación"
           fullWidth
           size="small"
           multiline
@@ -213,7 +213,7 @@ export function ServiciosDeOrden({ servicios, onCambiar, onQuitar }) {
             <MenuItem value="Externo">Externo</MenuItem>
           </TextField>
           <TextField
-            label="Costo Mano de Obra"
+            label="Costo mano de obra"
             type="number"
             size="small"
             sx={{ minWidth: 170 }}

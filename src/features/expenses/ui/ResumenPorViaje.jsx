@@ -201,7 +201,7 @@ export function ResumenPorViaje({ descriptor }) {
       </Stack>
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de Búsqueda</Typography>
+        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de búsqueda</Typography>
         <Grid container spacing={2} alignItems="center" sx={{ mt: 0.5 }}>
           <Grid size={{ xs: 12, sm: 8, md: 4 }}>
             <TextField

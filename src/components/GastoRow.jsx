@@ -67,8 +67,8 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
   const eliminarGasto = async () => {
     const confirmado = await notify.confirmar({
       titulo: `¿Eliminar el gasto #${gasto.id_gasto}?`,
-      mensaje: 'Se revertirá el stock que este gasto haya sumado al inventario.\nEl gasto dejará de aparecer en la lista.',
-      confirmar: 'Sí, eliminar',
+      mensaje: 'El gasto dejará de aparecer en la lista y se revertirá el stock que haya sumado al inventario.',
+      confirmar: 'Eliminar',
     });
 
     if (!confirmado) return;
@@ -79,7 +79,7 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
       notify.discreto('Gasto eliminado');
       onEliminado?.();
     } catch (err) {
-      notify.error(err.message, 'Error');
+      notify.error(err.message);
     } finally {
       setEliminando(false);
     }
@@ -112,7 +112,7 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
         <TableCell sx={{ whiteSpace: 'nowrap', color: 'var(--fg-muted)' }}>
           {gasto.fecha_gasto}
           {solicitudPendiente && (
-            <Tooltip title="Alguien pidió eliminar este gasto; está en revisión.">
+            <Tooltip title="Solicitud de eliminación en revisión.">
               <Chip
                 size="small"
                 icon={<HourglassTopIcon sx={{ fontSize: 14 }} />}
@@ -205,7 +205,7 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
           )}
 
           {!puedeEliminar && puedeSolicitar && (
-            <Tooltip title={solicitudPendiente ? 'Ya hay una solicitud en revisión' : 'Solicitar que se elimine'}>
+            <Tooltip title={solicitudPendiente ? 'Ya hay una solicitud en revisión' : 'Solicitar eliminación'}>
               <span>
                 <IconButton
                   size="small"

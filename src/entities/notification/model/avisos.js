@@ -268,7 +268,7 @@ export function avisosDeDiesel(viajes, corte) {
  * @type {Array.<{campo: string, categoria: string, nombre: string}>}
  */
 export const DOCUMENTOS_DE_SAFETY = [
-  { campo: "libro_electronico", categoria: CATEGORIA_AVISO.SAFETY_LIBRO, nombre: "Libro Electrónico" },
+  { campo: "libro_electronico", categoria: CATEGORIA_AVISO.SAFETY_LIBRO, nombre: "Libro electrónico" },
   { campo: "reporte_diesel", categoria: CATEGORIA_AVISO.SAFETY_DIESEL, nombre: "Reporte Diesel" },
   { campo: "reporte_pcmiller", categoria: CATEGORIA_AVISO.SAFETY_PCMILLER, nombre: "Reporte PC Miller" },
 ]

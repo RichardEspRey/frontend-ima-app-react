@@ -20,7 +20,7 @@ export function FiltroCumplimiento({ busqueda, onBuscar }) {
       <Box sx={{ mt: 1.5 }}>
         <TextField
           size="small"
-          placeholder="Buscar por Trip #..."
+          placeholder="Buscar por Trip #"
           value={busqueda}
           onChange={(evento) => onBuscar(evento.target.value)}
           slotProps={{

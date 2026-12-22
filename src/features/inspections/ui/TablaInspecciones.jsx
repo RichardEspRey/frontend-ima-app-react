@@ -97,8 +97,8 @@ const TablaInspecciones = () => {
                             <TableCell sx={HEADER_CELL_SX}>Folio</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Camión</TableCell>
-                            <TableCell sx={HEADER_CELL_SX}>Viaje Asociado</TableCell>
-                            <TableCell sx={HEADER_CELL_SX}>Tipo de Violación</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Viaje asociado</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Tipo de violación</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Descripción</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Multa IMA</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Multa Driver</TableCell>
@@ -115,9 +115,6 @@ const TablaInspecciones = () => {
                                 <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600}>
                                         No hay inspecciones registradas.
-                                    </Typography>
-                                    <Typography variant="caption" color={COLOR.TENUE}>
-                                        Agrega la primera con el botón de arriba.
                                     </Typography>
                                 </TableCell>
                             </TableRow>

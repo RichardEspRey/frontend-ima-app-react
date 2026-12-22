@@ -52,7 +52,7 @@ export function mensajeDeFallo(error) {
     return "No se pudo conectar con el servidor. Revisa tu conexión."
   }
 
-  return "Algo falló en segundo plano. Si la pantalla se comporta raro, recárgala."
+  return "Ocurrió un error inesperado. Si el problema continúa, recarga la aplicación."
 }
 
 /**

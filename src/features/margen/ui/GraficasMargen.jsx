@@ -86,7 +86,7 @@ export function GraficasMargen({ viajes, cargando }) {
     <Stack spacing={4}>
       <Box>
         <Encabezado
-          titulo="Margen Total por Mes"
+          titulo="Margen total por mes"
           descripcion="Últimos 12 meses · Suma del margen de los viajes completados, por mes de creación del viaje, en dólares"
         />
         <BarChart

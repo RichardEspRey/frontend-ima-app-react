@@ -106,7 +106,7 @@ function Detalle({ id, onCerrar }) {
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Dato etiqueta="Cuándo (hora de Monterrey)">{horaLocal(fila.fecha_utc)}</Dato>
-                  <Dato etiqueta="Quién">{nombreDeUsuario(fila) || "Sin usuario: la app no lo mandó"}</Dato>
+                  <Dato etiqueta="Quién">{nombreDeUsuario(fila) || "Usuario no registrado"}</Dato>
                   <Dato etiqueta="Desde">
                     {textoDeApp(fila, "App sin identificar")}
                     {fila.ip ? ` · ${fila.ip}` : ""}
@@ -149,7 +149,7 @@ function Detalle({ id, onCerrar }) {
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Antes y después</Typography>
               {cambios.length === 0 ? (
                 <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 1 }}>
-                  Todavía no se registra el antes y el después de esta acción.
+                  Esta acción no registra valores anteriores.
                 </Typography>
               ) : (
                 <Stack spacing={1} sx={{ mt: 1 }}>
@@ -241,7 +241,7 @@ export default function BitacoraPage() {
     return (
       <Box sx={PAGE_SHELL_SX}>
         <Alert severity="info">
-          No tienes permiso para ver la bitácora. Pídele a un administrador que te active «Ver bitácora» en el Gestor de accesos.
+          No tienes permiso para ver la bitácora. Solicita a un administrador el permiso «Ver bitácora».
         </Alert>
       </Box>
     )
@@ -251,12 +251,12 @@ export default function BitacoraPage() {
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
         titulo="Bitácora"
-        descripcion="Quién hizo cada cambio y cuándo. Las horas están en hora de Monterrey."
+        descripcion="Las horas corresponden a la zona horaria de Monterrey."
         acciones={<BotonActualizar onActualizar={() => lista.refetch()} actualizando={lista.isFetching} />}
       />
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de Búsqueda</Typography>
+        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de búsqueda</Typography>
         <Grid container spacing={2} sx={{ mt: 0.5 }}>
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <TextField fullWidth size="small" type="date" label="Desde" value={filtros.desde}

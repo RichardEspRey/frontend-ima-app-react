@@ -98,11 +98,11 @@ const TicketPagoPage = () => {
             setGastos(gastosCalculados);
         }
       } else {
-        notify.error("No se pudieron cargar los datos del ticket.", "Error");
+        notify.error("No se pudieron cargar los datos del ticket.");
       }
     } catch (err) {
       console.error(err);
-      notify.error("No se pudo conectar al servidor.", "Error");
+      notify.error("No se pudo conectar con el servidor.");
     } finally {
       setLoading(false);
     }
@@ -131,7 +131,7 @@ const TicketPagoPage = () => {
 
   const AutorizarPago = async () => {
     notify.confirmar({
-        titulo: '¿Autorizar Pago?',
+        titulo: '¿Autorizar pago?',
         detalle: {
             renglones: [
                 { etiqueta: 'Tarifa', valor: `$${Number(customRate).toFixed(2)}` },
@@ -141,7 +141,7 @@ const TicketPagoPage = () => {
             ],
             total: { etiqueta: 'Total', valor: `$${totalPagar.toFixed(2)}` },
         },
-        confirmar: 'Sí, Guardar y Autorizar',
+        confirmar: 'Guardar y autorizar',
         peligroso: false,
     }).then(async (confirmado) => {
         if(confirmado) {
@@ -163,12 +163,12 @@ const TicketPagoPage = () => {
                 const res = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fd });
                 const json = await res.json();
                 if (json.status === "success") {
-                  notify.exito("Pago Autorizado y datos guardados.", "¡Éxito!");
+                  notify.exito("Pago autorizado");
                   navigate(`/paymentDrivers`);
                 } else {
-                  notify.error(json.message || "Error al autorizar pago.", "Error");
+                  notify.error(json.message || "No se pudo autorizar el pago.");
                 }
-              } catch { notify.error("No se pudo procesar la solicitud.", "Error"); }
+              } catch { notify.error("No se pudo procesar la solicitud."); }
         }
     });
   };
@@ -225,7 +225,7 @@ const TicketPagoPage = () => {
 
     autoTable(doc, {
         startY: 75,
-        head: [['Destino (Zip / Ciudad)', 'Tipo Etapa', 'Millas']],
+        head: [['Destino (Zip / Ciudad)', 'Tipo etapa', 'Millas']],
         body: tableData,
         theme: 'striped',
         headStyles: { fillColor: [38, 50, 56], textColor: 255, fontStyle: 'bold' },
@@ -291,7 +291,7 @@ const TicketPagoPage = () => {
     doc.save(`Ticket_Pago_${info?.trip_number || trip_id}.pdf`);
   };
 
-  if (loading) return <Box p={5} textAlign="center"><Typography>Cargando información del ticket...</Typography></Box>;
+  if (loading) return <Box p={5} textAlign="center"><Typography>Cargando información del ticket…</Typography></Box>;
   if (!info) return <Box p={5} textAlign="center"><Typography>No se encontró la información del ticket.</Typography></Box>;
 
   return (
@@ -307,8 +307,8 @@ const TicketPagoPage = () => {
         
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3} pb={2} borderBottom="1px solid var(--line)">
             <Box>
-                <Typography variant="h4" fontWeight={650} color="primary.main">Ticket de Pago</Typography>
-                <Typography variant="body2" color="text.secondary">ID Transacción: {trip_id}</Typography>
+                <Typography variant="h4" fontWeight={650} color="primary.main">Ticket de pago</Typography>
+                <Typography variant="body2" color="text.secondary">ID transacción: {trip_id}</Typography>
             </Box>
             <Box textAlign="right">
                 <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 650, fontSize: '1rem', px: 1 }} />
@@ -363,13 +363,13 @@ const TicketPagoPage = () => {
                         <Stack spacing={2} sx={{ height: '100%' }}>
                             <Paper elevation={0} sx={{ p: 2, bgcolor: COLOR.LIENZO, border: '1px dashed var(--line-strong)', borderRadius: 2 }}>
                                 <Typography variant="caption" fontWeight={600} color="text.secondary" gutterBottom sx={{ mb: 1.5, display: 'block' }}>
-                                    Notas Internas
+                                    Notas internas
                                 </Typography>
                                 <TextField
                                     fullWidth
                                     multiline
                                     minRows={3} 
-                                    placeholder="Comentarios para administración..."
+                                    placeholder="Comentarios para administración…"
                                     value={comentarios}
                                     onChange={(e) => setComentarios(e.target.value)}
                                     variant="outlined"
@@ -385,7 +385,7 @@ const TicketPagoPage = () => {
                                     fullWidth
                                     multiline
                                     minRows={3} 
-                                    placeholder="Escribe algo que el operador deba leer en su ticket..."
+                                    placeholder="Notas visibles para el operador en su ticket"
                                     value={comentariosOperador}
                                     onChange={(e) => setComentariosOperador(e.target.value)}
                                     variant="outlined"

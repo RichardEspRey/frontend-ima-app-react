@@ -20,7 +20,7 @@ import { esImagen } from '../utils/tripFormConstants';
  * @param {string} [props.accept] Tipos de archivo admitidos, como en el atributo `accept`.
  * @returns {import("react").ReactElement | null} El modal, o nada si está cerrado.
  */
-const ModalArchivo = ({ isOpen, onClose, onSave, title = "Subir/Editar Archivo", valorActual, mostrarFechaVencimiento = true, accept = "application/pdf" }) => {
+const ModalArchivo = ({ isOpen, onClose, onSave, title = "Subir/editar archivo", valorActual, mostrarFechaVencimiento = true, accept = "application/pdf" }) => {
 
   const [archivo, setArchivo] = useState(null);
   const [fechaVencimiento, setFechaVencimiento] = useState(new Date());

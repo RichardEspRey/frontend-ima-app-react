@@ -95,7 +95,7 @@ async function interpretarLienzos(origenes, alAvanzar) {
   const trabajador = await createWorker("eng", 1, {
     logger: (m) => {
       if (m.status === "recognizing text") alAvanzar?.("Leyendo texto…", (hechos + m.progress) / total)
-      else if (hechos === 0) alAvanzar?.("Preparando OCR (la primera vez descarga el idioma)…", null)
+      else if (hechos === 0) alAvanzar?.("Preparando lectura del documento…", null)
     },
   })
 

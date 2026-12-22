@@ -61,7 +61,7 @@ export default function PersonalAdmin() {
         try {
             await guardar.mutateAsync(validacion.datos);
             setOpen(false);
-            notify.exito('Guardado correctamente');
+            notify.exito('Cambios guardados');
         } catch (e) {
             notify.error(e, 'No se pudo guardar');
         }
@@ -70,8 +70,8 @@ export default function PersonalAdmin() {
     const handleDelete = async (id) => {
         const acepto = await notify.confirmar({
             titulo: '¿Eliminar empleado?',
-            mensaje: 'El historial de pagos previos se mantendrá intacto.',
-            confirmar: 'Sí, eliminar',
+            mensaje: 'El historial de pagos se conserva.',
+            confirmar: 'Eliminar',
         });
         if (!acepto) return;
         try {
@@ -126,8 +126,7 @@ export default function PersonalAdmin() {
     return (
         <Container maxWidth="xl" disableGutters>
             <PageHeader
-                titulo="Catálogo de Personal"
-                descripcion="Gestiona los empleados, sus sueldos y la divisa de su nómina."
+                titulo="Catálogo de personal"
                 acciones={
                     <>
                         <Button
@@ -142,7 +141,7 @@ export default function PersonalAdmin() {
                             onClick={() => openModal()}
                             sx={DARK_BTN_SX}
                         >
-                            Agregar Empleado
+                            Agregar empleado
                         </Button>
                     </>
                 }
@@ -158,7 +157,7 @@ export default function PersonalAdmin() {
 
             <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
                 <DialogTitle sx={{ ...DIALOG_TITLE_SX, ...SECTION_TITLE_SX }}>
-                    {form.id ? 'Editar Empleado' : 'Agregar Nuevo Empleado'}
+                    {form.id ? 'Editar empleado' : 'Agregar nuevo empleado'}
                 </DialogTitle>
                 <DialogContent sx={DIALOG_CONTENT_SX}>
                     <Grid container spacing={2} sx={{ mt: 0.5 }}>
@@ -178,7 +177,7 @@ export default function PersonalAdmin() {
                             </TextField>
                         </Grid>
                         <Grid size={{ xs: 12 }}>
-                            <TextField select label="Frecuencia de Pago" value={form.frecuencia_pago} onChange={e => setForm({...form, frecuencia_pago: e.target.value})} fullWidth>
+                            <TextField select label="Frecuencia de pago" value={form.frecuencia_pago} onChange={e => setForm({...form, frecuencia_pago: e.target.value})} fullWidth>
                                 <MenuItem value="Semanal">Semanal</MenuItem>
                                 <MenuItem value="Quincenal">Quincenal</MenuItem>
                                 <MenuItem value="Mensual">Mensual</MenuItem>
@@ -189,7 +188,7 @@ export default function PersonalAdmin() {
                 <DialogActions sx={DIALOG_ACTIONS_SX}>
                     <Button variant="outlined" onClick={() => setOpen(false)} sx={GHOST_BTN_SX}>Cancelar</Button>
                     <Button variant="contained" onClick={handleSubmit} disabled={guardar.isPending} sx={DARK_BTN_SX}>
-                        {guardar.isPending ? 'Guardando…' : 'Guardar Empleado'}
+                        {guardar.isPending ? 'Guardando…' : 'Guardar empleado'}
                     </Button>
                 </DialogActions>
             </Dialog>

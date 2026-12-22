@@ -56,7 +56,7 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
                     p: 0.8, borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between'
                 }}>
                     <Typography variant="caption" fontWeight={600}>
-                        {truck.trip_number ? `Viaje #${truck.trip_number}` : 'Sin Viaje Activo'}
+                        {truck.trip_number ? `Viaje #${truck.trip_number}` : 'Sin viaje activo'}
                     </Typography>
                     {truck.trip_number && (
                         <Chip label={truck.status || 'Activo'} size="small" color={getStatusColor(truck.status)} sx={{ height: 18, fontSize: "0.72rem" }} />
@@ -71,7 +71,7 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
             <Box sx={{ bgcolor: COLOR.LIENZO, p: 2, flexGrow: 1, borderTop: '1px solid var(--line)' }}>
                 <Box sx={{ mb: 2 }}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5}>
-                        <Typography variant="caption" fontWeight={600} color="text.secondary">Ajuste Manual</Typography>
+                        <Typography variant="caption" fontWeight={600} color="text.secondary">Ajuste manual</Typography>
                         {dirty && (
                             <Button size="small" variant="contained" color="primary" onClick={handleSaveAdjustment} sx={{ minWidth: 50, py: 0, fontSize: "0.72rem", height: 20 }}>
                                 Guardar

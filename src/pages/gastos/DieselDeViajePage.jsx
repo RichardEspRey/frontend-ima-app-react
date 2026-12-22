@@ -49,7 +49,7 @@ export default function DieselDeViajePage() {
   const guardar = async () => {
     const falta = OBLIGATORIOS_DIESEL.find((campo) => !formulario[campo])
     if (falta) {
-      return notify.aviso("Odómetro, galones y monto son necesarios.", "Campos requeridos")
+      return notify.aviso("Odómetro, galones y monto son obligatorios.", "Campos obligatorios")
     }
 
     try {

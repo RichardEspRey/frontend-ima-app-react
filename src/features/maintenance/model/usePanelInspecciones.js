@@ -132,8 +132,8 @@ export function usePanelInspecciones() {
   const descartar = async () => {
     const confirmado = await notify.confirmar({
       titulo: `¿Descartar ${elegidos.length} punto(s)?`,
-      mensaje: "No entran a ninguna orden ni quedan pendientes: se guardan como descartados.",
-      confirmar: "Sí, descartar",
+      mensaje: "Quedarán como descartados y no podrán agregarse a una orden.",
+      confirmar: "Descartar",
     })
 
     if (confirmado) aplicar(ESTATUS_PUNTO.DESCARTADO)
@@ -202,7 +202,7 @@ export function usePanelInspecciones() {
       setSeleccionados([])
       notify.exito(
         gastos > 0
-          ? `Se levantó la orden #${idOrden} y su gasto quedó en el Administrador de Gastos.`
+          ? `Se levantó la orden #${idOrden} y su gasto quedó en el Administrador de gastos.`
           : `Se levantó la orden #${idOrden}.`,
         "Orden creada",
       )

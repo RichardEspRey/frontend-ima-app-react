@@ -78,7 +78,7 @@ export default function AfinacionesHistorialPage() {
       }
     } catch (err) {
       console.error("Error cargando historial:", err);
-      notify.error('No se pudo cargar el historial', 'Error');
+      notify.error('No se pudo cargar el historial');
     } finally {
       setLoading(false);
     }
@@ -113,8 +113,7 @@ export default function AfinacionesHistorialPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        titulo="Historial de Afinaciones"
-        descripcion="Cada reinicio de contador con las millas al corte y el aceite restante."
+        titulo="Historial de afinaciones"
         acciones={
           <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)} sx={GHOST_BTN_SX}>
             Volver
@@ -123,16 +122,16 @@ export default function AfinacionesHistorialPage() {
       />
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de Búsqueda</Typography>
+        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de búsqueda</Typography>
         <Grid container spacing={2} alignItems="center" sx={{ mt: 0.5 }}>
             <Grid size={{ xs: 12, sm: 3 }}>
                 <TextField 
-                    label="Buscar Camión" 
+                    label="Buscar camión" 
                     size="small" 
                     fullWidth 
                     value={truckFilter}
                     onChange={(e) => { setTruckFilter(e.target.value); setPage(0); }}
-                    placeholder="Ej: 101"
+                    placeholder="Ej. 101"
                 />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>

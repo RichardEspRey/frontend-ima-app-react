@@ -22,7 +22,7 @@ export default function EstatusCajasPage() {
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
         titulo="Estatus de cajas"
-        descripcion={`Dónde está cada caja y con qué viaje. ${tablero.resumen.cargadas} cargadas · ${tablero.resumen.vacias} vacías.`}
+        descripcion={`${tablero.resumen.cargadas} cargadas · ${tablero.resumen.vacias} vacías`}
         acciones={
           <>
             <Button
@@ -31,7 +31,7 @@ export default function EstatusCajasPage() {
               onClick={() => navigate("/admin-trips")}
               sx={GHOST_BTN_SX}
             >
-              Volver a Viajes
+              Volver a viajes
             </Button>
             <BotonActualizar onActualizar={() => tablero.recargar()} actualizando={tablero.recargando} />
           </>

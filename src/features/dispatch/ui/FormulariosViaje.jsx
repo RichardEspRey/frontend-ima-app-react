@@ -34,8 +34,8 @@ export function FormulariosViaje({ pais, pestana, onPestanaChange, propsFormular
           valor={pestana}
           onChange={onPestanaChange}
           pestanas={[
-            ...(pais === PAIS.USA ? [{ etiqueta: 'Cruce Fronterizo (Transfer)' }] : []),
-            { etiqueta: 'Viaje Normal (Carretera)' },
+            ...(pais === PAIS.USA ? [{ etiqueta: 'Cruce fronterizo (Transfer)' }] : []),
+            { etiqueta: 'Viaje normal (carretera)' },
           ]}
         />
       </Paper>

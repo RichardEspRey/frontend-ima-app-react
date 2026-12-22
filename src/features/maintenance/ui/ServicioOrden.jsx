@@ -79,7 +79,7 @@ export function ServicioOrden({
       <TextField
         fullWidth
         size="small"
-        label="Tipo de Reparación"
+        label="Tipo de reparación"
         value={servicio.tipo_reparacion}
         onChange={(evento) => cambiar("tipo_reparacion", evento.target.value.slice(0, 100))}
         inputProps={{ maxLength: 100 }}
@@ -120,7 +120,7 @@ export function ServicioOrden({
         <TextField
           size="small"
           type="number"
-          label="Costo Mano de Obra"
+          label="Costo mano de obra"
           sx={{ width: 190 }}
           value={servicio.costo_mano_obra}
           onChange={(evento) => cambiar("costo_mano_obra", evento.target.value)}

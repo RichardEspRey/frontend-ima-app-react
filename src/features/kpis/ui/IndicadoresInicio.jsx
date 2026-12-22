@@ -42,7 +42,7 @@ export function IndicadoresInicio() {
     );
   }
   if (!kpis?.length) {
-    return <Vacio titulo="Sin indicadores asignados" texto="Cuando te asignen KPIs en el Gestor de KPIs aparecerán aquí, mes por mes." />;
+    return <Vacio titulo="Sin indicadores asignados" texto="Los indicadores se asignan en el Gestor de KPIs." />;
   }
 
   return (

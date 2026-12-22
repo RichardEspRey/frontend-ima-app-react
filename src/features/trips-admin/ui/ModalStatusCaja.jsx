@@ -77,7 +77,7 @@ export function ModalStatusCaja({
         <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
           <Inventory2OutlinedIcon sx={{ fontSize: 18, color: COLOR.TENUE }} />
           <Typography variant="body2" fontWeight={600} color={COLOR.TEXTO}>
-            ¿Cuál es el status de la caja?
+            Estatus de la caja
           </Typography>
         </Stack>
 

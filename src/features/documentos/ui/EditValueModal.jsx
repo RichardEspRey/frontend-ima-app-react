@@ -54,7 +54,7 @@ const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave
                     
                     {editItem?.tipo === 'file' && editData.currentUrl && (
                         <Paper elevation={0} sx={{ p: 2, bgcolor: COLOR.EXITO_FONDO, border: `1px dashed ${COLOR.EXITO_BORDE}`, borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Typography variant="body2" color={COLOR.EXITO} fontWeight={600}>✓ Ya existe un documento cargado</Typography>
+                            <Typography variant="body2" color={COLOR.EXITO} fontWeight={600}>Documento cargado</Typography>
                             <Button size="small" endIcon={<OpenInNewIcon />} href={urlSegura(`${apiHost}/${editData.currentUrl}`)} target="_blank" rel="noopener noreferrer" color="success">Ver</Button>
                         </Paper>
                     )}
@@ -62,7 +62,7 @@ const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave
                     {editItem?.tipo === 'text' && (
                         <Box>
                             <Typography variant="subtitle2" fontWeight={600} color={COLOR.TEXTO_SUAVE} mb={1}>Valor del Campo</Typography>
-                            <TextField fullWidth placeholder="Ingresar valor..." value={editData.valor_texto} onChange={e => setEditData({...editData, valor_texto: e.target.value})} variant="outlined" />
+                            <TextField fullWidth placeholder="Ingresar valor…" value={editData.valor_texto} onChange={e => setEditData({...editData, valor_texto: e.target.value})} variant="outlined" />
                         </Box>
                     )}
                     
@@ -79,7 +79,7 @@ const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave
 
                     {editItem?.tiene_vencimiento == 1 && (
                         <Box>
-                            <Typography variant="subtitle2" fontWeight={600} color={COLOR.TEXTO_SUAVE} mb={1}>Fecha de Expiración</Typography>
+                            <Typography variant="subtitle2" fontWeight={600} color={COLOR.TEXTO_SUAVE} mb={1}>Fecha de expiración</Typography>
                             <CampoFecha value={editData.fecha_vencimiento} onChange={(d) => setEditData({...editData, fecha_vencimiento: d})} />
                         </Box>
                     )}

@@ -44,7 +44,7 @@ const useFetchExchangeRate = () => {
       }
     } catch (error) {
       console.error("Error al obtener el tipo de cambio:", error.message);
-      notify.discreto("No se pudo obtener la tasa. Escríbela a mano.");
+      notify.discreto("No se pudo obtener el tipo de cambio. Captúralo manualmente.");
       setExchangeRate("");
     }
   }, []);

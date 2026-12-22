@@ -248,11 +248,12 @@ export default function AdminViajesPage() {
         encuesta === RESULTADO_ENCUESTA.GUARDADA
           ? null
           : {
-              titulo: '¿Marcar como "Casi Finalizado"?',
-              mensaje: `Viaje #${numero} será marcado como "Casi Finalizado".`,
+              titulo: '¿Marcar el viaje como Almost Over?',
+              mensaje: `Viaje #${numero}.`,
               peligroso: false,
+              confirmar: "Marcar",
             },
-      exito: "Viaje marcado como casi finalizado.",
+      exito: "Viaje marcado como Almost Over.",
       nota: encuesta === RESULTADO_ENCUESTA.PENDIENTE ? " La encuesta Después del viaje quedó pendiente en Encuestas." : "",
     })
   }
@@ -289,8 +290,9 @@ export default function AdminViajesPage() {
           ? null
           : {
               titulo: "¿Confirmar salida?",
-              mensaje: `El viaje #${numero} cambiará a "In Transit".`,
+              mensaje: `El viaje #${numero} cambiará a In Transit.`,
               peligroso: false,
+              confirmar: "Dar salida",
             },
       exito: "Salida registrada.",
       nota: encuesta === RESULTADO_ENCUESTA.PENDIENTE ? " La encuesta Antes del viaje quedó pendiente en Encuestas." : "",
@@ -303,7 +305,8 @@ export default function AdminViajesPage() {
       tripId,
       confirmacion: {
         titulo: "¿Eliminar viaje?",
-        mensaje: `El viaje #${numero} será eliminado permanentemente.`,
+        mensaje: `El viaje #${numero} se eliminará de forma permanente.`,
+        confirmar: "Eliminar",
       },
       exito: "Viaje eliminado.",
     })
@@ -312,14 +315,14 @@ export default function AdminViajesPage() {
     const enRuta = pestana === 2
     const tipo = enRuta
       ? (await notify.confirmar({
-          titulo: "Reactivar Viaje",
-          mensaje: `El viaje #${numero} será reactivado para Operadores.`,
+          titulo: "Reactivar viaje",
+          mensaje: `El viaje #${numero} se reactivará para operadores.`,
           confirmar: "Operadores",
         }))
         ? "operadores"
         : null
       : await notify.elegir({
-          titulo: "Reactivar Viaje",
+          titulo: "Reactivar viaje",
           mensaje: "Selecciona el tipo de reactivación",
           opciones: [
             { valor: "admin", texto: "Administrativos" },
@@ -360,7 +363,7 @@ export default function AdminViajesPage() {
 
   const guardarProgramacion = async () => {
     const falta = validarProgramacion(formularioPrograma)
-    if (falta) return notify.aviso(falta, "Campos requeridos")
+    if (falta) return notify.aviso(falta, "Campos obligatorios")
 
     try {
       const respuesta = await guardarPrograma.mutateAsync({
@@ -376,8 +379,9 @@ export default function AdminViajesPage() {
 
   const borrarProgramacion = async (id) => {
     const confirmado = await notify.confirmar({
-      titulo: "¿Eliminar?",
-      mensaje: "Se eliminará este viaje programado.",
+      titulo: "¿Eliminar viaje programado?",
+      mensaje: "Esta acción no se puede deshacer.",
+      confirmar: "Eliminar",
     })
     if (!confirmado) return
 
@@ -413,7 +417,7 @@ export default function AdminViajesPage() {
       const { coordenadas } = await trazarRuta({ desde: posicion, hasta: NUEVO_LAREDO })
       setTrazo(coordenadas)
     } catch (fallo) {
-      setErrorRuta(fallo.message || "Error al calcular la ruta.")
+      setErrorRuta(fallo.message || "No se pudo calcular la ruta.")
     } finally {
       setCargandoRuta(false)
     }
@@ -446,8 +450,8 @@ export default function AdminViajesPage() {
   if (permitidas.length === 0) {
     return (
       <div>
-        <PageHeader titulo="Administrador de Viajes" />
-        <Alert severity="warning">No tienes privilegios de lectura en este módulo.</Alert>
+        <PageHeader titulo="Administrador de viajes" />
+        <Alert severity="warning">No tienes permiso para ver esta sección.</Alert>
       </div>
     )
   }
@@ -459,8 +463,7 @@ export default function AdminViajesPage() {
   return (
     <div>
       <PageHeader
-        titulo="Administrador de Viajes"
-        descripcion="Gestión y control de despachos, estatus y rutas en tiempo real."
+        titulo="Administrador de viajes"
         acciones={
           <>
             <BotonActualizar onActualizar={actualizar} actualizando={actualizando} />

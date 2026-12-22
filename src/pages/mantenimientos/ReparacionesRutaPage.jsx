@@ -22,10 +22,7 @@ const ReparacionesRutaPage = () => (
         letterSpacing="-0.02em"
         sx={PAGE_TITLE_SX}
       >
-        Reparaciones en Carretera
-      </Typography>
-      <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-        Reparaciones realizadas fuera de taller durante un viaje.
+        Reparaciones en carretera
       </Typography>
     </Box>
 

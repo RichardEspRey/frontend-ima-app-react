@@ -66,7 +66,7 @@ const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
         )}
         <Typography variant="caption" color={COLOR.TENUE} fontWeight={600}>
           {personasDentro.length === 0
-            ? "Nadie lo ve"
+            ? "Sin usuarios asignados"
             : `${personasDentro.length} ${personasDentro.length === 1 ? "persona" : "personas"}`}
         </Typography>
       </Stack>
@@ -165,7 +165,7 @@ export default function KpisPage() {
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
         titulo="Gestor de KPIs"
-        descripcion="Elige un indicador para ajustar su meta y decidir quién lo ve en Inicio."
+        descripcion="Metas y visibilidad de los indicadores que se muestran en Inicio."
       />
 
       {error && (
@@ -264,7 +264,7 @@ export default function KpisPage() {
             />
           ) : (
             <Paper elevation={0} sx={{ border: `1px dashed ${COLOR.BORDE_FUERTE}`, borderRadius: 3, py: 8, textAlign: "center" }}>
-              <Typography color={COLOR.TENUE}>Todavía no hay indicadores.</Typography>
+              <Typography color={COLOR.TENUE}>No hay indicadores.</Typography>
             </Paper>
           )}
         </Box>

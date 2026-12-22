@@ -66,7 +66,7 @@ const MargenPage = () => {
   );
 
   useEffect(() => {
-    if (ventas.isError) notify.error('No se pudo cargar el Total Rate de Ventas.', 'Error de API');
+    if (ventas.isError) notify.error('No se pudo cargar el Total Rate de Ventas.', 'No se pudo consultar la información');
   }, [ventas.isError]);
 
   const calculatedTrips = useMemo(() => {
@@ -121,12 +121,12 @@ const MargenPage = () => {
             setTrips(json.data); 
         } else {
              setTrips([]); 
-             notify.error('No se pudieron cargar los datos financieros.', 'Error de API');
+             notify.error('No se pudieron cargar los datos financieros.', 'No se pudo consultar la información');
         }
 
     } catch (error) {
         console.error('Error cargando datos de margen:', error);
-        notify.error('Fallo al comunicarse con el servidor.', 'Error de Conexión');
+        notify.error('No se pudo conectar con el servidor.', 'No se pudo conectar con el servidor');
         setTrips([]);
     } finally {
         setLoading(false);
@@ -195,7 +195,7 @@ const MargenPage = () => {
   return (
     <Box sx={{ p: 3 }}>
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 1 }}>
-        Reporte de Margen de Utilidad
+        Margen de utilidad
       </Typography>
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
@@ -246,7 +246,7 @@ const MargenPage = () => {
             label={<Typography variant="body2" fontWeight={600}>{enMillas ? 'Por milla' : 'Totales'}</Typography>}
           />
         </Tooltip>
-        <Button variant="contained" onClick={() => { fetchMarginData(); ventas.refetch(); }} size="small">Refrescar Datos</Button>
+        <Button variant="contained" onClick={() => { fetchMarginData(); ventas.refetch(); }} size="small">Refrescar datos</Button>
         <Button
           variant="outlined"
           size="small"
@@ -255,7 +255,7 @@ const MargenPage = () => {
           onClick={() => setGraficasAbiertas((abiertas) => !abiertas)}
           sx={{ bgcolor: 'var(--surface)', borderColor: COLOR.BORDE_FUERTE, color: COLOR.TEXTO, fontWeight: 600, textTransform: 'none' }}
         >
-          Gráficas de Margen
+          Gráficas de margen
         </Button>
       </Stack>
 
@@ -278,7 +278,7 @@ const MargenPage = () => {
                 {encabezadoMonto('diesel', 'Costo Diesel')}
                 {encabezadoMonto('driver_pay', 'Pago Driver')}
                 <TableCell sx={{ fontWeight: 600, textAlign: 'center' }}>Estatus</TableCell>
-                {encabezadoMonto('totalMargin', 'Margen Total (USD)', { fontWeight: 600, bgcolor: COLOR.RELLENO })}
+                {encabezadoMonto('totalMargin', 'Margen total (USD)', { fontWeight: 600, bgcolor: COLOR.RELLENO })}
               </TableRow>
             </TableHead>
 
@@ -294,7 +294,7 @@ const MargenPage = () => {
                   <TableRow>
                     <TableCell colSpan={9} align="center"> 
                       <Typography color="text.secondary" sx={{ py: 3 }}>
-                        No hay viajes que mostrar en esta pestaña.
+                        No hay viajes en esta pestaña.
                       </Typography>
                     </TableCell>
                   </TableRow>

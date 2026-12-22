@@ -51,7 +51,7 @@ notify.aviso('El nombre es obligatorio')
 const acepto = await notify.confirmar({     // devuelve booleano, no {isConfirmed}
   titulo: '¿Eliminar empleado?',
   mensaje: 'El historial de pagos previos se mantendrá intacto.',
-  confirmar: 'Sí, eliminar',
+  confirmar: 'Eliminar',
 })
 ```
 
@@ -138,3 +138,20 @@ Reglas que conviene no romper:
   en modo oscuro y el texto dejaría de leerse.
 - El azul es solo para la acción principal y lo activo. Los estatus conservan su color.
 - Sin barras laterales de color, degradados, mayúsculas espaciadas ni rótulos sobre el título.
+
+## Cómo se escriben los textos
+
+Lo que lee la oficina sigue estas reglas en toda la app:
+
+- **El título dice qué pasó**: «Viaje guardado», «No se pudo guardar el viaje». Nunca
+  «¡Éxito!», «Error» o «Atención» solos. `notify` pone un mensaje corto como título.
+- **Las confirmaciones preguntan la acción y el botón la repite**: «¿Eliminar el gasto?» →
+  «Eliminar» / «Cancelar». Sin «¿Estás seguro…?», «Sí, …» ni «OK». Debajo, solo la
+  consecuencia, si la hay.
+- **Sin descripciones que repitan el título.** Un subtítulo se justifica si trae un dato:
+  un criterio, una fórmula, una hora.
+- **Mayúscula solo al inicio** y en nombres propios. Los estatus y el vocabulario de la
+  oficina (Almost Over, Trip Number, Fleet One) se quedan como se usan.
+- **De tú, sin «por favor»**, sin emojis ni signos de exclamación.
+- **Nada técnico a la vista**: ni nombres de campos, ni tablas, ni milisegundos.
+- `…` y no `...`; «Ej.» y no «Ej:».

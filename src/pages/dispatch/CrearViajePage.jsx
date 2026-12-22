@@ -24,7 +24,7 @@ import { PageHeader, notify } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
 
 const AVISO_PROGRAMACION =
-  "El viaje se creó, pero no se pudo eliminar la programación aprobada. Elimínala manualmente desde el tab de Programación."
+  "El viaje se creó, pero no se pudo eliminar la programación. Elimínala en la pestaña Programación de Viajes."
 
 /**
  * Alta de un viaje: configuración general y el formulario del país elegido.
@@ -143,8 +143,7 @@ export default function CrearViajePage() {
   return (
     <Container maxWidth="xl" disableGutters>
       <PageHeader
-        titulo="Crear Nuevo Viaje"
-        descripcion="Configura los parámetros iniciales y selecciona el tipo de operación."
+        titulo="Crear nuevo viaje"
         acciones={
           <Button
             variant="outlined"
@@ -152,7 +151,7 @@ export default function CrearViajePage() {
             onClick={() => navigate("/admin-trips")}
             sx={{ fontWeight: 600, bgcolor: "var(--surface)", borderColor: COLOR.BORDE_FUERTE, color: COLOR.TEXTO_SUAVE }}
           >
-            Volver a Viajes
+            Volver a viajes
           </Button>
         }
       />

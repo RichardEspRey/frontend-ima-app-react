@@ -36,7 +36,7 @@ describe("ErrorBoundary", () => {
         <Bomba falla />
       </ErrorBoundary>,
     )
-    expect(screen.getByText("Esta pantalla no se pudo mostrar")).toBeInTheDocument()
+    expect(screen.getByText("No se pudo mostrar esta pantalla")).toBeInTheDocument()
   })
 
   it("no le enseña el texto técnico a quien no lo pidió", () => {
@@ -65,7 +65,7 @@ describe("ErrorBoundary", () => {
         <Bomba falla />
       </ErrorBoundary>,
     )
-    expect(screen.getByText("Esta pantalla no se pudo mostrar")).toBeInTheDocument()
+    expect(screen.getByText("No se pudo mostrar esta pantalla")).toBeInTheDocument()
 
     rerender(
       <ErrorBoundary clave="/b">
@@ -86,7 +86,7 @@ describe("ErrorBoundary", () => {
         <Bomba falla />
       </ErrorBoundary>,
     )
-    expect(screen.getByText("Esta pantalla no se pudo mostrar")).toBeInTheDocument()
+    expect(screen.getByText("No se pudo mostrar esta pantalla")).toBeInTheDocument()
   })
 })
 

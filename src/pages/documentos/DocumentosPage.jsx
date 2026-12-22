@@ -104,8 +104,8 @@ const DocumentosPage = () => {
   const handleDeleteField = async (key_name, label) => {
     const acepto = await notify.confirmar({
       titulo: `¿Eliminar "${label}"?`,
-      mensaje: 'Se ocultará del panel, pero los datos actuales se conservarán.',
-      confirmar: 'Sí, eliminar',
+      mensaje: 'Dejará de mostrarse en el panel. Los datos capturados se conservan.',
+      confirmar: 'Eliminar',
     });
     if (!acepto) return;
 
@@ -129,7 +129,7 @@ const DocumentosPage = () => {
         archivo: editData.file ?? undefined,
       });
       setOpenEditModal(false);
-      notify.exito('Guardado correctamente');
+      notify.exito('Cambios guardados');
     } catch (e) {
       notify.error(e, 'No se pudo guardar el documento');
     }
@@ -148,7 +148,7 @@ const DocumentosPage = () => {
   if (isLoading) return (
       <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '80vh', bgcolor: COLOR.LIENZO }}> 
           <CircularProgress size={40} thickness={4} sx={{ color: COLOR.INFO, mb: 2 }} /> 
-          <Typography variant="h6" color="text.secondary" fontWeight={500}>Sincronizando panel...</Typography> 
+          <Typography variant="h6" color="text.secondary" fontWeight={500}>Cargando…</Typography> 
       </Box>
   );
 
@@ -164,11 +164,10 @@ const DocumentosPage = () => {
     <Box>
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} spacing={2} sx={{ mb: 5 }}>
           <Box>
-            <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">Centro de Documentos</Typography>
-            <Typography variant="subtitle1" color={COLOR.APAGADO}>Gestión dinámica de requisitos operativos y corporativos.</Typography>
+            <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">Centro de documentos</Typography>
           </Box>
           <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => setOpenConfigModal(true)} sx={{ bgcolor: COLOR.ACCION, '&:hover': { bgcolor: COLOR.ACCION_HOVER }, borderRadius: 2, fontWeight: 600, px: 3, py: 1 }}>
-            Nuevo Requisito
+            Nuevo requisito
           </Button>
       </Stack>
       

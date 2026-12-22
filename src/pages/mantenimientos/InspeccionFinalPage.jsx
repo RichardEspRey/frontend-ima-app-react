@@ -113,7 +113,7 @@ const InspeccionFinalPage = () => {
         setErrorSummary(data.message || 'No se pudo cargar el resumen.');
       }
     } catch {
-      setErrorSummary('Error de red al cargar el resumen.');
+      setErrorSummary('No se pudo cargar el resumen. Revisa tu conexión.');
     } finally {
       setLoadingSummary(false);
     }
@@ -141,7 +141,7 @@ const InspeccionFinalPage = () => {
         setErrorByTrip((p) => ({ ...p, [viajeId]: data.message || 'No se pudo cargar el detalle.' }));
       }
     } catch {
-      setErrorByTrip((p) => ({ ...p, [viajeId]: 'Error de red al cargar el detalle.' }));
+      setErrorByTrip((p) => ({ ...p, [viajeId]: 'No se pudo cargar el detalle. Revisa tu conexión.' }));
     } finally {
       setLoadingByTrip((p) => ({ ...p, [viajeId]: false }));
     }
@@ -159,9 +159,9 @@ const InspeccionFinalPage = () => {
       formDataToSend.append('trip_id', viajeId);
       
       const confirmado = await notify.confirmar({
-            titulo: '¿Confirmar Finalización?',
-            mensaje: "Esta acción marca la inspección como finalizada.",
-            confirmar: 'Sí, finalizar',
+            titulo: '¿Finalizar inspección?',
+            mensaje: "La inspección quedará como finalizada.",
+            confirmar: 'Finalizar',
         });
 
       if (!confirmado) return;
@@ -175,14 +175,14 @@ const InspeccionFinalPage = () => {
       const data = await response.json();
     
       if (data.status === 'success' || data.status === 'successU') {
-         notify.exito('Inspección finalizada correctamente.', 'Éxito');
+         notify.exito('Inspección finalizada');
          fetchSummary();
       } else {
-        notify.error(data.message || 'No se pudo finalizar la inspección.', 'Error');
+        notify.error(data.message || 'No se pudo finalizar la inspección.');
       }
 
     } catch {
-      notify.error('Error de conexión al finalizar.', 'Error');
+      notify.error('No se pudo finalizar. Revisa tu conexión.');
     }
   };
 
@@ -191,7 +191,7 @@ const InspeccionFinalPage = () => {
   return (
     <Box sx={{ p: 3 }}>
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
-        Inspecciones de Camiones
+        Inspecciones de camiones
       </Typography>
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
@@ -266,8 +266,8 @@ const InspeccionFinalPage = () => {
                     <TableCell colSpan={8} align="center">
                         <Typography color="text.secondary" sx={{ py: 3 }}>
                             {tabValue === 0 
-                                ? "No hay inspecciones pendientes en este momento." 
-                                : "No hay inspecciones completadas para mostrar."}
+                                ? "No hay inspecciones pendientes." 
+                                : "No hay inspecciones completadas."}
                         </Typography>
                     </TableCell>
                 </TableRow>

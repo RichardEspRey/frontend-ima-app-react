@@ -27,7 +27,7 @@ const COLUMNAS = [
   "Camión",
   "Distancia Nv Laredo",
   "Caja",
-  "Caja Externa",
+  "Caja externa",
   "Compañía",
   "Destino",
   "Salida",

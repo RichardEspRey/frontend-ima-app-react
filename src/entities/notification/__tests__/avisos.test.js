@@ -288,7 +288,7 @@ describe('avisosDeSafety', () => {
       corte,
     );
     expect(avisos.map((a) => [a.id, a.subtitulo])).toEqual([
-      ['safety_libro-2026-11-17', '1 viaje sin Libro Electrónico'],
+      ['safety_libro-2026-11-17', '1 viaje sin Libro electrónico'],
       ['safety_diesel-2026-11-17', '2 viajes sin Reporte Diesel'],
       ['safety_pcmiller-2026-11-17', '1 viaje sin Reporte PC Miller'],
     ]);

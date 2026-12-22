@@ -90,7 +90,7 @@ export function ModalGastoDtops({ abierto, onCerrar, archivo, viaje, yaExistia =
               Gasto del DTOPS
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Se registra en Expense Manager con este documento como ticket.
+              Se registra en el Administrador de gastos con este documento como ticket.
             </Typography>
           </Box>
         </Stack>
@@ -100,21 +100,19 @@ export function ModalGastoDtops({ abierto, onCerrar, archivo, viaje, yaExistia =
         <Stack spacing={2.5}>
           {yaExistia && (
             <Alert severity="warning">
-              Esta etapa ya tenía un DTOPS guardado. Si continúas se registrará otro gasto
-              además del anterior.
+              Esta etapa ya tiene un DTOPS. Si continúas, se registrará un gasto adicional.
             </Alert>
           )}
 
           {faltaClasificacion && (
             <Alert severity="error">
-              El catálogo de gastos no trae la subcategoría «{SUBCATEGORIA_DTOPS}». Revísalo, o
-              captura el gasto a mano en Expense Manager.
+              El catálogo de gastos no trae la subcategoría «{SUBCATEGORIA_DTOPS}». Revísalo o registra el gasto en el Administrador de gastos.
             </Alert>
           )}
 
           {!viaje && (
             <Alert severity="error">
-              El viaje todavía no tiene número, y ese número es la descripción del gasto.
+              El viaje no tiene número asignado y se requiere para la descripción del gasto.
             </Alert>
           )}
 
@@ -155,7 +153,7 @@ export function ModalGastoDtops({ abierto, onCerrar, archivo, viaje, yaExistia =
                 onChange={(evento) => setMontoManual(evento.target.value)}
                 error={montoManual !== "" && !montoValido}
                 helperText={
-                  montoManual !== "" && !montoValido ? "Tiene que ser un número mayor que cero." : " "
+                  montoManual !== "" && !montoValido ? "Ingresa un número mayor a 0." : " "
                 }
                 inputProps={{ min: 0, step: "0.01" }}
                 sx={{ mt: 2 }}

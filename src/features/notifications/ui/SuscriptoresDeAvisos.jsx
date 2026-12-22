@@ -266,7 +266,7 @@ export function SuscriptoresDeAvisos() {
                   align="center"
                   sx={{ py: 5, color: COLOR.APAGADO }}
                 >
-                  Nadie coincide con la búsqueda.
+                  Sin resultados.
                 </TableCell>
               </TableRow>
             ) : null}

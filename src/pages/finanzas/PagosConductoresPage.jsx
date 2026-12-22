@@ -152,7 +152,7 @@ const PagosConductoresPage = () => {
       }
     } catch (err) {
       console.error("Error cargando pagos:", err);
-      notify.error("No se pudo cargar la información.", "Error");
+      notify.error("No se pudo cargar la información.");
       setTrips([]);
     } finally {
       setLoading(false);
@@ -170,9 +170,9 @@ const PagosConductoresPage = () => {
 
   const handleFinalizarPago = async (tripId, driverId, nomenclatura) => {
     notify.confirmar({
-        titulo: '¿Finalizar Pago?',
-        mensaje: "Se marcará este viaje como PAGADO.",
-        confirmar: 'Sí, pagar',
+        titulo: '¿Marcar como pagado?',
+        mensaje: "El viaje quedará como pagado.",
+        confirmar: 'Marcar como pagado',
         peligroso: false,
     }).then(async (confirmado) => {
         if (confirmado) {
@@ -193,13 +193,13 @@ const PagosConductoresPage = () => {
 
                   fetch(`${apiHost}/Mobile.php`, { method: "POST", body: fdPush }).catch(() => {});
 
-                  notify.exito("Pago actualizado correctamente", "Éxito");
+                  notify.exito("Pago actualizado");
                   fetchPayments();
                 } else {
-                  notify.error("No se pudo actualizar el pago", "Error");
+                  notify.error("No se pudo actualizar el pago");
                 }
               } catch {
-                notify.error("Error de conexión", "Error");
+                notify.error("No se pudo conectar con el servidor");
               }
         }
     })
@@ -239,7 +239,7 @@ const PagosConductoresPage = () => {
     const confirmado = await notify.confirmar({
       titulo: '¿Autorizar pago?',
       mensaje: `${t.nomenclatura} · ${t.nombre} — Trayecto ${trayecto.nombre}: ${pesos(trayecto.monto)}`,
-      confirmar: 'Sí, autorizar',
+      confirmar: 'Autorizar',
       peligroso: false,
     });
     if (!confirmado) return;
@@ -294,7 +294,7 @@ const PagosConductoresPage = () => {
     return (
       <Box sx={PAGE_SHELL_SX}>
         <Alert severity="info">
-          No tienes permiso para ver los pagos de US ni de MX. Pídele a un administrador que te active la pestaña que te corresponde en el Gestor de accesos.
+          No tienes permiso para ver pagos de US ni de MX. Solicítalo a un administrador.
         </Alert>
       </Box>
     );
@@ -303,8 +303,7 @@ const PagosConductoresPage = () => {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        titulo="Pago a Operadores"
-        descripcion="Autorización y pago de viajes por operador, separados por país."
+        titulo="Pago a operadores"
         acciones={
           <Stack direction="row" spacing={1}>
           {esMx ? (
@@ -323,7 +322,7 @@ const PagosConductoresPage = () => {
             onClick={() => navigate(`/millasDriversTable`)}
             sx={GHOST_BTN_SX}
           >
-            Administrar Drivers
+            Administrar drivers
           </Button>
           <BotonActualizar onActualizar={actualizar} actualizando={loading} />
           </Stack>
@@ -346,7 +345,7 @@ const PagosConductoresPage = () => {
       />
       <TextField
         size="small"
-        placeholder="Buscar por viaje u operador..."
+        placeholder="Buscar por viaje u operador…"
         value={search}
         onChange={(e) => { setSearch(e.target.value); setPage(0); }}
         InputProps={{
@@ -373,7 +372,7 @@ const PagosConductoresPage = () => {
 
       {esMx && tabValue === 0 && sinMonto.length > 0 ? (
         <Alert severity="info" sx={{ mb: 2 }}>
-          Hay trayectos sin monto: {sinMonto.map((x) => x.nombre).join(', ')}. Ponles su monto en «Trayectos MX» para poder autorizar esos viajes.
+          Hay trayectos sin monto: {sinMonto.map((x) => x.nombre).join(', ')}. Captura su monto en «Trayectos MX» para autorizar esos viajes.
         </Alert>
       ) : null}
 
@@ -392,9 +391,9 @@ const PagosConductoresPage = () => {
               ) : (
                 <TableCell align="right" sx={HEADER_CELL_SX}>Millas</TableCell>
               )}
-              <TableCell align="right" sx={HEADER_CELL_SX}>Monto Pago</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Estatus Pago</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Estatus Viaje</TableCell>
+              <TableCell align="right" sx={HEADER_CELL_SX}>Monto pago</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Estatus pago</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Estatus viaje</TableCell>
               <TableCell align="center" sx={HEADER_CELL_SX}>Acciones</TableCell>
             </TableRow>
           </TableHead>
@@ -407,7 +406,7 @@ const PagosConductoresPage = () => {
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
                   <Typography color="text.secondary" variant="body1">
                       {tabValue === 0 
-                        ? "No hay pagos pendientes por procesar." 
+                        ? "No hay pagos pendientes." 
                         : "No se encontraron pagos en el historial."}
                   </Typography>
                 </TableCell>
@@ -502,7 +501,7 @@ const PagosConductoresPage = () => {
                     <TableCell align="center">
                       <Stack direction="row" spacing={1} justifyContent="center">
                         {esMx && isPendiente ? (
-                          <Tooltip title={!trayecto ? "Elige el trayecto" : trayecto.monto <= 0 ? "El trayecto no tiene monto" : "Autorizar pago"}>
+                          <Tooltip title={!trayecto ? "Selecciona el trayecto" : trayecto.monto <= 0 ? "El trayecto no tiene monto" : "Autorizar pago"}>
                             <span>
                               <Button
                                 variant="outlined"
@@ -519,7 +518,7 @@ const PagosConductoresPage = () => {
                         ) : null}
 
                         {!esMx ? (
-                        <Tooltip title="Ver Ticket">
+                        <Tooltip title="Ver ticket">
                           <span>
                               <IconButton
                                   size="small"
@@ -534,7 +533,7 @@ const PagosConductoresPage = () => {
                         ) : null}
 
                         {tabValue === 0 && (!esMx || isAutorizado) && (
-                            <Tooltip title={!isAutorizado ? "Requiere Autorización" : "Finalizar Pago"}>
+                            <Tooltip title={!isAutorizado ? "Requiere autorización" : "Finalizar pago"}>
                                 <span>
                                 <Button
                                     variant="contained"

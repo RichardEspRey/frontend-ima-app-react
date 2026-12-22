@@ -9,11 +9,11 @@
 export const TEXTOS = {
   es: {
     quienesSomos: 'Quiénes somos',
-    bienvenida: 'Bienvenido a IMA EXPRESS',
-    introAvisos: 'Este es el resumen de las notificaciones que has recibido, separadas por tipo. Toca una para ir a su detalle.',
-    introPoliticas: 'Nuestra misión, visión y valores, y las políticas que guían cada una de nuestras operaciones en México y Estados Unidos. Toca una política para leerla completa.',
-    verPoliticas: 'Conoce nuestra política y valores',
-    volver: 'Volver al panel home',
+    bienvenida: 'Inicio',
+    introAvisos: 'Notificaciones recibidas, agrupadas por tipo.',
+    introPoliticas: 'Misión, visión, valores y políticas de operación en México y Estados Unidos.',
+    verPoliticas: 'Políticas y valores',
+    volver: 'Volver al inicio',
     politica: 'Política',
     leerCompleta: 'Leer completa',
     cerrar: 'Cerrar',
@@ -34,7 +34,7 @@ export const TEXTOS = {
       texto: 'En IMA EXPRESS creemos en la seguridad, responsabilidad, honestidad, compromiso, trabajo en equipo y calidad. Estos valores guían nuestra forma de trabajar, nuestras decisiones y la manera en que construimos relaciones con nuestros colaboradores, clientes y socios comerciales.',
     },
     general: {
-      titulo: 'Política General',
+      titulo: 'Política general',
       resumen: 'Nuestro compromiso con un servicio seguro, puntual y transparente, en cumplimiento con las leyes de México y Estados Unidos.',
       parrafos: [
         'IMA EXPRESS LLC se compromete a proporcionar servicios de transporte de carga de manera segura, puntual, profesional, responsable y transparente, cumpliendo con las leyes, regulaciones y requisitos aplicables en México y Estados Unidos. La empresa establecerá y mantendrá los controles y procedimientos necesarios para asegurar que sus operaciones se desarrollen de manera consistente, ordenada y responsable.',
@@ -58,7 +58,7 @@ export const TEXTOS = {
       ],
       anexo: {
         eyebrow: 'Anexo',
-        titulo: 'Seguridad y Mantenimiento',
+        titulo: 'Seguridad y mantenimiento',
         parrafos: [
           'El mantenimiento adecuado de nuestras unidades es parte esencial de la seguridad de IMA EXPRESS LLC. Mantener los vehículos en buenas condiciones mecánicas permite prevenir riesgos, reducir fallas durante los viajes y proteger al operador, la mercancía y a terceros. Por esta razón, las actividades de mantenimiento preventivo y correctivo deberán realizarse de manera oportuna y mantenerse debidamente documentadas.',
           'IMA EXPRESS LLC realizará inspecciones y servicios de mantenimiento de manera programada, dando especial atención a componentes críticos como llantas, frenos, suspensión, luces, sistemas eléctricos y motor. Cualquier unidad que presente una condición que pueda representar un riesgo deberá ser retirada de operación hasta ser inspeccionada y, cuando corresponda, reparada y autorizada para regresar al servicio.',
@@ -69,11 +69,11 @@ export const TEXTOS = {
   },
   en: {
     quienesSomos: 'About us',
-    bienvenida: 'Welcome to IMA EXPRESS',
-    introAvisos: "Here's a summary of the notifications you've received, grouped by type. Tap one to see its details.",
-    introPoliticas: 'Our mission, vision and values, and the policies that guide every one of our operations in Mexico and the United States. Tap a policy to read it in full.',
-    verPoliticas: 'Discover our policy and values',
-    volver: 'Back to home panel',
+    bienvenida: 'Home',
+    introAvisos: "Notifications received, grouped by type.",
+    introPoliticas: 'Mission, vision, values and operating policies in Mexico and the United States.',
+    verPoliticas: 'Policies and values',
+    volver: 'Back to home',
     politica: 'Policy',
     leerCompleta: 'Read more',
     cerrar: 'Close',

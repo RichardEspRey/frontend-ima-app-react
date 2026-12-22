@@ -178,11 +178,11 @@ export default function EditarViajeProximoPage() {
       }
 
       if (invoicesGuardados) {
-        await notify.exito(respuesta?.message || "Los cambios se guardaron.", "Guardado")
+        await notify.exito(respuesta?.message || "Cambios guardados")
       } else {
         await notify.aviso(
-          "El viaje se guardó, pero los números de invoice no. Ábrelo y guárdalo otra vez.",
-          "Viaje guardado, invoices no",
+          "El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.",
+          "Invoices sin guardar",
         )
       }
       navigate("/admin-trips")
@@ -242,7 +242,6 @@ export default function EditarViajeProximoPage() {
     <Container maxWidth="xl" disableGutters>
       <PageHeader
         titulo="Editar Viaje (Up Coming)"
-        descripcion="Modifica los parámetros y guarda cambios."
         acciones={
           <Button
             variant="outlined"

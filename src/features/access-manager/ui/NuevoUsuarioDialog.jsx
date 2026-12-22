@@ -52,7 +52,7 @@ export function NuevoUsuarioDialog({ abierto, onCerrar, conductores = [], soloDr
 
     try {
       await crear.mutateAsync(form)
-      notify.exito("Usuario creado correctamente")
+      notify.exito("Usuario creado")
       cerrar()
     } catch (e) {
       notify.error(e, "No se pudo crear el usuario")

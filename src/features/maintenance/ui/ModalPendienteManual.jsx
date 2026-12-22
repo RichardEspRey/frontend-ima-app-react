@@ -74,7 +74,7 @@ export function ModalPendienteManual({ unidadTipo: tipoInicial, guardando, onCan
           Levantar reparación pendiente
         </Typography>
         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-          Para lo que el taller vio y nadie reportó en un viaje.
+          Fallas detectadas en el taller que no se reportaron en un viaje.
         </Typography>
       </DialogTitle>
 
@@ -102,7 +102,7 @@ export function ModalPendienteManual({ unidadTipo: tipoInicial, guardando, onCan
             multiline
             minRows={2}
             maxRows={4}
-            label="Qué hay que atender"
+            label="Descripción de la falla"
             value={descripcion}
             disabled={guardando}
             onChange={(evento) => setDescripcion(evento.target.value.slice(0, LARGO_DESCRIPCION))}

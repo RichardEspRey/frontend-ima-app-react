@@ -56,7 +56,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
       }
 
     } catch {
-      notify.error("No se pudo cargar la información.", "Error");
+      notify.error("No se pudo cargar la información.");
     } finally {
       setLoading(false);
     }
@@ -72,7 +72,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
 
         <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
           <Typography variant="h6" fontWeight={600}>
-            Gastos del Viaje
+            Gastos del viaje
           </Typography>
 
           <IconButton onClick={onClose}>

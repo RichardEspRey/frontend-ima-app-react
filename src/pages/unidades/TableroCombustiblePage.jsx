@@ -65,14 +65,13 @@ export default function TableroCombustiblePage() {
   return (
     <Box sx={{ p: 3 }}>
       <PageHeader
-        titulo="Tablero de Combustible"
-        descripcion="Monitoreo de niveles, autonomía y estatus de viajes activos."
+        titulo="Tablero de combustible"
         acciones={
           <Stack direction="row" spacing={2} alignItems="center">
-            <Chip label="Tiempo Real" color="success" size="small" variant="outlined" />
+            <Chip label="Tiempo real" color="success" size="small" variant="outlined" />
             <TextField
               select
-              label="Filtrar por Estatus"
+              label="Filtrar por estatus"
               size="small"
               value={estatus}
               onChange={(e) => setEstatus(e.target.value)}
@@ -87,7 +86,7 @@ export default function TableroCombustiblePage() {
             >
               {ESTATUS_TABLERO.map((opcion) => (
                 <MenuItem key={opcion} value={opcion}>
-                  {opcion === ESTATUS_SIN_VIAJE ? "Sin Viaje Asignado" : opcion}
+                  {opcion === ESTATUS_SIN_VIAJE ? "Sin viaje asignado" : opcion}
                 </MenuItem>
               ))}
             </TextField>
@@ -103,7 +102,7 @@ export default function TableroCombustiblePage() {
           {sospechosas
             .map((u) => `${u.current_fuel} gal en un tanque de ${u.tank_capacity}`)
             .join("; ")}
-          . El nivel que se dibuja está acotado; el dato de origen está mal.
+          . El nivel mostrado está limitado a la capacidad del tanque.
         </Alert>
       )}
 

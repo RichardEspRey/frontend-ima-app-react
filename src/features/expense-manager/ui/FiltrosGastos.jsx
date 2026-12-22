@@ -146,7 +146,7 @@ export function FiltrosGastos({
             <Grid size={CUARTO}>
               <SelectorFiltro
                 etiqueta="Subcategoría"
-                sinFiltro={sinCategoria ? "Elige una categoría primero" : "Todas"}
+                sinFiltro={sinCategoria ? "Selecciona una categoría" : "Todas"}
                 opciones={[TODOS, ...subcategorias]}
                 deshabilitado={!haySubcategorias}
                 ayuda={!sinCategoria && !haySubcategorias ? `"${filtros.filterCategory}" no tiene subcategorías` : undefined}

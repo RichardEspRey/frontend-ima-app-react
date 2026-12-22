@@ -93,7 +93,7 @@ function Reparacion({ reparacion, indice, marcada, onAlternar, onEditar }) {
         {reparacion.origen === "manual" ? (
           <Chip
             size="small"
-            label="a mano"
+            label="Manual"
             sx={{
               ml: 0.5,
               height: 18,

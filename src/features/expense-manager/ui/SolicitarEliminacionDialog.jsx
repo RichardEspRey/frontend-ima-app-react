@@ -55,7 +55,7 @@ export function SolicitarEliminacionDialog({ gasto, onClose }) {
     try {
       await solicitarEliminacion({ idGasto: gasto.id_gasto, motivo: validado.motivo })
       cliente.invalidateQueries({ queryKey: LLAVE_SOLICITUDES })
-      notify.discreto("Solicitud enviada. Quien revisa los gastos la verá en Solicitudes.", "success")
+      notify.discreto("Solicitud enviada a revisión.", "success")
       onClose()
     } catch (fallo) {
       setError(fallo.message)
@@ -68,11 +68,10 @@ export function SolicitarEliminacionDialog({ gasto, onClose }) {
     <Dialog open={Boolean(gasto)} onClose={enviando ? undefined : onClose} fullWidth maxWidth="sm" PaperProps={{ sx: DIALOG_PAPER_SX }}>
       <DialogTitle sx={DIALOG_TITLE_SX}>
         <Typography variant="h6" fontWeight={650} color={COLOR.TINTA}>
-          Solicitar eliminar el gasto #{gasto?.id_gasto}
+          Solicitar la eliminación del gasto #{gasto?.id_gasto}
         </Typography>
         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-          El gasto no se borra todavía: quien revisa los gastos verá tu motivo y lo aprobará o rechazará. Te llegará un
-          aviso con la respuesta.
+          La solicitud será revisada antes de eliminar el gasto. Recibirás un aviso con la resolución.
         </Typography>
       </DialogTitle>
       <DialogContent sx={DIALOG_CONTENT_SX}>
@@ -93,7 +92,7 @@ export function SolicitarEliminacionDialog({ gasto, onClose }) {
         </Stack>
         <TextField
           id="motivo-eliminacion"
-          label="¿Por qué hay que eliminarlo?"
+          label="Motivo"
           placeholder="Ej. Está duplicado con el gasto #1701, se capturó dos veces."
           value={motivo}
           onChange={(e) => {

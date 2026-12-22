@@ -29,12 +29,28 @@ afterEach(() => {
 })
 
 describe("notify · los avisos de un botón", () => {
-  it("exito muestra el título y el mensaje", async () => {
+  it("un mensaje corto es el título, sin un encabezado que no agrega nada", async () => {
     montar()
-    lanzar(() => notify.exito("Guardado"))
+    lanzar(() => notify.exito("Viaje guardado."))
 
-    expect(await screen.findByText("Listo")).toBeInTheDocument()
-    expect(screen.getByText("Guardado")).toBeInTheDocument()
+    expect(await screen.findByText("Viaje guardado")).toBeInTheDocument()
+    expect(screen.queryByText("Cambios guardados")).not.toBeInTheDocument()
+  })
+
+  it("un mensaje de varias frases va en el cuerpo, bajo un título general", async () => {
+    montar()
+    lanzar(() => notify.error("El viaje no existe. Revisa el número."))
+
+    expect(await screen.findByText("No se pudo completar la operación")).toBeInTheDocument()
+    expect(screen.getByText("El viaje no existe. Revisa el número.")).toBeInTheDocument()
+  })
+
+  it("respeta el título de quien llama", async () => {
+    montar()
+    lanzar(() => notify.exito("Folio: 12", "Orden creada"))
+
+    expect(await screen.findByText("Orden creada")).toBeInTheDocument()
+    expect(screen.getByText("Folio: 12")).toBeInTheDocument()
   })
 
   it("la promesa espera a que la persona cierre", async () => {
@@ -45,7 +61,7 @@ describe("notify · los avisos de un botón", () => {
     await screen.findByText("Guardado")
     expect(cerrado).toBe(false)
 
-    await userEvent.click(screen.getByRole("button", { name: "Entendido" }))
+    await userEvent.click(screen.getByRole("button", { name: "Aceptar" }))
     await waitFor(() => expect(cerrado).toBe(true))
   })
 
@@ -54,15 +70,13 @@ describe("notify · los avisos de un botón", () => {
     lanzar(() => notify.error(new Error("Sin conexión")))
 
     expect(await screen.findByText("Sin conexión")).toBeInTheDocument()
-    expect(screen.getByText("No se pudo completar")).toBeInTheDocument()
   })
 
-  it("aviso lleva su propio título", async () => {
+  it("aviso enseña qué falta", async () => {
     montar()
     lanzar(() => notify.aviso("Falta el nombre"))
 
-    expect(await screen.findByText("Atención")).toBeInTheDocument()
-    expect(screen.getByText("Falta el nombre")).toBeInTheDocument()
+    expect(await screen.findByText("Falta el nombre")).toBeInTheDocument()
   })
 
   it("conDetalle enumera los puntos", async () => {
@@ -102,7 +116,7 @@ describe("notify.confirmar", () => {
     montar()
     const respuesta = lanzar(() => notify.confirmar({ titulo: "¿Seguro?" }))
 
-    await userEvent.click(await screen.findByRole("button", { name: "Sí, continuar" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Continuar" }))
     await expect(respuesta).resolves.toBe(true)
   })
 
@@ -127,7 +141,7 @@ describe("notify.confirmar", () => {
     montar()
     lanzar(() => notify.confirmar({ titulo: "¿Borrar?" }))
 
-    const boton = await screen.findByRole("button", { name: "Sí, continuar" })
+    const boton = await screen.findByRole("button", { name: "Continuar" })
     expect(boton.className).toMatch(/tono-error/)
   })
 
@@ -135,7 +149,7 @@ describe("notify.confirmar", () => {
     montar()
     lanzar(() => notify.confirmar({ titulo: "¿Autorizar?", peligroso: false }))
 
-    const boton = await screen.findByRole("button", { name: "Sí, continuar" })
+    const boton = await screen.findByRole("button", { name: "Continuar" })
     expect(boton.className).not.toMatch(/tono-error/)
   })
 
@@ -214,7 +228,7 @@ describe("notify.discreto", () => {
     lanzar(() => notify.discreto("No se pudo conectar con el servidor."))
 
     expect(await screen.findByText("No se pudo conectar con el servidor.")).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Entendido" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Aceptar" })).not.toBeInTheDocument()
   })
 
   it("acepta un Error y saca su mensaje", async () => {
@@ -262,7 +276,7 @@ describe("la cola", () => {
     await screen.findByText("primero")
     expect(screen.queryByText("segundo")).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole("button", { name: "Entendido" }))
+    await userEvent.click(screen.getByRole("button", { name: "Aceptar" }))
     expect(await screen.findByText("segundo")).toBeInTheDocument()
   })
 })

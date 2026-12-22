@@ -26,6 +26,7 @@ import {
 } from '../../../shared/ui/estilos';
 import { COLOR, TINTE } from '../../../shared/ui/tokens';
 import { FilasEsqueleto, Paginacion } from '../../../shared/ui';
+import { notify } from '../../../shared/ui/notify';
 
 const CATEGORIES = ['Todas', 'Consumibles', 'Refacciones', 'Herramientas'];
 
@@ -83,7 +84,7 @@ const TablaInventario = () => {
             }
         } catch (error) {
             console.error("Error al cargar el inventario:", error);
-            alert("No se pudo cargar el inventario.");
+            notify.error("No se pudo cargar el inventario.");
         } finally {
             setLoading(false);
         }
@@ -126,12 +127,12 @@ const TablaInventario = () => {
         <Box>
             <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
                 <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                    Filtros de Búsqueda
+                    Filtros de búsqueda
                 </Typography>
 
                 <Stack direction="row" spacing={2} sx={{ mt: 1.5 }} alignItems="center" flexWrap="wrap" useFlexGap>
                     <TextField
-                        label="Búsqueda Rápida"
+                        label="Búsqueda rápida"
                         variant="outlined"
                         size="small" 
                         value={searchTerm}
@@ -139,16 +140,16 @@ const TablaInventario = () => {
                             setSearchTerm(e.target.value);
                             setPage(0); 
                         }}
-                        placeholder="Buscar por artículo, categoría..."
+                        placeholder="Buscar por artículo, categoría…"
                         sx={{ width: 300 }}
                     />
 
                     <FormControl sx={{ minWidth: 200 }} size="small"> 
-                        <InputLabel id="category-label">Filtrar por Categoría</InputLabel>
+                        <InputLabel id="category-label">Filtrar por categoría</InputLabel>
                         <Select
                             labelId="category-label"
                             value={categoryFilter}
-                            label="Filtrar por Categoría"
+                            label="Filtrar por categoría"
                             onChange={(e) => {
                                 setCategoryFilter(e.target.value);
                                 setPage(0); 

@@ -245,7 +245,7 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
   }
 
   const eliminarParada = async (iEtapa, iParada) => {
-    if (!(await notify.confirmar({ titulo: "¿Eliminar Parada?" }))) return
+    if (!(await notify.confirmar({ titulo: "¿Eliminar parada?", confirmar: "Eliminar" }))) return
     setEtapas((previas) => {
       const copia = [...previas]
       copia[iEtapa] = {
@@ -277,8 +277,8 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
   }
 
   const eliminarEtapa = async (indice) => {
-    if (etapas.length <= 1) return notify.aviso("Debe haber al menos una etapa.")
-    if (!(await notify.confirmar({ titulo: "¿Eliminar Etapa?" }))) return
+    if (etapas.length <= 1) return notify.aviso("El viaje debe tener al menos una etapa.")
+    if (!(await notify.confirmar({ titulo: "¿Eliminar etapa?", confirmar: "Eliminar" }))) return
     setEtapas((previas) =>
       previas.filter((_, i) => i !== indice).map((etapa, i) => ({ ...etapa, stage_number: i + 1 })),
     )
@@ -345,7 +345,7 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
   const abrirModalFactura = (indice) => {
     if (!admiteFacturas(datosViaje.status)) {
       return notify.aviso(
-        "Los Invoices solo se pueden generar para viajes En Ruta o Finalizados.",
+        "Los invoices solo pueden generarse en viajes En Ruta o Finalizados.",
         "No permitido",
       )
     }
@@ -353,8 +353,8 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
     const etapa = etapas[indice]
     if (String(etapa.trip_stage_id).startsWith("new")) {
       return notify.aviso(
-        "Esta etapa aún no está guardada en el servidor. Guarda el viaje antes de generar su invoice.",
-        "Guarda el viaje primero",
+        "Guarda el viaje antes de generar el invoice de esta etapa.",
+        "Guarda el viaje",
       )
     }
 
@@ -401,7 +401,7 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
 
   const guardarCambios = async () => {
     if (!datosViaje.driver_id || !datosViaje.truck_id) {
-      return notify.aviso("Driver y Truck son obligatorios.")
+      return notify.aviso("Selecciona operador y camión.")
     }
 
     const escalares = Object.fromEntries(
@@ -433,11 +433,11 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
       }
 
       if (invoicesGuardados) {
-        await notify.exito(respuesta?.message || "Los cambios se guardaron.", "Guardado")
+        await notify.exito(respuesta?.message || "Cambios guardados")
       } else {
         await notify.aviso(
-          "El viaje se guardó, pero los números de invoice no. Ábrelo y guárdalo otra vez.",
-          "Viaje guardado, invoices no",
+          "El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.",
+          "Invoices sin guardar",
         )
       }
       navigate("/admin-trips")

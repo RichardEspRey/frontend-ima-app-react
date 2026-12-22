@@ -152,7 +152,7 @@ export function ModalProgramacion({
             Programación de Viajes
           </Typography>
           <Typography variant="h6" fontWeight={650} color={COLOR.TINTA} sx={{ mt: -0.25 }}>
-            {editando ? "Editar Viaje Programado" : "Programar Viaje"}
+            {editando ? "Editar viaje programado" : "Programar viaje"}
           </Typography>
         </Box>
         <IconButton size="small" onClick={onCerrar} sx={{ mt: 0.5 }}>
@@ -328,7 +328,7 @@ export function ModalProgramacion({
                     options={opcionesCompania}
                     isLoading={cargandoCompanias}
                     isClearable
-                    placeholder="Seleccionar/Crear compañía..."
+                    placeholder="Seleccionar/crear compañía…"
                   />
                 </Grid>
 
@@ -349,13 +349,13 @@ export function ModalProgramacion({
                   <Stack direction="row" spacing={1}>
                     <FormControl fullWidth>
                       <InputLabel id="caja" shrink>
-                        {tipoCaja === "interna" ? "Caja Interna" : "Caja Externa"}
+                        {tipoCaja === "interna" ? "Caja interna" : "Caja externa"}
                       </InputLabel>
                       <SelectorBusqueda
                         labelId="caja"
                         displayEmpty
                         notched
-                        label={tipoCaja === "interna" ? "Caja Interna" : "Caja Externa"}
+                        label={tipoCaja === "interna" ? "Caja interna" : "Caja externa"}
                         value={formulario.caja_id}
                         onChange={(e) => onCampoChange("caja_id", e.target.value)}
                         renderValue={(valor) =>
@@ -422,7 +422,7 @@ export function ModalProgramacion({
 
             <Box>
               <Typography variant="overline" sx={ETIQUETA_SX}>
-                Detalles del Viaje
+                Detalles del viaje
               </Typography>
 
               <Grid container spacing={2} sx={{ mt: 0.25 }}>
@@ -438,7 +438,7 @@ export function ModalProgramacion({
                     size="small"
                     value={formulario.destino}
                     onChange={(e) => onCampoChange("destino", e.target.value)}
-                    placeholder="Escribe el destino..."
+                    placeholder="Escribe el destino…"
                   />
                 </Grid>
 
