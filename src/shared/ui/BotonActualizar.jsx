@@ -1,7 +1,6 @@
-import { Button, CircularProgress } from "@mui/material"
-import RefreshIcon from "@mui/icons-material/Refresh"
-
-import { GHOST_BTN_SX } from "./estilos"
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowsClockwise"
+import { Boton } from "./controles/boton"
+import { claseSx } from "./piezas/estilo"
 
 /**
  * Botón para volver a pedir los datos de la pantalla.
@@ -29,16 +28,9 @@ export function BotonActualizar({
   sx,
 }) {
   return (
-    <Button
-      variant="outlined"
-      onClick={onActualizar}
-      disabled={actualizando}
-      startIcon={
-        actualizando ? <CircularProgress size={16} color="inherit" /> : <RefreshIcon />
-      }
-      sx={{ ...GHOST_BTN_SX, fontWeight: 700, ...sx }}
-    >
+    <Boton variant="contorno" onClick={onActualizar} cargando={actualizando} className={claseSx(sx)}>
+      {!actualizando && <ArrowsClockwiseIcon />}
       {actualizando ? "Actualizando…" : etiqueta}
-    </Button>
+    </Boton>
   )
 }

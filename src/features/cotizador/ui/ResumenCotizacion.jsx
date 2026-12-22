@@ -1,8 +1,8 @@
-import { Box, Divider, Paper, Stack, Typography } from "@mui/material"
-import ReceiptLongIcon from "@mui/icons-material/ReceiptLong"
+import { Box, Divider, Paper, Stack, Typography } from "../../../shared/ui/piezas"
+import { ReceiptLong as ReceiptLongIcon } from "../../../shared/ui/iconos"
 import { COLOR } from "../../../shared/ui/tokens"
 
-const TITULO_SX = { textTransform: "uppercase", letterSpacing: 0.5 }
+const TITULO_SX = { letterSpacing: 0.5 }
 
 /**
  * Un importe en dólares, o una raya si no hay dato.
@@ -43,7 +43,7 @@ export function FilaResumen({ etiqueta, valor, destacada }) {
       </Typography>
       <Typography
         variant="body2"
-        fontWeight={destacada ? 700 : 500}
+        fontWeight={destacada ? 600 : 500}
         sx={{ textAlign: "right", wordBreak: "break-word", maxWidth: "60%" }}
       >
         {valor || "—"}
@@ -63,7 +63,7 @@ export function FilaResumen({ etiqueta, valor, destacada }) {
 export function BloqueResumen({ titulo, children }) {
   return (
     <>
-      <Typography variant="caption" fontWeight={700} color="primary" sx={TITULO_SX}>
+      <Typography variant="caption" fontWeight={600} color="primary" sx={TITULO_SX}>
         {titulo}
       </Typography>
       <Box sx={{ mt: 1, mb: 2 }}>{children}</Box>
@@ -91,7 +91,7 @@ export function ResumenCotizacion({ ubicaciones, distancias, cifras }) {
     >
       <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2.5 }}>
         <ReceiptLongIcon sx={{ color: "primary.main" }} />
-        <Typography variant="subtitle1" fontWeight={700}>
+        <Typography variant="subtitle1" fontWeight={600}>
           Resumen
         </Typography>
       </Stack>

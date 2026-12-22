@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Paper, Typography, Grid, TextField, Button } from '@mui/material';
+import { Box, Paper, Typography, Grid, TextField, Button } from '../../shared/ui/piezas';
 import { COLOR } from '../../shared/ui/tokens';
 import { Selector, SelectorBusqueda, CampoFecha } from '../../shared/ui';
 
@@ -47,7 +47,7 @@ const GeneralTripInfo = ({
                         variant="outlined"
                         size="small"
                         sx={{ 
-                            '& .MuiInputBase-root': { backgroundColor: COLOR.BLANCO } 
+                            '& .ImaInputBase-root': { backgroundColor: COLOR.BLANCO } 
                         }}
                     />
                 </Grid>

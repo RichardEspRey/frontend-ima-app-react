@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { Typography } from "@mui/material"
+import { Typography } from "../../../shared/ui/piezas"
 
 import {
   OBSERVACIONES_CAJA,
@@ -49,7 +49,7 @@ export function TablaEstatusCajas({
         ordenable: true,
         render: (caja) => (
           <>
-            <Typography fontWeight={800} color={COLOR.TINTA}>
+            <Typography fontWeight={650} color={COLOR.TINTA}>
               {caja.no_caja}
             </Typography>
             {caja.trip_number && (

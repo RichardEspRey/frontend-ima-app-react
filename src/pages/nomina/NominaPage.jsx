@@ -1,9 +1,11 @@
-import { Button, Chip, Container, Typography } from "@mui/material"
+import { Button, Chip, Container, Typography } from "../../shared/ui/piezas"
 import { useNavigate } from "react-router-dom"
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined"
-import LockOpenIcon from "@mui/icons-material/LockOpen"
-import ManageAccountsIcon from "@mui/icons-material/ManageAccounts"
-import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined"
+import {
+  LockOutlined as LockOutlinedIcon,
+  LockOpen as LockOpenIcon,
+  ManageAccounts as ManageAccountsIcon,
+  VisibilityOutlined as VisibilityOutlinedIcon,
+} from "../../shared/ui/iconos"
 
 import { DataTable, PageHeader, notify } from "../../shared/ui"
 import { CHIP_SX, DARK_BTN_SX, CELL_STRONG_SX, GHOST_BTN_SX } from "../../shared/ui/estilos"
@@ -21,18 +23,18 @@ const BOTON_FILA_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: "0.78rem" }
 
 const AUTORIZAR_BTN_SX = {
   textTransform: "none",
-  fontWeight: 700,
+  fontWeight: 600,
   borderRadius: 2,
   px: 1.5,
   py: 0.4,
   fontSize: "0.78rem",
   boxShadow: "none",
   bgcolor: TINTE.AMBAR.acento,
-  color: COLOR.BLANCO,
-  "&:hover": { bgcolor: TINTE.AMBAR.texto, boxShadow: "none" },
+  color: COLOR.SOBRE_COLOR,
+  "&:hover": { bgcolor: TINTE.AMBAR.solido, boxShadow: "none" },
 }
 
-const MONTO_SX = { fontWeight: 700, color: COLOR.TINTA, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }
+const MONTO_SX = { fontWeight: 600, color: COLOR.TINTA, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }
 
 const dinero = (monto, locale) =>
   `$${Number(monto).toLocaleString(locale, { minimumFractionDigits: 2 })}`
@@ -71,7 +73,7 @@ export default function NominaPage() {
       valor: (p) => p.anio * 100 + p.semana,
       render: (p) => (
         <>
-          <Typography sx={CELL_STRONG_SX} fontWeight={700}>
+          <Typography sx={CELL_STRONG_SX} fontWeight={600}>
             {etiquetaPeriodo(p)}
           </Typography>
           <Typography variant="caption" color={COLOR.TEXTO_SUAVE} sx={{ fontVariantNumeric: "tabular-nums" }}>

@@ -1,16 +1,38 @@
 import { useState, useEffect, useMemo, Fragment } from 'react';
 import {
-    Box, Typography, Table, TableBody, TableCell,
-    TableContainer, TableHead, TableRow, Paper, Chip, TextField,
-    InputAdornment, CircularProgress, Stack, Button, MenuItem, Select,
-    FormControl, InputLabel, IconButton, Dialog, DialogTitle,
-    DialogContent, DialogActions, Switch
-} from '@mui/material';
-import ListAltIcon from '@mui/icons-material/ListAlt';
-import SearchIcon from '@mui/icons-material/Search';
-import FilterListIcon from '@mui/icons-material/FilterList';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+  Box,
+  Typography,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Chip,
+  TextField,
+  InputAdornment,
+  CircularProgress,
+  Stack,
+  Button,
+  MenuItem,
+  Select,
+  FormControl,
+  InputLabel,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Switch,
+} from '../../shared/ui/piezas';
+import {
+  ListAlt as ListAltIcon,
+  Search as SearchIcon,
+  FilterList as FilterListIcon,
+  Refresh as RefreshIcon,
+  PictureAsPdf as PictureAsPdfIcon,
+} from '../../shared/ui/iconos';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { COLOR } from '../../shared/ui/tokens';
@@ -397,7 +419,7 @@ export default function IftaPage() {
 
     return (
         <Box sx={{ p: 3 }}>
-            <Typography variant="h5" fontWeight={700} mb={2.5}>
+            <Typography variant="h5" fontWeight={600} mb={2.5}>
                 IFTA — Registros
             </Typography>
 
@@ -444,11 +466,11 @@ export default function IftaPage() {
                             <Table size="small">
                                 <TableHead>
                                     <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
-                                        <TableCell sx={{ fontWeight: 700 }}>Viaje #</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }}>Fecha Carga</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }}>Fecha Entrega</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }}>Estados / Millas</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Total Mi</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Viaje #</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Fecha Carga</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Fecha Entrega</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Estados / Millas</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total Mi</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -495,7 +517,7 @@ export default function IftaPage() {
                     <Paper variant="outlined" sx={{ p: 2, mb: 2.5 }}>
                         <Stack direction="row" alignItems="center" gap={1} mb={1.5}>
                             <FilterListIcon fontSize="small" color="action" />
-                            <Typography variant="subtitle2" fontWeight={700}>Filtros</Typography>
+                            <Typography variant="subtitle2" fontWeight={600}>Filtros</Typography>
                         </Stack>
                         <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-end">
                             <Stack direction="row" alignItems="center" sx={{ height: 40 }}>
@@ -507,7 +529,7 @@ export default function IftaPage() {
                                     checked={filterByTrips}
                                     onChange={e => setFilterByTrips(e.target.checked)}
                                 />
-                                <Typography variant="body2" color={filterByTrips ? 'text.primary' : 'text.secondary'} fontWeight={filterByTrips ? 700 : 400}>
+                                <Typography variant="body2" color={filterByTrips ? 'text.primary' : 'text.secondary'} fontWeight={filterByTrips ? 600 : 400}>
                                     Viajes
                                 </Typography>
                             </Stack>
@@ -604,10 +626,10 @@ export default function IftaPage() {
                             <Table size="small">
                                 <TableHead>
                                     <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
-                                        <TableCell sx={{ fontWeight: 700 }}>Estado</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Total Mi</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Modificar Millas</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Total Final</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Estado</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total Mi</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Modificar Millas</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total Final</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -627,7 +649,7 @@ export default function IftaPage() {
                                                             <IconButton size="small" title="Ver viajes" onClick={() => openStateTrips(row.state)}>
                                                                 <ListAltIcon fontSize="small" />
                                                             </IconButton>
-                                                            <Chip label={row.state} size="small" sx={{ fontWeight: 700, minWidth: 42 }} />
+                                                            <Chip label={row.state} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
                                                         </Stack>
                                                     </TableCell>
                                                     <TableCell align="right">{fmt(row.total)}</TableCell>
@@ -647,10 +669,10 @@ export default function IftaPage() {
                                                 </Fragment>
                                             ))}
                                             <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
-                                                <TableCell sx={{ fontWeight: 700 }}>TOTAL</TableCell>
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>{fmt(grandTotal)}</TableCell>
+                                                <TableCell sx={{ fontWeight: 600 }}>TOTAL</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 600 }}>{fmt(grandTotal)}</TableCell>
                                                 <TableCell />
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>{fmtInt(grandTotalFinal)}</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 600 }}>{fmtInt(grandTotalFinal)}</TableCell>
                                             </TableRow>
                                         </>
                                     )}
@@ -660,7 +682,7 @@ export default function IftaPage() {
                     )}
 
                     <Dialog open={!!expandedState} onClose={() => setExpandedState(null)} maxWidth="md" fullWidth>
-                        <DialogTitle sx={{ fontWeight: 700 }}>Viajes en {expandedState}</DialogTitle>
+                        <DialogTitle sx={{ fontWeight: 600 }}>Viajes en {expandedState}</DialogTitle>
                         <DialogContent dividers>
                             {loadingStateTrips === expandedState ? (
                                 <Box display="flex" alignItems="center" gap={1.5}>
@@ -673,10 +695,10 @@ export default function IftaPage() {
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
-                                            <TableCell sx={{ fontWeight: 700 }}>Viaje #</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }}>Fecha Carga</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }}>Fecha Entrega</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }} align="right">Mi en {expandedState}</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Viaje #</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Fecha Carga</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Fecha Entrega</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }} align="right">Mi en {expandedState}</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
@@ -704,7 +726,7 @@ export default function IftaPage() {
                     <Paper variant="outlined" sx={{ p: 2, mb: 2.5 }}>
                         <Stack direction="row" alignItems="center" gap={1} mb={1.5}>
                             <FilterListIcon fontSize="small" color="action" />
-                            <Typography variant="subtitle2" fontWeight={700}>Filtros</Typography>
+                            <Typography variant="subtitle2" fontWeight={600}>Filtros</Typography>
                         </Stack>
                         <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-end">
                             <FormControl size="small" sx={{ width: 140 }}>
@@ -727,7 +749,7 @@ export default function IftaPage() {
                                 value={filterPeriodoEstado}
                                 onChange={e => setFilterPeriodoEstado(e.target.value)}
                                 sx={{ width: 140 }}
-                                slotProps={{ htmlInput: { maxLength: 2, style: { textTransform: 'uppercase' } } }}
+                                slotProps={{ htmlInput: { maxLength: 2, style: { } } }}
                             />
                             <Button
                                 size="small"
@@ -769,9 +791,9 @@ export default function IftaPage() {
                             <Table size="small">
                                 <TableHead>
                                     <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
-                                        <TableCell sx={{ fontWeight: 700 }}>Estado</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }}>Periodo</TableCell>
-                                        <TableCell sx={{ fontWeight: 700,  textAlign: 'right'}}>Total Galones</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Estado</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Periodo</TableCell>
+                                        <TableCell sx={{ fontWeight: 600,  textAlign: 'right'}}>Total Galones</TableCell>
 
                                     </TableRow>
                                 </TableHead>
@@ -794,7 +816,7 @@ export default function IftaPage() {
                                                             <IconButton size="small" title="Ver detalle" onClick={() => openPeriodoTrips(row)}>
                                                                 <ListAltIcon fontSize="small" />
                                                             </IconButton>
-                                                            <Chip label={row.estado || '—'} size="small" sx={{ fontWeight: 700, minWidth: 42 }} />
+                                                            <Chip label={row.estado || '—'} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
                                                         </Stack>
                                                     </TableCell>
                                                     <TableCell>
@@ -806,8 +828,8 @@ export default function IftaPage() {
                                                 );
                                             })}
                                             <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
-                                                <TableCell sx={{ fontWeight: 700,  textAlign: 'right' }} colSpan={2}>TOTAL</TableCell>
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>{fmtInt(grandTotalPeriodos)}</TableCell>
+                                                <TableCell sx={{ fontWeight: 600,  textAlign: 'right' }} colSpan={2}>TOTAL</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 600 }}>{fmtInt(grandTotalPeriodos)}</TableCell>
                                             </TableRow>
                                         </>
                                     )}
@@ -817,7 +839,7 @@ export default function IftaPage() {
                     )}
 
                     <Dialog open={!!expandedPeriodo} onClose={() => setExpandedPeriodo(null)} maxWidth="sm" fullWidth>
-                        <DialogTitle sx={{ fontWeight: 700 }}>
+                        <DialogTitle sx={{ fontWeight: 600 }}>
                             {expandedPeriodo && (() => {
                                 const [estado, periodo] = expandedPeriodo.split('|');
                                 return `Galones en ${estado || 'sin estado'} — ${etiquetaPeriodo(periodo)}`;
@@ -835,8 +857,8 @@ export default function IftaPage() {
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
-                                            <TableCell sx={{ fontWeight: 700 }}>Viaje #</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }} align="right">Galones</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Viaje #</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }} align="right">Galones</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
@@ -862,7 +884,7 @@ export default function IftaPage() {
                     <Paper variant="outlined" sx={{ p: 2, mb: 2.5 }}>
                         <Stack direction="row" alignItems="center" gap={1} mb={1.5}>
                             <FilterListIcon fontSize="small" color="action" />
-                            <Typography variant="subtitle2" fontWeight={700}>Filtros</Typography>
+                            <Typography variant="subtitle2" fontWeight={600}>Filtros</Typography>
                         </Stack>
                         <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-end">
                             <TextField size="small" label="Del viaje" type="number" value={unidTripFrom}
@@ -900,10 +922,10 @@ export default function IftaPage() {
                             <Table size="small">
                                 <TableHead>
                                     <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
-                                        <TableCell sx={{ fontWeight: 700 }}>Estado / Unidad</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Millas</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="center">Modificar millas</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Total final</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Estado / Unidad</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Millas</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="center">Modificar millas</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total final</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -921,13 +943,13 @@ export default function IftaPage() {
                                                 <Fragment key={g.estado}>
                                                     <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
                                                         <TableCell>
-                                                            <Chip label={g.estado} size="small" sx={{ fontWeight: 700, minWidth: 42 }} />
+                                                            <Chip label={g.estado} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
                                                         </TableCell>
-                                                        <TableCell align="right" sx={{ fontWeight: 700 }}>{fmt(g.total)}</TableCell>
-                                                        <TableCell align="center" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+                                                        <TableCell align="right" sx={{ fontWeight: 600 }}>{fmt(g.total)}</TableCell>
+                                                        <TableCell align="center" sx={{ fontWeight: 600, color: 'text.secondary' }}>
                                                             {ajusteDelEstado !== 0 ? fmtAjuste(ajusteDelEstado) : '—'}
                                                         </TableCell>
-                                                        <TableCell align="right" sx={{ fontWeight: 700 }}>{fmtInt(g.total + ajusteDelEstado)}</TableCell>
+                                                        <TableCell align="right" sx={{ fontWeight: 600 }}>{fmtInt(g.total + ajusteDelEstado)}</TableCell>
                                                     </TableRow>
                                                     {g.unidades.map(u => {
                                                         const llave = llaveAjusteUnidad(g.estado, u.unidad);
@@ -956,12 +978,12 @@ export default function IftaPage() {
                                                 );
                                             })}
                                             <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
-                                                <TableCell sx={{ fontWeight: 700 }}>TOTAL</TableCell>
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>{fmt(grandTotalUnidades)}</TableCell>
-                                                <TableCell align="center" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+                                                <TableCell sx={{ fontWeight: 600 }}>TOTAL</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 600 }}>{fmt(grandTotalUnidades)}</TableCell>
+                                                <TableCell align="center" sx={{ fontWeight: 600, color: 'text.secondary' }}>
                                                     {grandAjusteUnidades !== 0 ? fmtAjuste(grandAjusteUnidades) : '—'}
                                                 </TableCell>
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>{fmtInt(grandTotalUnidades + grandAjusteUnidades)}</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 600 }}>{fmtInt(grandTotalUnidades + grandAjusteUnidades)}</TableCell>
                                             </TableRow>
                                         </>
                                     )}

@@ -11,14 +11,16 @@ import {
   Slider,
   Stack,
   Typography,
-} from "@mui/material"
-import AccessTimeIcon from "@mui/icons-material/AccessTime"
-import CloseIcon from "@mui/icons-material/Close"
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown"
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp"
-import LocationOnIcon from "@mui/icons-material/LocationOn"
-import SettingsIcon from "@mui/icons-material/Settings"
-import SpeedIcon from "@mui/icons-material/Speed"
+} from "../../../shared/ui/piezas"
+import {
+  AccessTime as AccessTimeIcon,
+  Close as CloseIcon,
+  KeyboardArrowDown as KeyboardArrowDownIcon,
+  KeyboardArrowUp as KeyboardArrowUpIcon,
+  LocationOn as LocationOnIcon,
+  Settings as SettingsIcon,
+  Speed as SpeedIcon,
+} from "../../../shared/ui/iconos"
 
 import FuelGauge from "../../../components/FuelGauge"
 import {
@@ -61,7 +63,7 @@ export function HudPlegado({ unidad, onDesplegar }) {
         "&:hover": { transform: "scale(1.05)", opacity: 0.9 },
       }}
     >
-      <Typography variant="subtitle2" fontWeight={800} sx={{ mr: 1, fontSize: "0.9rem" }}>
+      <Typography variant="subtitle2" fontWeight={650} sx={{ mr: 1, fontSize: "0.9rem" }}>
         {unidad.name}
       </Typography>
       <KeyboardArrowUpIcon fontSize="small" />
@@ -134,7 +136,7 @@ export function HudUnidad({
         }}
       >
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: "1.2rem", md: "1.5rem" } }}>
+          <Typography variant="h5" sx={{ fontWeight: 650, fontSize: { xs: "1.2rem", md: "1.5rem" } }}>
             {unidad.name}
           </Typography>
           <Typography variant="caption" sx={{ opacity: 0.9 }}>
@@ -176,7 +178,7 @@ export function HudUnidad({
           alignItems="center"
           sx={{ mb: 2, p: 1, bgcolor: COLOR.LIENZO, borderRadius: 2, border: `1px dashed ${COLOR.BORDE_FUERTE}` }}
         >
-          <Typography variant="caption" fontWeight={700} color={COLOR.TEXTO_SUAVE}>
+          <Typography variant="caption" fontWeight={600} color={COLOR.TEXTO_SUAVE}>
             {unidad.trip_number ? `Viaje: #${unidad.trip_number}` : "Unidad Libre"}
           </Typography>
           {unidad.trip_number && (
@@ -185,8 +187,8 @@ export function HudUnidad({
               size="small"
               sx={{
                 height: 20,
-                fontSize: "0.65rem",
-                fontWeight: 800,
+                fontSize: "0.72rem",
+                fontWeight: 650,
                 color: "white",
                 bgcolor: colorEstado(unidad.status),
               }}
@@ -197,14 +199,14 @@ export function HudUnidad({
         {unidad.current_stage_number && (
           <Box sx={{ mb: 2, p: 1.5, bgcolor: COLOR.INFO_FONDO, borderRadius: 2, border: `1px solid ${COLOR.INFO_BORDE}` }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5}>
-              <Typography variant="caption" fontWeight={800} color={COLOR.INFO}>
+              <Typography variant="caption" fontWeight={650} color={COLOR.INFO}>
                 Etapa {unidad.current_stage_number}
               </Typography>
               {unidad.current_stop && (
                 <Chip
                   label="En ruta a parada"
                   size="small"
-                  sx={{ height: 18, fontSize: "0.6rem", bgcolor: COLOR.AVISO, color: "white", fontWeight: "bold" }}
+                  sx={{ height: 18, fontSize: "0.72rem", bgcolor: COLOR.AVISO_SOLIDO, color: "white", fontWeight: 650 }}
                 />
               )}
             </Stack>
@@ -237,7 +239,7 @@ export function HudUnidad({
           </Stack>
           <Stack direction="row" spacing={1.5} alignItems="center">
             <SpeedIcon sx={{ color: COLOR.INFO, fontSize: 20 }} />
-            <Typography variant="body2" color={COLOR.TEXTO} fontWeight={700}>
+            <Typography variant="body2" color={COLOR.TEXTO} fontWeight={600}>
               {unidad.speed} km/h
             </Typography>
           </Stack>
@@ -253,7 +255,7 @@ export function HudUnidad({
 
         {unidad.truck_id ? (
           <Box>
-            <Typography variant="subtitle2" fontWeight={800} color={COLOR.TINTA} mb={1} textAlign="center">
+            <Typography variant="subtitle2" fontWeight={650} color={COLOR.TINTA} mb={1} textAlign="center">
               Niveles y Autonomía
             </Typography>
 
@@ -281,7 +283,7 @@ export function HudUnidad({
 
             <Box sx={{ mb: 1, px: 2 }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5}>
-                <Typography variant="caption" fontWeight={700} color="text.secondary">
+                <Typography variant="caption" fontWeight={600} color="text.secondary">
                   Calibración Manual (Galones)
                 </Typography>
                 {ajustado && (
@@ -289,7 +291,7 @@ export function HudUnidad({
                     size="small"
                     variant="contained"
                     onClick={guardar}
-                    sx={{ minWidth: 50, py: 0, fontSize: "0.6rem", height: 20, bgcolor: COLOR.TINTA }}
+                    sx={{ minWidth: 50, py: 0, fontSize: "0.72rem", height: 20, bgcolor: COLOR.ACCION }}
                   >
                     Guardar
                   </Button>
@@ -315,7 +317,7 @@ export function HudUnidad({
                 </Typography>
                 <Typography
                   variant="h6"
-                  fontWeight={800}
+                  fontWeight={650}
                   color={COLOR.INFO}
                   sx={{ fontSize: { xs: "1rem", md: "1.25rem" } }}
                 >
@@ -329,7 +331,7 @@ export function HudUnidad({
                 </Typography>
                 <Typography
                   variant="h6"
-                  fontWeight={800}
+                  fontWeight={650}
                   color={COLOR.EXITO}
                   sx={{ fontSize: { xs: "1rem", md: "1.25rem" } }}
                 >

@@ -11,8 +11,8 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import CloseIcon from "@mui/icons-material/Close"
+} from "../../../shared/ui/piezas"
+import { Close as CloseIcon } from "../../../shared/ui/iconos"
 
 import { ahoraParaCampo, validarFechasFinalizacion } from "../../../entities/trip"
 import { COLOR } from "../../../shared/ui"
@@ -70,11 +70,11 @@ export function ModalFinalizarViaje({
         <Box>
           <Typography
             variant="overline"
-            sx={{ color: COLOR.TENUE, fontWeight: 700, letterSpacing: "0.08em" }}
+            sx={{ color: COLOR.TENUE, fontWeight: 600, }}
           >
             Finalizar viaje
           </Typography>
-          <Typography variant="h6" fontWeight={800} color={COLOR.TINTA} sx={{ mt: 0.25 }}>
+          <Typography variant="h6" fontWeight={650} color={COLOR.TINTA} sx={{ mt: 0.25 }}>
             Viaje #{numeroViaje}
           </Typography>
         </Box>

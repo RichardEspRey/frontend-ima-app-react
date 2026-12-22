@@ -1,15 +1,10 @@
 import { useMemo, useState } from "react"
+import { Alert, Box, Button, Paper, Stack, TextField } from "../../../shared/ui/piezas"
 import {
-  Alert,
-  Box,
-  Button,
-  Paper,
-  Stack,
-  TextField,
-} from "@mui/material"
-import AddIcon from "@mui/icons-material/Add"
-import SettingsIcon from "@mui/icons-material/Settings"
-import ViewColumnIcon from "@mui/icons-material/ViewColumn"
+  Add as AddIcon,
+  Settings as SettingsIcon,
+  ViewColumn as ViewColumnIcon,
+} from "../../../shared/ui/iconos"
 
 import {
   ESTADO_CONDUCTOR,
@@ -248,7 +243,7 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
               disableElevation
               startIcon={<AddIcon />}
               onClick={() => abrirEditor(null)}
-              sx={{ bgcolor: COLOR.TINTA, "&:hover": { bgcolor: COLOR.TEXTO } }}
+              sx={{ bgcolor: COLOR.ACCION, "&:hover": { bgcolor: COLOR.ACCION_HOVER } }}
             >
               {descriptor.etiquetas.alta}
             </Button>
@@ -261,7 +256,7 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
         sx={{ mb: 3, border: `1px solid ${COLOR.BORDE}`, borderRadius: 3, overflow: "hidden" }}
       >
         {descriptor.conBaja && (
-          <Box sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "white" }}>
+          <Box sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "var(--surface)" }}>
             <Pestanas
               valor={pestana}
               onChange={setPestana}

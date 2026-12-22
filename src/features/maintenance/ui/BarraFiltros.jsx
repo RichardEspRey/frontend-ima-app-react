@@ -1,5 +1,5 @@
-import { Box, Button, Paper, Stack, Typography } from "@mui/material"
-import FilterAltOffOutlinedIcon from "@mui/icons-material/FilterAltOffOutlined"
+import { Box, Button, Paper, Stack, Typography } from "../../../shared/ui/piezas"
+import { FilterAltOffOutlined as FilterAltOffOutlinedIcon } from "../../../shared/ui/iconos"
 import { CARD_SX, COLOR, SECTION_LABEL_SX } from "../../../shared/ui"
 
 /**
@@ -40,7 +40,7 @@ export function BarraFiltros({ children, hayFiltros, onLimpiar, resumen }) {
           startIcon={<FilterAltOffOutlinedIcon />}
           disabled={!hayFiltros}
           onClick={onLimpiar}
-          sx={{ textTransform: "none", fontWeight: 700, color: COLOR.TEXTO_SUAVE }}
+          sx={{ textTransform: "none", fontWeight: 600, color: COLOR.TEXTO_SUAVE }}
         >
           Limpiar
         </Button>

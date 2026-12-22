@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { Box, Typography } from "@mui/material";
+import { Box, Typography } from "../../shared/ui/piezas";
 import { PanelInspecciones, PanelPendientes } from "../../features/maintenance";
 import TablaOrdenes from "../../features/service-order/ui/TablaOrdenes.jsx";
 import {
@@ -46,7 +46,7 @@ const MantenimientoPage = () => {
       </Typography>
       <Typography
         variant="h4"
-        fontWeight={800}
+        fontWeight={650}
         color={COLOR.TINTA}
         sx={PAGE_TITLE_SX}
       >

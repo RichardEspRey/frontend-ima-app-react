@@ -1,4 +1,4 @@
-import { Alert, Box, CircularProgress, Paper, Stack, Typography } from "@mui/material"
+import { Alert, Box, CircularProgress, Paper, Stack, Typography } from "../../../shared/ui/piezas"
 import { MapContainer, Marker, Polyline, Popup, TileLayer } from "react-leaflet"
 import "leaflet/dist/leaflet.css"
 
@@ -67,9 +67,9 @@ export function MapaRutaCamion({ unidad, posicionCamion, trazo, cargando, error 
       <Box sx={{ px: 2.5, py: 1.5, borderBottom: `1px solid ${COLOR.BORDE}` }}>
         <Typography
           variant="subtitle2"
-          fontWeight={700}
+          fontWeight={600}
           color={COLOR.TEXTO_SUAVE}
-          sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}
+          sx={{ letterSpacing: 0.5 }}
         >
           Ruta a Nuevo Laredo — Camión {unidad || ""}
         </Typography>

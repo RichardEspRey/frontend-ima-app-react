@@ -12,8 +12,8 @@ import {
   ListItemText,
   Stack,
   Typography,
-} from "@mui/material"
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline"
+} from "../../../shared/ui/piezas"
+import { DeleteOutline as DeleteOutlineIcon } from "../../../shared/ui/iconos"
 
 /**
  * El historial de cotizaciones guardadas.

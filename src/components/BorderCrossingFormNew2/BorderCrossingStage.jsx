@@ -1,7 +1,15 @@
 import React from 'react';
-import { Grid, Typography, Paper, Stack, TextField, Divider, Box, Autocomplete } from '@mui/material';
-import FlagIcon from '@mui/icons-material/Flag';
-import PlaceIcon from '@mui/icons-material/Place';
+import {
+  Grid,
+  Typography,
+  Paper,
+  Stack,
+  TextField,
+  Divider,
+  Box,
+  Autocomplete,
+} from '../../shared/ui/piezas';
+import { Flag as FlagIcon, Place as PlaceIcon } from '../../shared/ui/iconos';
 import { format } from 'date-fns';
 import SelectWrapper from '../SelectWrapper'; 
 import StopsSection from './StopsSection';
@@ -19,7 +27,7 @@ const BorderCrossingStage = ({
     return (
         <Grid container spacing={3}>
             <Grid size={{ xs: 12, md: 3 }}>
-                <Typography variant="caption" fontWeight={700}>Compañía</Typography>
+                <Typography variant="caption" fontWeight={600}>Compañía</Typography>
                 <SelectWrapper
                     label="Company:" isCreatable
                     value={companyOptions.find(c => c.value === etapa.company_id) || null}
@@ -122,7 +130,7 @@ const BorderCrossingStage = ({
             <Grid size={{ xs: 12 }}><Divider /></Grid>
             
             <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle2" fontWeight={700}>Documentación Aduanal</Typography>
+                <Typography variant="subtitle2" fontWeight={600}>Documentación Aduanal</Typography>
                 <Grid container spacing={2} sx={{ mt: 1 }}>
                     {['doda', 'entry', 'manifiesto', 'bl', 'orden_retiro', 'DTOPS', 'avc', 'qr_manifesto'].map(docKey => (
                         <Grid size={{ xs: 6, sm: 4, md: 2 }} key={docKey}>

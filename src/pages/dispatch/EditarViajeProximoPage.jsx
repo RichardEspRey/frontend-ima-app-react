@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
-import { Alert, Button, Container, Paper, Stack, Typography } from "@mui/material"
+import { Alert, Button, Container, Paper, Stack, Typography } from "../../shared/ui/piezas"
 import { useNavigate, useParams } from "react-router-dom"
 import { format, parseISO } from "date-fns"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
+import { ArrowBack as ArrowBackIcon } from "../../shared/ui/iconos"
 
 import {
   PAIS,
@@ -237,7 +237,7 @@ export default function EditarViajeProximoPage() {
             variant="outlined"
             startIcon={<ArrowBackIcon />}
             onClick={() => navigate(-1)}
-            sx={{ fontWeight: 600, bgcolor: "white", borderColor: COLOR.BORDE_FUERTE, color: COLOR.TEXTO_SUAVE }}
+            sx={{ fontWeight: 600, bgcolor: "var(--surface)", borderColor: COLOR.BORDE_FUERTE, color: COLOR.TEXTO_SUAVE }}
           >
             Cancelar
           </Button>

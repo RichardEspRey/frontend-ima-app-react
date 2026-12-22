@@ -10,7 +10,7 @@ import {
   TableSortLabel,
   Tooltip,
   Typography,
-} from "@mui/material"
+} from "../../../shared/ui/piezas"
 
 import GastoRow from "../../../components/GastoRow"
 import {
@@ -68,13 +68,13 @@ function CeldaOrdenable({ campo, etiqueta, orden, onOrdenar, align = "left" }) {
           sx={{
             color: "inherit !important",
             whiteSpace: "nowrap",
-            "& .MuiTableSortLabel-icon": {
+            "& .ImaTableSortLabel-icon": {
               color: `${COLOR.APAGADO} !important`,
               width: 0,
               mx: 0,
               overflow: "hidden",
             },
-            "&.Mui-active .MuiTableSortLabel-icon": { width: 18, ml: "4px" },
+            "&.Ima-active .ImaTableSortLabel-icon": { width: 18, ml: "4px" },
           }}
         >
           {etiqueta}
@@ -184,7 +184,7 @@ export function TablaGastos({
                 }}
               >
                 <TableCell colSpan={5} sx={{ py: 1.75 }}>
-                  <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, textTransform: "uppercase" }}>
+                  <Typography variant="caption" sx={{ ...SECTION_LABEL_SX }}>
                     Total filtrado
                   </Typography>
                   <Typography variant="body2" color={COLOR.APAGADO}>
@@ -194,12 +194,12 @@ export function TablaGastos({
                   </Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={800} color={COLOR.TINTA}>
+                  <Typography variant="body2" fontWeight={650} color={COLOR.TINTA}>
                     {money(totales.usd)}
                   </Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={800} color={COLOR.TINTA}>
+                  <Typography variant="body2" fontWeight={650} color={COLOR.TINTA}>
                     {moneyMXN(totales.mxn)}
                   </Typography>
                 </TableCell>

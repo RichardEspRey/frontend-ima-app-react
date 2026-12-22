@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Alert, Box, CircularProgress, Stack, Typography } from "@mui/material"
+import { Alert, Box, CircularProgress, Stack, Typography } from "../../shared/ui/piezas"
 
 import TankConfigModal from "../../components/TankConfigModal"
 import {
@@ -226,7 +226,7 @@ export default function TrackingPage() {
 
         {AVISO_MODO[modoPunto2] && (
           <Box sx={{ px: 1.5, py: 1, bgcolor: COLOR.AVISO_FONDO, borderBottom: `1px solid ${COLOR.AVISO_BORDE}` }}>
-            <Typography variant="caption" color="#7b5e00">
+            <Typography variant="caption" color="var(--c-7b5e00)">
               {AVISO_MODO[modoPunto2]}
             </Typography>
           </Box>

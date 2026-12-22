@@ -1,14 +1,25 @@
 import { useMemo, useState } from "react"
 import {
-  Box, Button, CircularProgress, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography,
-} from "@mui/material"
-import AssessmentIcon from "@mui/icons-material/Assessment"
-import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward"
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward"
-import RefreshIcon from "@mui/icons-material/Refresh"
-import { BarChart } from "@mui/x-charts/BarChart"
-import { LineChart } from "@mui/x-charts/LineChart"
-import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine"
+  Box,
+  Button,
+  CircularProgress,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+} from "../../shared/ui/piezas"
+import {
+  Assessment as AssessmentIcon,
+  ArrowUpward as ArrowUpwardIcon,
+  ArrowDownward as ArrowDownwardIcon,
+  Refresh as RefreshIcon,
+} from "../../shared/ui/iconos"
+import { BarChart, LineChart, ChartsReferenceLine } from "../../shared/ui/piezas"
 import {
   GRAFICAS, PERIODOS_PRECIO, RANGOS_HISTORIAL, dieselPorMes, dinero, dineroCorto, finanzasPorMes, mantenimientoPorMes,
   mesCerrado, numero, preciosEnRango, promedio, suma, ultimosMeses, useGraficas, variacion,
@@ -24,10 +35,10 @@ const SECUNDARIA = SERIE[1]
 const ALTO_GRAFICA = 300
 
 const GRAFICA_SX = {
-  "& .MuiChartsAxis-line, & .MuiChartsAxis-tick": { stroke: COLOR.BORDE },
-  "& .MuiChartsAxis-tickLabel": { fill: COLOR.APAGADO, fontSize: 12 },
-  "& .MuiChartsGrid-line": { stroke: COLOR.RELLENO },
-  "& .MuiChartsLegend-label": { color: COLOR.TEXTO_SUAVE, fontWeight: 600 },
+  "& .ImaChartsAxis-line, & .ImaChartsAxis-tick": { stroke: COLOR.BORDE },
+  "& .ImaChartsAxis-tickLabel": { fill: COLOR.APAGADO, fontSize: 12 },
+  "& .ImaChartsGrid-line": { stroke: COLOR.RELLENO },
+  "& .ImaChartsLegend-label": { color: COLOR.TEXTO_SUAVE, fontWeight: 600 },
 }
 
 const EJE_DINERO = [{ valueFormatter: dineroCorto, width: 56 }]
@@ -45,7 +56,7 @@ const Tarjeta = ({ titulo, descripcion, accion, children }) => (
   <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, borderRadius: 3, border: `1px solid ${COLOR.BORDE}` }}>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={2} flexWrap="wrap" sx={{ mb: 2 }}>
       <Box>
-        <Typography fontWeight={800} color={COLOR.TINTA}>{titulo}</Typography>
+        <Typography fontWeight={650} color={COLOR.TINTA}>{titulo}</Typography>
         {descripcion && <Typography variant="caption" color={COLOR.APAGADO}>{descripcion}</Typography>}
       </Box>
       {accion}
@@ -66,7 +77,7 @@ const Estado = ({ consulta, vacio, children }) => {
     return (
       <Stack alignItems="center" justifyContent="center" spacing={1} sx={{ height: ALTO_GRAFICA }}>
         <Typography variant="body2" color={COLOR.PELIGRO}>{describirError(consulta.error).mensaje}</Typography>
-        <Button size="small" startIcon={<RefreshIcon />} onClick={() => consulta.refetch()} sx={{ textTransform: "none", fontWeight: 700 }}>
+        <Button size="small" startIcon={<RefreshIcon />} onClick={() => consulta.refetch()} sx={{ textTransform: "none", fontWeight: 600 }}>
           Reintentar
         </Button>
       </Stack>
@@ -90,15 +101,15 @@ const Indicador = ({ etiqueta, valor, detalle, cambio, subirEsBueno }) => {
   const Flecha = sube ? ArrowUpwardIcon : ArrowDownwardIcon
   return (
     <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: `1px solid ${COLOR.BORDE}` }}>
-      <Typography sx={{ ...SECTION_LABEL_SX, textTransform: "uppercase" }}>{etiqueta}</Typography>
-      <Typography sx={{ fontSize: "1.75rem", fontWeight: 800, color: COLOR.TINTA, lineHeight: 1.2, mt: 0.75, fontVariantNumeric: "tabular-nums" }}>
+      <Typography sx={{ ...SECTION_LABEL_SX }}>{etiqueta}</Typography>
+      <Typography sx={{ fontSize: "1.75rem", fontWeight: 650, color: COLOR.TINTA, lineHeight: 1.2, mt: 0.75, fontVariantNumeric: "tabular-nums" }}>
         {valor}
       </Typography>
       <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.5, minHeight: 20 }}>
         {hayCambio && (
           <Stack direction="row" alignItems="center" sx={{ color }}>
             <Flecha sx={{ fontSize: 14 }} />
-            <Typography variant="caption" fontWeight={800}>{`${Math.abs(cambio * 100).toFixed(1)}%`}</Typography>
+            <Typography variant="caption" fontWeight={650}>{`${Math.abs(cambio * 100).toFixed(1)}%`}</Typography>
           </Stack>
         )}
         <Typography variant="caption" color={COLOR.TENUE} noWrap>{detalle}</Typography>
@@ -264,7 +275,7 @@ export default function ReportsPage() {
                 label="Promedio"
                 labelAlign="end"
                 lineStyle={{ stroke: COLOR.TEXTO_SUAVE, strokeDasharray: "4 4", strokeWidth: 1.5 }}
-                labelStyle={{ fill: COLOR.TEXTO_SUAVE, fontSize: 11, fontWeight: 700 }}
+                labelStyle={{ fill: COLOR.TEXTO_SUAVE, fontSize: 11, fontWeight: 600 }}
               />
             </BarChart>
           </Estado>
@@ -288,7 +299,7 @@ export default function ReportsPage() {
                 }]}
                 grid={{ horizontal: true }}
                 hideLegend
-                sx={{ ...GRAFICA_SX, "& .MuiLineElement-root": { strokeWidth: 2 } }}
+                sx={{ ...GRAFICA_SX, "& .ImaLineElement-root": { strokeWidth: 2 } }}
               />
             </Estado>
           </Tarjeta>
@@ -335,11 +346,11 @@ export default function ReportsPage() {
                       <TableCell align="right" sx={CELDA_NUMERO_SX}>{numero(m.galones, 2)}</TableCell>
                       <TableCell align="right" sx={CELDA_NUMERO_SX}>{dinero(m.monto, 2)}</TableCell>
                       <TableCell align="right" sx={CELDA_NUMERO_SX}>{dinero(m.fleetone, 2)}</TableCell>
-                      <TableCell align="right" sx={{ ...CELDA_NUMERO_SX, color: COLOR.TINTA, fontWeight: 700 }}>{dinero(m.precio, 2)}</TableCell>
+                      <TableCell align="right" sx={{ ...CELDA_NUMERO_SX, color: COLOR.TINTA, fontWeight: 600 }}>{dinero(m.precio, 2)}</TableCell>
                     </TableRow>
                   ))}
                   {dieselMeses.length > 0 && (
-                    <TableRow sx={{ bgcolor: COLOR.LIENZO, "& td": { fontWeight: 800, color: COLOR.TINTA, fontVariantNumeric: "tabular-nums" } }}>
+                    <TableRow sx={{ bgcolor: COLOR.LIENZO, "& td": { fontWeight: 650, color: COLOR.TINTA, fontVariantNumeric: "tabular-nums" } }}>
                       <TableCell>Total</TableCell>
                       <TableCell align="right">{numero(totalGalones, 2)}</TableCell>
                       <TableCell align="right">{dinero(totalMonto, 2)}</TableCell>

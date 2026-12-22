@@ -18,10 +18,8 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import DeleteIcon from "@mui/icons-material/Delete"
-import EditIcon from "@mui/icons-material/Edit"
-import SearchIcon from "@mui/icons-material/Search"
+} from "../../../shared/ui/piezas"
+import { Delete as DeleteIcon, Edit as EditIcon, Search as SearchIcon } from "../../../shared/ui/iconos"
 
 import { notify } from "../../../shared/ui"
 import {

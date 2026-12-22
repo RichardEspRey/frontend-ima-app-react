@@ -9,7 +9,7 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
+} from "../../../shared/ui/piezas"
 import { COLOR } from "../../../shared/ui/tokens"
 
 /**
@@ -39,7 +39,7 @@ export function ModalBaja({
 }) {
   return (
     <Dialog open={abierto} onClose={onCerrar} maxWidth="sm" fullWidth>
-      <DialogTitle sx={{ fontWeight: 800, bgcolor: COLOR.TINTA, color: "white" }}>
+      <DialogTitle sx={{ fontWeight: 650, bgcolor: COLOR.ACCION, color: "white" }}>
         Dar de baja a conductor
       </DialogTitle>
 
@@ -54,7 +54,7 @@ export function ModalBaja({
           <Typography variant="body2" color="text.secondary">
             Conductor
           </Typography>
-          <Typography variant="subtitle1" fontWeight={700}>
+          <Typography variant="subtitle1" fontWeight={600}>
             {conductor?.nombre}
           </Typography>
           <Typography variant="caption" color="text.secondary">

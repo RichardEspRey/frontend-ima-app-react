@@ -1,6 +1,6 @@
 import React from 'react';
-import { Box, Typography, Grid, Stack, Button, Paper, Divider, InputLabel } from '@mui/material';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import { Box, Typography, Grid, Stack, Button, Paper, Divider, InputLabel } from '../../shared/ui/piezas';
+import { LocalShipping as LocalShippingIcon } from '../../shared/ui/iconos';
 import SelectWrapper from '../SelectWrapper';
 import { COLOR } from '../../shared/ui/tokens';
 
@@ -14,7 +14,7 @@ const TripResources = ({
 
     return (
         <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 2, borderTop: `4px solid ${COLOR.INFO}` }}>
-            <Typography variant="h6" fontWeight={700} gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="h6" fontWeight={600} gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <LocalShippingIcon color="primary" /> Recursos del Viaje
             </Typography>
             <Divider sx={{ mb: 3 }} />

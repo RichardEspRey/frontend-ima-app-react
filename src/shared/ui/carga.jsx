@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Box, Paper, Skeleton, Stack, TableCell, TableRow } from "@mui/material"
+import { Box, Paper, Skeleton, Stack, TableCell, TableRow } from "./piezas"
 import { BORDE, COLOR, RADIO } from "./tokens"
 
 /**

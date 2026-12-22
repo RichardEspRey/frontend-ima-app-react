@@ -1,49 +1,11 @@
-import {
-  Box,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-} from "@mui/material"
-import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined"
+import { TruckIcon } from "@phosphor-icons/react/dist/csr/Truck"
 
 import { TripRow } from "../../../components/TripRow"
 import { API_BASE } from "../../../shared/config/env"
-import { HEADER_CELL_SX, HEADER_ROW_SX } from "../../../shared/ui/estilos"
+import { AnuncioCarga, Paginacion } from "../../../shared/ui"
+import { Boton } from "../../../shared/ui/controles/boton"
+import { Encabezado, FilaVacia, FilasCargando, Tabla, Th } from "../../../shared/ui/controles/tabla"
 import { columnasDeTabla, documentosFaltantesDeViaje, urlDocumento } from "../model/documentos"
-import { COLOR } from "../../../shared/ui/tokens"
-import { FilasEsqueleto, Paginacion } from "../../../shared/ui"
-
-const CELDA_CENTRADA = { ...HEADER_CELL_SX, textAlign: "center" }
-
-/**
- * La fila que ocupa toda la tabla cuando no hay nada que mostrar.
- *
- * @param {object} props Propiedades del componente.
- * @param {number} props.columnas Cuántas columnas abarcar.
- * @param {boolean} props.cargando Si todavía se están pidiendo los viajes.
- * @returns {object} La fila renderizada.
- */
-function FilaVacia({ columnas, cargando }) {
-  if (cargando) {
-    return <FilasEsqueleto columnas={columnas} />
-  }
-
-  return (
-    <TableRow>
-      <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
-        <InboxOutlinedIcon sx={{ fontSize: 34, color: COLOR.BORDE_FUERTE, mb: 1 }} />
-        <Typography variant="body2" color={COLOR.TENUE} fontWeight={500}>
-          No se localizaron registros en esta categoría.
-        </Typography>
-      </TableCell>
-    </TableRow>
-  )
-}
 
 /**
  * La tabla de viajes, con las columnas que corresponden a la pestaña.
@@ -57,92 +19,85 @@ function FilaVacia({ columnas, cargando }) {
  * @param {Array} props.viajes Los viajes de la página actual.
  * @param {number} props.total Cuántos viajes hay en total.
  * @param {boolean} props.cargando Si se están pidiendo.
- * @param {object} props.vista En qué pestaña y con qué permisos se está.
+ * @param {object} props.vista En qué pestaña y con qué permisos se está, y si hay filtros puestos.
+ * @param {Function} props.onLimpiarFiltros Quita los filtros, desde la tabla vacía.
  * @param {object} props.paginacion Página, tamaño y sus manejadores.
  * @param {object} props.acciones Los manejadores de cada acción de fila.
  * @returns {object} La tabla renderizada.
  */
-export function TablaViajes({ viajes = [], total, cargando, vista, paginacion, acciones }) {
-  const { conDocumentos, enRuta, proximos, despacho, finalizados, esAdmin } = vista
+export function TablaViajes({ viajes = [], total, cargando, vista, onLimpiarFiltros, paginacion, acciones }) {
+  const { conDocumentos, enRuta, proximos, despacho, finalizados, esAdmin, filtrando } = vista
   const conAdmin = esAdmin && (finalizados || enRuta)
   const columnas = columnasDeTabla({ conDocumentos, enRuta, conAdmin })
 
   return (
-    <>
-      <TableContainer
-        component={Paper}
-        elevation={0}
-        sx={{ border: `1px solid ${COLOR.BORDE}`, borderRadius: 2, overflow: "hidden" }}
-      >
-        <Table size="small">
-          <TableHead>
-            <TableRow sx={HEADER_ROW_SX}>
-              <TableCell sx={HEADER_CELL_SX} />
-              <TableCell sx={HEADER_CELL_SX}>Trip</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Driver(s)</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Camión</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Caja</TableCell>
-
-              {!conDocumentos && <TableCell sx={HEADER_CELL_SX}>Initial Date</TableCell>}
-              <TableCell sx={HEADER_CELL_SX}>Estatus</TableCell>
-              {!conDocumentos && <TableCell sx={HEADER_CELL_SX}>Return Date</TableCell>}
-              {conDocumentos && <TableCell sx={CELDA_CENTRADA}>Documentos Faltantes</TableCell>}
-
-              {enRuta && <TableCell sx={CELDA_CENTRADA}>Copiar Info</TableCell>}
-
-              <TableCell sx={CELDA_CENTRADA}>Acciones</TableCell>
-              {conAdmin && <TableCell sx={CELDA_CENTRADA}>Admin</TableCell>}
-            </TableRow>
-          </TableHead>
-
-          <TableBody>
-            {cargando || viajes.length === 0 ? (
-              <FilaVacia columnas={columnas} cargando={cargando} />
-            ) : (
-              viajes.map((viaje) => {
-                const { total: faltantes, lista } = documentosFaltantesDeViaje(viaje)
-                return (
-                  <TripRow
-                    key={viaje.trip_id}
-                    trip={viaje}
-                    isAdmin={esAdmin}
-                    canSpecialEdit={vista.puedeEdicionEspecial}
-                    canManageInvoice={vista.puedeFacturar}
-                    isCompletedTab={finalizados}
-                    isDespachoTab={despacho}
-                    isUpcomingTab={proximos}
-                    isEnRutaTab={enRuta}
-                    showDocsColumn={conDocumentos}
-                    documentosFaltantes={faltantes}
-                    documentosFaltantesLista={lista}
-                    getDocumentUrl={(ruta) => urlDocumento(ruta, API_BASE)}
-                    colSpanOverride={columnas}
-                    {...acciones}
-                  />
-                )
-              })
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
-
-      <Box
-        sx={{
-          bgcolor: "white",
-          border: `1px solid ${COLOR.BORDE}`,
-          borderTop: "none",
-          borderBottomLeftRadius: 8,
-          borderBottomRightRadius: 8,
-        }}
-      >
+    <Tabla
+      aria-busy={cargando}
+      pie={
         <Paginacion
           pagina={paginacion.pagina}
           porPagina={paginacion.porPagina}
           total={total}
           onPagina={paginacion.onPaginaChange}
           onPorPagina={paginacion.onPorPaginaChange}
+          sinMarco
         />
-      </Box>
-    </>
+      }
+    >
+      <Encabezado>
+        <Th><span className="sr-only">Etapas</span></Th>
+        <Th>Trip</Th>
+        <Th>Driver(s)</Th>
+        <Th>Camión</Th>
+        <Th>Caja</Th>
+        {!conDocumentos && <Th>Initial Date</Th>}
+        <Th>Estatus</Th>
+        {!conDocumentos && <Th>Return Date</Th>}
+        {conDocumentos && <Th>Documentos Faltantes</Th>}
+        {enRuta && <Th className="text-center">Copiar Info</Th>}
+        <Th className="text-right">Acciones</Th>
+        {conAdmin && <Th className="text-center">Admin</Th>}
+      </Encabezado>
+
+      <tbody>
+        {cargando ? (
+          <>
+            <tr><td colSpan={columnas}><AnuncioCarga /></td></tr>
+            <FilasCargando columnas={columnas} />
+          </>
+        ) : viajes.length === 0 ? (
+          <FilaVacia
+            columnas={columnas}
+            icono={TruckIcon}
+            titulo="No hay viajes en esta pestaña"
+            texto={filtrando ? "Ningún viaje coincide con los filtros." : "Cuando un viaje pase a esta etapa aparecerá aquí."}
+            accion={filtrando && <Boton size="sm" variant="contorno" onClick={onLimpiarFiltros}>Limpiar filtros</Boton>}
+          />
+        ) : (
+          viajes.map((viaje) => {
+            const { total: faltantes, lista } = documentosFaltantesDeViaje(viaje)
+            return (
+              <TripRow
+                key={viaje.trip_id}
+                trip={viaje}
+                isAdmin={esAdmin}
+                canSpecialEdit={vista.puedeEdicionEspecial}
+                canManageInvoice={vista.puedeFacturar}
+                isCompletedTab={finalizados}
+                isDespachoTab={despacho}
+                isUpcomingTab={proximos}
+                isEnRutaTab={enRuta}
+                showDocsColumn={conDocumentos}
+                documentosFaltantes={faltantes}
+                documentosFaltantesLista={lista}
+                getDocumentUrl={(ruta) => urlDocumento(ruta, API_BASE)}
+                colSpanOverride={columnas}
+                {...acciones}
+              />
+            )
+          })
+        )}
+      </tbody>
+    </Tabla>
   )
 }

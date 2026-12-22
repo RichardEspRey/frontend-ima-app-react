@@ -10,8 +10,8 @@ import {
   TableHead,
   TableRow,
   TextField,
-} from "@mui/material"
-import AddIcon from "@mui/icons-material/Add"
+} from "../../../shared/ui/piezas"
+import { Add as AddIcon } from "../../../shared/ui/iconos"
 import { UNIDAD } from "../../../entities/maintenance-point"
 import {
   COLOR,

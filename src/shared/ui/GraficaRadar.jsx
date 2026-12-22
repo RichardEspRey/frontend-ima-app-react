@@ -1,4 +1,4 @@
-import { Box } from "@mui/material"
+import { Box } from "./piezas"
 import { formatoCalificacion } from "../lib/calificacion"
 import { ESCALA_RADAR, puntosRadar, verticeRadar } from "../lib/radar"
 import { COLOR } from "./tokens"
@@ -78,8 +78,8 @@ export function GraficaRadar({ ejes = [], escala = ESCALA_RADAR, seleccionado = 
           return (
             <g key={p.clave} onClick={() => onSeleccionar?.(activo ? null : p.clave)} style={{ cursor: onSeleccionar ? "pointer" : "default" }}>
               <circle cx={p.x} cy={p.y} r={16} fill="transparent" />
-              <circle cx={p.x} cy={p.y} r={activo ? 7 : 5} fill={activo ? ACENTO : COLOR.TINTA} stroke={COLOR.BLANCO} strokeWidth={2} />
-              <text x={rotulo.x} y={rotulo.y - 4} textAnchor={anclaTexto(rotulo.x)} fontSize={11} fontWeight={700} fill={activo ? ACENTO : COLOR.TEXTO}>
+              <circle cx={p.x} cy={p.y} r={activo ? 7 : 5} fill={activo ? ACENTO : COLOR.TINTA} stroke={COLOR.SOBRE_COLOR} strokeWidth={2} />
+              <text x={rotulo.x} y={rotulo.y - 4} textAnchor={anclaTexto(rotulo.x)} fontSize={11} fontWeight={600} fill={activo ? ACENTO : COLOR.TEXTO}>
                 {p.etiqueta}
               </text>
               <text x={rotulo.x} y={rotulo.y + 10} textAnchor={anclaTexto(rotulo.x)} fontSize={11} fill={activo ? ACENTO : COLOR.APAGADO}>

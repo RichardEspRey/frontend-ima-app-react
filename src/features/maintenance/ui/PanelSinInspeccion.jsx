@@ -11,8 +11,8 @@ import {
   TableRow,
   TextField,
   Typography,
-} from "@mui/material"
-import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined"
+} from "../../../shared/ui/piezas"
+import { ReportProblemOutlined as ReportProblemOutlinedIcon } from "../../../shared/ui/iconos"
 import {
   CARD_SX,
   CELL_STRONG_SX,
@@ -33,10 +33,10 @@ const COLUMNAS = 6
 
 const CHIP_ELEGIDO_SX = {
   ...CHIP_WARN_SX,
-  bgcolor: COLOR.TINTA,
-  color: COLOR.BLANCO,
-  border: `1px solid ${COLOR.TINTA}`,
-  "&:hover": { bgcolor: COLOR.TINTA_CLARA },
+  bgcolor: COLOR.ACCION,
+  color: COLOR.SOBRE_COLOR,
+  border: `1px solid ${COLOR.ENLACE}`,
+  "&:hover": { bgcolor: COLOR.ACCION_HOVER },
 }
 
 /**
@@ -179,7 +179,7 @@ export function PanelSinInspeccion() {
             {panel.paginacion.visibles.map((viaje) => (
               <TableRow key={viaje.viaje_id} hover>
                 <TableCell>
-                  <Typography fontWeight={800} sx={CELL_STRONG_SX}>
+                  <Typography fontWeight={650} sx={CELL_STRONG_SX}>
                     {viaje.nomenclatura || viaje.trip_number}
                   </Typography>
                 </TableCell>
@@ -204,12 +204,12 @@ export function PanelSinInspeccion() {
                   ) : null}
                 </TableCell>
                 <TableCell>
-                  <Typography variant="body2" fontWeight={700} color={COLOR.TEXTO}>
+                  <Typography variant="body2" fontWeight={600} color={COLOR.TEXTO}>
                     {viaje.no_camion || "—"}
                   </Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="body2" fontWeight={700} color={COLOR.TEXTO}>
+                  <Typography variant="body2" fontWeight={600} color={COLOR.TEXTO}>
                     {viaje.no_caja || "—"}
                   </Typography>
                 </TableCell>

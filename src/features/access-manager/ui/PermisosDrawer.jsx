@@ -1,12 +1,28 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-    Drawer, Box, Typography, IconButton,
-    List, ListItem, ListItemText, ListItemIcon, Switch,
-    Avatar, TextField, Chip, Stack,
-    Collapse,
-    Button, FormControl, InputLabel, Select, MenuItem, Divider,
-    InputAdornment, Autocomplete
-} from '@mui/material';
+  Drawer,
+  Box,
+  Typography,
+  IconButton,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemIcon,
+  Switch,
+  Avatar,
+  TextField,
+  Chip,
+  Stack,
+  Collapse,
+  Button,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Divider,
+  InputAdornment,
+  Autocomplete,
+} from '../../../shared/ui/piezas';
 import { useConductoresActivos } from '../../../entities/driver';
 import { TIPO_USUARIO_API, arbolMovil, estaActivo, permisosMovilesPara } from '../../../entities/user';
 import { ZonaDeBaja } from './ZonaDeBaja';
@@ -22,7 +38,7 @@ import {
     SubdirectoryArrowRight as SubIcon,
     ExpandLess, ExpandMore,
     Search as SearchIcon
-} from '@mui/icons-material';
+} from '../../../shared/ui/iconos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { TarjetasEsqueleto, Pestanas } from '../../../shared/ui';
 
@@ -62,9 +78,9 @@ const CountBadge = ({ enabled, total }) => (
         label={`${enabled}/${total}`}
         size="small"
         sx={{
-            height: 18, fontSize: '0.65rem', fontWeight: 700, ml: 1,
+            height: 18, fontSize: '0.72rem', fontWeight: 600, ml: 1,
             bgcolor: enabled > 0 ? 'primary.main' : COLOR.BORDE,
-            color: enabled > 0 ? COLOR.BLANCO : 'text.secondary'
+            color: enabled > 0 ? COLOR.SOBRE_COLOR : 'text.secondary'
         }}
     />
 );
@@ -93,7 +109,7 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
             <Box sx={{ minWidth: 0 }}>
                 <Typography
                     variant="caption"
-                    fontWeight={isAllowed ? 700 : 500}
+                    fontWeight={isAllowed ? 600 : 500}
                     color={isAllowed ? 'primary.main' : 'text.primary'}
                     sx={{ lineHeight: 1.2, wordBreak: 'break-word', display: 'block' }}
                     title={!existInDB ? 'Falta dar de alta en BD' : undefined}
@@ -104,7 +120,7 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
                     <Typography
                         variant="caption"
                         color="text.secondary"
-                        sx={{ lineHeight: 1.2, fontSize: '0.65rem', display: 'block' }}
+                        sx={{ lineHeight: 1.2, fontSize: '0.72rem', display: 'block' }}
                     >
                         No tiene permiso
                     </Typography>
@@ -133,7 +149,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                     <ListItemText
                         primary={
                             <Stack direction="row" alignItems="center">
-                                <Typography variant="overline" fontWeight={700} color="text.secondary" sx={{ fontSize: '0.68rem', letterSpacing: 0.4 }}>
+                                <Typography variant="overline" fontWeight={600} color="text.secondary" sx={{ fontSize: '0.72rem', letterSpacing: 0.4 }}>
                                     {node.name}
                                 </Typography>
                                 <CountBadge enabled={enabled} total={total} />
@@ -385,7 +401,7 @@ const PermisosDrawer = ({
             <Box sx={{ p: 3, bgcolor: 'primary.main', color: 'white', flexShrink: 0 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                     <Stack direction="row" spacing={2} alignItems="center">
-                        <Avatar sx={{ bgcolor: 'white', color: 'primary.main', fontWeight: 'bold' }}>
+                        <Avatar sx={{ bgcolor: 'var(--surface)', color: 'primary.main', fontWeight: 650 }}>
                             {getInitials(user.name)}
                         </Avatar>
                         <Box>
@@ -402,7 +418,7 @@ const PermisosDrawer = ({
                                     sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none' }}
                                 />
                                 {!estaActivo(user) && (
-                                    <Chip label="Dado de baja" size="small" sx={{ bgcolor: COLOR.PELIGRO_BORDE, color: COLOR.PELIGRO, fontWeight: 700, border: 'none' }} />
+                                    <Chip label="Dado de baja" size="small" sx={{ bgcolor: COLOR.PELIGRO_BORDE, color: COLOR.PELIGRO, fontWeight: 600, border: 'none' }} />
                                 )}
                             </Stack>
                         </Box>
@@ -429,7 +445,7 @@ const PermisosDrawer = ({
             <Box sx={{ flex: 1, overflowY: 'auto' }}>
                 {pestana === 'datos' && (
                     <Box sx={{ p: 3 }}>
-                        <Typography variant="overline" color="text.secondary" fontWeight="bold">
+                        <Typography variant="overline" color="text.secondary" fontWeight={650}>
                             Información del usuario
                         </Typography>
                         <Divider sx={{ mb: 3, mt: 0.5 }} />
@@ -484,7 +500,7 @@ const PermisosDrawer = ({
                                 InputProps={{ startAdornment: <SearchIcon color="action" sx={{ mr: 1 }} /> }}
                                 sx={{ mb: 2 }}
                             />
-                            <Typography variant="overline" color="text.secondary" fontWeight="bold">
+                            <Typography variant="overline" color="text.secondary" fontWeight={650}>
                                 Configuración de Accesos
                             </Typography>
                             <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
@@ -509,7 +525,7 @@ const PermisosDrawer = ({
                             </Box>
                         ) : (
                             <Box sx={{ p: 2 }}>
-                                <Typography variant="overline" color="text.secondary" fontWeight="bold">
+                                <Typography variant="overline" color="text.secondary" fontWeight={650}>
                                     Configuración de Accesos
                                 </Typography>
                                 <List sx={{ width: '100%', bgcolor: 'background.paper' }}>

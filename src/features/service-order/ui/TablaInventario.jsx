@@ -1,24 +1,24 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-    Typography,
-    TextField,
-    Select,
-    MenuItem,
-    FormControl,
-    InputLabel,
-    Box,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Paper,
-    Stack,
-    Button,
-    Chip,
-    TableFooter
-} from '@mui/material';
+  Typography,
+  TextField,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  Box,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Stack,
+  Button,
+  Chip,
+  TableFooter,
+} from '../../../shared/ui/piezas';
 
 import {
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CARD_SX, SECTION_LABEL_SX,
@@ -216,7 +216,7 @@ const TablaInventario = () => {
                                             component="span"
                                             sx={{
                                                 display: 'inline-block', minWidth: 44, py: 0.25, borderRadius: 1.5,
-                                                fontWeight: 700, fontSize: '0.78rem',
+                                                fontWeight: 600, fontSize: '0.78rem',
                                                 bgcolor: tonoStock(Number(item.cantidad_stock) || 0).bg,
                                                 color: tonoStock(Number(item.cantidad_stock) || 0).texto,
                                                 border: `1px solid ${tonoStock(Number(item.cantidad_stock) || 0).borde}`,
@@ -251,7 +251,7 @@ const TablaInventario = () => {
                         <TableFooter>
                             <TableRow sx={{ bgcolor: COLOR.LIENZO, '& td': { borderTop: `2px solid ${COLOR.BORDE}`, borderBottom: 'none' } }}>
                                 <TableCell colSpan={2} sx={{ py: 1.75 }}>
-                                    <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, textTransform: 'uppercase' }}>
+                                    <Typography variant="caption" sx={{ ...SECTION_LABEL_SX }}>
                                         Resumen
                                     </Typography>
                                     <Typography variant="body2" color={COLOR.APAGADO}>

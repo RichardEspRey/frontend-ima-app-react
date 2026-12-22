@@ -8,10 +8,12 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline"
-import AddIcon from "@mui/icons-material/Add"
-import AttachFileIcon from "@mui/icons-material/AttachFile"
+} from "../../../shared/ui/piezas"
+import {
+  DeleteOutline as DeleteOutlineIcon,
+  Add as AddIcon,
+  AttachFile as AttachFileIcon,
+} from "../../../shared/ui/iconos"
 import { COLOR, SECTION_LABEL_SX } from "../../../shared/ui"
 import { conceptoEnBlanco, totalDeGasto } from "../model/orden"
 
@@ -192,7 +194,7 @@ export function GastoServicio({
       <Divider sx={{ my: 1.5 }} />
 
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-        <Typography variant="caption" sx={{ fontWeight: 700, color: COLOR.TEXTO_SUAVE }}>
+        <Typography variant="caption" sx={{ fontWeight: 600, color: COLOR.TEXTO_SUAVE }}>
           Conceptos · tipo Mantenimiento
         </Typography>
         <Button
@@ -242,7 +244,7 @@ export function GastoServicio({
 
         <Box sx={{ flexGrow: 1 }} />
 
-        <Typography variant="body2" fontWeight={800} color={COLOR.TINTA}>
+        <Typography variant="body2" fontWeight={650} color={COLOR.TINTA}>
           ${totalDeGasto(gasto).toFixed(2)}
         </Typography>
       </Stack>

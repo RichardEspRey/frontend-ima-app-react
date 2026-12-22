@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Box, TablePagination } from "@mui/material"
+import { Box, TablePagination } from "./piezas"
 import { PAGINATION_BOX_SX, PAGINATION_SX } from "./estilos"
 
 /**
@@ -85,6 +85,7 @@ export function usePaginacion(filas = [], { porPagina: inicial = 25 } = {}) {
  * @param {Function} props.onPagina `(nuevaPagina) => void`.
  * @param {Function} props.onPorPagina `(cuantas) => void`.
  * @param {Array.<number>} [props.tamanos] Opciones de tamaño de página.
+ * @param {boolean} [props.sinMarco=false] Si va dentro de una tabla que ya tiene borde.
  * @returns {object} El pie renderizado.
  *
  * @example
@@ -97,9 +98,10 @@ export function Paginacion({
   onPagina,
   onPorPagina,
   tamanos = TAMANOS_PAGINA,
+  sinMarco = false,
 }) {
   return (
-    <Box sx={PAGINATION_BOX_SX}>
+    <Box sx={sinMarco ? undefined : PAGINATION_BOX_SX}>
       <TablePagination
         component="div"
         count={total}

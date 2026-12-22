@@ -1,9 +1,21 @@
 import { useMemo, useState } from "react"
 import {
-  Alert, Avatar, AvatarGroup, Box, Chip, CircularProgress, InputAdornment, List, ListItemButton, Paper, Stack, TextField,
-  Tooltip, Typography,
-} from "@mui/material"
-import SearchIcon from "@mui/icons-material/Search"
+  Alert,
+  Avatar,
+  AvatarGroup,
+  Box,
+  Chip,
+  CircularProgress,
+  InputAdornment,
+  List,
+  ListItemButton,
+  Paper,
+  Stack,
+  TextField,
+  Tooltip,
+  Typography,
+} from "../../shared/ui/piezas"
+import { Search as SearchIcon } from "../../shared/ui/iconos"
 import {
   agruparPorModulo, nombrePersonaKpi, textoMeta, useAsignarKpi, useCatalogoKpis, useSuscriptoresKpis,
 } from "../../entities/kpi"
@@ -25,14 +37,14 @@ const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
     onClick={onClick}
     sx={{
       borderRadius: 2, px: 1.5, py: 1.25, mb: 0.5, alignItems: "center", gap: 1.5,
-      border: "1px solid", borderColor: seleccionado ? COLOR.TINTA : "transparent",
-      "&.Mui-selected": { bgcolor: COLOR.BLANCO, boxShadow: "0 1px 3px rgba(15, 23, 42, 0.08)" },
-      "&.Mui-selected:hover": { bgcolor: COLOR.BLANCO },
+      border: "1px solid", borderColor: seleccionado ? COLOR.ENLACE : "transparent",
+      "&.Ima-selected": { bgcolor: COLOR.BLANCO, boxShadow: "0 1px 3px rgba(15, 23, 42, 0.08)" },
+      "&.Ima-selected:hover": { bgcolor: COLOR.BLANCO },
       "&:hover": { bgcolor: COLOR.BLANCO },
     }}
   >
     <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-      <Typography variant="body2" fontWeight={800} color={COLOR.TINTA} noWrap>{kpi.nombre}</Typography>
+      <Typography variant="body2" fontWeight={650} color={COLOR.TINTA} noWrap>{kpi.nombre}</Typography>
       <Typography variant="caption" color={COLOR.APAGADO} noWrap sx={{ display: "block" }}>{textoMeta(kpi)}</Typography>
       <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mt: 0.75 }}>
         {personasDentro.length > 0 && (
@@ -40,8 +52,8 @@ const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
             <AvatarGroup
               max={4}
               sx={{
-                "& .MuiAvatar-root": {
-                  width: 20, height: 20, fontSize: "0.6rem", fontWeight: 800,
+                "& .ImaAvatar-root": {
+                  width: 20, height: 20, fontSize: "0.72rem", fontWeight: 650,
                   bgcolor: COLOR.INFO_FONDO, color: COLOR.INFO, borderColor: COLOR.BLANCO,
                 },
               }}
@@ -205,12 +217,12 @@ export default function KpisPage() {
                       label={g.nombre}
                       onClick={() => setModulo(g.modulo)}
                       sx={{
-                        fontWeight: 700,
-                        bgcolor: activo ? COLOR.TINTA : COLOR.BLANCO,
-                        color: activo ? COLOR.BLANCO : COLOR.TEXTO_SUAVE,
+                        fontWeight: 600,
+                        bgcolor: activo ? COLOR.ACCION : COLOR.BLANCO,
+                        color: activo ? COLOR.SOBRE_COLOR : COLOR.TEXTO_SUAVE,
                         border: "1px solid",
-                        borderColor: activo ? COLOR.TINTA : COLOR.BORDE,
-                        "&:hover": { bgcolor: activo ? COLOR.TINTA : COLOR.RELLENO },
+                        borderColor: activo ? COLOR.ENLACE : COLOR.BORDE,
+                        "&:hover": { bgcolor: activo ? COLOR.ACCION : COLOR.RELLENO },
                       }}
                     />
                   )
@@ -225,7 +237,7 @@ export default function KpisPage() {
             )}
             {grupos.map((grupo) => (
               <Box key={grupo.modulo} sx={{ mb: 1 }}>
-                <Typography sx={{ ...SECTION_LABEL_SX, textTransform: "uppercase", px: 1, py: 0.75 }}>{grupo.modulo}</Typography>
+                <Typography sx={{ ...SECTION_LABEL_SX, px: 1, py: 0.75 }}>{grupo.modulo}</Typography>
                 <List disablePadding>
                   {grupo.kpis.map((kpi) => (
                     <FilaKpi

@@ -12,11 +12,13 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from "@mui/material"
+} from "../../../shared/ui/piezas"
 import { urlSegura } from "../../../shared/security"
-import CloseIcon from "@mui/icons-material/Close"
-import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined"
-import FilePresentIcon from "@mui/icons-material/FilePresent"
+import {
+  Close as CloseIcon,
+  CloudUploadOutlined as CloudUploadOutlinedIcon,
+  FilePresent as FilePresentIcon,
+} from "../../../shared/ui/iconos"
 
 import {
   categoriasDe,
@@ -42,7 +44,7 @@ import { COLOR } from "../../../shared/ui/tokens"
 function CampoRequisito({ requisito, documento = {}, tieneArchivoNuevo, onDocumentoChange, onArchivo }) {
   return (
     <Box sx={{ p: 1.5, bgcolor: COLOR.RELLENO, borderRadius: 2 }}>
-      <Typography variant="caption" fontWeight={700} color="primary.dark">
+      <Typography variant="caption" fontWeight={600} color="primary.dark">
         {requisito.label}
       </Typography>
 
@@ -53,7 +55,7 @@ function CampoRequisito({ requisito, documento = {}, tieneArchivoNuevo, onDocume
           placeholder="Ingresar valor"
           value={documento.valor_texto || ""}
           onChange={(e) => onDocumentoChange({ ...documento, valor_texto: e.target.value })}
-          sx={{ mt: 1, bgcolor: "white" }}
+          sx={{ mt: 1, bgcolor: "var(--surface)" }}
         />
       ) : (
         <Stack spacing={1} mt={1}>
@@ -63,7 +65,7 @@ function CampoRequisito({ requisito, documento = {}, tieneArchivoNuevo, onDocume
               component="label"
               size="small"
               startIcon={<CloudUploadOutlinedIcon />}
-              sx={{ bgcolor: "white" }}
+              sx={{ bgcolor: "var(--surface)" }}
             >
               Subir {tieneArchivoNuevo ? "(1)" : ""}
               <input type="file" hidden onChange={async (e) => { const f = await archivoDelEvento(e); if (f) onArchivo(f) }} />
@@ -95,7 +97,7 @@ function CampoRequisito({ requisito, documento = {}, tieneArchivoNuevo, onDocume
               onChange={(e) =>
                 onDocumentoChange({ ...documento, fecha_vencimiento: e.target.value })
               }
-              sx={{ bgcolor: "white" }}
+              sx={{ bgcolor: "var(--surface)" }}
             />
           )}
         </Stack>
@@ -154,9 +156,9 @@ export function ModalUnidad({
     >
       <DialogTitle
         sx={{
-          bgcolor: COLOR.TINTA,
+          bgcolor: COLOR.ACCION,
           color: "white",
-          fontWeight: 800,
+          fontWeight: 650,
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -172,7 +174,7 @@ export function ModalUnidad({
         <Box sx={{ p: 3 }}>
           <Grid container spacing={4}>
             <Grid size={{ xs: 12, md: 4 }}>
-              <Typography variant="h6" fontWeight={700} color="primary" gutterBottom>
+              <Typography variant="h6" fontWeight={600} color="primary" gutterBottom>
                 1. {descriptor.etiquetas.seccionDatos}
               </Typography>
               <Paper elevation={0} sx={{ p: 2, border: `1px solid ${COLOR.BORDE}`, borderRadius: 2 }}>
@@ -194,7 +196,7 @@ export function ModalUnidad({
             </Grid>
 
             <Grid size={{ xs: 12, md: 8 }}>
-              <Typography variant="h6" fontWeight={700} color="primary" gutterBottom>
+              <Typography variant="h6" fontWeight={600} color="primary" gutterBottom>
                 2. Expediente Dinámico
               </Typography>
               <Grid container spacing={2}>
@@ -206,7 +208,7 @@ export function ModalUnidad({
                     >
                       <Typography
                         variant="subtitle2"
-                        fontWeight={800}
+                        fontWeight={650}
                         color={COLOR.TEXTO_SUAVE}
                         gutterBottom
                         sx={{ borderBottom: `2px solid ${colorCategoria(categoria)}`, pb: 1 }}
@@ -246,7 +248,7 @@ export function ModalUnidad({
           disableElevation
           onClick={onGuardar}
           disabled={guardando}
-          sx={{ px: 4, py: 1, borderRadius: 2, bgcolor: COLOR.TINTA }}
+          sx={{ px: 4, py: 1, borderRadius: 2, bgcolor: COLOR.ACCION }}
         >
           Guardar {descriptor.etiquetas.singular}
         </Button>

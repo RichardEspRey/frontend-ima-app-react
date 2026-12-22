@@ -1,4 +1,4 @@
-import { Box, Typography, Paper, Button, Stack } from '@mui/material';
+import { Box, Typography, Paper, Button, Stack } from '../shared/ui/piezas';
 import { Tooltip } from 'react-tooltip';
 
 const DocumentCard = ({ docKey, documento, getIconByFecha, abrirModalConDocumento }) => {
@@ -22,12 +22,12 @@ const DocumentCard = ({ docKey, documento, getIconByFecha, abrirModalConDocument
                 height: '100%',
                 justifyContent: 'space-between',
                 minWidth: { xs: '200px', sm: '250px' },
-                borderLeft: doc?.vencimiento ? '4px solid #3C48E1' : '4px solid #ccc',
+                borderLeft: doc?.vencimiento ? '4px solid var(--marca-texto)' : '4px solid var(--line-strong)',
             }}
         >
             <Box>
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
-                    <Typography variant="body1" fontWeight={700} sx={{ color: '#333' }}>
+                    <Typography variant="body1" fontWeight={600} sx={{ color: 'var(--fg)' }}>
                         {docLabel}
                     </Typography>
                 </Stack>

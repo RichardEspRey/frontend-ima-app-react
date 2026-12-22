@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Box, CircularProgress, Paper, TextField, Typography } from "@mui/material"
+import { Box, CircularProgress, Paper, TextField, Typography } from "../../../shared/ui/piezas"
 
 import {
   ESPERA_BUSQUEDA_MS,

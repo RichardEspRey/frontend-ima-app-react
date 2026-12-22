@@ -1,6 +1,5 @@
-import { TableCell, TableRow, Stack, Tooltip, Chip } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CancelIcon from '@mui/icons-material/Cancel';
+import { TableCell, TableRow, Stack, Tooltip, Chip } from '../shared/ui/piezas';
+import { CheckCircle as CheckCircleIcon, Cancel as CancelIcon } from '../shared/ui/iconos';
 import { COLOR } from '../shared/ui/tokens';
 import { valorMostrado } from '../entities/finance';
 
@@ -93,13 +92,13 @@ export const MargenRow = ({ trip, enMillas = false }) => {
                     color={isCompleted ? "success" : "warning"} 
                     size="small" 
                     variant={isCompleted ? "filled" : "outlined"}
-                    sx={{ fontWeight: 700, minWidth: 90 }}
+                    sx={{ fontWeight: 600, minWidth: 90 }}
                 />
             </TableCell>
 
             <TableCell 
                 align="right" 
-                sx={{ fontWeight: 700, color: isMarginPositive ? COLOR.EXITO : COLOR.PELIGRO, bgcolor: COLOR.LIENZO }}
+                sx={{ fontWeight: 600, color: isMarginPositive ? COLOR.EXITO : COLOR.PELIGRO, bgcolor: COLOR.LIENZO }}
             >
                 {monto('totalMargin')}
             </TableCell>

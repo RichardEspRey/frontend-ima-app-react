@@ -1,7 +1,9 @@
-import { Chip, CircularProgress, Stack, Typography } from "@mui/material"
-import CheckCircleIcon from "@mui/icons-material/CheckCircle"
-import LocalShippingIcon from "@mui/icons-material/LocalShipping"
-import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked"
+import { Chip, CircularProgress, Stack, Typography } from "../../../shared/ui/piezas"
+import {
+  CheckCircle as CheckCircleIcon,
+  LocalShipping as LocalShippingIcon,
+  RadioButtonUnchecked as RadioButtonUncheckedIcon,
+} from "../../../shared/ui/iconos"
 
 import { ESTADO_PARADA, ETIQUETA_PARADA, avanceParadas } from "../../../entities/tracking"
 import { COLOR } from "../../../shared/ui/tokens"
@@ -44,7 +46,7 @@ export function ParadasEtapa({ paradas = [], cargando }) {
 
   return (
     <Stack spacing={0.6} sx={{ mt: 1.5, pt: 1, borderTop: `1px dashed ${COLOR.INFO_BORDE}` }}>
-      <Typography variant="caption" fontWeight={700} color={COLOR.INFO}>
+      <Typography variant="caption" fontWeight={600} color={COLOR.INFO}>
         Paradas Adicionales ({completadas}/{total} completadas)
       </Typography>
 
@@ -62,7 +64,7 @@ export function ParadasEtapa({ paradas = [], cargando }) {
               sx={{
                 flexGrow: 1,
                 color: etiqueta.color,
-                fontWeight: enCurso ? 700 : 500,
+                fontWeight: enCurso ? 600 : 500,
                 textDecoration: completada ? "line-through" : "none",
               }}
             >
@@ -74,7 +76,7 @@ export function ParadasEtapa({ paradas = [], cargando }) {
               sx={{
                 height: 16,
                 fontSize: "0.58rem",
-                fontWeight: 700,
+                fontWeight: 600,
                 px: 0.3,
                 bgcolor: etiqueta.fondo,
                 color: etiqueta.color,

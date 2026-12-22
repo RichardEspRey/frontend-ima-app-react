@@ -1,4 +1,4 @@
-import { Box, Chip, Stack } from "@mui/material"
+import { Box, Chip, Stack } from "../../shared/ui/piezas"
 
 import { TablaAutonomia, useAutonomiaFlota } from "../../features/autonomia"
 import { NIVEL_RENDIMIENTO, REGISTROS_POR_CAMION } from "../../entities/autonomy"

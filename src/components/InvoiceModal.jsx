@@ -1,11 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import {
-    Dialog, DialogTitle, DialogContent, DialogActions,
-    TextField, Button, Grid, Typography, Divider, Box, Chip, Paper, Autocomplete
-} from '@mui/material';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import SaveIcon from '@mui/icons-material/Save';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Button,
+  Grid,
+  Typography,
+  Divider,
+  Box,
+  Chip,
+  Paper,
+  Autocomplete,
+} from '../shared/ui/piezas';
+import {
+  PictureAsPdf as PictureAsPdfIcon,
+  Save as SaveIcon,
+  ArrowBack as ArrowBackIcon,
+} from '../shared/ui/iconos';
 import InvoicePreview from './InvoicePreview';
 import { COLOR } from '../shared/ui/tokens';
 import { notify } from '../shared/ui';
@@ -167,8 +180,8 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
 
     return (
         <Dialog open={isOpen} onClose={onClose} maxWidth="md" fullWidth>
-            <DialogTitle sx={{ bgcolor: COLOR.TINTA, color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6" fontWeight="bold">
+            <DialogTitle sx={{ bgcolor: COLOR.ACCION, color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography variant="h6" fontWeight={650}>
                     {viewMode === 'form' ? `Datos del Invoice - Etapa ${stageData?.stage_number}` : 'Vista Previa del Documento'}
                 </Typography>
                 <Chip label={tripData?.trip_number ? `Viaje: #${tripData.trip_number}` : ''} sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }} />
@@ -193,7 +206,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
 
                         <Grid size={{ xs: 12 }}>
                             <Paper elevation={0} sx={{ p: 2, border: `1px solid ${COLOR.BORDE}` }}>
-                                <Typography variant="caption" fontWeight={700} color="textSecondary" mb={1} display="block">DATOS DEL CLIENTE</Typography>
+                                <Typography variant="caption" fontWeight={600} color="textSecondary" mb={1} display="block">DATOS DEL CLIENTE</Typography>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
                                         <Autocomplete
@@ -240,7 +253,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
 
                         <Grid size={{ xs: 12 }}>
                             <Paper elevation={0} sx={{ p: 2, border: `1px solid ${COLOR.BORDE}` }}>
-                                <Typography variant="caption" fontWeight={700} color="textSecondary" mb={1} display="block">DATOS DEL FLETE</Typography>
+                                <Typography variant="caption" fontWeight={600} color="textSecondary" mb={1} display="block">DATOS DEL FLETE</Typography>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
                                         <TextField fullWidth size="small" label="Conductor" name="driver_name" value={invoiceForm.driver_name} onChange={handleChange} />
@@ -288,7 +301,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                 {viewMode === 'form' ? (
                     <>
                         <Button onClick={onClose} color="inherit" sx={{ fontWeight: 600 }}>Cancelar</Button>
-                        <Button variant="contained" color="primary" startIcon={<PictureAsPdfIcon />} onClick={() => setViewMode('preview')} sx={{ fontWeight: 700, px: 3 }}>
+                        <Button variant="contained" color="primary" startIcon={<PictureAsPdfIcon />} onClick={() => setViewMode('preview')} sx={{ fontWeight: 600, px: 3 }}>
                             Ver Preview del Invoice
                         </Button>
                     </>
@@ -297,7 +310,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                         <Button onClick={() => setViewMode('form')} color="inherit" startIcon={<ArrowBackIcon />} sx={{ fontWeight: 600 }}>
                             Regresar a Editar
                         </Button>
-                        <Button variant="contained" color="success" startIcon={<SaveIcon />} onClick={handleSave} sx={{ fontWeight: 700, px: 3 }} disabled={!isFormValid || saving}>
+                        <Button variant="contained" color="success" startIcon={<SaveIcon />} onClick={handleSave} sx={{ fontWeight: 600, px: 3 }} disabled={!isFormValid || saving}>
                             {saving ? 'Guardando...' : 'Generar y Guardar Invoice'}
                         </Button>
                     </>

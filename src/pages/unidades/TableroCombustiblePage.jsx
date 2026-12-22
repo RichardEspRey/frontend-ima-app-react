@@ -10,8 +10,8 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import FilterListIcon from "@mui/icons-material/FilterList"
+} from "../../shared/ui/piezas"
+import { FilterList as FilterListIcon } from "../../shared/ui/iconos"
 import { useQuery } from "@tanstack/react-query"
 
 import TankConfigModal from "../../components/TankConfigModal"

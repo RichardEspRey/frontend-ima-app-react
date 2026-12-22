@@ -1,6 +1,5 @@
-import { Box, Typography, Paper, Stack, IconButton, Chip, Button } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { Box, Typography, Paper, Stack, IconButton, Chip, Button } from '../../shared/ui/piezas';
+import { Delete as DeleteIcon, AddCircleOutline as AddCircleOutlineIcon } from '../../shared/ui/iconos';
 
 import EmptyStage from './EmptyStage';
 import NormalStage from './NormalStage';
@@ -15,8 +14,8 @@ const TripStageItem = (props) => {
             
             <Box sx={{ bgcolor: isEmpty ? COLOR.RELLENO : COLOR.INFO_FONDO, px: 2, py: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Stack direction="row" spacing={1} alignItems="center">
-                    <Chip label={`#${index + 1}`} size="small" sx={{ bgcolor: isEmpty ? COLOR.APAGADO : COLOR.INFO, color: 'white', fontWeight: 'bold' }} />
-                    <Typography variant="subtitle1" fontWeight={700}>{isEmpty ? 'Etapa Vacía' : 'Viaje Normal'}</Typography>
+                    <Chip label={`#${index + 1}`} size="small" sx={{ bgcolor: isEmpty ? COLOR.APAGADO : COLOR.INFO_SOLIDO, color: 'white', fontWeight: 650 }} />
+                    <Typography variant="subtitle1" fontWeight={600}>{isEmpty ? 'Etapa Vacía' : 'Viaje Normal'}</Typography>
                 </Stack>
                 <Box>
                     {!isEmpty && <Button size="small" startIcon={<AddCircleOutlineIcon />} onClick={() => addStop(index)} sx={{ mr: 1 }}>Parada</Button>}

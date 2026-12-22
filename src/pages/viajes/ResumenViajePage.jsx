@@ -16,9 +16,8 @@ import {
   TableHead,
   TableRow,
   Typography,
-} from "@mui/material"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
-import DownloadIcon from "@mui/icons-material/Download"
+} from "../../shared/ui/piezas"
+import { ArrowBack as ArrowBackIcon, Download as DownloadIcon } from "../../shared/ui/iconos"
 import { useNavigate, useParams } from "react-router-dom"
 
 import {
@@ -52,7 +51,7 @@ function TituloSeccion({ color, children }) {
   return (
     <Stack direction="row" alignItems="center" spacing={1.2} sx={{ mb: 1.5, mt: 3.5 }}>
       <Box sx={{ width: 4, height: 22, bgcolor: color, borderRadius: 1 }} />
-      <Typography variant="subtitle1" fontWeight={800} color={COLOR.TINTA}>
+      <Typography variant="subtitle1" fontWeight={650} color={COLOR.TINTA}>
         {children}
       </Typography>
     </Stack>
@@ -97,7 +96,7 @@ function FichaEtapa({ etapa }) {
       }}
     >
       <CardContent sx={{ p: 2 }}>
-        <Typography variant="subtitle2" fontWeight={800} color={COLOR.TINTA}>
+        <Typography variant="subtitle2" fontWeight={650} color={COLOR.TINTA}>
           {titulo}
         </Typography>
         {recorrido && (
@@ -139,13 +138,13 @@ function FichaEtapa({ etapa }) {
 
         {esVacia ? (
           <Box sx={{ bgcolor: COLOR.INFO_FONDO, border: `1px solid ${COLOR.INFO_BORDE}`, borderRadius: 1.5, p: 1.2 }}>
-            <Typography variant="subtitle2" fontWeight={700} color={COLOR.INFO}>
+            <Typography variant="subtitle2" fontWeight={600} color={COLOR.INFO}>
               {titulo}
             </Typography>
-            <Typography variant="body2" color="#1e3a8a">
+            <Typography variant="body2" color="var(--blue-900)">
               Millas PC*Miler: {etapa.millas_pcmiller ?? "—"}
             </Typography>
-            <Typography variant="body2" color="#1e3a8a">
+            <Typography variant="body2" color="var(--blue-900)">
               Millas Prácticas: {etapa.millas_pcmiller_practicas ?? "—"}
             </Typography>
           </Box>
@@ -162,7 +161,7 @@ function FichaEtapa({ etapa }) {
           >
             <Typography
               variant="body2"
-              fontWeight={800}
+              fontWeight={650}
               color={COLOR.EXITO}
               sx={{ fontVariantNumeric: "tabular-nums" }}
             >
@@ -190,11 +189,11 @@ function FilaTotal({ concepto, importe, nota = "Dato de la Base de datos", ultim
 
   return (
     <TableRow>
-      <TableCell sx={{ ...estilo, fontWeight: 700, width: 360, color: COLOR.TINTA }}>
+      <TableCell sx={{ ...estilo, fontWeight: 600, width: 360, color: COLOR.TINTA }}>
         {concepto}
       </TableCell>
       <TableCell
-        sx={{ ...estilo, fontWeight: 800, color: COLOR.TINTA, fontVariantNumeric: "tabular-nums" }}
+        sx={{ ...estilo, fontWeight: 650, color: COLOR.TINTA, fontVariantNumeric: "tabular-nums" }}
       >
         {moneda(importe)}
       </TableCell>
@@ -297,7 +296,7 @@ export default function ResumenViajePage() {
           }}
         >
           <Box>
-            <Typography variant="h5" fontWeight={800} color={COLOR.TINTA} sx={{ lineHeight: 1.2 }}>
+            <Typography variant="h5" fontWeight={650} color={COLOR.TINTA} sx={{ lineHeight: 1.2 }}>
               {viaje.trip_number || "—"}
             </Typography>
             <Typography variant="body2" color={COLOR.APAGADO}>
@@ -316,7 +315,7 @@ export default function ResumenViajePage() {
               sx={{
                 bgcolor: `${colorEstado}1a`,
                 color: colorEstado,
-                fontWeight: 700,
+                fontWeight: 600,
                 border: `1px solid ${colorEstado}55`,
               }}
             />
@@ -342,14 +341,14 @@ export default function ResumenViajePage() {
             <TableHead sx={{ bgcolor: COLOR.RELLENO }}>
               <TableRow>
                 {["No", "Trip number", "Fecha", "Odómetro", "Galones"].map((titulo) => (
-                  <TableCell key={titulo} sx={{ fontWeight: 700, color: COLOR.TEXTO_SUAVE }}>
+                  <TableCell key={titulo} sx={{ fontWeight: 600, color: COLOR.TEXTO_SUAVE }}>
                     {titulo}
                   </TableCell>
                 ))}
-                <TableCell sx={{ fontWeight: 700, color: COLOR.TEXTO_SUAVE, textAlign: "right" }}>
+                <TableCell sx={{ fontWeight: 600, color: COLOR.TEXTO_SUAVE, textAlign: "right" }}>
                   Monto
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700, color: COLOR.TEXTO_SUAVE }}>Driver</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: COLOR.TEXTO_SUAVE }}>Driver</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -393,14 +392,14 @@ export default function ResumenViajePage() {
             <TableHead sx={{ bgcolor: COLOR.RELLENO }}>
               <TableRow>
                 {["No", "Trip number", "Fecha", "Tipo de gasto"].map((titulo) => (
-                  <TableCell key={titulo} sx={{ fontWeight: 700, color: COLOR.TEXTO_SUAVE }}>
+                  <TableCell key={titulo} sx={{ fontWeight: 600, color: COLOR.TEXTO_SUAVE }}>
                     {titulo}
                   </TableCell>
                 ))}
-                <TableCell sx={{ fontWeight: 700, color: COLOR.TEXTO_SUAVE, textAlign: "right" }}>
+                <TableCell sx={{ fontWeight: 600, color: COLOR.TEXTO_SUAVE, textAlign: "right" }}>
                   Monto
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700, color: COLOR.TEXTO_SUAVE }}>Driver</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: COLOR.TEXTO_SUAVE }}>Driver</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -463,12 +462,12 @@ export default function ResumenViajePage() {
           startIcon={<DownloadIcon />}
           onClick={descargar}
           sx={{
-            bgcolor: COLOR.TINTA,
-            fontWeight: 700,
+            bgcolor: COLOR.ACCION,
+            fontWeight: 600,
             borderRadius: 1.5,
             textTransform: "none",
             px: 3,
-            "&:hover": { bgcolor: COLOR.TINTA_CLARA },
+            "&:hover": { bgcolor: COLOR.ACCION_HOVER },
           }}
         >
           Descargar PDF

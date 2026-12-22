@@ -1,8 +1,10 @@
-import { Tooltip, Typography } from "@mui/material"
-import CheckCircleIcon from "@mui/icons-material/CheckCircle"
-import ErrorIcon from "@mui/icons-material/Error"
-import HelpOutlineIcon from "@mui/icons-material/HelpOutline"
-import WarningIcon from "@mui/icons-material/Warning"
+import { Tooltip, Typography } from "../../../shared/ui/piezas"
+import {
+  CheckCircle as CheckCircleIcon,
+  Error as ErrorIcon,
+  HelpOutline as HelpOutlineIcon,
+  Warning as WarningIcon,
+} from "../../../shared/ui/iconos"
 
 import { ESTADO_DOCUMENTO, estadoDocumento } from "../../../entities/unit"
 import { API_BASE } from "../../../shared/config/env"

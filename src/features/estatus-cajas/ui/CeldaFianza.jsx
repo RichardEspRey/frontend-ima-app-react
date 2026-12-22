@@ -1,6 +1,5 @@
-import { Chip, IconButton, Stack, Tooltip } from "@mui/material"
-import OpenInNewIcon from "@mui/icons-material/OpenInNew"
-import UploadFileIcon from "@mui/icons-material/UploadFile"
+import { Chip, IconButton, Stack, Tooltip } from "../../../shared/ui/piezas"
+import { OpenInNew as OpenInNewIcon, UploadFile as UploadFileIcon } from "../../../shared/ui/iconos"
 
 import { estadoFianza } from "../../../entities/trailer"
 import { ESTADO_DOCUMENTO } from "../../../entities/unit"
@@ -64,7 +63,7 @@ export function CeldaFianza({ fianza, onSubir }) {
           size="small"
           label={aspecto.etiqueta}
           sx={{
-            fontWeight: 700,
+            fontWeight: 600,
             color: aspecto.color,
             bgcolor: aspecto.fondo,
             border: `1px solid ${aspecto.borde}`,

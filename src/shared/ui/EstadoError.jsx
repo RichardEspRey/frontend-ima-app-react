@@ -1,19 +1,12 @@
 import { useState } from "react"
+import { Alert, Box, Button, Collapse, Divider, Paper, Stack, Typography } from "./piezas"
 import {
-  Alert,
-  Box,
-  Button,
-  Collapse,
-  Divider,
-  Paper,
-  Stack,
-  Typography,
-} from "@mui/material"
-import RefreshIcon from "@mui/icons-material/Refresh"
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline"
-import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined"
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore"
-import ExpandLessIcon from "@mui/icons-material/ExpandLess"
+  Refresh as RefreshIcon,
+  ErrorOutline as ErrorOutlineIcon,
+  HomeOutlined as HomeOutlinedIcon,
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon,
+} from "./iconos"
 import { ApiError, CAUSA_ERROR } from "../api/errors"
 import { DARK_BTN_SX, GHOST_BTN_SX } from "./estilos"
 import { BORDE, COLOR, RADIO } from "./tokens"

@@ -1,10 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
-import { Box, Paper, Typography, Divider, Grid, Stack, Chip, TextField } from "@mui/material";
+import { Box, Paper, Typography, Divider, Grid, Stack, Chip, TextField } from "../../shared/ui/piezas";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import RouteIcon from '@mui/icons-material/Route';
+import { Route as RouteIcon } from "../../shared/ui/iconos";
 
 import TicketHeader from "../../components/TicketPayment/TicketHeader";
 import TicketInfoCards from "../../components/TicketPayment/TicketInfoCards";
@@ -305,14 +305,14 @@ const TicketPagoPage = () => {
 
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
         
-        <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3} pb={2} borderBottom="1px solid #eee">
+        <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3} pb={2} borderBottom="1px solid var(--line)">
             <Box>
-                <Typography variant="h4" fontWeight={800} color="primary.main">Ticket de Pago</Typography>
+                <Typography variant="h4" fontWeight={650} color="primary.main">Ticket de Pago</Typography>
                 <Typography variant="body2" color="text.secondary">ID Transacción: {trip_id}</Typography>
             </Box>
             <Box textAlign="right">
-                <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 'bold', fontSize: '1rem', px: 1 }} />
-                <Chip label={`Caja: ${info.caja || 'N/A'}`} color="default" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }} />
+                <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 650, fontSize: '1rem', px: 1 }} />
+                <Chip label={`Caja: ${info.caja || 'N/A'}`} color="default" sx={{ fontWeight: 650, fontSize: '0.9rem' }} />
             </Box>
         </Stack>
 
@@ -361,8 +361,8 @@ const TicketPagoPage = () => {
                     
                     <Grid size={{ xs: 12 }}>
                         <Stack spacing={2} sx={{ height: '100%' }}>
-                            <Paper elevation={0} sx={{ p: 2, bgcolor: COLOR.LIENZO, border: '1px dashed #cfd8dc', borderRadius: 2 }}>
-                                <Typography variant="caption" fontWeight={700} color="text.secondary" gutterBottom sx={{ textTransform: 'uppercase', mb: 1.5, display: 'block' }}>
+                            <Paper elevation={0} sx={{ p: 2, bgcolor: COLOR.LIENZO, border: '1px dashed var(--line-strong)', borderRadius: 2 }}>
+                                <Typography variant="caption" fontWeight={600} color="text.secondary" gutterBottom sx={{ mb: 1.5, display: 'block' }}>
                                     Notas Internas
                                 </Typography>
                                 <TextField
@@ -378,7 +378,7 @@ const TicketPagoPage = () => {
                             </Paper>
 
                             <Paper elevation={0} sx={{ p: 2, bgcolor: COLOR.INFO_FONDO, border: `1px solid ${COLOR.INFO_BORDE}`, borderRadius: 2 }}>
-                                <Typography variant="caption" fontWeight={800} color="info.main" gutterBottom sx={{ textTransform: 'uppercase', mb: 1.5, display: 'block' }}>
+                                <Typography variant="caption" fontWeight={650} color="info.main" gutterBottom sx={{ mb: 1.5, display: 'block' }}>
                                     Comentarios
                                 </Typography>
                                 <TextField

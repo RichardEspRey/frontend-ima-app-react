@@ -1,5 +1,3 @@
-import { keyframes } from "@mui/material"
-
 /**
  * La curva de las animaciones de la app: arranca rápido y se asienta suave.
  * Es la misma de las tarjetas de Inicio.
@@ -13,14 +11,14 @@ export const CURVA_SUAVE = "cubic-bezier(0.22, 1, 0.36, 1)"
  *
  * @type {number}
  */
-export const DURACION_ENTRADA_MS = 420
+export const DURACION_ENTRADA_MS = 180
 
 /**
  * Cuánto espera cada bloque después del anterior.
  *
  * @type {number}
  */
-export const PASO_ESCALONADO_MS = 45
+export const PASO_ESCALONADO_MS = 0
 
 /**
  * A partir de cuántos bloques ya no se espera más: los que siguen entran juntos.
@@ -29,16 +27,14 @@ export const PASO_ESCALONADO_MS = 45
  */
 export const BLOQUES_ESCALONADOS = 8
 
-const entrarPantalla = keyframes`
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: none; }
-`
+const entrarPantalla = "ima-entrar-pantalla"
 
 const BLOQUES = "& > * > *"
 
 /**
- * La entrada de una pantalla: sus bloques aparecen uno tras otro con un
- * desvanecido y un desplazamiento corto.
+ * La entrada de una pantalla: un desvanecido corto. Los pasos de la animación están
+ * en `hojas/piezas.css`. No va escalonada: quien cambia de pantalla cien veces al
+ * día no debe esperar a que se acomode.
  *
  * Se pone una sola vez en el contenedor del layout, con `key={pathname}` para que
  * se repita al cambiar de pantalla. Anima los hijos del elemento raíz de la

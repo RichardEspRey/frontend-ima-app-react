@@ -1,17 +1,35 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import {
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-  TextField, Box, Typography, Chip, Button,
-  Stack, Tooltip, IconButton, InputAdornment, Alert, MenuItem, CircularProgress
-} from "@mui/material";
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  TextField,
+  Box,
+  Typography,
+  Chip,
+  Button,
+  Stack,
+  Tooltip,
+  IconButton,
+  InputAdornment,
+  Alert,
+  MenuItem,
+  CircularProgress,
+} from "../../shared/ui/piezas";
 
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import PaidIcon from '@mui/icons-material/Paid';
-import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
-import SearchIcon from '@mui/icons-material/Search';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import RouteIcon from '@mui/icons-material/Route';
-import TaskAltIcon from '@mui/icons-material/TaskAlt';
+import {
+  Visibility as VisibilityIcon,
+  Paid as PaidIcon,
+  AssignmentInd as AssignmentIndIcon,
+  Search as SearchIcon,
+  LocalShipping as LocalShippingIcon,
+  Route as RouteIcon,
+  TaskAlt as TaskAltIcon,
+} from "../../shared/ui/iconos";
 
 import { useNavigate } from 'react-router-dom';
 import { COLOR } from '../../shared/ui/tokens';
@@ -32,7 +50,7 @@ const money = (v) =>
     minimumFractionDigits: 2,
   }).format(Number(v || 0));
 
-const CHIP_SX = { height: 22, fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.04em' };
+const CHIP_SX = { height: 22, fontSize: '0.7rem', fontWeight: 600, };
 const CHIP_OK_SX = { ...CHIP_SX, bgcolor: COLOR.EXITO_FONDO, color: COLOR.EXITO, border: `1px solid ${COLOR.EXITO_BORDE}` };
 const CHIP_AVISO_SX = { ...CHIP_SX, bgcolor: COLOR.AVISO_FONDO, color: COLOR.AVISO, border: `1px solid ${COLOR.AVISO_BORDE}` };
 const CHIP_INFO_SX = { ...CHIP_SX, bgcolor: COLOR.INFO_FONDO, color: COLOR.INFO, border: `1px solid ${COLOR.INFO_BORDE}` };
@@ -59,7 +77,7 @@ const StatusTrip = ({ value }) => (
   <Chip label={value || 'Desconocido'} size="small" sx={ESTATUS_VIAJE[String(value)] || CHIP_NEUTRO_SX} />
 );
 
-const ACCION_BTN_SX = { textTransform: 'none', borderRadius: 2, px: 2, py: 0.5, minWidth: 96, fontSize: '0.75rem', fontWeight: 700, boxShadow: 'none' };
+const ACCION_BTN_SX = { textTransform: 'none', borderRadius: 2, px: 2, py: 0.5, minWidth: 96, fontSize: '0.75rem', fontWeight: 600, boxShadow: 'none' };
 
 /**
  * Pagos pendientes a conductores por sus viajes.
@@ -408,7 +426,7 @@ const PagosConductoresPage = () => {
                 return (
                   <TableRow key={uniqueKey} hover>
                     <TableCell>
-                        <Typography fontWeight={700} color={COLOR.TINTA} variant="body2" sx={{ whiteSpace: "nowrap" }}>{t.nomenclatura}</Typography>
+                        <Typography fontWeight={600} color={COLOR.TINTA} variant="body2" sx={{ whiteSpace: "nowrap" }}>{t.nomenclatura}</Typography>
                     </TableCell>
                     <TableCell>
                         <Stack direction="row" alignItems="center" spacing={1}>
@@ -436,7 +454,7 @@ const PagosConductoresPage = () => {
                               onChange={(e) => setElegidos((previos) => ({ ...previos, [uniqueKey]: e.target.value }))}
                               helperText={sugerido ? 'Sugerido por el recorrido' : ' '}
                               SelectProps={{ displayEmpty: true }}
-                              FormHelperTextProps={{ sx: { m: 0, mt: 0.25, fontSize: '0.68rem' } }}
+                              FormHelperTextProps={{ sx: { m: 0, mt: 0.25, fontSize: "0.72rem" } }}
                             >
                               <MenuItem value="" disabled>Elegir trayecto</MenuItem>
                               {trayectos.filter((x) => x.activo).map((x) => (
@@ -456,18 +474,18 @@ const PagosConductoresPage = () => {
 
                     <TableCell align="right">
                       {!esMx ? (
-                        <Typography fontWeight={700} color="success.main">
+                        <Typography fontWeight={600} color="success.main">
                             {t.Pago_driver ? money(t.Pago_driver) : "---"}
                         </Typography>
                       ) : isPendiente ? (
-                        <Typography fontWeight={700} color={trayecto?.monto > 0 ? "success.main" : COLOR.APAGADO}>
+                        <Typography fontWeight={600} color={trayecto?.monto > 0 ? "success.main" : COLOR.APAGADO}>
                           {trayecto?.monto > 0 ? pesos(trayecto.monto) : "---"}
                         </Typography>
                       ) : t.asignacion ? (
-                        <Typography fontWeight={700} color="success.main">{pesos(t.asignacion.monto)}</Typography>
+                        <Typography fontWeight={600} color="success.main">{pesos(t.asignacion.monto)}</Typography>
                       ) : (
                         <Tooltip title="Pagado antes de los trayectos, por millas">
-                          <Typography fontWeight={700} color={COLOR.APAGADO} sx={{ whiteSpace: "nowrap" }}>
+                          <Typography fontWeight={600} color={COLOR.APAGADO} sx={{ whiteSpace: "nowrap" }}>
                             {t.Pago_driver ? `${money(t.Pago_driver)} USD` : "---"}
                           </Typography>
                         </Tooltip>

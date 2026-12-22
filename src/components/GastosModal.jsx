@@ -10,8 +10,8 @@ import {
   TableRow,
   TableCell,
   TableBody,
-  } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+} from "../shared/ui/piezas";
+import { Close as CloseIcon } from "../shared/ui/iconos";
 import { BloqueEsqueleto, notify } from "../shared/ui";
 
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -22,7 +22,7 @@ const modalStyle = {
   left: "50%",
   transform: "translate(-50%, -50%)",
   width: "600px",
-  bgcolor: "white",
+  bgcolor: "var(--surface)",
   boxShadow: 24,
   p: 3,
   borderRadius: "10px",
@@ -71,7 +71,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
       <Box sx={modalStyle}>
 
         <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={600}>
             Gastos del Viaje
           </Typography>
 

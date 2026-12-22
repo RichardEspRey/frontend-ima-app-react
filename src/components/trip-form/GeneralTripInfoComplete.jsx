@@ -1,5 +1,16 @@
 import React from 'react';
-import { Box, Paper, Typography, Grid, TextField, Button, MenuItem, Checkbox, FormControlLabel, Stack } from '@mui/material';
+import {
+  Box,
+  Paper,
+  Typography,
+  Grid,
+  TextField,
+  Button,
+  MenuItem,
+  Checkbox,
+  FormControlLabel,
+  Stack,
+} from '../../shared/ui/piezas';
 import { COLOR } from '../../shared/ui/tokens';
 import { Selector, SelectorBusqueda, CampoFecha } from '../../shared/ui';
 
@@ -71,7 +82,7 @@ const GeneralTripInfoComplete = ({
                         disabled={isFormDisabled}
                         variant="outlined"
                         size="small"
-                        sx={{ '& .MuiInputBase-root': { backgroundColor: COLOR.BLANCO } }}
+                        sx={{ '& .ImaInputBase-root': { backgroundColor: COLOR.BLANCO } }}
                     >
                         <MenuItem value="MX">México (MX)</MenuItem>
                         <MenuItem value="US">Estados Unidos (US)</MenuItem>
@@ -91,7 +102,7 @@ const GeneralTripInfoComplete = ({
                         variant="outlined"
                         size="small"
                         sx={{ 
-                            '& .MuiInputBase-root': { backgroundColor: COLOR.BLANCO } 
+                            '& .ImaInputBase-root': { backgroundColor: COLOR.BLANCO } 
                         }}
                     />
                 </Grid>
@@ -179,7 +190,7 @@ const GeneralTripInfoComplete = ({
                             disabled={isFormDisabled}
                             variant="outlined"
                             size="small"
-                            sx={{ '& .MuiInputBase-root': { backgroundColor: COLOR.BLANCO } }}
+                            sx={{ '& .ImaInputBase-root': { backgroundColor: COLOR.BLANCO } }}
                         />
                     </Grid>
                 )}

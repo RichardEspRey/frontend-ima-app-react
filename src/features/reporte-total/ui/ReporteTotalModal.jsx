@@ -15,18 +15,20 @@ import {
   TableRow,
   TextField,
   Typography,
-} from "@mui/material"
-import SearchIcon from "@mui/icons-material/Search"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
-import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight"
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown"
+} from "../../../shared/ui/piezas"
+import {
+  Search as SearchIcon,
+  ArrowBack as ArrowBackIcon,
+  KeyboardArrowRight as KeyboardArrowRightIcon,
+  KeyboardArrowDown as KeyboardArrowDownIcon,
+} from "../../../shared/ui/iconos"
 
 import { fechaLarga, rangoReporteValido, totalesReporte, useReporteTotal } from "../../../entities/report"
 import { COLOR } from "../../../shared/ui/tokens"
 
-const AZUL_ENCABEZADO = "#b8cce4"
-const AZUL_FILA_A = "#dbe5f1"
-const AZUL_FILA_B = "#c5d6ea"
+const AZUL_ENCABEZADO = "var(--c-b8cce4)"
+const AZUL_FILA_A = "var(--surface-4)"
+const AZUL_FILA_B = "var(--c-c5d6ea)"
 
 const dinero = (v) =>
   new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v || 0))
@@ -36,7 +38,7 @@ function Fila({ concepto, detalle, total, negritas, sangria = 0, cebra, expandib
     py: 0.4,
     px: 1,
     fontSize: "0.85rem",
-    fontWeight: negritas ? 700 : 400,
+    fontWeight: negritas ? 600 : 400,
     borderBottom: `1px solid ${COLOR.BLANCO}`,
     bgcolor: cebra ? AZUL_FILA_B : AZUL_FILA_A,
   }
@@ -176,7 +178,7 @@ export function ReporteTotalModal({ open, onClose }) {
   if (!consultado || !reporte.data) {
     return (
       <Dialog open={open} onClose={cerrar} maxWidth="xs" fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>Reporte total</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 600 }}>Reporte total</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.5} sx={{ pt: 1 }}>
             <TextField
@@ -220,14 +222,14 @@ export function ReporteTotalModal({ open, onClose }) {
 
   return (
     <Dialog open={open} onClose={cerrar} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ fontWeight: 700 }}>Reporte total</DialogTitle>
+      <DialogTitle sx={{ fontWeight: 600 }}>Reporte total</DialogTitle>
       <DialogContent dividers>
         <Box sx={{ maxWidth: 640, mx: "auto" }}>
           <Box sx={{ bgcolor: AZUL_ENCABEZADO, textAlign: "center", py: 0.75 }}>
-            <Typography fontWeight={700} fontSize="0.95rem">
+            <Typography fontWeight={600} fontSize="0.95rem">
               IMA Express
             </Typography>
-            <Typography fontWeight={700} fontSize="0.9rem">
+            <Typography fontWeight={600} fontSize="0.9rem">
               Estado de Resultados del {fechaLarga(consultado.desde)} al {fechaLarga(consultado.hasta)}
             </Typography>
           </Box>

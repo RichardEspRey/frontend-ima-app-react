@@ -17,10 +17,12 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from "@mui/material"
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown"
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp"
-import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined"
+} from "../../shared/ui/piezas"
+import {
+  KeyboardArrowDown as KeyboardArrowDownIcon,
+  KeyboardArrowUp as KeyboardArrowUpIcon,
+  RateReviewOutlined as RateReviewOutlinedIcon,
+} from "../../shared/ui/iconos"
 
 import {
   encuestaParaPendiente,
@@ -222,16 +224,16 @@ function FilaRespondida({ fila }) {
                     <Stack key={v.pregunta_id} direction="row" spacing={2} alignItems="baseline">
                       <Typography
                         variant="caption"
-                        fontWeight={700}
+                        fontWeight={600}
                         color={COLOR.APAGADO}
-                        sx={{ minWidth: 140, textTransform: "uppercase" }}
+                        sx={{ minWidth: 140 }}
                       >
                         {v.categoria}
                       </Typography>
                       <Typography variant="body2" color={COLOR.TEXTO} sx={{ flex: 1 }}>
                         {v.texto}
                       </Typography>
-                      <Typography variant="body2" fontWeight={700} color={COLOR.TINTA} sx={{ whiteSpace: "nowrap" }}>
+                      <Typography variant="body2" fontWeight={600} color={COLOR.TINTA} sx={{ whiteSpace: "nowrap" }}>
                         {v.etiqueta} ({v.valor})
                       </Typography>
                       <Typography

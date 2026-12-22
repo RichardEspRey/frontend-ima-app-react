@@ -19,9 +19,11 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from "@mui/material"
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline"
-import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined"
+} from "../../../shared/ui/piezas"
+import {
+  CheckCircleOutline as CheckCircleOutlineIcon,
+  DoNotDisturbOnOutlined as DoNotDisturbOnOutlinedIcon,
+} from "../../../shared/ui/iconos"
 import { useQueryClient } from "@tanstack/react-query"
 
 import {
@@ -69,15 +71,15 @@ const PESTANAS = [
 ]
 
 const BTN_PELIGRO_SX = {
-  fontWeight: 700,
+  fontWeight: 600,
   borderRadius: 2,
   textTransform: "none",
   boxShadow: "none",
   px: 2,
   py: 0.75,
   whiteSpace: "nowrap",
-  bgcolor: COLOR.PELIGRO,
-  "&:hover": { bgcolor: COLOR.PELIGRO, boxShadow: "none" },
+  bgcolor: COLOR.PELIGRO_SOLIDO,
+  "&:hover": { bgcolor: COLOR.PELIGRO_SOLIDO, boxShadow: "none" },
 }
 
 const COLUMNAS = 7
@@ -133,7 +135,7 @@ function Decision({ solicitud, decision, idUsuario, onClose }) {
   return (
     <Dialog open={Boolean(solicitud)} onClose={guardando ? undefined : onClose} fullWidth maxWidth="sm" PaperProps={{ sx: DIALOG_PAPER_SX }}>
       <DialogTitle sx={DIALOG_TITLE_SX}>
-        <Typography variant="h6" fontWeight={800} color={COLOR.TINTA}>
+        <Typography variant="h6" fontWeight={650} color={COLOR.TINTA}>
           {aprobar ? `¿Eliminar el gasto #${solicitud?.id_gasto}?` : `¿Rechazar la solicitud del gasto #${solicitud?.id_gasto}?`}
         </Typography>
         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
@@ -174,11 +176,11 @@ function Decision({ solicitud, decision, idUsuario, onClose }) {
           disabled={guardando}
           sx={{
             textTransform: "none",
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: 2,
             boxShadow: "none",
-            bgcolor: aprobar ? COLOR.PELIGRO : COLOR.TINTA,
-            "&:hover": { bgcolor: aprobar ? COLOR.PELIGRO : COLOR.TINTA_CLARA },
+            bgcolor: aprobar ? COLOR.PELIGRO_SOLIDO : COLOR.ACCION,
+            "&:hover": { bgcolor: aprobar ? COLOR.PELIGRO_SOLIDO : COLOR.ACCION_HOVER },
           }}
         >
           {guardando ? "Guardando…" : aprobar ? "Sí, eliminar" : "Rechazar"}

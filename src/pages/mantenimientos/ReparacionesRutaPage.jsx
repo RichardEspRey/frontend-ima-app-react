@@ -1,4 +1,4 @@
-import { Box, Typography } from "@mui/material"
+import { Box, Typography } from "../../shared/ui/piezas"
 
 import TablaReparaciones from "../../features/inspections/ui/TablaReparaciones"
 import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX } from "../../shared/ui/estilos"
@@ -20,7 +20,7 @@ const ReparacionesRutaPage = () => (
       </Typography>
       <Typography
         variant="h4"
-        fontWeight={800}
+        fontWeight={650}
         color={COLOR.TINTA}
         letterSpacing="-0.02em"
         sx={PAGE_TITLE_SX}

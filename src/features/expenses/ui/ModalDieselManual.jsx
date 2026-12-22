@@ -13,8 +13,8 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import CloudUploadIcon from "@mui/icons-material/CloudUpload"
+} from "../../../shared/ui/piezas"
+import { CloudUpload as CloudUploadIcon } from "../../../shared/ui/iconos"
 import dayjs from "dayjs"
 import { archivosDelEvento, GRUPOS_ARCHIVO } from "../../../shared/security"
 import {
@@ -104,7 +104,7 @@ export function ModalDieselManual({
         <Typography variant="overline" component="span" sx={{ ...SECTION_LABEL_SX, display: "block" }}>
           Gastos · Diesel
         </Typography>
-        <Typography variant="h6" component="span" fontWeight={800} color={COLOR.TINTA}>
+        <Typography variant="h6" component="span" fontWeight={650} color={COLOR.TINTA}>
           Registrar carga de diesel a mano
         </Typography>
       </DialogTitle>

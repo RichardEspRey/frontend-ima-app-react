@@ -1,5 +1,4 @@
-import { ToggleButton, ToggleButtonGroup } from "@mui/material"
-import { COLOR, RADIO, SOMBRA } from "./tokens"
+import { ToggleButton, ToggleButtonGroup } from "./piezas"
 
 /**
  * Una opción del selector.
@@ -19,8 +18,8 @@ import { COLOR, RADIO, SOMBRA } from "./tokens"
  * conjunto de datos** se mira; el selector **filtra el que ya se está mirando**—
  * y por eso comparten lenguaje visual: las dos son "elegir una de pocas".
  *
- * Existía nueve veces, y solo el Expense Manager tenía el aspecto correcto,
- * escrito a mano. Las otras ocho usaban los botones cuadrados de MUI.
+ * El aspecto —carril gris con la opción activa en blanco— es el de la pieza
+ * `ToggleButtonGroup`; aquí no se repite.
  *
  * **Nunca deja la selección vacía.** `ToggleButtonGroup` en modo exclusivo
  * entrega `null` cuando se vuelve a pulsar la opción activa, y quien lo usa
@@ -58,39 +57,13 @@ export function Selector({ valor, onChange, opciones, deshabilitado, tamano = "s
       onChange={(_evento, nuevo) => {
         if (nuevo !== null) onChange(nuevo)
       }}
-      sx={{
-        bgcolor: COLOR.RELLENO,
-        borderRadius: 2.5,
-        p: 0.5,
-        gap: 0.5,
-        "& .MuiToggleButton-root": {
-          border: "none",
-          borderRadius: `${RADIO.NORMAL}px !important`,
-          px: 3,
-          py: 0.75,
-          fontWeight: 600,
-          fontSize: "0.85rem",
-          textTransform: "none",
-          color: COLOR.APAGADO,
-          transition: "background-color 0.15s, color 0.15s",
-          "&:hover": { bgcolor: "transparent", color: COLOR.TEXTO },
-          "&.Mui-disabled": { border: "none", color: COLOR.TENUE },
-          "&.Mui-selected": {
-            bgcolor: COLOR.TINTA,
-            color: COLOR.BLANCO,
-            boxShadow: SOMBRA.NINGUNA,
-            "&:hover": { bgcolor: COLOR.TINTA_CLARA, color: COLOR.BLANCO },
-          },
-        },
-        ...sx,
-      }}
+      sx={sx}
     >
       {opciones.map((opcion) => (
         <ToggleButton
           key={opcion.valor}
           value={opcion.valor}
           disabled={opcion.deshabilitada}
-          disableRipple
         >
           {opcion.icono}
           {opcion.etiqueta}

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest"
 import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import HomeIcon from "@mui/icons-material/Home"
+import { Home as HomeIcon } from "../iconos"
 import { Pestanas } from "../Pestanas"
 
 const PESTANAS = [
@@ -84,7 +84,7 @@ describe("Pestanas", () => {
       <Pestanas valor="pendientes" onChange={() => {}} pestanas={PESTANAS} />,
     )
 
-    const indicador = container.querySelector(".MuiTabs-indicator")
+    const indicador = container.querySelector(".ImaTabs-indicator")
     expect(indicador).toHaveStyle({ display: "none" })
   })
 })

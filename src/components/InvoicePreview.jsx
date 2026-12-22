@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography } from '@mui/material';
+import { Box, Typography } from '../shared/ui/piezas';
 
 import templateBg from '../assets/images/invoice_template.png'; 
 import { COLOR } from '../shared/ui/tokens';
@@ -85,7 +85,7 @@ const InvoicePreview = ({ data }) => {
                         position: 'absolute',
                         top: field.top,
                         left: field.left,
-                        fontWeight: field.bold ? 800 : 400,
+                        fontWeight: field.bold ? 600 : 400,
                         color: field.color || COLOR.TEXTO,
                         
                         width: field.width || 'auto',

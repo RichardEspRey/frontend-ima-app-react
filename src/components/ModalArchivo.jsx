@@ -1,7 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { archivoDelEvento, validarArchivo, GRUPOS_ARCHIVO } from '../shared/security';
 import { CampoFecha, aTextoFecha, aFecha } from '../shared/ui';
-import './css/ModalArchivo.css';
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from '../shared/ui/piezas';
+import { UploadFile as UploadFileIcon } from '../shared/ui/iconos';
+import { COLOR } from '../shared/ui/tokens';
 import { esImagen } from '../utils/tripFormConstants';
 
 /**
@@ -112,70 +114,57 @@ const ModalArchivo = ({ isOpen, onClose, onSave, title = "Subir/Editar Archivo",
     : esImagen(valorActual?.fileName || previewUrl);
 
   return (
-    <div className="modal-overlay">
-      <div className="modal">
-        <div className="modal-header">
-          <h4>{title}</h4>
-          <button onClick={onClose} className="close-button">&times;</button>
-        </div>
+    <Dialog open onClose={onClose} maxWidth="sm" fullWidth aria-label={title}>
+      <DialogTitle>{title}</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2}>
+          {mostrarFechaVencimiento && (
+            <CampoFecha label="Fecha de vencimiento" value={fechaVencimiento} onChange={(date) => setFechaVencimiento(date)} />
+          )}
 
-        {mostrarFechaVencimiento && (
-          <div>
-            <h4>Fecha de vencimiento</h4>
-            <CampoFecha
-              value={fechaVencimiento}
-              onChange={(date) => setFechaVencimiento(date)}
-            />
-          </div>
-        )}
+          <Box
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            sx={{
+              p: 3,
+              borderRadius: '8px',
+              border: `1px dashed ${arrastrando ? COLOR.ENLACE : COLOR.BORDE_FUERTE}`,
+              bgcolor: arrastrando ? COLOR.ACCION_SUAVE : COLOR.LIENZO,
+              textAlign: 'center',
+              transition: 'background-color 0.15s, border-color 0.15s',
+            }}
+          >
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Arrastra aquí el archivo o selecciónalo</Typography>
+            <Button variant="outlined" startIcon={<UploadFileIcon />} onClick={handleBrowseClick}>
+              {valorActual?.fileName ? 'Seleccionar archivo nuevo' : 'Seleccionar archivo'}
+            </Button>
 
-        <div
-          className={`dropzone${arrastrando ? ' dropzone-activa' : ''}`}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-        >
-          <label className="drop-text">
-            <div>Arrastra aquí el archivo o selecciónalo</div>
-          </label>
-
-          <button type='button' className="browse-button" onClick={handleBrowseClick}>
-            {valorActual?.fileName ? 'Seleccionar archivo nuevo' : 'Seleccionar Archivo'}
-          </button>
-
-          <div className="archivo-nombre">
-            {archivo
-              ? <>Archivo nuevo: <strong>{archivo.name}</strong></>
-              : valorActual?.fileName && <>Archivo actual: <strong>{valorActual.fileName}</strong></>}
-          </div>
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleArchivoChange}
-            style={{ display: 'none' }}
-            accept={accept}
-          />
+            {(archivo || valorActual?.fileName) && (
+              <Typography variant="body2" sx={{ mt: 1.5, wordBreak: 'break-all' }}>
+                {archivo ? 'Archivo nuevo: ' : 'Archivo actual: '}
+                <strong>{archivo ? archivo.name : valorActual.fileName}</strong>
+              </Typography>
+            )}
+            <input type="file" ref={fileInputRef} onChange={handleArchivoChange} style={{ display: 'none' }} accept={accept} />
+          </Box>
 
           {previewUrl && (
-            <div className="archivo-preview">
-              <strong>Vista previa:</strong>
-              {mostrarComoImagen ? (
-                <img src={previewUrl} alt="Vista previa" style={{ maxWidth: '100%' }} />
-              ) : (
-                <iframe src={previewUrl} title="Vista previa" width="100%" height="400px" />
-              )}
-            </div>
+            <Box sx={{ borderRadius: '8px', overflow: 'hidden', border: `1px solid ${COLOR.BORDE}`, '& img': { display: 'block', maxWidth: '100%', maxHeight: '40vh', mx: 'auto', objectFit: 'contain' }, '& iframe': { display: 'block', border: 0, width: '100%', height: 'min(400px, 40vh)' } }}>
+              {mostrarComoImagen
+                ? <img src={previewUrl} alt="Vista previa" />
+                : <iframe src={previewUrl} title="Vista previa" />}
+            </Box>
           )}
-        </div>
 
-        {aviso && <div className="modal-aviso">{aviso}</div>}
-
-        <div className="modal-actions">
-          <button onClick={onClose} className="cancelar">Cancelar</button>
-          <button onClick={handleGuardar} className="guardar">{valorActual?.fileName ? 'Reemplazar' : 'Subir'}</button>
-        </div>
-      </div>
-    </div>
+          {aviso && <Alert severity="error">{aviso}</Alert>}
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancelar</Button>
+        <Button variant="contained" onClick={handleGuardar}>{valorActual?.fileName ? 'Reemplazar' : 'Subir'}</Button>
+      </DialogActions>
+    </Dialog>
   );
 };
 

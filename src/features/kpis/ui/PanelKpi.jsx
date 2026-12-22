@@ -1,11 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Avatar, Box, Button, Checkbox, Chip, Divider, InputAdornment, List, ListItemButton, ListItemIcon, ListItemText, Paper,
-  Stack, TextField, Typography,
-} from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+  Avatar,
+  Box,
+  Button,
+  Checkbox,
+  Chip,
+  Divider,
+  InputAdornment,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+} from '../../../shared/ui/piezas';
+import {
+  Search as SearchIcon,
+  LockOutlined as LockOutlinedIcon,
+  CheckCircleOutline as CheckCircleOutlineIcon,
+} from '../../../shared/ui/iconos';
 import {
   SENTIDO_KPI as SENTIDO, basesFechaDe, cuentaEtapas, conMetaDeBorrador, filtrarPersonasKpi, metaComoTexto,
   nombrePersonaKpi, textoMeta, useGuardarMetaKpi, usaBaseFecha, validarMeta,
@@ -16,14 +31,14 @@ import { TarjetaKpi } from './TarjetaKpi';
 
 const AVISO_GUARDADO_MS = 3000;
 
-const BOTON_SX = { textTransform: 'none', fontWeight: 700, borderRadius: 2, boxShadow: 'none' };
+const BOTON_SX = { textTransform: 'none', fontWeight: 600, borderRadius: 2, boxShadow: 'none' };
 
 const llave = (clave, userId) => `${clave}:${userId}`;
 
 const Seccion = ({ titulo, extra, children }) => (
   <Box>
     <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.25, minHeight: 30 }}>
-      <Typography sx={{ ...SECTION_LABEL_SX, textTransform: 'uppercase' }}>{titulo}</Typography>
+      <Typography sx={{ ...SECTION_LABEL_SX }}>{titulo}</Typography>
       {extra}
     </Stack>
     {children}
@@ -129,7 +144,7 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador }) => {
             variant="contained"
             onClick={guardar}
             disabled={guardando}
-            sx={{ ...BOTON_SX, bgcolor: COLOR.TINTA, '&:hover': { bgcolor: COLOR.TINTA_CLARA, boxShadow: 'none' } }}
+            sx={{ ...BOTON_SX, bgcolor: COLOR.ACCION, '&:hover': { bgcolor: COLOR.ACCION_HOVER, boxShadow: 'none' } }}
           >
             {guardando ? 'Guardando…' : 'Guardar'}
           </Button>
@@ -139,7 +154,7 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador }) => {
       {!hayCambios && guardado && (
         <Stack direction="row" spacing={0.75} alignItems="center" sx={{ color: COLOR.EXITO }}>
           <CheckCircleOutlineIcon sx={{ fontSize: 18 }} />
-          <Typography variant="body2" fontWeight={700}>Se guardó la meta.</Typography>
+          <Typography variant="body2" fontWeight={600}>Se guardó la meta.</Typography>
         </Stack>
       )}
     </Stack>
@@ -196,12 +211,12 @@ const QuienLoVe = ({ kpi, personas, estaAsignado, ocupadas, onCambiar }) => {
                 divider={i < visibles.length - 1}
                 disabled={ocupadas.has(llave(kpi.clave, persona.id))}
                 onClick={() => onCambiar(kpi, [persona], !dentro)}
-                sx={{ py: 0.75, '&.Mui-disabled': { opacity: 0.6 } }}
+                sx={{ py: 0.75, '&.Ima-disabled': { opacity: 0.6 } }}
               >
                 <ListItemIcon sx={{ minWidth: 44 }}>
                   <Avatar
                     sx={{
-                      width: 30, height: 30, fontSize: '0.75rem', fontWeight: 800,
+                      width: 30, height: 30, fontSize: '0.75rem', fontWeight: 650,
                       bgcolor: dentro ? COLOR.INFO_FONDO : COLOR.RELLENO, color: dentro ? COLOR.INFO : COLOR.TENUE,
                     }}
                   >
@@ -212,7 +227,7 @@ const QuienLoVe = ({ kpi, personas, estaAsignado, ocupadas, onCambiar }) => {
                   primary={nombrePersonaKpi(persona)}
                   secondary={[persona.user, persona.type].filter(Boolean).join(' · ')}
                   slotProps={{
-                    primary: { variant: 'body2', fontWeight: 700, color: COLOR.TINTA, noWrap: true },
+                    primary: { variant: 'body2', fontWeight: 600, color: COLOR.TINTA, noWrap: true },
                     secondary: { variant: 'caption', color: COLOR.TENUE, noWrap: true },
                   }}
                 />
@@ -256,14 +271,14 @@ export function PanelKpi({ kpi, personas, estaAsignado, ocupadas, puedeEditar, o
     <Paper elevation={0} sx={{ border: `1px solid ${COLOR.BORDE}`, borderRadius: 3, p: { xs: 2, md: 3 } }}>
       <Stack spacing={0.5} sx={{ mb: 2.5 }}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Chip size="small" label={kpi.modulo || 'General'} sx={{ fontWeight: 700, bgcolor: COLOR.RELLENO, color: COLOR.TEXTO_SUAVE, height: 22 }} />
+          <Chip size="small" label={kpi.modulo || 'General'} sx={{ fontWeight: 600, bgcolor: COLOR.RELLENO, color: COLOR.TEXTO_SUAVE, height: 22 }} />
           <Chip
             size="small"
             label={kpi.sentido === SENTIDO.TOPE ? 'Menos es mejor' : 'Más es mejor'}
-            sx={{ fontWeight: 700, bgcolor: COLOR.LIENZO, color: COLOR.APAGADO, height: 22, border: `1px solid ${COLOR.BORDE}` }}
+            sx={{ fontWeight: 600, bgcolor: COLOR.LIENZO, color: COLOR.APAGADO, height: 22, border: `1px solid ${COLOR.BORDE}` }}
           />
         </Stack>
-        <Typography variant="h5" fontWeight={800} color={COLOR.TINTA} letterSpacing="-0.02em">{kpi.nombre}</Typography>
+        <Typography variant="h5" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">{kpi.nombre}</Typography>
         {kpi.descripcion && <Typography variant="body2" color={COLOR.APAGADO}>{kpi.descripcion}</Typography>}
       </Stack>
 

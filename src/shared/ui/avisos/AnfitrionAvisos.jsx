@@ -10,12 +10,14 @@ import {
   Snackbar,
   Stack,
   Typography,
-} from "@mui/material"
-import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded"
-import ErrorRounded from "@mui/icons-material/ErrorRounded"
-import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded"
-import HelpOutlineRounded from "@mui/icons-material/HelpOutlineRounded"
-import InfoRounded from "@mui/icons-material/InfoRounded"
+} from "../piezas"
+import {
+  CheckCircleRounded,
+  ErrorRounded,
+  WarningAmberRounded,
+  HelpOutlineRounded,
+  InfoRounded,
+} from "../iconos"
 import { BORDE, COLOR, RADIO, SOMBRA } from "../tokens"
 import { DIALOG_ACTIONS_SX, DIALOG_PAPER_SX } from "../estilos"
 import { responder, retirar, usarCola } from "./cola"
@@ -98,8 +100,8 @@ function Detalle({ lista, renglones, total }) {
           spacing={2}
           sx={{ mt: 0.5, pt: 1, borderTop: BORDE }}
         >
-          <Typography sx={{ color: COLOR.TINTA, fontWeight: 700 }}>{total.etiqueta}</Typography>
-          <Typography sx={{ color: COLOR.EXITO, fontWeight: 700 }}>{total.valor}</Typography>
+          <Typography sx={{ color: COLOR.TINTA, fontWeight: 600 }}>{total.etiqueta}</Typography>
+          <Typography sx={{ color: COLOR.EXITO, fontWeight: 600 }}>{total.valor}</Typography>
         </Stack>
       )}
     </Stack>
@@ -154,7 +156,7 @@ function DialogoAviso({ peticion }) {
       <DialogTitle id="aviso-titulo" sx={{ px: 3, pt: 3, pb: 1 }}>
         <Stack direction="row" spacing={2} alignItems="center">
           <Disco icono={icono} />
-          <Typography variant="h6" sx={{ fontWeight: 700, color: COLOR.TINTA, lineHeight: 1.3 }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, color: COLOR.TINTA, lineHeight: 1.3 }}>
             {titulo}
           </Typography>
         </Stack>

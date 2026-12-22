@@ -11,7 +11,7 @@ import {
   TableHead,
   TableRow,
   TextField,
-} from "@mui/material";
+} from "../../../shared/ui/piezas";
 import { UNIDAD } from "../../../entities/maintenance-point";
 import {
   COLOR,

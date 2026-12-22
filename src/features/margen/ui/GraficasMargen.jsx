@@ -1,6 +1,6 @@
 import { useMemo } from "react"
-import { Box, Stack, Typography } from "@mui/material"
-import { BarChart } from "@mui/x-charts/BarChart"
+import { Box, Stack, Typography } from "../../../shared/ui/piezas"
+import { BarChart } from "../../../shared/ui/piezas"
 
 import { MESES_CORTOS, margenPorMes, mesesMoviles } from "../../../entities/finance"
 import { BloqueEsqueleto, SECTION_LABEL_SX } from "../../../shared/ui"
@@ -44,7 +44,7 @@ function Encabezado({ titulo, descripcion }) {
       <Typography variant="overline" sx={SECTION_LABEL_SX}>
         Analítica
       </Typography>
-      <Typography variant="h6" fontWeight={700} color={COLOR.TINTA} sx={{ lineHeight: 1.3 }}>
+      <Typography variant="h6" fontWeight={600} color={COLOR.TINTA} sx={{ lineHeight: 1.3 }}>
         {titulo}
       </Typography>
       <Typography variant="body2" color={COLOR.APAGADO}>

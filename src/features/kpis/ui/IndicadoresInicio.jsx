@@ -1,27 +1,26 @@
-import { Box, CircularProgress, Paper, Typography } from '@mui/material';
-import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
+import { ChartLineUpIcon } from "@phosphor-icons/react/dist/csr/ChartLineUp";
 import { MESES_EN_INICIO, useMisKpis } from '../../../entities/kpi';
-import { COLOR, describirError } from '../../../shared/ui';
+import { describirError } from '../../../shared/ui';
+import { Boton } from '../../../shared/ui/controles/boton';
 import { TarjetaKpi } from './TarjetaKpi';
 
-const VACIO_SX = {
-  p: { xs: 2.5, lg: 3 }, borderRadius: 2, border: `1px dashed ${COLOR.BORDE}`, bgcolor: COLOR.CABECERA,
-  display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', py: 6,
-};
+const LATIDO = 'animate-[latido_1.4s_ease-in-out_infinite] rounded';
 
-const Vacio = ({ titulo, texto }) => (
-  <Paper elevation={0} sx={VACIO_SX}>
-    <Box
-      sx={{
-        width: 52, height: 52, borderRadius: 2, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        bgcolor: COLOR.RELLENO, color: COLOR.TENUE, mb: 1.5,
-      }}
-    >
-      <InsightsOutlinedIcon />
-    </Box>
-    <Typography fontWeight={800} color={COLOR.TINTA}>{titulo}</Typography>
-    <Typography sx={{ color: COLOR.TEXTO_SUAVE, lineHeight: 1.65, fontSize: '0.875rem', mt: 0.5 }}>{texto}</Typography>
-  </Paper>
+const Vacio = ({ titulo, texto, children }) => (
+  <div className="flex flex-col items-center rounded-lg border border-line bg-surface px-6 py-12 text-center">
+    <ChartLineUpIcon className="mb-3 size-7 text-fg-subtle" />
+    <p className="text-base font-semibold text-fg">{titulo}</p>
+    <p className="mt-1 max-w-[46ch] text-sm text-fg-muted">{texto}</p>
+    {children && <div className="mt-4">{children}</div>}
+  </div>
+);
+
+const CargandoKpi = () => (
+  <div aria-hidden="true" className="rounded-lg border border-line bg-surface p-5">
+    <div className={`h-4 w-40 bg-surface-4 ${LATIDO}`} />
+    <div className={`mt-5 h-8 w-24 bg-surface-4 ${LATIDO}`} />
+    <div className={`mt-5 h-24 bg-surface-3 ${LATIDO}`} />
+  </div>
 );
 
 /**
@@ -32,16 +31,16 @@ const Vacio = ({ titulo, texto }) => (
  * @returns {object} Las tarjetas, o el estado de carga, error o sin KPIs.
  */
 export function IndicadoresInicio() {
-  const { data: kpis, isPending, error } = useMisKpis();
+  const { data: kpis, isPending, error, refetch } = useMisKpis();
 
-  if (isPending) {
+  if (isPending) return <><CargandoKpi /><CargandoKpi /></>;
+  if (error && !kpis?.length) {
     return (
-      <Paper elevation={0} sx={{ ...VACIO_SX, borderStyle: 'solid', bgcolor: COLOR.BLANCO }}>
-        <CircularProgress size={24} />
-      </Paper>
+      <Vacio titulo="No se pudieron cargar" texto={describirError(error).mensaje}>
+        <Boton variant="contorno" size="sm" onClick={() => refetch()}>Volver a intentar</Boton>
+      </Vacio>
     );
   }
-  if (error && !kpis?.length) return <Vacio titulo="No se pudieron cargar" texto={describirError(error).mensaje} />;
   if (!kpis?.length) {
     return <Vacio titulo="Sin indicadores asignados" texto="Cuando te asignen KPIs en el Gestor de KPIs aparecerán aquí, mes por mes." />;
   }

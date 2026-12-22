@@ -12,10 +12,12 @@ import {
   TableHead,
   TableRow,
   Typography,
-} from "@mui/material"
-import AddIcon from "@mui/icons-material/Add"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined"
+} from "../../../shared/ui/piezas"
+import {
+  Add as AddIcon,
+  ArrowBack as ArrowBackIcon,
+  EditOutlined as EditOutlinedIcon,
+} from "../../../shared/ui/iconos"
 import { useNavigate, useParams } from "react-router-dom"
 
 import { esManual, usaFleetone, useRegistros } from "../../../entities/expense"
@@ -55,12 +57,12 @@ function Resumen({ datos }) {
       <Stack direction="row" flexWrap="wrap" useFlexGap columnGap={6} rowGap={2}>
         {datos.map(({ etiqueta, valor, destacado }) => (
           <Box key={etiqueta}>
-            <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, display: "block", textTransform: "uppercase" }}>
+            <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, display: "block" }}>
               {etiqueta}
             </Typography>
             <Typography
               variant={destacado ? "h6" : "body1"}
-              fontWeight={destacado ? 800 : 600}
+              fontWeight={destacado ? 600 : 600}
               color={destacado ? COLOR.TINTA : COLOR.TEXTO}
               sx={{ mt: 0.25, ...NUMERO_SX }}
             >
@@ -87,7 +89,7 @@ function Celda({ columna, registro, onFuenteMargen }) {
 
   if (columna.tipo === "dinero") {
     return (
-      <Typography component="span" fontWeight={700} color={columna.color ?? COLOR.TINTA} sx={NUMERO_SX}>
+      <Typography component="span" fontWeight={600} color={columna.color ?? COLOR.TINTA} sx={NUMERO_SX}>
         {moneda(valor)}
       </Typography>
     )

@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
-import { Alert, Button, Container, IconButton } from "@mui/material"
+import { Alert, Button, Container, IconButton } from "../../shared/ui/piezas"
 import { useLocation, useNavigate } from "react-router-dom"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
-import CloseIcon from "@mui/icons-material/Close"
+import { ArrowBack as ArrowBackIcon, Close as CloseIcon } from "../../shared/ui/iconos"
 
 import { useCompanias } from "../../entities/company"
 import {
@@ -152,7 +151,7 @@ export default function CrearViajePage() {
             variant="outlined"
             startIcon={<ArrowBackIcon />}
             onClick={() => navigate("/admin-trips")}
-            sx={{ fontWeight: 600, bgcolor: "white", borderColor: COLOR.BORDE_FUERTE, color: COLOR.TEXTO_SUAVE }}
+            sx={{ fontWeight: 600, bgcolor: "var(--surface)", borderColor: COLOR.BORDE_FUERTE, color: COLOR.TEXTO_SUAVE }}
           >
             Volver a Viajes
           </Button>

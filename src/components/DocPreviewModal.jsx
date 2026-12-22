@@ -1,10 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-    Dialog, DialogTitle, DialogContent, DialogActions,
-    Button, Box, Typography, CircularProgress, Alert
-} from '@mui/material';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import DeleteIcon from '@mui/icons-material/Delete';
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Box,
+  Typography,
+  CircularProgress,
+  Alert,
+} from '../shared/ui/piezas';
+import { CloudUpload as CloudUploadIcon, Delete as DeleteIcon } from '../shared/ui/iconos';
 import { archivoDelEvento } from '../shared/security';
 import { COLOR } from '../shared/ui/tokens';
 
@@ -117,7 +123,7 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
             fullWidth
             slotProps={{ paper: { sx: { height: '85vh', display: 'flex', flexDirection: 'column' } } }}
         >
-            <DialogTitle sx={{ fontWeight: 700, borderBottom: `1px solid ${COLOR.BORDE}`, pb: 1.5 }}>
+            <DialogTitle sx={{ fontWeight: 600, borderBottom: `1px solid ${COLOR.BORDE}`, pb: 1.5 }}>
                 Vista previa — {docName}
             </DialogTitle>
 

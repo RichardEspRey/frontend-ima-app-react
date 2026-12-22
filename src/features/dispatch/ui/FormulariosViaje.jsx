@@ -1,4 +1,4 @@
-import { Alert, Box, Paper } from "@mui/material"
+import { Alert, Box, Paper } from "../../../shared/ui/piezas"
 
 import BorderCrossingFormNew2 from "../../../components/BorderCrossingFormNew2"
 import TripFormMX from "../../../components/TripFormMX"

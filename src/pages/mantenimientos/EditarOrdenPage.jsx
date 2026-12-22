@@ -1,11 +1,20 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import {
-    Box, Button, CircularProgress, Collapse, Container, Divider, FormControlLabel,
-    MenuItem, Paper, Stack, Switch, TextField, Typography
-} from "@mui/material";
-import SaveIcon from '@mui/icons-material/Save';
-import AddIcon from '@mui/icons-material/Add';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+  Box,
+  Button,
+  CircularProgress,
+  Collapse,
+  Container,
+  Divider,
+  FormControlLabel,
+  MenuItem,
+  Paper,
+  Stack,
+  Switch,
+  TextField,
+  Typography,
+} from "../../shared/ui/piezas";
+import { Save as SaveIcon, Add as AddIcon, ArrowBack as ArrowBackIcon } from "../../shared/ui/iconos";
 import { useNavigate, useParams } from "react-router-dom";
 
 import useFetchInventoryItems from "../../hooks/expense_hooks/useFetchInventoryItems";
@@ -236,7 +245,7 @@ export default function EditarOrdenPage() {
                         Mantenimientos · Reparaciones · {unidad}
                     </Typography>
                     <Stack direction="row" spacing={1.5} alignItems="center" sx={PAGE_TITLE_SX}>
-                        <Typography variant="h4" fontWeight={800} color={COLOR.TINTA}>
+                        <Typography variant="h4" fontWeight={650} color={COLOR.TINTA}>
                             Orden de servicio #{orderId}
                         </Typography>
                         <ChipEstatusOrden estatus={estatusOrden} />
@@ -373,7 +382,7 @@ export default function EditarOrdenPage() {
                         <Button
                             startIcon={<AddIcon />}
                             onClick={() => setNuevoAbierto(true)}
-                            sx={{ textTransform: 'none', fontWeight: 700 }}
+                            sx={{ textTransform: 'none', fontWeight: 600 }}
                         >
                             Agregar otro servicio
                         </Button>
@@ -394,7 +403,7 @@ export default function EditarOrdenPage() {
                                 <Typography variant="body2" color={COLOR.TEXTO} noWrap sx={{ maxWidth: 190 }} title={s.tipo_reparacion}>
                                     {idx + 1}. {s.tipo_reparacion || 'Sin descripción'}
                                 </Typography>
-                                <Typography variant="body2" fontWeight={700} color={COLOR.TINTA} sx={NUMERO_SX}>
+                                <Typography variant="body2" fontWeight={600} color={COLOR.TINTA} sx={NUMERO_SX}>
                                     {moneda((s.costo_mano_obra || 0) + totalDeConceptos(s.detalles))}
                                 </Typography>
                             </Stack>
@@ -405,7 +414,7 @@ export default function EditarOrdenPage() {
 
                     <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mt: 2 }}>
                         <Typography variant="body2" color={COLOR.APAGADO}>Total</Typography>
-                        <Typography variant="h5" fontWeight={800} color={COLOR.TINTA} sx={NUMERO_SX}>{moneda(totalGeneral)}</Typography>
+                        <Typography variant="h5" fontWeight={650} color={COLOR.TINTA} sx={NUMERO_SX}>{moneda(totalGeneral)}</Typography>
                     </Stack>
 
                     <Button

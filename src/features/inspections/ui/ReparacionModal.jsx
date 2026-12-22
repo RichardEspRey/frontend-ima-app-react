@@ -1,14 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import {
-    Dialog, DialogTitle, DialogContent, DialogActions,
-    Button, TextField, MenuItem, Grid, Typography, Box, Paper, Chip, Stack, InputAdornment, Autocomplete, CircularProgress, IconButton, Tooltip
-} from '@mui/material';
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  TextField,
+  MenuItem,
+  Grid,
+  Typography,
+  Box,
+  Paper,
+  Chip,
+  Stack,
+  InputAdornment,
+  Autocomplete,
+  CircularProgress,
+  IconButton,
+  Tooltip,
+} from '../../../shared/ui/piezas';
 import { urlSegura, archivosDelEvento, GRUPOS_ARCHIVO } from '../../../shared/security';
-import CloseIcon from '@mui/icons-material/Close';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
+import {
+  Close as CloseIcon,
+  CloudUpload as CloudUploadIcon,
+  PictureAsPdf as PictureAsPdfIcon,
+  Edit as EditIcon,
+  Delete as DeleteIcon,
+} from '../../../shared/ui/iconos';
 import FieldLabel from '../../../components/Gastos/FieldLabel';
 import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
@@ -196,7 +214,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                         <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
                             Safety · Reparaciones
                         </Typography>
-                        <Typography variant="h5" fontWeight={800} color={COLOR.TINTA} letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
+                        <Typography variant="h5" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
                             {editData ? 'Editar Reparación' : 'Nueva Reparación en Carretera'}
                         </Typography>
                         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
@@ -208,7 +226,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             <Chip
                                 label={`Viaje: ${formData.formatted_trip || formData.trip_id}`}
                                 size="small"
-                                sx={{ ...CHIP_SX, bgcolor: '#eef2ff', color: '#4338ca', border: '1px solid #e0e7ff' }}
+                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
                                 onDelete={initialTrip ? undefined : () => setEditingTrip(true)}
                                 deleteIcon={initialTrip ? undefined : <EditIcon sx={{ fontSize: 15 }} />}
                             />
@@ -250,7 +268,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 placeholder="Ej. 8"
                                 InputLabelProps={{ shrink: true }}
                                 size="small"
-                                sx={{ bgcolor: 'white' }}
+                                sx={{ bgcolor: 'var(--surface)' }}
                                 InputProps={{
                                     ...params.InputProps,
                                     endAdornment: (
@@ -358,7 +376,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             
                             {Array.isArray(formData.documentos) && formData.documentos.length > 0 && (
                                 <Grid size={{ xs: 12 }}>
-                                    <Typography variant="caption" fontWeight={700} color="textSecondary" display="block" sx={{ mb: 0.5 }}>
+                                    <Typography variant="caption" fontWeight={600} color="textSecondary" display="block" sx={{ mb: 0.5 }}>
                                         DOCUMENTOS YA GUARDADOS
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
@@ -423,10 +441,10 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                     bgcolor: COLOR.INFO_FONDO, 
                                     py: 4, px: 2, textAlign: 'center', borderRadius: 2,
                                     cursor: 'pointer', transition: '0.2s',
-                                    '&:hover': { bgcolor: '#e1f5fe', borderColor: '#42a5f5' }
+                                    '&:hover': { bgcolor: 'var(--c-e1f5fe)', borderColor: 'var(--c-42a5f5)' }
                                 }} component="label">
                                     <CloudUploadIcon sx={{ fontSize: 40, color: COLOR.INFO, mb: 1 }} />
-                                    <Typography variant="button" fontWeight={700} color="primary" sx={{ display: 'block', width: '100%' }}>
+                                    <Typography variant="button" fontWeight={600} color="primary" sx={{ display: 'block', width: '100%' }}>
                                         Seleccionar Invoices (PDF)
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>

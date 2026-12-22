@@ -1,4 +1,4 @@
-import { Box, Tab, Tabs } from "@mui/material"
+import { Box, Tab, Tabs } from "./piezas"
 import { TAB_SX, TABS_WRAPPER_SX } from "./estilos"
 
 /**
@@ -15,9 +15,9 @@ import { TAB_SX, TABS_WRAPPER_SX } from "./estilos"
 /**
  * La barra de pestañas de la aplicación.
  *
- * Recoge el aspecto que ya tenían el Administrador de viajes, Safety y Órdenes de
- * servicio —pastillas oscuras sobre un carril gris, sin la línea inferior de
- * MUI— y lo convierte en el único modo de poner pestañas.
+ * Es el único modo de poner pestañas con texto e icono en una pantalla: un carril
+ * gris con la pestaña activa en blanco. Las etapas de Viajes, que son la navegación
+ * principal de su pantalla, usan `PestanasLinea`.
  *
  * Existía copiado a mano en unos sitios, a medias en otros y sin tocar en el
  * resto: había **cuatro aspectos distintos** de pestaña en trece pantallas.
@@ -56,7 +56,7 @@ export function Pestanas({ valor, onChange, pestanas, sx }) {
         scrollButtons="auto"
         allowScrollButtonsMobile
         TabIndicatorProps={{ sx: { display: "none" } }}
-        sx={{ minHeight: 0, "& .MuiTabs-flexContainer": { gap: 0.5 } }}
+        sx={{ minHeight: 0, "& .ImaTabs-flexContainer": { gap: 0.5 } }}
       >
         {pestanas.map((pestana, indice) => (
           <Tab

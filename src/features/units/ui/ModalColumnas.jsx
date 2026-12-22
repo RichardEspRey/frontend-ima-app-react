@@ -9,9 +9,8 @@ import {
   DialogTitle,
   IconButton,
   Typography,
-} from "@mui/material"
-import CheckCircleIcon from "@mui/icons-material/CheckCircle"
-import CloseIcon from "@mui/icons-material/Close"
+} from "../../../shared/ui/piezas"
+import { CheckCircle as CheckCircleIcon, Close as CloseIcon } from "../../../shared/ui/iconos"
 import { COLOR } from "../../../shared/ui/tokens"
 
 /**
@@ -46,7 +45,7 @@ export function ModalColumnas({
   return (
     <Dialog open={abierto} onClose={onCerrar} maxWidth="sm" fullWidth>
       <DialogTitle
-        sx={{ fontWeight: 800, display: "flex", justifyContent: "space-between", alignItems: "center" }}
+        sx={{ fontWeight: 650, display: "flex", justifyContent: "space-between", alignItems: "center" }}
       >
         Mostrar Columnas
         <IconButton onClick={onCerrar} size="small" sx={{ color: "text.secondary" }}>
@@ -96,7 +95,7 @@ export function ModalColumnas({
       </DialogContent>
 
       <DialogActions sx={{ p: 2, bgcolor: COLOR.LIENZO, borderTop: `1px solid ${COLOR.BORDE}` }}>
-        <Button onClick={onCerrar} variant="contained" disableElevation sx={{ bgcolor: COLOR.TINTA }}>
+        <Button onClick={onCerrar} variant="contained" disableElevation sx={{ bgcolor: COLOR.ACCION }}>
           Aplicar
         </Button>
       </DialogActions>

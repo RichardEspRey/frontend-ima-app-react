@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { render, screen, act } from "@testing-library/react"
 import { renderHook } from "@testing-library/react"
-import { Table, TableBody } from "@mui/material"
+import { Table, TableBody } from "../piezas"
 import {
   useCargaVisible,
   RETRASO_CARGA_MS,
@@ -97,7 +97,7 @@ describe("FilasEsqueleto", () => {
 describe("TarjetasEsqueleto", () => {
   it("pinta la cantidad pedida", () => {
     const { container } = render(<TarjetasEsqueleto cantidad={4} />)
-    expect(container.querySelectorAll(".MuiPaper-root")).toHaveLength(4)
+    expect(container.querySelectorAll(".ImaPaper-root")).toHaveLength(4)
   })
 
   it("permite quitar el círculo del icono", () => {
@@ -106,8 +106,8 @@ describe("TarjetasEsqueleto", () => {
       <TarjetasEsqueleto cantidad={1} conIcono={false} />,
     )
 
-    expect(con.querySelectorAll(".MuiSkeleton-circular")).toHaveLength(1)
-    expect(sin.querySelectorAll(".MuiSkeleton-circular")).toHaveLength(0)
+    expect(con.querySelectorAll(".ImaSkeleton-circular")).toHaveLength(1)
+    expect(sin.querySelectorAll(".ImaSkeleton-circular")).toHaveLength(0)
   })
 
   it("anuncia la carga", () => {
@@ -121,8 +121,8 @@ describe("BloqueEsqueleto", () => {
     const { container: con } = render(<BloqueEsqueleto />)
     const { container: sin } = render(<BloqueEsqueleto conTitulo={false} />)
 
-    expect(con.querySelectorAll(".MuiSkeleton-root").length).toBeGreaterThan(
-      sin.querySelectorAll(".MuiSkeleton-root").length,
+    expect(con.querySelectorAll(".ImaSkeleton-root").length).toBeGreaterThan(
+      sin.querySelectorAll(".ImaSkeleton-root").length,
     )
   })
 
@@ -135,7 +135,7 @@ describe("BloqueEsqueleto", () => {
 describe("PantallaEsqueleto", () => {
   it("insinúa encabezado, acciones y tabla", () => {
     const { container } = render(<PantallaEsqueleto columnas={4} filas={3} />)
-    expect(container.querySelectorAll(".MuiSkeleton-root").length).toBeGreaterThan(10)
+    expect(container.querySelectorAll(".ImaSkeleton-root").length).toBeGreaterThan(10)
   })
 
   it("dice qué está cargando", () => {

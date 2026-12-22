@@ -1,16 +1,28 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
-  Paper, Table, TableHead, TableRow, TableCell, TableBody,
-  TextField, Box, Typography, Button, InputAdornment, Stack,
-  Container
-} from "@mui/material";
+  Paper,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  TextField,
+  Box,
+  Typography,
+  Button,
+  InputAdornment,
+  Stack,
+  Container,
+} from "../../shared/ui/piezas";
 import { useNavigate } from 'react-router-dom';
 
-import SaveIcon from '@mui/icons-material/Save';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import SearchIcon from '@mui/icons-material/Search';
-import PersonIcon from '@mui/icons-material/Person';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import {
+  Save as SaveIcon,
+  ArrowBack as ArrowBackIcon,
+  Search as SearchIcon,
+  Person as PersonIcon,
+  AttachMoney as AttachMoneyIcon,
+} from "../../shared/ui/iconos";
 import { COLOR } from '../../shared/ui/tokens';
 import { PantallaEsqueleto, notify } from '../../shared/ui';
 
@@ -116,7 +128,7 @@ const TarifasConductorPage = () => {
         <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems="center" spacing={2}>
           
           <Box>
-            <Typography variant="h5" fontWeight={700} color="primary">
+            <Typography variant="h5" fontWeight={600} color="primary">
               Tarifas por Conductor
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -167,9 +179,9 @@ const TarifasConductorPage = () => {
         <Table>
           <TableHead sx={{ bgcolor: COLOR.LIENZO }}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 700, color: '#555', width: 80 }}>#</TableCell>
-              <TableCell sx={{ fontWeight: 700, color: '#555' }}>Nombre del Operador</TableCell>
-              <TableCell sx={{ fontWeight: 700, color: '#555', width: 200 }} align="center">
+              <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', width: 80 }}>#</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Nombre del Operador</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', width: 200 }} align="center">
                 Tarifa ($/milla)
               </TableCell>
             </TableRow>
@@ -206,7 +218,7 @@ const TarifasConductorPage = () => {
                             onChange={e => handleChange(d.driver_id, e.target.value)}
                             placeholder="0.00"
                             InputProps={{
-                                startAdornment: <InputAdornment position="start"><Typography fontSize={14} fontWeight={700}>$</Typography></InputAdornment>,
+                                startAdornment: <InputAdornment position="start"><Typography fontSize={14} fontWeight={600}>$</Typography></InputAdornment>,
                             }}
                             sx={{ 
                                 width: "140px",

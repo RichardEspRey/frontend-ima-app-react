@@ -14,10 +14,8 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import AddIcon from "@mui/icons-material/Add"
-import SaveIcon from "@mui/icons-material/Save"
-import CloseIcon from "@mui/icons-material/Close"
+} from "../../../shared/ui/piezas"
+import { Add as AddIcon, Save as SaveIcon, Close as CloseIcon } from "../../../shared/ui/iconos"
 import { UNIDAD, reparacionesVigentes, usePendientes } from "../../../entities/maintenance-point"
 import {
   CARD_SX,
@@ -55,7 +53,7 @@ function PendientesPrevios({ orden }) {
 
   return (
     <Alert severity="warning" sx={{ mb: 2 }}>
-      <Typography fontWeight={700} sx={{ mb: 1 }}>
+      <Typography fontWeight={600} sx={{ mb: 1 }}>
         {orden.lado === UNIDAD.CAJA ? "Esta caja" : "Este camión"} trae {deLaUnidad.length}{" "}
         reparación(es) pendiente(s). Marca las que entran a esta orden.
       </Typography>
@@ -120,7 +118,7 @@ function ResumenOrden({ orden }) {
             <Chip
               size="small"
               label={servicio.gastos.length ? `${servicio.gastos.length} gasto(s)` : "MO"}
-              sx={{ height: 18, fontSize: "0.65rem" }}
+              sx={{ height: 18, fontSize: "0.72rem" }}
             />
           </Stack>
         ))}
@@ -132,7 +130,7 @@ function ResumenOrden({ orden }) {
         <Typography variant="body2" color={COLOR.APAGADO}>
           Total
         </Typography>
-        <Typography variant="h5" fontWeight={800} color={COLOR.TINTA}>
+        <Typography variant="h5" fontWeight={650} color={COLOR.TINTA}>
           ${orden.total.toFixed(2)}
         </Typography>
       </Stack>
@@ -169,7 +167,7 @@ export function ConstructorOrden({ apertura, onCerrar, onCreada }) {
           <Typography variant="overline" sx={SECTION_LABEL_SX}>
             Mantenimiento · {esCaja ? "Caja" : "Camión"} {orden.etiquetaUnidad}
           </Typography>
-          <Typography variant="h5" fontWeight={800} color={COLOR.TINTA}>
+          <Typography variant="h5" fontWeight={650} color={COLOR.TINTA}>
             Nueva Orden de Servicio
           </Typography>
           <Typography variant="body2" color={COLOR.APAGADO}>
@@ -242,7 +240,7 @@ export function ConstructorOrden({ apertura, onCerrar, onCreada }) {
             <Button
               startIcon={<AddIcon />}
               onClick={orden.agregarServicio}
-              sx={{ textTransform: "none", fontWeight: 700 }}
+              sx={{ textTransform: "none", fontWeight: 600 }}
             >
               Agregar otro servicio
             </Button>

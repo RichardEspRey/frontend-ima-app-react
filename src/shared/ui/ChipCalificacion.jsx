@@ -1,11 +1,11 @@
-import { Chip, Tooltip } from "@mui/material"
-import StarRoundedIcon from "@mui/icons-material/StarRounded"
+import { Chip, Tooltip } from "./piezas"
+import { StarRounded as StarRoundedIcon } from "./iconos"
 import { BASE_CALIFICACION, formatoCalificacion, nivelCalificacion } from "../lib/calificacion"
 import { COLOR } from "./tokens"
 
 const COLORES = {
   excelente: { fondo: COLOR.EXITO_FONDO, texto: COLOR.EXITO, borde: COLOR.EXITO_BORDE },
-  bien: { fondo: "#f7fee7", texto: "#4d7c0f", borde: "#d9f99d" },
+  bien: { fondo: "var(--lime-50)", texto: "var(--lime-700)", borde: "var(--lime-200)" },
   regular: { fondo: COLOR.AVISO_FONDO, texto: COLOR.AVISO, borde: COLOR.AVISO_BORDE },
   mal: { fondo: COLOR.PELIGRO_FONDO, texto: COLOR.PELIGRO, borde: COLOR.PELIGRO_BORDE },
   sin: { fondo: COLOR.LIENZO, texto: COLOR.TENUE, borde: COLOR.BORDE },
@@ -39,7 +39,7 @@ export function ChipCalificacion({ valor, base = BASE_CALIFICACION, cantidad, on
         bgcolor: colores.fondo,
         color: colores.texto,
         border: `1px solid ${colores.borde}`,
-        fontWeight: 700,
+        fontWeight: 600,
         fontVariantNumeric: "tabular-nums",
         cursor: clicable ? "pointer" : "default",
       }}

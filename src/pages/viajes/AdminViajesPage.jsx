@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
-import { Alert, Box, Button, Stack, Typography } from "@mui/material"
-import AddIcon from "@mui/icons-material/Add"
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined"
+import { PackageIcon } from "@phosphor-icons/react/dist/csr/Package"
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus"
+import { Alert } from "../../shared/ui/piezas"
 import { useNavigate } from "react-router-dom"
 
 import ModalCajaExterna from "../../components/ModalCajaExterna"
@@ -48,10 +48,10 @@ import { useAuthStore } from "../../store/useAuthStore"
 import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from "../../entities/audit"
 import { HistorialDialog } from "../../features/historial"
 import { useViajesFiltrosStore } from "../../store/useViajesFiltrosStore"
-import { notify, BotonActualizar, EstadoError, Pestanas } from "../../shared/ui"
+import { notify, BotonActualizar, EstadoError, PageHeader } from "../../shared/ui"
+import { Boton } from "../../shared/ui/controles/boton"
+import { PestanasLinea } from "../../shared/ui/controles/pestanasLinea"
 import { useActualizarPantalla } from "../../shared/api"
-import { COLOR } from "../../shared/ui/tokens"
-import { GHOST_BTN_SX } from "../../shared/ui/estilos"
 
 /**
  * Quiénes pueden abrir la edición sin restricciones.
@@ -74,18 +74,6 @@ const EDICION_ESPECIAL = new Set(["Blanca", "Angelica", "Israel", "Richard"])
  * @type {Set.<string>}
  */
 const COLUMNA_ADMIN = new Set(["Osvaldo"])
-
-const BOTON_OSCURO_SX = {
-  bgcolor: COLOR.TINTA,
-  fontWeight: 700,
-  borderRadius: 2,
-  px: 3,
-  py: 1.1,
-  textTransform: "none",
-  boxShadow: "none",
-  transition: "all 0.15s",
-  "&:hover": { bgcolor: COLOR.TINTA_CLARA, boxShadow: "0 6px 16px rgba(15,23,42,0.22)" },
-}
 
 /**
  * Administrador de viajes: la pantalla central del módulo.
@@ -457,12 +445,10 @@ export default function AdminViajesPage() {
 
   if (permitidas.length === 0) {
     return (
-      <Box sx={{ p: { xs: 2, md: 4 }, minHeight: "100vh", bgcolor: COLOR.LIENZO }}>
-        <Typography variant="h4" fontWeight={800} color={COLOR.TINTA} gutterBottom>
-          Administrador de Viajes
-        </Typography>
+      <div>
+        <PageHeader titulo="Administrador de Viajes" />
         <Alert severity="warning">No tienes privilegios de lectura en este módulo.</Alert>
-      </Box>
+      </div>
     )
   }
 
@@ -471,92 +457,47 @@ export default function AdminViajesPage() {
   )
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, minHeight: "100vh", bgcolor: COLOR.LIENZO }}>
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="flex-end"
-        mb={4}
-        flexWrap="wrap"
-        gap={2}
-      >
-        <Box>
-          <Typography
-            variant="overline"
-            sx={{
-              color: COLOR.TENUE,
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              fontSize: "0.7rem",
-              lineHeight: 1,
-            }}
-          >
-            Viajes · Tiempo Real
-          </Typography>
-          <Typography
-            variant="h4"
-            fontWeight={800}
-            color={COLOR.TINTA}
-            letterSpacing="-0.02em"
-            sx={{ mt: 0.25 }}
-          >
-            Administrador de Viajes
-          </Typography>
-          <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
-            Gestión y control de despachos, estatus y rutas en tiempo real.
-          </Typography>
-        </Box>
+    <div>
+      <PageHeader
+        titulo="Administrador de Viajes"
+        descripcion="Gestión y control de despachos, estatus y rutas en tiempo real."
+        acciones={
+          <>
+            <BotonActualizar onActualizar={actualizar} actualizando={actualizando} />
+            <Boton variant="contorno" onClick={() => navigate("/estatus-cajas")}>
+              <PackageIcon />Estatus de cajas
+            </Boton>
+            {(esAdmin || permisos?.viajes_crear) && (
+              <Boton onClick={() => navigate("/CrearViaje")}>
+                <PlusIcon weight="bold" />Crear nuevo viaje
+              </Boton>
+            )}
+          </>
+        }
+      />
 
-        <Stack direction="row" spacing={1.5} flexWrap="wrap">
-          <BotonActualizar onActualizar={actualizar} actualizando={actualizando} sx={{ px: 3 }} />
-
-          <Button
-            variant="outlined"
-            startIcon={<Inventory2OutlinedIcon />}
-            onClick={() => navigate("/estatus-cajas")}
-            sx={{ ...GHOST_BTN_SX, fontWeight: 700, px: 3 }}
-          >
-            Estatus de cajas
-          </Button>
-
-          {(esAdmin || permisos?.viajes_crear) && (
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => navigate("/CrearViaje")}
-              sx={BOTON_OSCURO_SX}
-            >
-              Crear Nuevo Viaje
-            </Button>
-          )}
-        </Stack>
-      </Stack>
-
-      <Pestanas
+      <PestanasLinea
+        etiqueta="Etapas de los viajes"
+        className="mb-4"
         valor={pestana}
-        onChange={(valor) => setEstado({ tabValue: valor, page: 0 })}
-        pestanas={permitidas.map((tab) => ({ id: tab.id, etiqueta: tab.etiqueta }))}
+        onCambio={(valor) => setEstado({ tabValue: valor, page: 0 })}
+        opciones={permitidas.map((tab) => ({ id: tab.id, label: tab.etiqueta }))}
       />
 
       {enProgramacion ? (
-        <Box>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-            <Typography variant="body2" color={COLOR.APAGADO}>
+        <div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-fg-muted">
               {programaciones.isLoading
                 ? "Cargando programaciones…"
                 : `${programaciones.data?.length ?? 0} viaje${
                     programaciones.data?.length === 1 ? "" : "s"
                   } programado${programaciones.data?.length === 1 ? "" : "s"}`}
-            </Typography>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => abrirModalPrograma()}
-              sx={BOTON_OSCURO_SX}
-            >
-              Programar Viaje
-            </Button>
-          </Stack>
+            </p>
+            <Boton onClick={() => abrirModalPrograma()}>
+              <PlusIcon weight="bold" />Programar viaje
+            </Boton>
+          </div>
 
           <TablaProgramaciones
             programaciones={programaciones.data}
@@ -579,7 +520,7 @@ export default function AdminViajesPage() {
               error={errorRuta}
             />
           )}
-        </Box>
+        </div>
       ) : (
         <>
           <FiltrosViajes
@@ -593,9 +534,9 @@ export default function AdminViajesPage() {
           />
 
           {error && (
-            <Box sx={{ my: 2 }}>
+            <div className="mb-4">
               <EstadoError error={error} onReintentar={refetch} compacto />
-            </Box>
+            </div>
           )}
 
           <TablaViajes
@@ -611,7 +552,9 @@ export default function AdminViajesPage() {
               esAdmin: veColumnaAdmin,
               puedeEdicionEspecial,
               puedeFacturar,
+              filtrando: filtrosActivos(filtros) > 0,
             }}
+            onLimpiarFiltros={limpiarFiltros}
             paginacion={{
               pagina,
               porPagina,
@@ -715,6 +658,6 @@ export default function AdminViajesPage() {
       />
 
       {dialogoEncuesta}
-    </Box>
+    </div>
   )
 }

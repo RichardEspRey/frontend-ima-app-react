@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { TextField } from "@mui/material"
+import { TextField } from "../../../shared/ui/piezas"
 
 import { LARGO_COMENTARIO, recortarComentario } from "../../../entities/trailer"
 import { COLOR } from "../../../shared/ui"

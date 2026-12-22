@@ -1,4 +1,4 @@
-import { Box, MenuItem, Select, Stack } from "@mui/material"
+import { Box, MenuItem, Select, Stack } from "../../../shared/ui/piezas"
 import { COLOR } from "../../../shared/ui"
 
 /**
@@ -43,9 +43,9 @@ export function SelectCelda({
         minWidth: ancho,
         bgcolor: color?.fondo ?? COLOR.BLANCO,
         color: color?.texto,
-        fontWeight: color ? 700 : 400,
-        "& .MuiOutlinedInput-notchedOutline": { borderColor: color ? "transparent" : undefined },
-        "& .MuiSelect-icon": { color: color?.texto },
+        fontWeight: color ? 600 : 400,
+        "& .ImaOutlinedInput-notchedOutline": { borderColor: color ? "transparent" : undefined },
+        "& .ImaSelect-icon": { color: color?.texto },
       }}
     >
       <MenuItem value="" disabled>

@@ -9,7 +9,7 @@ import {
   MenuItem,
   Stack,
   TextField,
-} from "@mui/material"
+} from "../../../shared/ui/piezas"
 
 import { notify } from "../../../shared/ui"
 import { DARK_BTN_SX, DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_TITLE_SX, GHOST_BTN_SX } from "../../../shared/ui/estilos"

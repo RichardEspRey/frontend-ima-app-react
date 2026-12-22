@@ -1,12 +1,25 @@
 import React, { useState } from 'react';
-import { Box, Paper, Typography, Grid, IconButton, Button, TextField, Chip, Divider, Stack } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
-import DownloadIcon from '@mui/icons-material/Download';
-import DocumentScannerIcon from '@mui/icons-material/DocumentScanner';
+import {
+  Box,
+  Paper,
+  Typography,
+  Grid,
+  IconButton,
+  Button,
+  TextField,
+  Chip,
+  Divider,
+  Stack,
+} from '../../shared/ui/piezas';
+import {
+  Delete as DeleteIcon,
+  AddCircleOutline as AddCircleOutlineIcon,
+  UploadFile as UploadFileIcon,
+  Download as DownloadIcon,
+  DocumentScanner as DocumentScannerIcon,
+  Receipt as ReceiptIcon,
+} from '../../shared/ui/iconos';
 import { getDocumentUrl } from '../../utils/tripFormConstants';
-import ReceiptIcon from '@mui/icons-material/Receipt';
 import { usePermisos, PERMISOS } from '../../shared/auth';
 import { urlSegura } from '../../shared/security';
 import { COLOR } from '../../shared/ui/tokens';
@@ -93,16 +106,16 @@ const StageCard = ({
         switch (etapa.stageType) {
             case 'borderCrossing': return { label: 'Cruce Fronterizo', color: COLOR.AVISO };
             case 'emptyMileage': return { label: 'Etapa Vacía', color: COLOR.TENUE };
-            default: return { label: 'Viaje Normal', color: '#2196f3' };
+            default: return { label: 'Viaje Normal', color: 'var(--c-2196f3)' };
         }
     };
     const headerInfo = getHeaderInfo();
 
     return (
         <Paper elevation={3} sx={{ mb: 3, overflow: 'hidden', borderLeft: `6px solid ${headerInfo.color}` }}>
-            <Box sx={{ p: 2, bgcolor: COLOR.LIENZO, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee' }}>
+            <Box sx={{ p: 2, bgcolor: COLOR.LIENZO, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--line)' }}>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <Chip label={index + 1} size="small" style={{ backgroundColor: headerInfo.color, color: COLOR.BLANCO, fontWeight: 'bold' }} />
+                    <Chip label={index + 1} size="small" style={{ backgroundColor: headerInfo.color, color: COLOR.SOBRE_COLOR, fontWeight: 650 }} />
                     <Typography variant="subtitle1" fontWeight={600}>
                         {headerInfo.label}
                     </Typography>
@@ -115,7 +128,7 @@ const StageCard = ({
                             color="primary"
                             variant="outlined"
                             onClick={() => handleOpenInvoiceModal(index)}
-                            sx={{ mr: 1, bgcolor: 'white' }}
+                            sx={{ mr: 1, bgcolor: 'var(--surface)' }}
                         >
                             Invoice
                         </Button>

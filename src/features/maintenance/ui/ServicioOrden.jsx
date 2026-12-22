@@ -9,9 +9,8 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline"
-import AddIcon from "@mui/icons-material/Add"
+} from "../../../shared/ui/piezas"
+import { DeleteOutline as DeleteOutlineIcon, Add as AddIcon } from "../../../shared/ui/iconos"
 import { CARD_SX, COLOR, SECTION_LABEL_SX } from "../../../shared/ui"
 import { gastoEnBlanco, totalDeGasto } from "../model/orden"
 import { GastoServicio } from "./GastoServicio"
@@ -67,7 +66,7 @@ export function ServicioOrden({
             <Chip
               size="small"
               label={etiquetaOrigen}
-              sx={{ height: 20, fontSize: "0.65rem", ...CHIP_ORIGEN[servicio.origen] }}
+              sx={{ height: 20, fontSize: "0.72rem", ...CHIP_ORIGEN[servicio.origen] }}
             />
           ) : null}
         </Stack>
@@ -170,7 +169,7 @@ export function ServicioOrden({
         <Typography variant="caption" color={COLOR.APAGADO} sx={{ mr: 1 }}>
           Total del servicio
         </Typography>
-        <Typography variant="body1" fontWeight={800} color={COLOR.TINTA}>
+        <Typography variant="body1" fontWeight={650} color={COLOR.TINTA}>
           ${total.toFixed(2)}
         </Typography>
       </Stack>

@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react"
-import { Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from "@mui/material"
+import {
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  TextField,
+  Typography,
+} from "../../../shared/ui/piezas"
 import { useQueryClient } from "@tanstack/react-query"
 
 import { LARGO_MAXIMO_MOTIVO, LLAVE_SOLICITUDES, MOTIVOS_SUGERIDOS, solicitarEliminacion, validarMotivo } from "../../../entities/expense"
@@ -57,7 +67,7 @@ export function SolicitarEliminacionDialog({ gasto, onClose }) {
   return (
     <Dialog open={Boolean(gasto)} onClose={enviando ? undefined : onClose} fullWidth maxWidth="sm" PaperProps={{ sx: DIALOG_PAPER_SX }}>
       <DialogTitle sx={DIALOG_TITLE_SX}>
-        <Typography variant="h6" fontWeight={800} color={COLOR.TINTA}>
+        <Typography variant="h6" fontWeight={650} color={COLOR.TINTA}>
           Solicitar eliminar el gasto #{gasto?.id_gasto}
         </Typography>
         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
@@ -109,13 +119,13 @@ export function SolicitarEliminacionDialog({ gasto, onClose }) {
           disabled={enviando}
           sx={{
             textTransform: "none",
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: 2,
             px: 3,
             py: 1.1,
             boxShadow: "none",
-            bgcolor: TINTE.AMBAR.texto,
-            "&:hover": { bgcolor: COLOR.AVISO },
+            bgcolor: TINTE.AMBAR.solido,
+            "&:hover": { bgcolor: COLOR.AVISO_SOLIDO },
           }}
         >
           {enviando ? "Enviando…" : "Enviar solicitud"}

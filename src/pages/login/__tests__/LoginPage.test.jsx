@@ -4,8 +4,8 @@ import LoginPage from "../LoginPage"
 import { renderPantalla, sinSesion, opsLlamadas } from "../../../test/utils"
 
 const escribirCredenciales = () => {
-  fireEvent.change(screen.getByPlaceholderText("Usuario"), { target: { value: "ana" } })
-  fireEvent.change(screen.getByPlaceholderText("Contraseña"), { target: { value: "secreta" } })
+  fireEvent.change(screen.getByLabelText("Usuario"), { target: { value: "ana" } })
+  fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: "secreta" } })
 }
 
 describe("LoginPage", () => {
@@ -15,8 +15,8 @@ describe("LoginPage", () => {
 
   it("dibuja el formulario", () => {
     renderPantalla(<LoginPage />)
-    expect(screen.getByPlaceholderText("Usuario")).toBeInTheDocument()
-    expect(screen.getByPlaceholderText("Contraseña")).toBeInTheDocument()
+    expect(screen.getByLabelText("Usuario")).toBeInTheDocument()
+    expect(screen.getByLabelText("Contraseña")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /iniciar sesión/i })).toBeInTheDocument()
   })
 
@@ -28,7 +28,7 @@ describe("LoginPage", () => {
 
   it("la contraseña va en un campo de tipo password, no a la vista", () => {
     renderPantalla(<LoginPage />)
-    expect(screen.getByPlaceholderText("Contraseña")).toHaveAttribute("type", "password")
+    expect(screen.getByLabelText("Contraseña")).toHaveAttribute("type", "password")
   })
 
   it("manda la op new_login, que es el contrato con el backend", async () => {

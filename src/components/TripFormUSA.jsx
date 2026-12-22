@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Stack, Button, Paper, CircularProgress } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import SaveIcon from '@mui/icons-material/Save';
+import { Box, Typography, Stack, Button, Paper, CircularProgress } from '../shared/ui/piezas';
+import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from '../shared/ui/iconos';
 import { format } from 'date-fns';
 
 import TripResources from './TripFormUSA/TripResources';
@@ -250,11 +249,11 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
                 errors={{ drivers: errorDrivers, trucks: errorTrucks, trailers: errorCajas, externalTrailers: errorCajasExternas }}
             />
 
-            <Typography variant="h6" fontWeight={700} gutterBottom sx={{ mt: 4, mb: 2 }}>Información del viaje</Typography>
+            <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mt: 4, mb: 2 }}>Información del viaje</Typography>
             <Paper sx={{ mb: 3, p: 2, bgcolor: COLOR.LIENZO, border: `1px solid ${COLOR.BORDE}`, borderRadius: 2 }}>
                 <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="center" justifyContent="space-between" spacing={2}>
                     <Box>
-                        <Typography variant="subtitle1" fontWeight={700} color={COLOR.TINTA}>Configuración Inicial del Viaje</Typography>
+                        <Typography variant="subtitle1" fontWeight={600} color={COLOR.TINTA}>Configuración Inicial del Viaje</Typography>
                         <Typography variant="body2" color="text.secondary">Indica si el conductor arranca con carga o debe hacer un movimiento en vacío primero.</Typography>
                     </Box>
                     
@@ -263,7 +262,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
                             variant={etapas[0]?.stageType === 'normalTrip' ? 'contained' : 'outlined'} 
                             disableElevation
                             onClick={() => handleEtapaChange(0, 'stageType', 'normalTrip')}
-                            sx={{ fontWeight: 700 }}
+                            sx={{ fontWeight: 600 }}
                         >
                             Arranca Con Carga
                         </Button>
@@ -272,7 +271,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
                             color="secondary"
                             disableElevation
                             onClick={() => handleEtapaChange(0, 'stageType', 'emptyMileage')}
-                            sx={{ fontWeight: 700 }}
+                            sx={{ fontWeight: 600 }}
                         >
                             Arranca Vacío
                         </Button>

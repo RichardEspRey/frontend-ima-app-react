@@ -1,4 +1,4 @@
-import { Typography } from '@mui/material';
+import { Typography } from '../../shared/ui/piezas';
 import { COLOR } from '../../shared/ui/tokens';
 
 const FieldLabel = ({ children }) => (

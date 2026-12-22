@@ -1,7 +1,23 @@
 import { useMemo, useState } from "react"
-import { Box, Button, Chip, Grid, InputAdornment, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography } from "@mui/material"
-import SearchIcon from "@mui/icons-material/Search"
-import VisibilityIcon from "@mui/icons-material/Visibility"
+import {
+  Box,
+  Button,
+  Chip,
+  Grid,
+  InputAdornment,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  Tooltip,
+  Typography,
+} from "../../../shared/ui/piezas"
+import { Search as SearchIcon, Visibility as VisibilityIcon } from "../../../shared/ui/iconos"
 import { useNavigate } from "react-router-dom"
 
 import {
@@ -82,7 +98,7 @@ function Celda({ columna, fila }) {
 
   if (columna.tipo === "dinero") {
     return (
-      <Typography fontWeight={700} component="span" color={COLOR.TINTA} sx={NUMERO_SX}>
+      <Typography fontWeight={600} component="span" color={COLOR.TINTA} sx={NUMERO_SX}>
         {moneda(valor)}
       </Typography>
     )

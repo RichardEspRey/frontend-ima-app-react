@@ -1,6 +1,6 @@
 import React from 'react';
-import { Paper, Typography, Grid, TextField, IconButton } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
+import { Paper, Typography, Grid, TextField, IconButton } from '../../shared/ui/piezas';
+import { Delete as DeleteIcon } from '../../shared/ui/iconos';
 import DocButton from './DocButton';
 import { COLOR } from '../../shared/ui/tokens';
 
@@ -9,7 +9,7 @@ const StopsSection = ({ stops, stageIndex, updateStop, removeStop, openDocModal 
 
     return (
         <Grid size={{ xs: 12 }}>
-            <Paper sx={{ p: 2, bgcolor: COLOR.AVISO_FONDO, border: '1px dashed #ffb74d' }}>
+            <Paper sx={{ p: 2, bgcolor: COLOR.AVISO_FONDO, border: '1px dashed var(--c-ffb74d)' }}>
                 <Typography variant="subtitle2" color="warning.dark">Paradas</Typography>
                 {stops.map((stop, si) => (
                     <Grid container spacing={1} key={si} alignItems="center" sx={{ mt: 1 }}>

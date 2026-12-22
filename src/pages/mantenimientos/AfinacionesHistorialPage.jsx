@@ -1,12 +1,28 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import {
-  Box, Paper, Typography, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, Button, CircularProgress, 
-  Stack, TextField, Chip, IconButton, Grid, Tooltip
-} from "@mui/material";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
-import OpacityIcon from '@mui/icons-material/Opacity';
+  Box,
+  Paper,
+  Typography,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Button,
+  CircularProgress,
+  Stack,
+  TextField,
+  Chip,
+  IconButton,
+  Grid,
+  Tooltip,
+} from "../../shared/ui/piezas";
+import {
+  ArrowBack as ArrowBackIcon,
+  DeleteSweep as DeleteSweepIcon,
+  Opacity as OpacityIcon,
+} from "../../shared/ui/iconos";
 import { useNavigate } from "react-router-dom";
 
 import dayjs from 'dayjs';
@@ -27,7 +43,7 @@ const numberFmt = (n) => new Intl.NumberFormat('en-US').format(Number(n).toFixed
 
 const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 
-const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: '#f8fafc', color: '#475569', border: '1px solid #e2e8f0' };
+const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: 'var(--surface-2)', color: 'var(--fg-muted)', border: '1px solid var(--line)' };
 
 /**
  * Historial de afinaciones ya registradas.

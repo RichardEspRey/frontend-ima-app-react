@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { notify } from '../shared/ui';
-import './css/ModalCajaExterna.css';
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, TextField } from '../shared/ui/piezas';
 
 const ModalCajaExterna = ({ isOpen, onClose, onSave }) => {
     const [noCaja, setNoCaja] = useState('');
@@ -9,8 +9,6 @@ const ModalCajaExterna = ({ isOpen, onClose, onSave }) => {
     const [anio, setAnio] = useState('');
     const [placas, setPlacas] = useState('');
     const [estado, setEstado] = useState('');
-    
-
 
     const handleSave = () => {
         if (!noCaja.trim() || !noVin.trim()) {
@@ -20,47 +18,32 @@ const ModalCajaExterna = ({ isOpen, onClose, onSave }) => {
         onSave({ no_caja: noCaja, no_vin: noVin, modelo, anio, placas, estado });
     };
 
-    if (!isOpen) {
-        return null;
-    }
+    const campos = [
+        { etiqueta: 'Número de caja', valor: noCaja, cambiar: setNoCaja, required: true },
+        { etiqueta: 'Número de VIN', valor: noVin, cambiar: setNoVin, required: true },
+        { etiqueta: 'Modelo', valor: modelo, cambiar: setModelo },
+        { etiqueta: 'Año', valor: anio, cambiar: setAnio, type: 'number' },
+        { etiqueta: 'Placas', valor: placas, cambiar: setPlacas },
+        { etiqueta: 'Estado', valor: estado, cambiar: setEstado },
+    ];
 
     return (
-        <div className="modal-overlay-caja" onClick={onClose}>
-            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                <h2>Registrar Nueva Caja Externa</h2>
-                <div className="input-columns-modal">
-                    <div className="column">
-                        <label>Número de Caja *</label>
-                        <input value={noCaja} onChange={(e) => setNoCaja(e.target.value)} className="form-input" />
-                    </div>
-                    <div className="column">
-                        <label>Número de VIN *</label>
-                        <input value={noVin} onChange={(e) => setNoVin(e.target.value)} className="form-input" />
-                    </div>
-                    <div className="column">
-                        <label>Modelo</label>
-                        <input value={modelo} onChange={(e) => setModelo(e.target.value)} className="form-input" />
-                    </div>
-                    <div className="column">
-                        <label>Año</label>
-                        <input type="number" value={anio} onChange={(e) => setAnio(e.target.value)} className="form-input" />
-                    </div>
-                    <div className="column">
-                        <label>Placas</label>
-                        <input value={placas} onChange={(e) => setPlacas(e.target.value)} className="form-input" />
-                    </div>
-                    <div className="column">
-                        <label>Estado</label>
-                        <input value={estado} onChange={(e) => setEstado(e.target.value)} className="form-input" />
-                    </div>
-                </div>
-                <div className="modal-actions">
-                    <button type="button" onClick={onClose} className="button button-secondary">Cancelar</button>
-                    <button type="button" onClick={handleSave} className="button accept-button-modal">Guardar</button>
-                </div>
-            </div>
-        </div>
-
+        <Dialog open={Boolean(isOpen)} onClose={onClose} maxWidth="sm" fullWidth aria-label="Registrar nueva caja externa">
+            <DialogTitle>Registrar nueva caja externa</DialogTitle>
+            <DialogContent>
+                <Grid container spacing={2}>
+                    {campos.map(({ etiqueta, valor, cambiar, ...resto }) => (
+                        <Grid key={etiqueta} size={{ xs: 12, sm: 6 }}>
+                            <TextField label={etiqueta} value={valor} onChange={(e) => cambiar(e.target.value)} size="small" fullWidth {...resto} />
+                        </Grid>
+                    ))}
+                </Grid>
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={onClose}>Cancelar</Button>
+                <Button variant="contained" onClick={handleSave}>Guardar</Button>
+            </DialogActions>
+        </Dialog>
     );
 }
 

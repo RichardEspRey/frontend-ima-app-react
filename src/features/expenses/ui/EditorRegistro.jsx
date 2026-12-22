@@ -16,16 +16,18 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from "@mui/material"
+} from "../../../shared/ui/piezas"
 import { urlSegura } from "../../../shared/security"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline"
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined"
-import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined"
-import CloseIcon from "@mui/icons-material/Close"
-import SaveIcon from "@mui/icons-material/Save"
-import SwapHorizIcon from "@mui/icons-material/SwapHoriz"
-import UndoIcon from "@mui/icons-material/Undo"
+import {
+  ArrowBack as ArrowBackIcon,
+  DeleteOutline as DeleteOutlineIcon,
+  DescriptionOutlined as DescriptionOutlinedIcon,
+  AddPhotoAlternateOutlined as AddPhotoAlternateOutlinedIcon,
+  Close as CloseIcon,
+  Save as SaveIcon,
+  SwapHoriz as SwapHorizIcon,
+  Undo as UndoIcon,
+} from "../../../shared/ui/iconos"
 import { useNavigate, useParams } from "react-router-dom"
 
 import { useQueryClient } from "@tanstack/react-query"
@@ -100,12 +102,12 @@ function Resumen({ datos }) {
       <Grid container spacing={2}>
         {datos.map(({ etiqueta, valor, destacado }) => (
           <Grid key={etiqueta} size={{ xs: 6, md: 12 / datos.length }}>
-            <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, display: "block", textTransform: "uppercase" }}>
+            <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, display: "block" }}>
               {etiqueta}
             </Typography>
             <Typography
               variant={destacado ? "h6" : "body1"}
-              fontWeight={destacado ? 800 : 600}
+              fontWeight={destacado ? 600 : 600}
               color={destacado ? COLOR.TINTA : COLOR.TEXTO}
               sx={{ mt: 0.25, fontVariantNumeric: "tabular-nums" }}
             >
@@ -221,11 +223,11 @@ function ElegirArchivos({ titulo, icono, onArchivos, multiple = false, grande = 
         flexDirection: "column",
         gap: 0.75,
         color: COLOR.TEXTO_SUAVE,
-        "&:hover": { borderColor: COLOR.TINTA, bgcolor: COLOR.RELLENO },
+        "&:hover": { borderColor: COLOR.ENLACE, bgcolor: COLOR.RELLENO },
       }}
     >
       {icono}
-      <Typography variant="caption" fontWeight={700}>{titulo}</Typography>
+      <Typography variant="caption" fontWeight={600}>{titulo}</Typography>
       <Typography variant="caption" color={COLOR.TENUE} sx={{ px: 1, textAlign: "center", lineHeight: 1.2 }}>
         JPG, PNG o PDF · hasta {pesoLegible(TAMANO_MAXIMO_BYTES)}
       </Typography>
@@ -275,7 +277,7 @@ function Tickets({ tickets = [], quitados, nuevos, onQuitar, onRestaurar, onReem
                 </Box>
                 {quitado ? (
                   <Pie tono="quitado">
-                    <Typography variant="caption" fontWeight={700} color={COLOR.PELIGRO} noWrap>
+                    <Typography variant="caption" fontWeight={600} color={COLOR.PELIGRO} noWrap>
                       {reemplazos.has(id) ? "Se reemplaza" : "Se quitará"}
                     </Typography>
                     <Tooltip title="Deshacer">
@@ -303,7 +305,7 @@ function Tickets({ tickets = [], quitados, nuevos, onQuitar, onRestaurar, onReem
             <Card variant="outlined" sx={{ borderRadius: 2, borderColor: COLOR.EXITO_BORDE, overflow: "hidden" }}>
               <Miniatura url={nuevo.vista} esImagen={nuevo.ext !== "pdf"} alt={nuevo.archivo.name} />
               <Pie tono="nuevo">
-                <Typography variant="caption" fontWeight={700} color={COLOR.EXITO} noWrap title={nuevo.archivo.name}>
+                <Typography variant="caption" fontWeight={600} color={COLOR.EXITO} noWrap title={nuevo.archivo.name}>
                   {nuevo.reemplazaA ? "Reemplazo" : "Nuevo"}
                 </Typography>
                 <Tooltip title="Descartar">

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Box, Button, CircularProgress } from "@mui/material";
-import HistoryIcon from '@mui/icons-material/History';
+import { Box, Button, CircularProgress } from "../../shared/ui/piezas";
+import { History as HistoryIcon } from "../../shared/ui/iconos";
 import { useNavigate } from "react-router-dom"; 
 
 import { AfinacionesTable } from "../../components/Afinaciones/AfinacionesTable";

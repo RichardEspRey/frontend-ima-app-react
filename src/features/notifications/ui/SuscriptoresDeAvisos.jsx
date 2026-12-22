@@ -15,20 +15,22 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from "@mui/material"
-import BuildIcon from "@mui/icons-material/Build"
-import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline"
-import DeleteSweepOutlinedIcon from "@mui/icons-material/DeleteSweepOutlined"
-import TaskAltIcon from "@mui/icons-material/TaskAlt"
-import DescriptionIcon from "@mui/icons-material/Description"
-import EventAvailableIcon from "@mui/icons-material/EventAvailable"
-import EventBusyIcon from "@mui/icons-material/EventBusy"
-import FactCheckIcon from "@mui/icons-material/FactCheck"
-import HourglassTopIcon from "@mui/icons-material/HourglassTop"
-import LocalGasStationIcon from "@mui/icons-material/LocalGasStation"
-import LocalShippingIcon from "@mui/icons-material/LocalShipping"
-import SearchIcon from "@mui/icons-material/Search"
-import SummarizeIcon from "@mui/icons-material/Summarize"
+} from "../../../shared/ui/piezas"
+import {
+  Build as BuildIcon,
+  ChatBubbleOutline as ChatBubbleOutlineIcon,
+  DeleteSweepOutlined as DeleteSweepOutlinedIcon,
+  TaskAlt as TaskAltIcon,
+  Description as DescriptionIcon,
+  EventAvailable as EventAvailableIcon,
+  EventBusy as EventBusyIcon,
+  FactCheck as FactCheckIcon,
+  HourglassTop as HourglassTopIcon,
+  LocalGasStation as LocalGasStationIcon,
+  LocalShipping as LocalShippingIcon,
+  Search as SearchIcon,
+  Summarize as SummarizeIcon,
+} from "../../../shared/ui/iconos"
 
 import { CATEGORIA_AVISO } from "../../../entities/notification"
 import { useSesion } from "../../../shared/auth"
@@ -66,7 +68,7 @@ const APARIENCIA = {
 
 const BORDE = `1px solid ${COLOR.BORDE}`
 const ANCHO_PERSONA = 240
-const ETIQUETA_SX = { ...SECTION_LABEL_SX, display: "block", lineHeight: 1, textTransform: "uppercase" }
+const ETIQUETA_SX = { ...SECTION_LABEL_SX, display: "block", lineHeight: 1 }
 
 /**
  * El encabezado de la columna de un aviso.
@@ -94,7 +96,7 @@ function Encabezado({ categoria, primera }) {
         arrow
         title={
           <Box sx={{ p: 0.5 }}>
-            <Typography variant="caption" fontWeight={800} sx={{ display: "block" }}>
+            <Typography variant="caption" fontWeight={650} sx={{ display: "block" }}>
               {categoria.nombre}
             </Typography>
             <Typography variant="caption" sx={{ display: "block", mb: 0.75 }}>
@@ -110,7 +112,7 @@ function Encabezado({ categoria, primera }) {
           <Avatar sx={{ bgcolor: fondo, color, width: 30, height: 30 }}>
             <Icono sx={{ fontSize: 17 }} />
           </Avatar>
-          <Typography variant="caption" fontWeight={700} color={COLOR.TINTA} sx={{ lineHeight: 1.15 }}>
+          <Typography variant="caption" fontWeight={600} color={COLOR.TINTA} sx={{ lineHeight: 1.15 }}>
             {categoria.corto}
           </Typography>
           <Typography variant="caption" color={isError ? COLOR.PELIGRO : COLOR.APAGADO} sx={{ lineHeight: 1 }}>
@@ -274,7 +276,7 @@ export function SuscriptoresDeAvisos() {
                 <TableCell
                   sx={{ position: "sticky", left: 0, zIndex: 1, bgcolor: COLOR.BLANCO, minWidth: ANCHO_PERSONA }}
                 >
-                  <Typography variant="body2" fontWeight={700} color={COLOR.TINTA} noWrap>
+                  <Typography variant="body2" fontWeight={600} color={COLOR.TINTA} noWrap>
                     {nombreDe(persona)}
                   </Typography>
                   {persona.user && persona.user !== nombreDe(persona) ? (

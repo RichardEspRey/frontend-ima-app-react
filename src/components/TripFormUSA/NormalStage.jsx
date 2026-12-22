@@ -1,7 +1,15 @@
 import React from 'react';
-import { Grid, Typography, Paper, Stack, TextField, Divider, Box, Autocomplete } from '@mui/material';
-import FlagIcon from '@mui/icons-material/Flag';
-import PlaceIcon from '@mui/icons-material/Place'; 
+import {
+  Grid,
+  Typography,
+  Paper,
+  Stack,
+  TextField,
+  Divider,
+  Box,
+  Autocomplete,
+} from '../../shared/ui/piezas';
+import { Flag as FlagIcon, Place as PlaceIcon } from '../../shared/ui/iconos';
 import { format } from 'date-fns';
 import SelectWrapper from '../../components/SelectWrapper'; 
 import StopsSection from './StopsSection';
@@ -19,7 +27,7 @@ const NormalStage = ({
     return (
         <Grid container spacing={3}>
             <Grid size={{ xs: 12, md: 4 }}>
-                <Typography variant="caption" fontWeight={700}>Compañía</Typography>
+                <Typography variant="caption" fontWeight={600}>Compañía</Typography>
                 <SelectWrapper
                     label="Company:" isCreatable
                     value={companyOptions.find(c => c.value === etapa.company_id) || null}
@@ -122,7 +130,7 @@ const NormalStage = ({
             <Grid size={{ xs: 12 }}><Divider /></Grid>
             
             <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle2" fontWeight={700}>Documentación</Typography>
+                <Typography variant="subtitle2" fontWeight={600}>Documentación</Typography>
                 <Grid container spacing={2} sx={{ mt: 1 }}>
                     {['ima_invoice', 'ci', 'bl', 'bl_firmado', 'qr_manifesto'].map(docKey => (
                         <Grid size={{ xs: 6, sm: 3 }} key={docKey}>

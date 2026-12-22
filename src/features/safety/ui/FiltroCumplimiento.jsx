@@ -1,5 +1,5 @@
-import { Box, InputAdornment, Paper, TextField, Typography } from "@mui/material"
-import SearchIcon from "@mui/icons-material/Search"
+import { Box, InputAdornment, Paper, TextField, Typography } from "../../../shared/ui/piezas"
+import { Search as SearchIcon } from "../../../shared/ui/iconos"
 
 import { CARD_SX, COLOR, SECTION_LABEL_SX } from "../../../shared/ui"
 

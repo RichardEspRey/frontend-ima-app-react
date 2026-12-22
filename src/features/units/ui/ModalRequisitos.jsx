@@ -14,8 +14,8 @@ import {
   Switch,
   TextField,
   Typography,
-} from "@mui/material"
-import CloseIcon from "@mui/icons-material/Close"
+} from "../../../shared/ui/piezas"
+import { Close as CloseIcon } from "../../../shared/ui/iconos"
 import { COLOR } from "../../../shared/ui/tokens"
 
 const CATEGORIAS_SUGERIDAS = ["USA", "MEX", "Otros"]
@@ -56,7 +56,7 @@ export function ModalRequisitos({
   return (
     <Dialog open={abierto} onClose={onCerrar} maxWidth="sm" fullWidth>
       <DialogTitle
-        sx={{ fontWeight: 800, display: "flex", justifyContent: "space-between", alignItems: "center" }}
+        sx={{ fontWeight: 650, display: "flex", justifyContent: "space-between", alignItems: "center" }}
       >
         Configurar Requisitos de {descriptor.etiquetas.singular}
         <IconButton onClick={onCerrar} size="small" sx={{ color: "text.secondary" }}>
@@ -67,7 +67,7 @@ export function ModalRequisitos({
       <DialogContent>
         <Stack spacing={3} sx={{ mt: 1 }}>
           <Box sx={{ bgcolor: COLOR.LIENZO, p: 2, borderRadius: 2, border: `1px solid ${COLOR.BORDE}` }}>
-            <Typography variant="subtitle2" fontWeight={700} mb={1}>
+            <Typography variant="subtitle2" fontWeight={600} mb={1}>
               Requisitos Activos:
             </Typography>
             <Stack direction="row" flexWrap="wrap" gap={1}>
@@ -86,7 +86,7 @@ export function ModalRequisitos({
 
           <Divider />
 
-          <Typography variant="subtitle2" fontWeight={700}>
+          <Typography variant="subtitle2" fontWeight={600}>
             Crear Nuevo Requisito
           </Typography>
 

@@ -18,11 +18,13 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from "@mui/material"
-import AddIcon from "@mui/icons-material/Add"
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined"
-import CheckIcon from "@mui/icons-material/Check"
-import CloseIcon from "@mui/icons-material/Close"
+} from "../../../shared/ui/piezas"
+import {
+  Add as AddIcon,
+  EditOutlined as EditOutlinedIcon,
+  Check as CheckIcon,
+  Close as CloseIcon,
+} from "../../../shared/ui/iconos"
 import { pesos, useGuardarTrayecto } from "../../../entities/finance"
 import { CHIP_OK_SX, CHIP_SX, CHIP_WARN_SX, COLOR, describirError } from "../../../shared/ui"
 
@@ -127,7 +129,7 @@ export function CatalogoTrayectos({ open, onClose, trayectos }) {
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ fontWeight: 800 }}>
+      <DialogTitle sx={{ fontWeight: 650 }}>
         Trayectos de México
         <Typography variant="body2" color={COLOR.APAGADO}>
           Cada viaje mexicano se paga con el monto de su trayecto. Cuando llega un viaje a un destino
@@ -145,9 +147,9 @@ export function CatalogoTrayectos({ open, onClose, trayectos }) {
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell sx={{ fontWeight: 700 }}>Trayecto</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>Monto por viaje</TableCell>
-              <TableCell sx={{ fontWeight: 700 }} align="center">
+              <TableCell sx={{ fontWeight: 600 }}>Trayecto</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>Monto por viaje</TableCell>
+              <TableCell sx={{ fontWeight: 600 }} align="center">
                 Activo
               </TableCell>
               <TableCell sx={{ width: 120 }} />
@@ -160,11 +162,11 @@ export function CatalogoTrayectos({ open, onClose, trayectos }) {
               ) : (
                 <TableRow key={trayecto.id} sx={{ opacity: trayecto.activo ? 1 : 0.5 }}>
                   <TableCell>
-                    <Typography fontWeight={700}>{trayecto.nombre}</Typography>
+                    <Typography fontWeight={600}>{trayecto.nombre}</Typography>
                   </TableCell>
                   <TableCell>
                     {trayecto.monto > 0 ? (
-                      <Typography fontWeight={700} color={COLOR.EXITO}>
+                      <Typography fontWeight={600} color={COLOR.EXITO}>
                         {pesos(trayecto.monto)}
                       </Typography>
                     ) : (
@@ -209,7 +211,7 @@ export function CatalogoTrayectos({ open, onClose, trayectos }) {
           startIcon={<AddIcon />}
           disabled={Boolean(edicion)}
           onClick={() => empezar(null)}
-          sx={{ textTransform: "none", fontWeight: 700 }}
+          sx={{ textTransform: "none", fontWeight: 600 }}
         >
           Nuevo trayecto
         </Button>

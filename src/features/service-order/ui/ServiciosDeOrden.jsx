@@ -1,5 +1,15 @@
-import { Box, Chip, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material"
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline"
+import {
+  Box,
+  Chip,
+  Divider,
+  IconButton,
+  MenuItem,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+} from "../../../shared/ui/piezas"
+import { DeleteOutline as DeleteOutlineIcon } from "../../../shared/ui/iconos"
 import { moneda } from "../../../shared/lib/formato"
 import { totalDeConceptos } from "../../../entities/service-order"
 import {
@@ -31,7 +41,7 @@ const CHIP_MANUAL_SX = {
   border: `1px solid ${TINTE.NARANJA.borde}`,
 }
 
-const CHIP_GASTO_SX = { ...CHIP_OK_SX, height: 20, fontSize: "0.65rem" }
+const CHIP_GASTO_SX = { ...CHIP_OK_SX, height: 20, fontSize: "0.72rem" }
 
 const CHIP_ESTATUS = { abierta: CHIP_WARN_SX, pendiente: CHIP_INFO_SX, completado: CHIP_OK_SX }
 
@@ -98,7 +108,7 @@ export function ConceptosDeServicio({ detalles, onQuitar }) {
             </Typography>
           </Box>
           <Stack direction="row" spacing={0.5} alignItems="center">
-            <Typography variant="body2" fontWeight={700} color={COLOR.TINTA} sx={NUMERO_SX}>
+            <Typography variant="body2" fontWeight={600} color={COLOR.TINTA} sx={NUMERO_SX}>
               {moneda(importe(detalle))}
             </Typography>
             {onQuitar ? (
@@ -230,7 +240,7 @@ export function ServiciosDeOrden({ servicios, onCambiar, onQuitar }) {
             Mano de obra {moneda(manoDeObra)}
             {totalConceptos > 0 ? ` · Conceptos ${moneda(totalConceptos)}` : ""}
           </Typography>
-          <Typography fontWeight={800} color={COLOR.TINTA} sx={NUMERO_SX}>
+          <Typography fontWeight={650} color={COLOR.TINTA} sx={NUMERO_SX}>
             {moneda(manoDeObra + totalConceptos)}
           </Typography>
         </Box>

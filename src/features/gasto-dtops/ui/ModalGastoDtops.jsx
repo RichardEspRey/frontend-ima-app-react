@@ -11,8 +11,8 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined"
+} from "../../../shared/ui/piezas"
+import { ReceiptLongOutlined as ReceiptLongOutlinedIcon } from "../../../shared/ui/iconos"
 
 import { MONEDA_DTOPS, SUBCATEGORIA_DTOPS } from "../../../entities/expense"
 import { moneda } from "../../../shared/lib/formato"
@@ -86,7 +86,7 @@ export function ModalGastoDtops({ abierto, onCerrar, archivo, viaje, yaExistia =
         <Stack direction="row" spacing={1.5} alignItems="center">
           <ReceiptLongOutlinedIcon color="primary" />
           <Box>
-            <Typography variant="h6" fontWeight={800}>
+            <Typography variant="h6" fontWeight={650}>
               Gasto del DTOPS
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -119,7 +119,7 @@ export function ModalGastoDtops({ abierto, onCerrar, archivo, viaje, yaExistia =
           )}
 
           <Box>
-            <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+            <Typography variant="subtitle2" fontWeight={600} gutterBottom>
               Monto ({MONEDA_DTOPS})
             </Typography>
 
@@ -129,7 +129,7 @@ export function ModalGastoDtops({ abierto, onCerrar, archivo, viaje, yaExistia =
                   key={importe}
                   variant={montoElegido === importe ? "contained" : "outlined"}
                   onClick={() => elegirMonto(importe)}
-                  sx={{ fontWeight: 700, minWidth: 110 }}
+                  sx={{ fontWeight: 600, minWidth: 110 }}
                 >
                   {moneda(importe)}
                 </Button>
@@ -138,7 +138,7 @@ export function ModalGastoDtops({ abierto, onCerrar, archivo, viaje, yaExistia =
                 variant={esManual ? "contained" : "outlined"}
                 color="secondary"
                 onClick={() => elegirMonto(MONTO_MANUAL)}
-                sx={{ fontWeight: 700, minWidth: 110 }}
+                sx={{ fontWeight: 600, minWidth: 110 }}
               >
                 Otro monto
               </Button>
@@ -168,7 +168,7 @@ export function ModalGastoDtops({ abierto, onCerrar, archivo, viaje, yaExistia =
           <Divider />
 
           <Stack spacing={1}>
-            <Typography variant="subtitle2" fontWeight={700}>
+            <Typography variant="subtitle2" fontWeight={600}>
               Se guarda así
             </Typography>
             <Renglon etiqueta="País" valor="Estados Unidos" />

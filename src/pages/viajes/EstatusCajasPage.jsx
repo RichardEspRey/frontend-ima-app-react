@@ -1,5 +1,5 @@
-import { Box, Button } from "@mui/material"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
+import { Box, Button } from "../../shared/ui/piezas"
+import { ArrowBack as ArrowBackIcon } from "../../shared/ui/iconos"
 import { useNavigate } from "react-router-dom"
 
 import { ModalFianza, TablaEstatusCajas, useTableroCajas } from "../../features/estatus-cajas"

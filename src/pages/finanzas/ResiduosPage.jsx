@@ -1,8 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-  TextField, Box, Typography, Button
-} from '@mui/material';
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  TextField,
+  Box,
+  Typography,
+  Button,
+} from '../../shared/ui/piezas';
 import { FilasEsqueleto, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, usePaginacion, Paginacion } from '../../shared/ui';
 
 const apiHost = import.meta.env.VITE_API_HOST;

@@ -1,6 +1,16 @@
 import { useState } from "react"
-import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from "@mui/material"
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline"
+import {
+  Box,
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  Typography,
+} from "../../../shared/ui/piezas"
+import { CheckCircleOutline as CheckCircleOutlineIcon } from "../../../shared/ui/iconos"
 import {
   CampoFecha,
   aTextoFecha,
@@ -102,7 +112,7 @@ function Contenido({ etapa, onConfirmar, onCancelar }) {
           min={inicio || undefined}
           max={hoy}
           size="medium"
-          sx={{ mt: 3, "& .MuiInputBase-root": { bgcolor: COLOR.BLANCO, borderRadius: 2 } }}
+          sx={{ mt: 3, "& .ImaInputBase-root": { bgcolor: COLOR.BLANCO, borderRadius: 2 } }}
         />
         <Typography variant="caption" color="error" sx={{ display: "block", minHeight: 20, mt: 0.5 }}>
           {problema ?? ""}

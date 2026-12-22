@@ -1,13 +1,34 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControl, Grid, IconButton, InputAdornment, InputLabel, MenuItem, Select, Stack, TextField, Tooltip, Typography } from "@mui/material"
-import AddIcon from "@mui/icons-material/Add"
-import ApartmentOutlinedIcon from "@mui/icons-material/ApartmentOutlined"
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward"
-import CloseIcon from "@mui/icons-material/Close"
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined"
-import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined"
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline"
-import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined"
-import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined"
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  FormControl,
+  Grid,
+  IconButton,
+  InputAdornment,
+  InputLabel,
+  MenuItem,
+  Select,
+  Stack,
+  TextField,
+  Tooltip,
+  Typography,
+} from "../../../shared/ui/piezas"
+import {
+  Add as AddIcon,
+  ApartmentOutlined as ApartmentOutlinedIcon,
+  ArrowForward as ArrowForwardIcon,
+  Close as CloseIcon,
+  Inventory2Outlined as Inventory2OutlinedIcon,
+  LocalShippingOutlined as LocalShippingOutlinedIcon,
+  PersonOutline as PersonOutlineIcon,
+  PlaceOutlined as PlaceOutlinedIcon,
+  ScheduleOutlined as ScheduleOutlinedIcon,
+} from "../../../shared/ui/iconos"
 
 import { estaDisponible, leerValorCaja, valorCaja } from "../../../entities/schedule"
 import { COLOR } from "../../../shared/ui/tokens"
@@ -20,19 +41,19 @@ const OPCIONES_TIPO_CAJA = [
 
 const ETIQUETA_SX = {
   color: COLOR.TENUE,
-  fontWeight: 700,
-  letterSpacing: "0.08em",
-  fontSize: "0.68rem",
+  fontWeight: 600,
+  
+  fontSize: "0.72rem",
 }
 
 const BOTON_OSCURO_SX = {
-  bgcolor: COLOR.TINTA,
-  fontWeight: 700,
+  bgcolor: COLOR.ACCION,
+  fontWeight: 600,
   borderRadius: 2,
   px: 3,
   textTransform: "none",
   boxShadow: "none",
-  "&:hover": { bgcolor: COLOR.TINTA_CLARA, boxShadow: "0 6px 16px rgba(15,23,42,0.22)" },
+  "&:hover": { bgcolor: COLOR.ACCION_HOVER, boxShadow: "0 6px 16px rgba(15,23,42,0.22)" },
 }
 
 /**
@@ -49,7 +70,7 @@ function Semaforo({ unidad }) {
         width: 8,
         height: 8,
         borderRadius: "50%",
-        bgcolor: estaDisponible(unidad) ? COLOR.EXITO : COLOR.PELIGRO,
+        bgcolor: estaDisponible(unidad) ? COLOR.EXITO_SOLIDO : COLOR.PELIGRO_SOLIDO,
         flexShrink: 0,
       }}
     />
@@ -130,7 +151,7 @@ export function ModalProgramacion({
           <Typography variant="overline" sx={ETIQUETA_SX}>
             Programación de Viajes
           </Typography>
-          <Typography variant="h6" fontWeight={800} color={COLOR.TINTA} sx={{ mt: -0.25 }}>
+          <Typography variant="h6" fontWeight={650} color={COLOR.TINTA} sx={{ mt: -0.25 }}>
             {editando ? "Editar Viaje Programado" : "Programar Viaje"}
           </Typography>
         </Box>

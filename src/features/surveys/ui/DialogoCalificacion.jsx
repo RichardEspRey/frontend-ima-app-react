@@ -16,8 +16,8 @@ import {
   TableHead,
   TableRow,
   Typography,
-} from "@mui/material"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
+} from "../../../shared/ui/piezas"
+import { ArrowBack as ArrowBackIcon } from "../../../shared/ui/iconos"
 
 import { ejesParaRadar, etiquetaNivel, fechaUtcLocal, usePerfilCalificacion } from "../../../entities/survey"
 import { formatoCalificacion } from "../../../shared/lib/calificacion"

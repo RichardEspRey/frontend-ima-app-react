@@ -1,14 +1,14 @@
 import { useMemo } from 'react';
-import { Box, Typography, Stack } from '@mui/material';
-import { BarChart } from '@mui/x-charts/BarChart';
+import { Box, Typography, Stack } from '../../shared/ui/piezas';
+import { BarChart } from '../../shared/ui/piezas';
 import { COLOR } from '../../shared/ui/tokens';
 import { BloqueEsqueleto } from '../../shared/ui';
 
 const MONTH_LABELS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 const PALETTE = [
-  COLOR.INFO, COLOR.EXITO, COLOR.AVISO, COLOR.PELIGRO, '#7c3aed', '#0891b2',
-  '#db2777', '#65a30d', '#ea580c', '#4f46e5', '#059669', COLOR.PELIGRO,
+  COLOR.INFO, COLOR.EXITO, COLOR.AVISO, COLOR.PELIGRO, 'var(--violet-600)', 'var(--cyan-600)',
+  'var(--pink-600)', 'var(--lime-600)', 'var(--orange-600)', 'var(--indigo-600)', 'var(--emerald-600)', COLOR.PELIGRO,
 ];
 
 const money = (currency) => (v) =>

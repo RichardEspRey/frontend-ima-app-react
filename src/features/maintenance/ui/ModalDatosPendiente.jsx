@@ -1,5 +1,13 @@
 import { useState } from "react"
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@mui/material"
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
+} from "../../../shared/ui/piezas"
 import { COLOR, DIALOG_PAPER_SX, SECTION_LABEL_SX } from "../../../shared/ui"
 import { CamposOperadorFecha } from "./CamposOperadorFecha"
 
@@ -30,7 +38,7 @@ export function ModalDatosPendiente({ reparacion, guardando, onCancelar, onGuard
         <Typography variant="overline" sx={SECTION_LABEL_SX}>
           Reparación pendiente
         </Typography>
-        <Typography variant="h6" fontWeight={800} color={COLOR.TINTA} sx={{ mt: 0.25 }}>
+        <Typography variant="h6" fontWeight={650} color={COLOR.TINTA} sx={{ mt: 0.25 }}>
           Operador y fecha de enviado
         </Typography>
         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>

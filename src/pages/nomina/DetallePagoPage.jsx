@@ -1,8 +1,10 @@
-import { Button, Chip, Container, Grid, Typography } from "@mui/material"
+import { Button, Chip, Container, Grid, Typography } from "../../shared/ui/piezas"
 import { useNavigate, useParams } from "react-router-dom"
-import ArrowBackIcon from "@mui/icons-material/ArrowBack"
-import MonetizationOnIcon from "@mui/icons-material/MonetizationOn"
-import PeopleAltIcon from "@mui/icons-material/PeopleAlt"
+import {
+  ArrowBack as ArrowBackIcon,
+  MonetizationOn as MonetizationOnIcon,
+  PeopleAlt as PeopleAltIcon,
+} from "../../shared/ui/iconos"
 
 import { DataTable, PageHeader, StatCard } from "../../shared/ui"
 import { CHIP_SX, CELL_STRONG_SX, GHOST_BTN_SX, SECTION_LABEL_SX } from "../../shared/ui/estilos"
@@ -92,7 +94,7 @@ export default function DetallePagoPage() {
       render: (d) => (
         <Typography
           variant="body2"
-          fontWeight={800}
+          fontWeight={650}
           color={COLOR.TINTA}
           sx={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}
         >

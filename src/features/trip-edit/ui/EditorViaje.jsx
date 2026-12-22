@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Alert, Box, Container } from "@mui/material"
+import { Alert, Box, Container } from "../../../shared/ui/piezas"
 import { useNavigate, useParams } from "react-router-dom"
 import { format, parseISO } from "date-fns"
 

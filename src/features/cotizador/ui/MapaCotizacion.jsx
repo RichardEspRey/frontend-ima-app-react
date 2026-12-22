@@ -1,4 +1,4 @@
-import { Box, Paper, Stack, Typography } from "@mui/material"
+import { Box, Paper, Stack, Typography } from "../../../shared/ui/piezas"
 import { MapContainer, Marker, Polyline, Popup, TileLayer } from "react-leaflet"
 import "leaflet/dist/leaflet.css"
 
@@ -38,7 +38,7 @@ function Leyenda() {
     <Stack
       direction="row"
       spacing={2.5}
-      sx={{ px: 2.5, py: 1, borderBottom: "1px solid #f0f0f0", flexWrap: "wrap" }}
+      sx={{ px: 2.5, py: 1, borderBottom: "1px solid var(--line)", flexWrap: "wrap" }}
     >
       {LEYENDA.map(({ color, texto }) => (
         <Stack key={texto} direction="row" alignItems="center" spacing={0.8}>
@@ -176,13 +176,13 @@ export function MapaCotizacion({
   if (!conMarco) return mapa
 
   return (
-    <Paper elevation={0} sx={{ flex: "1 1 420px", borderRadius: 2, border: "1px solid #e0e0e0" }}>
-      <Box sx={{ px: 2.5, py: 1.5, borderBottom: "1px solid #e0e0e0" }}>
+    <Paper elevation={0} sx={{ flex: "1 1 420px", borderRadius: 2, border: "1px solid var(--line)" }}>
+      <Box sx={{ px: 2.5, py: 1.5, borderBottom: "1px solid var(--line)" }}>
         <Typography
           variant="subtitle2"
-          fontWeight={700}
+          fontWeight={600}
           color="text.secondary"
-          sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}
+          sx={{ letterSpacing: 0.5 }}
         >
           Mapa de Ruta
         </Typography>

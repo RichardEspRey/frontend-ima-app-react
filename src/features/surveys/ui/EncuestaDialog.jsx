@@ -12,8 +12,8 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline"
+} from "../../../shared/ui/piezas"
+import { PersonOutline as PersonOutlineIcon } from "../../../shared/ui/iconos"
 
 import {
   armarEnvios,
@@ -49,7 +49,7 @@ function OpcionesPregunta({ opciones, valor, onElegir }) {
       valor={valor}
       onChange={onElegir}
       opciones={opciones.map((o) => ({ valor: o.id, etiqueta: o.etiqueta }))}
-      sx={{ flexWrap: "wrap", "& .MuiToggleButton-root": { px: 1.75 } }}
+      sx={{ flexWrap: "wrap", "& .ImaToggleButton-root": { px: 1.75 } }}
     />
   )
 }
@@ -92,7 +92,7 @@ function Contenido({ encuestas, contextoId, titulo, textoConfirmar, onCancelar, 
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
                   <PersonOutlineIcon sx={{ color: COLOR.APAGADO }} />
                   <Box>
-                    <Typography fontWeight={700} color={COLOR.TINTA}>
+                    <Typography fontWeight={600} color={COLOR.TINTA}>
                       {sujeto.nombre}
                     </Typography>
                     <Typography variant="caption" color={COLOR.APAGADO}>
@@ -106,9 +106,9 @@ function Contenido({ encuestas, contextoId, titulo, textoConfirmar, onCancelar, 
                     <Box key={pregunta.id}>
                       <Typography
                         variant="caption"
-                        fontWeight={700}
+                        fontWeight={600}
                         color={COLOR.APAGADO}
-                        sx={{ textTransform: "uppercase", letterSpacing: "0.06em" }}
+                        sx={{ }}
                       >
                         {pregunta.categoria}
                       </Typography>

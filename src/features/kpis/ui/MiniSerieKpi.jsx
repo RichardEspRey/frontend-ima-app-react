@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Box } from '../../../shared/ui/piezas';
 import { mesesConEstado } from '../../../entities/kpi';
 import { COLORES_ESTADO_KPI } from './coloresKpi';
 

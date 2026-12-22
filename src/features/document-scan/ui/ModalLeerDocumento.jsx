@@ -16,9 +16,8 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import CloudUploadIcon from "@mui/icons-material/CloudUpload"
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore"
+} from "../../../shared/ui/piezas"
+import { CloudUpload as CloudUploadIcon, ExpandMore as ExpandMoreIcon } from "../../../shared/ui/iconos"
 
 import { COLOR } from "../../../shared/ui"
 import { LADO_ESCANEO, camposPropuestos, paradaDelLado, valoresMarcados } from "../model/coincidencia"

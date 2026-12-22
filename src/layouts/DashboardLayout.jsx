@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Box } from '@mui/material';
+import { Box } from '../shared/ui/piezas';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../store/useAuthStore';
 import { useAvisoDeNotificaciones } from '../features/notifications';
-import { COLOR } from '../shared/ui/tokens';
 import { ENTRADA_PANTALLA_SX, ErrorBoundary } from '../shared/ui';
 import { sondear } from '../shared/lib/sondeo';
 
@@ -61,36 +60,22 @@ const DashboardLayout = () => {
   }, [refrescarSiHaceRato]);
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        height: '100vh',
-        bgcolor: COLOR.LIENZO,
-        overflow: 'hidden',
-        fontFamily: '"Roboto", "Segoe UI", Arial, sans-serif'
-      }}
-    >
+    <div className="flex h-screen overflow-hidden bg-bg">
       <Sidebar />
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div className="flex min-w-0 flex-1 flex-col">
         <Header />
         <Box
+          component="main"
           key={pathname}
-          sx={{
-            flex: 1,
-            overflowY: 'auto',
-            p: { xs: 2, md: 4 },
-            '&::-webkit-scrollbar': { width: '8px' },
-            '&::-webkit-scrollbar-thumb': { bgcolor: COLOR.BORDE_FUERTE, borderRadius: '4px' },
-            '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
-            ...ENTRADA_PANTALLA_SX,
-          }}
+          className="flex-1 overflow-y-auto px-4 py-5 lg:px-7 lg:py-6"
+          sx={ENTRADA_PANTALLA_SX}
         >
           <ErrorBoundary clave={pathname}>
             <Outlet />
           </ErrorBoundary>
         </Box>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };
 

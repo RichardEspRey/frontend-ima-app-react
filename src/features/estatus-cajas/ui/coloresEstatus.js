@@ -1,12 +1,12 @@
 import { OBSERVACION_CAJA, UBICACION_CAJA } from "../../../entities/trailer"
 
-const AZUL = { fondo: "#dbeafe", texto: "#1e40af", punto: "#3b82f6" }
-const ROJO = { fondo: "#fee2e2", texto: "#991b1b", punto: "#ef4444" }
-const VERDE = { fondo: "#dcfce7", texto: "#166534", punto: "#22c55e" }
-const CELESTE = { fondo: "#cffafe", texto: "#155e75", punto: "#06b6d4" }
-const CAFE = { fondo: "#efe4d8", texto: "#7c4a2d", punto: "#8b5a3c" }
-const AMARILLO = { fondo: "#fef9c3", texto: "#854d0e", punto: "#eab308" }
-const MORADO = { fondo: "#f3e8ff", texto: "#6b21a8", punto: "#a855f7" }
+const AZUL = { fondo: "var(--blue-100)", texto: "var(--blue-800)", punto: "var(--blue-500)" }
+const ROJO = { fondo: "var(--red-100)", texto: "var(--red-800)", punto: "var(--red-500)" }
+const VERDE = { fondo: "var(--green-100)", texto: "var(--green-800)", punto: "var(--green-500)" }
+const CELESTE = { fondo: "var(--cyan-100)", texto: "var(--cyan-800)", punto: "var(--cyan-500)" }
+const CAFE = { fondo: "var(--c-efe4d8)", texto: "var(--c-7c4a2d)", punto: "var(--c-8b5a3c)" }
+const AMARILLO = { fondo: "var(--yellow-100)", texto: "var(--yellow-800)", punto: "var(--yellow-500)" }
+const MORADO = { fondo: "var(--purple-100)", texto: "var(--purple-800)", punto: "var(--purple-500)" }
 
 /**
  * El color de cada ubicación y cada observación, como los pidió operaciones.

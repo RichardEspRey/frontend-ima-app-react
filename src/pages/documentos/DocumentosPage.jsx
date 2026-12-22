@@ -1,11 +1,23 @@
 import { useState } from 'react';
-import { Box, Typography, Button, Grid, Stack, CircularProgress, Chip, Divider, Zoom } from '@mui/material'; 
+import {
+  Box,
+  Typography,
+  Button,
+  Grid,
+  Stack,
+  CircularProgress,
+  Chip,
+  Divider,
+  Zoom,
+} from '../../shared/ui/piezas'; 
 
-import AddIcon from '@mui/icons-material/Add';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import {
+  Add as AddIcon,
+  CheckCircle as CheckCircleIcon,
+  ErrorOutline as ErrorOutlineIcon,
+  WarningAmber as WarningAmberIcon,
+  HelpOutline as HelpOutlineIcon,
+} from '../../shared/ui/iconos';
 
 import { notify, EstadoError, aTextoFecha } from '../../shared/ui';
 
@@ -28,7 +40,7 @@ const TEMA_POR_ESTADO = {
   [ESTADO_DOCUMENTO.SIN_CAPTURAR]: { status: 'Faltante', color: COLOR.APAGADO, bg: COLOR.LIENZO, border: COLOR.BORDE },
   [ESTADO_DOCUMENTO.VENCIDO]:      { status: 'Vencido', color: COLOR.PELIGRO, bg: COLOR.PELIGRO_FONDO, border: COLOR.PELIGRO_BORDE },
   [ESTADO_DOCUMENTO.POR_VENCER]:   { status: 'Por Vencer', color: COLOR.AVISO, bg: COLOR.AVISO_FONDO, border: COLOR.AVISO_BORDE },
-  [ESTADO_DOCUMENTO.VIGENTE]:      { status: 'Vigente', color: COLOR.EXITO, bg: COLOR.EXITO_FONDO, border: '#6ee7b7' },
+  [ESTADO_DOCUMENTO.VIGENTE]:      { status: 'Vigente', color: COLOR.EXITO, bg: COLOR.EXITO_FONDO, border: 'var(--emerald-300)' },
 };
 
 const ICONO_POR_ESTADO = {
@@ -152,18 +164,18 @@ const DocumentosPage = () => {
     <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: COLOR.LIENZO }}>
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} spacing={2} sx={{ mb: 5 }}>
           <Box>
-            <Typography variant="h4" fontWeight={800} color={COLOR.TINTA} letterSpacing="-0.02em">Centro de Documentos</Typography>
+            <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">Centro de Documentos</Typography>
             <Typography variant="subtitle1" color={COLOR.APAGADO}>Gestión dinámica de requisitos operativos y corporativos.</Typography>
           </Box>
-          <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => setOpenConfigModal(true)} sx={{ bgcolor: COLOR.TINTA, '&:hover': { bgcolor: COLOR.TEXTO }, borderRadius: 2, fontWeight: 600, px: 3, py: 1 }}>
+          <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => setOpenConfigModal(true)} sx={{ bgcolor: COLOR.ACCION, '&:hover': { bgcolor: COLOR.ACCION_HOVER }, borderRadius: 2, fontWeight: 600, px: 3, py: 1 }}>
             Nuevo Requisito
           </Button>
       </Stack>
       
       <Stack spacing={5}>
           <Box>
-              <Typography variant="h6" fontWeight={700} color={COLOR.TINTA_CLARA} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  Requisitos USA <Chip label={usaReqs.length} size="small" sx={{ bgcolor: COLOR.BORDE, fontWeight: 700 }} />
+              <Typography variant="h6" fontWeight={600} color={COLOR.TINTA_CLARA} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  Requisitos USA <Chip label={usaReqs.length} size="small" sx={{ bgcolor: COLOR.BORDE, fontWeight: 600 }} />
               </Typography>
               <Grid container spacing={3}>
                   {usaReqs.map((req, i) => (
@@ -180,8 +192,8 @@ const DocumentosPage = () => {
           <Divider sx={{ borderStyle: 'dashed', borderColor: COLOR.BORDE_FUERTE }} />
 
           <Box>
-              <Typography variant="h6" fontWeight={700} color={COLOR.TINTA_CLARA} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  Requisitos MEX <Chip label={mexReqs.length} size="small" sx={{ bgcolor: COLOR.BORDE, fontWeight: 700 }} />
+              <Typography variant="h6" fontWeight={600} color={COLOR.TINTA_CLARA} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  Requisitos MEX <Chip label={mexReqs.length} size="small" sx={{ bgcolor: COLOR.BORDE, fontWeight: 600 }} />
               </Typography>
               <Grid container spacing={3}>
                   {mexReqs.map((req, i) => (

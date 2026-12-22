@@ -7,8 +7,8 @@ import {
   DialogTitle,
   Stack,
   Typography,
-} from "@mui/material"
-import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined"
+} from "../../../shared/ui/piezas"
+import { CloudUploadOutlined as CloudUploadOutlinedIcon } from "../../../shared/ui/iconos"
 
 import { archivoDelEvento } from "../../../shared/security"
 import { CampoFecha, COLOR, aTextoFecha } from "../../../shared/ui"
@@ -49,11 +49,11 @@ export function ModalFianza({ caja, guardando = false, onCancelar, onConfirmar }
       <DialogTitle sx={{ pb: 1 }}>
         <Typography
           variant="overline"
-          sx={{ color: COLOR.TENUE, fontWeight: 700, letterSpacing: "0.08em" }}
+          sx={{ color: COLOR.TENUE, fontWeight: 600, }}
         >
           Expediente de la caja
         </Typography>
-        <Typography variant="h6" fontWeight={800} color={COLOR.TINTA} sx={{ mt: 0.25 }}>
+        <Typography variant="h6" fontWeight={650} color={COLOR.TINTA} sx={{ mt: 0.25 }}>
           Fianza de la caja {caja?.no_caja}
         </Typography>
       </DialogTitle>

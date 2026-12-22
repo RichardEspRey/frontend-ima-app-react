@@ -10,7 +10,7 @@ import {
   TablePagination,
   TableSortLabel,
   Typography,
-} from "@mui/material"
+} from "./piezas"
 import { ordenarPor, siguienteOrden } from "../lib/orden"
 import { FilasEsqueleto } from "./carga"
 import {

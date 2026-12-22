@@ -1,4 +1,4 @@
-import { Paper, Stack, Box, Typography, Divider } from '@mui/material';
+import { Paper, Stack, Box, Typography, Divider } from '../shared/ui/piezas';
 import { STATUS_OPTIONS } from '../constants/finances';
 
 const money = (v) =>
@@ -26,7 +26,7 @@ const SummaryCard = ({ title, data, color, label }) => (
         }}
     >
         <Stack direction="row" justifyContent="space-between" alignItems="baseline">
-            <Typography variant="h4" fontWeight={700} sx={{ color: color, mb: 0.5 }}>
+            <Typography variant="h4" fontWeight={600} sx={{ color: color, mb: 0.5 }}>
                 {data.count || 0}
             </Typography>
             <Typography variant="h6" fontWeight={600} sx={{ color: 'text.primary' }}>
@@ -34,7 +34,7 @@ const SummaryCard = ({ title, data, color, label }) => (
             </Typography>
         </Stack>
         
-        <Typography variant="subtitle2" fontWeight={700} color="text.primary">
+        <Typography variant="subtitle2" fontWeight={600} color="text.primary">
             {title}
         </Typography>
         <Typography variant="caption" color="text.secondary">

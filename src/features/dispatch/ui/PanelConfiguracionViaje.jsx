@@ -9,12 +9,14 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday"
-import GroupIcon from "@mui/icons-material/Group"
-import LanguageIcon from "@mui/icons-material/Language"
-import LocalShippingIcon from "@mui/icons-material/LocalShipping"
-import NumbersIcon from "@mui/icons-material/Numbers"
+} from "../../../shared/ui/piezas"
+import {
+  CalendarToday as CalendarTodayIcon,
+  Group as GroupIcon,
+  Language as LanguageIcon,
+  LocalShipping as LocalShippingIcon,
+  Numbers as NumbersIcon,
+} from "../../../shared/ui/iconos"
 
 import {
   PAIS,
@@ -79,7 +81,7 @@ export function PanelConfiguracionViaje({
     <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 3 }}>
       <Typography
         variant="h6"
-        fontWeight={700}
+        fontWeight={600}
         gutterBottom
         sx={{ display: "flex", alignItems: "center", gap: 1 }}
       >

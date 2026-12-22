@@ -1,15 +1,30 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-    Box, Paper, Typography, Grid, Stack, TextField, Button, 
-    CircularProgress, IconButton, Divider, Dialog, DialogTitle, 
-    DialogContent, DialogActions, Chip, Tooltip
-} from '@mui/material'; 
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import AddIcon from '@mui/icons-material/Add';
-import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
-import SaveIcon from '@mui/icons-material/Save';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import CloseIcon from '@mui/icons-material/Close';
+import {
+  Box,
+  Paper,
+  Typography,
+  Grid,
+  Stack,
+  TextField,
+  Button,
+  CircularProgress,
+  IconButton,
+  Divider,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Chip,
+  Tooltip,
+} from '../../../shared/ui/piezas'; 
+import {
+  DeleteOutline as DeleteOutlineIcon,
+  Add as AddIcon,
+  ReceiptLongOutlined as ReceiptLongOutlinedIcon,
+  Save as SaveIcon,
+  AttachFile as AttachFileIcon,
+  Close as CloseIcon,
+} from '../../../shared/ui/iconos';
 
 import ModalArchivo from '../../../components/ModalArchivo';
 
@@ -235,10 +250,10 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             <DialogTitle sx={{ bgcolor: COLOR.BLANCO, borderBottom: `1px solid ${COLOR.BORDE}`, px: { xs: 2, md: 4 }, py: 2.5 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                     <Box>
-                        <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, letterSpacing: '0.12em', fontSize: '0.7rem', lineHeight: 1 }}>
+                        <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, fontSize: '0.7rem', lineHeight: 1 }}>
                             Gastos · Nuevo
                         </Typography>
-                        <Typography variant="h5" fontWeight={800} color={COLOR.TINTA} letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
+                        <Typography variant="h5" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
                             Nuevo Gasto
                         </Typography>
                         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
@@ -433,7 +448,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                                             onClick={() => handleRemoveDetail(detail.id)}
                                                             sx={{
                                                                 color: COLOR.PELIGRO, border: `1px solid ${COLOR.PELIGRO_BORDE}`, borderRadius: 1.5,
-                                                                '&:hover': { bgcolor: COLOR.PELIGRO, color: COLOR.BLANCO, borderColor: COLOR.PELIGRO },
+                                                                '&:hover': { bgcolor: COLOR.PELIGRO_SOLIDO, color: COLOR.SOBRE_COLOR, borderColor: COLOR.PELIGRO },
                                                             }}
                                                         >
                                                             <DeleteOutlineIcon fontSize="small" />
@@ -478,10 +493,10 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
 
                             <Divider sx={{ my: 2, borderColor: COLOR.RELLENO }} />
 
-                            <Typography variant="caption" sx={{ color: COLOR.TENUE, fontWeight: 700, letterSpacing: '0.06em' }}>
+                            <Typography variant="caption" sx={{ color: COLOR.TENUE, fontWeight: 600, }}>
                                 TOTAL (USD)
                             </Typography>
-                            <Typography variant="h4" fontWeight={800} color={COLOR.TINTA} letterSpacing="-0.02em">
+                            <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">
                                 {money(totalAmount)}
                             </Typography>
 
@@ -492,7 +507,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                 <Chip
                                     size="small"
                                     label={expenseDetails.length}
-                                    sx={{ height: 18, fontSize: '0.68rem', fontWeight: 700, bgcolor: COLOR.BORDE, color: COLOR.TEXTO_SUAVE }}
+                                    sx={{ height: 18, fontSize: '0.72rem', fontWeight: 600, bgcolor: COLOR.BORDE, color: COLOR.TEXTO_SUAVE }}
                                 />
                             </Stack>
 
@@ -562,7 +577,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                     variant="contained"
                     onClick={handleSaveExpense}
                     disabled={saving}
-                    startIcon={saving ? <CircularProgress size={18} sx={{ color: COLOR.BLANCO }}/> : <SaveIcon/>}
+                    startIcon={saving ? <CircularProgress size={18} sx={{ color: COLOR.SOBRE_COLOR }}/> : <SaveIcon/>}
                     sx={DARK_BTN_SX}
                 >
                     {saving ? 'Guardando…' : 'Guardar Gasto'}

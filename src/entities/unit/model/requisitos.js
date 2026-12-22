@@ -32,8 +32,8 @@ export const DIAS_AVISO_VENCIMIENTO = 30
  * @enum {string}
  */
 export const COLOR_CATEGORIA = {
-  USA: "#1976d2",
-  MEX: "#388e3c",
+  USA: "var(--marca-texto)",
+  MEX: "var(--c-388e3c)",
 }
 
 /**
@@ -42,7 +42,7 @@ export const COLOR_CATEGORIA = {
  * @param {string} categoria La categoría del requisito.
  * @returns {string} Su color, o el ámbar de "Otros".
  */
-export const colorCategoria = (categoria) => COLOR_CATEGORIA[categoria] ?? "#f59e0b"
+export const colorCategoria = (categoria) => COLOR_CATEGORIA[categoria] ?? "var(--amber-500)"
 
 /**
  * Un requisito del expediente: qué documento se le pide a una unidad.

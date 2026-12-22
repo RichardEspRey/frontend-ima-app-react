@@ -1,5 +1,14 @@
-import { Box, Button, CircularProgress, InputAdornment, Paper, Stack, TextField, Typography } from "@mui/material"
-import SearchIcon from "@mui/icons-material/Search"
+import {
+  Box,
+  Button,
+  CircularProgress,
+  InputAdornment,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+} from "../../../shared/ui/piezas"
+import { Search as SearchIcon } from "../../../shared/ui/iconos"
 
 import { MODO_PING } from "../../../entities/tracking"
 import { COLOR_PUNTO_1, COLOR_PUNTO_2 } from "./iconos"
@@ -34,13 +43,13 @@ function FilaPunto({ numero, color, nombre }) {
           justifyContent: "center",
           color: "white",
           fontSize: 12,
-          fontWeight: "bold",
+          fontWeight: 650,
           flexShrink: 0,
         }}
       >
         {numero}
       </Box>
-      <Typography variant="caption" color="#333">
+      <Typography variant="caption" color="var(--fg)">
         {nombre}
       </Typography>
     </Stack>
@@ -85,8 +94,8 @@ export function TrazadorRuta({
   onLimpiar,
 }) {
   return (
-    <Box sx={{ p: 1.5, bgcolor: "#f0f4ff", borderBottom: `2px solid ${COLOR_PUNTO_1}` }}>
-      <Typography variant="subtitle2" fontWeight={700} color={COLOR_PUNTO_1} mb={1}>
+    <Box sx={{ p: 1.5, bgcolor: "var(--surface-3)", borderBottom: `2px solid ${COLOR_PUNTO_1}` }}>
+      <Typography variant="subtitle2" fontWeight={600} color={COLOR_PUNTO_1} mb={1}>
         Trazador de ruta
       </Typography>
 
@@ -111,11 +120,11 @@ export function TrazadorRuta({
                   minWidth: 0,
                   px: 0.5,
                   fontSize: "11px",
-                  fontWeight: 700,
+                  fontWeight: 600,
                   textTransform: "none",
-                  bgcolor: modo === opcion.modo ? COLOR_PUNTO_1 : "#e8eaf6",
+                  bgcolor: modo === opcion.modo ? COLOR_PUNTO_1 : "var(--surface-4)",
                   color: modo === opcion.modo ? "white" : COLOR_PUNTO_1,
-                  "&:hover": { bgcolor: modo === opcion.modo ? COLOR_PUNTO_1 : "#dfe3f5" },
+                  "&:hover": { bgcolor: modo === opcion.modo ? COLOR_PUNTO_1 : "var(--c-dfe3f5)" },
                 }}
               >
                 {modo === opcion.modo ? opcion.activo : opcion.texto}
@@ -144,7 +153,7 @@ export function TrazadorRuta({
                     </InputAdornment>
                   ) : null,
                 }}
-                sx={{ bgcolor: "white", borderRadius: 1 }}
+                sx={{ bgcolor: "var(--surface)", borderRadius: 1 }}
               />
 
               {resultados.length > 0 && (
@@ -171,7 +180,7 @@ export function TrazadorRuta({
                         py: 0.75,
                         cursor: "pointer",
                         borderBottom: `1px solid ${COLOR.RELLENO}`,
-                        "&:hover": { bgcolor: "#eef5ff" },
+                        "&:hover": { bgcolor: "var(--surface-3)" },
                         "&:last-child": { borderBottom: "none" },
                       }}
                     >
@@ -180,7 +189,7 @@ export function TrazadorRuta({
                         display="block"
                         color={COLOR.TINTA_CLARA}
                         fontWeight={600}
-                        sx={{ lineHeight: 1.3, fontSize: "0.68rem" }}
+                        sx={{ lineHeight: 1.3, fontSize: "0.72rem" }}
                       >
                         {lugar.display_name}
                       </Typography>
@@ -202,12 +211,12 @@ export function TrazadorRuta({
             mt: 0.75,
             py: 1,
             fontSize: "13px",
-            fontWeight: 700,
+            fontWeight: 600,
             textTransform: "none",
             bgcolor: "#3cb44b",
             color: "white",
             "&:hover": { bgcolor: "#34a041" },
-            "&.Mui-disabled": { bgcolor: "#aaa", color: "white" },
+            "&.Ima-disabled": { bgcolor: "var(--fg-subtle)", color: "white" },
           }}
         >
           {trazando ? "Trazando…" : "Trazar ruta"}
@@ -215,8 +224,8 @@ export function TrazadorRuta({
       )}
 
       {resumen && (
-        <Box sx={{ mt: 1, p: 1.5, bgcolor: "white", borderRadius: 1, border: "1px solid #c5cae9" }}>
-          <Typography variant="caption" fontWeight={700} display="block" mb={0.5}>
+        <Box sx={{ mt: 1, p: 1.5, bgcolor: "var(--surface)", borderRadius: 1, border: "1px solid var(--c-c5cae9)" }}>
+          <Typography variant="caption" fontWeight={600} display="block" mb={0.5}>
             Resumen de ruta
           </Typography>
           <Typography variant="caption" display="block">
@@ -233,8 +242,8 @@ export function TrazadorRuta({
         onClick={onLimpiar}
         sx={{
           mt: 1,
-          color: "#999",
-          border: "1px solid #ddd",
+          color: "var(--fg-subtle)",
+          border: "1px solid var(--line-strong)",
           textTransform: "none",
           fontSize: "12px",
         }}

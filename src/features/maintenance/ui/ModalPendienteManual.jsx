@@ -9,7 +9,7 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
+} from "../../../shared/ui/piezas"
 import { UNIDAD } from "../../../entities/maintenance-point"
 import { useCamionesActivosCompletos } from "../../../entities/truck"
 import { useCajasActivasCompletas } from "../../../entities/trailer"
@@ -70,7 +70,7 @@ export function ModalPendienteManual({ unidadTipo: tipoInicial, guardando, onCan
         <Typography variant="overline" sx={SECTION_LABEL_SX}>
           Mantenimiento
         </Typography>
-        <Typography variant="h6" fontWeight={800} color={COLOR.TINTA} sx={{ mt: 0.25 }}>
+        <Typography variant="h6" fontWeight={650} color={COLOR.TINTA} sx={{ mt: 0.25 }}>
           Levantar reparación pendiente
         </Typography>
         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>

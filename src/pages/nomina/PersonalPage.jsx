@@ -1,12 +1,23 @@
 import React, { useState } from 'react';
 import {
-    Container, Button, IconButton, Dialog, DialogTitle, DialogContent, TextField,
-    MenuItem, DialogActions, Chip, Grid
-} from '@mui/material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import AddIcon from '@mui/icons-material/Add';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+  Container,
+  Button,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  TextField,
+  MenuItem,
+  DialogActions,
+  Chip,
+  Grid,
+} from '../../shared/ui/piezas';
+import {
+  EditOutlined as EditOutlinedIcon,
+  DeleteOutline as DeleteOutlineIcon,
+  Add as AddIcon,
+  ArrowBack as ArrowBackIcon,
+} from '../../shared/ui/iconos';
 import { useNavigate } from 'react-router-dom';
 import { DataTable, PageHeader, notify } from '../../shared/ui';
 import {
@@ -24,8 +35,8 @@ import { COLOR } from '../../shared/ui/tokens';
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` };
 
 const BORRAR_BTN_SX = {
-    ...ICON_BTN_SX, borderRadius: 2, color: COLOR.PELIGRO, borderColor: '#fecaca',
-    '&:hover': { bgcolor: '#fef2f2', borderColor: '#fca5a5' },
+    ...ICON_BTN_SX, borderRadius: 2, color: COLOR.PELIGRO, borderColor: 'var(--red-200)',
+    '&:hover': { bgcolor: 'var(--red-50)', borderColor: 'var(--red-300)' },
 };
 
 const FORMULARIO_VACIO = { id: null, nombre: '', puesto: '', sueldo: '', frecuencia_pago: 'Semanal', tipo_nomina: 'MX' };
@@ -81,7 +92,7 @@ export default function PersonalAdmin() {
         {
             id: 'sueldo', label: 'Sueldo', ordenable: true, align: 'right',
             render: (e) => `$${e.sueldo.toLocaleString('en-US', { minimumFractionDigits: 2 })}`,
-            sx: { fontWeight: 700, color: COLOR.TINTA, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+            sx: { fontWeight: 600, color: COLOR.TINTA, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
         },
         {
             id: 'frecuencia_pago', label: 'Frecuencia', ordenable: true,

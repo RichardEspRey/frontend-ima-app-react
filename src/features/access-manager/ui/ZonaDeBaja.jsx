@@ -1,9 +1,18 @@
 import { useState } from "react"
 import {
-  Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography,
-} from "@mui/material"
-import PersonOffIcon from "@mui/icons-material/PersonOff"
-import PersonAddIcon from "@mui/icons-material/PersonAddAlt1"
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  TextField,
+  Typography,
+} from "../../../shared/ui/piezas"
+import { PersonOff as PersonOffIcon, PersonAddAlt1 as PersonAddIcon } from "../../../shared/ui/iconos"
 import {
   MINIMO_MOTIVO, esAdmin, estaActivo, motivoParaNoDarDeBaja, motivoParaNoReactivar, motivoValido, textoDeBaja,
 } from "../../../entities/user"
@@ -69,7 +78,7 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
       {activo ? (
         <Stack spacing={1.5}>
           <Box>
-            <Typography variant="subtitle2" fontWeight={800} color={COLOR.PELIGRO}>Dar de baja</Typography>
+            <Typography variant="subtitle2" fontWeight={650} color={COLOR.PELIGRO}>Dar de baja</Typography>
             <Typography variant="caption" color={COLOR.TEXTO_SUAVE}>
               Para quien ya no trabaja en IMA. No podrá entrar a la app de escritorio ni a la móvil, y si tiene la
               sesión abierta se le cierra. Sus gastos, viajes y la bitácora se conservan, y se puede reactivar.
@@ -82,7 +91,7 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
             startIcon={<PersonOffIcon />}
             disabled={Boolean(bloqueo)}
             onClick={() => setAbierto(true)}
-            sx={{ fontWeight: 700, borderRadius: 2, textTransform: "none", alignSelf: "flex-start" }}
+            sx={{ fontWeight: 600, borderRadius: 2, textTransform: "none", alignSelf: "flex-start" }}
           >
             Dar de baja
           </Button>
@@ -90,7 +99,7 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
       ) : (
         <Stack spacing={1.5}>
           <Alert severity="warning" sx={{ borderRadius: 2 }}>
-            <Typography variant="body2" fontWeight={700}>{textoDeBaja(usuario)}</Typography>
+            <Typography variant="body2" fontWeight={600}>{textoDeBaja(usuario)}</Typography>
             {usuario.baja_motivo ? <Typography variant="caption">Motivo: {usuario.baja_motivo}</Typography> : null}
           </Alert>
           {bloqueo ? <Typography variant="caption" color={COLOR.APAGADO}>{bloqueo}</Typography> : null}
@@ -107,7 +116,7 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
       )}
 
       <Dialog open={abierto} onClose={cerrar} maxWidth="xs" fullWidth>
-        <DialogTitle sx={{ fontWeight: 800 }}>¿Dar de baja a {usuario.name}?</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 650 }}>¿Dar de baja a {usuario.name}?</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             Ya no podrá iniciar sesión. Sus permisos se guardan por si se reactiva.
@@ -125,7 +134,7 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
           />
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={cerrar} color="inherit" disabled={guardando} sx={{ textTransform: "none", fontWeight: 700 }}>
+          <Button onClick={cerrar} color="inherit" disabled={guardando} sx={{ textTransform: "none", fontWeight: 600 }}>
             Cancelar
           </Button>
           <Button
@@ -134,7 +143,7 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
             onClick={confirmarBaja}
             disabled={!motivoValido(motivo) || guardando}
             startIcon={guardando ? <CircularProgress size={16} color="inherit" /> : <PersonOffIcon />}
-            sx={{ textTransform: "none", fontWeight: 700 }}
+            sx={{ textTransform: "none", fontWeight: 600 }}
           >
             Dar de baja
           </Button>

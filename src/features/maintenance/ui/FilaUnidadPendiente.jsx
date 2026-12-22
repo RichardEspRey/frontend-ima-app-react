@@ -10,10 +10,12 @@ import {
   TableRow,
   Tooltip,
   Typography,
-} from "@mui/material"
-import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined"
-import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined"
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined"
+} from "../../../shared/ui/piezas"
+import {
+  BuildOutlined as BuildOutlinedIcon,
+  BlockOutlined as BlockOutlinedIcon,
+  EditOutlined as EditOutlinedIcon,
+} from "../../../shared/ui/iconos"
 import {
   ESTATUS_PUNTO,
   ETIQUETA_ESTATUS,
@@ -23,7 +25,7 @@ import {
 import { COLOR, aFecha } from "../../../shared/ui"
 import { soloFecha } from "../../../shared/lib/formato"
 
-const BOTON_SX = { textTransform: "none", fontWeight: 700, borderRadius: 2 }
+const BOTON_SX = { textTransform: "none", fontWeight: 600, borderRadius: 2 }
 
 /**
  * Una reparación pendiente, con su rubro, de dónde salió, el operador y la
@@ -68,8 +70,8 @@ function Reparacion({ reparacion, indice, marcada, onAlternar, onEditar }) {
             sx={{
               ml: 1,
               height: 18,
-              fontSize: "0.65rem",
-              fontWeight: 700,
+              fontSize: "0.72rem",
+              fontWeight: 600,
               bgcolor: COLOR.PELIGRO_FONDO,
               color: COLOR.PELIGRO,
             }}
@@ -82,7 +84,7 @@ function Reparacion({ reparacion, indice, marcada, onAlternar, onEditar }) {
             sx={{
               ml: 1,
               height: 18,
-              fontSize: "0.65rem",
+              fontSize: "0.72rem",
               bgcolor: COLOR.RELLENO,
               color: COLOR.TEXTO_SUAVE,
             }}
@@ -95,7 +97,7 @@ function Reparacion({ reparacion, indice, marcada, onAlternar, onEditar }) {
             sx={{
               ml: 0.5,
               height: 18,
-              fontSize: "0.65rem",
+              fontSize: "0.72rem",
               bgcolor: COLOR.INFO_FONDO,
               color: COLOR.INFO,
             }}
@@ -144,7 +146,7 @@ export function FilaUnidadPendiente({ unidad, panel }) {
   return (
     <TableRow hover>
       <TableCell sx={{ verticalAlign: "top" }}>
-        <Typography fontWeight={800} color={COLOR.TINTA}>
+        <Typography fontWeight={650} color={COLOR.TINTA}>
           {unidad.etiqueta}
         </Typography>
         <Typography variant="caption" color={COLOR.APAGADO}>
@@ -165,7 +167,7 @@ export function FilaUnidadPendiente({ unidad, panel }) {
             />
           }
           label={
-            <Typography variant="caption" fontWeight={700} color={COLOR.TEXTO_SUAVE}>
+            <Typography variant="caption" fontWeight={600} color={COLOR.TEXTO_SUAVE}>
               Seleccionar todo
             </Typography>
           }

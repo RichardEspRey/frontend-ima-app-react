@@ -1,13 +1,30 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import {
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-  TextField, Box, Typography, Stack, Button, Collapse, TableSortLabel, Autocomplete,
-  Switch, FormControlLabel, Tooltip
-} from '@mui/material';
-import InsertChartOutlinedIcon from '@mui/icons-material/InsertChartOutlined';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import FilterAltOffOutlinedIcon from '@mui/icons-material/FilterAltOffOutlined';
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  TextField,
+  Box,
+  Typography,
+  Stack,
+  Button,
+  Collapse,
+  TableSortLabel,
+  Autocomplete,
+  Switch,
+  FormControlLabel,
+  Tooltip,
+} from '../../shared/ui/piezas';
+import {
+  InsertChartOutlined as InsertChartOutlinedIcon,
+  ExpandLess as ExpandLessIcon,
+  ExpandMore as ExpandMoreIcon,
+  FilterAltOffOutlined as FilterAltOffOutlinedIcon,
+} from '../../shared/ui/iconos';
 
 import { MargenRow } from '../../components/MargenRow'; 
 import { COLOR } from '../../shared/ui/tokens';
@@ -177,7 +194,7 @@ const MargenPage = () => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 1 }}>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 1 }}>
         Reporte de Margen de Utilidad
       </Typography>
 
@@ -236,7 +253,7 @@ const MargenPage = () => {
           startIcon={<InsertChartOutlinedIcon />}
           endIcon={graficasAbiertas ? <ExpandLessIcon /> : <ExpandMoreIcon />}
           onClick={() => setGraficasAbiertas((abiertas) => !abiertas)}
-          sx={{ bgcolor: 'white', borderColor: COLOR.BORDE_FUERTE, color: COLOR.TEXTO, fontWeight: 600, textTransform: 'none' }}
+          sx={{ bgcolor: 'var(--surface)', borderColor: COLOR.BORDE_FUERTE, color: COLOR.TEXTO, fontWeight: 600, textTransform: 'none' }}
         >
           Gráficas de Margen
         </Button>
@@ -261,7 +278,7 @@ const MargenPage = () => {
                 {encabezadoMonto('diesel', 'Costo Diesel')}
                 {encabezadoMonto('driver_pay', 'Pago Driver')}
                 <TableCell sx={{ fontWeight: 600, textAlign: 'center' }}>Estatus</TableCell>
-                {encabezadoMonto('totalMargin', 'Margen Total (USD)', { fontWeight: 700, bgcolor: COLOR.RELLENO })}
+                {encabezadoMonto('totalMargin', 'Margen Total (USD)', { fontWeight: 600, bgcolor: COLOR.RELLENO })}
               </TableRow>
             </TableHead>
 

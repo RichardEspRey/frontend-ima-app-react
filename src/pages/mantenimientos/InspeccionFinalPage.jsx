@@ -1,5 +1,18 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Button, Box, Typography, CircularProgress, Stack } from '@mui/material';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Button,
+  Box,
+  Typography,
+  CircularProgress,
+  Stack,
+} from '../../shared/ui/piezas';
 
 import { InspeccionRow } from '../../components/InspeccionRow'; 
 import { Pestanas, Selector, usePaginacion, Paginacion, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, notify } from '../../shared/ui';
@@ -177,7 +190,7 @@ const InspeccionFinalPage = () => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Inspecciones de Camiones
       </Typography>
 

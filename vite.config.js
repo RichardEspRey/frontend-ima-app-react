@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 // Content-Security-Policy del build empaquetado. Electron avisa en consola cuando
 // no hay ninguna, y con razón: sin CSP, cualquier inyección de contenido en el
@@ -14,7 +15,7 @@ import react from "@vitejs/plugin-react";
 // deja de cargar en la app empaquetada, es que falta aquí.
 const CSP = [
   "default-src 'self'",
-  // MUI y emotion inyectan estilos en línea; sin unsafe-inline la app se ve rota.
+  // Las piezas de shared/ui insertan sus estilos en línea; sin unsafe-inline la app se ve rota.
   "style-src 'self' 'unsafe-inline'",
   "script-src 'self'",
   "worker-src 'self' blob:",
@@ -50,7 +51,7 @@ const cspEnProduccion = () => ({
 });
 
 export default defineConfig({
-  plugins: [react(), cspEnProduccion()],
+  plugins: [react(), tailwindcss(), cspEnProduccion()],
   optimizeDeps: {
     exclude: ["htmldocs"],
   },
@@ -59,7 +60,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: "./src/test/setup.js",
-    // Los .jsx de test importan pantallas que arrastran medio árbol de MUI;
+    // Los .jsx de test importan pantallas que arrastran medio árbol de piezas;
     // sin este timeout el primer render de cada archivo se pasa del default.
     testTimeout: 15000,
     exclude: ["node_modules", "dist", "release", "build"],

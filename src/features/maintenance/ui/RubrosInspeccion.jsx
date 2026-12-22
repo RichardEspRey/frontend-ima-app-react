@@ -1,4 +1,4 @@
-import { Box, Checkbox, Chip, FormControlLabel, Paper, Stack, Typography } from "@mui/material"
+import { Box, Checkbox, Chip, FormControlLabel, Paper, Stack, Typography } from "../../../shared/ui/piezas"
 import {
   ESTATUS_PUNTO,
   ETIQUETA_ESTATUS,
@@ -73,8 +73,8 @@ function PuntoInspeccion({ punto, marcado, onAlternar }) {
               sx={{
                 ml: 1,
                 height: 18,
-                fontSize: "0.65rem",
-                fontWeight: 700,
+                fontSize: "0.72rem",
+                fontWeight: 600,
                 ...COLOR_ESTATUS[punto.estatus],
               }}
             />
@@ -128,7 +128,7 @@ export function RubrosInspeccion({ puntos, seleccionados, onAlternar, onAlternar
                   onChange={() => onAlternarRubro(claves, !todos)}
                   sx={{ p: 0.5 }}
                 />
-                <Typography fontWeight={800} color={COLOR.TINTA}>
+                <Typography fontWeight={650} color={COLOR.TINTA}>
                   {rubro.etiqueta}
                 </Typography>
               </Stack>
@@ -138,7 +138,7 @@ export function RubrosInspeccion({ puntos, seleccionados, onAlternar, onAlternar
                 sx={{
                   height: 20,
                   fontSize: "0.7rem",
-                  fontWeight: 700,
+                  fontWeight: 600,
                   bgcolor: COLOR.RELLENO,
                   color: COLOR.TEXTO_SUAVE,
                 }}

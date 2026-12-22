@@ -8,19 +8,21 @@ import {
   Stack,
   TableCell,
   TableRow,
-} from "@mui/material"
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown"
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp"
-import BuildOutlinedIcon from "@mui/icons-material/BuildOutlined"
-import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined"
-import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined"
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline"
-import { Typography } from "@mui/material"
+} from "../../../shared/ui/piezas"
+import {
+  KeyboardArrowDown as KeyboardArrowDownIcon,
+  KeyboardArrowUp as KeyboardArrowUpIcon,
+  BuildOutlined as BuildOutlinedIcon,
+  ScheduleOutlined as ScheduleOutlinedIcon,
+  BlockOutlined as BlockOutlinedIcon,
+  CheckCircleOutline as CheckCircleOutlineIcon,
+} from "../../../shared/ui/iconos"
+import { Typography } from "../../../shared/ui/piezas"
 import { UNIDAD } from "../../../entities/maintenance-point"
 import { CELL_STRONG_SX, CHIP_INFO_SX, COLOR, DARK_BTN_SX } from "../../../shared/ui"
 import { RubrosInspeccion } from "./RubrosInspeccion"
 
-const BOTON_SX = { textTransform: "none", fontWeight: 700, borderRadius: 2 }
+const BOTON_SX = { textTransform: "none", fontWeight: 600, borderRadius: 2 }
 
 /**
  * Las acciones que se pueden tomar sobre los puntos marcados.
@@ -100,7 +102,7 @@ export function FilaInspeccion({ fila, panel }) {
           </IconButton>
         </TableCell>
         <TableCell>
-          <Typography fontWeight={800} sx={CELL_STRONG_SX}>
+          <Typography fontWeight={650} sx={CELL_STRONG_SX}>
             {fila.nomenclatura || fila.trip_number}
           </Typography>
         </TableCell>
@@ -115,7 +117,7 @@ export function FilaInspeccion({ fila, panel }) {
           </Typography>
         </TableCell>
         <TableCell>
-          <Typography variant="body2" fontWeight={700} color={COLOR.TEXTO}>
+          <Typography variant="body2" fontWeight={600} color={COLOR.TEXTO}>
             {unidad || "—"}
           </Typography>
         </TableCell>

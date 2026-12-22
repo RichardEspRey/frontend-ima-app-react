@@ -1,17 +1,29 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Box, Grid, Paper, Typography, TextField, Button,
-  Stack, Divider, IconButton, CircularProgress, Chip, Tooltip
-} from '@mui/material';
+  Box,
+  Grid,
+  Paper,
+  Typography,
+  TextField,
+  Button,
+  Stack,
+  Divider,
+  IconButton,
+  CircularProgress,
+  Chip,
+  Tooltip,
+} from '../../shared/ui/piezas';
 import { urlSegura } from '../../shared/security';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import SaveIcon from '@mui/icons-material/Save';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
-import AddIcon from '@mui/icons-material/Add';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import {
+  DeleteOutline as DeleteOutlineIcon,
+  Save as SaveIcon,
+  AttachFile as AttachFileIcon,
+  InsertDriveFileOutlined as InsertDriveFileOutlinedIcon,
+  Add as AddIcon,
+  ArrowBack as ArrowBackIcon,
+  ReceiptLongOutlined as ReceiptLongOutlinedIcon,
+} from '../../shared/ui/iconos';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
 
@@ -268,18 +280,18 @@ const ExpenseEdit = () => {
 
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, letterSpacing: '0.12em', fontSize: '0.7rem', lineHeight: 1 }}>
+          <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, fontSize: '0.7rem', lineHeight: 1 }}>
             Gastos · Edición
           </Typography>
           <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mt: 0.25 }}>
-            <Typography variant="h4" fontWeight={800} color={COLOR.TINTA} letterSpacing="-0.02em">
+            <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">
               Gasto #{id_gasto}
             </Typography>
             <Chip
               size="small"
               label={esMXN ? 'MXN' : 'USD'}
               sx={{
-                height: 22, fontWeight: 700, fontSize: '0.7rem', letterSpacing: '0.04em',
+                height: 22, fontWeight: 600, fontSize: '0.7rem', 
                 bgcolor: esMXN ? TINTE.TEAL.fondo : TINTE.INDIGO.fondo,
                 color: esMXN ? TINTE.TEAL.texto : TINTE.INDIGO.texto,
                 border: `1px solid ${esMXN ? '#99f6e4' : '#e0e7ff'}`,
@@ -299,7 +311,7 @@ const ExpenseEdit = () => {
             variant="contained"
             onClick={handleSubmit}
             disabled={saving}
-            startIcon={saving ? <CircularProgress size={18} sx={{ color: COLOR.BLANCO }} /> : <SaveIcon />}
+            startIcon={saving ? <CircularProgress size={18} sx={{ color: COLOR.SOBRE_COLOR }} /> : <SaveIcon />}
             sx={DARK_BTN_SX}
           >
             {saving ? 'Guardando…' : 'Guardar Cambios'}
@@ -375,7 +387,7 @@ const ExpenseEdit = () => {
                           <Button
                             size="small"
                             onClick={traerTasaDelGasto}
-                            sx={{ textTransform: 'none', fontWeight: 700, minWidth: 0, px: 1, color: COLOR.TEXTO }}
+                            sx={{ textTransform: 'none', fontWeight: 600, minWidth: 0, px: 1, color: COLOR.TEXTO }}
                           >
                             Buscar
                           </Button>
@@ -459,8 +471,8 @@ const ExpenseEdit = () => {
                       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
                         <Stack direction="row" alignItems="center" spacing={1}>
                           <Box sx={{
-                            width: 22, height: 22, borderRadius: '50%', bgcolor: COLOR.TINTA, color: COLOR.BLANCO,
-                            fontSize: '0.7rem', fontWeight: 700,
+                            width: 22, height: 22, borderRadius: '50%', bgcolor: COLOR.ACCION, color: COLOR.SOBRE_COLOR,
+                            fontSize: '0.7rem', fontWeight: 600,
                             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                           }}>
                             {index + 1}
@@ -468,7 +480,7 @@ const ExpenseEdit = () => {
                           <Typography variant="caption" sx={SECTION_LABEL_SX}>Concepto</Typography>
                         </Stack>
                         <Stack direction="row" alignItems="center" spacing={1}>
-                          <Typography variant="body2" fontWeight={700} color={COLOR.TINTA}>
+                          <Typography variant="body2" fontWeight={600} color={COLOR.TINTA}>
                             {money(lineTotal)}
                           </Typography>
                           <Tooltip title="Eliminar concepto">
@@ -593,7 +605,7 @@ const ExpenseEdit = () => {
             <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Resumen</Typography>
 
-              <Typography variant="h3" fontWeight={800} color={COLOR.TINTA} letterSpacing="-0.03em" sx={{ mt: 1 }}>
+              <Typography variant="h3" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.03em" sx={{ mt: 1 }}>
                 {money(totalAmount)}
               </Typography>
               <Typography variant="caption" color={COLOR.TENUE}>Total capturado (USD)</Typography>
@@ -654,7 +666,7 @@ const ExpenseEdit = () => {
                       </Typography>
                       {f.url && (
                         <Button size="small" href={urlSegura(f.url)} target="_blank" rel="noopener noreferrer"
-                          sx={{ textTransform: 'none', fontWeight: 700, color: COLOR.TEXTO, minWidth: 0 }}>
+                          sx={{ textTransform: 'none', fontWeight: 600, color: COLOR.TEXTO, minWidth: 0 }}>
                           Ver
                         </Button>
                       )}
@@ -703,7 +715,7 @@ const ExpenseEdit = () => {
                           </Typography>
                           {ticketUrl && (
                             <Button size="small" href={urlSegura(ticketUrl)} target="_blank" rel="noopener noreferrer"
-                              sx={{ textTransform: 'none', fontWeight: 700, color: COLOR.TEXTO }}>
+                              sx={{ textTransform: 'none', fontWeight: 600, color: COLOR.TEXTO }}>
                               Ver documento
                             </Button>
                           )}

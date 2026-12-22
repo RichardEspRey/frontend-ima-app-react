@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, InputLabel } from '@mui/material';
+import { Box, InputLabel } from '../shared/ui/piezas';
 import { SelectorBusqueda } from '../shared/ui';
 
 /**

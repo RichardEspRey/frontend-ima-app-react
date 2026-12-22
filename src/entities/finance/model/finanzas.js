@@ -36,7 +36,7 @@ export const ESTADO_COBRO = {
  */
 export const ETIQUETA_COBRO = {
   [ESTADO_COBRO.PAGADA]: { label: "Pagada", color: COLOR.EXITO },
-  [ESTADO_COBRO.COBRADA_PENDIENTE_RTS]: { label: "Cobrada, pendiente RTS", color: "#fdd835" },
+  [ESTADO_COBRO.COBRADA_PENDIENTE_RTS]: { label: "Cobrada, pendiente RTS", color: "var(--c-fdd835)" },
   [ESTADO_COBRO.COBRADA_PENDIENTE_PAGO]: { label: "Cobrada, pendiente de pago", color: COLOR.AVISO },
   [ESTADO_COBRO.PENDIENTE_COBRAR]: { label: "Pendiente de cobrar", color: COLOR.PELIGRO },
 }

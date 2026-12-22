@@ -1,190 +1,118 @@
-import React, { useState } from "react";
-import { Box, Avatar, Typography, Stack, Paper, Menu, Button, Divider, ButtonBase } from "@mui/material";
-import LogoutIcon from "@mui/icons-material/Logout";
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "../store/useAuthStore";
-import { iniciales, nombreDeRol } from "../entities/user";
-import { CampanaNotificaciones } from "../features/notifications";
-import { COLOR, TINTE } from "../shared/ui/tokens";
+import { Fragment } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
+import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
+import { SignOutIcon } from '@phosphor-icons/react/dist/csr/SignOut';
+import { UserIcon } from '@phosphor-icons/react/dist/csr/User';
+import { useAuthStore } from '../store/useAuthStore';
+import { iniciales, nombreDeRol } from '../entities/user';
+import { CampanaNotificaciones } from '../features/notifications';
+import { migasDe } from '../config/migas';
+import { SelectorTema } from '../shared/ui';
+import { cn } from '../shared/ui/clases';
+import { Menu, MenuContenido, MenuDisparador, MenuOpcion, MenuSeparador } from '../shared/ui/controles/menu';
 
-const AVATAR_SX = {
-  background: `linear-gradient(135deg, ${COLOR.TINTA_CLARA} 0%, ${COLOR.TINTA} 100%)`,
-  color: "white",
-  fontWeight: 800,
+/**
+ * La ruta de la pantalla: módulo y pantalla, con enlace a la anterior.
+ *
+ * @returns {object} La ruta.
+ */
+const Migas = () => {
+  const { pathname } = useLocation();
+  const migas = migasDe(pathname);
+
+  return (
+    <nav aria-label="Ubicación" className="flex min-w-0 items-center gap-1.5 text-sm">
+      {migas.map((miga, i) => {
+        const ultima = i === migas.length - 1;
+        return (
+          <Fragment key={miga.nombre}>
+            {i > 0 && <CaretRightIcon className="size-3 shrink-0 text-fg-faint" />}
+            {miga.ruta && !ultima ? (
+              <Link
+                to={miga.ruta}
+                data-slot="miga"
+                className="truncate rounded font-medium text-fg-subtle transition-colors hover:text-marca-texto focus-visible:ring-[3px] focus-visible:ring-anillo"
+              >
+                {miga.nombre}
+              </Link>
+            ) : (
+              <span aria-current={ultima ? 'page' : undefined} className={cn('truncate', ultima ? 'font-semibold text-fg' : 'font-medium text-fg-subtle')}>
+                {miga.nombre}
+              </span>
+            )}
+          </Fragment>
+        );
+      })}
+    </nav>
+  );
 };
 
 /**
- * Encabezado de la app: la campana y el menú de la cuenta, que se abre al picar el nombre
- * (como el de Chrome) con «Ver mi perfil» y «Cerrar sesión».
+ * Las iniciales de la persona.
  *
- * @returns {JSX.Element} El encabezado.
+ * @param {object} props Propiedades del componente.
+ * @param {string} props.nombre El nombre.
+ * @param {string} props.className El tamaño.
+ * @returns {object} El avatar.
+ */
+const Avatar = ({ nombre, className }) => (
+  <span className={cn('flex shrink-0 items-center justify-center rounded-lg bg-accion-suave font-semibold text-marca-texto', className)}>
+    {iniciales(nombre)}
+  </span>
+);
+
+/**
+ * Encabezado de la app: dónde se está, el modo claro u oscuro, la campana y el menú
+ * de la cuenta.
+ *
+ * @returns {object} El encabezado.
  */
 const Header = () => {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
-  const [ancla, setAncla] = useState(null);
-  const abierto = Boolean(ancla);
-
-  const userName = user?.name || "Cargando...";
   const rol = nombreDeRol(user?.tipo_usuario);
 
-  const cerrar = () => setAncla(null);
-  const verPerfil = () => {
-    cerrar();
-    navigate("/perfil");
-  };
-  const salir = () => {
-    cerrar();
-    logout();
-  };
-
   return (
-    <Paper
-      square
-      elevation={0}
-      sx={{
-        height: 70,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "flex-end",
-        px: 4,
-        bgcolor: COLOR.BLANCO,
-        borderBottom: `1px solid ${COLOR.BORDE}`,
-        zIndex: 10,
-      }}
-    >
-      <Stack direction="row" spacing={2} alignItems="center">
+    <header className="z-10 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-4 lg:px-7">
+      <Migas />
+
+      <div className="flex shrink-0 items-center gap-1">
+        <SelectorTema />
         <CampanaNotificaciones />
+        <span className="mx-2 h-6 w-px bg-line" />
 
-        <ButtonBase
-          onClick={(e) => setAncla(e.currentTarget)}
-          aria-haspopup="menu"
-          aria-expanded={abierto}
-          aria-label="Abrir menú de la cuenta"
-          sx={{
-            borderRadius: 999,
-            pl: 1.5,
-            pr: 0.75,
-            py: 0.5,
-            mr: -1,
-            gap: 1.5,
-            bgcolor: abierto ? COLOR.RELLENO : "transparent",
-            transition: "background-color 0.15s",
-            "&:hover": { bgcolor: COLOR.RELLENO },
-          }}
-        >
-          <Box sx={{ textAlign: "right" }}>
-            <Typography variant="subtitle2" fontWeight={800} color={COLOR.TINTA} lineHeight={1.2}>
-              {userName}
-            </Typography>
-            <Typography variant="caption" color={COLOR.APAGADO} fontWeight={700} sx={{ textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              {rol}
-            </Typography>
-          </Box>
-          <Avatar sx={{ ...AVATAR_SX, width: 40, height: 40, boxShadow: "0 2px 4px rgba(15, 23, 42, 0.2)" }}>
-            {iniciales(user?.name)}
-          </Avatar>
-          <KeyboardArrowDownIcon
-            fontSize="small"
-            sx={{ color: COLOR.TENUE, transition: "transform 0.2s", transform: abierto ? "rotate(180deg)" : "none" }}
-          />
-        </ButtonBase>
-
-        <Menu
-          anchorEl={ancla}
-          open={abierto}
-          onClose={cerrar}
-          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-          transformOrigin={{ vertical: "top", horizontal: "right" }}
-          slotProps={{
-            paper: {
-              elevation: 0,
-              sx: {
-                mt: 1,
-                width: 300,
-                borderRadius: 4,
-                border: `1px solid ${COLOR.BORDE}`,
-                boxShadow: "0 16px 40px rgba(15, 23, 42, 0.14)",
-                overflow: "hidden",
-              },
-            },
-            list: { sx: { p: 0 } },
-          }}
-        >
-          <Box sx={{ px: 3, pt: 3, pb: 2.5, textAlign: "center", bgcolor: COLOR.LIENZO }}>
-            <Avatar sx={{ ...AVATAR_SX, width: 72, height: 72, mx: "auto", fontSize: "1.6rem" }}>
-              {iniciales(user?.name)}
-            </Avatar>
-            <Typography fontWeight={800} color={COLOR.TINTA} sx={{ mt: 1.5, fontSize: "1.05rem" }}>
-              ¡Hola, {String(user?.name || "").split(/\s+/)[0] || "de nuevo"}!
-            </Typography>
-            {user?.username && (
-              <Typography variant="body2" color={COLOR.APAGADO} noWrap>
-                {user.username}
-              </Typography>
-            )}
-            <Box
-              component="span"
-              sx={{
-                display: "inline-block",
-                mt: 1,
-                px: 1.25,
-                py: 0.25,
-                borderRadius: 999,
-                fontSize: "0.7rem",
-                fontWeight: 800,
-                letterSpacing: "0.05em",
-                textTransform: "uppercase",
-                bgcolor: TINTE.INDIGO.borde,
-                color: TINTE.INDIGO.texto,
-              }}
+        <Menu>
+          <MenuDisparador>
+            <button
+              type="button"
+              data-slot="cuenta"
+              aria-label="Abrir menú de la cuenta"
+              className="group flex h-10 items-center gap-2.5 rounded-lg pr-2 pl-1 text-left transition-colors duration-150 hover:bg-surface-3 focus-visible:ring-[3px] focus-visible:ring-anillo data-[state=open]:bg-surface-3"
             >
-              {rol}
-            </Box>
-            <Box sx={{ mt: 2 }}>
-              <Button
-                variant="outlined"
-                startIcon={<PersonOutlineIcon />}
-                onClick={verPerfil}
-                sx={{
-                  textTransform: "none",
-                  fontWeight: 700,
-                  borderRadius: 999,
-                  px: 2.5,
-                  color: COLOR.TINTA,
-                  borderColor: COLOR.BORDE_FUERTE,
-                  "&:hover": { borderColor: COLOR.TINTA, bgcolor: COLOR.BLANCO },
-                }}
-              >
-                Ver mi perfil
-              </Button>
-            </Box>
-          </Box>
-          <Divider />
-          <Box sx={{ p: 1 }}>
-            <Button
-              fullWidth
-              startIcon={<LogoutIcon />}
-              onClick={salir}
-              sx={{
-                justifyContent: "flex-start",
-                textTransform: "none",
-                fontWeight: 700,
-                borderRadius: 2,
-                px: 2,
-                py: 1,
-                color: COLOR.PELIGRO,
-                "&:hover": { bgcolor: COLOR.PELIGRO_FONDO },
-              }}
-            >
-              Cerrar sesión
-            </Button>
-          </Box>
+              <Avatar nombre={user?.name} className="size-8 text-xs" />
+              <span className="hidden flex-col sm:flex">
+                <span className="text-sm leading-4 font-semibold text-fg">{user?.name || 'Cargando…'}</span>
+                <span className="text-xs leading-4 text-fg-subtle">{rol}</span>
+              </span>
+              <CaretDownIcon className="size-3 text-fg-subtle transition-transform duration-200 group-data-[state=open]:rotate-180" />
+            </button>
+          </MenuDisparador>
+          <MenuContenido className="w-64">
+            <div className="flex items-center gap-3 px-2.5 py-2.5">
+              <Avatar nombre={user?.name} className="size-10 text-base" />
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold text-fg">{user?.name}</p>
+                <p className="truncate text-xs text-fg-subtle">{user?.username || rol}</p>
+              </div>
+            </div>
+            <MenuSeparador />
+            <MenuOpcion icono={UserIcon} onSelect={() => navigate('/perfil')}>Ver mi perfil</MenuOpcion>
+            <MenuOpcion icono={SignOutIcon} peligro onSelect={logout}>Cerrar sesión</MenuOpcion>
+          </MenuContenido>
         </Menu>
-      </Stack>
-    </Paper>
+      </div>
+    </header>
   );
 };
 

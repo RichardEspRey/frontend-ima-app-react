@@ -1,6 +1,12 @@
-import { Autocomplete, CircularProgress, TextField, createFilterOptions } from "@mui/material"
+import { Autocomplete, CircularProgress, TextField } from "./piezas"
 
-const filtrar = createFilterOptions()
+const plano = (texto) =>
+  String(texto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+
+const filtrar = (opciones, { inputValue }) => {
+  const buscado = plano(inputValue).trim()
+  return buscado ? opciones.filter((opcion) => plano(opcion.label).includes(buscado)) : [...opciones]
+}
 
 /**
  * Una opción, con la misma forma que usa `react-select`.

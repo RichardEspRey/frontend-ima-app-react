@@ -1,20 +1,15 @@
-import React, { useState } from 'react';
-import {
-  TableCell, TableRow, Button, Typography, Tooltip, IconButton, Collapse, Box, Chip, Stack,
-  Menu, MenuItem, ListItemIcon, ListItemText
-} from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import WarningIcon from '@mui/icons-material/Warning';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import RestartAltIcon from '@mui/icons-material/RestartAlt';
-import EditIcon from '@mui/icons-material/Edit';
-import BuildIcon from '@mui/icons-material/Build';
-import AssignmentLateIcon from '@mui/icons-material/AssignmentLate';
-import SummarizeIcon from '@mui/icons-material/Summarize';
-import HistoryIcon from '@mui/icons-material/History';
+import { useState } from 'react';
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/dist/csr/ArrowCounterClockwise';
+import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
+import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { ClipboardTextIcon } from '@phosphor-icons/react/dist/csr/ClipboardText';
+import { ClockCounterClockwiseIcon } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise';
+import { CopyIcon } from '@phosphor-icons/react/dist/csr/Copy';
+import { DotsThreeVerticalIcon } from '@phosphor-icons/react/dist/csr/DotsThreeVertical';
+import { FileTextIcon } from '@phosphor-icons/react/dist/csr/FileText';
+import { PencilSimpleIcon } from '@phosphor-icons/react/dist/csr/PencilSimple';
+import { WarningIcon } from '@phosphor-icons/react/dist/csr/Warning';
+import { WrenchIcon } from '@phosphor-icons/react/dist/csr/Wrench';
 
 import dayjs from 'dayjs';
 import 'dayjs/locale/es';
@@ -23,10 +18,15 @@ import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 
-import { TripExpandedDetails } from './TripRow/TripExpandedDetails';
-import { StatusIndicator, getStatusColor } from './TripStatusIndicator';
-import { COLOR } from '../shared/ui/tokens';
 import { notify } from '../shared/ui';
+import { TripExpandedDetails } from './TripRow/TripExpandedDetails';
+import { StatusIndicator } from './TripStatusIndicator';
+import { Insignia } from '../shared/ui/controles/insignia';
+import { Boton } from '../shared/ui/controles/boton';
+import { Menu, MenuContenido, MenuDisparador, MenuOpcion } from '../shared/ui/controles/menu';
+import { Td, Tr } from '../shared/ui/controles/tabla';
+import { Tooltip } from '../shared/ui/controles/tooltip';
+import { cn } from '../shared/ui/clases';
 
 dayjs.extend(updateLocale);
 dayjs.extend(isSameOrAfter);
@@ -34,16 +34,30 @@ dayjs.extend(isSameOrBefore);
 dayjs.extend(localizedFormat);
 dayjs.locale('es');
 
+const FichaTooltip = ({ titulo, datos }) => (
+  <div className="py-0.5">
+    <p className="mb-1 font-semibold">{titulo}</p>
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+      {datos.map(([nombre, valor]) => (
+        <div key={nombre} className="contents">
+          <dt className="text-[#aeb8ca]">{nombre}</dt>
+          <dd className="tabular-nums">{valor || 'N/A'}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+);
+
+const CON_FICHA = 'w-fit whitespace-nowrap cursor-help underline decoration-line-strong decoration-dotted underline-offset-4';
+
 export const TripRow = ({
   trip, isCompletedTab, onEdit, onFinalize, onAlmostOver, onReactivate, onSpecialEdit, isAdmin, canSpecialEdit, canManageInvoice, getDocumentUrl,
   showDocsColumn = false, isDespachoTab = false, documentosFaltantes = 0, documentosFaltantesLista = [],
-  onSalida, colSpanOverride, isUpcomingTab = false, isEnRutaTab = false, onDelete, onSummary,
-  onOpenRoadRepair, onOpenInspection, onHistorial,
+  onSalida, colSpanOverride, isUpcomingTab = false, isEnRutaTab = false, onDelete, onSummary, onHistorial,
+  onOpenRoadRepair, onOpenInspection,
 }) => {
 
   const [open, setOpen] = useState(false);
-  const [adminMenuAnchor, setAdminMenuAnchor] = useState(null);
-  const [quickMenuAnchor, setQuickMenuAnchor] = useState(null);
 
   let departureDateToShow = '-';
   let departureDateTitle = 'Fecha de salida no disponible';
@@ -65,62 +79,44 @@ export const TripRow = ({
   const returnDateForDisplay = trip.return_date ? dayjs(trip.return_date).format('dddd D, YYYY') : '- ';
   const returnDateTitle = trip.return_date ? `Fecha de Regreso: ${dayjs(trip.return_date).format('dddd D [de] MMMM [de] YYYY')}` : 'Fecha de regreso no asignada';
 
-  const renderDriverHover = () => {
-      if (!isEnRutaTab) return '';
-      return (
-          <>
-            <Typography color="inherit" sx={{ fontWeight: 'bold', mb: 0.5 }}>Detalles del Conductor</Typography>
-            <Typography variant="body2" component="div">
-                <b>Nombre:</b> {trip.driver_nombre || 'N/A'}<br/>
-                <b>Tel. MEX:</b> {trip.driver_phone_mex || 'N/A'}<br/>
-                <b>Tel. USA:</b> {trip.driver_phone_usa || 'N/A'}
-            </Typography>
-            {trip.driver_second_nombre && (
-                <Typography variant="body2" component="div" sx={{ mt: 1, pt: 1, borderTop: '1px solid rgba(255,255,255,0.2)' }}>
-                    <b>Segundo Conductor:</b> {trip.driver_second_nombre}<br/>
-                    <b>Tel. MEX:</b> {trip.driver_second_phone_mex || 'N/A'}<br/>
-                    <b>Tel. USA:</b> {trip.driver_second_phone_usa || 'N/A'}
-                </Typography>
-            )}
-          </>
-      );
-  };
+  const fichaConductor = isEnRutaTab && (
+    <div className="flex flex-col gap-2">
+      <FichaTooltip
+        titulo="Detalles del Conductor"
+        datos={[['Nombre', trip.driver_nombre], ['Tel. MEX', trip.driver_phone_mex], ['Tel. USA', trip.driver_phone_usa]]}
+      />
+      {trip.driver_second_nombre && (
+        <FichaTooltip
+          titulo="Segundo Conductor"
+          datos={[['Nombre', trip.driver_second_nombre], ['Tel. MEX', trip.driver_second_phone_mex], ['Tel. USA', trip.driver_second_phone_usa]]}
+        />
+      )}
+    </div>
+  );
 
-  const renderTruckHover = () => {
-      if (!isEnRutaTab) return '';
-      return (
-          <>
-            <Typography color="inherit" sx={{ fontWeight: 'bold', mb: 0.5 }}>Detalles del Camión</Typography>
-            <Typography variant="body2" component="div">
-                <b>Unidad:</b> {trip.truck_unidad || 'N/A'}<br/>
-                <b>VIN:</b> {trip.truck_vin || 'N/A'}<br/>
-                <b>Placas (MEX):</b> {trip.truck_placa_mex || 'N/A'}<br/>
-                <b>Placas (USA):</b> {trip.truck_placa_eua || 'N/A'}
-            </Typography>
-          </>
-      );
-  };
+  const fichaCamion = isEnRutaTab && (
+    <FichaTooltip
+      titulo="Detalles del Camión"
+      datos={[['Unidad', trip.truck_unidad], ['VIN', trip.truck_vin], ['Placas (MEX)', trip.truck_placa_mex], ['Placas (USA)', trip.truck_placa_eua]]}
+    />
+  );
 
-  const trailerTooltipContent = (
-    <>
-      <Typography color="inherit" sx={{ fontWeight: 'bold', mb: 0.5 }}>Detalles del Tráiler</Typography>
+  const fichaCaja = (
+    <div className="flex flex-col gap-2">
       {trip.caja_id && (
-        <Typography variant="body2" component="div">
-            <b>Tipo:</b> Interno<br />
-            <b>Número de caja:</b> {trip.caja_no_caja || 'N/A'}<br />
-            <b>Placas:</b> {trip.caja_placa || 'N/A'}<br/> 
-            <b>ID Interno:</b> {trip.caja_id}
-        </Typography>
+        <FichaTooltip
+          titulo="Detalles del Tráiler"
+          datos={[['Tipo', 'Interno'], ['Número de caja', trip.caja_no_caja], ['Placas', trip.caja_placa], ['ID Interno', trip.caja_id]]}
+        />
       )}
       {trip.caja_externa_id && (
-        <Typography variant="body2" component="div">
-            <b>Tipo:</b> Externo<br />
-            <b>Número de caja:</b> {trip.caja_externa_no_caja || 'N/A'}<br />
-            <b>Placas:</b> {trip.caja_externa_placas || 'N/A'}
-        </Typography>
+        <FichaTooltip
+          titulo="Detalles del Tráiler"
+          datos={[['Tipo', 'Externo'], ['Número de caja', trip.caja_externa_no_caja], ['Placas', trip.caja_externa_placas]]}
+        />
       )}
-      {!trip.caja_id && !trip.caja_externa_id && <Typography variant="body2">No hay detalles adicionales.</Typography>}
-    </>
+      {!trip.caja_id && !trip.caja_externa_id && 'No hay detalles adicionales.'}
+    </div>
   );
 
   const handleCopyToClipboard = () => {
@@ -158,170 +154,144 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
   const showViewButtonCompleted = !!onEdit && isCompletedTab;
   const canSalida = isDespachoTab && documentosFaltantes === 0;
   const collapseColSpan = typeof colSpanOverride === 'number' ? colSpanOverride : 11;
-  const statusAccentColor = getStatusColor(trip.status);
-  const actionBtnSx = { textTransform: 'none', fontWeight: 600, borderRadius: 1.5 };
+  const idDetalle = `etapas-${trip.trip_id}`;
+  const verMenuAdmin = isAdmin && (isCompletedTab || isEnRutaTab);
 
   return (
     <>
-      <TableRow sx={{ '& > *': { borderBottom: 'unset' } }} hover>
-        <TableCell sx={{ borderLeft: `3px solid ${statusAccentColor}`, pl: 1.5 }}>
-          <IconButton aria-label="expand row" size="small" onClick={() => setOpen(!open)}>
-            {open ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-          </IconButton>
-        </TableCell>
+      <Tr data-activa={open}>
+        <Td className="w-10 pr-0 pl-2">
+          <Boton
+            variant="discreto" size="icono-sm"
+            aria-expanded={open} aria-controls={idDetalle}
+            aria-label={open ? 'Ocultar etapas' : 'Ver etapas'}
+            onClick={() => setOpen(!open)}
+          >
+            <CaretRightIcon className={cn('transition-transform duration-200 ease-salida', open && 'rotate-90')} />
+          </Boton>
+        </Td>
 
-        <TableCell component="th" scope="row">
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" fontWeight={700} color={COLOR.TINTA} sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
-                {trip.trip_number}
-            </Typography>
-
+        <Td>
+          <div className="flex items-center gap-2 font-semibold whitespace-nowrap text-fg">
+            {trip.trip_number}
             {trip.etapas?.[0]?.stageType === 'emptyMileage' && (
-                <Chip
-                    label="In. V."
-                    size="small"
-                    sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800, bgcolor: '#e0f2fe', color: '#0284c7' }}
-                />
+              <Tooltip texto="Inicia vacío"><Insignia className="h-5 px-1.5 text-2xs">In. V.</Insignia></Tooltip>
             )}
-        </Box>
-        </TableCell>
+          </div>
+        </Td>
 
-        <TableCell>
-          <Tooltip title={renderDriverHover()} arrow placement="top">
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, cursor: isEnRutaTab ? 'pointer' : 'default', borderBottom: isEnRutaTab ? '1px dotted #ccc' : 'none', width: 'fit-content' }}>
-                <Typography variant="body2" component="span" noWrap>{trip.driver_nombre || (trip.driver_id ? `ID: ${trip.driver_id}` : '-')}</Typography>
-                {trip.driver_second_nombre && <Typography variant="body2" component="span" noWrap>{trip.driver_second_nombre}</Typography>}
-              </Box>
+        <Td>
+          <Tooltip texto={fichaConductor}>
+            <div className={cn('flex flex-col gap-0.5 whitespace-nowrap', isEnRutaTab && CON_FICHA)}>
+              <span>{trip.driver_nombre || (trip.driver_id ? `ID: ${trip.driver_id}` : '-')}</span>
+              {trip.driver_second_nombre && <span>{trip.driver_second_nombre}</span>}
+            </div>
           </Tooltip>
-        </TableCell>
+        </Td>
 
-        <TableCell>
-            <Tooltip title={renderTruckHover()} arrow placement="top">
-                <Typography component="span" sx={{ cursor: isEnRutaTab ? 'pointer' : 'default', borderBottom: isEnRutaTab ? '1px dotted #ccc' : 'none' }}>
-                    {trip.truck_unidad || trip.truck_id || '-'}
-                </Typography>
-            </Tooltip>
-        </TableCell>
+        <Td>
+          <Tooltip texto={fichaCamion}>
+            <span className={cn(isEnRutaTab && CON_FICHA)}>{trip.truck_unidad || trip.truck_id || '-'}</span>
+          </Tooltip>
+        </Td>
 
-        <TableCell>
-          <Tooltip title={trailerTooltipContent} arrow>
-            <Typography component="span" sx={{ cursor: 'pointer', borderBottom: '1px dotted #ccc' }}>
+        <Td>
+          <Tooltip texto={fichaCaja}>
+            <span className={CON_FICHA}>
               {trip.caja_no_caja || trip.caja_id || trip.caja_externa_no_caja || trip.caja_externa_id || 'N/A'}
-            </Typography>
+            </span>
           </Tooltip>
-        </TableCell>
+        </Td>
 
-        {!showDocsColumn && <TableCell sx={{ whiteSpace: 'nowrap' }} title={departureDateTitle}>{departureDateToShow}</TableCell>}
+        {!showDocsColumn && <Td className="whitespace-nowrap" title={departureDateTitle}>{departureDateToShow}</Td>}
 
-        <TableCell>
-          <StatusIndicator status={trip.status} />
-        </TableCell>
+        <Td><StatusIndicator status={trip.status} /></Td>
 
-        {!showDocsColumn && <TableCell sx={{ whiteSpace: 'nowrap' }} title={returnDateTitle}>{returnDateForDisplay}</TableCell>}
+        {!showDocsColumn && <Td className="whitespace-nowrap" title={returnDateTitle}>{returnDateForDisplay}</Td>}
 
         {showDocsColumn && (
-          <TableCell align="center">
+          <Td>
             {documentosFaltantes > 0 ? (
-              <Tooltip title={documentosFaltantesLista.join(', ')} arrow>
-                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 0.5 }}>
-                  <WarningIcon color="error" fontSize="small" />
-                  <Typography color="error" fontWeight={600}>{documentosFaltantes}</Typography>
-                </Box>
+              <Tooltip texto={documentosFaltantesLista.join(', ')}>
+                <span className="inline-flex cursor-help items-center gap-1.5 font-semibold text-(--estatus-cancelled-texto)">
+                  <WarningIcon weight="fill" className="size-4" />{documentosFaltantes}
+                </span>
               </Tooltip>
             ) : (
-              <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 0.5 }}>
-                <CheckCircleOutlineIcon color="success" fontSize="small" />
-                <Typography color="success.main" fontWeight={600}>0</Typography>
-              </Box>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-(--estatus-completed-texto)">
+                <CheckCircleIcon className="size-4" />0
+              </span>
             )}
-          </TableCell>
+          </Td>
         )}
 
         {isEnRutaTab && (
-            <TableCell align="center">
-                <Tooltip title="Copiar Información de Ruta" arrow>
-                    <IconButton color="primary" onClick={handleCopyToClipboard} size="small" sx={{ bgcolor: 'rgba(25, 118, 210, 0.08)', '&:hover': { bgcolor: 'rgba(25, 118, 210, 0.2)' } }}>
-                        <ContentCopyIcon fontSize="small" />
-                    </IconButton>
-                </Tooltip>
-            </TableCell>
+          <Td className="text-center">
+            <Tooltip texto="Copiar información de ruta">
+              <Boton variant="discreto" size="icono-sm" aria-label="Copiar información de ruta" onClick={handleCopyToClipboard}><CopyIcon /></Boton>
+            </Tooltip>
+          </Td>
         )}
 
-        <TableCell>
-          <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 0.8 }}>
-            {showViewButtonCompleted && <Button size="small" variant="outlined" onClick={() => onEdit(trip.trip_id)} sx={actionBtnSx}>Ver</Button>}
-            {canShowEditButton && <Button size="small" variant="outlined" onClick={() => onEdit(trip.trip_id)} sx={actionBtnSx}>Editar</Button>}
-            {isUpcomingTab && <Button size="small" variant="outlined" color="error" onClick={() => onDelete(trip.trip_id, trip.trip_number)} sx={actionBtnSx}>Eliminar</Button>}
+        <Td>
+          <div className="flex items-center justify-end gap-1.5">
+            {showViewButtonCompleted && <Boton size="sm" variant="contorno" onClick={() => onEdit(trip.trip_id)}>Ver</Boton>}
+            {canShowEditButton && <Boton size="sm" variant="contorno" onClick={() => onEdit(trip.trip_id)}>Editar</Boton>}
+            {isUpcomingTab && <Boton size="sm" variant="peligro" onClick={() => onDelete(trip.trip_id, trip.trip_number)}>Eliminar</Boton>}
             {isDespachoTab && (
-              <Tooltip title={canSalida ? 'Listo para salida' : `No puedes dar salida: faltan ${documentosFaltantes} documento(s)`} arrow>
+              <Tooltip texto={canSalida ? 'Listo para salida' : `No puedes dar salida: faltan ${documentosFaltantes} documento(s)`}>
                 <span>
-                  <Button size="small" variant="contained" color="primary" disabled={!canSalida} onClick={() => onSalida && onSalida(trip.trip_id, trip.trip_number)} sx={{ ...actionBtnSx, fontWeight: 800, boxShadow: 'none' }}>SALIDA</Button>
+                  <Boton size="sm" disabled={!canSalida} onClick={() => onSalida && onSalida(trip.trip_id, trip.trip_number)}>SALIDA</Boton>
                 </span>
               </Tooltip>
             )}
 
-            <IconButton size="small" onClick={(e) => setQuickMenuAnchor(e.currentTarget)}>
-              <MoreVertIcon fontSize="small" />
-            </IconButton>
-            <Menu anchorEl={quickMenuAnchor} open={!!quickMenuAnchor} onClose={() => setQuickMenuAnchor(null)}>
-              <MenuItem onClick={() => { setQuickMenuAnchor(null); onOpenRoadRepair && onOpenRoadRepair(trip); }}>
-                <ListItemIcon><BuildIcon fontSize="small" color="warning" /></ListItemIcon>
-                <ListItemText>Reparación en Ruta</ListItemText>
-              </MenuItem>
-              <MenuItem onClick={() => { setQuickMenuAnchor(null); onOpenInspection && onOpenInspection(trip); }}>
-                <ListItemIcon><AssignmentLateIcon fontSize="small" color="info" /></ListItemIcon>
-                <ListItemText>Inspección Operativa</ListItemText>
-              </MenuItem>
-              {onHistorial && (
-                <MenuItem onClick={() => { setQuickMenuAnchor(null); onHistorial(trip); }}>
-                  <ListItemIcon><HistoryIcon fontSize="small" /></ListItemIcon>
-                  <ListItemText>Historial</ListItemText>
-                </MenuItem>
-              )}
+            <Menu>
+              <MenuDisparador>
+                <Boton variant="discreto" size="icono-sm" aria-label={`Más acciones del viaje ${trip.trip_number}`}><DotsThreeVerticalIcon weight="bold" /></Boton>
+              </MenuDisparador>
+              <MenuContenido>
+                <MenuOpcion icono={WrenchIcon} onSelect={() => onOpenRoadRepair && onOpenRoadRepair(trip)}>Reparación en Ruta</MenuOpcion>
+                <MenuOpcion icono={ClipboardTextIcon} onSelect={() => onOpenInspection && onOpenInspection(trip)}>Inspección Operativa</MenuOpcion>
+                {onHistorial && <MenuOpcion icono={ClockCounterClockwiseIcon} onSelect={() => onHistorial(trip)}>Historial</MenuOpcion>}
+              </MenuContenido>
             </Menu>
-          </Box>
-        </TableCell>
+          </div>
+        </Td>
 
-        {isAdmin && (isCompletedTab || isEnRutaTab) && (
-          <TableCell align="center">
-            <IconButton size="small" onClick={(e) => setAdminMenuAnchor(e.currentTarget)}>
-              <MoreVertIcon fontSize="small" />
-            </IconButton>
-            <Menu anchorEl={adminMenuAnchor} open={!!adminMenuAnchor} onClose={() => setAdminMenuAnchor(null)}>
-              <MenuItem onClick={() => { setAdminMenuAnchor(null); onReactivate(trip.trip_id, trip.trip_number); }}>
-                <ListItemIcon><RestartAltIcon fontSize="small" color="warning" /></ListItemIcon>
-                <ListItemText>Reactivar</ListItemText>
-              </MenuItem>
-              {canSpecialEdit && (
-                <MenuItem onClick={() => { setAdminMenuAnchor(null); onSpecialEdit && onSpecialEdit(trip.trip_id, trip.trip_number); }}>
-                  <ListItemIcon><EditIcon fontSize="small" color="info" /></ListItemIcon>
-                  <ListItemText>Editar</ListItemText>
-                </MenuItem>
-              )}
-              {isCompletedTab && canManageInvoice && (
-                <MenuItem onClick={() => { setAdminMenuAnchor(null); onSummary && onSummary(trip.trip_id); }}>
-                  <ListItemIcon><SummarizeIcon fontSize="small" color="secondary" /></ListItemIcon>
-                  <ListItemText>Resumen</ListItemText>
-                </MenuItem>
-              )}
+        {verMenuAdmin && (
+          <Td className="text-center">
+            <Menu>
+              <MenuDisparador>
+                <Boton variant="discreto" size="icono-sm" aria-label={`Acciones de administrador del viaje ${trip.trip_number}`}><DotsThreeVerticalIcon weight="bold" /></Boton>
+              </MenuDisparador>
+              <MenuContenido>
+                <MenuOpcion icono={ArrowCounterClockwiseIcon} onSelect={() => onReactivate(trip.trip_id, trip.trip_number)}>Reactivar</MenuOpcion>
+                {canSpecialEdit && (
+                  <MenuOpcion icono={PencilSimpleIcon} onSelect={() => onSpecialEdit && onSpecialEdit(trip.trip_id, trip.trip_number)}>Editar</MenuOpcion>
+                )}
+                {isCompletedTab && canManageInvoice && (
+                  <MenuOpcion icono={FileTextIcon} onSelect={() => onSummary && onSummary(trip.trip_id)}>Resumen</MenuOpcion>
+                )}
+              </MenuContenido>
             </Menu>
-          </TableCell>
+          </Td>
         )}
-      </TableRow>
-      <TableRow>
-        <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={collapseColSpan}>
-          <Collapse in={open} timeout="auto" unmountOnExit>
-            <TripExpandedDetails 
-              trip={trip} 
-              isUpcomingTab={isUpcomingTab} 
-              isDespachoTab={isDespachoTab} 
-              onAlmostOver={onAlmostOver} 
-              onFinalize={onFinalize} 
-              getDocumentUrl={getDocumentUrl} 
+      </Tr>
+      {open && (
+        <tr id={idDetalle}>
+          <td colSpan={collapseColSpan} className="border-b border-line bg-surface-2">
+            <TripExpandedDetails
+              trip={trip}
+              isUpcomingTab={isUpcomingTab}
+              isDespachoTab={isDespachoTab}
+              onAlmostOver={onAlmostOver}
+              onFinalize={onFinalize}
+              getDocumentUrl={getDocumentUrl}
             />
-          </Collapse>
-        </TableCell>
-      </TableRow>
+          </td>
+        </tr>
+      )}
     </>
   );
 };

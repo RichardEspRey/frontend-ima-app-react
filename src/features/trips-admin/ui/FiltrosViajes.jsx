@@ -1,75 +1,42 @@
-import {
-  Box,
-  Button,
-  Collapse,
-  Divider,
-  Grid,
-  InputAdornment,
-  MenuItem,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material"
-import ApartmentOutlinedIcon from "@mui/icons-material/ApartmentOutlined"
-import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined"
-import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined"
-import FilterListIcon from "@mui/icons-material/FilterList"
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined"
-import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined"
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline"
-import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined"
-import SwapHorizIcon from "@mui/icons-material/SwapHoriz"
-import TripOriginIcon from "@mui/icons-material/TripOrigin"
+import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/csr/ArrowsLeftRight"
+import { BuildingsIcon } from "@phosphor-icons/react/dist/csr/Buildings"
+import { FunnelSimpleIcon } from "@phosphor-icons/react/dist/csr/FunnelSimple"
+import { IdentificationBadgeIcon } from "@phosphor-icons/react/dist/csr/IdentificationBadge"
+import { MapPinIcon } from "@phosphor-icons/react/dist/csr/MapPin"
+import { PackageIcon } from "@phosphor-icons/react/dist/csr/Package"
+import { RadioButtonIcon } from "@phosphor-icons/react/dist/csr/RadioButton"
+import { TicketIcon } from "@phosphor-icons/react/dist/csr/Ticket"
+import { TruckIcon } from "@phosphor-icons/react/dist/csr/Truck"
+import { UserIcon } from "@phosphor-icons/react/dist/csr/User"
+import { XIcon } from "@phosphor-icons/react/dist/csr/X"
 
 import { DIRECCION_TODAS } from "../../../entities/trip"
-import { COLOR } from "../../../shared/ui/tokens"
+import { Boton } from "../../../shared/ui/controles/boton"
+import { CampoOpciones, CampoTexto } from "../../../shared/ui/controles/campo"
 
 const DIRECCIONES = [
-  { valor: DIRECCION_TODAS, etiqueta: "Todas las Direcciones" },
-  { valor: "Going Up", etiqueta: "Going Up" },
-  { valor: "Going Down", etiqueta: "Going Down" },
+  { value: DIRECCION_TODAS, label: "Todas las Direcciones" },
+  { value: "Going Up", label: "Going Up" },
+  { value: "Going Down", label: "Going Down" },
 ]
 
-const GRUPOS = [
-  {
-    titulo: "Identificación",
-    campos: [
-      { clave: "filterTrip", etiqueta: "Trip Number", icono: ConfirmationNumberOutlinedIcon, ancho: 3 },
-      { clave: "filterDriver", etiqueta: "Driver", icono: PersonOutlineIcon, ancho: 3 },
-      { clave: "filterTruck", etiqueta: "Truck", icono: LocalShippingOutlinedIcon, ancho: 3 },
-      { clave: "filterTrailer", etiqueta: "Trailer", icono: Inventory2OutlinedIcon, ancho: 3 },
-    ],
-  },
-  {
-    titulo: "Ruta",
-    campos: [
-      { clave: "filterOrigin", etiqueta: "Origin", icono: TripOriginIcon, ancho: 4 },
-      { clave: "filterDestination", etiqueta: "Destination", icono: PlaceOutlinedIcon, ancho: 4 },
-      { clave: "filterDirection", etiqueta: "Direction", icono: SwapHorizIcon, ancho: 4, opciones: DIRECCIONES },
-    ],
-  },
-  {
-    titulo: "Otros",
-    campos: [
-      { clave: "filterCompany", etiqueta: "Company", icono: ApartmentOutlinedIcon, ancho: 4 },
-      { clave: "filterCI", etiqueta: "CI", icono: BadgeOutlinedIcon, ancho: 4, permiso: "factura" },
-    ],
-  },
+const CAMPOS = [
+  { clave: "filterTrip", etiqueta: "Trip Number", icono: TicketIcon },
+  { clave: "filterDriver", etiqueta: "Driver", icono: UserIcon },
+  { clave: "filterTruck", etiqueta: "Truck", icono: TruckIcon },
+  { clave: "filterTrailer", etiqueta: "Trailer", icono: PackageIcon },
+  { clave: "filterOrigin", etiqueta: "Origin", icono: RadioButtonIcon },
+  { clave: "filterDestination", etiqueta: "Destination", icono: MapPinIcon },
+  { clave: "filterDirection", etiqueta: "Direction", icono: ArrowsLeftRightIcon, opciones: DIRECCIONES, vacio: DIRECCION_TODAS },
+  { clave: "filterCompany", etiqueta: "Company", icono: BuildingsIcon },
+  { clave: "filterCI", etiqueta: "CI", icono: IdentificationBadgeIcon, permiso: "factura" },
 ]
-
-const ETIQUETA_GRUPO_SX = {
-  color: COLOR.TENUE,
-  fontWeight: 700,
-  letterSpacing: "0.08em",
-  fontSize: "0.68rem",
-}
 
 /**
  * La barra de filtros de la lista de viajes, plegable.
  *
- * Los campos se declaran en una tabla en vez de escribirse uno a uno: eran
- * nueve bloques de JSX casi idénticos que solo cambiaban etiqueta e icono.
+ * Los filtros puestos se ven siempre, también con el panel cerrado, y cada uno se
+ * quita por separado: así nadie se queda viendo una lista corta sin saber por qué.
  *
  * @param {object} props Propiedades del componente.
  * @param {object} props.filtros Los valores actuales.
@@ -90,110 +57,61 @@ export function FiltrosViajes({
   activos,
   puedeVerCi,
 }) {
+  const visibles = CAMPOS.filter((campo) => campo.permiso !== "factura" || puedeVerCi)
+  const puestos = CAMPOS.filter(
+    ({ clave, vacio = "" }) => filtros[clave] && filtros[clave] !== vacio,
+  )
+
   return (
     <>
-      <Box sx={{ mb: 2 }}>
-        <Button
-          variant="outlined"
-          startIcon={<FilterListIcon />}
-          onClick={onAlternar}
-          sx={{
-            bgcolor: "white",
-            borderColor: activos > 0 ? COLOR.TINTA : COLOR.BORDE_FUERTE,
-            color: COLOR.TEXTO,
-            fontWeight: 600,
-            textTransform: "none",
-            borderRadius: 2,
-          }}
-        >
-          {abiertos ? "Ocultar Filtros" : "Mostrar Filtros"}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <Boton variant="contorno" aria-expanded={abiertos} aria-controls="filtros-viajes" onClick={onAlternar}>
+          <FunnelSimpleIcon />
+          {abiertos ? "Ocultar filtros" : "Mostrar filtros"}
           {activos > 0 && (
-            <Box
-              component="span"
-              sx={{
-                ml: 1,
-                minWidth: 20,
-                height: 20,
-                px: 0.6,
-                borderRadius: "10px",
-                bgcolor: COLOR.TINTA,
-                color: COLOR.BLANCO,
-                fontSize: "0.72rem",
-                fontWeight: 700,
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
+            <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded bg-accion px-1 text-2xs font-semibold text-white">
               {activos}
-            </Box>
+            </span>
           )}
-        </Button>
-      </Box>
+        </Boton>
 
-      <Collapse in={abiertos}>
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 2, border: `1px solid ${COLOR.BORDE}` }} elevation={0}>
-          <Stack spacing={2.5}>
-            {GRUPOS.map((grupo, indice) => {
-              const visibles = grupo.campos.filter(
-                (campo) => campo.permiso !== "factura" || puedeVerCi,
-              )
-              if (visibles.length === 0) return null
+        {puestos.map(({ clave, etiqueta, vacio = "" }) => (
+          <span key={clave} className="flex h-9 items-center gap-1.5 rounded-md bg-accion-suave pr-1 pl-3 text-sm text-marca-texto">
+            {etiqueta}: <span className="font-semibold">{filtros[clave]}</span>
+            <button
+              type="button"
+              data-slot="quitar-filtro"
+              aria-label={`Quitar filtro ${etiqueta}`}
+              onClick={() => onFiltroChange(clave, vacio)}
+              className="flex size-7 items-center justify-center rounded transition-colors hover:bg-surface focus-visible:ring-[3px] focus-visible:ring-anillo"
+            >
+              <XIcon weight="bold" className="size-3" />
+            </button>
+          </span>
+        ))}
+        {activos > 0 && <Boton variant="discreto" onClick={onLimpiar}>Limpiar filtros</Boton>}
+      </div>
 
-              return (
-                <Box key={grupo.titulo}>
-                  {indice > 0 && <Divider sx={{ borderColor: COLOR.RELLENO, mb: 2.5 }} />}
-                  <Typography variant="overline" sx={ETIQUETA_GRUPO_SX}>
-                    {grupo.titulo}
-                  </Typography>
-
-                  <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                    {visibles.map((campo) => {
-                      const Icono = campo.icono
-                      return (
-                        <Grid key={campo.clave} size={{ xs: 12, sm: 6, md: campo.ancho }}>
-                          <TextField
-                            select={Boolean(campo.opciones)}
-                            label={campo.etiqueta}
-                            size="small"
-                            fullWidth
-                            value={filtros[campo.clave] ?? ""}
-                            onChange={(e) => onFiltroChange(campo.clave, e.target.value)}
-                            InputProps={{
-                              startAdornment: (
-                                <InputAdornment position="start">
-                                  <Icono sx={{ fontSize: 18, color: COLOR.TENUE }} />
-                                </InputAdornment>
-                              ),
-                            }}
-                          >
-                            {campo.opciones?.map((opcion) => (
-                              <MenuItem key={opcion.valor} value={opcion.valor}>
-                                {opcion.etiqueta}
-                              </MenuItem>
-                            ))}
-                          </TextField>
-                        </Grid>
-                      )
-                    })}
-                  </Grid>
-                </Box>
-              )
-            })}
-
-            <Stack direction="row" justifyContent="flex-end">
-              <Button
-                variant="text"
-                disabled={activos === 0}
-                sx={{ textTransform: "none", fontWeight: 600, color: COLOR.APAGADO }}
-                onClick={onLimpiar}
-              >
-                Limpiar Filtros
-              </Button>
-            </Stack>
-          </Stack>
-        </Paper>
-      </Collapse>
+      {abiertos && (
+        <div
+          id="filtros-viajes"
+          className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-4 gap-y-3.5 rounded-lg border border-line bg-surface p-4 shadow-1"
+        >
+          {visibles.map(({ clave, etiqueta, icono, opciones, vacio = "" }) => {
+            const comunes = {
+              etiqueta,
+              icono,
+              value: filtros[clave] ?? vacio,
+              onChange: (e) => onFiltroChange(clave, e.target.value),
+            }
+            return opciones ? (
+              <CampoOpciones key={clave} opciones={opciones} {...comunes} />
+            ) : (
+              <CampoTexto key={clave} {...comunes} />
+            )
+          })}
+        </div>
+      )}
     </>
   )
 }

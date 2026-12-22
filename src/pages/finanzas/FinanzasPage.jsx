@@ -1,17 +1,35 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-  TextField, Box, Typography, CircularProgress, Button, Badge, 
-  Tooltip, Stack, MenuItem, Grid, Divider,
-  Autocomplete, TableFooter
-} from '@mui/material';
-import SaveIcon from '@mui/icons-material/Save';
-import FilterListIcon from '@mui/icons-material/FilterList';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import SearchIcon from '@mui/icons-material/Search';
-import ReceiptIcon from '@mui/icons-material/Receipt'; 
-import BusinessIcon from '@mui/icons-material/Business';
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  TextField,
+  Box,
+  Typography,
+  CircularProgress,
+  Button,
+  Badge,
+  Tooltip,
+  Stack,
+  MenuItem,
+  Grid,
+  Divider,
+  Autocomplete,
+  TableFooter,
+} from '../../shared/ui/piezas';
+import {
+  Save as SaveIcon,
+  FilterList as FilterListIcon,
+  AccessTime as AccessTimeIcon,
+  CheckCircle as CheckCircleIcon,
+  Search as SearchIcon,
+  Receipt as ReceiptIcon,
+  Business as BusinessIcon,
+} from '../../shared/ui/iconos';
 
 import { TripFinanceRow } from '../../components/TripFinanceRow';
 import { AlertSummaryCards } from '../../components/AlertSummaryCards';
@@ -269,7 +287,7 @@ const FinanzasPage = () => {
 
       {!loading && tabValue === 0 && (
         <Box sx={{ mb: 4 }}>
-             <Typography variant="subtitle2" textTransform="uppercase" fontWeight={700} color="text.secondary" mb={2}>
+             <Typography variant="subtitle2" textTransform="uppercase" fontWeight={600} color="text.secondary" mb={2}>
                 Resumen de Pendientes
              </Typography>
              <AlertSummaryCards globalCounts={globalAlertCounts} />
@@ -289,7 +307,7 @@ const FinanzasPage = () => {
                     onChange={(e) => { setSearch(e.target.value); setPage(0); }} 
                     InputProps={{
                         startAdornment: <SearchIcon fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} />,
-                        sx: { bgcolor: 'white' }
+                        sx: { bgcolor: 'var(--surface)' }
                     }}
                 />
             </Grid>
@@ -304,7 +322,7 @@ const FinanzasPage = () => {
                     onChange={(e) => { setInvoiceSearch(e.target.value); setPage(0); }} 
                     InputProps={{
                         startAdornment: <ReceiptIcon fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} />,
-                        sx: { bgcolor: 'white' }
+                        sx: { bgcolor: 'var(--surface)' }
                     }}
                 />
             </Grid>
@@ -324,7 +342,7 @@ const FinanzasPage = () => {
                             label="Buscar Compañía" 
                             placeholder="Seleccionar..." 
                             size="small"
-                            sx={{ bgcolor: 'white' }}
+                            sx={{ bgcolor: 'var(--surface)' }}
                             InputProps={{
                                 ...params.InputProps,
                                 startAdornment: (
@@ -350,7 +368,7 @@ const FinanzasPage = () => {
                     onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
                     InputProps={{
                         startAdornment: <FilterListIcon fontSize="small" sx={{ mr: 1, color: 'action.active' }} />,
-                        sx: { bgcolor: 'white' }
+                        sx: { bgcolor: 'var(--surface)' }
                     }}
                 >
                     <MenuItem value="All">Todos los estatus</MenuItem>
@@ -413,7 +431,7 @@ const FinanzasPage = () => {
                             disabled={saving || !dirtyCount} 
                             onClick={saveAll}
                             size="large"
-                            sx={{ px: 4, fontWeight: 700, boxShadow: 2 }}
+                            sx={{ px: 4, fontWeight: 600, boxShadow: 2 }}
                         >
                             Guardar
                         </Button>
@@ -468,7 +486,7 @@ const FinanzasPage = () => {
             <TableFooter>
               <TableRow sx={{ bgcolor: COLOR.LIENZO, '& td': { borderTop: `2px solid ${COLOR.BORDE}`, borderBottom: 'none' } }}>
                 <TableCell colSpan={3} sx={{ py: 1.75 }}>
-                  <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: COLOR.APAGADO, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                  <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: COLOR.APAGADO }}>
                     Total filtrado
                   </Typography>
                   <Typography variant="body2" color={COLOR.APAGADO}>
@@ -476,10 +494,10 @@ const FinanzasPage = () => {
                   </Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={800} color={COLOR.TINTA}>{money(totales.tarifa)}</Typography>
+                  <Typography variant="body2" fontWeight={650} color={COLOR.TINTA}>{money(totales.tarifa)}</Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={800} color={COLOR.TINTA}>{money(totales.pagada)}</Typography>
+                  <Typography variant="body2" fontWeight={650} color={COLOR.TINTA}>{money(totales.pagada)}</Typography>
                 </TableCell>
                 <TableCell colSpan={3} />
               </TableRow>

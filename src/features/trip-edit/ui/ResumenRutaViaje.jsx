@@ -11,7 +11,7 @@ import {
   TableHead,
   TableRow,
   Typography,
-} from "@mui/material"
+} from "../../../shared/ui/piezas"
 import { MapContainer, Marker, Polyline, Popup, TileLayer } from "react-leaflet"
 import "leaflet/dist/leaflet.css"
 import dayjs from "dayjs"
@@ -197,7 +197,7 @@ export function ResumenRutaViaje({ tripId }) {
 
   return (
     <Paper sx={{ p: 2, mt: 3 }}>
-      <Typography variant="h6" fontWeight={700}>
+      <Typography variant="h6" fontWeight={600}>
         Resumen del viaje
       </Typography>
       <Typography variant="body2" color={COLOR.APAGADO} sx={{ mb: 2 }}>

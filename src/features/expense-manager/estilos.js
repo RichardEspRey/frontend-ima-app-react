@@ -14,19 +14,19 @@ export {
 export const DATEPICKER_CSS = `
   .expense-datepicker {
     padding: 8.5px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--line-strong);
     border-radius: 8px;
     width: 100%;
     font-size: 0.9rem;
-    color: #334155;
+    color: var(--fg-2);
     box-sizing: border-box;
     height: 40px;
-    background: #fff;
+    background: var(--surface);
     transition: border-color .15s, box-shadow .15s;
   }
   .expense-datepicker:focus {
-    border-color: #0f172a;
-    box-shadow: 0 0 0 1px #0f172a;
+    border-color: var(--marca-texto);
+    box-shadow: 0 0 0 1px var(--marca-texto);
     outline: none;
   }
   .expense-datepicker-wrapper { width: 100%; display: block; }

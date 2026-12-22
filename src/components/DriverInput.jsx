@@ -1,4 +1,4 @@
-import { Box, Typography, Stack, Button, InputLabel, Paper } from '@mui/material';
+import { Box, Typography, Stack, Button, InputLabel, Paper } from '../shared/ui/piezas';
 import { COLOR } from '../shared/ui/tokens';
 
 /**

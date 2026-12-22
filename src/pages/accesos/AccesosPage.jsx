@@ -1,7 +1,16 @@
 import { useState } from "react"
-import { Alert, Box, Button, Chip, Container, Stack, TextField, Tooltip, Typography } from "@mui/material"
-import GroupIcon from "@mui/icons-material/Group"
-import PersonAddIcon from "@mui/icons-material/PersonAdd"
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  Container,
+  Stack,
+  TextField,
+  Tooltip,
+  Typography,
+} from "../../shared/ui/piezas"
+import { Group as GroupIcon, PersonAdd as PersonAddIcon } from "../../shared/ui/iconos"
 
 import { GESTOR_ACCESOS_DRIVERS, menuItemsConfig } from "../../config/menuConfig"
 import { useConductoresActivos } from "../../entities/driver"
@@ -191,7 +200,7 @@ export default function AccesosPage() {
             label: "Estado",
             render: () => (
               <Stack direction="row" spacing={1} alignItems="center">
-                <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: COLOR.EXITO }} />
+                <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: COLOR.EXITO_SOLIDO }} />
                 <Typography variant="body2" color={COLOR.TEXTO_SUAVE}>Activo</Typography>
               </Stack>
             ),

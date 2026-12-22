@@ -1,13 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import {
-    Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer,
-    TableHead, TableRow, IconButton, Chip, Stack
-} from '@mui/material';
+  Box,
+  Typography,
+  Paper,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  IconButton,
+  Chip,
+  Stack,
+} from '../../../shared/ui/piezas';
 import { urlSegura } from '../../../shared/security';
-import AddIcon from '@mui/icons-material/Add';
+import {
+  Add as AddIcon,
+  Edit as EditIcon,
+  PictureAsPdf as PictureAsPdfIcon,
+} from '../../../shared/ui/iconos';
 import { fechaCorta } from '../../../utils/fechas';
-import EditIcon from '@mui/icons-material/Edit';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import RoadRepairModal from '../../../features/inspections/ui/ReparacionModal';
 import {
     HEADER_ROW_SX, HEADER_CELL_SX,
@@ -117,7 +130,7 @@ const TablaReparaciones = () => {
                                             <Chip
                                                 label={row.formatted_trip}
                                                 size="small"
-                                                sx={{ ...CHIP_SX, bgcolor: '#eef2ff', color: '#4338ca', border: '1px solid #e0e7ff' }}
+                                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
                                             />
                                         ) : (
                                             <Typography variant="caption" color={COLOR.TENUE}>No asociado</Typography>
@@ -125,7 +138,7 @@ const TablaReparaciones = () => {
                                     </TableCell>
                                     <TableCell align="right" sx={CELL_MUTED_SX}>{money(row.costo_reparacion)}</TableCell>
                                     <TableCell align="right" sx={CELL_MUTED_SX}>{money(row.costo_refacciones)}</TableCell>
-                                    <TableCell align="right" sx={{ fontWeight: 800, color: COLOR.TINTA }}>
+                                    <TableCell align="right" sx={{ fontWeight: 650, color: COLOR.TINTA }}>
                                         {money(row.total)}
                                     </TableCell>
                                     <TableCell>
@@ -142,7 +155,7 @@ const TablaReparaciones = () => {
                                                         rel="noopener noreferrer"
                                                         clickable
                                                         size="small"
-                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .MuiChip-icon': { color: COLOR.PELIGRO } }}
+                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .ImaChip-icon': { color: COLOR.PELIGRO } }}
                                                     />
                                                 ))}
                                             </Stack>

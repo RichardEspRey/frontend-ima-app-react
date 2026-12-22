@@ -13,17 +13,19 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import AddLocationAltIcon from "@mui/icons-material/AddLocationAlt"
-import CloseIcon from "@mui/icons-material/Close"
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline"
-import FmdGoodIcon from "@mui/icons-material/FmdGood"
-import HistoryIcon from "@mui/icons-material/History"
-import LocalShippingIcon from "@mui/icons-material/LocalShipping"
-import PlaceIcon from "@mui/icons-material/Place"
-import ReceiptLongIcon from "@mui/icons-material/ReceiptLong"
-import SaveIcon from "@mui/icons-material/Save"
-import SearchIcon from "@mui/icons-material/Search"
+} from "../../shared/ui/piezas"
+import {
+  AddLocationAlt as AddLocationAltIcon,
+  Close as CloseIcon,
+  DeleteOutline as DeleteOutlineIcon,
+  FmdGood as FmdGoodIcon,
+  History as HistoryIcon,
+  LocalShipping as LocalShippingIcon,
+  Place as PlaceIcon,
+  ReceiptLong as ReceiptLongIcon,
+  Save as SaveIcon,
+  Search as SearchIcon,
+} from "../../shared/ui/iconos"
 
 import {
   millasTotales,
@@ -47,7 +49,7 @@ import {
 import { notify } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
 
-const TITULO_SX = { textTransform: "uppercase", letterSpacing: 0.5 }
+const TITULO_SX = { letterSpacing: 0.5 }
 
 /**
  * Resuelve dónde está una ubicación, buscándola si hace falta.
@@ -257,7 +259,7 @@ export default function CotizadorPage() {
     <Box sx={{ p: 3, bgcolor: COLOR.LIENZO, minHeight: "100vh" }}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>
+          <Typography variant="h5" fontWeight={600}>
             Cotizador de viajes
           </Typography>
           <Box sx={{ width: 44, height: 3, bgcolor: "primary.main", mt: 0.75, borderRadius: 1 }} />
@@ -294,7 +296,7 @@ export default function CotizadorPage() {
         >
           <Typography
             variant="subtitle2"
-            fontWeight={700}
+            fontWeight={600}
             color="text.secondary"
             sx={{ mb: 2, ...TITULO_SX }}
           >
@@ -388,7 +390,7 @@ export default function CotizadorPage() {
 
           <Typography
             variant="subtitle2"
-            fontWeight={700}
+            fontWeight={600}
             color="text.secondary"
             sx={{ mb: 2, ...TITULO_SX }}
           >
@@ -448,7 +450,7 @@ export default function CotizadorPage() {
             <Box>
               <Stack direction="row" alignItems="center" spacing={1}>
                 <ReceiptLongIcon sx={{ color: "primary.main" }} />
-                <Typography variant="subtitle1" fontWeight={700}>
+                <Typography variant="subtitle1" fontWeight={600}>
                   {vistaPrevia.nombre}
                 </Typography>
               </Stack>

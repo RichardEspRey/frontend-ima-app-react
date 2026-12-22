@@ -1,13 +1,24 @@
 import { useState } from "react"
 import {
-  Avatar, Box, Button, Chip, CircularProgress, IconButton, Paper, Stack, Tooltip, Typography,
-} from "@mui/material"
-import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined"
-import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined"
-import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined"
-import ContentCopyIcon from "@mui/icons-material/ContentCopy"
-import LogoutIcon from "@mui/icons-material/Logout"
-import ComputerOutlinedIcon from "@mui/icons-material/ComputerOutlined"
+  Avatar,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  IconButton,
+  Paper,
+  Stack,
+  Tooltip,
+  Typography,
+} from "../../shared/ui/piezas"
+import {
+  BadgeOutlined as BadgeOutlinedIcon,
+  VisibilityOutlined as VisibilityOutlinedIcon,
+  VisibilityOffOutlined as VisibilityOffOutlinedIcon,
+  ContentCopy as ContentCopyIcon,
+  Logout as LogoutIcon,
+  ComputerOutlined as ComputerOutlinedIcon,
+} from "../../shared/ui/iconos"
 import { version } from "../../../package.json"
 import { antiguedad, fechaLarga, iniciales, nombreDeRol, useMiPerfil } from "../../entities/user"
 import { API_BASE } from "../../shared/config/env"
@@ -18,7 +29,7 @@ import { useAuthStore } from "../../store/useAuthStore"
 
 const ICONO_SX = { width: 36, height: 36, borderRadius: 2, display: "grid", placeItems: "center", flexShrink: 0 }
 
-const CHIP_CLARO_SX = { ...CHIP_SX, bgcolor: "rgba(255, 255, 255, 0.12)", color: COLOR.BLANCO, border: "1px solid rgba(255, 255, 255, 0.2)" }
+const CHIP_CLARO_SX = { ...CHIP_SX, bgcolor: "rgba(255, 255, 255, 0.12)", color: COLOR.SOBRE_COLOR, border: "1px solid rgba(255, 255, 255, 0.2)" }
 
 const BOTON_SECUNDARIO_SX = { ...GHOST_BTN_SX, py: 0.6, px: 1.75 }
 
@@ -35,7 +46,7 @@ const Tarjeta = ({ icono, tinte, color, titulo, subtitulo, accion, children }) =
     <Stack direction="row" spacing={1.5} alignItems="center">
       <Box sx={{ ...ICONO_SX, bgcolor: tinte, color }}>{icono}</Box>
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Typography fontWeight={800} color={COLOR.TINTA}>{titulo}</Typography>
+        <Typography fontWeight={650} color={COLOR.TINTA}>{titulo}</Typography>
         {subtitulo && <Typography variant="caption" color={COLOR.APAGADO}>{subtitulo}</Typography>}
       </Box>
       {accion}
@@ -46,8 +57,8 @@ const Tarjeta = ({ icono, tinte, color, titulo, subtitulo, accion, children }) =
 
 const Dato = ({ etiqueta, valor }) => (
   <Box>
-    <Typography sx={{ ...SECTION_LABEL_SX, textTransform: "uppercase" }}>{etiqueta}</Typography>
-    <Typography variant="body2" fontWeight={700} color={COLOR.TINTA} sx={{ mt: 0.25 }}>{valor}</Typography>
+    <Typography sx={{ ...SECTION_LABEL_SX }}>{etiqueta}</Typography>
+    <Typography variant="body2" fontWeight={600} color={COLOR.TINTA} sx={{ mt: 0.25 }}>{valor}</Typography>
   </Box>
 )
 
@@ -60,7 +71,7 @@ const Renglon = ({ etiqueta, children, ayuda }) => (
       alignItems: "center", py: 1.5, borderTop: `1px solid ${COLOR.RELLENO}`, "&:first-of-type": { borderTop: "none" },
     }}
   >
-    <Typography sx={{ ...SECTION_LABEL_SX, textTransform: "uppercase" }}>{etiqueta}</Typography>
+    <Typography sx={{ ...SECTION_LABEL_SX }}>{etiqueta}</Typography>
     <Box sx={{ minWidth: 0 }}>
       {children}
       {ayuda && <Typography variant="caption" color={COLOR.TENUE} sx={{ display: "block" }}>{ayuda}</Typography>}
@@ -92,7 +103,7 @@ const Contrasena = ({ valor }) => {
   return (
     <Stack direction="row" alignItems="center" spacing={0.5}>
       <Typography
-        variant="body2" fontWeight={700} color={COLOR.TINTA}
+        variant="body2" fontWeight={600} color={COLOR.TINTA}
         sx={{ fontFamily: visible ? "inherit" : "monospace", letterSpacing: visible ? 0 : "0.15em", wordBreak: "break-all" }}
       >
         {visible ? valor : "•".repeat(Math.min(Math.max(valor.length, 8), 16))}
@@ -134,7 +145,7 @@ const DatosCuenta = ({ user, rol }) => {
           <Renglon etiqueta="Nombre"><Valor>{datos.name || user?.name || "Sin nombre"}</Valor></Renglon>
           <Renglon etiqueta="Correo de la empresa">
             {datos.correo ? (
-              <Typography component="a" href={`mailto:${datos.correo}`} variant="body2" fontWeight={700} sx={{ color: COLOR.INFO, textDecoration: "none", wordBreak: "break-all", "&:hover": { textDecoration: "underline" } }}>
+              <Typography component="a" href={`mailto:${datos.correo}`} variant="body2" fontWeight={600} sx={{ color: COLOR.INFO, textDecoration: "none", wordBreak: "break-all", "&:hover": { textDecoration: "underline" } }}>
                 {datos.correo}
               </Typography>
             ) : <Valor vacio>{SIN_CAPTURAR}</Valor>}
@@ -215,17 +226,17 @@ export default function PerfilPage() {
       <Paper
         elevation={0}
         sx={{
-          mt: 1, mb: 3, p: { xs: 2.5, md: 3.5 }, borderRadius: 3, color: COLOR.BLANCO,
-          background: `linear-gradient(135deg, ${COLOR.TINTA_CLARA} 0%, ${COLOR.TINTA} 100%)`,
+          mt: 1, mb: 3, p: { xs: 2.5, md: 3.5 }, borderRadius: 3, color: COLOR.SOBRE_COLOR,
+          background: `linear-gradient(135deg, ${COLOR.ACCION_HOVER} 0%, ${COLOR.ACCION} 100%)`,
           display: "flex", alignItems: { xs: "flex-start", sm: "center" }, gap: 2.5,
           flexDirection: { xs: "column", sm: "row" },
         }}
       >
-        <Avatar sx={{ width: 72, height: 72, fontSize: "1.6rem", fontWeight: 800, bgcolor: COLOR.BLANCO, color: COLOR.TINTA }}>
+        <Avatar sx={{ width: 72, height: 72, fontSize: "1.6rem", fontWeight: 650, bgcolor: COLOR.BLANCO, color: COLOR.TINTA }}>
           {iniciales(user?.name)}
         </Avatar>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography variant="h4" fontWeight={800} letterSpacing="-0.02em" sx={{ lineHeight: 1.15 }}>
+          <Typography variant="h4" fontWeight={650} letterSpacing="-0.02em" sx={{ lineHeight: 1.15 }}>
             {user?.name || "Sin nombre"}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
@@ -238,8 +249,8 @@ export default function PerfilPage() {
           startIcon={<LogoutIcon />}
           onClick={logout}
           sx={{
-            textTransform: "none", fontWeight: 700, borderRadius: 2, color: COLOR.PELIGRO_BORDE, borderColor: "rgba(254, 202, 202, 0.4)",
-            "&:hover": { bgcolor: "#ef4444", color: COLOR.BLANCO, borderColor: "#ef4444" },
+            textTransform: "none", fontWeight: 600, borderRadius: 2, color: COLOR.PELIGRO_BORDE, borderColor: "rgba(254, 202, 202, 0.4)",
+            "&:hover": { bgcolor: "#ef4444", color: COLOR.SOBRE_COLOR, borderColor: "var(--red-500)" },
           }}
         >
           Cerrar sesión

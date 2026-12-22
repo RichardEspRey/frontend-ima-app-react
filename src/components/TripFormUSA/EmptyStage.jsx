@@ -1,7 +1,6 @@
 import React from 'react';
-import { Grid, TextField, Paper, Typography, Stack, Autocomplete } from '@mui/material';
-import PlaceIcon from '@mui/icons-material/Place';
-import FlagIcon from '@mui/icons-material/Flag';
+import { Grid, TextField, Paper, Typography, Stack, Autocomplete } from '../../shared/ui/piezas';
+import { Place as PlaceIcon, Flag as FlagIcon } from '../../shared/ui/iconos';
 import { format } from 'date-fns';
 import { COLOR } from '../../shared/ui/tokens';
 

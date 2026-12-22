@@ -1,11 +1,28 @@
 import { useEffect, useMemo, useState } from "react"
 import {
-  Alert, Box, Button, Chip, Dialog, DialogContent, DialogTitle, Grid, IconButton, InputAdornment,
-  MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField,
+  Alert,
+  Box,
+  Button,
+  Chip,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  Grid,
+  IconButton,
+  InputAdornment,
+  MenuItem,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
   Typography,
-} from "@mui/material"
-import CloseIcon from "@mui/icons-material/Close"
-import SearchIcon from "@mui/icons-material/Search"
+} from "../../shared/ui/piezas"
+import { Close as CloseIcon, Search as SearchIcon } from "../../shared/ui/iconos"
 
 import {
   accionDe, hoyLocal, horaLocal, leerDatos, moduloDe, nombreDeUsuario, rangoEnUtc, restarDias, textoDeApp,
@@ -46,7 +63,7 @@ function Resultado({ valor }) {
 function Dato({ etiqueta, children }) {
   return (
     <Box sx={{ mb: 1.5 }}>
-      <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, display: "block", textTransform: "uppercase" }}>
+      <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, display: "block" }}>
         {etiqueta}
       </Typography>
       <Typography variant="body2" component="div" sx={CELL_STRONG_SX}>
@@ -73,7 +90,7 @@ function Detalle({ id, onCerrar }) {
   return (
     <Dialog open={Boolean(id)} onClose={onCerrar} maxWidth="md" fullWidth slotProps={{ paper: { sx: DIALOG_PAPER_SX } }}>
       <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid ${COLOR.BORDE}` }}>
-        <Typography variant="h6" component="span" fontWeight={800} color={COLOR.TINTA}>
+        <Typography variant="h6" component="span" fontWeight={650} color={COLOR.TINTA}>
           {fila ? accionDe(fila.archivo, fila.op) : "Detalle"}
         </Typography>
         <IconButton size="small" onClick={onCerrar} aria-label="Cerrar">

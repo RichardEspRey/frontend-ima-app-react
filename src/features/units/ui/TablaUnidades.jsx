@@ -13,11 +13,13 @@ import {
   TableRow,
   Tooltip,
   Typography,
-} from "@mui/material"
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline"
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined"
-import MoreVertIcon from "@mui/icons-material/MoreVert"
-import HistoryIcon from "@mui/icons-material/History"
+} from "../../../shared/ui/piezas"
+import {
+  DeleteOutline as DeleteOutlineIcon,
+  EditOutlined as EditOutlinedIcon,
+  MoreVert as MoreVertIcon,
+  History as HistoryIcon,
+} from "../../../shared/ui/iconos"
 
 import { ESTADO_CONDUCTOR, estadoConductor } from "../../../entities/unit"
 import { ChipCalificacion } from "../../../shared/ui"
@@ -121,7 +123,7 @@ function CeldaFija({ columna, unidad, calificacion, onVerCalificacion }) {
   const valor = unidad?.[columna.clave]
   if (columna.principal) {
     return (
-      <Typography variant="body2" fontWeight={800} color={COLOR.TINTA}>
+      <Typography variant="body2" fontWeight={650} color={COLOR.TINTA}>
         {valor}
       </Typography>
     )
@@ -177,7 +179,7 @@ export function TablaUnidades({
               {descriptor.columnas.map((columna) => (
                 <TableCell
                   key={columna.clave}
-                  sx={{ fontWeight: 700, color: COLOR.TEXTO_SUAVE, minWidth: columna.ancho }}
+                  sx={{ fontWeight: 600, color: COLOR.TEXTO_SUAVE, minWidth: columna.ancho }}
                 >
                   {columna.etiqueta}
                 </TableCell>
@@ -186,7 +188,7 @@ export function TablaUnidades({
                 <TableCell
                   key={requisito.key_name}
                   align="center"
-                  sx={{ fontWeight: 700, color: COLOR.TEXTO_SUAVE, whiteSpace: "nowrap" }}
+                  sx={{ fontWeight: 600, color: COLOR.TEXTO_SUAVE, whiteSpace: "nowrap" }}
                 >
                   <Tooltip title={requisito.label}>
                     <span>
@@ -197,7 +199,7 @@ export function TablaUnidades({
                   </Tooltip>
                 </TableCell>
               ))}
-              <TableCell align="center" sx={{ fontWeight: 700, color: COLOR.TEXTO_SUAVE, minWidth: 90 }}>
+              <TableCell align="center" sx={{ fontWeight: 600, color: COLOR.TEXTO_SUAVE, minWidth: 90 }}>
                 Acciones
               </TableCell>
             </TableRow>

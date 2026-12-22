@@ -1,8 +1,19 @@
 import React from 'react';
-import { 
-    Dialog, DialogTitle, DialogContent, DialogActions, Stack, Typography, 
-    TextField, Grid, MenuItem, Box, FormControlLabel, Switch, Button 
-} from '@mui/material';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Stack,
+  Typography,
+  TextField,
+  Grid,
+  MenuItem,
+  Box,
+  FormControlLabel,
+  Switch,
+  Button,
+} from '../../../shared/ui/piezas';
 import { COLOR } from '../../../shared/ui/tokens';
 
 /**
@@ -19,7 +30,7 @@ import { COLOR } from '../../../shared/ui/tokens';
 const ConfigRequirementModal = ({ open, onClose, newField, setNewField, onSave }) => {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3, p: 1 } }}>
-            <DialogTitle sx={{ fontWeight: 800, color: COLOR.TINTA, pb: 1 }}>Agregar Requisito</DialogTitle>
+            <DialogTitle sx={{ fontWeight: 650, color: COLOR.TINTA, pb: 1 }}>Agregar Requisito</DialogTitle>
             <DialogContent>
                 <Typography variant="body2" color={COLOR.APAGADO} mb={3}>Define un nuevo documento o campo de texto. Aparecerá inmediatamente en el panel para ser gestionado.</Typography>
                 <Stack spacing={3}>
@@ -47,7 +58,7 @@ const ConfigRequirementModal = ({ open, onClose, newField, setNewField, onSave }
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
                 <Button onClick={onClose} sx={{ color: COLOR.APAGADO, fontWeight: 600 }}>Cancelar</Button>
-                <Button variant="contained" disableElevation onClick={onSave} sx={{ bgcolor: COLOR.TINTA, borderRadius: 2, px: 3 }}>Crear Requisito</Button>
+                <Button variant="contained" disableElevation onClick={onSave} sx={{ bgcolor: COLOR.ACCION, borderRadius: 2, px: 3 }}>Crear Requisito</Button>
             </DialogActions>
         </Dialog>
     );

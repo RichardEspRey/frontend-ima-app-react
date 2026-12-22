@@ -7,10 +7,12 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from "@mui/material"
-import LocalGasStationIcon from "@mui/icons-material/LocalGasStation"
-import SearchIcon from "@mui/icons-material/Search"
-import WarningAmberIcon from "@mui/icons-material/WarningAmber"
+} from "../../../shared/ui/piezas"
+import {
+  LocalGasStation as LocalGasStationIcon,
+  Search as SearchIcon,
+  WarningAmber as WarningAmberIcon,
+} from "../../../shared/ui/iconos"
 
 import { lecturaTanqueSospechosa, porcentajeTanque } from "../../../entities/tracking"
 import { COLOR_PUNTO_1, COLOR_PUNTO_2 } from "./iconos"
@@ -45,8 +47,8 @@ export function ListaUnidades({
 }) {
   return (
     <>
-      <Box sx={{ p: 2, borderBottom: `1px solid ${COLOR.BORDE}`, bgcolor: COLOR.TINTA, color: "white" }}>
-        <Typography variant="h6" fontWeight={800}>
+      <Box sx={{ p: 2, borderBottom: `1px solid ${COLOR.BORDE}`, bgcolor: COLOR.ACCION, color: "white" }}>
+        <Typography variant="h6" fontWeight={650}>
           Centro de Comando
         </Typography>
         <Typography variant="caption" sx={{ opacity: 0.7 }}>
@@ -96,26 +98,26 @@ export function ListaUnidades({
                       ? COLOR.INFO
                       : COLOR.BORDE,
                 bgcolor: esPunto1
-                  ? "#eef5ff"
+                  ? "var(--surface-3)"
                   : esPunto2
                     ? COLOR.PELIGRO_FONDO
                     : esSeleccionada
                       ? COLOR.INFO_FONDO
                       : "white",
                 transition: "0.2s",
-                "&:hover": { borderColor: "#93c5fd" },
+                "&:hover": { borderColor: "var(--blue-300)" },
               }}
             >
               <Stack direction="row" alignItems="center" spacing={1.5}>
                 <Box sx={{ width: 6, height: 40, bgcolor: unidad.color, borderRadius: 1 }} />
                 <Box sx={{ flexGrow: 1 }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Typography variant="subtitle2" fontWeight={800} color={COLOR.TINTA}>
+                    <Typography variant="subtitle2" fontWeight={650} color={COLOR.TINTA}>
                       {unidad.name}
                     </Typography>
                     <Typography
                       variant="caption"
-                      fontWeight={700}
+                      fontWeight={600}
                       color={unidad.speed > 0 ? COLOR.EXITO : COLOR.APAGADO}
                     >
                       {unidad.speed > 0 ? `${unidad.speed} km/h` : "Detenido"}
@@ -144,8 +146,8 @@ export function ListaUnidades({
                           height: 6,
                           borderRadius: 3,
                           bgcolor: COLOR.BORDE,
-                          "& .MuiLinearProgress-bar": {
-                            bgcolor: llenado < TANQUE_BAJO ? COLOR.PELIGRO : COLOR.EXITO,
+                          "& .ImaLinearProgress-bar": {
+                            bgcolor: llenado < TANQUE_BAJO ? COLOR.PELIGRO_SOLIDO : COLOR.EXITO_SOLIDO,
                           },
                         }}
                       />

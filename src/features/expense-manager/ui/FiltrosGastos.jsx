@@ -13,14 +13,16 @@ import {
   Stack,
   TextField,
   Typography,
-} from "@mui/material"
-import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined"
-import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined"
-import FilterListIcon from "@mui/icons-material/FilterList"
-import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined"
-import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined"
-import SearchIcon from "@mui/icons-material/Search"
-import SellOutlinedIcon from "@mui/icons-material/SellOutlined"
+} from "../../../shared/ui/piezas"
+import {
+  AccountTreeOutlined as AccountTreeOutlinedIcon,
+  CategoryOutlined as CategoryOutlinedIcon,
+  FilterList as FilterListIcon,
+  NotesOutlined as NotesOutlinedIcon,
+  PublicOutlined as PublicOutlinedIcon,
+  Search as SearchIcon,
+  SellOutlined as SellOutlinedIcon,
+} from "../../../shared/ui/iconos"
 
 import { TODOS } from "../../../entities/expense"
 import { SECTION_LABEL_SX } from "../estilos"
@@ -98,8 +100,8 @@ export function FiltrosGastos({
           startIcon={<FilterListIcon />}
           onClick={onAlternar}
           sx={{
-            bgcolor: "white",
-            borderColor: activos > 0 ? COLOR.TINTA : COLOR.BORDE_FUERTE,
+            bgcolor: "var(--surface)",
+            borderColor: activos > 0 ? COLOR.ENLACE : COLOR.BORDE_FUERTE,
             color: COLOR.TEXTO,
             fontWeight: 600,
             textTransform: "none",
@@ -116,10 +118,10 @@ export function FiltrosGastos({
                 height: 20,
                 px: 0.6,
                 borderRadius: "10px",
-                bgcolor: COLOR.TINTA,
-                color: COLOR.BLANCO,
+                bgcolor: COLOR.ACCION,
+                color: COLOR.SOBRE_COLOR,
                 fontSize: "0.72rem",
-                fontWeight: 700,
+                fontWeight: 600,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",

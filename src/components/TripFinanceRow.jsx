@@ -1,10 +1,24 @@
 import React from 'react';
-import { 
-  TableRow, TableCell, IconButton, Chip, Stack, Typography, 
-  Collapse, Box, Divider, Table, TableHead, TableBody, Tooltip, Badge 
-} from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import {
+  TableRow,
+  TableCell,
+  IconButton,
+  Chip,
+  Stack,
+  Typography,
+  Collapse,
+  Box,
+  Divider,
+  Table,
+  TableHead,
+  TableBody,
+  Tooltip,
+  Badge,
+} from '../shared/ui/piezas';
+import {
+  KeyboardArrowDown as KeyboardArrowDownIcon,
+  KeyboardArrowUp as KeyboardArrowUpIcon,
+} from '../shared/ui/iconos';
 import { STATUS_OPTIONS } from '../constants/finances';
 import { StageDetailRow } from './StageDetailRow'; 
 import { money, countCriticalStages } from '../utils/financeHelpers';
@@ -20,7 +34,7 @@ const StatusChip = ({ value }) => {
     <Chip
       label={meta.label}
       size="small"
-      sx={{ bgcolor: meta.color, color: ['#fdd835'].includes(meta.color) ? '#000' : COLOR.BLANCO, fontWeight: 600 }}
+      sx={{ bgcolor: meta.color, color: ['var(--c-fdd835)'].includes(meta.color) ? 'var(--fg)' : COLOR.SOBRE_COLOR, fontWeight: 600 }}
     />
   );
 };
@@ -32,7 +46,7 @@ const AlertBadge = ({ count, statusValue, tooltip }) => {
         <Tooltip title={tooltip}>
             <Badge
                 badgeContent={count}
-                sx={{ '& .MuiBadge-badge': { bgcolor: meta.color, color: statusValue === 2 ? 'black' : 'white' } }}
+                sx={{ '& .ImaBadge-badge': { bgcolor: meta.color, color: statusValue === 2 ? 'black' : 'white' } }}
             >
                 <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: meta.color }} />
             </Badge>
@@ -84,7 +98,7 @@ export const TripFinanceRow = ({ trip, isOpen, onToggle, onStageChange }) => {
         <TableCell colSpan={8} sx={{ p: 0, borderBottom: isOpen ? '1px solid rgba(224,224,224,1)' : 0 }}>
           <Collapse in={isOpen} timeout="auto" unmountOnExit>
             <Box sx={{ p: 2 }}>
-              <Typography variant="h6" fontWeight={700} gutterBottom>Etapas</Typography>
+              <Typography variant="h6" fontWeight={600} gutterBottom>Etapas</Typography>
               <Divider sx={{ mb: 1 }} />
               <Table size="small">
                 <TableHead>

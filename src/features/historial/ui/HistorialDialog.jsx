@@ -1,8 +1,18 @@
 import { useMemo, useState } from 'react';
 import {
-  Box, Button, Chip, CircularProgress, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography,
-} from '@mui/material';
-import HistoryIcon from '@mui/icons-material/History';
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Collapse,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  Typography,
+} from '../../../shared/ui/piezas';
+import { History as HistoryIcon } from '../../../shared/ui/iconos';
 import { INICIO_BITACORA, TABLA_RAIZ, agruparHistorial, useHistorial } from '../../../entities/audit';
 import {
   CHIP_DANGER_SX, CHIP_INFO_SX, CHIP_OK_SX, COLOR, DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX, DIALOG_TITLE_SX, GHOST_BTN_SX, SECTION_LABEL_SX,
@@ -29,11 +39,11 @@ function Entrada({ e }) {
   const chipSx = e.titulo.startsWith('Eliminó') ? CHIP_DANGER_SX : CHIP_OPERACION[e.operacion];
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr)', gap: 1.5, py: 1.5, borderTop: `1px solid ${COLOR.RELLENO}`, '&:first-of-type': { borderTop: 'none' } }}>
-      <Typography variant="caption" color={COLOR.TENUE} fontWeight={700} sx={{ pt: 0.25, fontVariantNumeric: 'tabular-nums' }}>{e.hora}</Typography>
+      <Typography variant="caption" color={COLOR.TENUE} fontWeight={600} sx={{ pt: 0.25, fontVariantNumeric: 'tabular-nums' }}>{e.hora}</Typography>
       <Box sx={{ minWidth: 0 }}>
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
           <Chip size="small" label={e.titulo.startsWith('Eliminó') ? 'Eliminado' : NOMBRE_OPERACION[e.operacion]} sx={chipSx} />
-          <Typography variant="body2" fontWeight={700} color={COLOR.TINTA}>{e.titulo}</Typography>
+          <Typography variant="body2" fontWeight={600} color={COLOR.TINTA}>{e.titulo}</Typography>
           <Typography variant="caption" color={COLOR.APAGADO}>· {e.autor}</Typography>
         </Stack>
         {e.campos.length > 0 && (
@@ -94,7 +104,7 @@ export function HistorialDialog({ entidad, id, titulo, onClose }) {
         <Stack direction="row" spacing={1.5} alignItems="center">
           <HistoryIcon sx={{ color: COLOR.APAGADO }} />
           <Box>
-            <Typography variant="h6" fontWeight={800} color={COLOR.TINTA}>Historial · {titulo}</Typography>
+            <Typography variant="h6" fontWeight={650} color={COLOR.TINTA}>Historial · {titulo}</Typography>
             <Typography variant="body2" color={COLOR.APAGADO}>
               Todo lo que se ha guardado, con quién y cuándo. La bitácora registra desde el {INICIO_BITACORA}.
             </Typography>

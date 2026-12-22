@@ -1,14 +1,31 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-    Dialog, DialogTitle, DialogContent, DialogActions,
-    Button, Box, Typography, Table, TableBody, TableCell,
-    TableContainer, TableHead, TableRow, TextField, Paper,
-    CircularProgress, IconButton, Tooltip, Alert
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import SaveIcon from '@mui/icons-material/Save';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Box,
+  Typography,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  Paper,
+  CircularProgress,
+  IconButton,
+  Tooltip,
+  Alert,
+} from '../shared/ui/piezas';
+import {
+  Add as AddIcon,
+  Delete as DeleteIcon,
+  Save as SaveIcon,
+  CloudUpload as CloudUploadIcon,
+} from '../shared/ui/iconos';
 import * as pdfjsLib from 'pdfjs-dist';
 import { archivoDelEvento } from '../shared/security';
 import { COLOR } from '../shared/ui/tokens';
@@ -277,7 +294,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
             fullWidth
             slotProps={{ paper: { sx: { height: '92vh', display: 'flex', flexDirection: 'column' } } }}
         >
-            <DialogTitle sx={{ fontWeight: 700, borderBottom: `1px solid ${COLOR.BORDE}`, pb: 1.5 }}>
+            <DialogTitle sx={{ fontWeight: 600, borderBottom: `1px solid ${COLOR.BORDE}`, pb: 1.5 }}>
                 Reporte PC Miller — Revisión y extracción de datos
             </DialogTitle>
 
@@ -298,7 +315,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                 </Box>
 
                 <Box sx={{ flex: 1, overflow: 'auto' }}>
-                    <Typography variant="subtitle1" fontWeight={700} mb={1}>
+                    <Typography variant="subtitle1" fontWeight={600} mb={1}>
                         Datos Extraídos — State / Country
                     </Typography>
 
@@ -319,8 +336,8 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
-                                            <TableCell sx={{ fontWeight: 700 }}>State / Country</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }}>Total Mi</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>State / Country</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Total Mi</TableCell>
                                             <TableCell width={52} />
                                         </TableRow>
                                     </TableHead>

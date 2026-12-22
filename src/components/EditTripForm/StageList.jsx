@@ -1,4 +1,4 @@
-import { Typography, Stack, Button } from '@mui/material';
+import { Typography, Stack, Button } from '../../shared/ui/piezas';
 import StageCard from '../trip-form/StageCard'; 
 
 const StageList = ({

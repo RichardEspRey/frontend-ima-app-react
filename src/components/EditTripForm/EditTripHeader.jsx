@@ -1,12 +1,12 @@
-import { Box, Typography, Stack, Button, Paper } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { Box, Typography, Stack, Button, Paper } from '../../shared/ui/piezas';
+import { ArrowBack as ArrowBackIcon } from '../../shared/ui/iconos';
 import { COLOR } from '../../shared/ui/tokens';
 
 const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate }) => {
     return (
         <Paper sx={{ p: 2, mb: 3, position: 'sticky', top: 10, zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: 3 }}>
             <Box>
-                <Typography variant="h5" fontWeight={700}>Editar Viaje #{formData.trip_number || tripId}</Typography>
+                <Typography variant="h5" fontWeight={600}>Editar Viaje #{formData.trip_number || tripId}</Typography>
                 
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
                     <Typography variant="body1" fontWeight={600} color="primary.main">
@@ -44,7 +44,7 @@ const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate }) => {
                         borderColor: 'divider',
                         fontWeight: 600, 
                         textTransform: 'none',
-                        bgcolor: 'white',
+                        bgcolor: 'var(--surface)',
                         px: 3,
                         boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)',
                         '&:hover': { bgcolor: COLOR.LIENZO, borderColor: COLOR.BORDE_FUERTE }

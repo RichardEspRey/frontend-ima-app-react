@@ -1,5 +1,5 @@
-import { Box, Typography, Stack, Button, InputLabel, Paper } from '@mui/material';
-import { RemoveCircleOutline } from '@mui/icons-material';
+import { Box, Typography, Stack, Button, InputLabel, Paper } from '../shared/ui/piezas';
+import { RemoveCircleOutline } from '../shared/ui/iconos';
 import { COLOR } from '../shared/ui/tokens';
 
 const StageInput = ({ label, docType, stageIndex, documentos, abrirModal }) => {

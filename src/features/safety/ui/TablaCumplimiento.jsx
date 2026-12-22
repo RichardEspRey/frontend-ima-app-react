@@ -1,5 +1,5 @@
 import { useRef, useState } from "react"
-import { Chip, Typography } from "@mui/material"
+import { Chip, Typography } from "../../../shared/ui/piezas"
 
 import { DocumentCell } from "../../../components/DocumentCell.jsx"
 import { DOCUMENTOS_REQUERIDOS, NOMBRE_DOCUMENTO, tieneDocumento } from "../../../entities/safety"
@@ -42,7 +42,7 @@ export function TablaCumplimiento({ viajes, faltantes, mostrarFaltantes, cargand
       ordenable: true,
       render: (viaje) => (
         <>
-          <Typography variant="body2" fontWeight={700} color={COLOR.TINTA}>
+          <Typography variant="body2" fontWeight={600} color={COLOR.TINTA}>
             {viaje.trip_number}
           </Typography>
           {viaje.driver_nombre && (

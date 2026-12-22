@@ -1,4 +1,4 @@
-import { Box, Chip, Typography } from "@mui/material"
+import { Box, Chip, Typography } from "../../../shared/ui/piezas"
 
 import {
   REGISTROS_POR_CAMION,
@@ -24,7 +24,7 @@ function CeldaRegistro({ registro }) {
 
   return (
     <Box>
-      <Typography variant="body2" fontWeight={700} color={colorTexto(nivelRendimiento(registro.mpg))} sx={{ fontVariantNumeric: "tabular-nums" }}>
+      <Typography variant="body2" fontWeight={600} color={colorTexto(nivelRendimiento(registro.mpg))} sx={{ fontVariantNumeric: "tabular-nums" }}>
         {decimales(registro.mpg)}
       </Typography>
       <Typography variant="caption" display="block" color={COLOR.APAGADO} sx={{ lineHeight: 1.2 }}>

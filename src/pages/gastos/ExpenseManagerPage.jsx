@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react"
-import { Box, Button, Collapse, Paper, Stack, Typography } from "@mui/material"
+import { Box, Button, Collapse, Paper, Stack, Typography } from "../../shared/ui/piezas"
 import { useLocation } from "react-router-dom"
-import AddIcon from "@mui/icons-material/Add"
-import ExpandLessIcon from "@mui/icons-material/ExpandLess"
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore"
-import InsertChartOutlinedIcon from "@mui/icons-material/InsertChartOutlined"
+import {
+  Add as AddIcon,
+  ExpandLess as ExpandLessIcon,
+  ExpandMore as ExpandMoreIcon,
+  InsertChartOutlined as InsertChartOutlinedIcon,
+} from "../../shared/ui/iconos"
 
 import { ExpenseTypeChart } from "../../components/Gastos/ExpenseTypeChart"
 import {
@@ -222,13 +224,13 @@ export default function ExpenseManagerPage() {
         <Box>
           <Typography
             variant="overline"
-            sx={{ ...SECTION_LABEL_SX, letterSpacing: "0.12em", fontSize: "0.7rem", lineHeight: 1 }}
+            sx={{ ...SECTION_LABEL_SX, fontSize: "0.7rem", lineHeight: 1 }}
           >
             Gastos · Administración
           </Typography>
           <Typography
             variant="h4"
-            fontWeight={800}
+            fontWeight={650}
             color={COLOR.TINTA}
             letterSpacing="-0.02em"
             sx={{ mt: 0.25 }}
@@ -249,7 +251,7 @@ export default function ExpenseManagerPage() {
             endIcon={graficaAbierta ? <ExpandLessIcon /> : <ExpandMoreIcon />}
             onClick={() => setGraficaAbierta((abierta) => !abierta)}
             sx={{
-              bgcolor: "white",
+              bgcolor: "var(--surface)",
               borderColor: COLOR.BORDE_FUERTE,
               color: COLOR.TEXTO,
               fontWeight: 600,
@@ -306,7 +308,7 @@ export default function ExpenseManagerPage() {
               <Typography variant="overline" sx={SECTION_LABEL_SX}>
                 Analítica
               </Typography>
-              <Typography variant="h6" fontWeight={700} color={COLOR.TINTA} sx={{ lineHeight: 1.3 }}>
+              <Typography variant="h6" fontWeight={600} color={COLOR.TINTA} sx={{ lineHeight: 1.3 }}>
                 Gastos por Tipo (Acumulativo Mensual)
               </Typography>
               <Typography variant="body2" color={COLOR.APAGADO}>

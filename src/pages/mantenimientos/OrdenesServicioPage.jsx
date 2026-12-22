@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Box, Typography, Stack, Button, Alert } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
+import { Box, Typography, Stack, Button, Alert } from '../../shared/ui/piezas';
+import { Add as AddIcon } from '../../shared/ui/iconos';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '../../store/useAuthStore';
@@ -64,7 +64,7 @@ const OrdenesServicioPage = () => {
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
                         Mantenimientos · Administración
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} color={COLOR.TINTA} letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Administrador de Órdenes de Servicio
                     </Typography>
                     <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>

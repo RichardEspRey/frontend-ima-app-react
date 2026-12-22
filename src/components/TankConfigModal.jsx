@@ -1,8 +1,15 @@
 import { useState, useEffect } from "react";
 import {
-  Dialog, DialogTitle, DialogContent, DialogActions, 
-  Button, TextField, Box, Typography, InputAdornment
-} from "@mui/material";
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  TextField,
+  Box,
+  Typography,
+  InputAdornment,
+} from "../shared/ui/piezas";
 
 const TankConfigModal = ({ open, onClose, onSave, truck }) => {
     const [capacity, setCapacity] = useState('');

@@ -14,10 +14,12 @@ import {
   TableRow,
   TextField,
   Typography,
-} from "@mui/material"
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown"
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp"
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline"
+} from "../../../shared/ui/piezas"
+import {
+  KeyboardArrowDown as KeyboardArrowDownIcon,
+  KeyboardArrowUp as KeyboardArrowUpIcon,
+  CheckCircleOutline as CheckCircleOutlineIcon,
+} from "../../../shared/ui/iconos"
 import {
   CELL_STRONG_SX,
   COLOR,
@@ -36,7 +38,7 @@ const COLUMNAS = 6
 const CHIP_RUBRO_SX = {
   minWidth: 96,
   height: 22,
-  fontWeight: 700,
+  fontWeight: 600,
   bgcolor: COLOR.RELLENO,
   color: COLOR.TEXTO_SUAVE,
 }
@@ -60,7 +62,7 @@ function FilaSinFallas({ fila, abierta, onAbrir }) {
           </IconButton>
         </TableCell>
         <TableCell>
-          <Typography fontWeight={800} sx={CELL_STRONG_SX}>
+          <Typography fontWeight={650} sx={CELL_STRONG_SX}>
             {fila.nomenclatura || fila.trip_number || `Viaje ${fila.viaje_id}`}
           </Typography>
         </TableCell>
@@ -75,12 +77,12 @@ function FilaSinFallas({ fila, abierta, onAbrir }) {
           </Typography>
         </TableCell>
         <TableCell>
-          <Typography variant="body2" fontWeight={700} color={COLOR.TEXTO}>
+          <Typography variant="body2" fontWeight={600} color={COLOR.TEXTO}>
             {fila.no_camion || "—"}
           </Typography>
         </TableCell>
         <TableCell>
-          <Typography variant="body2" fontWeight={700} color={COLOR.TEXTO}>
+          <Typography variant="body2" fontWeight={600} color={COLOR.TEXTO}>
             {fila.no_caja || "—"}
           </Typography>
         </TableCell>

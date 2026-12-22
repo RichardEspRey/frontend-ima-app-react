@@ -9,9 +9,8 @@ import {
   IconButton,
   Stack,
   Typography,
-} from "@mui/material"
-import CloseIcon from "@mui/icons-material/Close"
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined"
+} from "../../../shared/ui/piezas"
+import { Close as CloseIcon, Inventory2Outlined as Inventory2OutlinedIcon } from "../../../shared/ui/iconos"
 
 import { statusCajaDe } from "../../../entities/trip"
 import { COLOR, Selector } from "../../../shared/ui"
@@ -60,11 +59,11 @@ export function ModalStatusCaja({
         <Box>
           <Typography
             variant="overline"
-            sx={{ color: COLOR.TENUE, fontWeight: 700, letterSpacing: "0.08em" }}
+            sx={{ color: COLOR.TENUE, fontWeight: 600, }}
           >
             Marcar Almost Over
           </Typography>
-          <Typography variant="h6" fontWeight={800} color={COLOR.TINTA} sx={{ mt: 0.25 }}>
+          <Typography variant="h6" fontWeight={650} color={COLOR.TINTA} sx={{ mt: 0.25 }}>
             Viaje #{numeroViaje}
           </Typography>
         </Box>

@@ -1,4 +1,4 @@
-import { Alert, Box } from "@mui/material"
+import { Alert, Box } from "../../shared/ui/piezas"
 
 import { SuscriptoresDeAvisos } from "../../features/notifications"
 import { useSesion } from "../../shared/auth"

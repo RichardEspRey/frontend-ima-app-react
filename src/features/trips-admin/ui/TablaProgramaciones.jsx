@@ -10,10 +10,12 @@ import {
   TableRow,
   Tooltip,
   Typography,
-} from "@mui/material"
-import DeleteIcon from "@mui/icons-material/Delete"
-import EditIcon from "@mui/icons-material/Edit"
-import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined"
+} from "../../../shared/ui/piezas"
+import {
+  Delete as DeleteIcon,
+  Edit as EditIcon,
+  InboxOutlined as InboxOutlinedIcon,
+} from "../../../shared/ui/iconos"
 import dayjs from "dayjs"
 
 import { HEADER_CELL_SX, HEADER_ROW_SX } from "../../../shared/ui/estilos"

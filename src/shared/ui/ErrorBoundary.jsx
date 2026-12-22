@@ -1,5 +1,5 @@
 import { Component } from "react"
-import { Box } from "@mui/material"
+import { Box } from "./piezas"
 import { RELLENO_PANTALLA } from "./tokens"
 import { EstadoError } from "./EstadoError"
 
