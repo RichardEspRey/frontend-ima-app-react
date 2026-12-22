@@ -164,7 +164,7 @@ export default function NuevaOrdenPage() {
     };
 
     return (
-        <Container maxWidth="xl" sx={{ py: 4 }}>
+        <Container maxWidth="xl" disableGutters>
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
                     <Typography variant="h4" fontWeight={600} color="text.primary">Nueva Orden de Servicio</Typography>

@@ -172,7 +172,7 @@ export default function NominaPage() {
   ]
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4, pb: 10 }}>
+    <Container maxWidth="xl" disableGutters>
       <PageHeader
         titulo="Nómina Administrativa"
         descripcion="Control de nómina semanal y autorización de pagos."

@@ -32,7 +32,6 @@ import {
     SIDEBAR_WIDTH_EXPANDED,
     SIDEBAR_WIDTH_COLLAPSED,
 } from '../store/useSidebarStore';
-import { COLOR, TINTE } from '../shared/ui/tokens';
 import { cn } from '../shared/ui/clases';
 import { Tooltip } from '../shared/ui/controles/tooltip';
 
@@ -201,8 +200,8 @@ const Sidebar = () => {
 
   useEffect(() => {
     const insignias = [
-      { valor: porAtender.camion, color: COLOR.INFO, titulo: 'Inspecciones de camión' },
-      { valor: porAtender.caja, color: TINTE.VIOLETA.acento, titulo: 'Inspecciones de caja' },
+      { valor: porAtender.camion, color: '#3b82f6', titulo: 'Inspecciones de camión' },
+      { valor: porAtender.caja, color: '#a855f7', titulo: 'Inspecciones de caja' },
     ];
     setNotificaciones(prev => ({ ...prev, 'Mantenimientos': { insignias } }));
     setSubnotificaciones(prev => ({ ...prev, 'Reparaciones': { insignias } }));

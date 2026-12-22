@@ -112,7 +112,7 @@ function Celda({ columna, fila }) {
     const cuantos = Number(valor ?? 0)
     if (cuantos === 0) {
       return (
-        <Typography variant="caption" color={COLOR.BORDE_FUERTE} component="span">
+        <Typography variant="caption" color={COLOR.TENUE} component="span">
           —
         </Typography>
       )

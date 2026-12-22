@@ -232,14 +232,14 @@ export default function EditarViajeProximoPage() {
 
   if (isLoading) {
     return (
-      <Container maxWidth="xl" sx={{ py: 6 }}>
+      <Container maxWidth="xl" disableGutters>
         <PantallaEsqueleto columnas={4} filas={5} />
       </Container>
     )
   }
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
+    <Container maxWidth="xl" disableGutters>
       <PageHeader
         titulo="Editar Viaje (Up Coming)"
         descripcion="Modifica los parámetros y guarda cambios."

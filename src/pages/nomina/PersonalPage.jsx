@@ -124,7 +124,7 @@ export default function PersonalAdmin() {
     ];
 
     return (
-        <Container maxWidth="xl" sx={{ py: 4, pb: 10 }}>
+        <Container maxWidth="xl" disableGutters>
             <PageHeader
                 titulo="Catálogo de Personal"
                 descripcion="Gestiona los empleados, sus sueldos y la divisa de su nómina."

@@ -44,7 +44,7 @@ export default function DetallePagoPage() {
 
   if (cargandoPeriodos) {
     return (
-      <Container maxWidth="xl" sx={{ py: 4 }}>
+      <Container maxWidth="xl" disableGutters>
         <Typography color="text.secondary" fontStyle="italic">
           Cargando la semana…
         </Typography>
@@ -54,7 +54,7 @@ export default function DetallePagoPage() {
 
   if (errorPeriodos || !periodo) {
     return (
-      <Container maxWidth="xl" sx={{ py: 4 }}>
+      <Container maxWidth="xl" disableGutters>
         <Typography color="error" gutterBottom>
           No se encontró la semana {periodId}.
         </Typography>
@@ -105,7 +105,7 @@ export default function DetallePagoPage() {
   ]
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4, pb: 10 }}>
+    <Container maxWidth="xl" disableGutters>
       <PageHeader
         titulo={`Desglose: ${etiquetaPeriodo(periodo)}`}
         descripcion={

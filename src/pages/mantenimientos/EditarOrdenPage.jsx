@@ -220,7 +220,7 @@ export default function EditarOrdenPage() {
 
     if (consultaOrden.isError) {
         return (
-            <Container maxWidth="md" sx={{ py: 4 }}>
+            <Container maxWidth="md" disableGutters>
                 <EstadoError error={consultaOrden.error} onReintentar={consultaOrden.refetch} />
                 <Button variant="outlined" sx={{ ...GHOST_BTN_SX, mt: 2 }} onClick={() => navigate(RUTA_ORDENES)}>Volver a órdenes</Button>
             </Container>

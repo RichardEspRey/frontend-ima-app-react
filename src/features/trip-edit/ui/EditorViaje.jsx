@@ -481,7 +481,7 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
   const InfoGeneral = ajustes.editaTransnacional ? GeneralTripInfoComplete : GeneralTripInfo
 
   return (
-    <Container maxWidth="xl" sx={{ py: 3, pb: 10 }}>
+    <Container maxWidth="xl" disableGutters>
       <EditTripHeader
         formData={datosViaje}
         tripId={tripId}

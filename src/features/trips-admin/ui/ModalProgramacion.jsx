@@ -176,7 +176,7 @@ export function ModalProgramacion({
                 <Typography
                   variant="body2"
                   fontWeight={600}
-                  color={formulario.operador_id ? COLOR.TINTA : COLOR.BORDE_FUERTE}
+                  color={formulario.operador_id ? COLOR.TINTA : COLOR.TENUE}
                 >
                   {formulario.operador_id ? nombreOperador(formulario.operador_id) : "Operador"}
                 </Typography>
@@ -184,7 +184,7 @@ export function ModalProgramacion({
                 <Typography
                   variant="body2"
                   fontWeight={600}
-                  color={formulario.camion_id ? COLOR.TINTA : COLOR.BORDE_FUERTE}
+                  color={formulario.camion_id ? COLOR.TINTA : COLOR.TENUE}
                 >
                   {formulario.camion_id ? unidadCamion(formulario.camion_id) : "Camión"}
                 </Typography>
@@ -192,7 +192,7 @@ export function ModalProgramacion({
                 <Typography
                   variant="body2"
                   fontWeight={600}
-                  color={formulario.caja_id ? COLOR.TINTA : COLOR.BORDE_FUERTE}
+                  color={formulario.caja_id ? COLOR.TINTA : COLOR.TENUE}
                 >
                   {formulario.caja_id ? etiquetaCaja(formulario.caja_id) : "Caja"}
                 </Typography>

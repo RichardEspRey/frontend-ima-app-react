@@ -223,7 +223,7 @@ export default function AccesosPage() {
   ]
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4, pb: 10 }}>
+    <Container maxWidth="xl" disableGutters>
       <PageHeader
         titulo="Gestor de Perfiles y Accesos"
         descripcion={
