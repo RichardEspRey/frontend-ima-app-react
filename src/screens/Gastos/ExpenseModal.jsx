@@ -10,7 +10,7 @@ import {
 } from '../../components/ui/iconos';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import Select from 'react-select';
 
 import ModalArchivo from '../../components/ModalArchivo';
@@ -158,7 +158,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         e.preventDefault();
         
         if (!country || expenseDetails.length === 0) {
-            return Swal.fire('Faltan datos', 'Selecciona país y agrega al menos un detalle', 'warning');
+            return Swal.fire('Campos obligatorios', 'Selecciona el país y agrega al menos un concepto', 'warning');
         }
 
         if (!fechaISOLocal(expenseDate) || !fechaISOLocal(ticketDate)) {
@@ -167,7 +167,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
 
         const sinSubcategoria = expenseDetails.some(d => esMantenimiento(d.expenseType) && d.category && !d.subcategory);
         if (sinSubcategoria) {
-            return Swal.fire('Falta la subcategoría', 'Los conceptos de Mantenimiento necesitan una subcategoría para poder guardarse.', 'warning');
+            return Swal.fire('Falta la subcategoría', 'Los conceptos de Mantenimiento requieren una subcategoría.', 'warning');
         }
 
         setSaving(true);
@@ -213,7 +213,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                 throw new Error(result.message);
             }
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         } finally {
             setSaving(false);
         }
@@ -239,10 +239,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                             Gastos · Nuevo
                         </Typography>
                         <Typography variant="h5" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
-                            Nuevo Gasto
-                        </Typography>
-                        <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                            Captura los datos generales, los conceptos y adjunta los documentos.
+                            Nuevo gasto
                         </Typography>
                     </Box>
                     <IconButton onClick={onClose} sx={{ color: 'var(--fg-subtle)' }} disabled={saving}>
@@ -260,7 +257,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                         }}>
                         
                         <Paper sx={{ ...CARD_SX, mb: 3 }} elevation={0}>
-                            <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos Generales</Typography>
+                            <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos generales</Typography>
                             <Grid container spacing={2} sx={{ mt: 0.25 }}>
                                 <Grid
                                     size={{
@@ -278,7 +275,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Fecha de Ticket</FieldLabel>
+                                    <FieldLabel>Fecha de ticket</FieldLabel>
                                     <DatePicker
                                         selected={ticketDate} onChange={setTicketDate}
                                         dateFormat="dd/MM/yyyy" placeholderText="Seleccionar fecha"
@@ -292,7 +289,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Fecha Contable</FieldLabel>
+                                    <FieldLabel>Fecha contable</FieldLabel>
                                     <DatePicker
                                         selected={expenseDate} onChange={setExpenseDate}
                                         dateFormat="dd/MM/yyyy"
@@ -307,7 +304,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Monto Original ({country?.value === 'MX' ? 'MXN' : 'USD'})</FieldLabel>
+                                    <FieldLabel>Monto original ({country?.value === 'MX' ? 'MXN' : 'USD'})</FieldLabel>
                                     <TextField fullWidth type="number" size="small" value={originalAmount} onChange={e => setOriginalAmount(e.target.value)} InputProps={{ sx: INPUT_SX }} />
                                 </Grid>
                                 {country?.value === 'MX' && (
@@ -316,7 +313,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                             xs: 12,
                                             md: 4
                                         }}>
-                                        <FieldLabel>Tipo de Cambio</FieldLabel>
+                                        <FieldLabel>Tipo de cambio</FieldLabel>
                                         <TextField fullWidth type="number" size="small" value={exchangeRate} onChange={e => setExchangeRate(e.target.value)} InputProps={{ sx: INPUT_SX }} />
                                     </Grid>
                                 )}
@@ -325,7 +322,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Total Calculado (USD)</FieldLabel>
+                                    <FieldLabel>Total calculado (USD)</FieldLabel>
                                     <TextField fullWidth value={money(totalAmount)} size="small" InputProps={{ readOnly: true, sx: { ...INPUT_SX, bgcolor: 'var(--surface-2)' } }} />
                                 </Grid>
                             </Grid>
@@ -456,7 +453,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600} sx={{ mt: 1 }}>
                                             Este gasto no tiene conceptos.
                                         </Typography>
-                                        <Typography variant="caption" color="var(--fg-subtle)">Agrega al menos uno antes de guardar.</Typography>
+                                        <Typography variant="caption" color="var(--fg-subtle)">Agrega al menos uno para guardar.</Typography>
                                     </Box>
                                 )}
                             </Stack>
@@ -503,7 +500,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                             </Stack>
 
                             {expenseDetails.length === 0 ? (
-                                <Typography variant="body2" color="var(--fg-subtle)">Sin conceptos todavía.</Typography>
+                                <Typography variant="body2" color="var(--fg-subtle)">Sin conceptos.</Typography>
                             ) : (
                                 <Stack spacing={0.75}>
                                     {expenseDetails.map((d, i) => (
@@ -529,7 +526,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         </Paper>
                                     ))}
                                     <Button variant="outlined" component="label" fullWidth startIcon={<AttachFileIcon/>} sx={GHOST_BTN_SX}>
-                                        {files.facturasPdf.length ? 'Agregar otra factura (PDF)' : 'Adjuntar Facturas (PDF)'}
+                                        {files.facturasPdf.length ? 'Agregar otra factura (PDF)' : 'Adjuntar facturas (PDF)'}
                                         <input hidden type="file" accept="application/pdf" multiple onChange={handleAddFacturas} />
                                     </Button>
                                 </Stack>
@@ -541,7 +538,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                     </Paper>
                                 ) : (
                                     <Button variant="outlined" fullWidth startIcon={<AttachFileIcon/>} onClick={() => setModalState({ isOpen: true, fileType: 'ticketJpg' })} sx={GHOST_BTN_SX}>
-                                        Adjuntar Ticket (IMG)
+                                        Adjuntar ticket (IMG)
                                     </Button>
                                 )}
                             </Stack>
@@ -553,8 +550,8 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                     isOpen={modalState.isOpen}
                     onClose={() => setModalState({ isOpen: false, fileType: null })}
                     onSave={handleSaveFromModal}
-                    title="Adjuntar Ticket de Gasto"
-                    saveButtonText="Seleccionar Archivo"
+                    title="Adjuntar ticket de gasto"
+                    saveButtonText="Seleccionar archivo"
                     accept="image/*"
                     mostrarFechaVencimiento={false}
                 />
@@ -571,7 +568,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                     startIcon={saving ? <CircularProgress size={18} sx={{ color: '#fff' }}/> : <SaveIcon/>}
                     sx={DARK_BTN_SX}
                 >
-                    {saving ? 'Guardando…' : 'Guardar Gasto'}
+                    {saving ? 'Guardando…' : 'Guardar gasto'}
                 </Button>
             </DialogActions>
         </Dialog>

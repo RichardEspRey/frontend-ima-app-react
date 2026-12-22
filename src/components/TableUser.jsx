@@ -205,11 +205,11 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                             <TableRow>
                                 <TableCell colSpan={verBajas ? 5 : 4} align="center" sx={{ py: 8, borderBottom: 'none' }}>
                                     <Typography variant="body2" fontWeight={600} color="var(--fg-2)">
-                                        {searchTerm ? 'Nadie coincide con la búsqueda' : verBajas ? 'Nadie está dado de baja' : 'No hay usuarios aquí'}
+                                        {searchTerm ? 'Sin resultados' : verBajas ? 'No hay usuarios dados de baja' : 'No hay usuarios'}
                                     </Typography>
                                     {verBajas && !searchTerm && (
                                         <Typography variant="caption" color="var(--fg-subtle)">
-                                            Cuando alguien deje de trabajar en IMA, dalo de baja desde «Gestionar».
+                                            Las bajas se realizan desde «Gestionar».
                                         </Typography>
                                     )}
                                 </TableCell>

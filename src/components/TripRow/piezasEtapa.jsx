@@ -29,7 +29,7 @@ export const Direccion = ({ direccion }) => {
 
 export const BlFirmado = ({ doc, getDocumentUrl }) => (
   <Badge tono="marca" href={getDocumentUrl(doc.path_servidor_real || doc.nombre_archivo)}>
-    <FileTextIcon />BL Firmado
+    <FileTextIcon />BL firmado
   </Badge>
 );
 

@@ -53,7 +53,7 @@ const ModalPendienteManual = ({ unidadTipo: tipoInicial, onCancelar, onGuardar }
                     Levantar reparación pendiente
                 </Typography>
                 <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                    Para lo que el taller vio y nadie reportó en un viaje.
+                    Fallas detectadas en el taller que no se reportaron en un viaje.
                 </Typography>
             </DialogTitle>
 
@@ -78,7 +78,7 @@ const ModalPendienteManual = ({ unidadTipo: tipoInicial, onCancelar, onGuardar }
                     </TextField>
 
                     <TextField
-                        size="small" multiline minRows={2} maxRows={4} label="Qué hay que atender"
+                        size="small" multiline minRows={2} maxRows={4} label="Descripción de la falla"
                         value={descripcion} disabled={guardando}
                         onChange={(evento) => setDescripcion(evento.target.value.slice(0, LARGO_DESCRIPCION))}
                         inputProps={{ maxLength: LARGO_DESCRIPCION }}

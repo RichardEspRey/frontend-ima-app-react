@@ -4,7 +4,7 @@ import {
   ToggleButtonGroup, ToggleButton, TextField, Paper, Alert, CircularProgress,
 } from '@/components/ui/piezas';
 import { PersonOutline as PersonOutlineIcon } from '../ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import { guardarEncuesta } from '../../services/encuestas';
 import {
@@ -110,7 +110,7 @@ const EncuestaDialog = ({ open, encuestas = [], contextoId, titulo, textoConfirm
             </Paper>
           )))}
           {encuestas.some(e => e.sujetos.length > 1) && (
-            <Alert severity="info">Este viaje lleva dos operadores: se califica a cada uno.</Alert>
+            <Alert severity="info">El viaje tiene dos operadores. Califica a cada uno.</Alert>
           )}
         </Stack>
       </DialogContent>

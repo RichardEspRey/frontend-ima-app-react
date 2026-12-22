@@ -5,7 +5,7 @@ import {
   Chip, CircularProgress, Tabs, Tab, TextField, InputAdornment, TablePagination
 } from "@/components/ui/piezas";
 
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 import { Search as SearchIcon } from '../../components/ui/iconos';
 
 import { DocumentCell } from "../../components/DocumentCell.jsx";
@@ -54,7 +54,7 @@ export default function Safety() {
       }
     } catch (err) {
       console.error(err);
-      Swal.fire("Error", "No se pudo cargar la información de Safety.", "error");
+      Swal.fire('No se pudo cargar la información de Safety', '', "error");
     } finally {
       setLoading(false);
     }
@@ -174,10 +174,7 @@ export default function Safety() {
             Safety · Cumplimiento
           </Typography>
           <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-            Safety &amp; Cumplimiento
-          </Typography>
-          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-            Control de documentos para viajes completados.
+            Safety
           </Typography>
         </Box>
       </Stack>
@@ -192,10 +189,10 @@ export default function Safety() {
           TabIndicatorProps={{ sx: { display: 'none' } }}
           sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
         >
-          <Tab label="Pendientes de Documentación" disableRipple sx={TAB_SX} />
-          <Tab label="Cumplimiento Completo" disableRipple sx={TAB_SX} />
-          <Tab label="Reparaciones en Ruta" disableRipple sx={TAB_SX} />
-          <Tab label="Inspecciones Operativas" disableRipple sx={TAB_SX} />
+          <Tab label="Pendientes de documentación" disableRipple sx={TAB_SX} />
+          <Tab label="Cumplimiento completo" disableRipple sx={TAB_SX} />
+          <Tab label="Reparaciones en ruta" disableRipple sx={TAB_SX} />
+          <Tab label="Inspecciones operativas" disableRipple sx={TAB_SX} />
         </Tabs>
       </Box>
 
@@ -205,7 +202,7 @@ export default function Safety() {
             <Box>
               <TextField
                 size="small"
-                placeholder="Buscar por Trip #..."
+                placeholder="Buscar por Trip #"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(0); }}
                 slotProps={{
@@ -228,7 +225,7 @@ export default function Safety() {
                   <TableRow sx={HEADER_ROW_SX}>
                     <TableCell sx={{ ...HEADER_CELL_SX, width: '15%' }}>Trip #</TableCell>
                     <TableCell sx={HEADER_CELL_SX}>
-                      Libro Electrónico
+                      Libro electrónico
                       {tabValue === 0 && missingCounts.libro > 0 && (
                         <Chip size="small" label={`${missingCounts.libro} faltan`} sx={{ ...CHIP_DANGER_SX, ml: 1 }} />
                       )}

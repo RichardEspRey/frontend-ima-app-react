@@ -35,7 +35,7 @@ import CreatableSelect from 'react-select/creatable';
 import dayjs from 'dayjs';
 import '../css/TripAdmin.css';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import { TripRow } from '../../components/TripRow';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -104,7 +104,7 @@ const FILTROS = [
 ];
 
 const DIRECTION_OPTIONS = [
-    { value: 'All', label: 'Todas las Direcciones' },
+    { value: 'All', label: 'Todas las direcciones' },
     { value: 'Going Up', label: 'Going Up' },
     { value: 'Going Down', label: 'Going Down' }
 ];
@@ -250,11 +250,11 @@ const TripAdmin = () => {
                 setTrips(result.trips || []);
                 setTotalRows(result.total || 0);
             } else {
-                throw new Error(result.message || 'Error al obtener los viajes.');
+                throw new Error(result.message || 'No se pudieron cargar los viajes.');
             }
         } catch (err) {
             setError(err.message);
-            Swal.fire('Error', `No se pudieron cargar los viajes: ${err.message}`, 'error');
+            Swal.fire('No se pudieron cargar los viajes', err.message, 'error');
             setTrips([]);
         } finally {
             setLoading(false);
@@ -278,10 +278,10 @@ const TripAdmin = () => {
                     cajasExternas: result.cajas_externas || []
                 });
             } else {
-                throw new Error(result.message || 'Error al cargar datos.');
+                throw new Error(result.message || 'No se pudieron cargar los datos.');
             }
         } catch (err) {
-            Swal.fire('Error', `No se pudieron cargar los datos de programación: ${err.message}`, 'error');
+            Swal.fire('No se pudieron cargar los datos de programación', err.message, 'error');
         } finally {
             setLoadingProgramacion(false);
         }
@@ -297,10 +297,10 @@ const TripAdmin = () => {
             if (response.ok && result.status === 'success') {
                 setScheduledTrips(result.data || []);
             } else {
-                throw new Error(result.message || 'Error al cargar programaciones.');
+                throw new Error(result.message || 'No se pudieron cargar las programaciones.');
             }
         } catch (err) {
-            Swal.fire('Error', `No se pudieron cargar las programaciones: ${err.message}`, 'error');
+            Swal.fire('No se pudieron cargar las programaciones', err.message, 'error');
         } finally {
             setLoadingScheduled(false);
         }
@@ -356,7 +356,7 @@ const TripAdmin = () => {
             setMapRouteCoords(route.coords);
             setMapMarkers({ truck: truckGeo, destination: NUEVO_LAREDO });
         } catch (err) {
-            setMapError(err.message || 'Error al calcular la ruta.');
+            setMapError(err.message || 'No se pudo calcular la ruta.');
         } finally {
             setMapLoading(false);
         }
@@ -378,7 +378,7 @@ const TripAdmin = () => {
         });
         if (encuesta === RESULTADO_ENCUESTA.CANCELADA) return;
         if (encuesta !== RESULTADO_ENCUESTA.GUARDADA) {
-            const confirmation = await Swal.fire({ title: '¿Marcar como "Casi Finalizado"?', text: `Viaje #${tripNumber} será marcado como "Casi Finalizado".`, icon: 'info', showCancelButton: true, confirmButtonText: 'Sí, continuar', cancelButtonText: 'Cancelar' });
+            const confirmation = await Swal.fire({ title: '¿Marcar el viaje como Almost Over?', text: `Viaje #${tripNumber}.`, icon: 'info', showCancelButton: true, confirmButtonText: 'Continuar', cancelButtonText: 'Cancelar' });
             if (!confirmation.isConfirmed) return;
         }
         try {
@@ -387,11 +387,11 @@ const TripAdmin = () => {
             const result = await response.json();
             if (response.ok && result.status === 'success') {
                 const nota = encuesta === RESULTADO_ENCUESTA.PENDIENTE ? ' La encuesta Después del viaje quedó pendiente en Encuestas.' : '';
-                Swal.fire('¡Éxito!', `${result.message || ''}${nota}`, 'success');
+                Swal.fire('Viaje marcado como Almost Over', nota.trim(), 'success');
                 fetchTrips();
             }
             else throw new Error(result.error || result.message);
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        } catch (err) { Swal.fire('No se pudo completar la operación', err.message, 'error'); }
     };
 
     const handleOpenAlmostOverModal = (tripId, tripNumber, countryCode, isCajaExterna) => {
@@ -423,7 +423,7 @@ const TripAdmin = () => {
             setAlmostOverModal({ open: false, tripId: null, tripNumber: null, countryCode: null });
             await handleAlmostOverTrip(tripId, tripNumber);
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         } finally {
             setSavingCajaStatus(false);
         }
@@ -434,9 +434,9 @@ const TripAdmin = () => {
         const now = dayjs().format('YYYY-MM-DDTHH:mm');
         const inputStyle = 'width:100%;padding:8px;border:1px solid var(--line-strong);border-radius:4px;font-size:15px;box-sizing:border-box';
         const confirmation = await Swal.fire({
-            title: '¿Finalizar Viaje?',
+            title: '¿Finalizar viaje?',
             html: `
-                <p style="margin:0 0 12px">Viaje #${tripNumber} será completado. Indica cuándo inició y cuándo terminó.</p>
+                <p style="margin:0 0 12px">Viaje #${tripNumber} quedará finalizado. Indica las fechas de inicio y término.</p>
                 <div style="text-align:left">
                     <label for="swal-fecha-inicio" style="font-weight:600;font-size:14px">Fecha de inicio</label>
                     <input id="swal-fecha-inicio" type="datetime-local" max="${now}" style="${inputStyle};margin:4px 0 12px">
@@ -464,9 +464,9 @@ const TripAdmin = () => {
                 formData.append('fecha_finalizacion', dayjs(confirmation.value.fin).format('YYYY-MM-DD HH:mm:ss'));
                 const response = await fetch(`${apiHost}/new_trips.php`, { method: 'POST', body: formData });
                 const result = await response.json();
-                if (response.ok && result.status === 'success') { Swal.fire('¡Finalizado!', result.message, 'success'); fetchTrips(); }
+                if (response.ok && result.status === 'success') { Swal.fire('Viaje finalizado', result.message, 'success'); fetchTrips(); }
                 else throw new Error(result.error || result.message);
-            } catch (err) { Swal.fire('Error', err.message, 'error'); }
+            } catch (err) { Swal.fire('No se pudo completar la operación', err.message, 'error'); }
         }
     };
 
@@ -476,11 +476,11 @@ const TripAdmin = () => {
         if (!tripId) return;
         let reactivationType = '';
         if (isEnRuta) {
-            const result = await Swal.fire({ title: 'Reactivar Viaje', text: `El viaje #${tripNumber} será reactivado para Operadores.`, icon: 'question', showCancelButton: true, confirmButtonText: 'Operadores', cancelButtonText: 'Cancelar', confirmButtonColor: '#d33' });
+            const result = await Swal.fire({ title: 'Reactivar viaje', text: `El viaje #${tripNumber} se reactivará para operadores.`, icon: 'question', showCancelButton: true, confirmButtonText: 'Operadores', cancelButtonText: 'Cancelar', confirmButtonColor: '#c62828' });
             if (!result.isConfirmed) return;
             reactivationType = 'operadores';
         } else {
-            const result = await Swal.fire({ title: 'Reactivar Viaje', text: `Selecciona el tipo de reactivación`, icon: 'question', showDenyButton: true, showCancelButton: true, confirmButtonText: 'Administrativos', denyButtonText: 'Operadores', cancelButtonText: 'Cancelar', confirmButtonColor: 'var(--accion)', denyButtonColor: '#d33' });
+            const result = await Swal.fire({ title: 'Reactivar viaje', text: `Selecciona el tipo de reactivación`, icon: 'question', showDenyButton: true, showCancelButton: true, confirmButtonText: 'Administrativos', denyButtonText: 'Operadores', cancelButtonText: 'Cancelar', confirmButtonColor: 'var(--accion)', denyButtonColor: '#c62828' });
             if (result.isDismissed) return;
             if (result.isConfirmed) reactivationType = 'admin';
             else if (result.isDenied) reactivationType = 'operadores';
@@ -490,9 +490,9 @@ const TripAdmin = () => {
             const formData = new FormData(); formData.append('op', 'activate_trip'); formData.append('trip_id', tripId); formData.append('type', reactivationType);
             const response = await fetch(`${apiHost}/new_trips.php`, { method: 'POST', body: formData });
             const responseResult = await response.json();
-            if (response.ok && responseResult.status === 'success') { Swal.fire('¡Éxito!', `Viaje reactivado.`, 'success'); fetchTrips(); }
+            if (response.ok && responseResult.status === 'success') { Swal.fire(`Viaje reactivado`, '', 'success'); fetchTrips(); }
             else throw new Error(responseResult.error || responseResult.message);
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        } catch (err) { Swal.fire('No se pudo completar la operación', err.message, 'error'); }
     };
 
     const handleSalida = async (tripId, tripNumber) => {
@@ -505,7 +505,7 @@ const TripAdmin = () => {
         });
         if (encuesta === RESULTADO_ENCUESTA.CANCELADA) return;
         if (encuesta !== RESULTADO_ENCUESTA.GUARDADA) {
-            const confirm = await Swal.fire({ title: '¿Confirmar salida?', text: `El viaje #${tripNumber} cambiará a "In Transit".`, icon: 'question', showCancelButton: true, confirmButtonText: 'Sí, dar salida' });
+            const confirm = await Swal.fire({ title: '¿Confirmar salida?', text: `El viaje #${tripNumber} cambiará a In Transit.`, icon: 'question', showCancelButton: true, confirmButtonText: 'Dar salida', cancelButtonText: 'Cancelar' });
             if (!confirm.isConfirmed) return;
         }
         try {
@@ -518,20 +518,20 @@ const TripAdmin = () => {
                 fetchTrips();
             }
             else throw new Error(result.message || result.error);
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        } catch (err) { Swal.fire('No se pudo completar la operación', err.message, 'error'); }
     };
 
     const handleDeleteTrip = async (tripId, tripNumber) => {
         if (!tripId) return;
-        const confirm = await Swal.fire({ title: '¿Eliminar viaje?', text: `El viaje #${tripNumber} será eliminado permanentemente.`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí, eliminar', confirmButtonColor: '#d33' });
+        const confirm = await Swal.fire({ title: '¿Eliminar viaje?', text: `El viaje #${tripNumber} se eliminará de forma permanente.`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' });
         if (!confirm.isConfirmed) return;
         try {
             const formData = new FormData(); formData.append('op', 'delete_trip'); formData.append('trip_id', tripId);
             const response = await fetch(`${apiHost}/new_trips.php`, { method: 'POST', body: formData });
             const result = await response.json();
-            if (response.ok && result.status === 'success') { Swal.fire('Eliminado', result.message, 'success'); fetchTrips(); }
+            if (response.ok && result.status === 'success') { Swal.fire('Viaje eliminado', result.message, 'success'); fetchTrips(); }
             else throw new Error(result.message || result.error);
-        } catch (err) { Swal.fire('Error', err.message, 'error'); }
+        } catch (err) { Swal.fire('No se pudo completar la operación', err.message, 'error'); }
     };
 
     const handleOpenScheduleModal = (trip = null) => {
@@ -580,16 +580,16 @@ const TripAdmin = () => {
             const res = await fetch(`${apiHost}/caja_externa.php`, { method: 'POST', body: fd });
             const result = await res.json();
             if (result.status === 'success' && result.caja) {
-                Swal.fire('¡Éxito!', 'Caja externa registrada.', 'success');
+                Swal.fire('Caja externa registrada', '', 'success');
                 setProgramacionData(prev => ({ ...prev, cajasExternas: [...prev.cajasExternas, result.caja] }));
                 setScheduleTrailerType('externa');
                 setScheduleForm(prev => ({ ...prev, caja_id: `e_${result.caja.caja_externa_id}` }));
                     setIsModalCajaExternaOpen(false);
             } else {
-                throw new Error(result.message || 'Error al registrar la caja externa.');
+                throw new Error(result.message || 'No se pudo registrar la caja externa.');
             }
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         }
     };
 
@@ -605,13 +605,13 @@ const TripAdmin = () => {
                 const { company_id, nombre_compania } = result.company;
                 refetchCompanies();
                 handleScheduleFormChange('company_id', company_id);
-                Swal.fire('Éxito', `Creado: ${nombre_compania}`, 'success');
+                Swal.fire(`Creado: ${nombre_compania}`, '', 'success');
                 return { value: company_id, label: nombre_compania };
             } else {
                 throw new Error(result.message);
             }
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         } finally {
             setIsCreatingCompany(false);
         }
@@ -620,7 +620,7 @@ const TripAdmin = () => {
     const handleSaveSchedule = async () => {
         const { operador_id, camion_id, caja_id, company_id, destino, salida } = scheduleForm;
         if (!destino || !salida) {
-            Swal.fire('Campos requeridos', 'Por favor completa el destino y la fecha de salida.', 'warning');
+            Swal.fire('Campos obligatorios', 'Completa el destino y la fecha de salida.', 'warning');
             return;
         }
         const isCajaExterna = String(caja_id).startsWith('e_');
@@ -639,19 +639,19 @@ const TripAdmin = () => {
             const response = await fetch(`${apiHost}/Programacion_viajes.php`, { method: 'POST', body: formData });
             const result = await parseJsonSafe(response);
             if (response.ok && result.status === 'success') {
-                await Swal.fire('¡Éxito!', result.message || 'Operación exitosa.', 'success');
+                await Swal.fire('Cambios guardados', result.message || 'Cambios guardados', 'success');
                 fetchScheduledTrips();
                 handleCloseScheduleModal();
             } else {
-                throw new Error(result.message || 'Error al guardar.');
+                throw new Error(result.message || 'No se pudo guardar.');
             }
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         }
     };
 
     const handleDeleteSchedule = async (id) => {
-        const confirm = await Swal.fire({ title: '¿Eliminar?', text: 'Se eliminará este viaje programado.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí, eliminar', confirmButtonColor: '#d33' });
+        const confirm = await Swal.fire({ title: '¿Eliminar viaje programado?', text: 'Esta acción no se puede deshacer.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' });
         if (!confirm.isConfirmed) return;
         try {
             const formData = new FormData();
@@ -668,10 +668,10 @@ const TripAdmin = () => {
                 }
                 fetchScheduledTrips();
             } else {
-                throw new Error(result.message || 'Error al eliminar.');
+                throw new Error(result.message || 'No se pudo eliminar.');
             }
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         }
     };
 
@@ -734,8 +734,8 @@ const TripAdmin = () => {
     if (allowedTabs.length === 0) {
         return (
             <div>
-                <h1 className="mb-4 text-2xl font-semibold tracking-[-0.015em] text-fg">Administrador de Viajes</h1>
-                <Alert severity="warning">No tienes privilegios de lectura en este módulo.</Alert>
+                <h1 className="mb-4 text-2xl font-semibold tracking-[-0.015em] text-fg">Administrador de viajes</h1>
+                <Alert severity="warning">No tienes permiso para ver esta sección.</Alert>
             </div>
         );
     }
@@ -744,8 +744,7 @@ const TripAdmin = () => {
         <div>
             <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg">Administrador de Viajes</h1>
-                    <p className="mt-1 text-sm text-fg-muted">Gestión y control de despachos, estatus y rutas en tiempo real.</p>
+                    <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg">Administrador de viajes</h1>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
@@ -774,7 +773,7 @@ const TripAdmin = () => {
                             <Th>Camión</Th>
                             <Th>Distancia Nv Laredo</Th>
                             <Th>Caja</Th>
-                            <Th>Caja Externa</Th>
+                            <Th>Caja externa</Th>
                             <Th>Compañía</Th>
                             <Th>Destino</Th>
                             <Th>Salida</Th>
@@ -788,7 +787,7 @@ const TripAdmin = () => {
                                     columnas={9}
                                     icono={CalendarBlankIcon}
                                     titulo="No hay viajes programados"
-                                    texto="Usa «Programar viaje» para apartar operador, camión y caja."
+                                    texto="Usa «Programar viaje» para reservar operador, camión y caja."
                                 />
                             ) : (
                                 scheduledTrips.map(trip => (
@@ -958,8 +957,8 @@ const TripAdmin = () => {
                             {!showDocsColumn && <Th>Initial Date</Th>}
                             <Th>Status</Th>
                             {!showDocsColumn && <Th>Return Date</Th>}
-                            {showDocsColumn && <Th>Documentos Faltantes</Th>}
-                            {isEnRutaTab && <Th className="text-center">Copiar Info</Th>}
+                            {showDocsColumn && <Th>Documentos faltantes</Th>}
+                            {isEnRutaTab && <Th className="text-center">Copiar info</Th>}
                             <Th className="text-right">Actions</Th>
                             {veMenuAdmin && <Th className="text-center">Admin</Th>}
                         </Encabezado>
@@ -971,7 +970,7 @@ const TripAdmin = () => {
                                     columnas={currentTableColSpan}
                                     icono={TruckIcon}
                                     titulo="No hay viajes en esta pestaña"
-                                    texto={activeFilterCount > 0 ? 'Ningún viaje coincide con los filtros.' : 'Cuando un viaje pase a esta etapa aparecerá aquí.'}
+                                    texto={activeFilterCount > 0 ? 'Ningún viaje coincide con los filtros.' : undefined}
                                     accion={activeFilterCount > 0 && <Button size="sm" variant="contorno" onClick={() => limpiarFiltros()}>Limpiar filtros</Button>}
                                 />
                             ) : (
@@ -1020,7 +1019,7 @@ const TripAdmin = () => {
                             Programación de Viajes
                         </Typography>
                         <Typography variant="h6" fontWeight={650} color="var(--fg)" sx={{ mt: -0.25 }}>
-                            {editingScheduleId !== null ? 'Editar Viaje Programado' : 'Programar Viaje'}
+                            {editingScheduleId !== null ? 'Editar viaje programado' : 'Programar viaje'}
                         </Typography>
                     </Box>
                     <IconButton size="small" onClick={handleCloseScheduleModal} sx={{ mt: 0.5 }}>
@@ -1143,7 +1142,7 @@ const TripAdmin = () => {
                                             isLoading={loadingCompanies || isCreatingCompany}
                                             isClearable
                                             styles={selectStyles}
-                                            placeholder="Seleccionar/Crear compañía..."
+                                            placeholder="Seleccionar/crear compañía…"
                                             formatCreateLabel={(v) => `Crear "${v}"`}
                                         />
                                     </Grid>
@@ -1172,13 +1171,13 @@ const TripAdmin = () => {
 
                                         {scheduleTrailerType === 'interna' ? (
                                             <FormControl fullWidth>
-                                                <InputLabel id="sel-caja-label" shrink>Caja Interna</InputLabel>
+                                                <InputLabel id="sel-caja-label" shrink>Caja interna</InputLabel>
                                                 <Select
                                                     labelId="sel-caja-label"
                                                     displayEmpty
                                                     notched
                                                     value={scheduleForm.caja_id}
-                                                    label="Caja Interna"
+                                                    label="Caja interna"
                                                     onChange={(e) => handleScheduleFormChange('caja_id', e.target.value)}
                                                     renderValue={(val) => {
                                                         if (!val) return <Typography color="text.disabled" variant="body1">Selecciona una caja interna</Typography>;
@@ -1198,13 +1197,13 @@ const TripAdmin = () => {
                                         ) : (
                                             <Stack direction="row" spacing={1}>
                                                 <FormControl fullWidth>
-                                                    <InputLabel id="sel-caja-externa-label" shrink>Caja Externa</InputLabel>
+                                                    <InputLabel id="sel-caja-externa-label" shrink>Caja externa</InputLabel>
                                                     <Select
                                                         labelId="sel-caja-externa-label"
                                                         displayEmpty
                                                         notched
                                                         value={scheduleForm.caja_id}
-                                                        label="Caja Externa"
+                                                        label="Caja externa"
                                                         onChange={(e) => handleScheduleFormChange('caja_id', e.target.value)}
                                                         renderValue={(val) => {
                                                             if (!val) return <Typography color="text.disabled" variant="body1">Selecciona una caja externa</Typography>;
@@ -1240,7 +1239,7 @@ const TripAdmin = () => {
 
                             <Box>
                                 <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem' }}>
-                                    Detalles del Viaje
+                                    Detalles del viaje
                                 </Typography>
                                 <Grid container spacing={2} sx={{ mt: 0.25 }}>
                                     <Grid size={12}>
@@ -1253,7 +1252,7 @@ const TripAdmin = () => {
                                             size="small"
                                             value={scheduleForm.destino}
                                             onChange={(e) => handleScheduleFormChange('destino', e.target.value)}
-                                            placeholder="Escribe el destino..."
+                                            placeholder="Escribe el destino…"
                                         />
                                     </Grid>
                                     <Grid size={12}>

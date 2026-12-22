@@ -161,9 +161,6 @@ const DieselAdmin = () => {
           <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Diesel Management System
           </Typography>
-          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-            Cargas de combustible por viaje, con lo que falta conciliar con estados y Fleet One.
-          </Typography>
         </Box>
         <BotonActualizar onActualizar={fetchDiesel} />
       </Stack>
@@ -251,7 +248,7 @@ const DieselAdmin = () => {
                   <Typography color="var(--fg-subtle)" variant="body2">
                     {tabValue === 0
                       ? "No hay registros con Fleet One pendientes."
-                      : "No hay registros completados para mostrar."}
+                      : "No hay registros completados."}
                   </Typography>
                 </TableCell>
               </TableRow>
@@ -270,7 +267,7 @@ const DieselAdmin = () => {
                     <Contador valor={row.fleetone_pending_count} titulo={`Faltan ${row.fleetone_pending_count} Fleet One`} sx={CHIP_WARN_SX} />
                   </TableCell>
                   <TableCell align="center">
-                    <Contador valor={row.manual_count} titulo={`${row.manual_count} Registros ingresados a mano`} sx={CHIP_NEUTRO_SX} />
+                    <Contador valor={row.manual_count} titulo={`${row.manual_count} registros manuales`} sx={CHIP_NEUTRO_SX} />
                   </TableCell>
                   <TableCell align="center" sx={{ ...CELL_SX, whiteSpace: 'nowrap' }}>{textoDePeriodos(row.periodo)}</TableCell>
                   <TableCell align="center">

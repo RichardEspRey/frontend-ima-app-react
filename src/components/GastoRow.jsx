@@ -13,7 +13,7 @@ import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
 import { esGastoMXN, totalUSD, totalMXN, tipoGastoPrincipal } from '../utils/gastosValores';
 import { money, moneyMXN } from '../screens/Gastos/estilosGastos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { useAuthStore } from '../store/useAuthStore';
 import { eliminarGasto as eliminarGastoEnServidor } from '../services/solicitudesGastos';
 
@@ -53,12 +53,12 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
   const eliminarGasto = async () => {
     const confirmacion = await Swal.fire({
       title: `¿Eliminar el gasto #${gasto.id_gasto}?`,
-      html: 'Se revertirá el stock que este gasto haya sumado al inventario.<br/>El gasto dejará de aparecer en la lista.',
+      html: 'El gasto dejará de aparecer en la lista y se revertirá el stock que haya sumado al inventario.',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Sí, eliminar',
+      confirmButtonText: 'Eliminar',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#b91c1c',
+      confirmButtonColor: '#c62828',
       cancelButtonColor: 'var(--fg-subtle)',
     });
 
@@ -70,7 +70,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
       Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Gasto eliminado', showConfirmButton: false, timer: 2000 });
       onEliminado?.();
     } catch (err) {
-      Swal.fire('Error', err.message, 'error');
+      Swal.fire('No se pudo completar la operación', err.message, 'error');
     } finally {
       setEliminando(false);
     }
@@ -103,7 +103,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
         <TableCell sx={{ whiteSpace: 'nowrap', color: 'var(--fg-muted)' }}>
           {gasto.fecha_gasto}
           {solicitudPendiente && (
-            <Tooltip title="Alguien pidió eliminar este gasto; está en revisión.">
+            <Tooltip title="Solicitud de eliminación en revisión.">
               <Chip
                 size="small"
                 icon={<HourglassTopIcon sx={{ fontSize: 14 }} />}
@@ -196,7 +196,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
           )}
 
           {!puedeEliminar && puedeSolicitar && (
-            <Tooltip title={solicitudPendiente ? 'Ya hay una solicitud en revisión' : 'Solicitar que se elimine'}>
+            <Tooltip title={solicitudPendiente ? 'Ya hay una solicitud en revisión' : 'Solicitar eliminación'}>
               <span>
                 <IconButton
                   size="small"

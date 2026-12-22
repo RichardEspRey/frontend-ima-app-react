@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { extensionDe, planDeEvidencias, separarArchivos } from '../utils/evidencias';
 
 const sinId = (conjunto, id) => {

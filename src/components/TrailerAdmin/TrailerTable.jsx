@@ -44,7 +44,7 @@ const TrailerTable = ({ filteredCajas, visibleConfigFields, page, setPage, rowsP
                 <Table size="small">
                     <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
                         <TableRow>
-                            <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', minWidth: 80 }}>No. Caja</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', minWidth: 80 }}>No. caja</TableCell>
                             <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', minWidth: 100 }}>Placa</TableCell>
                             <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', minWidth: 100 }}>Estado</TableCell>
                             {visibleConfigFields.map(req => (

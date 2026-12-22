@@ -49,7 +49,7 @@ export const MargenCharts = ({ trips, loading }) => {
     <Stack spacing={4}>
       <Box>
         <ChartHeader
-          title="Margen Total por Mes"
+          title="Margen total por mes"
           subtitle="Últimos 12 meses · Suma del margen de los viajes completados, por mes de creación del viaje, en dólares"
         />
         <BarChart

@@ -3,7 +3,7 @@ import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper } fr
 
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
 import { comprobarGuardado } from '../utils/comprobarGuardado';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import TrailerTable from '../components/TrailerAdmin/TrailerTable';
 import ColumnConfigModal from '../components/TrailerAdmin/ColumnConfigModal';
@@ -76,12 +76,12 @@ const TrailerAdmin = () => {
           setOpenConfigModal(false);
           setNewField({ label: '', categoria: 'USA', tipo: 'file', tiene_vencimiento: true });
           fetchData();
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito creado', showConfirmButton: false, timer: 2000 });
       } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
-      const { isConfirmed } = await Swal.fire({ title: `¿Eliminar "${label}"?`, text: 'Históricos seguros en BD.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí, eliminar', confirmButtonColor: '#d33' });
+      const { isConfirmed } = await Swal.fire({ title: `¿Eliminar "${label}"?`, text: 'Dejará de mostrarse en la tabla. Los datos capturados se conservan.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' });
       if (!isConfirmed) return;
       const fd = new FormData(); fd.append('op', 'deleteConfig'); fd.append('key_name', key_name);
       try {
@@ -97,7 +97,7 @@ const TrailerAdmin = () => {
   };
 
   const handleSaveTrailer = async () => {
-      if (!trailerData.no_caja) return Swal.fire('Falta Número', 'El número de caja es obligatorio.', 'warning');
+      if (!trailerData.no_caja) return Swal.fire('Falta el número', 'El número de caja es obligatorio.', 'warning');
       setLoading(true);
 
       const fd = new FormData(); fd.append('op', 'saveTrailer');
@@ -115,12 +115,12 @@ const TrailerAdmin = () => {
       try {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenTrailerModal(false); fetchData();
-          Swal.fire('Guardado', 'Caja actualizada.', 'success');
+          Swal.fire('Caja actualizada', '', 'success');
       } catch(e) { Swal.fire('No se guardó', e.message, 'error'); setLoading(false); }
   };
 
   const deleteTrailer = async (caja_id) => {
-      const { isConfirmed } = await Swal.fire({ title: '¿Eliminar Caja?', icon: 'error', showCancelButton: true });
+      const { isConfirmed } = await Swal.fire({ title: '¿Eliminar caja?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' });
       if (!isConfirmed) return;
       const fd = new FormData(); fd.append('op', 'deleteTrailer'); fd.append('caja_id', caja_id);
       try {
@@ -152,8 +152,7 @@ const TrailerAdmin = () => {
       {/* HEADER */}
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} spacing={2}>
         <Box>
-            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de Cajas</Typography>
-            <Typography variant="subtitle1" color="var(--fg-subtle)">Gestión centralizada de remolques y cumplimiento documental.</Typography>
+            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de cajas</Typography>
         </Box>
         <Stack direction="row" spacing={2}>
             {isAdmin && (
@@ -166,15 +165,15 @@ const TrailerAdmin = () => {
                     </Button>
                 </>
             )}
-            <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => openTrailerEditor(null)} sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}>Alta Caja</Button>
+            <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => openTrailerEditor(null)} sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}>Nueva caja</Button>
         </Stack>
       </Stack>
 
       {/* FILTROS BÚSQUEDA */}
       <Paper elevation={0} sx={{ p: 2, mb: 3, border: '1px solid var(--line)', borderRadius: '8px' }}>
           <Stack direction="row" spacing={2}>
-              <TextField label="Buscar por No. Caja" size="small" variant="outlined" value={searchCaja} onChange={(e) => { setSearchCaja(e.target.value); setPage(0); }} sx={{ width: 250 }} />
-              <TextField label="Buscar por Placa" size="small" variant="outlined" value={searchPlaca} onChange={(e) => { setSearchPlaca(e.target.value); setPage(0); }} sx={{ width: 250 }} />
+              <TextField label="Buscar por No. caja" size="small" variant="outlined" value={searchCaja} onChange={(e) => { setSearchCaja(e.target.value); setPage(0); }} sx={{ width: 250 }} />
+              <TextField label="Buscar por placa" size="small" variant="outlined" value={searchPlaca} onChange={(e) => { setSearchPlaca(e.target.value); setPage(0); }} sx={{ width: 250 }} />
           </Stack>
       </Paper>
 

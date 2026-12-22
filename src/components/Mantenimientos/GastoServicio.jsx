@@ -81,7 +81,7 @@ const GastoServicio = ({ gasto, indice, categorias, onCambiar, onEliminar }) => 
 
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                 <Typography variant="caption" sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>
-                    Conceptos · tipo Mantenimiento
+                    Conceptos · tipo mantenimiento
                 </Typography>
                 <Button
                     size="small" startIcon={<AddIcon />} sx={{ textTransform: 'none' }}

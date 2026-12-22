@@ -52,12 +52,12 @@ export const generatePrintHtml = (data, totals) => {
     },
     { label: "Diesel (Cargas)", value: totals.diesel, color: "#2e7d32" },
     {
-      label: "Expenses (Gastos Misceláneos)",
+      label: "Expenses (gastos misceláneos)",
       value: totals.expenses,
       color: "#2e7d32",
     },
     {
-      label: "Driver Pay (Dato Manual)",
+      label: "Driver Pay (dato manual)",
       value: data.driverPayManual,
       color: "#bf360c",
     },
@@ -130,7 +130,7 @@ export const printTripSummary = (data, totals) => {
   htmldocs
     .print({
       html: htmlContent,
-      title: `Resumen de Viaje ${data.trip_number}`,
+      title: `Resumen de viaje ${data.trip_number}`,
       output: "open", // Abrir en una nueva ventana para vista previa
     })
     .catch((error) => {

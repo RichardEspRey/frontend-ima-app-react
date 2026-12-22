@@ -27,7 +27,7 @@ const DetailRow = ({
         <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="subtitle1" fontWeight={600}>
-                    Detalle de Gasto {index + 1}
+                    Detalle de gasto {index + 1}
                 </Typography>
                 <IconButton color="error" onClick={() => handleRemoveDetail(detail.id)} title="Eliminar detalle">
                     <DeleteIcon />
@@ -95,7 +95,7 @@ const DetailRow = ({
                                 value={currentItemValue}
                                 onChange={(selection) => handleArticleChange(selection, detail)}
                                 isDisabled={!detail.subcategory || itemsLoading}
-                                placeholder="Select or type an item..."
+                                placeholder="Select or type an item…"
                             />
                         </Grid>
                     </>

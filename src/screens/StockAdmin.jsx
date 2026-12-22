@@ -1,3 +1,4 @@
+import Swal from '@/components/ui/dialogo';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
     Typography,
@@ -76,7 +77,7 @@ const StockAdmin = () => {
             }
         } catch (error) {
             console.error("Error al cargar el inventario:", error);
-            alert("No se pudo cargar el inventario.");
+            Swal.fire('No se pudo cargar el inventario', '', 'error');
         } finally {
             setLoading(false);
         }
@@ -134,7 +135,7 @@ const StockAdmin = () => {
             <Paper elevation={0} sx={{ ...CARD_SX, mb: 2 }}>
                 <Stack direction="row" spacing={2} alignItems="flex-end" flexWrap="wrap" useFlexGap>
                     <TextField
-                        label="Búsqueda Rápida"
+                        label="Búsqueda rápida"
                         variant="outlined"
                         size="small" 
                         value={searchTerm}
@@ -142,16 +143,16 @@ const StockAdmin = () => {
                             setSearchTerm(e.target.value);
                             setPage(0); 
                         }}
-                        placeholder="Buscar por artículo, categoría..."
+                        placeholder="Buscar por artículo, categoría…"
                         sx={{ width: 300 }}
                     />
 
                     <FormControl sx={{ minWidth: 200 }} size="small"> 
-                        <InputLabel id="category-label">Filtrar por Categoría</InputLabel>
+                        <InputLabel id="category-label">Filtrar por categoría</InputLabel>
                         <Select
                             labelId="category-label"
                             value={categoryFilter}
-                            label="Filtrar por Categoría"
+                            label="Filtrar por categoría"
                             onChange={(e) => {
                                 setCategoryFilter(e.target.value);
                                 setPage(0); 

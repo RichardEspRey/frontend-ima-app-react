@@ -83,11 +83,11 @@ const SECCIONES = [
     categorias: [
       {
         id: "bl",
-        nombre: "BL Firmado",
+        nombre: "BL firmado",
         corto: "BL firmado",
-        descripcion: "Cuando se sube el BL firmado de un viaje.",
+        descripcion: "Al subir el BL firmado de un viaje.",
         ...VIAJES,
-        ejemplo: { titulo: "BL Firmado", subtitulo: "243-US-88T2-26" },
+        ejemplo: { titulo: "BL firmado", subtitulo: "243-US-88T2-26" },
         obtenerSuscriptores: () => pedirNotificaciones("getSubscribers"),
         obtenerDisponibles: () => pedirNotificaciones("getAvailableUsers"),
         suscribir: ({ userId }) => pedirNotificaciones("subscribe", { user_id: userId }),
@@ -97,7 +97,7 @@ const SECCIONES = [
         id: CATEGORIA.VIAJE_PROGRAMADO,
         nombre: "Viaje programado",
         corto: "Programado",
-        descripcion: "Cuando se agrega un viaje a la pestaña Programación de Viajes.",
+        descripcion: "Al agregar un viaje a Programación de Viajes.",
         ...PROGRAMACION,
         ejemplo: { titulo: "Viaje programado", subtitulo: "PALOS GARZA HUB · Camión 10 · Luis Mellado" },
         ...suscriptoresDe(CATEGORIA.VIAJE_PROGRAMADO),
@@ -106,7 +106,7 @@ const SECCIONES = [
         id: CATEGORIA.VIAJE_DESPACHO,
         nombre: "Viaje en despacho",
         corto: "En despacho",
-        descripcion: "Cuando un viaje entra a Despacho. Dice qué documentos le faltan.",
+        descripcion: "Cuando un viaje entra a Despacho. Incluye los documentos faltantes.",
         ...VIAJES,
         ejemplo: { titulo: "Viaje en despacho 266-US-26", subtitulo: "Faltan 1: ORDEN RETIRO" },
         ...suscriptoresDe(CATEGORIA.VIAJE_DESPACHO),
@@ -115,7 +115,7 @@ const SECCIONES = [
         id: CATEGORIA.VIAJE_DOCUMENTOS,
         nombre: "Documentos en despacho",
         corto: "Documentos",
-        descripcion: "Cuando se agregan documentos a un viaje en Despacho. Los que entran juntos van en un solo aviso, con los que siguen faltando.",
+        descripcion: "Al agregar documentos a un viaje en Despacho. Incluye los documentos que siguen faltando.",
         ...DOCUMENTOS,
         ejemplo: { titulo: "2 documentos agregados 264-US-26", subtitulo: "MANIFIESTO, QR MANIFESTO" },
         ...suscriptoresDe(CATEGORIA.VIAJE_DOCUMENTOS),
@@ -124,7 +124,7 @@ const SECCIONES = [
         id: CATEGORIA.VIAJE_COMENTARIO,
         nombre: "Comentario de viaje",
         corto: "Comentarios",
-        descripcion: "Cuando alguien escribe o cambia el comentario de una etapa, desde la web o el celular. Los tuyos no te avisan.",
+        descripcion: "Al agregar o modificar el comentario de una etapa. No incluye los propios.",
         ...COMENTARIO,
         ejemplo: { titulo: "Comentario nuevo 651-US-26 · Etapa 3", subtitulo: "«Hora de descarga: 9:00-16:00»" },
         ...suscriptoresDe(CATEGORIA.VIAJE_COMENTARIO),
@@ -139,7 +139,7 @@ const SECCIONES = [
         id: "inspecciones",
         nombre: "Inspecciones",
         corto: "Con fallas",
-        descripcion: "Cuando un operador manda una inspección con algo que reparar. Camión y caja avisan por separado.",
+        descripcion: "Al recibir una inspección con fallas. Camión y caja generan avisos separados.",
         ...TALLER,
         ejemplo: { titulo: "Nueva inspección 238-US-26", subtitulo: "Camión 11 · Alberto Cruz Galindo" },
         obtenerSuscriptores: obtenerSuscriptoresInspeccion,
@@ -151,7 +151,7 @@ const SECCIONES = [
         id: CATEGORIA.SIN_FALLAS,
         nombre: "Inspecciones sin fallas",
         corto: "Sin fallas",
-        descripcion: "Cuando un operador manda una inspección sin nada que reparar, con o sin caja.",
+        descripcion: "Al recibir una inspección sin fallas.",
         ...TALLER,
         ejemplo: { titulo: "Inspección sin fallas 257-US-26", subtitulo: "Camión 12 · Jose Luis Valdes" },
         ...suscriptoresDe(CATEGORIA.SIN_FALLAS),
@@ -160,7 +160,7 @@ const SECCIONES = [
         id: CATEGORIA.SIN_INSPECCION,
         nombre: "Viajes sin inspección",
         corto: "Sin inspección",
-        descripcion: "Cuando un operador junta más de un viaje sin inspección. Vuelve a avisar cada vez que suma otro.",
+        descripcion: "Cuando un operador acumula más de un viaje sin inspección, y con cada viaje adicional.",
         ...TALLER,
         ejemplo: { titulo: "Viajes sin inspección", subtitulo: "Alejandro Zablah Ruiz · 5 viajes" },
         ...suscriptoresDe(CATEGORIA.SIN_INSPECCION),
@@ -175,7 +175,7 @@ const SECCIONES = [
         id: CATEGORIA.GASTO_ELIMINACION,
         nombre: "Solicitud para eliminar un gasto",
         corto: "Solicitudes",
-        descripcion: "Cuando alguien pide eliminar un gasto del Administrador gastos. Solo sirve a quien puede aprobarlas (Admin o permiso «Eliminar gastos»).",
+        descripcion: "Al solicitar la eliminación de un gasto. Requiere ser administrador o tener el permiso «Eliminar gastos».",
         ...SOLICITUD_GASTO,
         ejemplo: { titulo: "Solicitud para eliminar el gasto #1702", subtitulo: "AutoZone · 2026-12-17 · 125.50 USD" },
         ...suscriptoresDe(CATEGORIA.GASTO_ELIMINACION),
@@ -184,7 +184,7 @@ const SECCIONES = [
         id: CATEGORIA.GASTO_ELIMINACION_RESUELTA,
         nombre: "Respuesta a mi solicitud",
         corto: "Respuestas",
-        descripcion: "Cuando se aprueba o rechaza una solicitud tuya para eliminar un gasto. A cada quien solo le llegan las suyas.",
+        descripcion: "Al aprobar o rechazar una solicitud propia para eliminar un gasto.",
         ...SOLICITUD_RESUELTA,
         ejemplo: { titulo: "Se eliminó el gasto #1702", subtitulo: "Tu solicitud se aprobó" },
         ...suscriptoresDe(CATEGORIA.GASTO_ELIMINACION_RESUELTA),
@@ -217,7 +217,7 @@ const SECCIONES = [
         id: CATEGORIA.VIAJE_SIN_DIESEL,
         nombre: "Viaje sin diesel",
         corto: "Sin diesel",
-        descripcion: "Cuando un viaje de Estados Unidos pasa de In Transit a Almost Over sin ninguna carga de diesel. Se quita sola al capturar una carga.",
+        descripcion: "Cuando un viaje de Estados Unidos pasa a Almost Over sin cargas de diesel. Se retira al capturar una carga.",
         ...SIN_DIESEL,
         ejemplo: { titulo: "Viaje sin diesel 287-US-108T2-26", subtitulo: "Camión 10 · Luis Enrique Mellado" },
         ...suscriptoresDe(CATEGORIA.VIAJE_SIN_DIESEL),
@@ -241,7 +241,7 @@ const SECCIONES = [
         id: CATEGORIA.DOC_POR_VENCER,
         nombre: "Documento por vencer",
         corto: "Por vencer",
-        descripcion: "Cuando a un documento de IMA, Conductores, Camiones o Cajas le falta un mes para vencer. Dice el módulo, el documento y la fecha. No avisa de documentos que no se han subido.",
+        descripcion: "Un mes antes del vencimiento de un documento de IMA, Conductores, Camiones o Cajas. No incluye documentos sin cargar.",
         ...POR_VENCER,
         ejemplo: { titulo: "Documento por vencer · Fianza", subtitulo: "Cajas · Caja 104" },
         ...suscriptoresDe(CATEGORIA.DOC_POR_VENCER),
@@ -250,16 +250,16 @@ const SECCIONES = [
         id: CATEGORIA.DOC_VENCIDO,
         nombre: "Documento vencido",
         corto: "Vencido",
-        descripcion: "Al día siguiente de que vence un documento de IMA, Conductores, Camiones o Cajas. Dice el módulo, el documento y la fecha. No avisa de documentos que no se han subido.",
+        descripcion: "Al día siguiente del vencimiento de un documento de IMA, Conductores, Camiones o Cajas. No incluye documentos sin cargar.",
         ...VENCIDO,
-        ejemplo: { titulo: "Documento vencido · Licencia (Documento PDF)", subtitulo: "Conductores · Alberto Cruz Galindo" },
+        ejemplo: { titulo: "Documento vencido · Licencia (documento PDF)", subtitulo: "Conductores · Alberto Cruz Galindo" },
         ...suscriptoresDe(CATEGORIA.DOC_VENCIDO),
       },
       {
         id: CATEGORIA.DOC_SEMANAL,
         nombre: "Resumen semanal de documentos",
         corto: "Semanal",
-        descripcion: "Cada lunes a las 10:00, con cuántos documentos están vencidos y por vencer en IMA, Conductores, Camiones y Cajas.",
+        descripcion: "Cada lunes a las 10:00, con el total de documentos vencidos y por vencer.",
         ...SEMANAL,
         ejemplo: { titulo: "Resumen semanal de documentos", subtitulo: "56 vencidos · 8 por vencer" },
         ...suscriptoresDe(CATEGORIA.DOC_SEMANAL),
@@ -391,7 +391,7 @@ const NotificationsManager = () => {
   if (!esAdmin) {
     return (
       <Box sx={PAGE_SHELL_SX}>
-        <Alert severity="error">Acceso denegado. Solo administradores pueden ver esta sección.</Alert>
+        <Alert severity="error">No tienes permiso para ver esta sección.</Alert>
       </Box>
     );
   }
@@ -405,7 +405,7 @@ const NotificationsManager = () => {
             Notificaciones
           </Typography>
           <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-            Enciende o apaga cada aviso por persona. El cambio se guarda al momento.
+            Avisos que recibe cada persona. Los cambios se guardan automáticamente.
           </Typography>
         </Box>
         <TextField
@@ -501,7 +501,7 @@ const NotificationsManager = () => {
               {visibles.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={columnas + 1} align="center" sx={{ py: 5, color: "var(--fg-subtle)" }}>
-                    Nadie coincide con la búsqueda.
+                    Sin resultados.
                   </TableCell>
                 </TableRow>
               )}

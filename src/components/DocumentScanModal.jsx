@@ -25,8 +25,8 @@ function bestMatch(name, options) {
 }
 
 const TEXTS = {
-    origin: { title: 'Cargar ORIGEN desde documento', date: 'Fecha Carga', bodega: 'Bodega Origen', city: 'Ciudad/Estado Origen', zip: 'Zip Code Origen' },
-    destination: { title: 'Cargar DESTINO desde documento', date: 'Fecha Entrega', bodega: 'Bodega Destino', city: 'Ciudad/Estado Destino', zip: 'Zip Code Destino' },
+    origin: { title: 'Cargar origen desde documento', date: 'Fecha carga', bodega: 'Bodega origen', city: 'Ciudad/estado origen', zip: 'Zip Code Origen' },
+    destination: { title: 'Cargar destino desde documento', date: 'Fecha entrega', bodega: 'Bodega destino', city: 'Ciudad/estado destino', zip: 'Zip Code Destino' },
 };
 
 // Para Origen se prefiere la sección de recolección (Shipper/Shed); para Destino la de entrega (Consignee).
@@ -82,7 +82,7 @@ const DocumentScanModal = ({ open, onClose, target = 'origin', warehouseOptions,
         try {
             const res = await readLoadDocument(file, (text, progress) => setStatus({ text, progress }));
             const rec = pickRecord(res, target);
-            if (!rec) setError('No se encontraron datos reconocibles. Revisa el texto detectado o intenta con una imagen más nítida.');
+            if (!rec) setError('No se encontraron datos. Revisa el texto detectado o usa una imagen más nítida.');
             setResult({ ...res, rec });
             setFields(buildFields(rec, warehouseOptions));
         } catch (e) {
@@ -131,7 +131,7 @@ const DocumentScanModal = ({ open, onClose, target = 'origin', warehouseOptions,
                 >
                     <CloudUploadIcon color="primary" sx={{ fontSize: fields ? 24 : 40 }} />
                     <Typography variant="body2">
-                        {fields ? 'Subir otro documento' : 'Haz clic, arrastra una imagen/PDF o pega una captura (Ctrl+V)'}
+                        {fields ? 'Subir otro documento' : 'Selecciona, arrastra o pega (Ctrl+V) una imagen o PDF'}
                     </Typography>
                     <input
                         ref={inputRef} type="file" hidden accept="image/*,application/pdf"

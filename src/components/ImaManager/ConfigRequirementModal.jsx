@@ -7,11 +7,11 @@ import {
 const ConfigRequirementModal = ({ open, onClose, newField, setNewField, onSave }) => {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px', p: 1 } }}>
-            <DialogTitle sx={{ fontWeight: 650, color: 'var(--fg)', pb: 1 }}>Agregar Requisito</DialogTitle>
+            <DialogTitle sx={{ fontWeight: 650, color: 'var(--fg)', pb: 1 }}>Agregar requisito</DialogTitle>
             <DialogContent>
-                <Typography variant="body2" color="var(--fg-subtle)" mb={3}>Define un nuevo documento o campo de texto. Aparecerá inmediatamente en el panel para ser gestionado.</Typography>
+                <Typography variant="body2" color="var(--fg-subtle)" mb={3}>Agrega un documento o campo de texto al panel.</Typography>
                 <Stack spacing={3}>
-                    <TextField label="Nombre del Requisito" fullWidth value={newField.label} onChange={(e) => setNewField({...newField, label: e.target.value})} placeholder="Ej. Número de Fianza" variant="outlined" />
+                    <TextField label="Nombre del requisito" fullWidth value={newField.label} onChange={(e) => setNewField({...newField, label: e.target.value})} placeholder="Ej. Número de Fianza" variant="outlined" />
                     <Grid container spacing={2}>
                         <Grid size={{ xs: 6 }}>
                             <TextField select label="Región" fullWidth value={newField.region} onChange={(e) => setNewField({...newField, region: e.target.value})}>
@@ -20,7 +20,7 @@ const ConfigRequirementModal = ({ open, onClose, newField, setNewField, onSave }
                             </TextField>
                         </Grid>
                         <Grid size={{ xs: 6 }}>
-                            <TextField select label="Tipo de Dato" fullWidth value={newField.tipo} onChange={(e) => setNewField({...newField, tipo: e.target.value})}>
+                            <TextField select label="Tipo de dato" fullWidth value={newField.tipo} onChange={(e) => setNewField({...newField, tipo: e.target.value})}>
                                 <MenuItem value="file">Archivo (PDF/IMG)</MenuItem>
                                 <MenuItem value="text">Texto</MenuItem>
                             </TextField>
@@ -35,7 +35,7 @@ const ConfigRequirementModal = ({ open, onClose, newField, setNewField, onSave }
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
                 <Button onClick={onClose} sx={{ color: 'var(--fg-subtle)', fontWeight: 600 }}>Cancelar</Button>
-                <Button variant="contained" disableElevation onClick={onSave} sx={{ bgcolor: 'var(--accion)', borderRadius: 2, px: 3 }}>Crear Requisito</Button>
+                <Button variant="contained" disableElevation onClick={onSave} sx={{ bgcolor: 'var(--accion)', borderRadius: 2, px: 3 }}>Crear requisito</Button>
             </DialogActions>
         </Dialog>
     );

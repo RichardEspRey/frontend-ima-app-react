@@ -123,7 +123,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                                                     </IconButton>
                                                 </span>
                                             </Tooltip>
-                                            <Tooltip title="Corregir error de dedo">
+                                            <Tooltip title="Corregir captura">
                                                 <IconButton size="small" onClick={() => onOpenModal('correct', truck)} sx={ICONO_SX}>
                                                     <EditOutlinedIcon sx={{ fontSize: 16 }} />
                                                 </IconButton>

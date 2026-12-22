@@ -76,8 +76,7 @@ const PanelSinFallas = () => {
     return (
         <Box>
             <Alert severity="success" icon={<CheckCircleOutlineIcon />} sx={{ mb: 2, borderRadius: 2 }}>
-                Inspecciones en las que el operador no reportó nada que reparar. No requieren orden de servicio;
-                se muestran aquí para llevar el control de qué viajes sí mandaron su inspección.
+                Inspecciones recibidas sin fallas reportadas. No requieren orden de servicio.
             </Alert>
 
             {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button onClick={cargar}>Reintentar</Button>}>{error}</Alert>}
@@ -180,12 +179,12 @@ const PanelSinFallas = () => {
                                             <Collapse in={estaAbierta} timeout="auto" unmountOnExit>
                                                 <Box sx={{ pl: 7, pr: 3, py: 2.5, bgcolor: 'var(--surface-2)', borderTop: '1px solid var(--line)' }}>
                                                     <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mb: 1 }}>
-                                                        Lo que escribió el operador
+                                                        Reporte del operador
                                                     </Typography>
 
                                                     {fila.reporte.length === 0 && (
                                                         <Typography variant="body2" color="var(--fg-subtle)">
-                                                            La inspección llegó sin ningún renglón.
+                                                            La inspección no contiene puntos registrados.
                                                         </Typography>
                                                     )}
 

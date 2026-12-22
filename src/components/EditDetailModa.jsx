@@ -52,7 +52,7 @@ const EditDetailModal = ({ detail, isOpen, onClose, onSave }) => {
 
       <DialogActions>
         <Button onClick={onClose}>Cancelar</Button>
-        <Button onClick={handleSave} variant="contained">Guardar Cambios</Button>
+        <Button onClick={handleSave} variant="contained">Guardar cambios</Button>
       </DialogActions>
     </Dialog>
   );

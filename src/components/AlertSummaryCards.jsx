@@ -36,13 +36,13 @@ export const AlertSummaryCards = ({ globalCounts }) => {
             
         >
             <SummaryCard 
-                title="Pendientes de Cobrar" 
+                title="Pendientes de cobrar" 
                 data={globalCounts[0]} 
                 color={redMeta.color} 
-                label="Monto total pendiente (Alta Prioridad)"
+                label="Monto total pendiente"
             />
             <SummaryCard 
-                title="Pendientes de Pago" 
+                title="Pendientes de pago" 
                 data={globalCounts[1]} 
                 color={orangeMeta.color} 
                 label="En proceso de pago/transferencia"

@@ -3,7 +3,7 @@ import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgres
 // 🚨 ELIMINAMOS la importación del CSS nativo
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivo.jsx'; 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 // 🚨 Importamos el componente TruckInput (lo usaremos para Cajas/Trailers)
 import TruckInput from '../components/TruckInput'; 
 
@@ -67,7 +67,7 @@ const TrailerScreen = () => {
       if (result.status === "success") {
         return result.id;
       } else {
-        throw new Error(`Error al guardar datos básicos: ${result.message || 'Error desconocido'}`);
+        throw new Error(`Error al guardar datos básicos: ${result.message || 'Ocurrió un error inesperado'}`);
       }
     } catch (error) {
       console.error('Error al enviar los datos:', error);
@@ -106,21 +106,13 @@ const TrailerScreen = () => {
   }, [apiHost, documentos]);
   
     const handleSubmit = async () => {
-      let timerInterval;
-      const start = Date.now();
   
       Swal.fire({
         title: 'Procesando…',
-        html: 'Tiempo transcurrido: <b>0</b> ms',
         allowOutsideClick: false,
         didOpen: () => {
           Swal.showLoading();
-          const b = Swal.getPopup().querySelector('b');
-          timerInterval = setInterval(() => {
-            if (b) b.textContent = `${Date.now() - start}`;
-          }, 100);
         },
-        willClose: () => clearInterval(timerInterval),
       });
   
       try {
@@ -133,8 +125,8 @@ const TrailerScreen = () => {
   
         await Swal.fire({
           icon: docsSuccess ? 'success' : 'warning',
-          title: docsSuccess ? 'Éxito' : 'Registro Parcial',
-          text: docsSuccess ? 'Caja dada de alta!' : 'Caja registrada, pero algunos documentos fallaron.',
+          title: docsSuccess ? 'Registro guardado' : 'Documentos incompletos',
+          text: docsSuccess ? 'Caja registrada' : 'Caja registrada, pero algunos documentos fallaron.',
         });
   
         // Limpieza (Reset)
@@ -150,8 +142,8 @@ const TrailerScreen = () => {
         Swal.close();
         Swal.fire({
           icon: 'error',
-          title: 'Error',
-          text: err?.message || 'Ocurrió un problema al guardar.',
+          title: "No se pudo completar la operación",
+          text: err?.message || 'No se pudo guardar.',
         });
       }
     };
@@ -173,7 +165,7 @@ const TrailerScreen = () => {
 
       {/* Título Principal */}
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
-        Alta de Caja (Trailer)
+        Alta de caja (Trailer)
       </Typography>
       
       {/* Contenedor principal del formulario */}
@@ -191,12 +183,12 @@ const TrailerScreen = () => {
           {/* Columna 1: Datos Generales */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
-                Registros Generales
+                Registros generales
             </Typography>
             
             <TextField label="Número de caja" fullWidth size="small" sx={{ mb: 2 }} value={formData.numero_caja} onChange={(e) => handleInputChange('numero_caja', e.target.value)} />
             <TextField label="Placa" fullWidth size="small" sx={{ mb: 2 }} value={formData.no_placa} onChange={(e) => handleInputChange('no_placa', e.target.value)} />
-            <TextField label="Estado de Placa" fullWidth size="small" sx={{ mb: 2 }} value={formData.estado_placa} onChange={(e) => handleInputChange('estado_placa', e.target.value)} />
+            <TextField label="Estado de placa" fullWidth size="small" sx={{ mb: 2 }} value={formData.estado_placa} onChange={(e) => handleInputChange('estado_placa', e.target.value)} />
             <TextField label="Número de VIN" fullWidth size="small" sx={{ mb: 2 }} value={formData.numero_vin} onChange={(e) => handleInputChange('numero_vin', e.target.value)} />
           </Grid>
               

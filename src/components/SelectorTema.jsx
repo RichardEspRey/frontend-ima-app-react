@@ -8,7 +8,7 @@ import { Menu, MenuContenido, MenuDisparador, MenuGrupo, MenuOpcionMarcable } fr
 const OPCIONES = [
   { valor: 'light', nombre: 'Claro', icono: SunIcon },
   { valor: 'dark', nombre: 'Oscuro', icono: MoonIcon },
-  { valor: 'system', nombre: 'Igual que la computadora', icono: DesktopIcon },
+  { valor: 'system', nombre: 'Sistema', icono: DesktopIcon },
 ];
 
 const SelectorTema = () => {

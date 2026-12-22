@@ -68,8 +68,8 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
         </Typography>
         <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
           {aprobar
-            ? 'Se elimina igual que con el botón de borrar: se revierte el stock que haya sumado al inventario y deja de aparecer en la lista.'
-            : 'El gasto se queda como está. A quien lo pidió le llega un aviso con tu nota.'}
+            ? 'El gasto dejará de aparecer en la lista y se revertirá el stock que haya sumado al inventario.'
+            : 'El gasto se conserva. El solicitante recibirá un aviso con tu nota.'}
         </Typography>
       </DialogTitle>
       <DialogContent sx={DIALOG_CONTENT_SX}>
@@ -81,7 +81,7 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
         )}
         <TextField
           id="nota-revision"
-          label={aprobar ? 'Nota (opcional)' : 'Por qué se rechaza (opcional)'}
+          label={aprobar ? 'Nota (opcional)' : 'Motivo del rechazo (opcional)'}
           value={nota}
           onChange={(e) => setNota(e.target.value.slice(0, LARGO_MAXIMO_MOTIVO))}
           multiline
@@ -98,7 +98,7 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
           disabled={guardando}
           sx={aprobar ? { ...BTN_PELIGRO_SX, py: 1.1, px: 3 } : { ...BTN_PELIGRO_SX, py: 1.1, px: 3, bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}
         >
-          {guardando ? 'Guardando…' : aprobar ? 'Sí, eliminar' : 'Rechazar'}
+          {guardando ? 'Guardando…' : aprobar ? 'Eliminar' : 'Rechazar'}
         </Button>
       </DialogActions>
     </Dialog>

@@ -3,7 +3,7 @@ import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper } fr
 
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
 import { comprobarGuardado } from '../utils/comprobarGuardado';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import TruckTable from '../components/TruckAdmin/TruckTable';
 import ColumnConfigModal from '../components/TruckAdmin/ColumnConfigModal';
@@ -80,7 +80,7 @@ const TruckAdmin = () => {
           if (result.status !== 'success') throw new Error(result.message || 'No se pudo actualizar la columna.');
           setConfigFields(prev => prev.map(f => f.key_name === key_name ? { ...f, oculto_en_tabla: nextOculto } : f));
       } catch (e) {
-          Swal.fire('Error', e.message, 'error');
+          Swal.fire('No se pudo completar la operación', e.message, 'error');
       }
   };
 
@@ -95,12 +95,12 @@ const TruckAdmin = () => {
           setOpenConfigModal(false);
           setNewField({ label: '', categoria: 'USA', tipo: 'file', tiene_vencimiento: true });
           fetchData();
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito creado', showConfirmButton: false, timer: 2000 });
       } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
-      const { isConfirmed } = await Swal.fire({ title: `¿Eliminar "${label}"?`, text: 'Históricos seguros en BD.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí, eliminar', confirmButtonColor: '#d33' });
+      const { isConfirmed } = await Swal.fire({ title: `¿Eliminar "${label}"?`, text: 'Dejará de mostrarse en la tabla. Los datos capturados se conservan.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' });
       if (!isConfirmed) return;
       const fd = new FormData(); fd.append('op', 'deleteConfig'); fd.append('key_name', key_name);
       try {
@@ -116,7 +116,7 @@ const TruckAdmin = () => {
   };
 
   const handleSaveTruck = async () => {
-      if (!truckData.unidad) return Swal.fire('Falta Unidad', 'El número es obligatorio.', 'warning');
+      if (!truckData.unidad) return Swal.fire('Falta la unidad', 'El número es obligatorio.', 'warning');
       setLoading(true);
 
       const fd = new FormData(); fd.append('op', 'saveTruck');
@@ -134,12 +134,12 @@ const TruckAdmin = () => {
       try {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenTruckModal(false); fetchData();
-          Swal.fire('Guardado', 'Camión actualizado.', 'success');
+          Swal.fire('Camión actualizado', '', 'success');
       } catch(e) { Swal.fire('No se guardó', e.message, 'error'); setLoading(false); }
   };
 
   const deleteTruck = async (truck_id) => {
-      const { isConfirmed } = await Swal.fire({ title: '¿Eliminar Camión?', icon: 'error', showCancelButton: true });
+      const { isConfirmed } = await Swal.fire({ title: '¿Eliminar camión?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' });
       if (!isConfirmed) return;
       const fd = new FormData(); fd.append('op', 'deleteTruck'); fd.append('truck_id', truck_id);
       try {
@@ -171,8 +171,7 @@ const TruckAdmin = () => {
       {/* HEADER */}
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} spacing={2}>
         <Box>
-            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de Camiones</Typography>
-            <Typography variant="subtitle1" color="var(--fg-subtle)">Gestión centralizada de unidades, permisos y registros (USA/MEX).</Typography>
+            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de camiones</Typography>
         </Box>
         <Stack direction="row" spacing={2}>
             {isAdmin && (
@@ -185,15 +184,15 @@ const TruckAdmin = () => {
                     </Button>
                 </>
             )}
-            <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => openTruckEditor(null)} sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}>Alta Camión</Button>
+            <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => openTruckEditor(null)} sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}>Nuevo camión</Button>
         </Stack>
       </Stack>
 
       {/* FILTROS BÚSQUEDA */}
       <Paper elevation={0} sx={{ p: 2, mb: 3, border: '1px solid var(--line)', borderRadius: '8px' }}>
           <Stack direction="row" spacing={2}>
-              <TextField label="Buscar por Unidad" size="small" variant="outlined" value={searchUnidad} onChange={(e) => { setSearchUnidad(e.target.value); setPage(0); }} sx={{ width: 250 }} />
-              <TextField label="Buscar por Placa (MX/USA)" size="small" variant="outlined" value={searchPlaca} onChange={(e) => { setSearchPlaca(e.target.value); setPage(0); }} sx={{ width: 250 }} />
+              <TextField label="Buscar por unidad" size="small" variant="outlined" value={searchUnidad} onChange={(e) => { setSearchUnidad(e.target.value); setPage(0); }} sx={{ width: 250 }} />
+              <TextField label="Buscar por placa (MX/USA)" size="small" variant="outlined" value={searchPlaca} onChange={(e) => { setSearchPlaca(e.target.value); setPage(0); }} sx={{ width: 250 }} />
           </Stack>
       </Paper>
 

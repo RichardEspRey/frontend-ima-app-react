@@ -135,7 +135,7 @@ const DatosCuenta = ({ user, rol }) => {
       tinte="var(--indigo-50)"
       color="var(--indigo-700)"
       titulo="Datos de la cuenta"
-      subtitulo="El correo y la fecha de entrada los captura quien administra el Gestor de accesos"
+      subtitulo="El correo y la fecha de entrada se administran en el Gestor de accesos"
     >
       {perfil === null ? (
         <CircularProgress size={20} sx={{ alignSelf: 'center', my: 2 }} />
@@ -173,7 +173,6 @@ const Aplicacion = () => {
       tinte="var(--surface-3)"
       color="var(--fg-2)"
       titulo="Aplicación"
-      subtitulo="Lo que tiene instalado esta computadora"
     >
       <Stack direction="row" spacing={4} flexWrap="wrap" useFlexGap>
         <Dato etiqueta="Versión" valor={version} />
@@ -186,7 +185,7 @@ const Aplicacion = () => {
             size="small"
             onClick={() => {
               window.electron.checkForUpdates();
-              toast.info('Buscando actualizaciones. Si hay una versión nueva te avisará.');
+              toast.info('Buscando actualizaciones…');
             }}
             sx={{ ...GHOST_BTN_SX, py: 0.6, px: 1.75 }}
           >

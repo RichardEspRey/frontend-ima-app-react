@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper, Tabs, Tab, Dialog, DialogTitle, DialogContent, DialogActions, Alert } from '@/components/ui/piezas';
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
 import { comprobarGuardado } from '../utils/comprobarGuardado';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import DriverTable from '../components/DriverAdmin/DriverTable';
 import ColumnConfigModal from '../components/DriverAdmin/ColumnConfigModal';
@@ -102,7 +102,7 @@ const DriverAdmin = () => {
           if (result.status !== 'success') throw new Error(result.message || 'No se pudo actualizar la columna.');
           setConfigFields(prev => prev.map(f => f.key_name === key_name ? { ...f, oculto_en_tabla: nextOculto } : f));
       } catch (e) {
-          Swal.fire('Error', e.message, 'error');
+          Swal.fire('No se pudo completar la operación', e.message, 'error');
       }
   };
 
@@ -117,14 +117,15 @@ const DriverAdmin = () => {
           setOpenConfigModal(false);
           setNewField({ label: '', categoria: 'Viaje', tipo: 'file', tiene_vencimiento: true });
           fetchData();
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito creado', showConfirmButton: false, timer: 2000 });
       } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
       const { isConfirmed } = await Swal.fire({ 
-          title: `¿Eliminar "${label}"?`, text: 'Se eliminará de la tabla. Históricos seguros en BD.', icon: 'warning', 
-          showCancelButton: true, confirmButtonText: 'Sí, eliminar', confirmButtonColor: '#d33'
+          title: `¿Eliminar "${label}"?`, text: 'Dejará de mostrarse en la tabla. Los datos capturados se conservan.', icon: 'warning', 
+          showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828',
+          cancelButtonText: 'Cancelar',
       });
       if (!isConfirmed) return;
       const fd = new FormData(); fd.append('op', 'deleteConfig'); fd.append('key_name', key_name);
@@ -145,7 +146,7 @@ const DriverAdmin = () => {
   };
 
   const handleSaveDriver = async () => {
-      if (!driverData.nombre) return Swal.fire('Falta Nombre', 'El nombre es obligatorio.', 'warning');
+      if (!driverData.nombre) return Swal.fire('Falta el nombre', 'El nombre es obligatorio.', 'warning');
       setLoading(true);
 
       const fd = new FormData(); fd.append('op', 'saveDriver');
@@ -165,7 +166,7 @@ const DriverAdmin = () => {
       try {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenDriverModal(false); fetchData();
-          Swal.fire('Guardado', 'Conductor actualizado.', 'success');
+          Swal.fire('Conductor actualizado', '', 'success');
       } catch(e) { Swal.fire('No se guardó', e.message, 'error'); setLoading(false); }
   };
 
@@ -177,7 +178,7 @@ const DriverAdmin = () => {
 
   const handleConfirmarBaja = async () => {
       if (!bajaFormData.motivo || !bajaFormData.fecha) {
-          return Swal.fire('Faltan Datos', 'El motivo y la fecha son obligatorios.', 'warning');
+          return Swal.fire('Campos obligatorios', 'El motivo y la fecha son obligatorios.', 'warning');
       }
       
       const fd = new FormData();
@@ -191,19 +192,19 @@ const DriverAdmin = () => {
           const res = await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
           const result = await res.json();
           if(result.status === 'success') {
-              Swal.fire('Éxito', 'Conductor dado de baja.', 'success');
+              Swal.fire('Conductor dado de baja', '', 'success');
               setOpenBajaModal(false);
               fetchData(); // Refrescar los datos
           } else {
               throw new Error(result.message);
           }
       } catch (error) {
-          Swal.fire('Error', 'No se pudo procesar la baja.', 'error');
+          Swal.fire('No se pudo procesar la baja', '', 'error');
       }
   };
 
   const deleteDriver = async (driver_id) => {
-      const { isConfirmed } = await Swal.fire({ title: '¿Eliminar Conductor?', icon: 'error', showCancelButton: true });
+      const { isConfirmed } = await Swal.fire({ title: '¿Eliminar conductor?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' });
       if (!isConfirmed) return;
       const fd = new FormData(); fd.append('op', 'deleteDriver'); fd.append('driver_id', driver_id);
       try {
@@ -238,8 +239,7 @@ const DriverAdmin = () => {
       {/* HEADER Y BOTONERA */}
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} spacing={2}>
         <Box>
-            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Gestión de Conductores</Typography>
-            <Typography variant="subtitle1" color="var(--fg-subtle)">Administración centralizada de perfiles y requisitos.</Typography>
+            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de conductores</Typography>
         </Box>
         <Stack direction="row" spacing={2}>
             {isAdmin && (
@@ -252,7 +252,7 @@ const DriverAdmin = () => {
                     </Button>
                 </>
             )}
-            <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => openDriverEditor(null)} sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}>Alta Conductor</Button>
+            <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => openDriverEditor(null)} sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}>Nuevo conductor</Button>
         </Stack>
       </Stack>
 
@@ -265,7 +265,7 @@ const DriverAdmin = () => {
               </Tabs>
           </Box>
           <Box sx={{ p: 2 }}>
-              <TextField label="Buscar por nombre..." size="small" variant="outlined" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} sx={{ width: 300 }} />
+              <TextField label="Buscar por nombre…" size="small" variant="outlined" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} sx={{ width: 300 }} />
           </Box>
       </Paper>
 
@@ -319,7 +319,7 @@ const DriverAdmin = () => {
                       value={bajaFormData.fecha} onChange={(e) => setBajaFormData({...bajaFormData, fecha: e.target.value})} 
                   />
                   <TextField 
-                      label="Observaciones" fullWidth size="small" multiline rows={3} placeholder="Opcional..."
+                      label="Observaciones" fullWidth size="small" multiline rows={3} placeholder="Opcional…"
                       value={bajaFormData.observaciones} onChange={(e) => setBajaFormData({...bajaFormData, observaciones: e.target.value})} 
                   />
               </Stack>

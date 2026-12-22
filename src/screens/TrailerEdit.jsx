@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import '@/styles/formularioClasico.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivo.jsx';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 
@@ -61,7 +61,7 @@ const TrailerEdit = () => {
       throw new Error('Error al guardar datos');
     } catch (error) {
       console.error('Error:', error);
-      alert('Error al conectar con el servidor');
+      Swal.fire('No se pudo conectar con el servidor', '', 'error');
     }
   };
 
@@ -83,7 +83,7 @@ const TrailerEdit = () => {
       try {
         const response = await fetch(`${apiHost}/cajas_docs.php`, { method: 'POST', body: formDataFile });
         const result = await response.json();
-        Swal.fire({ icon: 'success', title: 'Éxito', text: `Documentos actualizados` });
+        Swal.fire({ icon: 'success', title: "Cambios guardados", text: `Documentos actualizados` });
       } catch (error) {
         console.error(`Error al enviar ${tipo_documento}:`, error);
       }
@@ -118,7 +118,7 @@ const TrailerEdit = () => {
       html: `<b>Modificaciones detectadas:</b><br>${cambios.join('<br>')}`,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: 'Sí, guardar',
+      confirmButtonText: 'Guardar',
       cancelButtonText: 'Cancelar'
     });
 
@@ -203,7 +203,7 @@ const TrailerEdit = () => {
 
     <div >
 
-      <h1 className="titulo">Editor de Caja</h1>
+      <h1 className="titulo">Editor de caja</h1>
       <div className="conductores-container">
         <div className="btnConteiner">
           <button className="btn cancelar"onClick={cancelar}>Cancelar</button>
@@ -229,7 +229,7 @@ const TrailerEdit = () => {
               onChange={(e) => handleInputChange('no_placa', e.target.value)}
             />
 
-            <label>Estado de Placa</label>
+            <label>Estado de placa</label>
             <input
               type="text"
               placeholder="Estado de placa"

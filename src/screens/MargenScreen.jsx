@@ -8,7 +8,7 @@ import {
   InsertChartOutlined as InsertChartOutlinedIcon, ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon,
   FilterAltOffOutlined as FilterAltOffOutlinedIcon,
 } from '../components/ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import { MargenRow } from '../components/MargenRow';
 import { MargenCharts } from '../components/Margen/MargenCharts';
@@ -93,12 +93,12 @@ const MargenScreen = () => {
             }));
         } else {
              setTrips([]);
-             Swal.fire('Error de API', 'No se pudieron cargar los datos financieros.', 'error');
+             Swal.fire('No se pudo consultar la información', 'No se pudieron cargar los datos financieros.', 'error');
         }
 
     } catch (error) {
         console.error('Error cargando datos de margen:', error);
-        Swal.fire('Error de Conexión', 'Fallo al comunicarse con el servidor.', 'error');
+        Swal.fire('No se pudo conectar con el servidor', 'No se pudo conectar con el servidor.', 'error');
         setTrips([]);
     } finally {
         setLoading(false);
@@ -149,7 +149,7 @@ const MargenScreen = () => {
       return (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', p: 3 }}>
               <CircularProgress />
-              <Typography ml={2}>Calculando márgenes de viajes...</Typography>
+              <Typography ml={2}>Calculando márgenes de viajes…</Typography>
           </Box>
       );
   }
@@ -171,7 +171,7 @@ const MargenScreen = () => {
   return (
     <Box>
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 1 }}>
-        Reporte de Margen de Utilidad
+        Margen de utilidad
       </Typography>
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
@@ -226,7 +226,7 @@ const MargenScreen = () => {
             label={<Typography variant="body2" fontWeight={600}>{enMillas ? 'Por milla' : 'Totales'}</Typography>}
           />
         </Tooltip>
-        <Button variant="contained" onClick={fetchMarginData} size="small">Refrescar Datos</Button>
+        <Button variant="contained" onClick={fetchMarginData} size="small">Refrescar datos</Button>
         <Button
           variant="outlined"
           size="small"
@@ -235,7 +235,7 @@ const MargenScreen = () => {
           onClick={() => setShowCharts(p => !p)}
           sx={{ bgcolor: 'var(--surface)', borderColor: 'var(--line-strong)', color: 'var(--fg-2)', fontWeight: 600, textTransform: 'none' }}
         >
-          Gráficas de Margen
+          Gráficas de margen
         </Button>
       </Stack>
 
@@ -258,7 +258,7 @@ const MargenScreen = () => {
                 {encabezadoMonto('diesel', 'Costo Diesel')}
                 {encabezadoMonto('driver_pay', 'Pago Driver')}
                 <TableCell sx={{ fontWeight: 600, textAlign: 'center' }}>Estatus</TableCell>
-                {encabezadoMonto('totalMargin', 'Margen Total (USD)', { fontWeight: 600, bgcolor: 'var(--surface-3)' })}
+                {encabezadoMonto('totalMargin', 'Margen total (USD)', { fontWeight: 600, bgcolor: 'var(--surface-3)' })}
               </TableRow>
             </TableHead>
 
@@ -274,7 +274,7 @@ const MargenScreen = () => {
                   <TableRow>
                     <TableCell colSpan={9} align="center">
                       <Typography color="text.secondary" sx={{ py: 3 }}>
-                        No hay viajes que mostrar en esta pestaña.
+                        No hay viajes en esta pestaña.
                       </Typography>
                     </TableCell>
                   </TableRow>

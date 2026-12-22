@@ -11,7 +11,7 @@ const fechaInicial = (valor) => {
   return isValid(fecha) ? fecha : new Date();
 };
 
-const ModalArchivo = ({ isOpen, onClose, onSave, title = "Subir/Editar Archivo", valorActual, mostrarFechaVencimiento = true, accept = "application/pdf" }) => {
+const ModalArchivo = ({ isOpen, onClose, onSave, title = "Subir/editar archivo", valorActual, mostrarFechaVencimiento = true, accept = "application/pdf" }) => {
 
   const [archivo, setArchivo] = useState(null);
   const [fechaVencimiento, setFechaVencimiento] = useState(new Date());
@@ -143,7 +143,7 @@ const ModalArchivo = ({ isOpen, onClose, onSave, title = "Subir/Editar Archivo",
           </label>
 
           <button type='button' className="browse-button" onClick={handleBrowseClick}>
-            {valorActual?.fileName ? 'Seleccionar archivo nuevo' : 'Seleccionar Archivo'}
+            {valorActual?.fileName ? 'Seleccionar archivo nuevo' : 'Seleccionar archivo'}
           </button>
 
           <div className="archivo-nombre">

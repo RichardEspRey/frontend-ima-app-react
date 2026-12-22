@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Select from 'react-select';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import CreatableSelect from 'react-select/creatable'; 
 
 import { useParams, useNavigate } from 'react-router-dom';
@@ -74,7 +74,7 @@ const ServiceOrderScreenOld = () => {
             
             Swal.fire({
                 icon: 'success',
-                title: '¡Creado!',
+                title: 'Registro creado',
                 text: `"${inputValue}" ha sido añadido a la lista.`,
                 showConfirmButton: false, // No necesitamos un botón de OK
                 timer: 1500 // Se cerrará automáticamente después de 1.5 segundos
@@ -85,7 +85,7 @@ const ServiceOrderScreenOld = () => {
             throw new Error(result.message);
         }
     } catch (error) {
-        Swal.fire('Error', error.message, 'error');
+        Swal.fire('No se pudo completar la operación', error.message, 'error');
     }
 };
     useEffect(() => {
@@ -117,7 +117,7 @@ const ServiceOrderScreenOld = () => {
                         }
                     } else { throw new Error(result.message); }
                 } catch (error) {
-                    Swal.fire('Error', 'No se pudieron cargar los datos de la orden.', 'error');
+                    Swal.fire('No se pudieron cargar los datos de la orden', '', 'error');
                     navigate('/admin-service-order');
                 }
             };
@@ -142,7 +142,7 @@ const ServiceOrderScreenOld = () => {
 
     const handleAddItem = (tipo) => {
         if (!itemSeleccionado) {
-            Swal.fire('Atención', 'Por favor, selecciona un artículo.', 'warning');
+            Swal.fire('Selecciona un artículo', '', 'warning');
             return;
         }
         // if (itemSeleccionado.costo_unidad === undefined || itemSeleccionado.costo_unidad === null) {
@@ -199,7 +199,7 @@ const ServiceOrderScreenOld = () => {
             if (result.status === 'success') {
                 await Swal.fire({
                     icon: 'success',
-                    title: '¡Éxito!',
+                    title: "Cambios guardados",
                     text: `Orden ${mode === 'create' ? 'guardada' : 'actualizada'} correctamente.`
                 });
                 navigate('/admin-service-order');
@@ -208,12 +208,12 @@ const ServiceOrderScreenOld = () => {
                 throw new Error(result.message);
             }
         } catch (error) {
-            Swal.fire('Error', error.message, 'error');
+            Swal.fire('No se pudo completar la operación', error.message, 'error');
         }
     };
 
     if (mode === 'loading') {
-        return <h2>Cargando Orden de Servicio...</h2>;
+        return <h2>Cargando orden de servicio…</h2>;
     }
 
     return (
@@ -222,9 +222,9 @@ const ServiceOrderScreenOld = () => {
                 ← Volver
             </button>
             <h1>
-                {mode === 'create' && 'Nueva Orden de Servicio'}
-                {mode === 'edit' && `Editando Orden de Servicio #${orderId}`}
-                {mode === 'view' && `Viendo Orden de Servicio #${orderId}`}
+                {mode === 'create' && 'Nueva orden de servicio'}
+                {mode === 'edit' && `Editando orden de servicio #${orderId}`}
+                {mode === 'view' && `Viendo orden de servicio #${orderId}`}
             </h1>
 
             <div className="form-grid">
@@ -234,7 +234,7 @@ const ServiceOrderScreenOld = () => {
                         options={trucks}
                         value={selectedTruck}
                         onChange={setSelectedTruck}
-                        placeholder="Selecciona un camión..."
+                        placeholder="Selecciona un camión…"
                         isClearable
                         isDisabled={mode == 'view'} />
                 </div>
@@ -258,7 +258,7 @@ const ServiceOrderScreenOld = () => {
                         onCreateOption={handleCreateRepairType}
                         options={repairTypes}
                         value={tipoReparacion}
-                        placeholder="Selecciona o escribe para crear..."
+                        placeholder="Selecciona o escribe una nueva"
                         formatCreateLabel={inputValue => `Crear nuevo: "${inputValue}"`}
                     />
                 </div>
@@ -276,7 +276,7 @@ const ServiceOrderScreenOld = () => {
                     <label>Tipo de cambio (si aplica):</label>
                     <input
                         type="number"
-                        placeholder="Ej: 17.50"
+                        placeholder="Ej. 17.50"
                         className="form-input"
                         value={tipoCambio}
                         onChange={(e) => setTipoCambio(e.target.value)}
@@ -285,10 +285,10 @@ const ServiceOrderScreenOld = () => {
                 </div>
 
                 <div className="form-group">
-                    <label>Costo de Mano de Obra:</label>
+                    <label>Costo de mano de obra:</label>
                     <input
                         type="number"
-                        placeholder="Ej: 500.00"
+                        placeholder="Ej. 500.00"
                         className="form-input"
                         value={costoManoObra}
                         onChange={(e) => setCostoManoObra(e.target.value)}
@@ -303,13 +303,13 @@ const ServiceOrderScreenOld = () => {
 
                     <div className="form-grid">
                         <div className="form-group full-width">
-                            <label>Consumibles y Refacciones:</label>
+                            <label>Consumibles y refacciones:</label>
                             <Select
                                 options={inventoryItems}
                                 value={itemSeleccionado}
                                 onChange={setItemSeleccionado}
                                 isLoading={itemsLoading}
-                                placeholder="Busca un artículo del inventario..."
+                                placeholder="Busca un artículo del inventario…"
                                 isClearable
                             />
                         </div>
@@ -344,14 +344,14 @@ const ServiceOrderScreenOld = () => {
             {/* --- SECCIÓN DE DETALLES AGREGADOS --- */}
          
             <div className="full-width">
-                <h3>Artículos en la Orden</h3>
+                <h3>Artículos en la orden</h3>
                 <table className="details-table">
                     <thead>
                         <tr>
                             <th>Tipo</th>
                             <th>Descripción</th>
                             <th>Cantidad</th>
-                            <th>Costo Unitario</th>
+                            <th>Costo unitario</th>
                             <th>Subtotal</th>
                             {mode !== 'view' && <th>Acciones</th>}
                         </tr>
@@ -393,22 +393,22 @@ const ServiceOrderScreenOld = () => {
             <br />
             <div className="order-total">
                 <div className="total-line">
-                    <span className="total-label">Subtotal Refacciones:</span>
+                    <span className="total-label">Subtotal refacciones:</span>
                     <span className="total-value">${totalRefacciones.toFixed(2)}</span>
                 </div>
                 <div className="total-line">
-                    <span className="total-label">Mano de Obra:</span>
+                    <span className="total-label">Mano de obra:</span>
                     <span className="total-value">${(parseFloat(costoManoObra) || 0).toFixed(2)}</span>
                 </div>
                 <div className="total-line grand-total">
-                    <span className="total-label">Total General:</span>
+                    <span className="total-label">Total general:</span>
                     <span className="total-value">${totalGeneral.toFixed(2)}</span>
                 </div>
             </div>
             <br />
             {mode !== 'view' && (
                 <button className="action-button save-order-button full-width" onClick={handleSaveOrder}>
-                    {mode === 'create' ? 'Guardar Orden de Servicio' : 'Actualizar Orden'}
+                    {mode === 'create' ? 'Guardar orden de servicio' : 'Actualizar orden'}
                 </button>
             )}
 

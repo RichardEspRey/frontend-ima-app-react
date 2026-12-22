@@ -13,7 +13,7 @@ import {
   CircularProgress,
 } from "@/components/ui/piezas";
 import { Close as CloseIcon } from './ui/iconos';
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -57,7 +57,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
       }
 
     } catch (err) {
-      Swal.fire("Error", "No se pudo cargar la información.", "error");
+      Swal.fire('No se pudo cargar la información', '', "error");
     } finally {
       setLoading(false);
     }
@@ -74,7 +74,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
         {/* Header */}
         <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
           <Typography variant="h6" fontWeight={600}>
-            Gastos del Viaje
+            Gastos del viaje
           </Typography>
 
           <IconButton onClick={onClose}>

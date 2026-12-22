@@ -5,7 +5,7 @@ import {
 } from '@/components/ui/piezas';
 import { useNavigate } from 'react-router-dom';
 import { comprobarGuardado } from '../../utils/comprobarGuardado';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import {
   ManageAccounts as ManageAccountsIcon, LockOpen as LockOpenIcon, LockOutlined as LockOutlinedIcon,
   VisibilityOutlined as VisibilityOutlinedIcon,
@@ -49,11 +49,11 @@ export default function PagosAdministrativos() {
 
     const handleAuthorize = async (week) => {
         const confirm = await Swal.fire({
-            title: `¿Autorizar Semana ${week.semana}?`,
-            text: 'Se cerrará el corte y no se podrán agregar más pagos a esta semana.',
+            title: `¿Autorizar semana ${week.semana}?`,
+            text: 'El corte se cerrará y no podrán agregarse pagos a esta semana.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Sí, Autorizar',
+            confirmButtonText: 'Autorizar',
             cancelButtonText: 'Cancelar',
             confirmButtonColor: 'var(--accion)',
         });
@@ -68,7 +68,7 @@ export default function PagosAdministrativos() {
 
             try {
                 await comprobarGuardado(await fetch(`${apiHost}/pagos_admin.php`, { method: 'POST', body: fd }));
-                Swal.fire('Autorizado', 'Semana cerrada correctamente', 'success');
+                Swal.fire('Autorizado', 'Semana cerrada', 'success');
                 fetchWeeks();
             } catch (e) {
                 Swal.fire('No se autorizó la semana', e.message, 'error');
@@ -82,14 +82,11 @@ export default function PagosAdministrativos() {
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Nómina</Typography>
                     <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-                        Nómina Administrativa
-                    </Typography>
-                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                        Control de nómina semanal y autorización de pagos.
+                        Nómina
                     </Typography>
                 </Box>
                 <Button variant="contained" startIcon={<ManageAccountsIcon />} onClick={() => navigate('/personal')} sx={DARK_BTN_SX}>
-                    Administrar Personal
+                    Administrar personal
                 </Button>
             </Stack>
 

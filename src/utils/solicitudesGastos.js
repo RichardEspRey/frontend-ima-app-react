@@ -4,12 +4,12 @@ export const LARGO_MINIMO_MOTIVO = 10;
 export const LARGO_MAXIMO_MOTIVO = 500;
 export const PESTANA_SOLICITUDES = 'solicitudes';
 
-export const MOTIVOS_SUGERIDOS = ['Gasto duplicado', 'Capturado por error', 'Monto equivocado, se volverá a capturar'];
+export const MOTIVOS_SUGERIDOS = ['Gasto duplicado', 'Capturado por error', 'Monto incorrecto; se capturará de nuevo'];
 
 export const validarMotivo = (texto) => {
   const limpio = String(texto ?? '').replace(/\s+/g, ' ').trim();
   if (limpio.length < LARGO_MINIMO_MOTIVO) {
-    return { ok: false, error: `Explica por qué hay que eliminarlo (al menos ${LARGO_MINIMO_MOTIVO} letras).` };
+    return { ok: false, error: `Indica el motivo (mínimo ${LARGO_MINIMO_MOTIVO} caracteres).` };
   }
   return { ok: true, motivo: limpio.slice(0, LARGO_MAXIMO_MOTIVO) };
 };

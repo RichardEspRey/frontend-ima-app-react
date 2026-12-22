@@ -87,7 +87,7 @@ const ListaIncompletas = ({ incompletas }) => (
   <Box sx={{ ...CARD_SX, bgcolor: 'var(--surface)', p: 0, overflow: 'hidden' }}>
     <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid var(--line)' }}>
       <Typography variant="subtitle2" fontWeight={600} color="var(--fg)">Viajes incompletos</Typography>
-      <Typography variant="caption" color="var(--fg-subtle)">Les falta una encuesta; no cuentan para la calificación hasta que tengan las dos.</Typography>
+      <Typography variant="caption" color="var(--fg-subtle)">Falta una encuesta. No se incluyen en la calificación hasta contar con ambas.</Typography>
     </Box>
     <Box sx={{ overflowX: 'auto' }}>
       <Table size="small">
@@ -171,7 +171,7 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
         {!perfil && !error && <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress /></Box>}
         {perfil && perfil.evaluaciones.length === 0 && (
           <Alert severity="info">
-            {incompletas.length > 0 ? 'Este operador todavía no tiene viajes con las dos encuestas contestadas.' : 'Este operador todavía no tiene encuestas contestadas.'}
+            {incompletas.length > 0 ? 'El operador no tiene viajes con ambas encuestas contestadas.' : 'El operador no tiene encuestas contestadas.'}
           </Alert>
         )}
         {perfil && perfil.evaluaciones.length > 0 && (
@@ -179,7 +179,7 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
             <Grid size={{ xs: 12, md: 5 }}>
               <Box sx={{ ...CARD_SX, bgcolor: 'var(--surface)' }}>
                 <Typography variant="subtitle2" fontWeight={600} color="var(--fg)">Por categoría (1 a 5)</Typography>
-                <Typography variant="caption" color="var(--fg-subtle)">Toca una punta para ver las calificaciones que la forman.</Typography>
+                <Typography variant="caption" color="var(--fg-subtle)">Selecciona una categoría para ver su detalle.</Typography>
                 <RadarCalificacion ejes={perfil.ejes} seleccionado={eje} onSeleccionar={setEje} />
               </Box>
             </Grid>

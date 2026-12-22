@@ -65,7 +65,7 @@ const ProfileAccessManager = () => {
             const response = await fetch(`${apiHost}/features.php`, { method: 'POST', body: formData });
             const data = await response.json();
             if (data.status === 'success') setUsers(data.users);
-            else setError(data.message || 'Error al cargar usuarios.');
+            else setError(data.message || 'No se pudieron cargar los usuarios.');
         } catch { setError('No se pudo conectar con el servidor.'); }
         setLoading(false);
     }, [apiHost]);
@@ -105,8 +105,8 @@ const ProfileAccessManager = () => {
         const permiso = featuresMobile.find(f => f.feature_id === featureId);
         if (plataform !== 'Desktop' && enabled && permiso && permisosMovilesPara([permiso], selectedUser?.type).length === 0) {
             return Flashy.error(isDriver(selectedUser?.type)
-                ? 'A los Drivers solo se les da Mis viajes y Mis pagos.'
-                : 'Mis viajes y Mis pagos son solo para Drivers.');
+                ? 'Los operadores solo pueden tener los permisos Mis viajes y Mis pagos.'
+                : 'Los permisos Mis viajes y Mis pagos son exclusivos de operadores.');
         }
         const updater = (features) => features.map(f => f.feature_id === featureId ? { ...f, enabled: enabled ? 1 : 0 } : f);
         if (plataform === 'Desktop') setFeaturesDesktop(prev => updater(prev));
@@ -129,10 +129,10 @@ const ProfileAccessManager = () => {
                 const reverter = (features) => features.map(f => f.feature_id === featureId ? { ...f, enabled: enabled ? 0 : 1 } : f);
                 if (plataform === 'Desktop') setFeaturesDesktop(prev => reverter(prev));
                 else setFeaturesMobile(prev => reverter(prev));
-                setSnackbar({ open: true, message: data.message || 'Error al actualizar.', severity: 'error' });
+                setSnackbar({ open: true, message: data.message || 'No se pudo actualizar.', severity: 'error' });
             }
         } catch {
-            setSnackbar({ open: true, message: 'Error de conexión.', severity: 'error' });
+            setSnackbar({ open: true, message: 'No se pudo conectar con el servidor.', severity: 'error' });
         }
     };
 
@@ -142,9 +142,9 @@ const ProfileAccessManager = () => {
 
     const handleCreateUser = async () => {
         const { name, user: username, pass, type, driver_id } = newUserModal;
-        if (!name || !username || !pass || !type) return Flashy.error('Todos los campos son requeridos para crear el usuario.');
-        if (soloDrivers && type !== 'Driver') return Flashy.error('Solo puedes crear accesos de Drivers.');
-        if (type === 'Driver' && !driver_id) return Flashy.error('Selecciona el Conductor al que pertenece este acceso.');
+        if (!name || !username || !pass || !type) return Flashy.error('Completa todos los campos para crear el usuario.');
+        if (soloDrivers && type !== 'Driver') return Flashy.error('Solo puedes crear accesos de operadores.');
+        if (type === 'Driver' && !driver_id) return Flashy.error('Selecciona el conductor al que pertenece este acceso.');
         try {
             const formData = new FormData();
             formData.append('op', 'create_user'); formData.append('name', name);
@@ -155,13 +155,13 @@ const ProfileAccessManager = () => {
             if (data.status === 'success') {
                 setSnackbar({ open: true, message: 'Usuario creado exitosamente.', severity: 'success' });
                 handleCloseNewUser(); fetchUsers();
-            } else setSnackbar({ open: true, message: data.message || 'Error al crear.', severity: 'error' });
-        } catch { setSnackbar({ open: true, message: 'Error de conexión.', severity: 'error' }); }
+            } else setSnackbar({ open: true, message: data.message || 'No se pudo crear.', severity: 'error' });
+        } catch { setSnackbar({ open: true, message: 'No se pudo conectar con el servidor.', severity: 'error' }); }
     };
 
     const handleUpdateUser = async (userId, data) => {
-        if (soloDrivers && data.type !== 'Driver') return Flashy.error('Solo puedes administrar accesos de Drivers.');
-        if (data.type === 'Driver' && !data.driver_id) return Flashy.error('Selecciona el Conductor al que pertenece este acceso.');
+        if (soloDrivers && data.type !== 'Driver') return Flashy.error('Solo puedes administrar accesos de operadores.');
+        if (data.type === 'Driver' && !data.driver_id) return Flashy.error('Selecciona el conductor al que pertenece este acceso.');
         try {
             const formData = new FormData();
             formData.append('op', 'update_user'); formData.append('user_id', userId);
@@ -178,8 +178,8 @@ const ProfileAccessManager = () => {
             if (response.status === 'success') {
                 Flashy.success('Usuario actualizado.');
                 fetchUsers(); handleCloseDrawer();
-            } else setSnackbar({ open: true, message: response.message || 'Error al actualizar.', severity: 'error' });
-        } catch { setSnackbar({ open: true, message: 'Error de conexión.', severity: 'error' }); }
+            } else setSnackbar({ open: true, message: response.message || 'No se pudo actualizar.', severity: 'error' });
+        } catch { setSnackbar({ open: true, message: 'No se pudo conectar con el servidor.', severity: 'error' }); }
     };
 
     const refrescarUsuario = async (userId) => {
@@ -339,7 +339,7 @@ const ProfileAccessManager = () => {
     if (!user || (!isAdmin && !soloDrivers)) {
         return (
             <Box sx={PAGE_SHELL_SX}>
-                <Alert severity="error">Acceso denegado. No tienes permiso para ver esta sección.</Alert>
+                <Alert severity="error">No tienes permiso para ver esta sección.</Alert>
             </Box>
         );
     }
@@ -354,11 +354,9 @@ const ProfileAccessManager = () => {
                     <Typography variant="h4" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
                         Gestor de accesos
                     </Typography>
-                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                        {soloDrivers
-                            ? 'Da de alta a los Drivers y decide qué pueden usar en la app móvil.'
-                            : 'Usuarios, sus permisos en escritorio y en el móvil, y los equipos de trabajo.'}
-                    </Typography>
+                    {soloDrivers && (
+                        <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>Altas de operadores y permisos de la app móvil.</Typography>
+                    )}
                 </Box>
 
                 <Stack direction="row" spacing={1.5}>
@@ -368,14 +366,14 @@ const ProfileAccessManager = () => {
                         </Button>
                     )}
                     <Button variant="contained" startIcon={<PersonAddIcon />} onClick={handleOpenNewUser} sx={DARK_BTN_SX}>
-                        {soloDrivers ? 'Nuevo Driver' : 'Nuevo usuario'}
+                        {soloDrivers ? 'Nuevo operador' : 'Nuevo usuario'}
                     </Button>
                 </Stack>
             </Stack>
 
             {soloDrivers && (
                 <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-                    Tienes acceso al gestor solo para los Drivers: puedes darlos de alta, editar sus datos y sus permisos del móvil.
+                    Tu acceso permite administrar únicamente operadores: altas, datos y permisos de la app móvil.
                 </Alert>
             )}
 
@@ -400,7 +398,7 @@ const ProfileAccessManager = () => {
             />
 
             <Dialog open={newUserModal.open} onClose={handleCloseNewUser} maxWidth="sm" fullWidth>
-                <DialogTitle>Nuevo Usuario</DialogTitle>
+                <DialogTitle>Nuevo usuario</DialogTitle>
                 <DialogContent>
                     <Stack spacing={2} sx={{ mt: 1 }}>
                         <TextField label="Nombre" value={newUserModal.name} onChange={handleNewUserChange('name')} fullWidth size="small" autoFocus />
@@ -440,18 +438,18 @@ const ProfileAccessManager = () => {
 
             {/* MODAL GESTOR DE EQUIPOS MEJORADO */}
             <Dialog open={teamsModalOpen} onClose={() => setTeamsModalOpen(false)} maxWidth="md" fullWidth>
-                <DialogTitle>Gestor de Equipos (Teams)</DialogTitle>
+                <DialogTitle>Gestor de equipos (Teams)</DialogTitle>
                 <DialogContent dividers sx={{ backgroundColor: 'var(--surface-2)', p: 3 }}>
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3}>
                         
                         {/* Panel Izquierdo: Lista y Edición de Equipos */}
                         <Box sx={{ width: { xs: '100%', sm: '40%' }, backgroundColor: 'var(--surface)', p: 2, borderRadius: 2, boxShadow: '0 2px 10px rgba(0,0,0,0.05)' }}>
                             <Typography variant="subtitle1" fontWeight={650} mb={2} color="text.primary">
-                                {editingTeamId ? '✏️ Editar Equipo' : '➕ Crear Equipo'}
+                                {editingTeamId ? 'Editar equipo' : 'Crear equipo'}
                             </Typography>
                             <Stack spacing={1.5} mb={3}>
                                 <TextField size="small" label="Nombre (Ej. Team A)" value={newTeamForm.name} onChange={e => setNewTeamForm({...newTeamForm, name: e.target.value})} />
-                                <TextField size="small" label="Descripción (Opcional)" value={newTeamForm.description} onChange={e => setNewTeamForm({...newTeamForm, description: e.target.value})} />
+                                <TextField size="small" label="Descripción (opcional)" value={newTeamForm.description} onChange={e => setNewTeamForm({...newTeamForm, description: e.target.value})} />
                                 
                                 {editingTeamId ? (
                                     <Stack direction="row" spacing={1}>
@@ -459,12 +457,12 @@ const ProfileAccessManager = () => {
                                         <Button variant="outlined" size="small" fullWidth onClick={handleCancelEdit} color="inherit">Cancelar</Button>
                                     </Stack>
                                 ) : (
-                                    <Button variant="contained" size="small" onClick={handleCreateTeam}>Agregar Equipo</Button>
+                                    <Button variant="contained" size="small" onClick={handleCreateTeam}>Agregar equipo</Button>
                                 )}
                             </Stack>
 
                             <Divider sx={{ mb: 2 }} />
-                            <Typography variant="subtitle2" fontWeight={650} color="text.secondary" mb={1}>Equipos Existentes</Typography>
+                            <Typography variant="subtitle2" fontWeight={650} color="text.secondary" mb={1}>Equipos existentes</Typography>
                             
                             <List dense sx={{ border: '1px solid var(--line)', borderRadius: 1, maxHeight: 250, overflow: 'auto', bgcolor: 'var(--surface-2)' }}>
                                 {teamsList.length === 0 && <Typography variant="caption" sx={{ p: 2, display: 'block', textAlign: 'center', color: 'text.secondary' }}>No hay equipos creados</Typography>}
@@ -515,11 +513,11 @@ const ProfileAccessManager = () => {
                                             <Typography variant="h6" fontWeight={650}>Integrantes</Typography>
                                             <Chip label={`${teamMembers.length} asignados`} size="small" color="primary" />
                                         </Box>
-                                        <Button variant="contained" color="success" size="small" onClick={handleSaveTeamMembers} sx={{ fontWeight: 650 }}>Guardar Cambios</Button>
+                                        <Button variant="contained" color="success" size="small" onClick={handleSaveTeamMembers} sx={{ fontWeight: 650 }}>Guardar cambios</Button>
                                     </Box>
 
                                     <TextField 
-                                        fullWidth size="small" variant="outlined" placeholder="Buscar usuario..." sx={{ mb: 2 }}
+                                        fullWidth size="small" variant="outlined" placeholder="Buscar usuario…" sx={{ mb: 2 }}
                                         value={userSearchTerm} onChange={(e) => setUserSearchTerm(e.target.value)}
                                         InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> }}
                                     />
@@ -558,23 +556,20 @@ const ProfileAccessManager = () => {
                     </Stack>
                 </DialogContent>
                 <DialogActions sx={{ p: 2, backgroundColor: 'var(--surface-2)' }}>
-                    <Button onClick={() => setTeamsModalOpen(false)} sx={{ fontWeight: 650 }}>Cerrar Gestor</Button>
+                    <Button onClick={() => setTeamsModalOpen(false)} sx={{ fontWeight: 650 }}>Cerrar gestor</Button>
                 </DialogActions>
             </Dialog>
 
             <Dialog open={!!teamToDelete} onClose={() => setTeamToDelete(null)} maxWidth="xs" fullWidth>
-                <DialogTitle sx={{ color: 'var(--c-d32f2f)', fontWeight: 650 }}>Eliminar Equipo</DialogTitle>
+                <DialogTitle sx={{ color: 'var(--c-d32f2f)', fontWeight: 650 }}>¿Eliminar el equipo?</DialogTitle>
                 <DialogContent dividers>
                     <Typography>
-                        ¿Estás seguro de que deseas eliminar este equipo? 
-                        <br/><br/>
-                        <b>Nota:</b> Los usuarios no se borrarán, solo se saldrán del equipo. 
-                        Los viajes que pertenecían a este equipo quedarán "Libres" (visibles para todos).
+                        Los usuarios conservan su cuenta. Los viajes del equipo quedarán visibles para todos.
                     </Typography>
                 </DialogContent>
                 <DialogActions sx={{ p: 2 }}>
                     <Button onClick={() => setTeamToDelete(null)} color="inherit" sx={{ fontWeight: 650 }}>Cancelar</Button>
-                    <Button variant="contained" color="error" onClick={confirmDeleteTeam} sx={{ fontWeight: 650 }}>Sí, Eliminar</Button>
+                    <Button variant="contained" color="error" onClick={confirmDeleteTeam} sx={{ fontWeight: 650 }}>Eliminar</Button>
                 </DialogActions>
             </Dialog>
         </Box>

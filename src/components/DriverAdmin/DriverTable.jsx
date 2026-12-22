@@ -53,7 +53,7 @@ const RowActions = ({ driver, openDriverEditor, handleOpenBaja, onHistorial }) =
                 {/* Mostramos el botón de Baja solo si el conductor está activo */}
                 {(driver.estado || 'Activo') === 'Activo' && (
                     <MenuItem onClick={() => { handleClose(); handleOpenBaja(driver); }} sx={{ color: 'error.main' }}>
-                        <DeleteOutlineIcon sx={{ mr: 1, fontSize: 'small' }} /> Dar de Baja
+                        <DeleteOutlineIcon sx={{ mr: 1, fontSize: 'small' }} /> Dar de baja
                     </MenuItem>
                 )}
             </Menu>

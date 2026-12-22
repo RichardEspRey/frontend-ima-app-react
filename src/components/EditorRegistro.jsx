@@ -41,9 +41,9 @@ export const EditorShell = ({ seccion, titulo, descripcion, onCancelar, onElimin
         )}
       </Box>
       <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
-        <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={onCancelar} sx={GHOST_BTN_SX}>Cancel</Button>
-        <Button variant="outlined" startIcon={<DeleteOutlineIcon />} onClick={onEliminar} sx={BOTON_BORRAR_SX}>Delete</Button>
-        <Button variant="contained" startIcon={<SaveIcon />} onClick={onGuardar} sx={DARK_BTN_SX}>Save Changes</Button>
+        <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={onCancelar} sx={GHOST_BTN_SX}>Cancelar</Button>
+        <Button variant="outlined" startIcon={<DeleteOutlineIcon />} onClick={onEliminar} sx={BOTON_BORRAR_SX}>Eliminar</Button>
+        <Button variant="contained" startIcon={<SaveIcon />} onClick={onGuardar} sx={DARK_BTN_SX}>Guardar cambios</Button>
       </Stack>
     </Stack>
     {children}
@@ -194,7 +194,7 @@ export const EvidenciasEditables = ({ tickets, quitados, nuevos, onQuitar, onRes
       </PhotoProvider>
       {(quitados.size > 0 || nuevos.length > 0) && (
         <Typography variant="caption" color="var(--amber-700)" sx={{ display: 'block', mt: 1.5 }}>
-          Los cambios en la evidencia se aplican al darle Guardar.
+          Los cambios en la evidencia se aplican al guardar.
         </Typography>
       )}
     </TarjetaEditor>

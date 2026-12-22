@@ -41,11 +41,11 @@ const UserTable = ({ users, onEditUser }) => {
     return (
         <Paper elevation={0} sx={{ p: 3, border: '1px solid var(--line)', borderRadius: '8px' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h6">Lista de Usuarios ({filteredUsers.length} resultados)</Typography>
+                <Typography variant="h6">Lista de usuarios ({filteredUsers.length} resultados)</Typography>
                 
                 {/* Campo de Búsqueda */}
                 <TextField
-                    label="Buscar por Nombre, Email o Rol"
+                    label="Buscar por nombre, email o rol"
                     variant="outlined"
                     size="small"
                     value={searchTerm}

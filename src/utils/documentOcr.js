@@ -114,7 +114,7 @@ async function parseFromCanvases(sources, onProgress) {
     const worker = await createWorker('eng', 1, {
         logger: (m) => {
             if (m.status === 'recognizing text') onProgress?.('Leyendo texto…', (done + m.progress) / total);
-            else if (done === 0) onProgress?.('Preparando OCR (la primera vez descarga el idioma)…', null);
+            else if (done === 0) onProgress?.('Preparando lectura del documento…', null);
         },
     });
     try {

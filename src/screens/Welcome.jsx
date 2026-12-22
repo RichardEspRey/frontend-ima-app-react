@@ -162,7 +162,7 @@ const ResumenAvisos = () => {
         <Vacio
           icono={<BellIcon />}
           titulo="No tienes notificaciones"
-          texto="Aquí verás un resumen de los avisos que recibas, separados por tipo."
+          texto="Los avisos que recibas se mostrarán aquí."
         />
       ) : (
         <div className="flex flex-col gap-4">
@@ -211,7 +211,7 @@ const PanelIndicadores = () => {
       <Vacio
         icono={<ChartLineUpIcon />}
         titulo="Sin indicadores asignados"
-        texto="Cuando te asignen KPIs en el Gestor de KPIs aparecerán aquí, mes por mes."
+        texto="Los indicadores se asignan en el Gestor de KPIs."
       />
     );
   } else {

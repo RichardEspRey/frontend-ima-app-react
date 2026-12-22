@@ -8,7 +8,7 @@ import {
 
 import { comprobarGuardado } from '../utils/comprobarGuardado';
 import { fechaISOLocal } from '../utils/fechas';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import DocumentCard from '../components/ImaManager/DocumentCard';
 import ConfigRequirementModal from '../components/ImaManager/ConfigRequirementModal';
@@ -59,13 +59,15 @@ const ImaManager = () => {
       setOpenConfigModal(false);
       setNewField({ label: '', region: 'USA', tipo: 'file', tiene_vencimiento: true });
       fetchData();
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito creado', showConfirmButton: false, timer: 2000 });
     } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
     const { isConfirmed } = await Swal.fire({ 
-        title: `¿Eliminar "${label}"?`, text: 'Se ocultará del panel, pero los datos actuales se conservarán.', icon: 'warning', showCancelButton: true 
+        title: `¿Eliminar "${label}"?`, text: 'Dejará de mostrarse en el panel. Los datos capturados se conservan.', icon: 'warning', showCancelButton: true,
+        confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828',
+        cancelButtonText: 'Cancelar', 
     });
     if (!isConfirmed) return;
     const fd = new FormData();
@@ -100,7 +102,7 @@ const ImaManager = () => {
       await comprobarGuardado(await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd }));
       setOpenEditModal(false);
       fetchData();
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Guardado correctamente', showConfirmButton: false, timer: 2000 });
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Cambios guardados', showConfirmButton: false, timer: 2000 });
     } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
   };
 
@@ -119,7 +121,7 @@ const ImaManager = () => {
   if (loading) return (
       <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '80vh', bgcolor: 'var(--surface-2)' }}> 
           <CircularProgress size={40} thickness={4} sx={{ color: 'var(--blue-500)', mb: 2 }} /> 
-          <Typography variant="h6" color="text.secondary" fontWeight={500}>Sincronizando panel...</Typography> 
+          <Typography variant="h6" color="text.secondary" fontWeight={500}>Cargando…</Typography> 
       </Box>
   );
 
@@ -130,11 +132,10 @@ const ImaManager = () => {
     <Box sx={{ p: 0 }}>
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} spacing={2} sx={{ mb: 5 }}>
           <Box>
-            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Centro de Documentos</Typography>
-            <Typography variant="subtitle1" color="var(--fg-subtle)">Gestión dinámica de requisitos operativos y corporativos.</Typography>
+            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Centro de documentos</Typography>
           </Box>
           <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => setOpenConfigModal(true)} sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' }, borderRadius: 2, fontWeight: 600, px: 3, py: 1 }}>
-            Nuevo Requisito
+            Nuevo requisito
           </Button>
       </Stack>
       

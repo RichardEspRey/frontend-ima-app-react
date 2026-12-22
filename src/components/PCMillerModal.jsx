@@ -123,12 +123,12 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                 extractStateRows(currentActiveFile)
                     .then(result => {
                         setRows(result.length > 0 ? result : [{ state: '', total: '' }]);
-                        if (result.length === 0) setError('No se extrajeron datos automáticamente. Ingréselos manualmente.');
+                        if (result.length === 0) setError('No se extrajeron datos. Captúralos manualmente.');
                     })
                     .finally(() => setLoading(false));
             } else {
                 setRows([{ state: '', total: '' }]);
-                setError('El archivo no es un PDF. Ingrese los datos manualmente.');
+                setError('El archivo no es un PDF. Captura los datos manualmente.');
             }
 
             return () => URL.revokeObjectURL(url);
@@ -149,12 +149,12 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                         setRows(json.data.map(r => ({ id: r.id, state: r.state, total: r.total })));
                     } else {
                         setRows([{ state: '', total: '' }]);
-                        setError('No hay datos IFTA guardados para este viaje. Ingréselos manualmente.');
+                        setError('No hay datos de IFTA para este viaje. Captúralos manualmente.');
                     }
                 })
                 .catch(() => {
                     setRows([{ state: '', total: '' }]);
-                    setError('Error al cargar los datos IFTA.');
+                    setError('No se pudieron cargar los datos de IFTA.');
                 })
                 .finally(() => setLoading(false));
         }
@@ -179,11 +179,11 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                 const res = await fetch(`${apiHost}/IFTA.php`, { method: 'POST', body: fd });
                 const json = await res.json();
                 if (json.status !== 'success') {
-                    setError(json.message || 'Error al eliminar el state.');
+                    setError(json.message || 'No se pudo eliminar el estado.');
                     return;
                 }
             } catch {
-                setError('Error de conexión al eliminar el state.');
+                setError('No se pudo eliminar el estado. Revisa tu conexión.');
                 return;
             }
         }
@@ -213,7 +213,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                 const uploadRes = await fetch(`${apiHost}/safety.php`, { method: 'POST', body: uploadFd });
                 const uploadJson = await uploadRes.json();
                 if (uploadJson.status !== 'success') {
-                    setError(uploadJson.message || 'Error al subir el archivo.');
+                    setError(uploadJson.message || 'No se pudo subir el archivo.');
                     return;
                 }
             }
@@ -226,14 +226,14 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
             const iftaRes = await fetch(`${apiHost}/IFTA.php`, { method: 'POST', body: iftaFd });
             const iftaJson = await iftaRes.json();
             if (iftaJson.status !== 'success') {
-                setError(iftaJson.message || 'Error al guardar los estados IFTA.');
+                setError(iftaJson.message || 'No se pudieron guardar los estados de IFTA.');
                 return;
             }
 
             onSave?.();
             onClose();
         } catch {
-            setError('Error de conexión al guardar.');
+            setError('No se pudo guardar. Revisa tu conexión.');
         } finally {
             setSaving(false);
         }
@@ -263,7 +263,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
             const docRes = await fetch(`${apiHost}/safety.php`, { method: 'POST', body: docFd });
             const docJson = await docRes.json();
             if (docJson.status !== 'success') {
-                setError(docJson.message || 'Error al eliminar el documento.');
+                setError(docJson.message || 'No se pudo eliminar el documento.');
                 return;
             }
 
@@ -276,7 +276,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
             onDeleteSuccess?.();
             onClose();
         } catch {
-            setError('Error de conexión al eliminar.');
+            setError('No se pudo eliminar. Revisa tu conexión.');
         } finally {
             setDeleting(false);
         }
@@ -291,7 +291,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
             slotProps={{ paper: { sx: { height: '92vh', display: 'flex', flexDirection: 'column' } } }}
         >
             <DialogTitle sx={{ fontWeight: 600, borderBottom: '1px solid var(--line)', pb: 1.5 }}>
-                Reporte PC Miller — Revisión y extracción de datos
+                Reporte PC Miller
             </DialogTitle>
 
             <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, p: 2.5, overflow: 'hidden', flex: 1 }}>
@@ -314,7 +314,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                 {/* ── Extracted state rows ── */}
                 <Box sx={{ flex: 1, overflow: 'auto' }}>
                     <Typography variant="subtitle1" fontWeight={600} mb={1}>
-                        Datos Extraídos — State / Country
+                        Datos extraídos
                     </Typography>
 
                     {error && (
@@ -326,7 +326,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                     {loading ? (
                         <Box display="flex" alignItems="center" gap={1.5} py={2}>
                             <CircularProgress size={20} />
-                            <Typography color="text.secondary">Extrayendo datos del documento...</Typography>
+                            <Typography color="text.secondary">Extrayendo datos del documento…</Typography>
                         </Box>
                     ) : (
                         <>
@@ -343,7 +343,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                                         {rows.map((row, index) => (
                                             <TableRow key={index}>
                                                 <TableCell>
-                                                    <TextField size="small" value={row.state} onChange={(e) => handleRowChange(index, 'state', e.target.value)} placeholder="Ej: TX" sx={{ minWidth: 90 }} />
+                                                    <TextField size="small" value={row.state} onChange={(e) => handleRowChange(index, 'state', e.target.value)} placeholder="Ej. TX" sx={{ minWidth: 90 }} />
                                                 </TableCell>
                                                 <TableCell>
                                                     <TextField size="small" value={row.total} onChange={(e) => handleRowChange(index, 'total', e.target.value)} placeholder="0.0" sx={{ minWidth: 110 }} />
@@ -377,7 +377,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                     disabled={saving || deleting || loading}
                     startIcon={deleting ? <CircularProgress size={16} color="inherit" /> : <DeleteIcon />}
                 >
-                    {deleting ? 'Eliminando...' : pendingFile ? 'Cancelar reemplazo' : 'Eliminar'}
+                    {deleting ? 'Eliminando…' : pendingFile ? 'Cancelar reemplazo' : 'Eliminar'}
                 </Button>
 
                 {/* Right: Cancel + action buttons */}
@@ -414,7 +414,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                         disabled={saving || loading}
                         startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
                     >
-                        {saving ? 'Guardando...' : activeFile && filename ? 'Reemplazar y guardar' : 'Guardar'}
+                        {saving ? 'Guardando…' : activeFile && filename ? 'Reemplazar y guardar' : 'Guardar'}
                     </Button>
                 </Box>
             </DialogActions>

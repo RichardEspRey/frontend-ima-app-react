@@ -16,7 +16,7 @@ import {
   LocalShipping as LocalShippingIcon,
 } from '../../components/ui/iconos';
 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import truckIcon from "../../assets/images/icons/truck.png";
 
 import FuelGauge from "../../components/FuelGauge";
@@ -107,8 +107,8 @@ export default function Tracking() {
   const fetchData = async () => {
     if (first.current) {
       Swal.fire({
-        title: 'Sincronizando Satélite y Telemetría...',
-        html: 'Iniciando conexión...',
+        title: 'Cargando unidades…',
+        html: 'Iniciando conexión…',
         allowOutsideClick: false,
         didOpen: () => { Swal.showLoading(); }
       });
@@ -164,7 +164,7 @@ export default function Tracking() {
             }
           }
 
-          const locationString = u.address || u.location || u.pos?.a || (u.pos ? `Coordenadas: ${u.pos.y}, ${u.pos.x}` : "Dirección satelital resolviendo...");
+          const locationString = u.address || u.location || u.pos?.a || (u.pos ? `Coordenadas: ${u.pos.y}, ${u.pos.x}` : "Buscando dirección…");
 
           return {
             id: u.id,
@@ -301,7 +301,7 @@ export default function Tracking() {
         fetchData();
       }
     } catch {
-      Swal.fire('Error', 'No se pudo actualizar la configuración.', 'error');
+      Swal.fire('No se pudo actualizar la configuración', '', 'error');
     }
   };
 
@@ -371,7 +371,7 @@ export default function Tracking() {
         Swal.fire({ icon: "warning", title: "Sin ruta", text: "No se encontró ruta entre los puntos.", timer: 3000 });
       }
     } catch {
-      Swal.fire({ icon: "error", title: "Error", text: "No se pudo conectar al servicio de rutas.", timer: 3000 });
+      Swal.fire({ icon: "error", title: "No se pudo conectar al servicio de rutas", timer: 3000 });
     } finally {
       setIsTracing(false);
     }
@@ -443,11 +443,10 @@ export default function Tracking() {
       <Box sx={{ width: { xs: 300, lg: 380 }, bgcolor: "var(--surface)", borderRight: "1px solid var(--line)", display: 'flex', flexDirection: 'column', zIndex: 2 }}>
 
         <Box sx={{ p: 2, borderBottom: "1px solid var(--line)", bgcolor: 'var(--surface)', color: 'var(--fg)' }}>
-          <Typography variant="h6" fontWeight={650}>Centro de Comando</Typography>
-          <Typography variant="caption" sx={{ opacity: 0.7 }}>Rastreo Satelital & Telemetría Activa</Typography>
+          <Typography variant="h6" fontWeight={650}>Unidades</Typography>
 
           <TextField
-            fullWidth size="small" placeholder="Buscar unidad..." value={search}
+            fullWidth size="small" placeholder="Buscar unidad…" value={search}
             onChange={(e) => setSearch(e.target.value)}
             sx={{ mt: 2 }}
             InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ color: 'var(--fg-subtle)' }} fontSize="small" /></InputAdornment> }}
@@ -492,7 +491,7 @@ export default function Tracking() {
                     <TextField
                       fullWidth
                       size="small"
-                      placeholder="Escribe una dirección..."
+                      placeholder="Escribe una dirección…"
                       value={ping2SearchQuery}
                       onChange={(e) => handlePing2Search(e.target.value)}
                       autoFocus
@@ -711,7 +710,7 @@ export default function Tracking() {
               <Box sx={{ p: { xs: 1.5, md: 2 } }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2, p: 1, bgcolor: 'var(--surface-2)', borderRadius: 2, border: '1px dashed var(--line-strong)' }}>
                   <Typography variant="caption" fontWeight={600} color="var(--fg-muted)">
-                    {selected.trip_number ? `Viaje: #${selected.trip_number}` : 'Unidad Libre'}
+                    {selected.trip_number ? `Viaje: #${selected.trip_number}` : 'Unidad libre'}
                   </Typography>
                   {selected.trip_number && (
                     <Chip label={selected.status} size="small" sx={{ height: 20, fontSize: '0.72rem', fontWeight: 650, color: 'white', bgcolor: getStatusColor(selected.status) }} />
@@ -743,12 +742,12 @@ export default function Tracking() {
                     {stageStopsLoading ? (
                         <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 1.5 }}>
                             <CircularProgress size={12} />
-                            <Typography variant="caption" color="var(--fg-subtle)">Cargando paradas...</Typography>
+                            <Typography variant="caption" color="var(--fg-subtle)">Cargando paradas…</Typography>
                         </Stack>
                     ) : stageStops.length > 0 && (
                         <Stack spacing={0.6} sx={{ mt: 1.5, pt: 1, borderTop: '1px dashed var(--blue-200)' }}>
                             <Typography variant="caption" fontWeight={600} color="var(--blue-700)">
-                                Paradas Adicionales ({stageStops.filter(s => s.stopStatus === 'completed').length}/{stageStops.length} completadas)
+                                Paradas adicionales ({stageStops.filter(s => s.stopStatus === 'completed').length}/{stageStops.length} completadas)
                             </Typography>
                             {stageStops.map((stop, i) => {
                                 const isCompleted = stop.stopStatus === 'completed';
@@ -814,7 +813,7 @@ export default function Tracking() {
                 {selected.truck_id ? (
                   <Box>
                     <Typography variant="subtitle2" fontWeight={650} color="var(--fg)" mb={1} textAlign="center">
-                      Niveles y Autonomía
+                      Niveles y autonomía
                     </Typography>
 
                     <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1, transform: { xs: 'scale(0.85)', md: 'scale(1)' }, transformOrigin: 'top center' }}>
@@ -827,7 +826,7 @@ export default function Tracking() {
 
                     <Box sx={{ mb: 1, px: 2 }}>
                       <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5}>
-                        <Typography variant="caption" fontWeight={600} color="text.secondary">Calibración Manual (Galones)</Typography>
+                        <Typography variant="caption" fontWeight={600} color="text.secondary">Calibración manual (galones)</Typography>
                         {fuelDirty && (
                           <Button size="small" variant="contained" onClick={saveManualAdjustment} sx={{ minWidth: 50, py: 0, fontSize: '0.72rem', height: 20, bgcolor: 'var(--accion)' }}>
                             Guardar

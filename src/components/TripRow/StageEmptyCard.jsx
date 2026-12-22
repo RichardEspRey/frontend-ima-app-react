@@ -18,7 +18,7 @@ export const StageEmptyCard = ({ etapa }) => {
     <article className="flex min-w-0 flex-col rounded-lg border border-line bg-surface">
       <header className="flex min-h-[47px] items-center justify-between gap-2 border-b border-line px-4 py-3">
         <h4 className="text-xs font-semibold text-fg-muted">Etapa {etapa.stage_number}</h4>
-        <Badge><TruckIcon />{isStageOne ? 'Vacío Inicial' : 'Etapa vacía'}</Badge>
+        <Badge><TruckIcon />{isStageOne ? 'Vacío inicial' : 'Etapa vacía'}</Badge>
       </header>
       <div className="flex flex-1 flex-col gap-4 px-4 py-3.5">
         {isStageOne && (

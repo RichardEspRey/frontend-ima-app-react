@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Grid, TextField, InputAdornment } from '@/components/ui/piezas';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { CargandoEditor, EditorShell, EvidenciasEditables, ResumenRegistro, TarjetaEditor } from '../../components/EditorRegistro';
 import { textoDeCambios } from '../../utils/evidencias';
 import { TIPO_EVIDENCIA, aplicarCambiosDeEvidencia } from '../../services/evidencias';
@@ -69,15 +69,15 @@ const DieselEditor = () => {
       const montoNum = Number(formData.monto);
 
       if (!Number.isFinite(odometroNum) || odometroNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Odómetro inválido", text: "Debe ser un número mayor a 0." });
+        Swal.fire({ icon: "warning", title: "Odómetro inválido", text: "Ingresa un número mayor a 0." });
         return;
       }
       if (!Number.isFinite(galonesNum) || galonesNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Galones inválidos", text: "Debe ser un número mayor a 0." });
+        Swal.fire({ icon: "warning", title: "Galones inválidos", text: "Ingresa un número mayor a 0." });
         return;
       }
       if (!Number.isFinite(montoNum) || montoNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Monto inválido", text: "Debe ser un número mayor a 0." });
+        Swal.fire({ icon: "warning", title: "Monto inválido", text: "Ingresa un número mayor a 0." });
         return;
       }
 
@@ -112,7 +112,7 @@ const DieselEditor = () => {
             await Swal.fire({
               icon: "warning",
               title: "Datos guardados, evidencia incompleta",
-              text: `Los datos de la carga se guardaron, pero hubo un problema con ${textoDeCambios(plan)}: ${errorEvidencia.message} Revisa la evidencia que quedó.`,
+              text: `Los datos se guardaron, pero no se pudo procesar ${textoDeCambios(plan)}: ${errorEvidencia.message} Verifica la evidencia.`,
             });
             evidencias.reiniciar();
             fetchAllData();
@@ -121,8 +121,7 @@ const DieselEditor = () => {
         }
         await Swal.fire({
           icon: "success",
-          title: "¡Éxito!",
-          text: "Cambios realizados con éxito.",
+          title: "Cambios guardados",
           timer: 1500,
           showConfirmButton: false
         });
@@ -133,7 +132,7 @@ const DieselEditor = () => {
 
     } catch (error) {
       console.error("Error al enviar los datos:", error);
-      Swal.fire("Error", "Error al conectar con el servidor", "error");
+      Swal.fire('No se pudo conectar con el servidor', '', "error");
     }
   };
 
@@ -144,9 +143,9 @@ const DieselEditor = () => {
       text: 'Esta acción no se puede deshacer.',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#d32f2f',
+      confirmButtonColor: '#c62828',
       cancelButtonColor: 'var(--accion)',
-      confirmButtonText: 'Sí, eliminar',
+      confirmButtonText: 'Eliminar',
       cancelButtonText: 'Cancelar',
     });
 
@@ -164,14 +163,14 @@ const DieselEditor = () => {
       Swal.close();
 
       if (data.status === 'success') {
-        await Swal.fire({ icon: 'success', title: 'Eliminado', text: 'Registro eliminado correctamente.', timer: 1500, showConfirmButton: false });
+        await Swal.fire({ icon: 'success', title: "Registro eliminado", timer: 1500, showConfirmButton: false });
         navigate(trip_id ? `/detalle-diesel/${trip_id}` : '/admin-diesel');
       } else {
         throw new Error(data.message || 'No se pudo eliminar el registro');
       }
     } catch (err) {
       Swal.close();
-      Swal.fire({ icon: 'error', title: 'Error', text: err?.message || 'Ocurrió un problema al eliminar.' });
+      Swal.fire({ icon: 'error', title: "No se pudo completar la operación", text: err?.message || 'No se pudo eliminar el registro.' });
     }
   };
 
@@ -247,8 +246,7 @@ const DieselEditor = () => {
   return (
     <EditorShell
       seccion="Gastos · Diesel"
-      titulo="Diesel Log Editor"
-      descripcion="Corrige los datos de esta carga. A la derecha puedes quitar, reemplazar o agregar tickets."
+      titulo="Editar carga de diesel"
       onCancelar={cancelar}
       onEliminar={eliminar}
       onGuardar={actualizar}
@@ -272,7 +270,7 @@ const DieselEditor = () => {
                   label="State"
                   value={formData.estado}
                   onChange={(e) => handleInputChange('estado', e.target.value)}
-                  placeholder="e.g. TX, NM"
+                  placeholder="Ej. TX, NM"
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -321,7 +319,7 @@ const DieselEditor = () => {
                   label="Periodo"
                   value={formData.periodo}
                   onChange={(e) => handleInputChange('periodo', e.target.value)}
-                  placeholder="Ej. Q1, Q2..."
+                  placeholder="Ej. Q1, Q2…"
                 />
               </Grid>
             </Grid>

@@ -5,7 +5,7 @@ import {
     Stack, Grid, FormControl, InputLabel, Select, MenuItem, IconButton, Autocomplete, Tooltip
 } from '@/components/ui/piezas';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { Refresh as RefreshIcon, DeleteSweep as DeleteSweepIcon } from '../components/ui/iconos';
 
 import DatePicker from 'react-datepicker';
@@ -88,14 +88,13 @@ const ServiceOrderAdmin = () => {
         const unidad = order.nombre_camion || (order.nombre_caja ? `caja ${order.nombre_caja}` : 'sin unidad');
         const confirmacion = await Swal.fire({
             title: `¿Eliminar la orden #${order.id_orden}?`,
-            html: `Se borra la orden de ${unidad} con sus ${order.servicios_totales ?? (order.servicios || []).length} servicio(s).<br/>`
-                + 'Las reparaciones que atendía regresan a pendientes. Si generó un gasto, '
-                + 'ese se queda en el Administrador de Gastos.',
+            html: `Se eliminará la orden de ${unidad} con ${order.servicios_totales ?? (order.servicios || []).length} servicio(s).<br/>`
+                + 'Sus reparaciones regresan a pendientes. El gasto generado, si existe, se conserva.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Sí, eliminar',
+            confirmButtonText: 'Eliminar',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#dc2626',
+            confirmButtonColor: '#c62828',
         });
         if (!confirmacion.isConfirmed) return;
 
@@ -104,7 +103,7 @@ const ServiceOrderAdmin = () => {
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Orden #${order.id_orden} eliminada`, showConfirmButton: false, timer: 2000 });
             fetchOrders();
         } catch (error) {
-            Swal.fire('Error', error.message, 'error');
+            Swal.fire('No se pudo completar la operación', error.message, 'error');
         }
     };
 
@@ -172,7 +171,7 @@ const ServiceOrderAdmin = () => {
                     
                     <Grid size={{ xs: 6, sm: 4, md: 1.5 }}>
                         <TextField
-                            label="ID Orden"
+                            label="ID orden"
                             placeholder="#"
                             variant="outlined"
                             size="small"
@@ -185,7 +184,7 @@ const ServiceOrderAdmin = () => {
                     <Grid size={{ xs: 6, sm: 4, md: 1.5 }}>
                         <TextField
                             label="Unidad (Exacto)"
-                            placeholder="Ej: 101"
+                            placeholder="Ej. 101"
                             variant="outlined"
                             size="small"
                             fullWidth
@@ -234,7 +233,7 @@ const ServiceOrderAdmin = () => {
                             onInputChange={(_, valor) => { setFilterRepair(valor); setPage(0); }}
                             noOptionsText="Ninguna reparación coincide"
                             renderInput={(params) => (
-                                <TextField {...params} label="Tipo Reparación" placeholder="Escribe una palabra, ej: frenos" />
+                                <TextField {...params} label="Tipo reparación" placeholder="Ej. frenos" />
                             )}
                         />
                     </Grid>
@@ -314,7 +313,7 @@ const ServiceOrderAdmin = () => {
                                         No se encontraron órdenes.
                                     </Typography>
                                     <Typography variant="caption" color="var(--fg-subtle)">
-                                        Ajusta los filtros o crea una nueva orden.
+                                        Ajusta los filtros o crea una orden.
                                     </Typography>
                                 </TableCell>
                             </TableRow>

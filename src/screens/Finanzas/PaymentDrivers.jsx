@@ -10,7 +10,7 @@ import {
   LocalShipping as LocalShippingIcon, Route as RouteIcon, TaskAlt as TaskAltIcon,
 } from '../../components/ui/iconos';
 
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 import { useNavigate } from 'react-router-dom';
 import CatalogoTrayectos from '../../components/PagosMx/CatalogoTrayectos';
 import BotonActualizar from '../../components/BotonActualizar';
@@ -145,7 +145,7 @@ const PaymentDrivers = () => {
       }
     } catch (err) {
       console.error("Error cargando pagos:", err);
-      Swal.fire("Error", "No se pudo cargar la información.", "error");
+      Swal.fire('No se pudo cargar la información', '', "error");
       setTrips([]);
     } finally {
       setLoading(false);
@@ -163,13 +163,13 @@ const PaymentDrivers = () => {
 
   const handleFinalizarPago = async (tripId, driverId, nomenclatura) => {
     Swal.fire({
-        title: '¿Finalizar Pago?',
-        text: "Se marcará este viaje como PAGADO.",
+        title: '¿Marcar como pagado?',
+        text: "El viaje quedará como pagado.",
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#2e7d32',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'Sí, pagar',
+        confirmButtonText: 'Marcar como pagado',
         cancelButtonText: 'Cancelar'
     }).then(async (result) => {
         if (result.isConfirmed) {
@@ -190,13 +190,13 @@ const PaymentDrivers = () => {
 
                   fetch(`${apiHost}/Mobile.php`, { method: "POST", body: fdPush }).catch(() => {});
 
-                  Swal.fire("Éxito", "Pago actualizado correctamente", "success");
+                  Swal.fire('Pago actualizado', '', "success");
                   fetchPayments();
                 } else {
-                  Swal.fire("Error", "No se pudo actualizar el pago", "error");
+                  Swal.fire('No se pudo actualizar el pago', '', "error");
                 }
               } catch {
-                Swal.fire("Error", "Error de conexión", "error");
+                Swal.fire('No se pudo conectar con el servidor', '', "error");
               }
         }
     })
@@ -243,7 +243,7 @@ const PaymentDrivers = () => {
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#2e7d32',
-      confirmButtonText: 'Sí, autorizar',
+      confirmButtonText: 'Autorizar',
       cancelButtonText: 'Cancelar',
     });
     if (!confirmacion.isConfirmed) return;
@@ -259,7 +259,7 @@ const PaymentDrivers = () => {
       });
       await Promise.all([fetchPayments(), cargarTrayectos()]);
     } catch (err) {
-      Swal.fire("Error", err.message, "error");
+      Swal.fire('No se pudo completar la operación', err.message, "error");
     } finally {
       setAutorizando(null);
     }
@@ -302,7 +302,7 @@ const PaymentDrivers = () => {
     return (
       <Box sx={PAGE_SHELL_SX}>
         <Alert severity="info">
-          No tienes permiso para ver los pagos de US ni de MX. Pídele a un administrador que te active la pestaña que te corresponde en el Gestor de accesos.
+          No tienes permiso para ver pagos de US ni de MX. Solicítalo a un administrador.
         </Alert>
       </Box>
     );
@@ -314,10 +314,7 @@ const PaymentDrivers = () => {
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Pagos</Typography>
           <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-            Pago a Operadores
-          </Typography>
-          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-            Autorización y pago de viajes por operador, separados por país.
+            Pago a operadores
           </Typography>
         </Box>
         <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
@@ -327,7 +324,7 @@ const PaymentDrivers = () => {
             </Button>
           )}
           <Button variant="outlined" startIcon={<AssignmentIndIcon />} onClick={() => navigate(`/millasDriversTable`)} sx={GHOST_BTN_SX}>
-            Administrar Drivers
+            Administrar drivers
           </Button>
           <BotonActualizar onActualizar={actualizar} />
         </Stack>
@@ -364,7 +361,7 @@ const PaymentDrivers = () => {
         <Box>
           <TextField
             size="small"
-            placeholder="Buscar por viaje u operador..."
+            placeholder="Buscar por viaje u operador…"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
             slotProps={{
@@ -389,7 +386,7 @@ const PaymentDrivers = () => {
 
       {esMx && tabValue === 0 && trayectos.some((x) => x.activo && x.monto <= 0) && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          Hay trayectos sin monto: {trayectos.filter((x) => x.activo && x.monto <= 0).map((x) => x.nombre).join(', ')}. Ponles su monto en «Trayectos MX» para poder autorizar esos viajes.
+          Hay trayectos sin monto: {trayectos.filter((x) => x.activo && x.monto <= 0).map((x) => x.nombre).join(', ')}. Captura su monto en «Trayectos MX» para autorizar esos viajes.
         </Alert>
       )}
 
@@ -409,9 +406,9 @@ const PaymentDrivers = () => {
               ) : (
                 <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Millas</TableCell>
               )}
-              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Monto Pago</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Estatus Pago</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Estatus Viaje</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Monto pago</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Estatus pago</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Estatus viaje</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Acciones</TableCell>
             </TableRow>
           </TableHead>
@@ -428,7 +425,7 @@ const PaymentDrivers = () => {
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
                   <Typography color="var(--fg-subtle)" variant="body2">
                       {tabValue === 0 
-                        ? "No hay pagos pendientes por procesar." 
+                        ? "No hay pagos pendientes." 
                         : "No se encontraron pagos en el historial."}
                   </Typography>
                 </TableCell>
@@ -527,7 +524,7 @@ const PaymentDrivers = () => {
                     <TableCell align="center">
                       <Stack direction="row" spacing={1} justifyContent="center">
                         {esMx && isPendiente && (
-                          <Tooltip title={!trayecto ? "Elige el trayecto" : trayecto.monto <= 0 ? "El trayecto no tiene monto" : "Autorizar pago"}>
+                          <Tooltip title={!trayecto ? "Selecciona el trayecto" : trayecto.monto <= 0 ? "El trayecto no tiene monto" : "Autorizar pago"}>
                             <span>
                               <Button
                                 variant="outlined"
@@ -545,7 +542,7 @@ const PaymentDrivers = () => {
                         )}
 
                         {!esMx && (
-                        <Tooltip title="Ver Ticket">
+                        <Tooltip title="Ver ticket">
                           <span>
                               <IconButton
                                   size="small"
@@ -559,7 +556,7 @@ const PaymentDrivers = () => {
                         )}
 
                         {tabValue === 0 && (!esMx || isAutorizado) && (
-                            <Tooltip title={!isAutorizado ? "Requiere Autorización" : "Finalizar Pago"}>
+                            <Tooltip title={!isAutorizado ? "Requiere autorización" : "Finalizar pago"}>
                                 <span>
                                 <Button
                                     variant="contained"

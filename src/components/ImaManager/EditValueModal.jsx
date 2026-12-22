@@ -26,7 +26,7 @@ const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave
                     
                     {editItem?.tipo === 'file' && editData.currentUrl && (
                         <Paper elevation={0} sx={{ p: 2, bgcolor: 'var(--green-50)', border: '1px dashed var(--green-400)', borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Typography variant="body2" color="var(--green-800)" fontWeight={600}>✓ Ya existe un documento cargado</Typography>
+                            <Typography variant="body2" color="var(--green-800)" fontWeight={600}>Documento cargado</Typography>
                             <Button size="small" endIcon={<OpenInNewIcon />} href={`${apiHost}/${editData.currentUrl}`} target="_blank" color="success">Ver</Button>
                         </Paper>
                     )}
@@ -34,7 +34,7 @@ const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave
                     {editItem?.tipo === 'text' && (
                         <Box>
                             <Typography variant="subtitle2" fontWeight={600} color="var(--fg-muted)" mb={1}>Valor del Campo</Typography>
-                            <TextField fullWidth placeholder="Ingresar valor..." value={editData.valor_texto} onChange={e => setEditData({...editData, valor_texto: e.target.value})} variant="outlined" />
+                            <TextField fullWidth placeholder="Ingresar valor…" value={editData.valor_texto} onChange={e => setEditData({...editData, valor_texto: e.target.value})} variant="outlined" />
                         </Box>
                     )}
                     
@@ -51,7 +51,7 @@ const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave
 
                     {editItem?.tiene_vencimiento == 1 && (
                         <Box>
-                            <Typography variant="subtitle2" fontWeight={600} color="var(--fg-muted)" mb={1}>Fecha de Expiración</Typography>
+                            <Typography variant="subtitle2" fontWeight={600} color="var(--fg-muted)" mb={1}>Fecha de expiración</Typography>
                             <DatePicker selected={editData.fecha_vencimiento} onChange={(d) => setEditData({...editData, fecha_vencimiento: d})} className="form-input" placeholderText="dd/mm/aaaa" />
                         </Box>
                     )}

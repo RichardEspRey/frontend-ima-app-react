@@ -9,7 +9,7 @@ import {
   Add as AddIcon, BuildOutlined as BuildOutlinedIcon, BlockOutlined as BlockOutlinedIcon,
   EditOutlined as EditOutlinedIcon,
 } from '../ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import BarraFiltros from './BarraFiltros';
 import ConstructorOrden from './ConstructorOrden';
@@ -32,7 +32,7 @@ const LADOS = [
 const ORIGENES = [
     { id: '', etiqueta: 'Todos' },
     { id: 'inspeccion', etiqueta: 'Del operador' },
-    { id: 'manual', etiqueta: 'Levantados a mano' },
+    { id: 'manual', etiqueta: 'Registro manual' },
 ];
 
 const SIN_FILTROS = { unidad: '', texto: '', origen: '' };
@@ -148,10 +148,10 @@ const PanelPendientes = () => {
         const seleccion = elegidosDe(unidad);
         const confirmacion = await Swal.fire({
             title: `¿Descartar ${seleccion.length} reparación(es)?`,
-            text: 'Se quedan en la lista como descartadas y ya no pueden entrar a una orden.',
+            text: 'Quedarán como descartadas y no podrán agregarse a una orden.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Sí, descartar',
+            confirmButtonText: 'Descartar',
             cancelButtonText: 'Cancelar',
         });
         if (!confirmacion.isConfirmed) return;
@@ -160,7 +160,7 @@ const PanelPendientes = () => {
             await descartarPendientes({ ids: seleccion.map(r => r.id), usuarioId: usuario?.id });
             cargar();
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         }
     };
 
@@ -171,7 +171,7 @@ const PanelPendientes = () => {
             setLado(datos.unidadTipo);
             cargar();
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         }
     };
 
@@ -181,7 +181,7 @@ const PanelPendientes = () => {
             setEnEdicion(null);
             cargar();
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         }
     };
 
@@ -310,7 +310,7 @@ const PanelPendientes = () => {
                                                         <Chip size="small" label={reparacion.categoria} sx={{ ml: 1, height: 18, fontSize: '0.72rem', bgcolor: 'var(--surface-3)', color: 'var(--fg-muted)' }} />
                                                     )}
                                                     {reparacion.origen === 'manual' && (
-                                                        <Chip size="small" label="a mano" sx={{ ml: 0.5, height: 18, fontSize: '0.72rem', bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' }} />
+                                                        <Chip size="small" label="Manual" sx={{ ml: 0.5, height: 18, fontSize: '0.72rem', bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' }} />
                                                     )}
                                                     {(reparacion.nomenclatura || reparacion.trip_number) && (
                                                         <Typography variant="caption" color="var(--fg-subtle)" sx={{ ml: 1 }}>
@@ -394,7 +394,7 @@ const PanelPendientes = () => {
                         Swal.fire(
                             'Orden creada',
                             gastos > 0
-                                ? `Se levantó la orden #${idOrden} y su gasto quedó en el Administrador de Gastos.`
+                                ? `Se levantó la orden #${idOrden} y su gasto quedó en el Administrador de gastos.`
                                 : `Se levantó la orden #${idOrden}.`,
                             'success',
                         );

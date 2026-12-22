@@ -80,7 +80,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
             <DialogTitle sx={{ fontWeight: 650 }}>
                 Trayectos de México
                 <Typography variant="body2" color="text.secondary">
-                    Cada viaje mexicano se paga con el monto de su trayecto. Cuando llega un viaje a un destino nuevo, su trayecto se crea solo y sin monto: pónselo aquí.
+                    Los viajes de México se pagan con el monto de su trayecto. Los trayectos nuevos se crean sin monto y requieren captura.
                 </Typography>
             </DialogTitle>
 
@@ -134,7 +134,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                         {trayectos.length === 0 && !edicion && (
                             <TableRow>
                                 <TableCell colSpan={4} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                                    Todavía no hay trayectos.
+                                    No hay trayectos.
                                 </TableCell>
                             </TableRow>
                         )}

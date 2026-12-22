@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/piezas";
 import { ArrowBack as ArrowBackIcon, DeleteSweep as DeleteSweepIcon, Opacity as OpacityIcon } from '../components/ui/iconos';
 import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX, HEADER_CELL_SX,
   TABLE_CONTAINER_SX, PAGINATION_BOX_SX, PAGINATION_SX, CELL_STRONG_SX, CELL_MUTED_SX,
@@ -56,7 +56,7 @@ export default function AfinacionesHistory() {
       }
     } catch (err) {
       console.error("Error cargando historial:", err);
-      Swal.fire('Error', 'No se pudo cargar el historial', 'error');
+      Swal.fire('No se pudo cargar el historial', '', 'error');
     } finally {
       setLoading(false);
     }
@@ -94,10 +94,7 @@ export default function AfinacionesHistory() {
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Afinaciones</Typography>
           <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-            Historial de Afinaciones
-          </Typography>
-          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-            Cada reinicio de contador con las millas al corte y el aceite restante.
+            Historial de afinaciones
           </Typography>
         </Box>
         <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)} sx={GHOST_BTN_SX}>
@@ -109,12 +106,12 @@ export default function AfinacionesHistory() {
         <Grid container spacing={2} alignItems="center" sx={{ mt: 0.5 }}>
             <Grid size={{ xs: 12, sm: 3 }}>
                 <TextField 
-                    label="Buscar Camión" 
+                    label="Buscar camión" 
                     size="small" 
                     fullWidth 
                     value={truckFilter}
                     onChange={(e) => { setTruckFilter(e.target.value); setPage(0); }}
-                    placeholder="Ej: 101"
+                    placeholder="Ej. 101"
                 />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -123,14 +120,14 @@ export default function AfinacionesHistory() {
                         selected={startDate}
                         onChange={(date) => { setStartDate(date); setPage(0); }}
                         selectsStart startDate={startDate} endDate={endDate}
-                        placeholderText="Fecha Inicio" dateFormat="dd/MM/yyyy" isClearable 
+                        placeholderText="Fecha inicio" dateFormat="dd/MM/yyyy" isClearable 
                         customInput={<TextField size="small" fullWidth label="Desde" />}
                     />
                     <DatePicker
                         selected={endDate}
                         onChange={(date) => { setEndDate(date); setPage(0); }}
                         selectsEnd startDate={startDate} endDate={endDate} minDate={startDate}
-                        placeholderText="Fecha Fin" dateFormat="dd/MM/yyyy" isClearable 
+                        placeholderText="Fecha fin" dateFormat="dd/MM/yyyy" isClearable 
                         customInput={<TextField size="small" fullWidth label="Hasta" />}
                     />
                 </Stack>

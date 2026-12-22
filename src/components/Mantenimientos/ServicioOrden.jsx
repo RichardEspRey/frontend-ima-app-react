@@ -51,7 +51,7 @@ const ServicioOrden = ({ servicio, indice, categorias, onCambiar, onEliminar }) 
             <TextField
                 fullWidth
                 size="small"
-                label="Tipo de Reparación"
+                label="Tipo de reparación"
                 value={servicio.tipo_reparacion}
                 onChange={(evento) => cambiar('tipo_reparacion', evento.target.value.slice(0, 100))}
                 inputProps={{ maxLength: 100 }}
@@ -78,7 +78,7 @@ const ServicioOrden = ({ servicio, indice, categorias, onCambiar, onEliminar }) 
                 </TextField>
 
                 <TextField
-                    size="small" label="Costo Mano de Obra" type="number" sx={{ minWidth: 170 }}
+                    size="small" label="Costo mano de obra" type="number" sx={{ minWidth: 170 }}
                     value={servicio.costo_mano_obra}
                     onChange={(evento) => cambiar('costo_mano_obra', evento.target.value)}
                     InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: 'var(--fg-subtle)' }}>$</Typography> }}
@@ -103,8 +103,7 @@ const ServicioOrden = ({ servicio, indice, categorias, onCambiar, onEliminar }) 
 
             {servicio.gastos.length === 0 && (
                 <Typography variant="body2" sx={{ fontStyle: 'italic', color: 'var(--fg-subtle)', mb: 1 }}>
-                    Sin refacciones, herramienta ni consumibles. Lo que agregues aquí se da de alta como gasto
-                    en el Administrador de Gastos, no sale del inventario.
+                    Sin refacciones, herramienta ni consumibles. Los conceptos agregados se registran como gasto y no se descuentan del inventario.
                 </Typography>
             )}
 

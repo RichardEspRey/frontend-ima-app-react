@@ -9,7 +9,7 @@ import {
   Save as SaveIcon, FilterList as FilterListIcon, AccessTime as AccessTimeIcon,
   CheckCircle as CheckCircleIcon, Search as SearchIcon, Receipt as ReceiptIcon, Business as BusinessIcon,
 } from '../components/ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import { TripFinanceRow } from '../components/TripFinanceRow';
 import { AlertSummaryCards } from '../components/AlertSummaryCards';
@@ -215,12 +215,13 @@ const Finanzas = () => {
       title: 'Confirmar guardado',
       text: `Se guardarán ${dirty.length} cambio(s).`,
       showCancelButton: true,
-      confirmButtonText: 'Guardar'
+      confirmButtonText: 'Guardar',
+      cancelButtonText: 'Cancelar',
     });
     if (!confirm.isConfirmed) return;
 
     setSaving(true);
-    Swal.fire({ title: 'Guardando...', didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: 'Guardando…', didOpen: () => Swal.showLoading() });
 
     try {
       const fd = new FormData();
@@ -231,13 +232,13 @@ const Finanzas = () => {
       const json = await res.json();
       
       if (json.status === 'success') {
-        Swal.fire('Guardado', `Se actualizaron ${dirty.length} registros`, 'success');
+        Swal.fire(`Se actualizaron ${dirty.length} registros`, '', 'success');
         await fetchFinanzas();
       } else {
         throw new Error(json.message);
       }
     } catch (e) {
-      Swal.fire('Error', e.message || 'Error de conexión', 'error');
+      Swal.fire('No se pudo completar la operación', e.message || 'No se pudo conectar con el servidor', 'error');
     } finally {
       setSaving(false);
     }
@@ -247,14 +248,13 @@ const Finanzas = () => {
     <Box>
       
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" fontWeight={650} color="text.primary">Administrador de Finanzas</Typography>
-        <Typography variant="body2" color="text.secondary">Gestión de cobros y pagos de viajes</Typography>
+        <Typography variant="h4" fontWeight={650} color="text.primary">Administrador de finanzas</Typography>
       </Box>
 
       <Box sx={{ mb: 3, borderBottom: '1px solid var(--line)' }}>
         <Tabs value={tabValue} onChange={handleTabChange}>
-            <Tab icon={<AccessTimeIcon />} label="Pendientes de Cobrar" iconPosition="start" />
-            <Tab icon={<CheckCircleIcon />} label="Pagados / Histórico" iconPosition="start" />
+            <Tab icon={<AccessTimeIcon />} label="Pendientes de cobrar" iconPosition="start" />
+            <Tab icon={<CheckCircleIcon />} label="Pagados / histórico" iconPosition="start" />
         </Tabs>
       </Box>
 
@@ -275,7 +275,7 @@ const Finanzas = () => {
                     fullWidth
                     size="small" 
                     label="Buscar Trip #"
-                    placeholder="Ej. 1 encuentra el 001"
+                    placeholder="Ej. 001"
                     value={search} 
                     onChange={(e) => { setSearch(e.target.value); setPage(0); }} 
                     InputProps={{
@@ -289,7 +289,7 @@ const Finanzas = () => {
                 <TextField 
                     fullWidth
                     size="small" 
-                    label="Buscar Invoice"
+                    label="Buscar invoice"
                     placeholder="Ej. INV-2023" 
                     value={invoiceSearch} 
                     onChange={(e) => { setInvoiceSearch(e.target.value); setPage(0); }} 
@@ -312,8 +312,8 @@ const Finanzas = () => {
                     renderInput={(params) => (
                         <TextField 
                             {...params} 
-                            label="Buscar Compañía" 
-                            placeholder="Seleccionar..." 
+                            label="Buscar compañía" 
+                            placeholder="Seleccionar…" 
                             size="small"
                             sx={{ bgcolor: 'var(--surface)' }}
                             InputProps={{
@@ -336,7 +336,7 @@ const Finanzas = () => {
                     select
                     fullWidth
                     size="small"
-                    label="Filtrar por Estatus"
+                    label="Filtrar por estatus"
                     value={statusFilter}
                     onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
                     InputProps={{
@@ -424,9 +424,9 @@ const Finanzas = () => {
               <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)' }}>Trip Number</TableCell>
               <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)' }}>Stages</TableCell>
               <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', textAlign: 'right' }}>Total Rate</TableCell>
-              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', textAlign: 'right' }}>Total Pagado</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', textAlign: 'right' }}>Total pagado</TableCell>
               <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', whiteSpace: 'nowrap' }}>Finalización</TableCell>
-              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)' }}>Estatus General</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)' }}>Estatus general</TableCell>
               <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', textAlign: 'center' }}>Alertas</TableCell>
             </TableRow>
           </TableHead>
@@ -438,7 +438,7 @@ const Finanzas = () => {
                   <TableCell colSpan={8} align="center" sx={{ py: 5 }}>
                     <Typography color="text.secondary" variant="body1">
                         {tabValue === 0 
-                            ? "¡Todo al día! No hay viajes pendientes de cobrar." 
+                            ? "No hay viajes pendientes de cobrar." 
                             : "No se encontraron viajes en el histórico."}
                     </Typography>
                   </TableCell>

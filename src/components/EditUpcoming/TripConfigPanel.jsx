@@ -15,7 +15,7 @@ const TripConfigPanel = ({
     return (
         <Paper variant="outlined" sx={{ p: 3, mb: 4, borderRadius: '8px' }}>
             <Typography variant="h6" fontWeight={600} gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <LocalShippingIcon color="primary" /> Configuración General
+                <LocalShippingIcon color="primary" /> Configuración general
             </Typography>
             <Divider sx={{ mb: 3 }} />
 
@@ -23,7 +23,7 @@ const TripConfigPanel = ({
                 {/* País */}
                 <Grid size={{ xs: 12, md: 2 }}>
                     <TextField
-                        select label="País Base" value={pais} onChange={(e) => setPais(e.target.value)}
+                        select label="País base" value={pais} onChange={(e) => setPais(e.target.value)}
                         fullWidth size="small"
                         InputProps={{ startAdornment: <LanguageIcon fontSize="small" sx={{ mr: 1 }} /> }}
                     >
@@ -45,7 +45,7 @@ const TripConfigPanel = ({
                 <Grid size={{ xs: 12, md: 3 }}>
                     <TextField
                         label="Trip Number" value={tripNumber} fullWidth size="small" disabled
-                        helperText={pais && tripNumber ? `ID Final: ${pais}${tripYear2Digits}-${tripNumber}` : "Seleccione país y año"}
+                        helperText={pais && tripNumber ? `ID final: ${pais}${tripYear2Digits}-${tripNumber}` : "Selecciona país y año"}
                         InputProps={{ startAdornment: <NumbersIcon fontSize="small" sx={{ mr: 1 }} /> }}
                     />
                 </Grid>
@@ -68,11 +68,11 @@ const TripConfigPanel = ({
 
                                     {isContinuation && (
                                         <TextField
-                                            select label={`Vincular con Viaje ${oppositeCountry}`}
+                                            select label={`Vincular con viaje ${oppositeCountry}`}
                                             value={selectedTransnational} onChange={(e) => setSelectedTransnational(e.target.value)}
                                             fullWidth size="small" margin="dense"
                                         >
-                                            <MenuItem value="">-- Seleccione --</MenuItem>
+                                            <MenuItem value="">Seleccionar</MenuItem>
                                             {transnationalTrips.map((t) => (
                                                 <MenuItem
                                                     key={t.transnational_number ?? t.trip_id ?? `${t.trip_number}-${t.trip_year}`}

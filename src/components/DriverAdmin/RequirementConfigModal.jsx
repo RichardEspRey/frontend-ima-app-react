@@ -6,7 +6,7 @@ const RequirementConfigModal = ({ open, onClose, configFields, newField, setNewF
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle sx={{ fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                Configurar Requisitos
+                Configurar requisitos
                 <IconButton onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
                     <CloseIcon />
                 </IconButton>
@@ -14,7 +14,7 @@ const RequirementConfigModal = ({ open, onClose, configFields, newField, setNewF
             <DialogContent>
                 <Stack spacing={3} sx={{ mt: 1 }}>
                     <Box sx={{ bgcolor: 'var(--surface-2)', p: 2, borderRadius: 2, border: '1px solid var(--line)' }}>
-                        <Typography variant="subtitle2" fontWeight={600} mb={1}>Requisitos Activos (Se pedirán en el Alta):</Typography>
+                        <Typography variant="subtitle2" fontWeight={600} mb={1}>Requisitos activos (Se pedirán en el alta):</Typography>
                         <Stack direction="row" flexWrap="wrap" gap={1}>
                             {configFields.map(f => (
                                 <Chip key={f.key_name} label={f.label} onDelete={() => handleDeleteField(f.key_name, f.label)} size="small" color="primary" variant="outlined" />
@@ -22,8 +22,8 @@ const RequirementConfigModal = ({ open, onClose, configFields, newField, setNewF
                         </Stack>
                     </Box>
                     <Divider />
-                    <Typography variant="subtitle2" fontWeight={600}>Crear Nuevo Requisito</Typography>
-                    <TextField label="Nombre del Requisito" fullWidth size="small" value={newField.label} onChange={(e) => setNewField({...newField, label: e.target.value})} />
+                    <Typography variant="subtitle2" fontWeight={600}>Crear nuevo requisito</Typography>
+                    <TextField label="Nombre del requisito" fullWidth size="small" value={newField.label} onChange={(e) => setNewField({...newField, label: e.target.value})} />
                     <Grid container spacing={2}>
                         <Grid size={{ xs: 6 }}>
                             <TextField select label="Categoría" size="small" fullWidth value={newField.categoria} onChange={(e) => setNewField({...newField, categoria: e.target.value})}>
@@ -34,15 +34,15 @@ const RequirementConfigModal = ({ open, onClose, configFields, newField, setNewF
                         </Grid>
                         <Grid size={{ xs: 6 }}>
                             <TextField select label="Tipo" size="small" fullWidth value={newField.tipo} onChange={(e) => setNewField({...newField, tipo: e.target.value})}>
-                                <MenuItem value="file">Subir Archivo</MenuItem>
-                                <MenuItem value="text">Input Texto Libre</MenuItem>
+                                <MenuItem value="file">Subir archivo</MenuItem>
+                                <MenuItem value="text">Texto libre</MenuItem>
                             </TextField>
                         </Grid>
                     </Grid>
                     {newField.tipo === 'file' && (
-                        <FormControlLabel control={<Switch checked={newField.tiene_vencimiento} onChange={(e) => setNewField({...newField, tiene_vencimiento: e.target.checked})} />} label="Requiere Vencimiento" />
+                        <FormControlLabel control={<Switch checked={newField.tiene_vencimiento} onChange={(e) => setNewField({...newField, tiene_vencimiento: e.target.checked})} />} label="Requiere vencimiento" />
                     )}
-                    <Button variant="contained" onClick={handleCreateField} disableElevation>Crear Requisito</Button>
+                    <Button variant="contained" onClick={handleCreateField} disableElevation>Crear requisito</Button>
                 </Stack>
             </DialogContent>
         </Dialog>

@@ -8,9 +8,9 @@ const DETALLES = [
   [/^\/(drivers|editor-drivers)/, 'Conductores', 'Expediente'],
   [/^\/(trucks|editor-trucks)/, 'Camiones', 'Expediente'],
   [/^\/(trailers|editor-trailers|edit-trailer)/, 'Cajas', 'Expediente'],
-  [/^\/(detalle|editor)-diesel/, 'Gastos diesel', 'Detalle'],
-  [/^\/(detalle|editor)-gastos/, 'Gastos viajes', 'Detalle'],
-  [/^\/edit-expense/, 'Administrador gastos', 'Editar gasto'],
+  [/^\/(detalle|editor)-diesel/, 'Gastos de diesel', 'Detalle'],
+  [/^\/(detalle|editor)-gastos/, 'Gastos de viajes', 'Detalle'],
+  [/^\/edit-expense/, 'Administrador de gastos', 'Editar gasto'],
   [/^\/(new-service-order|editar-orden)/, 'Reparaciones', 'Orden de servicio'],
   [/^\/registros-afinaciones/, 'Afinaciones', 'Historial'],
   [/^\/ticketPayment/, 'Pagos', 'Ticket de pago'],
@@ -21,7 +21,7 @@ const DETALLES = [
 
 const SUELTAS = {
   '/perfil': 'Mi perfil',
-  '/access-manager': 'Gestor de Acceso',
+  '/access-manager': 'Gestor de accesos',
   '/notifications-manager': 'Notificaciones',
   '/estatus-unidades': 'Estatus de unidades',
   '/road-repairs': 'Reparaciones en ruta',

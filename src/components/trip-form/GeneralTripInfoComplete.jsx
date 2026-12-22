@@ -45,7 +45,7 @@ const GeneralTripInfoComplete = ({
     return (
         <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
             <Typography variant="h6" color="text.primary" gutterBottom fontWeight={600}>
-                Información General
+                Información general
             </Typography>
 
             <Grid container spacing={2} alignItems="flex-end"> 
@@ -58,14 +58,14 @@ const GeneralTripInfoComplete = ({
                         disabled={isFormDisabled}
                         size="small"
                     >
-                        <ToggleButton value="individual">Viaje Individual</ToggleButton>
-                        <ToggleButton value="team">Viaje en Equipo</ToggleButton>
+                        <ToggleButton value="individual">Viaje individual</ToggleButton>
+                        <ToggleButton value="team">Viaje en equipo</ToggleButton>
                     </ToggleButtonGroup>
                 </Grid>
 
                 <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
-                        País Base
+                        País base
                     </Typography>
                     <TextField
                         select
@@ -88,7 +88,7 @@ const GeneralTripInfoComplete = ({
                     </Typography>
                     <TextField
                         fullWidth
-                        placeholder="Ingrese número..."
+                        placeholder="Ingrese número…"
                         value={formData.trip_number}
                         onChange={(e) => handleFormChange('trip_number', e.target.value)}
                         disabled={isFormDisabled}
@@ -102,7 +102,7 @@ const GeneralTripInfoComplete = ({
 
                 <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
-                        Fecha de Regreso
+                        Fecha de regreso
                     </Typography>
                     <div className="custom-datepicker-wrapper">
                         <DatePicker
@@ -119,7 +119,7 @@ const GeneralTripInfoComplete = ({
 
                 <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
-                        Driver Principal
+                        Driver principal
                     </Typography>
                     <Select
                         value={formData.driver_id ? { value: formData.driver_id, label: formData.driver_nombre || `ID: ${formData.driver_id}` } : null}
@@ -132,7 +132,7 @@ const GeneralTripInfoComplete = ({
                         isLoading={loadingStates.drivers}
                         styles={selectStyles}
                         isDisabled={isFormDisabled}
-                        placeholder="Seleccionar..."
+                        placeholder="Seleccionar…"
                         isClearable
                     />
                 </Grid>
@@ -152,7 +152,7 @@ const GeneralTripInfoComplete = ({
                             isLoading={loadingStates.drivers}
                             styles={selectStyles}
                             isDisabled={isFormDisabled}
-                            placeholder="Seleccionar..."
+                            placeholder="Seleccionar…"
                             isClearable
                         />
                     </Grid>
@@ -173,7 +173,7 @@ const GeneralTripInfoComplete = ({
                         isLoading={loadingStates.trucks}
                         styles={selectStyles}
                         isDisabled={isFormDisabled}
-                        placeholder="Seleccionar..."
+                        placeholder="Seleccionar…"
                         isClearable
                     />
                 </Grid>
@@ -197,7 +197,7 @@ const GeneralTripInfoComplete = ({
             </Grid>
 
             <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed var(--line)' }}>
-                <Typography variant="subtitle2" gutterBottom>Configuración de Caja (Trailer)</Typography>
+                <Typography variant="subtitle2" gutterBottom>Configuración de caja (Trailer)</Typography>
                 <Grid container spacing={2} alignItems="center">
                     <Grid>
                         <ToggleButtonGroup
@@ -224,7 +224,7 @@ const GeneralTripInfoComplete = ({
                                 isLoading={loadingStates.trailers}
                                 styles={selectStyles}
                                 isDisabled={isFormDisabled}
-                                placeholder="Seleccionar Caja Interna"
+                                placeholder="Seleccionar caja interna"
                                 isClearable
                             />
                         ) : (
@@ -240,7 +240,7 @@ const GeneralTripInfoComplete = ({
                                         isLoading={loadingStates.externalTrailers}
                                         styles={selectStyles}
                                         isDisabled={isFormDisabled}
-                                        placeholder="Seleccionar Caja Externa"
+                                        placeholder="Seleccionar caja externa"
                                         isClearable
                                     />
                                 </Box>
@@ -291,7 +291,7 @@ const GeneralTripInfoComplete = ({
                                 {!isExistingTransnationalTrip && isContinuation && (
                                     <TextField
                                         select
-                                        label={`Vincular con Viaje ${oppositeCountry}`}
+                                        label={`Vincular con viaje ${oppositeCountry}`}
                                         value={formData.transnational_number || ''}
                                         onChange={handleTransnationalTripSelect}
                                         disabled={isFormDisabled}
@@ -299,7 +299,7 @@ const GeneralTripInfoComplete = ({
                                         size="small"
                                         margin="dense"
                                     >
-                                        <MenuItem value="">-- Seleccione --</MenuItem>
+                                        <MenuItem value="">Seleccionar</MenuItem>
                                         {formData.transnational_number && !currentTransnationalPresent && (
                                             <MenuItem value={formData.transnational_number}>Actual: {formData.transnational_number}</MenuItem>
                                         )}

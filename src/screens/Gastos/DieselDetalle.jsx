@@ -23,7 +23,7 @@ import {
 const EDITAR_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 const CAMPO = { InputProps: { sx: INPUT_SX }, InputLabelProps: { shrink: true } };
 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import dayjs from 'dayjs';
 
 import { useAuthStore } from '../../store/useAuthStore';
@@ -117,7 +117,7 @@ const DieselDetalle = () => {
     } catch (error) {
       console.error('Error al cambiar la fuente del diesel:', error);
       setRegistros(prev => prev.map(r => r.id === row.id ? { ...r, usar_fleetone: row.usar_fleetone } : r));
-      Swal.fire('Error', 'No se pudo cambiar de dónde toma Margen el costo de este registro.', 'error');
+      Swal.fire('No se pudo cambiar la fuente de costo de este registro', '', 'error');
     } finally {
       setGuardandoFuente(prev => ({ ...prev, [row.id]: false }));
     }
@@ -153,11 +153,11 @@ const DieselDetalle = () => {
 
   const handleSaveManual = async () => {
       if (!manualForm.odometro || !manualForm.galones || !manualForm.monto) {
-          return Swal.fire('Campos requeridos', 'Odómetro, Galones y Monto son necesarios.', 'warning');
+          return Swal.fire('Campos obligatorios', 'Odómetro, galones y monto son obligatorios.', 'warning');
       }
 
       handleCloseModal();
-      Swal.fire({ title: 'Guardando registro...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: 'Guardando registro…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
       try {
           const fd = new FormData();
@@ -186,7 +186,7 @@ const DieselDetalle = () => {
               throw new Error(result.message);
           }
       } catch (error) {
-          Swal.fire('Error', error.message, 'error');
+          Swal.fire('No se pudo completar la operación', error.message, 'error');
       }
   };
 
@@ -218,7 +218,7 @@ const DieselDetalle = () => {
                     Return
                   </Button>
                   <Button variant="contained" startIcon={<AddCircleIcon />} onClick={() => setOpenAddModal(true)} sx={DARK_BTN_SX}>
-                    Añadir Registro Manual
+                    Añadir registro manual
                   </Button>
               </Stack>
           </Stack>
@@ -265,7 +265,7 @@ const DieselDetalle = () => {
                             {row.is_manual ? (
                                 <Chip size="small" icon={<AdminPanelSettingsIcon sx={{ fontSize: 14 }} />} label={`Manual: ${row.created_by || 'Admin'}`} sx={{ ...CHIP_WARN_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
                             ) : (
-                                <Chip size="small" icon={<PersonIcon sx={{ fontSize: 14 }} />} label="App Móvil" sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
+                                <Chip size="small" icon={<PersonIcon sx={{ fontSize: 14 }} />} label="App móvil" sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
                             )}
                         </TableCell>
                         <TableCell sx={CELL_STRONG_SX}>{row.trip_number}</TableCell>
@@ -313,16 +313,16 @@ const DieselDetalle = () => {
               <DialogTitle sx={DIALOG_TITLE_SX}>
                   <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, display: 'block' }}>Gastos · Diesel</Typography>
                   <Typography variant="h6" component="span" fontWeight={650} color="var(--fg)">
-                      Nuevo Registro Manual (A destiempo)
+                      Nuevo registro manual
                   </Typography>
               </DialogTitle>
               <DialogContent sx={DIALOG_CONTENT_SX}>
                   <Grid container spacing={3}>
                       <Grid size={{ xs: 12, md: 6 }}>
                           <Paper elevation={0} sx={{ ...CARD_SX, height: '100%' }}>
-                              <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos del Ticket</Typography>
+                              <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos del ticket</Typography>
                               <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5, mb: 2.5 }}>
-                                  Este registro se marcará como insertado manualmente por tu usuario.
+                                  El registro quedará marcado como captura manual a tu nombre.
                               </Typography>
                               <Grid container spacing={2}>
                                   <Grid size={12}>
@@ -335,7 +335,7 @@ const DieselDetalle = () => {
                                       <TextField {...CAMPO} fullWidth size="small" label="Galones *" name="galones" type="number" value={manualForm.galones} onChange={handleManualFormChange} InputProps={{ sx: INPUT_SX, endAdornment: <InputAdornment position="end">gal</InputAdornment> }} />
                                   </Grid>
                                   <Grid size={12}>
-                                      <TextField {...CAMPO} fullWidth size="small" label="Monto Total *" name="monto" type="number" value={manualForm.monto} onChange={handleManualFormChange} InputProps={{ sx: INPUT_SX, startAdornment: <InputAdornment position="start">$</InputAdornment> }} />
+                                      <TextField {...CAMPO} fullWidth size="small" label="Monto total *" name="monto" type="number" value={manualForm.monto} onChange={handleManualFormChange} InputProps={{ sx: INPUT_SX, startAdornment: <InputAdornment position="start">$</InputAdornment> }} />
                                   </Grid>
                                   <Grid size={{ xs: 12, sm: 6 }}>
                                       <TextField {...CAMPO} fullWidth size="small" label="Estado (State)" name="estado" value={manualForm.estado} onChange={handleManualFormChange} placeholder="Ej. TX" />
@@ -352,7 +352,7 @@ const DieselDetalle = () => {
 
                       <Grid size={{ xs: 12, md: 6 }}>
                           <Paper elevation={0} sx={{ ...CARD_SX, height: '100%' }}>
-                              <Typography variant="overline" sx={SECTION_LABEL_SX}>Evidencia (Tickets)</Typography>
+                              <Typography variant="overline" sx={SECTION_LABEL_SX}>Evidencia (tickets)</Typography>
                               <Box sx={{
                                   mt: 1.5,
                                   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
@@ -362,7 +362,7 @@ const DieselDetalle = () => {
                               }} component="label">
                                   <CloudUploadIcon sx={{ fontSize: 36, color: 'var(--fg-subtle)', mb: 1 }} />
                                   <Typography variant="body2" fontWeight={600} color="var(--fg)">
-                                      Seleccionar Tickets (PDF/IMG)
+                                      Seleccionar tickets (PDF/IMG)
                                   </Typography>
                                   <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mt: 0.5 }}>
                                       Puedes subir múltiples archivos
@@ -396,7 +396,7 @@ const DieselDetalle = () => {
               <DialogActions sx={DIALOG_ACTIONS_SX}>
                   <Button onClick={handleCloseModal} variant="outlined" sx={GHOST_BTN_SX}>Cancelar</Button>
                   <Button onClick={handleSaveManual} variant="contained" disableElevation sx={DARK_BTN_SX}>
-                      Guardar Registro
+                      Guardar registro
                   </Button>
               </DialogActions>
           </Dialog>

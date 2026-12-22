@@ -1,5 +1,5 @@
 const MENSAJE_GENERAL = 'La operación no se pudo completar.';
-const MENSAJE_ILEGIBLE = 'El servidor respondió algo que no se entiende. Revisa si se guardó antes de repetirlo.';
+const MENSAJE_ILEGIBLE = 'La respuesta del servidor no es válida. Verifica si el cambio se guardó antes de repetir la operación.';
 
 const leerJson = (texto) => {
   const candidatos = [texto, texto.match(/\{[\s\S]*\}/)?.[0]].filter(Boolean);

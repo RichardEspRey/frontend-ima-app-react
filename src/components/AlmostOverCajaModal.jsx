@@ -43,7 +43,7 @@ const AlmostOverCajaModal = ({ open, tripNumber, countryCode, saving, onCancel, 
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
                     <Inventory2OutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
                     <Typography variant="body2" fontWeight={600} color="var(--fg-2)">
-                        ¿Cuál es el status de la caja?
+                        Estatus de la caja
                     </Typography>
                 </Stack>
                 <ToggleButtonGroup
@@ -77,7 +77,7 @@ const AlmostOverCajaModal = ({ open, tripNumber, countryCode, saving, onCancel, 
                         '&:hover': { bgcolor: 'var(--accion-hover)', boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
                     }}
                 >
-                    {saving ? 'Enviando...' : 'Enviar'}
+                    {saving ? 'Enviando…' : 'Enviar'}
                 </Button>
             </DialogActions>
         </Dialog>

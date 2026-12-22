@@ -114,7 +114,7 @@ export const validarMeta = (texto) => {
   const limpio = String(texto ?? '').trim();
   if (limpio === '') return { ok: true, meta: null };
   const numero = Number(limpio);
-  if (!Number.isFinite(numero) || numero < 0) return { ok: false, error: 'Escribe un número de 0 en adelante.' };
+  if (!Number.isFinite(numero) || numero < 0) return { ok: false, error: 'Ingresa un número igual o mayor a 0.' };
   return { ok: true, meta: Math.round(numero * 100) / 100 };
 };
 

@@ -3,7 +3,7 @@ import {
   Box, Paper, Typography, Grid, Chip, CircularProgress, Stack, TextField, InputAdornment, MenuItem 
 } from "@/components/ui/piezas";
 import { FilterList as FilterListIcon } from '../components/ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import UnitCard from "../components/UnitCard";
 import TankConfigModal from "../components/TankConfigModal";
@@ -63,7 +63,7 @@ export default function EstatusUnidades() {
                 return true; // Éxito
             }
         } catch (e) {
-            Swal.fire('Error', 'No se pudo actualizar', 'error');
+            Swal.fire('No se pudo actualizar', '', 'error');
         }
         return false;
     };
@@ -89,19 +89,16 @@ export default function EstatusUnidades() {
                 <Box>
                     <Stack direction="row" alignItems="center" spacing={2}>
                         <Typography variant="h4" fontWeight={600}>
-                            Tablero de Combustible
+                            Tablero de combustible
                         </Typography>
-                        <Chip label="Tiempo Real" color="success" size="small" variant="outlined" />
+                        <Chip label="Tiempo real" color="success" size="small" variant="outlined" />
                     </Stack>
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                        Monitoreo de niveles, autonomía y estatus de viajes activos.
-                    </Typography>
                 </Box>
 
                 <Box sx={{ minWidth: 200 }}>
                     <TextField
                         select
-                        label="Filtrar por Estatus"
+                        label="Filtrar por estatus"
                         size="small"
                         fullWidth
                         value={statusFilter}
@@ -119,7 +116,7 @@ export default function EstatusUnidades() {
                         <MenuItem value="Up Coming">Up Coming</MenuItem>
                         <MenuItem value="Almost Over">Almost Over</MenuItem>
                         <MenuItem value="Completed">Completed</MenuItem>
-                        <MenuItem value="Sin Viaje">Sin Viaje Asignado</MenuItem> 
+                        <MenuItem value="Sin Viaje">Sin viaje asignado</MenuItem> 
                     </TextField>
                 </Box>
             </Stack>
@@ -127,7 +124,7 @@ export default function EstatusUnidades() {
             {loading ? (
                 <Box display="flex" justifyContent="center" mt={5}>
                     <CircularProgress />
-                    <Typography sx={{ml:2}}>Cargando unidades...</Typography>
+                    <Typography sx={{ml:2}}>Cargando unidades…</Typography>
                 </Box>
             ) : (
                 <Grid container spacing={3}>

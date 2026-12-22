@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, Stack, Button, Paper, CircularProgress } from '@/components/ui/piezas';
 import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from './ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { format } from 'date-fns';
 
 import TripResources from './BorderCrossingFormNew2/TripResources';
@@ -96,7 +96,7 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
     // Handlers Etapas
     const addStage = (type) => setEtapas(p => [...p, { ...initialEtapaStateBase, stage_number: p.length + 1, stageType: type }]);
     const removeStage = (i) => {
-        if (etapas.length === 1) return Swal.fire("Aviso", "Mínimo una etapa requerida", "info");
+        if (etapas.length === 1) return Swal.fire("Agrega al menos una etapa", '', "info");
         setEtapas(p => p.filter((_, index) => index !== i).map((e, index) => ({ ...e, stage_number: index + 1 })));
     };
     const updateStage = (i, f, v) => setEtapas(p => { const c = [...p]; c[i] = { ...c[i], [f]: v }; return c; });
@@ -165,9 +165,9 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
             if (result.status === 'success') {
                 const newOption = { value: result.company.company_id, label: result.company.nombre_compania };
                 setCompanyOptions(p => [...p, newOption]); handleEtapaChange(stageIndex, 'company_id', newOption.value);
-                Swal.fire('Éxito', 'Compañía creada', 'success');
+                Swal.fire('Compañía creada', '', 'success');
             }
-        } catch (e) { Swal.fire('Error', 'No se pudo crear compañía', 'error'); } finally { setIsCreatingCompany(false); }
+        } catch (e) { Swal.fire('No se pudo crear la compañía', '', 'error'); } finally { setIsCreatingCompany(false); }
     };
 
     const handleCreateWarehouse = async (inputValue, stageIndex, fieldKey) => {
@@ -179,9 +179,9 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
             if (result.status === 'success') {
                 const newOption = { value: result.warehouse.warehouse_id, label: result.warehouse.nombre_almacen };
                 setWarehouseOptions(p => [...p, newOption]); handleEtapaChange(stageIndex, fieldKey, newOption.value);
-                Swal.fire('Éxito', 'Bodega creada', 'success');
+                Swal.fire('Bodega creada', '', 'success');
             }
-        } catch (e) { Swal.fire('Error', 'No se pudo crear bodega', 'error'); } finally { setIsCreatingWarehouse(false); }
+        } catch (e) { Swal.fire('No se pudo crear la bodega', '', 'error'); } finally { setIsCreatingWarehouse(false); }
     };
 
     const handleSaveExternalCaja = async (cajaData) => {
@@ -191,11 +191,11 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
             const res = await fetch(`${apiHost}/caja_externa.php`, { method: 'POST', body: dataToSend });
             const result = await res.json();
             if (result.status === 'success' && result.caja) {
-                Swal.fire('¡Éxito!', 'Caja externa registrada.', 'success');
+                Swal.fire('Caja externa registrada', '', 'success');
                 setForm('caja_externa_id', result.caja.caja_externa_id); setForm('caja_id', '');
                 refetchExternalTrailers(); setIsModalCajaExternaOpen(false);
             }
-        } catch (e) { Swal.fire('Error', e.message, 'error'); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', e.message, 'error'); }
     };
 
     const handleTripModeChange = (mode) => { setTripMode(mode); if (mode === 'individual') setForm('driver_id_second', ''); };
@@ -210,7 +210,7 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
             
             if (etapa.stageType === 'emptyMileage') {
                 if (!etapa.origin || !etapa.destination) {
-                    return Swal.fire('Incompletos', `Especifique Origen y Destino para el movimiento en vacío (Etapa ${i + 1})`, 'warning');
+                    return Swal.fire('Incompletos', `Especifique origen y destino para el movimiento en vacío (etapa ${i + 1})`, 'warning');
                 }
             } else {
                 if (!etapa.company_id || !etapa.destination || !etapa.warehouse_destination_id) {
@@ -218,7 +218,7 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
                 }
             }
         }
-        Swal.fire({ title: 'Guardando...', didOpen: () => Swal.showLoading() });
+        Swal.fire({ title: 'Guardando…', didOpen: () => Swal.showLoading() });
         setLoadingSave(true);
 
         const fd = new FormData();
@@ -257,9 +257,9 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
         try {
             const res = await fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: fd });
             const result = await res.json();
-            if (res.ok && result.status === 'success') { Swal.fire('¡Éxito!', 'Viaje guardado', 'success'); onSuccess?.(); } 
+            if (res.ok && result.status === 'success') { Swal.fire('Viaje guardado', '', 'success'); onSuccess?.(); } 
             else throw new Error(result.message);
-        } catch (err) { Swal.fire('Error', err.message, 'error'); } finally { setLoadingSave(false); }
+        } catch (err) { Swal.fire('No se pudo completar la operación', err.message, 'error'); } finally { setLoadingSave(false); }
     };
 
     return (
@@ -284,7 +284,7 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
             <Paper sx={{ mb: 3, p: 2, bgcolor: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 2 }}>
                 <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="center" justifyContent="space-between" spacing={2}>
                     <Box>
-                        <Typography variant="subtitle1" fontWeight={600} color="var(--fg)">Configuración Inicial del Viaje</Typography>
+                        <Typography variant="subtitle1" fontWeight={600} color="var(--fg)">Configuración inicial del viaje</Typography>
                         <Typography variant="body2" color="text.secondary">Indica si el conductor arranca con carga o debe hacer un movimiento en vacío primero.</Typography>
                     </Box>
                     
@@ -295,7 +295,7 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
                             onClick={() => handleEtapaChange(0, 'stageType', 'borderCrossing')}
                             sx={{ fontWeight: 600 }}
                         >
-                            Arranca Con Carga (Cruce)
+                            Arranca Con carga (cruce)
                         </Button>
                         <Button 
                             variant={etapas[0]?.stageType === 'emptyMileage' ? 'contained' : 'outlined'} 
@@ -304,7 +304,7 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
                             onClick={() => handleEtapaChange(0, 'stageType', 'emptyMileage')}
                             sx={{ fontWeight: 600 }}
                         >
-                            Arranca Vacío
+                            Arranca vacío
                         </Button>
                     </Stack>
                 </Stack>
@@ -334,15 +334,15 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
 
             {/* 3. BOTONES DE ACCIÓN */}
             <Stack direction="row" spacing={2} justifyContent="center" sx={{ mt: 4 }}>
-                <Button variant="contained" onClick={() => addStage('bordercrossing')} startIcon={<AddCircleOutlineIcon />}>Agregar Cruce Fronterizo</Button>
-                <Button variant="outlined" color="secondary" onClick={() => addStage('emptyMileage')} startIcon={<AddCircleOutlineIcon />}>Agregar Vacía</Button>
+                <Button variant="contained" onClick={() => addStage('bordercrossing')} startIcon={<AddCircleOutlineIcon />}>Agregar cruce fronterizo</Button>
+                <Button variant="outlined" color="secondary" onClick={() => addStage('emptyMileage')} startIcon={<AddCircleOutlineIcon />}>Agregar vacía</Button>
             </Stack>
 
             {/* 4. FOOTER FLOTANTE */}
             <Paper elevation={10} sx={{ position: 'fixed', bottom: 0, left: '250px', right: 0, p: 2, zIndex: 1000, textAlign: 'right', bgcolor: 'var(--surface)' }}>
                 <Box sx={{ maxWidth: '1600px', mx: 'auto' }}>
                     <Button variant="contained" size="large" color="success" startIcon={enviando ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={onSaveOverride ?? handleSubmit} disabled={enviando} sx={{ px: 6 }}>
-                        {enviando ? "Guardando..." : "GUARDAR VIAJE"}
+                        {enviando ? "Guardando…" : "GUARDAR VIAJE"}
                     </Button>
                 </Box>
             </Paper>

@@ -41,7 +41,7 @@ const Acciones = ({ onClose, onConfirm, saving, icono, texto }) => (
       startIcon={saving ? <CircularProgress size={18} color="inherit" /> : icono}
       sx={DARK_BTN_SX}
     >
-      {saving ? 'Guardando...' : texto}
+      {saving ? 'Guardando…' : texto}
     </Button>
   </>
 );
@@ -61,7 +61,7 @@ export const ResetModal = ({ open, onClose, onConfirm, saving, truck }) => {
             <Typography variant="body2" color="var(--fg-muted)">
                 Al confirmar, se guardará el registro actual de <b>{truck && numberFmt(truck.millas_acumuladas)} millas</b> y el contador volverá a cero.
             </Typography>
-            <TextField autoFocus label="% Vida de Aceite Restante" type="number" fullWidth value={oil} onChange={(e) => setOil(e.target.value)} InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment>, inputProps: { min: 0, max: 100 } }} disabled={saving} sx={CAMPO_SX} />
+            <TextField autoFocus label="% Vida de aceite restante" type="number" fullWidth value={oil} onChange={(e) => setOil(e.target.value)} InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment>, inputProps: { min: 0, max: 100 } }} disabled={saving} sx={CAMPO_SX} />
         </Dialogo>
     );
 };
@@ -79,7 +79,7 @@ export const ManualUpdateModal = ({ open, onClose, onConfirm, saving, truck }) =
             acciones={<Acciones onClose={onClose} onConfirm={() => onConfirm(miles)} saving={saving} icono={<SettingsIcon />} texto="Aplicar ajuste" />}
         >
             <Typography variant="body2" color="var(--fg-muted)">Ingresa el odómetro exacto de la última afinación.</Typography>
-            <TextField autoFocus label="Odómetro Base (mi)" type="number" fullWidth value={miles} onChange={(e) => setMiles(e.target.value)} disabled={saving} sx={CAMPO_SX} />
+            <TextField autoFocus label="Odómetro base (mi)" type="number" fullWidth value={miles} onChange={(e) => setMiles(e.target.value)} disabled={saving} sx={CAMPO_SX} />
         </Dialogo>
     );
 };
@@ -114,8 +114,8 @@ export const CorrectOdometerModal = ({ open, onClose, onConfirm, saving, truck }
             subtitulo={truck?.unidad ? `Camión ${truck.unidad}` : null}
             acciones={<Acciones onClose={onClose} onConfirm={() => onConfirm(correctMiles)} saving={saving} icono={<VerifiedUserIcon />} texto="Aplicar corrección" />}
         >
-            <Typography variant="body2" color="var(--fg-muted)">Si el operador escribió mal el odómetro, ingresa el correcto aquí.</Typography>
-            <TextField autoFocus label="Odómetro Correcto (mi)" type="number" fullWidth value={correctMiles} onChange={(e) => setCorrectMiles(e.target.value)} disabled={saving} sx={CAMPO_SX} />
+            <Typography variant="body2" color="var(--fg-muted)">Ingresa la lectura correcta del odómetro.</Typography>
+            <TextField autoFocus label="Odómetro correcto (mi)" type="number" fullWidth value={correctMiles} onChange={(e) => setCorrectMiles(e.target.value)} disabled={saving} sx={CAMPO_SX} />
         </Dialogo>
     );
 };

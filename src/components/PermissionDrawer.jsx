@@ -85,7 +85,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
 
                 <TextField
                     fullWidth
-                    placeholder="Buscar permiso..."
+                    placeholder="Buscar permiso…"
                     variant="outlined"
                     size="small"
                     value={searchTerm}
@@ -97,7 +97,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
                 />
 
                 <Typography variant="overline" color="text.secondary" fontWeight={650}>
-                    Configuración de Accesos
+                    Configuración de accesos
                 </Typography>
 
                 <List sx={{ width: '100%', bgcolor: 'background.paper', overflowY: 'auto', flex: 1 }}>
@@ -160,7 +160,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
                                                         </ListItemIcon>
                                                         <ListItemText
                                                             primary={subItem.name}
-                                                            secondary={!subItem.route ? "Control de Pestaña/Vista" : "Sub-menú de navegación"}
+                                                            secondary={!subItem.route ? "Control de pestaña/vista" : "Sub-menú de navegación"}
                                                             primaryTypographyProps={{ variant: 'body2' }}
                                                             secondaryTypographyProps={{ variant: 'caption', color: !subItem.route ? 'secondary' : 'textSecondary' }}
                                                         />

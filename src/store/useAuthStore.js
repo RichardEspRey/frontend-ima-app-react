@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 import { MENSAJE_CUENTA_DADA_DE_BAJA, sesionDadaDeBaja } from "../utils/bajaUsuarios";
 
 const apiHost = import.meta.env.VITE_API_HOST;

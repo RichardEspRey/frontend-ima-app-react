@@ -47,7 +47,7 @@ const ProfileAccessManager = () => {
             if (data.status === 'success') {
                 setUsers(data.users);
             } else {
-                setError(data.message || 'Error al cargar usuarios.');
+                setError(data.message || 'No se pudieron cargar los usuarios.');
             }
         } catch (err) {
             console.error(err);
@@ -96,19 +96,19 @@ const ProfileAccessManager = () => {
             const data = await response.json();
 
             if (data.status === 'success') {
-                setSnackbar({ open: true, message: `Permiso actualizado correctamente.`, severity: 'success' });
+                setSnackbar({ open: true, message: `Permiso actualizado`, severity: 'success' });
                 
                 if (String(userId) === String(user?.id)) {
                     await fetchPermissions(userId);
                 }
                 
             } else {
-                setSnackbar({ open: true, message: data.message || 'Error al guardar el permiso.', severity: 'error' });
+                setSnackbar({ open: true, message: data.message || 'No se pudo guardar el permiso.', severity: 'error' });
                 fetchUsers(); 
             }
         } catch (err) {
             console.error(err);
-            setSnackbar({ open: true, message: 'Error de conexión al actualizar.', severity: 'error' });
+            setSnackbar({ open: true, message: 'No se pudo actualizar. Revisa tu conexión.', severity: 'error' });
             fetchUsers(); 
         }
     };
@@ -134,7 +134,7 @@ const ProfileAccessManager = () => {
         return (
             <Box sx={{ p: 4, display: 'flex', justifyContent: 'center' }}>
                 <Alert severity="error" sx={{ borderRadius: 2, fontWeight: 600 }}>
-                    Acceso denegado. Solo administradores autorizados (Nivel Root) pueden ver esta sección.
+                    No tienes permiso para ver esta sección.
                 </Alert>
             </Box>
         );
@@ -154,13 +154,10 @@ const ProfileAccessManager = () => {
                 <Box>
                     <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         <SecurityIcon sx={{ color: 'var(--blue-500)', fontSize: 32 }} />
-                        Gestor de Accesos
-                    </Typography>
-                    <Typography variant="subtitle1" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                        Administración de políticas por usuario.
+                        Gestor de accesos
                     </Typography>
                 </Box>
-                <Chip label="Nivel de Seguridad: ROOT" color="error" variant="outlined" sx={{ fontWeight: 600, borderRadius: 2 }} />
+                <Chip label="Administrador" color="error" variant="outlined" sx={{ fontWeight: 600, borderRadius: 2 }} />
             </Stack>
 
             {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}

@@ -13,16 +13,16 @@ const TripResources = ({
     return (
         <Paper variant="outlined" sx={{ p: 3, mb: 4, borderRadius: 2 }}>
             <Typography variant="h6" fontWeight={600} gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <LocalShippingIcon color="primary" /> Recursos del Viaje
+                <LocalShippingIcon color="primary" /> Recursos del viaje
             </Typography>
             <Divider sx={{ mb: 3 }} />
             
             <Grid container spacing={3}>
                 {/* Conductores */}
                 <Grid size={{ xs: 12, md: 6 }}>
-                    <Typography variant="subtitle2">Conductor Principal</Typography>
+                    <Typography variant="subtitle2">Conductor principal</Typography>
                     <SelectWrapper
-                        label="Driver Principal:" isCreatable={false}
+                        label="Driver principal:" isCreatable={false}
                         value={formData.driver_id ? (activeDrivers.find(d => d.driver_id === formData.driver_id) ? { value: formData.driver_id, label: activeDrivers.find(d => d.driver_id === formData.driver_id).nombre } : { value: formData.driver_id, label: formData.driver_nombre || formData.driver_id }) : null}
                         onChange={(selected) => setForm('driver_id', selected ? selected.value : '')}
                         options={activeDrivers.map(driver => ({ value: driver.driver_id, label: driver.nombre }))}
@@ -44,10 +44,10 @@ const TripResources = ({
                 {/* Tipo de Viaje */}
                 <Grid size={{ xs: 12, md: 6 }}>
                     <Typography variant="subtitle2">Tipo de viaje</Typography>
-                    <InputLabel sx={{ fontWeight: 600, mb: 0.5, color: 'text.primary' }}>Tipo de Viaje:</InputLabel>
+                    <InputLabel sx={{ fontWeight: 600, mb: 0.5, color: 'text.primary' }}>Tipo de viaje:</InputLabel>
                     <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-                        <Button variant={tripMode === 'individual' ? 'contained' : 'outlined'} size="small" onClick={() => handleTripModeChange('individual')}>Viaje Individual</Button>
-                        <Button variant={tripMode === 'team' ? 'contained' : 'outlined'} size="small" onClick={() => handleTripModeChange('team')}>Viaje en Equipo</Button>
+                        <Button variant={tripMode === 'individual' ? 'contained' : 'outlined'} size="small" onClick={() => handleTripModeChange('individual')}>Viaje individual</Button>
+                        <Button variant={tripMode === 'team' ? 'contained' : 'outlined'} size="small" onClick={() => handleTripModeChange('team')}>Viaje en equipo</Button>
                     </Stack>
                 </Grid>
 
@@ -69,13 +69,13 @@ const TripResources = ({
                     <Grid size={{ xs: 12, md: 4 }}>
                         <InputLabel sx={{ fontWeight: 600, mb: 0.5, color: 'text.primary' }}>Tipo de Trailer:</InputLabel>
                         <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-                            <Button variant={trailerType === 'interna' ? 'contained' : 'outlined'} size="small" onClick={() => handleTrailerTypeChange('interna')}>Caja Interna</Button>
-                            <Button variant={trailerType === 'externa' ? 'contained' : 'outlined'} size="small" onClick={() => handleTrailerTypeChange('externa')}>Caja Externa</Button>
+                            <Button variant={trailerType === 'interna' ? 'contained' : 'outlined'} size="small" onClick={() => handleTrailerTypeChange('interna')}>Caja interna</Button>
+                            <Button variant={trailerType === 'externa' ? 'contained' : 'outlined'} size="small" onClick={() => handleTrailerTypeChange('externa')}>Caja externa</Button>
                         </Stack>
 
                         {trailerType === 'interna' && (
                             <SelectWrapper
-                                label="Trailer (Caja Interna):" isCreatable={false}
+                                label="Trailer (caja interna):" isCreatable={false}
                                 value={formData.caja_id ? (activeTrailers.find(c => c.caja_id === formData.caja_id) ? { value: formData.caja_id, label: activeTrailers.find(c => c.caja_id === formData.caja_id).no_caja } : { value: formData.caja_id, label: formData.caja_no_caja || formData.caja_id }) : null}
                                 onChange={(selected) => setForm('caja_id', selected ? selected.value : '')}
                                 options={activeTrailers.map(caja => ({ value: caja.caja_id, label: caja.no_caja }))}
@@ -87,7 +87,7 @@ const TripResources = ({
                             <Stack direction="row" spacing={1} alignItems="flex-end">
                                 <Box sx={{ flexGrow: 1 }}>
                                     <SelectWrapper
-                                        label="Trailer (Caja Externa):" isCreatable={false}
+                                        label="Trailer (caja externa):" isCreatable={false}
                                         value={formData.caja_externa_id ? (activeExternalTrailers.find(c => c.caja_externa_id === formData.caja_externa_id) ? { value: formData.caja_externa_id, label: activeExternalTrailers.find(c => c.caja_externa_id === formData.caja_externa_id).no_caja } : { value: formData.caja_externa_id, label: formData.caja_externa_no_caja || formData.caja_externa_id }) : null}
                                         onChange={(selected) => setForm('caja_externa_id', selected ? selected.value : '')}
                                         options={activeExternalTrailers.map(caja => ({ value: caja.caja_externa_id, label: caja.no_caja }))}
@@ -95,7 +95,7 @@ const TripResources = ({
                                         isLoading={loaders.externalTrailers} isDisabled={loaders.externalTrailers || !!errors.externalTrailers}
                                     />
                                 </Box>
-                                <Button variant="contained" color="primary" size="small" sx={{ height: '40px', minWidth: '40px', p: 0 }} onClick={() => setIsModalCajaExternaOpen(true)} title="Registrar Nueva Caja Externa">+</Button>
+                                <Button variant="contained" color="primary" size="small" sx={{ height: '40px', minWidth: '40px', p: 0 }} onClick={() => setIsModalCajaExternaOpen(true)} title="Registrar nueva caja externa">+</Button>
                             </Stack>
                         )}
                     </Grid>

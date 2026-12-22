@@ -6,14 +6,14 @@ const ColumnConfigModal = ({ open, onClose, configFields, hiddenColumns, toggleC
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle sx={{ fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                Mostrar Columnas
+                Mostrar columnas
                 <IconButton onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
                     <CloseIcon />
                 </IconButton>
             </DialogTitle>
             <DialogContent>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                    Toca las etiquetas para encender o apagar las columnas en tu tabla de cajas.
+                    Selecciona las columnas visibles en la tabla de cajas.
                 </Typography>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
                     {configFields.map(req => {

@@ -9,10 +9,10 @@ const apiHost = import.meta.env.VITE_API_HOST;
 const fecha = (valor) => (valor ? dayjs(valor).format('DD/MM/YY') : '--');
 
 const estadoInvoice = (etapa) => {
-  if (etapa.has_invoice_generado) return { tono: 'exito', texto: 'Invoice Generado' };
+  if (etapa.has_invoice_generado) return { tono: 'exito', texto: 'Invoice generado' };
   const completa = etapa.ci_number && etapa.rate_tarifa && etapa.loading_date && etapa.delivery_date
     && etapa.origin && etapa.destination && etapa.invoice_number;
-  return completa ? { tono: 'aviso', texto: 'Listo para Invoice' } : { tono: 'error', texto: 'Falta Info Invoice' };
+  return completa ? { tono: 'aviso', texto: 'Listo para invoice' } : { tono: 'error', texto: 'Falta info invoice' };
 };
 
 export const StageNormalCard = ({ etapa, getDocumentUrl, isCompleted }) => {
@@ -40,7 +40,7 @@ export const StageNormalCard = ({ etapa, getDocumentUrl, isCompleted }) => {
           {canManageInvoice && etapa.ci_number && <Badge>CI: {etapa.ci_number}</Badge>}
           {firmados.map((doc) => <BlFirmado key={doc.document_id} doc={doc} getDocumentUrl={getDocumentUrl} />)}
           {canManageInvoice && (tieneArchivo ? (
-            <Badge tono="exito" href={`${apiHost}/${etapa.invoice_file_path}`}><ReceiptIcon />Ver Invoice</Badge>
+            <Badge tono="exito" href={`${apiHost}/${etapa.invoice_file_path}`}><ReceiptIcon />Ver invoice</Badge>
           ) : (
             <Badge tono={invoice.tono}><ReceiptIcon />{invoice.texto}</Badge>
           ))}

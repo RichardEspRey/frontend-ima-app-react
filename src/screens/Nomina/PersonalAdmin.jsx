@@ -9,7 +9,7 @@ import {
   ArrowBack as ArrowBackIcon,
 } from '../../components/ui/iconos';
 import { comprobarGuardado } from '../../utils/comprobarGuardado';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { useNavigate } from 'react-router-dom';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
@@ -55,7 +55,7 @@ export default function PersonalAdmin() {
     useEffect(() => { fetchPersonal(); }, []);
 
     const handleSubmit = async () => {
-        if (!form.nombre || !form.sueldo) return Swal.fire('Atención', 'Nombre y sueldo son obligatorios', 'warning');
+        if (!form.nombre || !form.sueldo) return Swal.fire('Nombre y sueldo son obligatorios', '', 'warning');
 
         const fd = new FormData();
         fd.append('op', form.id ? 'update' : 'add');
@@ -63,15 +63,15 @@ export default function PersonalAdmin() {
 
         try {
             await comprobarGuardado(await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd }));
-            Swal.fire('Éxito', 'Guardado correctamente', 'success');
+            Swal.fire('Cambios guardados', '', 'success');
             setOpen(false); fetchPersonal();
         } catch (e) { Swal.fire('No se guardó', e.message, 'error'); }
     };
 
     const handleDelete = async (id) => {
         const confirm = await Swal.fire({
-            title: '¿Eliminar empleado?', text: 'El historial de pagos previos se mantendrá intacto.', icon: 'warning',
-            showCancelButton: true, confirmButtonText: 'Sí, eliminar', cancelButtonText: 'Cancelar', confirmButtonColor: '#b91c1c',
+            title: '¿Eliminar empleado?', text: 'El historial de pagos se conserva.', icon: 'warning',
+            showCancelButton: true, confirmButtonText: 'Eliminar', cancelButtonText: 'Cancelar', confirmButtonColor: '#c62828',
         });
         if (confirm.isConfirmed) {
             const fd = new FormData(); fd.append('op', 'delete'); fd.append('id', id);
@@ -93,10 +93,7 @@ export default function PersonalAdmin() {
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Nómina</Typography>
                     <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-                        Catálogo de Personal
-                    </Typography>
-                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                        Gestiona los empleados, sus sueldos y la divisa de su nómina.
+                        Catálogo de personal
                     </Typography>
                 </Box>
                 <Stack direction="row" spacing={1.5}>
@@ -104,7 +101,7 @@ export default function PersonalAdmin() {
                         Volver a Nómina
                     </Button>
                     <Button variant="contained" startIcon={<AddIcon />} onClick={() => openModal()} sx={DARK_BTN_SX}>
-                        Agregar Empleado
+                        Agregar empleado
                     </Button>
                 </Stack>
             </Stack>
@@ -168,7 +165,7 @@ export default function PersonalAdmin() {
             <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
                 <DialogTitle sx={DIALOG_TITLE_SX}>
                     <Typography variant="h6" sx={SECTION_TITLE_SX}>
-                        {form.id ? 'Editar Empleado' : 'Agregar Nuevo Empleado'}
+                        {form.id ? 'Editar empleado' : 'Agregar nuevo empleado'}
                     </Typography>
                 </DialogTitle>
                 <DialogContent sx={DIALOG_CONTENT_SX}>
@@ -189,7 +186,7 @@ export default function PersonalAdmin() {
                             </TextField>
                         </Grid>
                         <Grid size={12}>
-                            <TextField select label="Frecuencia de Pago" value={form.frecuencia_pago} onChange={e => setForm({ ...form, frecuencia_pago: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }}>
+                            <TextField select label="Frecuencia de pago" value={form.frecuencia_pago} onChange={e => setForm({ ...form, frecuencia_pago: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }}>
                                 <MenuItem value="Semanal">Semanal</MenuItem>
                                 <MenuItem value="Quincenal">Quincenal</MenuItem>
                                 <MenuItem value="Mensual">Mensual</MenuItem>
@@ -199,7 +196,7 @@ export default function PersonalAdmin() {
                 </DialogContent>
                 <DialogActions sx={DIALOG_ACTIONS_SX}>
                     <Button variant="outlined" onClick={() => setOpen(false)} sx={GHOST_BTN_SX}>Cancelar</Button>
-                    <Button variant="contained" onClick={handleSubmit} sx={DARK_BTN_SX}>Guardar Empleado</Button>
+                    <Button variant="contained" onClick={handleSubmit} sx={DARK_BTN_SX}>Guardar empleado</Button>
                 </DialogActions>
             </Dialog>
         </Box>

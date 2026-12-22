@@ -11,7 +11,7 @@ import {
 import ModalArchivo from '../components/ModalArchivoEditor.jsx';
 import { Tooltip } from 'react-tooltip';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import DocumentCard from '../components/DocumentCard';
 
@@ -154,7 +154,7 @@ const ImaAdmin = () => {
       return (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', p: 3 }}>
               <CircularProgress /> 
-              <Typography ml={2}>Cargando documentos corporativos...</Typography> 
+              <Typography ml={2}>Cargando documentos corporativos…</Typography> 
           </Box>
       );
   }
@@ -163,16 +163,16 @@ const ImaAdmin = () => {
   return (
     <Box>
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
-        Documents Administrator IMA EXPRESS LCC
+        Administrador de documentos IMA EXPRESS LLC
       </Typography>
       
       <Stack direction="row" spacing={2} justifyContent="flex-end" sx={{ mb: 3 }}>
-        <Button variant="contained" onClick={fetchDocs} size="small">Refrescar Estatus</Button>
+        <Button variant="contained" onClick={fetchDocs} size="small">Refrescar estatus</Button>
       </Stack>
 
       <Paper variant="outlined" sx={{ p: 3 }}>
         <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mb: 3, borderBottom: '1px solid var(--line)', pb: 1 }}>
-             Estatus General de Documentos
+             Estatus general de documentos
         </Typography>
 
         <Grid container spacing={3}>

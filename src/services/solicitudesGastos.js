@@ -8,13 +8,13 @@ const pedir = async (archivo, op, campos = {}) => {
   try {
     res = await fetch(`${apiHost}/${archivo}`, { method: 'POST', body: fd });
   } catch {
-    throw new Error('No se pudo conectar con el servidor. Revisa tu internet e intenta de nuevo.');
+    throw new Error('No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.');
   }
   let data;
   try {
     data = await res.json();
   } catch {
-    throw new Error('El servidor no respondió como se esperaba.');
+    throw new Error('La respuesta del servidor no es válida.');
   }
   if (data.status !== 'success') throw new Error(data.message || 'No se pudo completar la operación.');
   return data;

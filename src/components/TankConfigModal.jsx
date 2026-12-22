@@ -22,7 +22,7 @@ const TankConfigModal = ({ open, onClose, onSave, truck }) => {
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-            <DialogTitle>Capacidad del Tanque</DialogTitle>
+            <DialogTitle>Capacidad del tanque</DialogTitle>
             <DialogContent>
                 <Box sx={{ mt: 1 }}>
                     <Typography variant="body2" gutterBottom>
@@ -31,7 +31,7 @@ const TankConfigModal = ({ open, onClose, onSave, truck }) => {
                     <TextField
                         autoFocus
                         margin="dense"
-                        label="Capacidad Total"
+                        label="Capacidad total"
                         type="number"
                         fullWidth
                         variant="outlined"
@@ -46,7 +46,7 @@ const TankConfigModal = ({ open, onClose, onSave, truck }) => {
             <DialogActions>
                 <Button onClick={onClose}>Cancelar</Button>
                 <Button onClick={handleSave} variant="contained" color="primary">
-                    Guardar Configuración
+                    Guardar configuración
                 </Button>
             </DialogActions>
         </Dialog>

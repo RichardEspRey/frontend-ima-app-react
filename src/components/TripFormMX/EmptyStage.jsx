@@ -28,14 +28,14 @@ const EmptyStage = ({ etapa, index, updateStage, origenes }) => {
                                 }
                             }}
                             renderInput={(params) => (
-                                <TextField {...params} label="Ciudad Origen" size="small" fullWidth onChange={(e) => updateStage(index, 'origin', e.target.value)} />
+                                <TextField {...params} label="Ciudad origen" size="small" fullWidth onChange={(e) => updateStage(index, 'origin', e.target.value)} />
                             )}
                         />
 
                         <Stack direction="row" spacing={1}>
                             <TextField label="Zip Code" size="small" sx={{ width: 110 }} value={etapa.zip_code_origin || ''} onChange={e => updateStage(index, 'zip_code_origin', e.target.value)} />
                             <TextField 
-                                label="Fecha de Salida" type="date" InputLabelProps={{ shrink: true }} size="small" fullWidth 
+                                label="Fecha de salida" type="date" InputLabelProps={{ shrink: true }} size="small" fullWidth 
                                 value={etapa.date_of_departure ? format(new Date(etapa.date_of_departure), 'yyyy-MM-dd') : ''} 
                                 onChange={e => updateStage(index, 'date_of_departure', e.target.value ? new Date(e.target.value + 'T12:00:00') : null)} 
                             />
@@ -51,11 +51,11 @@ const EmptyStage = ({ etapa, index, updateStage, origenes }) => {
                         <FlagIcon fontSize="small" /> DESTINO (MOVIMIENTO VACÍO)
                     </Typography>
                     <Stack spacing={2}>
-                        <TextField label="Ciudad Destino" fullWidth size="small" value={etapa.destination || ''} onChange={e => updateStage(index, 'destination', e.target.value)} />
+                        <TextField label="Ciudad destino" fullWidth size="small" value={etapa.destination || ''} onChange={e => updateStage(index, 'destination', e.target.value)} />
                         <Stack direction="row" spacing={1}>
                             <TextField label="Zip Destino" size="small" sx={{ width: 110 }} value={etapa.zip_code_destination || ''} onChange={e => updateStage(index, 'zip_code_destination', e.target.value)} />
                             <TextField 
-                                label="Fecha de Llegada" type="date" InputLabelProps={{ shrink: true }} size="small" fullWidth 
+                                label="Fecha de llegada" type="date" InputLabelProps={{ shrink: true }} size="small" fullWidth 
                                 value={etapa.delivery_date ? format(new Date(etapa.delivery_date), 'yyyy-MM-dd') : ''} 
                                 onChange={e => updateStage(index, 'delivery_date', e.target.value ? new Date(e.target.value + 'T12:00:00') : null)} 
                             />
@@ -71,7 +71,7 @@ const EmptyStage = ({ etapa, index, updateStage, origenes }) => {
                         <TextField fullWidth size="small" label="Millas PC*Miler" type="number" value={etapa.millas_pcmiller || ''} onChange={e => updateStage(index, 'millas_pcmiller', e.target.value)} />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 4 }}>
-                        <TextField fullWidth size="small" label="Millas Prácticas" type="number" value={etapa.millas_pcmiller_practicas || ''} onChange={e => updateStage(index, 'millas_pcmiller_practicas', e.target.value)} />
+                        <TextField fullWidth size="small" label="Millas prácticas" type="number" value={etapa.millas_pcmiller_practicas || ''} onChange={e => updateStage(index, 'millas_pcmiller_practicas', e.target.value)} />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 4 }}>
                         <TextField fullWidth size="small" label="Comentarios" value={etapa.comments || ''} onChange={e => updateStage(index, 'comments', e.target.value)} />

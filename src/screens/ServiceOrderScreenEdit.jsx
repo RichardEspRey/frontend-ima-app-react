@@ -6,7 +6,7 @@ import {
 import {
   DeleteOutline as DeleteOutlineIcon, Save as SaveIcon, Add as AddIcon, ArrowBack as ArrowBackIcon,
 } from '../components/ui/iconos';
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 import { useNavigate, useParams } from "react-router-dom";
 
 import useFetchInventoryItems from "../hooks/expense_hooks/useFetchInventoryItems";
@@ -199,7 +199,7 @@ export default function ServiceOrderScreenEdit() {
     };
 
     const agregarServicio = () => {
-        if (!tipoReparacion.trim()) return Swal.fire("Falta reparación", "", "warning");
+        if (!tipoReparacion.trim()) return Swal.fire("Falta la reparación", "", "warning");
         setServices(prev => [...prev, {
             id_local: seq.current++,
             id_servicio: null,
@@ -223,7 +223,7 @@ export default function ServiceOrderScreenEdit() {
         (acc, s) => acc + totalConceptos(s.detalles) + (s.costo_mano_obra || 0), 0), [services]);
 
     const guardarCambios = async () => {
-        if (!dateForm) return Swal.fire("Falta fecha", "", "warning");
+        if (!dateForm) return Swal.fire("Falta la fecha", "", "warning");
 
         setSaving(true);
 
@@ -267,13 +267,13 @@ export default function ServiceOrderScreenEdit() {
             const res = await fetch(`${apiHost}/service_order.php`, { method: 'POST', body: fd });
             const json = await res.json();
             if (json.status === 'success') {
-                Swal.fire("Actualizado", "La orden se actualizó correctamente", "success");
+                Swal.fire("Actualizado", "Orden actualizada", "success");
                 navigate(RUTA_ORDENES);
             } else {
                 throw new Error(json.message);
             }
         } catch (e) {
-            Swal.fire("Error", e.message, "error");
+            Swal.fire('No se pudo completar la operación', e.message, "error");
         } finally {
             setSaving(false);
         }
@@ -303,7 +303,7 @@ export default function ServiceOrderScreenEdit() {
                         {estatusOrden && <Chip size="small" label={estatusOrden} sx={chipEstatus(estatusOrden)} />}
                     </Stack>
                     <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                        Un servicio por cada reparación. Los cambios se guardan hasta que presiones «Guardar cambios».
+                        Agrega un servicio por cada reparación.
                     </Typography>
                 </Box>
                 <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(RUTA_ORDENES)} sx={GHOST_BTN_SX}>
@@ -356,7 +356,7 @@ export default function ServiceOrderScreenEdit() {
                                     <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                                         <Typography variant="overline" sx={SECTION_LABEL_SX}>Servicio {idx + 1}</Typography>
                                         {s.punto && (s.punto.origen === 'manual' ? (
-                                            <Chip size="small" label="Pendiente levantado a mano" sx={CHIP_MANUAL_SX} />
+                                            <Chip size="small" label="Pendiente registrado manualmente" sx={CHIP_MANUAL_SX} />
                                         ) : (
                                             <Chip
                                                 size="small"
@@ -372,7 +372,7 @@ export default function ServiceOrderScreenEdit() {
                                 </Stack>
 
                                 <TextField
-                                    fullWidth size="small" label="Tipo de Reparación" multiline maxRows={3}
+                                    fullWidth size="small" label="Tipo de reparación" multiline maxRows={3}
                                     value={s.tipo_reparacion || ''}
                                     onChange={e => actualizarServicio(s.id_local, { tipo_reparacion: e.target.value.slice(0, 100) })}
                                     inputProps={{ maxLength: 100 }}
@@ -397,7 +397,7 @@ export default function ServiceOrderScreenEdit() {
                                         <MenuItem value="Externo">Externo</MenuItem>
                                     </TextField>
                                     <TextField
-                                        size="small" label="Costo Mano de Obra" type="number" sx={{ minWidth: 170 }}
+                                        size="small" label="Costo mano de obra" type="number" sx={{ minWidth: 170 }}
                                         value={s.costo_mano_obra || ''}
                                         onChange={e => actualizarServicio(s.id_local, { costo_mano_obra: Number(e.target.value) || 0 })}
                                         InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: 'var(--fg-subtle)' }}>$</Typography> }}
@@ -438,7 +438,7 @@ export default function ServiceOrderScreenEdit() {
                                 inputValue={tipoReparacion}
                                 onInputChange={(_evento, valor) => setTipoReparacion(valor.slice(0, 100))}
                                 renderInput={(params) => (
-                                    <TextField {...params} label="Tipo de Reparación" placeholder="Elige una o escribe una nueva" />
+                                    <TextField {...params} label="Tipo de reparación" placeholder="Selecciona o escribe una nueva" />
                                 )}
                                 sx={{ mt: 1.5, mb: 2 }}
                             />
@@ -459,7 +459,7 @@ export default function ServiceOrderScreenEdit() {
                                     <MenuItem value="Externo">Externo</MenuItem>
                                 </TextField>
                                 <TextField
-                                    size="small" label="Costo Mano de Obra" type="number" sx={{ minWidth: 170 }}
+                                    size="small" label="Costo mano de obra" type="number" sx={{ minWidth: 170 }}
                                     value={costoMO} onChange={e => setCostoMO(e.target.value)}
                                     InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: 'var(--fg-subtle)' }}>$</Typography> }}
                                 />

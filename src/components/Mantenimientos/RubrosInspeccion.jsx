@@ -29,7 +29,7 @@ const RubrosInspeccion = ({ puntos, seleccionados, onAlternar, onAlternarRubro }
     if (rubros.length === 0) {
         return (
             <Typography variant="body2" sx={{ fontStyle: 'italic', color: 'var(--fg-subtle)', py: 2 }}>
-                El operador no reportó nada que atender de este lado.
+                Sin fallas reportadas.
             </Typography>
         );
     }

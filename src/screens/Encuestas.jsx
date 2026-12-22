@@ -7,7 +7,7 @@ import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
   RateReviewOutlined as RateReviewOutlinedIcon, Refresh as RefreshIcon,
 } from '../components/ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import EncuestaDialog from '../components/Encuestas/EncuestaDialog';
 import CalificacionChip from '../components/Encuestas/CalificacionChip';
@@ -45,7 +45,7 @@ const Pendientes = ({ catalogo, onRespondida }) => {
   const cargar = useCallback(async () => {
     setCargando(true);
     try { setFilas(await obtenerPendientes()); }
-    catch (err) { Swal.fire('Error', err.message, 'error'); setFilas([]); }
+    catch (err) { Swal.fire('No se pudo completar la operación', err.message, 'error'); setFilas([]); }
     finally { setCargando(false); }
   }, []);
 
@@ -106,7 +106,7 @@ const Pendientes = ({ catalogo, onRespondida }) => {
                       Responder
                     </Button>
                   ) : (
-                    <Tooltip title="Pídele a alguien con permiso para responder esta encuesta, o que te lo den en el Gestor de accesos.">
+                    <Tooltip title="Responder esta encuesta requiere un permiso del Gestor de accesos.">
                       <Typography variant="caption" color="var(--fg-subtle)">Sin permiso para responder</Typography>
                     </Tooltip>
                   )}
@@ -147,7 +147,7 @@ const FilaRespondida = ({ fila }) => {
     setAbierta(abrir);
     if (abrir && valores === null) {
       try { setValores(await obtenerDetalle(fila.id)); }
-      catch (err) { setValores([]); Swal.fire('Error', err.message, 'error'); }
+      catch (err) { setValores([]); Swal.fire('No se pudo completar la operación', err.message, 'error'); }
     }
   };
 
@@ -164,7 +164,7 @@ const FilaRespondida = ({ fila }) => {
           <Stack direction="row" spacing={1} alignItems="center">
             <CalificacionChip calificacion={fila.calificacion} />
             {fila.completa === false && (
-              <Tooltip arrow title={`Falta: ${fila.faltan.join(', ')}. Este viaje no cuenta para la calificación del operador hasta que tenga las dos encuestas.`}>
+              <Tooltip arrow title={`Falta: ${fila.faltan.join(', ')}. El viaje no se incluye en la calificación hasta contar con ambas encuestas.`}>
                 <Chip size="small" label="Incompleto" sx={CHIP_WARN_SX} />
               </Tooltip>
             )}
@@ -214,7 +214,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
     setCargando(true);
     obtenerRespondidas({ pagina: page, porPagina: rowsPerPage, encuestaId: filtroEncuesta?.id, sujetoId: filtroConductor?.sujeto_id })
       .then(r => { if (vigente) { setFilas(r.respuestas); setTotal(r.total); } })
-      .catch(err => { if (vigente) { setFilas([]); setTotal(0); Swal.fire('Error', err.message, 'error'); } })
+      .catch(err => { if (vigente) { setFilas([]); setTotal(0); Swal.fire('No se pudo completar la operación', err.message, 'error'); } })
       .finally(() => { if (vigente) setCargando(false); });
     return () => { vigente = false; };
   }, [page, rowsPerPage, filtroEncuesta, filtroConductor, version]);
@@ -250,7 +250,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
           </TableHead>
           <TableBody>
             {cargando ? <Vacio colSpan={7} texto={<CircularProgress size={24} />} />
-              : filas.length === 0 ? <Vacio colSpan={7} texto="Todavía no hay encuestas respondidas." />
+              : filas.length === 0 ? <Vacio colSpan={7} texto="No hay encuestas respondidas." />
               : filas.map(f => <FilaRespondida key={f.id} fila={f} />)}
           </TableBody>
         </Table>
@@ -289,7 +289,7 @@ const Conductores = ({ conductores, cargando }) => {
           </TableHead>
           <TableBody>
             {cargando ? <Vacio colSpan={2 + ejes.length} texto={<CircularProgress size={24} />} />
-              : ordenados.length === 0 ? <Vacio colSpan={2 + ejes.length} texto="Todavía no hay operadores calificados." />
+              : ordenados.length === 0 ? <Vacio colSpan={2 + ejes.length} texto="No hay operadores calificados." />
               : ordenados.map(c => (
                 <TableRow key={c.sujeto_id} hover sx={{ cursor: 'pointer' }} onClick={() => setCalificando(c)}>
                   <TableCell sx={CELL_STRONG_SX}>{c.sujeto || `#${c.sujeto_id}`}</TableCell>
@@ -336,7 +336,6 @@ const Encuestas = () => {
       <Box sx={{ mb: 3 }}>
         <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Viajes · Encuestas</Typography>
         <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Encuestas</Typography>
-        <Typography variant="body2" color="var(--fg-subtle)">Calificación de los operadores antes y después de cada viaje.</Typography>
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

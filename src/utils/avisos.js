@@ -127,7 +127,7 @@ export const avisosDeDiesel = (viajes, corte) => {
 };
 
 export const DOCUMENTOS_DE_SAFETY = [
-  { campo: 'libro_electronico', categoria: CATEGORIA.SAFETY_LIBRO, nombre: 'Libro Electrónico' },
+  { campo: 'libro_electronico', categoria: CATEGORIA.SAFETY_LIBRO, nombre: 'Libro electrónico' },
   { campo: 'reporte_diesel', categoria: CATEGORIA.SAFETY_DIESEL, nombre: 'Reporte Diesel' },
   { campo: 'reporte_pcmiller', categoria: CATEGORIA.SAFETY_PCMILLER, nombre: 'Reporte PC Miller' },
 ];

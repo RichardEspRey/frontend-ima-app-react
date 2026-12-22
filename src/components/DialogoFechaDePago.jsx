@@ -34,7 +34,7 @@ const Contenido = ({ etapa, onConfirmar, onCancelar }) => {
   return (
     <>
       <DialogTitle sx={DIALOG_TITLE_SX}>
-        <Typography variant="h6" sx={SECTION_TITLE_SX}>¿En qué fecha se hizo el pago?</Typography>
+        <Typography variant="h6" sx={SECTION_TITLE_SX}>Fecha del pago</Typography>
         <Typography variant="body2" color="var(--fg-subtle)">Con esta fecha se calculan los días de crédito.</Typography>
       </DialogTitle>
       <DialogContent sx={{ ...DIALOG_CONTENT_SX, '&&': { pt: { xs: 2, md: 3 } } }}>

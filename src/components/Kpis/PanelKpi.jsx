@@ -93,8 +93,8 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador, onGuardado }) => 
           onKeyDown={(e) => { if (e.key === 'Enter' && hayCambios) guardar(); }}
           error={Boolean(error)}
           helperText={error || (esTope
-            ? 'Verde si el mes se queda en este número o debajo; rojo si lo pasa.'
-            : 'Verde si el mes llega a este número; rojo si se queda debajo.')}
+            ? 'Cumple si el mes es igual o menor a este valor.'
+            : 'Cumple si el mes es igual o mayor a este valor.')}
           slotProps={{
             htmlInput: { min: 0 },
             input: { sx: INPUT_SX, endAdornment: <InputAdornment position="end">{kpi.unidad}</InputAdornment> },
@@ -114,7 +114,7 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador, onGuardado }) => 
               ))}
             </ToggleButtonGroup>
             <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mt: 0.5, mx: 1.5 }}>
-              {cuentaEtapas(kpi) ? 'Decide en qué mes cuenta cada etapa.' : 'Decide en qué mes cuenta cada viaje.'}
+              {cuentaEtapas(kpi) ? 'Determina el mes en que se contabiliza cada etapa.' : 'Determina el mes en que se contabiliza cada viaje.'}
             </Typography>
           </Box>
         )}
@@ -123,7 +123,7 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador, onGuardado }) => 
       {hayCambios && (
         <Stack direction="row" spacing={1} alignItems="center" sx={{ p: 1.25, pl: 2, borderRadius: 2, bgcolor: 'var(--surface-2)', border: '1px solid var(--line)' }}>
           <Typography variant="body2" color="var(--fg-muted)" sx={{ flexGrow: 1 }}>
-            {cambioBase ? 'Las barras se recalculan al guardar.' : 'La vista previa ya muestra la meta nueva.'}
+            {cambioBase ? 'El histórico se recalcula al guardar.' : 'La vista previa ya muestra la meta nueva.'}
           </Typography>
           <Button size="small" onClick={descartar} disabled={guardando} sx={{ ...BOTON_SX, color: 'var(--fg-subtle)' }}>
             Descartar
@@ -153,7 +153,7 @@ const QuienLoVe = ({ kpi, personas, asignados, guardando, onCambiar }) => {
 
   return (
     <Seccion
-      titulo={`Quién lo ve en Inicio · ${total} de ${personas.length}`}
+      titulo={`Visible en Inicio para ${total} de ${personas.length}`}
       extra={
         <Stack direction="row" spacing={0.5}>
           <Button size="small" disabled={faltan.length === 0} onClick={() => onCambiar(kpi, faltan, true)} sx={{ ...BOTON_SX, color: 'var(--blue-700)' }}>
@@ -183,7 +183,7 @@ const QuienLoVe = ({ kpi, personas, asignados, guardando, onCambiar }) => {
         <List dense disablePadding>
           {visibles.length === 0 && (
             <Typography variant="body2" color="var(--fg-subtle)" sx={{ py: 4, textAlign: 'center' }}>
-              Nadie coincide con la búsqueda.
+              Sin resultados.
             </Typography>
           )}
           {visibles.map((persona, i) => {

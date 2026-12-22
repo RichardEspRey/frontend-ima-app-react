@@ -11,7 +11,7 @@ import {
   BlockOutlined as BlockOutlinedIcon, CheckCircleOutline as CheckCircleOutlineIcon,
 } from '../ui/iconos';
 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import BarraFiltros from './BarraFiltros';
 import ConstructorOrden from './ConstructorOrden';
@@ -193,17 +193,17 @@ const PanelInspecciones = () => {
             await resolverPuntos({ items, estatus, usuarioId: usuario?.id });
             await recargarPuntos();
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         }
     };
 
     const descartar = async () => {
         const confirmacion = await Swal.fire({
             title: `¿Descartar ${elegidos.length} punto(s)?`,
-            text: 'No entran a ninguna orden ni quedan pendientes: se guardan como descartados.',
+            text: 'Quedarán como descartados y no podrán agregarse a una orden.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Sí, descartar',
+            confirmButtonText: 'Descartar',
             cancelButtonText: 'Cancelar',
         });
         if (confirmacion.isConfirmed) resolver(ESTATUS_PUNTO.DESCARTADO);
@@ -472,7 +472,7 @@ const PanelInspecciones = () => {
                         Swal.fire(
                             'Orden creada',
                             gastos > 0
-                                ? `Se levantó la orden #${idOrden} y su gasto quedó en el Administrador de Gastos.`
+                                ? `Se levantó la orden #${idOrden} y su gasto quedó en el Administrador de gastos.`
                                 : `Se levantó la orden #${idOrden}.`,
                             'success',
                         );

@@ -14,7 +14,7 @@ import StockAdmin from '../StockAdmin.jsx';
 const ADMIN_TYPES = new Set(['admin']);
 
 const TABS_CONFIG = [
-    { id: 'ordenes', label: 'Órdenes de Servicio', permission: 'mant_ordenes_servicio', Component: ServiceOrderAdmin },
+    { id: 'ordenes', label: 'Órdenes de servicio', permission: 'mant_ordenes_servicio', Component: ServiceOrderAdmin },
     { id: 'inventario', label: 'Inventario', permission: 'mant_inventario', Component: StockAdmin },
 ];
 
@@ -54,10 +54,7 @@ const AdminOrdenesServicio = () => {
                         Mantenimientos · Administración
                     </Typography>
                     <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-                        Administrador de Órdenes de Servicio
-                    </Typography>
-                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                        Órdenes de servicio del taller e inventario de refacciones y consumibles.
+                        Administrador de órdenes de servicio
                     </Typography>
                 </Box>
 
@@ -68,13 +65,13 @@ const AdminOrdenesServicio = () => {
                         onClick={() => navigate('/new-service-order')}
                         sx={DARK_BTN_SX}
                     >
-                        Crear Nueva Orden
+                        Crear nueva orden
                     </Button>
                 )}
             </Stack>
 
             {allowedTabs.length === 0 ? (
-                <Alert severity="warning">No tienes privilegios de lectura en este módulo.</Alert>
+                <Alert severity="warning">No tienes permiso para ver esta sección.</Alert>
             ) : (
                 <>
                     {allowedTabs.length > 1 && (

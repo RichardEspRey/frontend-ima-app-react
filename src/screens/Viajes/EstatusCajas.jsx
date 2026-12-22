@@ -8,7 +8,7 @@ import {
   ArrowBack as ArrowBackIcon, Refresh as RefreshIcon, UploadFile as UploadFileIcon,
   OpenInNew as OpenInNewIcon,
 } from '../../components/ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import ModalArchivo from '../../components/ModalArchivo';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -160,7 +160,7 @@ const EstatusCajas = () => {
             cargar(true);
         } catch (err) {
             setCajas(previo);
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         } finally {
             setGuardando(null);
         }
@@ -179,7 +179,7 @@ const EstatusCajas = () => {
             });
             cargar();
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', err.message, 'error');
         }
     };
 
@@ -194,7 +194,7 @@ const EstatusCajas = () => {
                 <Box>
                     <Typography variant="h4" fontWeight={650} color="var(--fg)">Estatus de cajas</Typography>
                     <Typography variant="body1" color="text.secondary">
-                        Dónde está cada caja y con qué viaje. {resumen.cargadas} cargadas · {resumen.vacias} vacías.
+                        Ubicación y viaje asignado de cada caja. {resumen.cargadas} cargadas · {resumen.vacias} vacías.
                     </Typography>
                 </Box>
 
@@ -203,7 +203,7 @@ const EstatusCajas = () => {
                         variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/admin-trips')}
                         sx={{ color: 'text.secondary', borderColor: 'divider', fontWeight: 600, textTransform: 'none', bgcolor: 'var(--surface)', px: 3 }}
                     >
-                        Volver a Viajes
+                        Volver a viajes
                     </Button>
                     <Button
                         variant="contained" startIcon={<RefreshIcon />} onClick={() => cargar()} disabled={loading}
@@ -238,7 +238,7 @@ const EstatusCajas = () => {
                         {!loading && cajas.length === 0 && !error && (
                             <TableRow>
                                 <TableCell colSpan={COLUMNAS.length} align="center" sx={{ py: 6, color: 'var(--fg-subtle)' }}>
-                                    No hay cajas activas que mostrar.
+                                    No hay cajas activas.
                                 </TableCell>
                             </TableRow>
                         )}

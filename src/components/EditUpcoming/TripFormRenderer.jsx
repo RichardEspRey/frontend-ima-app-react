@@ -18,8 +18,8 @@ const TripFormRenderer = ({
             {/* Pestañas de Navegación */}
             <Paper sx={{ mb: 3 }}>
                 <Tabs value={activeForm} onChange={handleTabChange}>
-                    {pais === "US" && <Tab label="Cruce Fronterizo (Transfer)" />}
-                    <Tab label="Viaje Normal (Carretera)" />
+                    {pais === "US" && <Tab label="Cruce fronterizo (Transfer)" />}
+                    <Tab label="Viaje normal (carretera)" />
                 </Tabs>
             </Paper>
 

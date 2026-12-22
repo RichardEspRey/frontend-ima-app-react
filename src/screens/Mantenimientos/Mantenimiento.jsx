@@ -30,9 +30,6 @@ const Mantenimiento = () => {
                     <Typography variant="h4" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
                         Reparaciones
                     </Typography>
-                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                        De lo que reportó el operador a la orden de servicio, sin salir de aquí.
-                    </Typography>
                 </Box>
             </Stack>
 

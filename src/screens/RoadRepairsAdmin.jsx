@@ -70,14 +70,11 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                         Safety · Reparaciones
                     </Typography>
                     <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-                        Reparaciones en Carretera
-                    </Typography>
-                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                        Reparaciones realizadas fuera de taller durante un viaje.
+                        Reparaciones en carretera
                     </Typography>
                 </Box>
                 <Button variant="contained" startIcon={<AddIcon />} onClick={() => handleOpenModal()} sx={DARK_BTN_SX}>
-                    Agregar Reparación
+                    Agregar reparación
                 </Button>
             </Stack>
 
@@ -88,7 +85,7 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                             <TableCell sx={HEADER_CELL_SX}>ID</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Camión</TableCell>
-                            <TableCell sx={HEADER_CELL_SX}>Viaje Asociado</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Viaje asociado</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Costo Rep.</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Costo Ref.</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Total</TableCell>
@@ -108,9 +105,6 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                                 <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
                                         No hay reparaciones registradas.
-                                    </Typography>
-                                    <Typography variant="caption" color="var(--fg-subtle)">
-                                        Agrega la primera con el botón de arriba.
                                     </Typography>
                                 </TableCell>
                             </TableRow>

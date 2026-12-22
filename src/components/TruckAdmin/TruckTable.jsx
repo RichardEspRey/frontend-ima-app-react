@@ -77,7 +77,7 @@ const TruckTable = ({ filteredTrucks, visibleConfigFields, page, setPage, rowsPe
                         {filteredTrucks.length === 0 && (
                             <TableRow>
                                 <TableCell colSpan={visibleConfigFields.length + 4} align="center" sx={{ py: 4 }}>
-                                    <Typography color="text.secondary">No se encontraron camiones. ¡Agrega un requisito y registra un camión!</Typography>
+                                    <Typography color="text.secondary">No se encontraron camiones.</Typography>
                                 </TableCell>
                             </TableRow>
                         )}

@@ -8,27 +8,27 @@ const DriverMasterFormModal = ({ open, onClose, driverData, setDriverData, drive
     return (
         <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: { borderRadius: '8px', height: '90vh' } }}>
             <DialogTitle sx={{ bgcolor: 'var(--surface)', color: 'var(--fg)', borderBottom: '1px solid var(--line)', fontWeight: 650 }}>
-                {driverData.driver_id ? `Editando: ${driverData.nombre}` : 'Alta de Nuevo Conductor'}
+                {driverData.driver_id ? `Editando: ${driverData.nombre}` : 'Nuevo conductor'}
             </DialogTitle>
             <DialogContent sx={{ p: 0, bgcolor: 'var(--surface-2)' }}>
                 <Box sx={{ p: 3 }}>
                     <Grid container spacing={4}>
                         {/* INFO BASE */}
                         <Grid size={{ xs: 12, md: 4 }}>
-                            <Typography variant="h6" fontWeight={600} color="text.primary" gutterBottom>1. Datos Base</Typography>
+                            <Typography variant="h6" fontWeight={600} color="text.primary" gutterBottom>1. Datos base</Typography>
                             <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)', borderRadius: 2 }}>
                                 <Stack spacing={2}>
-                                    <TextField label="Nombre Completo" fullWidth size="small" value={driverData.nombre || ''} onChange={e => setDriverData({...driverData, nombre: e.target.value})} />
+                                    <TextField label="Nombre completo" fullWidth size="small" value={driverData.nombre || ''} onChange={e => setDriverData({...driverData, nombre: e.target.value})} />
                                     <TextField label="CURP" fullWidth size="small" value={driverData.curp || ''} onChange={e => setDriverData({...driverData, curp: e.target.value})} />
                                     <TextField label="RFC" fullWidth size="small" value={driverData.rfc || ''} onChange={e => setDriverData({...driverData, rfc: e.target.value})} />
                                     <TextField label="Teléfono USA" fullWidth size="small" value={driverData.phone_usa || ''} onChange={e => setDriverData({...driverData, phone_usa: e.target.value})} />
                                     <TextField label="Teléfono MEX" fullWidth size="small" value={driverData.phone_mex || ''} onChange={e => setDriverData({...driverData, phone_mex: e.target.value})} />
                                     <Box>
-                                        <Typography variant="caption" fontWeight={600}>Fecha Nacimiento</Typography>
+                                        <Typography variant="caption" fontWeight={600}>Fecha nacimiento</Typography>
                                         <TextField type="date" fullWidth size="small" value={driverData.fecha_nacimiento || ''} onChange={e => setDriverData({...driverData, fecha_nacimiento: e.target.value})} />
                                     </Box>
                                     <Box>
-                                        <Typography variant="caption" fontWeight={600}>Fecha Ingreso</Typography>
+                                        <Typography variant="caption" fontWeight={600}>Fecha ingreso</Typography>
                                         <TextField type="date" fullWidth size="small" value={driverData.fecha_ingreso || ''} onChange={e => setDriverData({...driverData, fecha_ingreso: e.target.value})} />
                                     </Box>
                                 </Stack>
@@ -37,7 +37,7 @@ const DriverMasterFormModal = ({ open, onClose, driverData, setDriverData, drive
 
                         {/* REQUISITOS DINÁMICOS POR CATEGORÍA */}
                         <Grid size={{ xs: 12, md: 8 }}>
-                            <Typography variant="h6" fontWeight={600} color="text.primary" gutterBottom>2. Requisitos Dinámicos</Typography>
+                            <Typography variant="h6" fontWeight={600} color="text.primary" gutterBottom>2. Requisitos dinámicos</Typography>
                             <Grid container spacing={2}>
                                 {categories.map(cat => (
                                     <Grid size={{ xs: 12, sm: 6 }} key={cat}>
@@ -65,7 +65,7 @@ const DriverMasterFormModal = ({ open, onClose, driverData, setDriverData, drive
                                                                             <input type="file" hidden onChange={e => setDriverDocs({...driverDocs, [k]: e.target.files[0]})} />
                                                                         </Button>
                                                                         {currentDoc.url_pdf && (
-                                                                            <Tooltip title="Ver Documento">
+                                                                            <Tooltip title="Ver documento">
                                                                                 <IconButton size="small" color="info" component="a" href={`${apiHost}/${currentDoc.url_pdf}`} target="_blank"><FilePresentIcon /></IconButton>
                                                                             </Tooltip>
                                                                         )}
@@ -93,7 +93,7 @@ const DriverMasterFormModal = ({ open, onClose, driverData, setDriverData, drive
             </DialogContent>
             <DialogActions sx={{ p: 3, borderTop: '1px solid var(--line)', bgcolor: 'var(--surface-2)' }}>
                 <Button onClick={onClose} sx={{ fontWeight: 600, color: 'var(--fg-subtle)' }}>Cancelar</Button>
-                <Button variant="contained" disableElevation onClick={handleSaveDriver} disabled={loading} sx={{ px: 4, py: 1, borderRadius: 2 }}>Guardar Conductor</Button>
+                <Button variant="contained" disableElevation onClick={handleSaveDriver} disabled={loading} sx={{ px: 4, py: 1, borderRadius: 2 }}>Guardar conductor</Button>
             </DialogActions>
         </Dialog>
     );

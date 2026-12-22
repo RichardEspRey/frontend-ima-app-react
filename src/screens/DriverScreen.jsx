@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { Box, Paper, Typography, Grid, Stack, TextField, Button, InputLabel, CircularProgress } from '@/components/ui/piezas'; 
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivo.jsx'; 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import DatePicker from 'react-datepicker'; 
 import DriverInput from '../components/DriverInput';
 
@@ -76,11 +76,11 @@ const DriverScreen = () => {
       if (result.status === "success") {
         return result.id;
       } else {
-        throw new Error(`Error al guardar datos básicos: ${result.message || 'Error desconocido'}`);
+        throw new Error(`Error al guardar datos básicos: ${result.message || 'Ocurrió un error inesperado'}`);
       }
     } catch (error) {
       console.error('Error al enviar los datos:', error);
-      alert('Error al conectar con el servidor');
+      Swal.fire('No se pudo conectar con el servidor', '', 'error');
     }
   }, [apiHost, formData]);
   
@@ -116,24 +116,11 @@ const DriverScreen = () => {
 
 
   const handleSubmit = async () => {
-    let timerInterval;
-    const start = Date.now();
 
     Swal.fire({
       title: 'Procesando…',
-      html: 'Tiempo transcurrido: <b>0</b> ms',
       allowOutsideClick: false,
-      didOpen: () => {
-        const popup = Swal.getPopup();
-        if (popup) {
-            Swal.showLoading();
-            const b = popup.querySelector('b');
-            timerInterval = setInterval(() => {
-              if (b) b.textContent = `${Date.now() - start}`;
-            }, 100);
-        }
-      },
-      willClose: () => clearInterval(timerInterval),
+      didOpen: () => Swal.showLoading(),
     });
 
     try {
@@ -146,8 +133,8 @@ const DriverScreen = () => {
 
       await Swal.fire({
         icon: docsSuccess ? 'success' : 'warning', // 🚨 Alerta basada en el éxito de los documentos
-        title: docsSuccess ? 'Registro Completo' : 'Registro Parcial',
-        text: docsSuccess ? 'Driver y documentos guardados con éxito.' : 'Driver guardado, pero hubo errores en la subida de algunos documentos.',
+        title: docsSuccess ? 'Registro completo' : 'Registro Parcial',
+        text: docsSuccess ? 'Operador guardado' : 'Driver guardado, pero hubo errores en la subida de algunos documentos.',
       });
 
       // Resetear el formulario
@@ -160,7 +147,7 @@ const DriverScreen = () => {
       Swal.close();
       Swal.fire({
         icon: 'error',
-        title: 'Error de Guardado',
+        title: 'No se pudo guardar',
         text: err?.message || 'Ocurrió un error al guardar los datos principales.',
       });
     }
@@ -188,15 +175,15 @@ const DriverScreen = () => {
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
-          <Button variant="outlined" color="inherit" onClick={cancelar}>Cancel</Button>
-          <Button variant="contained" color="primary" onClick={handleSubmit}>Save</Button>
+          <Button variant="outlined" color="inherit" onClick={cancelar}>Cancelar</Button>
+          <Button variant="contained" color="primary" onClick={handleSubmit}>Guardar</Button>
         </Stack>
 
         <Grid container spacing={4}>
             {/* Columna 1: Información Principal y Documentos Personales */}
             <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
-                    Datos del Conductor
+                    Datos del conductor
                 </Typography>
                 
                 <TextField
@@ -242,7 +229,7 @@ const DriverScreen = () => {
             {/* Columna 2: Documentos de Viaje */}
             <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
-                    Documentos de Viaje
+                    Documentos de viaje
                 </Typography>
                 
                 <DriverInput label="Visa" documentKey="Visa" documentos={documentos} abrirModal={abrirModal} handleClear={handleClearDocument} />
@@ -285,7 +272,7 @@ const DriverScreen = () => {
             {/* Columna 3: Campos sin Asignar / Reserva (Mantener estructura de 3 columnas) */}
             <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
-                    Otros Documentos
+                    Otros documentos
                 </Typography>
                 
                 <DriverInput label="Job Application (PDF)" documentKey="Solicitud_empleo" documentos={documentos} abrirModal={abrirModal} handleClear={handleClearDocument} />

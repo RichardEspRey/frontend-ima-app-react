@@ -6,7 +6,7 @@ import { Box, Paper, Typography, Grid, Stack, TextField, Button, InputLabel, Cir
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivo.jsx'; 
 import DriverInput from '../components/DriverInput';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 
 const DriverEditor = () => {
@@ -147,7 +147,7 @@ const DriverEditor = () => {
       }
     } catch (error) {
       console.error('Error al enviar los datos:', error);
-      alert('Error al conectar con el servidor');
+      Swal.fire('No se pudo conectar con el servidor', '', 'error');
     }
   };
 
@@ -173,7 +173,7 @@ const DriverEditor = () => {
         const response = await fetch(`${apiHost}/drivers_docs.php`, { method: 'POST', body: formDataFile });
         const result = await response.json();
         if (result.status !== 'success') success = false;
-        Swal.fire({ icon: 'success', title: 'Éxito', text: `Documentos actualizados` });
+        Swal.fire({ icon: 'success', title: "Cambios guardados", text: `Documentos actualizados` });
       } catch (error) {
         console.error(`Error al enviar ${tipo_documento}:`, error);
         success = false;
@@ -217,7 +217,7 @@ const DriverEditor = () => {
     const { isConfirmed } = await Swal.fire({
       title: '¿Confirmar cambios?',
       html: `<b>Modificaciones detectadas:</b><br>${cambios.join('<br>')}`,
-      icon: 'question', showCancelButton: true, confirmButtonText: 'Sí, guardar', cancelButtonText: 'Cancelar'
+      icon: 'question', showCancelButton: true, confirmButtonText: 'Guardar', cancelButtonText: 'Cancelar'
     });
 
     if (!isConfirmed) return;
@@ -225,7 +225,7 @@ const DriverEditor = () => {
     // 1. Enviar cambios de campos de texto (si existen)
     if (cambios.some(c => !c.startsWith('Documento'))) {
       await envioDatosPrincipal();
-      Swal.fire({ icon: 'success', title: 'Éxito', text: `Datos principales actualizados` });
+      Swal.fire({ icon: 'success', title: "Cambios guardados", text: `Datos principales actualizados` });
     }
 
     // 2. Enviar documentos (si existen cambios)
@@ -246,7 +246,7 @@ const DriverEditor = () => {
       return (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', p: 3 }}>
               <CircularProgress /> 
-              <Typography ml={2}>Cargando datos del conductor...</Typography> 
+              <Typography ml={2}>Cargando datos del conductor…</Typography> 
           </Box>
       );
   }
@@ -265,8 +265,8 @@ const DriverEditor = () => {
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
-          <Button variant="outlined" color="inherit" onClick={cancelar}>Cancel</Button>
-          <Button variant="contained" onClick={handleSubmit}>Save Changes</Button>
+          <Button variant="outlined" color="inherit" onClick={cancelar}>Cancelar</Button>
+          <Button variant="contained" onClick={handleSubmit}>Guardar cambios</Button>
         </Stack>
 
         <Grid container spacing={4}>
@@ -300,7 +300,7 @@ const DriverEditor = () => {
             {/* Columna 2: Documentos de Viaje y Contacto */}
             <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
-                    Documentos de Viaje
+                    Documentos de viaje
                 </Typography>
                 
                 {/* Documentos de Viaje */}
@@ -324,7 +324,7 @@ const DriverEditor = () => {
             {/* Columna 3: Otros Documentos */}
             <Grid size={{ xs: 12, md: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
-                    Otros Documentos
+                    Otros documentos
                 </Typography>
                 
                 {/* Otros Documentos */}

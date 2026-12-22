@@ -223,9 +223,6 @@ export default function Reports() {
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Reportes</Typography>
           <Typography variant="h4" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>Reportes financieros</Typography>
-          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-            Facturación, cobranza, mantenimiento y diesel mes por mes.
-          </Typography>
         </Box>
         <Stack direction="row" spacing={1.5} alignItems="center">
           <Segmentado valor={meses} opciones={RANGOS_HISTORIAL} onChange={setMeses} />
@@ -244,7 +241,7 @@ export default function Reports() {
       <Stack spacing={3}>
         <Tarjeta
           titulo="Facturación y cobranza"
-          descripcion="La barra completa es lo facturado en el mes de entrega; la parte naranja es lo que falta cobrar."
+          descripcion="Total facturado por mes de entrega. En naranja, lo pendiente de cobro."
           accion={<Segmentado valor={fuenteFacturacion} opciones={FACTURACION} onChange={setFuenteFacturacion} />}
         >
           <Estado cargando={fuente.cargando} error={fuente.error} vacio={facturacion.length === 0} onReintentar={fuente.recargar}>
@@ -295,7 +292,6 @@ export default function Reports() {
         <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: 'repeat(2, minmax(0, 1fr))' } }}>
           <Tarjeta
             titulo="Precio del diesel por galón"
-            descripcion="Precio promedio pagado en cada periodo"
             accion={<Segmentado valor={periodoPrecio} opciones={PERIODOS_PRECIO} onChange={setPeriodoPrecio} />}
           >
             <Estado cargando={precios.cargando} error={precios.error} vacio={serieDePrecio.length === 0} onReintentar={precios.recargar}>
@@ -335,7 +331,7 @@ export default function Reports() {
           </Tarjeta>
         </Box>
 
-        <Tarjeta titulo="Detalle de diesel por mes" descripcion="Galones, gasto y precio promedio de cada mes del rango">
+        <Tarjeta titulo="Detalle de diesel por mes">
           {diesel.cargando ? (
             <Stack alignItems="center" sx={{ py: 5 }}><CircularProgress size={24} /></Stack>
           ) : (

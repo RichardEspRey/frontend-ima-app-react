@@ -177,9 +177,9 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                     <Typography variant="overline" sx={SECTION_LABEL_SX}>
                         Mantenimiento · {lado === UNIDAD.CAJA ? 'Caja' : 'Camión'} {etiquetaUnidad}
                     </Typography>
-                    <Typography variant="h5" fontWeight={650} color="var(--fg)">Nueva Orden de Servicio</Typography>
+                    <Typography variant="h5" fontWeight={650} color="var(--fg)">Nueva orden de servicio</Typography>
                     <Typography variant="body2" color="var(--fg-subtle)">
-                        Un servicio por cada reparación.
+                        Agrega un servicio por cada reparación.
                         {inspeccion?.nomenclatura || inspeccion?.trip_number
                             ? ` Del viaje ${inspeccion.nomenclatura || inspeccion.trip_number}.`
                             : ' De las reparaciones pendientes.'}
@@ -216,7 +216,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                         {previos.length > 0 && (
                             <Alert severity="warning" sx={{ mb: 2 }}>
                                 <Typography fontWeight={600} sx={{ mb: 1 }}>
-                                    {lado === UNIDAD.CAJA ? 'Esta caja' : 'Este camión'} trae {previos.length} reparación(es) pendiente(s). Marca las que entran a esta orden.
+                                    {lado === UNIDAD.CAJA ? 'Esta caja' : 'Este camión'} trae {previos.length} reparación(es) pendiente(s). Selecciona las que se incluirán en la orden.
                                 </Typography>
                                 {previos.map(pendiente => (
                                     <FormControlLabel

@@ -207,7 +207,7 @@ const NotificationBell = () => {
     }
     return {
       aspecto: ASPECTO.bl,
-      titulo: "BL Firmado",
+      titulo: "BL firmado",
       subtitulo: nomenclaturas[String(n.trip_id)] || "Viaje",
       destino: { ruta: `/edit-trip/${n.trip_id}` },
     };
@@ -318,7 +318,7 @@ const NotificationBell = () => {
       ({ closeToast }) => (
         <div className="flex items-center gap-3">
           <span className="flex-1 text-sm">
-            {ids.length === 1 ? "Se quitó 1 notificación leída." : `Se quitaron ${ids.length} notificaciones leídas.`}
+            {ids.length === 1 ? "1 notificación eliminada." : `${ids.length} notificaciones eliminadas.`}
           </span>
           <Button
             size="sm"

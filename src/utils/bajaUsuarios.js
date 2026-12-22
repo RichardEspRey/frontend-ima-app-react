@@ -1,6 +1,6 @@
 export const MINIMO_MOTIVO = 3;
 export const CODIGO_CUENTA_DADA_DE_BAJA = 'cuenta_dada_de_baja';
-export const MENSAJE_CUENTA_DADA_DE_BAJA = 'Tu cuenta está dada de baja. Si crees que es un error, habla con un administrador.';
+export const MENSAJE_CUENTA_DADA_DE_BAJA = 'Tu cuenta está dada de baja. Contacta a un administrador.';
 
 export const estaActivo = (usuario) => {
   const valor = usuario?.active;
@@ -11,11 +11,11 @@ export const esAdmin = (usuario) =>
   String(usuario?.type ?? usuario?.tipo_usuario ?? '').trim().toLowerCase() === 'admin';
 
 export const motivoParaNoDarDeBaja = (actor, objetivo, usuarios = []) => {
-  if (!actor?.id) return 'No se sabe quién hace la baja. Cierra sesión y vuelve a entrar.';
-  if (!esAdmin(actor)) return 'Solo un Admin puede dar de baja usuarios.';
+  if (!actor?.id) return 'No se pudo verificar tu sesión. Inicia sesión de nuevo.';
+  if (!esAdmin(actor)) return 'Solo un administrador puede dar de baja usuarios.';
   if (!objetivo) return 'El usuario no existe.';
   if (String(actor.id) === String(objetivo.id)) return 'No puedes darte de baja a ti mismo.';
-  if (!estaActivo(objetivo)) return 'Ese usuario ya estaba dado de baja.';
+  if (!estaActivo(objetivo)) return 'El usuario ya está dado de baja.';
   if (esAdmin(objetivo) && usuarios.filter((u) => esAdmin(u) && estaActivo(u)).length <= 1) {
     return 'Es el último Admin activo; da de alta otro Admin antes.';
   }
@@ -23,10 +23,10 @@ export const motivoParaNoDarDeBaja = (actor, objetivo, usuarios = []) => {
 };
 
 export const motivoParaNoReactivar = (actor, objetivo) => {
-  if (!actor?.id) return 'No se sabe quién hace el cambio. Cierra sesión y vuelve a entrar.';
-  if (!esAdmin(actor)) return 'Solo un Admin puede reactivar usuarios.';
+  if (!actor?.id) return 'No se pudo verificar tu sesión. Inicia sesión de nuevo.';
+  if (!esAdmin(actor)) return 'Solo un administrador puede reactivar usuarios.';
   if (!objetivo) return 'El usuario no existe.';
-  if (estaActivo(objetivo)) return 'Ese usuario ya está activo.';
+  if (estaActivo(objetivo)) return 'El usuario ya está activo.';
   return null;
 };
 

@@ -4,7 +4,7 @@ import {
     TextField, Button, Stack, CircularProgress, Tabs, Tab, InputAdornment, Grid, Chip
 } from '@/components/ui/piezas'; 
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { Visibility as VisibilityIcon, Search as SearchIcon } from '../../components/ui/iconos';
 import BotonActualizar from '../../components/BotonActualizar';
 import {
@@ -105,10 +105,7 @@ const GastosAdmin = () => {
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Gastos · Viajes</Typography>
           <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-            Travel Expense Manager
-          </Typography>
-          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-            Gastos que registran los operadores en cada viaje.
+            Gastos de viajes
           </Typography>
         </Box>
         <BotonActualizar onActualizar={fetchGastos} />

@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/piezas";
 import { Delete as DeleteIcon, Save as SaveIcon, AddCircle as AddCircleIcon } from '../components/ui/iconos';
 import { fechaISOLocal } from '../utils/fechas';
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 import { useNavigate } from "react-router-dom";
 import Select from "react-select";
 import CreatableSelect from "react-select/creatable";
@@ -92,8 +92,8 @@ export default function ServiceOrderScreen() {
     };
 
     const agregarServicio = () => {
-        if (!selectedTruck) return Swal.fire("Falta camión", "Selecciona un camión primero", "warning");
-        if (!tipoReparacion) return Swal.fire("Falta reparación", "Selecciona el tipo de reparación", "warning");
+        if (!selectedTruck) return Swal.fire("Falta el camión", "Selecciona un camión", "warning");
+        if (!tipoReparacion) return Swal.fire("Falta la reparación", "Selecciona el tipo de reparación", "warning");
         
         setServices(prev => [...prev, {
             id: seq.current++,
@@ -139,13 +139,13 @@ export default function ServiceOrderScreen() {
             const res = await fetch(`${apiHost}/service_order.php`, { method: "POST", body: fd });
             const json = await res.json();
             if (json.status === "success") {
-                Swal.fire("¡Orden Creada!", `Folio: ${json.id_orden}`, "success");
+                Swal.fire("Orden creada", `Folio: ${json.id_orden}`, "success");
                 navigate('/admin-service-order');
             } else {
                 throw new Error(json.message);
             }
         } catch (e) {
-            Swal.fire("Error", e.message, "error");
+            Swal.fire('No se pudo completar la operación', e.message, "error");
         } finally {
             setSaving(false);
         }
@@ -155,8 +155,7 @@ export default function ServiceOrderScreen() {
         <Container maxWidth={false} disableGutters sx={{ pb: 4 }}>
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
-                    <Typography variant="h4" fontWeight={650} color="text.primary">Nueva Orden de Servicio</Typography>
-                    <Typography variant="body2" color="text.secondary">Registro inicial de mantenimiento</Typography>
+                    <Typography variant="h4" fontWeight={650} color="text.primary">Nueva orden de servicio</Typography>
                 </Box>
                 <Button variant="outlined" color="inherit" onClick={() => navigate('/admin-service-order')}>
                     Cancelar
@@ -167,7 +166,7 @@ export default function ServiceOrderScreen() {
                 <Grid size={{ xs: 12, lg: 8 }}>
                     
                     <Paper sx={{ p: 3, mb: 3, borderRadius: 2 }} variant="outlined">
-                        <Typography variant="h6" gutterBottom fontWeight={600} color="text.primary">Datos Generales</Typography>
+                        <Typography variant="h6" gutterBottom fontWeight={600} color="text.primary">Datos generales</Typography>
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography variant="caption" component="span" sx={{ display: 'block', mb: 0.75, fontWeight: 550, color: 'var(--fg-muted)' }}>Camión</Typography>
@@ -175,7 +174,7 @@ export default function ServiceOrderScreen() {
                                     options={truckOptions} 
                                     value={selectedTruck} 
                                     onChange={setSelectedTruck} 
-                                    placeholder="Seleccionar..." 
+                                    placeholder="Seleccionar…" 
                                     styles={customSelectStyles}
                                 />
                             </Grid>
@@ -202,13 +201,13 @@ export default function ServiceOrderScreen() {
 
                     <Paper sx={{ p: 3, borderRadius: 2 }} variant="outlined">
                         <Typography variant="h6" fontWeight={600} gutterBottom color="text.primary">
-                            Agregar Servicio
+                            Agregar servicio
                         </Typography>
                         
                         <Grid container spacing={2} sx={{ mt: 0 }} alignItems="end">
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <TextField 
-                                    select label="Tipo Mantenimiento" fullWidth 
+                                    select label="Tipo mantenimiento" fullWidth 
                                     value={tipoMantenimiento} onChange={e => setTipoMantenimiento(e.target.value)}
                                 >
                                     <MenuItem value="Correctivo">Correctivo</MenuItem>
@@ -228,21 +227,21 @@ export default function ServiceOrderScreen() {
 
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <TextField 
-                                    label="Costo Mano Obra" type="number" fullWidth 
+                                    label="Costo mano obra" type="number" fullWidth 
                                     value={costoMO} onChange={e => setCostoMO(e.target.value)}
                                     InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }} 
                                 />
                             </Grid>
 
                             <Grid size={{ xs: 12 }}>
-                                <Typography variant="caption" component="span" sx={{ display: 'block', mb: 0.75, fontWeight: 550, color: 'var(--fg-muted)' }}>Tipo de Reparación</Typography>
+                                <Typography variant="caption" component="span" sx={{ display: 'block', mb: 0.75, fontWeight: 550, color: 'var(--fg-muted)' }}>Tipo de reparación</Typography>
                                 <CreatableSelect
                                     isClearable
                                     options={repairTypes}
                                     value={tipoReparacion}
                                     onChange={setTipoReparacion}
                                     onCreateOption={handleCreateRepair}
-                                    placeholder="Selecciona o escribe para crear..."
+                                    placeholder="Selecciona o escribe una nueva"
                                     styles={customSelectStyles}
                                 />
                             </Grid>
@@ -252,7 +251,7 @@ export default function ServiceOrderScreen() {
 
                         <FormControlLabel
                             control={<Switch checked={usarItems} onChange={e => setUsarItems(e.target.checked)} />}
-                            label={<Typography fontWeight={600}>Agregar Refacciones</Typography>}
+                            label={<Typography fontWeight={600}>Agregar refacciones</Typography>}
                         />
 
                         {usarItems && (
@@ -264,7 +263,7 @@ export default function ServiceOrderScreen() {
                                             options={invOptions} 
                                             value={itemSeleccionado} 
                                             onChange={setItemSeleccionado} 
-                                            placeholder="Buscar en inventario..." 
+                                            placeholder="Buscar en inventario…" 
                                             isLoading={itemsLoading}
                                             styles={customSelectStyles}
                                         />
@@ -320,7 +319,7 @@ export default function ServiceOrderScreen() {
                                 startIcon={<AddCircleIcon />} 
                                 onClick={agregarServicio}
                             >
-                                Agregar a la Orden
+                                Agregar a la orden
                             </Button>
                         </Box>
                     </Paper>
@@ -328,7 +327,7 @@ export default function ServiceOrderScreen() {
 
                 <Grid size={{ xs: 12, lg: 4 }}>
                     <Paper sx={{ p: 3, borderRadius: 2, position: 'sticky', top: 20 }} variant="outlined">
-                        <Typography variant="h6" fontWeight={650} gutterBottom>Detalle de Orden</Typography>
+                        <Typography variant="h6" fontWeight={650} gutterBottom>Detalle de orden</Typography>
 
                         <Box sx={{ maxHeight: '60vh', overflowY: 'auto', pr: 1 }}>
                             {services.length === 0 ? (
@@ -357,7 +356,7 @@ export default function ServiceOrderScreen() {
                                             </Typography>
                                             
                                             <Stack direction="row" justifyContent="space-between" mt={1}>
-                                                <Typography variant="caption">Mano de Obra:</Typography>
+                                                <Typography variant="caption">Mano de obra:</Typography>
                                                 <Typography variant="caption" fontWeight={600}>{money(s.costo_mano_obra)}</Typography>
                                             </Stack>
                                             
@@ -391,7 +390,7 @@ export default function ServiceOrderScreen() {
                             onClick={enviarOrden}
                             startIcon={saving ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />}
                         >
-                            {saving ? "Guardando..." : "Guardar Orden"}
+                            {saving ? "Guardando…" : "Guardar orden"}
                         </Button>
                     </Paper>
                 </Grid>

@@ -4,7 +4,7 @@ import {
     TextField, Button, Grid, Typography, Divider, Box, Chip, Paper, Autocomplete
 } from '@/components/ui/piezas';
 import { PictureAsPdf as PictureAsPdfIcon, Save as SaveIcon, ArrowBack as ArrowBackIcon } from './ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import InvoicePreview from './InvoicePreview';
 import { invalidarCatalogo } from '../utils/catalogos';
 
@@ -167,9 +167,9 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
             });
 
             onClose();
-            await Swal.fire('Éxito', 'Invoice generado y guardado correctamente.', 'success');
+            await Swal.fire('Invoice generado', '', 'success');
         } catch (e) {
-            Swal.fire('Error', e.message, 'error');
+            Swal.fire('No se pudo completar la operación', e.message, 'error');
         } finally {
             setSaving(false);
         }
@@ -179,7 +179,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
         <Dialog open={isOpen} onClose={onClose} maxWidth="md" fullWidth>
             <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="h6" fontWeight="bold">
-                    {viewMode === 'form' ? `Datos del Invoice - Etapa ${stageData?.stage_number}` : 'Vista Previa del Documento'}
+                    {viewMode === 'form' ? `Datos del invoice - etapa ${stageData?.stage_number}` : 'Vista previa del documento'}
                 </Typography>
                 {tripData?.trip_number && <Chip size="small" label={`Viaje #${tripData.trip_number}`} />}
             </DialogTitle>
@@ -193,7 +193,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                             <Paper elevation={0} sx={{ p: 2, border: '1px solid #e2e8f0' }}>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
-                                        <TextField fullWidth size="small" label="Número de Invoice" name="pdf_number" value={invoiceForm.pdf_number} onChange={handleChange} />
+                                        <TextField fullWidth size="small" label="Número de invoice" name="pdf_number" value={invoiceForm.pdf_number} onChange={handleChange} />
                                     </Grid>
                                     <Grid size={{ xs: 12, sm: 6 }}>
                                         <TextField fullWidth size="small" label="Fecha" name="save_date" value={invoiceForm.save_date} onChange={handleChange} />
@@ -226,9 +226,9 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                                                 <TextField
                                                     {...params}
                                                     size="small"
-                                                    label="Nombre del Cliente"
-                                                    placeholder="Escribe o elige una empresa ya conocida..."
-                                                    helperText="Si la empresa no está en la lista, escríbela y guárdala junto con la dirección; la próxima vez se autocompleta."
+                                                    label="Nombre del cliente"
+                                                    placeholder="Selecciona o escribe una empresa"
+                                                    helperText="Las empresas nuevas se guardan con su dirección para uso posterior."
                                                 />
                                             )}
                                         />
@@ -269,13 +269,13 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                                         <TextField
                                             fullWidth
                                             size="small"
-                                            label="Descripción (Ruta)"
+                                            label="Descripción (ruta)"
                                             name="description"
                                             value={invoiceForm.description}
                                             onChange={handleChange}
                                             multiline
                                             minRows={2}
-                                            helperText="Una parada por línea (Origen -> Parada 1 -> ... -> Destino). Se genera automático si la etapa tiene paradas adicionales."
+                                            helperText="Una parada por línea. Se genera automáticamente si la etapa tiene paradas adicionales."
                                         />
                                     </Grid>
                                     <Grid size={{ xs: 12, sm: 4 }}>
@@ -301,16 +301,16 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                     <>
                         <Button onClick={onClose} color="inherit" sx={{ fontWeight: 600 }}>Cancelar</Button>
                         <Button variant="contained" color="primary" startIcon={<PictureAsPdfIcon />} onClick={() => setViewMode('preview')} sx={{ fontWeight: 700, px: 3 }}>
-                            Ver Preview del Invoice
+                            Vista previa del invoice
                         </Button>
                     </>
                 ) : (
                     <>
                         <Button onClick={() => setViewMode('form')} color="inherit" startIcon={<ArrowBackIcon />} sx={{ fontWeight: 600 }}>
-                            Regresar a Editar
+                            Regresar a editar
                         </Button>
                         <Button variant="contained" color="success" startIcon={<SaveIcon />} onClick={handleSave} sx={{ fontWeight: 700, px: 3 }} disabled={!isFormValid || saving}>
-                            {saving ? 'Guardando...' : 'Generar y Guardar Invoice'}
+                            {saving ? 'Guardando…' : 'Generar invoice'}
                         </Button>
                     </>
                 )}

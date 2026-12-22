@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Grid, TextField, InputAdornment } from '@/components/ui/piezas';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { CargandoEditor, EditorShell, EvidenciasEditables, ResumenRegistro, TarjetaEditor } from '../../components/EditorRegistro';
 import { textoDeCambios } from '../../utils/evidencias';
 import { TIPO_EVIDENCIA, aplicarCambiosDeEvidencia } from '../../services/evidencias';
@@ -56,7 +56,7 @@ const GastoEditor = () => {
       const montoNum = Number(formData.monto);
 
       if (!Number.isFinite(montoNum) || montoNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Monto inválido", text: "Debe ser un número mayor a 0." });
+        Swal.fire({ icon: "warning", title: "Monto inválido", text: "Ingresa un número mayor a 0." });
         return;
       }
 
@@ -84,7 +84,7 @@ const GastoEditor = () => {
             await Swal.fire({
               icon: "warning",
               title: "Datos guardados, evidencia incompleta",
-              text: `Los datos del gasto se guardaron, pero hubo un problema con ${textoDeCambios(plan)}: ${errorEvidencia.message} Revisa la evidencia que quedó.`,
+              text: `Los datos se guardaron, pero no se pudo procesar ${textoDeCambios(plan)}: ${errorEvidencia.message} Verifica la evidencia.`,
             });
             evidencias.reiniciar();
             fetchRegisters();
@@ -93,8 +93,7 @@ const GastoEditor = () => {
         }
         await Swal.fire({
             icon: "success",
-            title: "¡Éxito!",
-            text: "Cambios realizados con éxito.",
+            title: "Cambios guardados",
             timer: 1500,
             showConfirmButton: false
         });
@@ -105,7 +104,7 @@ const GastoEditor = () => {
       
     } catch (error) {
       console.error("Error al enviar los datos:", error);
-      Swal.fire("Error", "Error al conectar con el servidor", "error");
+      Swal.fire('No se pudo conectar con el servidor', '', "error");
     }
   };
 
@@ -116,9 +115,9 @@ const GastoEditor = () => {
       text: 'Esta acción no se puede deshacer.',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#d32f2f',
+      confirmButtonColor: '#c62828',
       cancelButtonColor: 'var(--accion)',
-      confirmButtonText: 'Sí, eliminar',
+      confirmButtonText: 'Eliminar',
       cancelButtonText: 'Cancelar',
     });
 
@@ -136,7 +135,7 @@ const GastoEditor = () => {
       Swal.close();
 
       if (data.status === 'success') {
-        await Swal.fire({ icon: 'success', title: 'Eliminado', text: 'Registro eliminado correctamente.', timer: 1500, showConfirmButton: false });
+        await Swal.fire({ icon: 'success', title: "Registro eliminado", timer: 1500, showConfirmButton: false });
         if (trip_id) {
           navigate(`/detalle-gastos/${trip_id}`);
         } else {
@@ -147,7 +146,7 @@ const GastoEditor = () => {
       }
     } catch (err) {
       Swal.close();
-      Swal.fire({ icon: 'error', title: 'Error', text: err?.message || 'Ocurrió un problema al eliminar.' });
+      Swal.fire({ icon: 'error', title: "No se pudo completar la operación", text: err?.message || 'No se pudo eliminar el registro.' });
     }
   };
 
@@ -225,8 +224,7 @@ const GastoEditor = () => {
   return (
     <EditorShell
       seccion="Gastos · Viajes"
-      titulo="Expense Log Editor"
-      descripcion="Corrige el tipo y el monto de este gasto. A la derecha puedes quitar, reemplazar o agregar tickets."
+      titulo="Editar gasto de viaje"
       onCancelar={cancelar}
       onEliminar={eliminar}
       onGuardar={actualizar}
@@ -250,7 +248,7 @@ const GastoEditor = () => {
                   label="Expense Type"
                   value={formData.tipo_gasto}
                   onChange={(e) => handleInputChange('tipo_gasto', e.target.value)}
-                  placeholder="e.g. Comida, Peaje"
+                  placeholder="Ej. Comida, Peaje"
                 />
               </Grid>
               <Grid size={12}>

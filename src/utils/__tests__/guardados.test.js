@@ -22,7 +22,7 @@ describe('comprobarGuardado', () => {
 
   it('falla con un error 500 vacío y con una respuesta ilegible', async () => {
     await expect(comprobarGuardado(respuesta('', 500))).rejects.toThrow('500');
-    await expect(comprobarGuardado(respuesta('<b>Fatal error</b>'))).rejects.toThrow('no se entiende');
+    await expect(comprobarGuardado(respuesta('<b>Fatal error</b>'))).rejects.toThrow('no es válida');
   });
 });
 

@@ -21,7 +21,7 @@ const DocumentCard = ({ req, theme, val, onEdit }) => {
                     <Typography variant="body2" fontWeight={600} color={val?.valor_texto ? "var(--fg-2)" : "var(--fg-subtle)"} noWrap sx={{ flexGrow: 1, mr: 1 }}>
                         {val?.valor_texto || 'No registrado'}
                     </Typography>
-                    <Tooltip title="Editar Valor">
+                    <Tooltip title="Editar valor">
                         <IconButton size="small" onClick={onEdit} sx={{ color: 'var(--blue-500)', bgcolor: 'var(--blue-50)', '&:hover': { bgcolor: 'var(--blue-100)' } }}>
                             <EditOutlinedIcon fontSize="small" />
                         </IconButton>
@@ -48,7 +48,7 @@ const DocumentCard = ({ req, theme, val, onEdit }) => {
             </Stack>
 
             <Button fullWidth variant="outlined" onClick={onEdit} startIcon={<EditOutlinedIcon />} sx={{ mt: 'auto', borderRadius: 2, textTransform: 'none', fontWeight: 600, color: 'var(--fg-muted)', borderColor: 'var(--line-strong)', '&:hover': { bgcolor: 'var(--surface-2)', borderColor: 'var(--line-strong)' } }}>
-                Gestionar Archivo
+                Gestionar archivo
             </Button>
         </Paper>
     );

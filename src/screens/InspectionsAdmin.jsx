@@ -72,12 +72,9 @@ const InspectionsAdmin = ({ embedded = false }) => {
                     <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Inspecciones
                     </Typography>
-                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                        Registro y control de inspecciones operativas.
-                    </Typography>
                 </Box>
                 <Button variant="contained" startIcon={<AddIcon />} onClick={() => handleOpenModal()} sx={DARK_BTN_SX}>
-                    Agregar Inspección
+                    Agregar inspección
                 </Button>
             </Stack>
 
@@ -88,8 +85,8 @@ const InspectionsAdmin = ({ embedded = false }) => {
                             <TableCell sx={HEADER_CELL_SX}>Folio</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Camión</TableCell>
-                            <TableCell sx={HEADER_CELL_SX}>Viaje Asociado</TableCell>
-                            <TableCell sx={HEADER_CELL_SX}>Tipo de Violación</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Viaje asociado</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Tipo de violación</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Descripción</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Multa IMA</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Multa Driver</TableCell>
@@ -110,9 +107,6 @@ const InspectionsAdmin = ({ embedded = false }) => {
                                 <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
                                         No hay inspecciones registradas.
-                                    </Typography>
-                                    <Typography variant="caption" color="var(--fg-subtle)">
-                                        Agrega la primera con el botón de arriba.
                                     </Typography>
                                 </TableCell>
                             </TableRow>

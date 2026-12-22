@@ -72,7 +72,7 @@ const ResiduosTrips = () => {
   return (
     <Paper sx={{ m: 2, p: 2 }}>
       <Box sx={{ display: 'flex', gap: 1, justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h4">Residuo Trips</Typography>
+        <Typography variant="h4">Residuos de viajes</Typography>
         <Box sx={{ display: 'flex', gap: 1 }}>
           <TextField
             size="small"

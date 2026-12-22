@@ -265,11 +265,11 @@ export default function ReporteTotalModal({ open, onClose }) {
                     <Box sx={{ bgcolor: COLOR_HEADER, textAlign: 'center', py: 0.75 }}>
                         <Typography fontWeight={600} fontSize="0.95rem">IMA Express</Typography>
                         <Typography fontWeight={600} fontSize="0.9rem">
-                            Estado de Resultados del {fechaLarga(consultado.desde)} al {fechaLarga(consultado.hasta)}
+                            Estado de resultados del {fechaLarga(consultado.desde)} al {fechaLarga(consultado.hasta)}
                         </Typography>
                     </Box>
                     <Box sx={{ bgcolor: COLOR_FILA_A, textAlign: 'center', py: 0.25, borderTop: '1px solid #fff' }}>
-                        <Typography fontSize="0.85rem">Estado de Resultados Analítico</Typography>
+                        <Typography fontSize="0.85rem">Estado de resultados analítico</Typography>
                     </Box>
 
                     <Table size="small">
@@ -277,18 +277,18 @@ export default function ReporteTotalModal({ open, onClose }) {
                             <Separador />
 
                             {/* Ventas */}
-                            <Fila concepto="Ventas Totales" total={reporte.ventas_totales} bold />
+                            <Fila concepto="Ventas totales" total={reporte.ventas_totales} bold />
 
                             <Separador />
 
                             {/* Gastos de operación */}
-                            <Fila concepto="Gastos de Operación" bold zebra />
+                            <Fila concepto="Gastos de operación" bold zebra />
                             {renderGastos(reporte.gastos_operacion, totalGastosOperacion)}
 
                             <Separador />
 
                             {/* Gastos de administración */}
-                            <Fila concepto="Gastos de Administración" bold zebra />
+                            <Fila concepto="Gastos de administración" bold zebra />
                             {renderAdministracion()}
 
                             <Separador />

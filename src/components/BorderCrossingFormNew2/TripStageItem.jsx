@@ -15,7 +15,7 @@ const TripStageItem = (props) => {
             <Box sx={{ bgcolor: isEmpty ? 'var(--surface-4)' : 'var(--c-fff3e0)', px: 2, py: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Stack direction="row" spacing={1} alignItems="center">
                     <Chip label={`#${index + 1}`} size="small" sx={{ bgcolor: isEmpty ? 'var(--fg-subtle)' : '#ff9800', color: 'white', fontWeight: 650 }} />
-                    <Typography variant="subtitle1" fontWeight={600}>{isEmpty ? 'Etapa Vacía' : 'Cruce Fronterizo'}</Typography>
+                    <Typography variant="subtitle1" fontWeight={600}>{isEmpty ? 'Etapa vacía' : 'Cruce fronterizo'}</Typography>
                 </Stack>
                 <Box>
                     {!isEmpty && <Button size="small" startIcon={<AddCircleOutlineIcon />} onClick={() => addStop(index)} sx={{ mr: 1 }}>Parada</Button>}

@@ -33,7 +33,7 @@ describe('motivoParaNoDarDeBaja', () => {
   });
 
   it('no deja a quien no es Admin', () => {
-    expect(motivoParaNoDarDeBaja({ id: '19', tipo_usuario: 'Administrativo' }, israel, todos)).toMatch(/Solo un Admin/);
+    expect(motivoParaNoDarDeBaja({ id: '19', tipo_usuario: 'Administrativo' }, israel, todos)).toMatch(/Solo un administrador/);
   });
 
   it('no deja darse de baja a sí mismo', () => {
@@ -46,7 +46,7 @@ describe('motivoParaNoDarDeBaja', () => {
   });
 
   it('avisa si ya estaba dado de baja', () => {
-    expect(motivoParaNoDarDeBaja(sesionRichard, { ...mia, active: '0' }, todos)).toMatch(/ya estaba/);
+    expect(motivoParaNoDarDeBaja(sesionRichard, { ...mia, active: '0' }, todos)).toMatch(/ya está dado de baja/);
   });
 });
 
@@ -54,7 +54,7 @@ describe('motivoParaNoReactivar', () => {
   it('solo un Admin reactiva y solo cuentas dadas de baja', () => {
     expect(motivoParaNoReactivar(sesionRichard, { ...mia, active: '0' })).toBeNull();
     expect(motivoParaNoReactivar(sesionRichard, mia)).toMatch(/ya está activo/);
-    expect(motivoParaNoReactivar({ id: '19', tipo_usuario: 'Administrativo' }, { ...mia, active: '0' })).toMatch(/Solo un Admin/);
+    expect(motivoParaNoReactivar({ id: '19', tipo_usuario: 'Administrativo' }, { ...mia, active: '0' })).toMatch(/Solo un administrador/);
   });
 });
 

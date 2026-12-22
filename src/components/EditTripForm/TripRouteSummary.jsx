@@ -58,7 +58,7 @@ const TripRouteSummary = ({ tripId, apiHost }) => {
                 fd.append('trip_id', tripId);
                 const res = await fetch(`${apiHost}/new_trips.php`, { method: 'POST', body: fd });
                 const result = await res.json();
-                if (!res.ok || result.status !== 'success') throw new Error(result.message || 'Error al obtener la ruta');
+                if (!res.ok || result.status !== 'success') throw new Error(result.message || 'No se pudo cargar la ruta');
                 if (!cancelado) setData(result);
             } catch (err) {
                 if (!cancelado) setError(err.message);
@@ -79,7 +79,7 @@ const TripRouteSummary = ({ tripId, apiHost }) => {
             return (
                 <Stack direction="row" spacing={2} alignItems="center" sx={{ py: 3 }}>
                     <CircularProgress size={24} />
-                    <Typography color="text.secondary">Consultando la ruta en Wialon. La primera vez puede tardar hasta un minuto…</Typography>
+                    <Typography color="text.secondary">Consultando la ruta en Wialon. Puede tardar hasta un minuto…</Typography>
                 </Stack>
             );
         }

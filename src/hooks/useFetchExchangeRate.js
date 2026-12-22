@@ -1,6 +1,6 @@
 // src/hooks/useFetchExchangeRate.js
 import { useState, useCallback } from "react";
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 
 // Endpoint Correcto para cotizaciones USD/MXN
 const DOLAR_API_URL = "https://mx.dolarapi.com/v1/cotizaciones/usd";
@@ -51,7 +51,7 @@ const useFetchExchangeRate = () => {
         toast: true,
         position: "top-end",
         icon: "error",
-        title: "No se pudo obtener la tasa. Escríbela a mano.",
+        title: "No se pudo obtener el tipo de cambio. Captúralo manualmente.",
         showConfirmButton: false,
         timer: 4000,
       });

@@ -7,7 +7,7 @@ import {
   Close as CloseIcon, CloudUpload as CloudUploadIcon, PictureAsPdf as PictureAsPdfIcon, Edit as EditIcon,
   Delete as DeleteIcon,
 } from './ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import FieldLabel from './Gastos/FieldLabel';
 import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
@@ -105,7 +105,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
     const handleFileChange = (e) => {
         const selectedFiles = Array.from(e.target.files);
         if (selectedFiles.length > 3) {
-            Swal.fire('Atención', 'Solo puedes subir un máximo de 3 documentos PDF.', 'warning');
+            Swal.fire('Solo puedes subir un máximo de 3 documentos PDF', '', 'warning');
             return;
         }
         const validFiles = selectedFiles.filter(f => f.type === 'application/pdf');
@@ -127,9 +127,9 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             html: `Se eliminará <b>${doc.file_name || 'este documento'}</b> de forma permanente.`,
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Sí, eliminar',
+            confirmButtonText: 'Eliminar',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#d32f2f'
+            confirmButtonColor: '#c62828'
         });
         if (!confirm.isConfirmed) return;
 
@@ -152,7 +152,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             onDocumentsChanged?.();
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Documento eliminado', showConfirmButton: false, timer: 2000 });
         } catch (err) {
-            Swal.fire('Error', err.message || 'Problema de conexión.', 'error');
+            Swal.fire('No se pudo completar la operación', err.message || 'No se pudo conectar con el servidor.', 'error');
         } finally {
             setDeletingDocId(null);
         }
@@ -160,7 +160,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
     const handleSubmit = async () => {
         if (!formData.truck_id || !formData.operador || !formData.fallo || !formData.tipo_reparacion) {
-            Swal.fire('Error', 'Por favor llena los campos obligatorios.', 'error');
+            Swal.fire('Completa los campos obligatorios', '', 'error');
             return;
         }
 
@@ -173,13 +173,13 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             const res = await fetch(`${apiHost}/roadside_repairs.php`, { method: 'POST', body: fd });
             const data = await res.json();
             if (data.status === 'success') {
-                Swal.fire('¡Guardado!', 'La reparación ha sido registrada.', 'success');
+                Swal.fire('Reparación registrada', '', 'success');
                 onSuccess();
             } else {
-                Swal.fire('Error', data.message, 'error');
+                Swal.fire('No se pudo completar la operación', data.message, 'error');
             }
         } catch (err) {
-            Swal.fire('Error', 'Problema de conexión.', 'error');
+            Swal.fire('No se pudo conectar con el servidor', '', 'error');
         }
     };
 
@@ -194,10 +194,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             Safety · Reparaciones
                         </Typography>
                         <Typography variant="h5" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
-                            {editData ? 'Editar Reparación' : 'Nueva Reparación en Carretera'}
-                        </Typography>
-                        <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                            Registra la unidad, la falla y los comprobantes del gasto.
+                            {editData ? 'Editar reparación' : 'Nueva reparación en carretera'}
                         </Typography>
                     </Box>
                     <Stack direction="row" alignItems="center" spacing={1}>
@@ -217,7 +214,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 </Stack>
                 {(!formData.trip_id || editingTrip) && (
                   <Box sx={{ maxWidth: 320, mt: 1 }}>
-                    <FieldLabel>Viaje Asociado</FieldLabel>
+                    <FieldLabel>Viaje asociado</FieldLabel>
                     <Autocomplete
                         fullWidth
                         disabled={!!initialTrip}
@@ -239,7 +236,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             }
                         }}
                         loading={loadingTrips}
-                        noOptionsText="Ingresa el número exacto del viaje..."
+                        noOptionsText="Número de viaje"
                         renderInput={(params) => (
                             <TextField
                                 {...params}
@@ -269,10 +266,10 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
                     {/* SECCIÓN 1: UNIDAD */}
                     <Paper elevation={0} sx={CARD_SX}>
-                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos de la Unidad</Typography>
+                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos de la unidad</Typography>
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, sm: 6 }}>
-                                <FieldLabel>Unidad (Camión) *</FieldLabel>
+                                <FieldLabel>Unidad (camión) *</FieldLabel>
                                 <TextField
                                     select
                                     fullWidth
@@ -295,7 +292,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
                     {/* SECCIÓN 2: INCIDENTE */}
                     <Paper elevation={0} sx={CARD_SX}>
-                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Reporte de Falla</Typography>
+                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Reporte de falla</Typography>
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, sm: 4 }}>
                                 <FieldLabel>Ciudad</FieldLabel>
@@ -306,7 +303,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 <TextField fullWidth name="estado" placeholder="Estado/Provincia" value={formData.estado} onChange={handleChange} {...inputProps} />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 4 }}>
-                                <FieldLabel>Fecha del Suceso</FieldLabel>
+                                <FieldLabel>Fecha del suceso</FieldLabel>
                                 <TextField
                                     fullWidth
                                     type="date"
@@ -317,7 +314,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 7 }}>
-                                <FieldLabel>Fallo Reportado *</FieldLabel>
+                                <FieldLabel>Fallo reportado *</FieldLabel>
                                 <TextField fullWidth name="fallo" placeholder="Ej. Falla en sistema de frenos" value={formData.fallo} onChange={handleChange} {...inputProps} />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 5 }}>
@@ -332,23 +329,23 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                     SelectProps={{ sx: { minWidth: '200px' } }}
                                 >
                                     <MenuItem value="Operador">Operador</MenuItem>
-                                    <MenuItem value="Interno">Taller Interno</MenuItem>
+                                    <MenuItem value="Interno">Taller interno</MenuItem>
                                     <MenuItem value="Road Services">Road Services</MenuItem>
                                 </TextField>
                             </Grid>
                             <Grid size={{ xs: 12 }}>
                                 <FieldLabel>Comentarios</FieldLabel>
-                                <TextField fullWidth multiline rows={2} placeholder="Notas adicionales..." name="comentarios" value={formData.comentarios} onChange={handleChange} {...inputProps} helperText={`${formData.comentarios.length}/300`} />
+                                <TextField fullWidth multiline rows={2} placeholder="Notas adicionales…" name="comentarios" value={formData.comentarios} onChange={handleChange} {...inputProps} helperText={`${formData.comentarios.length}/300`} />
                             </Grid>
                         </Grid>
                     </Paper>
 
                     {/* SECCIÓN 3: COSTOS Y ARCHIVOS */}
                     <Paper elevation={0} sx={CARD_SX}>
-                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Administración y Comprobantes</Typography>
+                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Administración y comprobantes</Typography>
                         <Grid container spacing={2}>
                             <Grid size={{ xs: 12, sm: 6 }}>
-                                <FieldLabel>Mano de Obra</FieldLabel>
+                                <FieldLabel>Mano de obra</FieldLabel>
                                 <TextField fullWidth name="costo_reparacion" type="number" value={formData.costo_reparacion} onChange={handleChange} {...inputProps} InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }} />
                             </Grid>
                             <Grid size={{ xs: 12, sm: 6 }}>
@@ -363,7 +360,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                         DOCUMENTOS YA GUARDADOS
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                                        Da clic en el documento para abrirlo, o en el bote de basura para eliminarlo permanentemente.
+                                        Haz clic en un documento para abrirlo. La eliminación es permanente.
                                     </Typography>
                                     {/* El botón de borrar va FUERA del chip: dentro, el chip es un <a>
                                         y el clic abría el documento antes de mostrar la confirmación. */}
@@ -431,7 +428,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 }} component="label">
                                     <CloudUploadIcon sx={{ fontSize: 40, color: 'var(--marca-texto)', mb: 1 }} />
                                     <Typography variant="button" fontWeight={600} color="primary" sx={{ display: 'block', width: '100%' }}>
-                                        Seleccionar Invoices (PDF)
+                                        Seleccionar invoices (PDF)
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
                                         Máximo 3 archivos permitidos
@@ -463,7 +460,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             <DialogActions sx={DIALOG_ACTIONS_SX}>
                 <Button variant="outlined" onClick={onClose} sx={GHOST_BTN_SX}>Cancelar</Button>
                 <Button onClick={handleSubmit} variant="contained" sx={DARK_BTN_SX}>
-                    Guardar Registro
+                    Guardar registro
                 </Button>
             </DialogActions>
         </Dialog>

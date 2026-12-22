@@ -69,7 +69,7 @@ const Detalle = ({ id, onCerrar }) => {
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Dato etiqueta="Cuándo (hora de Monterrey)">{horaLocal(fila.fecha_utc)}</Dato>
-                  <Dato etiqueta="Quién">{nombreDeUsuario(fila) || 'Sin usuario: la app no lo mandó'}</Dato>
+                  <Dato etiqueta="Quién">{nombreDeUsuario(fila) || 'Usuario no registrado'}</Dato>
                   <Dato etiqueta="Desde">{textoDeApp(fila, 'App sin identificar')}{fila.ip ? ` · ${fila.ip}` : ''}</Dato>
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
@@ -109,7 +109,7 @@ const Detalle = ({ id, onCerrar }) => {
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Antes y después</Typography>
               {cambios.length === 0 ? (
                 <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 1 }}>
-                  Todavía no se registra el antes y el después de esta acción.
+                  Esta acción no registra valores anteriores.
                 </Typography>
               ) : (
                 <Stack spacing={1} sx={{ mt: 1 }}>
@@ -205,7 +205,7 @@ const Bitacora = () => {
   if (!puedeVer) {
     return (
       <Box sx={PAGE_SHELL_SX}>
-        <Alert severity="info">No tienes permiso para ver la bitácora. Pídele a un administrador que te active «Ver bitácora» en el Gestor de accesos.</Alert>
+        <Alert severity="info">No tienes permiso para ver la bitácora. Solicita a un administrador el permiso «Ver bitácora».</Alert>
       </Box>
     );
   }
@@ -217,7 +217,7 @@ const Bitacora = () => {
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Configuración · Auditoría</Typography>
           <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Bitácora</Typography>
           <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-            Quién hizo cada cambio y cuándo. Las horas están en hora de Monterrey.
+            Las horas corresponden a la zona horaria de Monterrey.
           </Typography>
         </Box>
         <BotonActualizar onActualizar={cargar} />

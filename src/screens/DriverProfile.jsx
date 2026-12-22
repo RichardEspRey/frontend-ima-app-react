@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom'; 
 import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress, Chip } from '@/components/ui/piezas'; 
 import { CloudUpload as CloudUploadIcon, OpenInNew as OpenInNewIcon } from '../components/ui/iconos';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -69,7 +69,7 @@ const DriverProfile = () => {
   };
 
   const handleSave = async () => {
-      if (!baseData.nombre) return Swal.fire('Error', 'El nombre es obligatorio', 'error');
+      if (!baseData.nombre) return Swal.fire('El nombre es obligatorio', '', 'error');
 
       setLoading(true);
       try {
@@ -104,12 +104,12 @@ const DriverProfile = () => {
               }
           }
 
-          Swal.fire('¡Éxito!', 'Expediente guardado correctamente', 'success').then(() => {
+          Swal.fire('Expediente guardado', '', 'success').then(() => {
               navigate('/admin-drivers');
           });
 
       } catch (err) {
-          Swal.fire('Error', err.message, 'error');
+          Swal.fire('No se pudo completar la operación', err.message, 'error');
       } finally {
           setLoading(false);
       }
@@ -129,14 +129,14 @@ const DriverProfile = () => {
               <Typography variant="subtitle2" fontWeight={600} color="var(--fg-2)" mb={1}>{req.label}</Typography>
               
               {req.tipo === 'text' ? (
-                  <TextField fullWidth size="small" placeholder="Ingresar valor..." value={doc.valor_texto || ''} onChange={e => handleDocChange(req.key_name, 'valor_texto', e.target.value)} />
+                  <TextField fullWidth size="small" placeholder="Ingresar valor…" value={doc.valor_texto || ''} onChange={e => handleDocChange(req.key_name, 'valor_texto', e.target.value)} />
               ) : (
                   <>
                       {doc.currentUrl && !doc.file && (
                           <Chip icon={<OpenInNewIcon />} label="Ver Actual" component="a" href={`${apiHost}/${doc.currentUrl}`} target="_blank" clickable color="primary" variant="outlined" sx={{ mb: 1, mr: 1 }} />
                       )}
                       <Button variant="outlined" component="label" startIcon={<CloudUploadIcon />} size="small" sx={{ mb: 1 }}>
-                          {doc.file ? doc.file.name : 'Subir Archivo'}
+                          {doc.file ? doc.file.name : 'Subir archivo'}
                           <input type="file" hidden onChange={e => handleDocChange(req.key_name, 'file', e.target.files[0])} />
                       </Button>
                   </>
@@ -155,17 +155,17 @@ const DriverProfile = () => {
             <Typography variant="h4" fontWeight={650}>{isEditing ? `Editar Chofer: ${baseData.nombre}` : 'Nuevo Chofer'}</Typography>
             <Stack direction="row" spacing={2}>
                 <Button variant="outlined" onClick={() => navigate(-1)}>Cancelar</Button>
-                <Button variant="contained" disableElevation sx={{ bgcolor: 'var(--accion)' }} onClick={handleSave}>Guardar Expediente</Button>
+                <Button variant="contained" disableElevation sx={{ bgcolor: 'var(--accion)' }} onClick={handleSave}>Guardar expediente</Button>
             </Stack>
         </Stack>
 
         <Grid container spacing={4}>
             {/* COLUMNA 1: Datos Base (Duros) */}
             <Grid size={{ xs: 12, md: 4 }}>
-                <Typography variant="h6" fontWeight={600} borderBottom="2px solid var(--marca-texto)" pb={1} mb={3}>1. Datos Base</Typography>
-                <TextField label="Nombre Completo" fullWidth size="small" sx={{ mb: 2 }} value={baseData.nombre} onChange={e => handleBaseChange('nombre', e.target.value)} />
-                <TextField type="date" label="Fecha Ingreso" fullWidth size="small" InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} value={baseData.fecha_ingreso} onChange={e => handleBaseChange('fecha_ingreso', e.target.value)} />
-                <TextField type="date" label="Fecha Nacimiento" fullWidth size="small" InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} value={baseData.fecha_nacimiento} onChange={e => handleBaseChange('fecha_nacimiento', e.target.value)} />
+                <Typography variant="h6" fontWeight={600} borderBottom="2px solid var(--marca-texto)" pb={1} mb={3}>1. Datos base</Typography>
+                <TextField label="Nombre completo" fullWidth size="small" sx={{ mb: 2 }} value={baseData.nombre} onChange={e => handleBaseChange('nombre', e.target.value)} />
+                <TextField type="date" label="Fecha ingreso" fullWidth size="small" InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} value={baseData.fecha_ingreso} onChange={e => handleBaseChange('fecha_ingreso', e.target.value)} />
+                <TextField type="date" label="Fecha nacimiento" fullWidth size="small" InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} value={baseData.fecha_nacimiento} onChange={e => handleBaseChange('fecha_nacimiento', e.target.value)} />
                 <TextField label="CURP" fullWidth size="small" sx={{ mb: 2 }} value={baseData.curp} onChange={e => handleBaseChange('curp', e.target.value)} />
                 <TextField label="RFC" fullWidth size="small" sx={{ mb: 2 }} value={baseData.rfc} onChange={e => handleBaseChange('rfc', e.target.value)} />
                 <TextField label="Teléfono MEX" fullWidth size="small" sx={{ mb: 2 }} value={baseData.phone_mex} onChange={e => handleBaseChange('phone_mex', e.target.value)} />
@@ -181,7 +181,7 @@ const DriverProfile = () => {
 
             {/* COLUMNA 3: Dinámicos Viaje */}
             <Grid size={{ xs: 12, md: 4 }}>
-                <Typography variant="h6" fontWeight={600} borderBottom="2px solid var(--emerald-500)" pb={1} mb={3}>3. Documentos de Viaje</Typography>
+                <Typography variant="h6" fontWeight={600} borderBottom="2px solid var(--emerald-500)" pb={1} mb={3}>3. Documentos de viaje</Typography>
                 {reqsViaje.map(renderDynamicField)}
             </Grid>
         </Grid>

@@ -302,10 +302,7 @@ const AdminGastos = () => {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
-            Expense Manager
-          </Typography>
-          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-            Control y administración general de gastos por país, tipo y categoría.
+            Administrador de gastos
           </Typography>
         </Box>
 
@@ -322,10 +319,10 @@ const AdminGastos = () => {
               fontWeight: 600, textTransform: 'none', borderRadius: 2, 
             }}
           >
-            Gráfica de Gastos
+            Gráfica de gastos
           </Button>
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => setIsModalOpen(true)} sx={DARK_BTN_SX}>
-            Nuevo Gasto
+            Nuevo gasto
           </Button>
         </Stack>
       </Stack>
@@ -353,7 +350,7 @@ const AdminGastos = () => {
           <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} sx={{ mb: 1 }}>
             <Box>
               <Typography variant="h6" fontWeight={600} color="var(--fg)" sx={{ lineHeight: 1.3 }}>
-                Gastos por Tipo (Acumulativo Mensual)
+                Gastos por tipo (acumulativo mensual)
               </Typography>
               <Typography variant="body2" color="var(--fg-subtle)">
                 Últimos 12 meses · Total por mes dividido por Expense Type, en {chartCountry === 'MX' ? 'pesos mexicanos' : 'dólares'}
@@ -434,7 +431,7 @@ const AdminGastos = () => {
                 value={filterSubcategory} onChange={(e) => handleFilterChange('filterSubcategory', e.target.value)}
                 helperText={filterCategory !== 'All' && !haySubcategorias ? `"${filterCategory}" no tiene subcategorías` : undefined}
               >
-                <MenuItem value="All">{filterCategory === 'All' ? 'Elige una categoría primero' : 'Todas'}</MenuItem>
+                <MenuItem value="All">{filterCategory === 'All' ? 'Selecciona una categoría' : 'Todas'}</MenuItem>
                 {uniqueSubcategories.map((sub) => <MenuItem key={sub} value={sub}>{sub}</MenuItem>)}
               </TextField>
             </Grid>

@@ -24,7 +24,7 @@ const BorderCrossingStage = ({
                     value={companyOptions.find(c => c.value === etapa.company_id) || null}
                     onChange={(selected) => handleEtapaChange(index, 'company_id', selected ? selected.value : '')}
                     onCreateOption={(inputValue) => handleCreateCompany(inputValue, index)}
-                    options={companyOptions} placeholder="Seleccionar o Crear Compañía"
+                    options={companyOptions} placeholder="Seleccionar o crear compañía"
                     isLoading={loadingStates.companies || loadingStates.creatingCompany}
                     formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`}
                 />
@@ -55,10 +55,10 @@ const BorderCrossingStage = ({
                             renderInput={(params) => (
                                 <TextField 
                                     {...params} 
-                                    label="Ciudad Origen" 
+                                    label="Ciudad origen" 
                                     size="small" 
                                     fullWidth 
-                                    placeholder="Ej: Nuevo Laredo, Tamps"
+                                    placeholder="Ej. Nuevo Laredo, Tamps"
                                     onChange={(e) => updateStage(index, 'origin', e.target.value)}
                                 />
                             )}
@@ -73,7 +73,7 @@ const BorderCrossingStage = ({
                                 onChange={e => updateStage(index, 'zip_code_origin', e.target.value)} 
                             />
                             <TextField 
-                                label="Fecha de Salida" 
+                                label="Fecha de salida" 
                                 type="date" 
                                 InputLabelProps={{ shrink: true }} 
                                 size="small" 
@@ -100,7 +100,7 @@ const BorderCrossingStage = ({
                                 value={warehouseOptions.find(w => w.value === etapa.warehouse_destination_id) || null}
                                 onChange={(selected) => handleEtapaChange(index, 'warehouse_destination_id', selected ? selected.value : '')}
                                 onCreateOption={(inputValue) => handleCreateWarehouse(inputValue, index, 'warehouse_destination_id')}
-                                options={warehouseOptions} placeholder="Seleccionar o Crear Bodega Destino"
+                                options={warehouseOptions} placeholder="Seleccionar o crear bodega destino"
                                 isLoading={loadingStates.warehouses || loadingStates.creatingWarehouse}
                                 formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`}
                             />
@@ -111,8 +111,8 @@ const BorderCrossingStage = ({
                         </Stack>
                         
                         <Stack direction="row" spacing={1}>
-                            <TextField label="Fecha Entrega" type="date" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.delivery_date ? format(etapa.delivery_date, 'yyyy-MM-dd') : ''} onChange={e => updateStage(index, 'delivery_date', e.target.value ? new Date(e.target.value + 'T12:00:00') : null)} />
-                            <TextField label="Hora Entrega" type="time" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.time_of_delivery || ''} onChange={e => updateStage(index, 'time_of_delivery', e.target.value)} />
+                            <TextField label="Fecha entrega" type="date" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.delivery_date ? format(etapa.delivery_date, 'yyyy-MM-dd') : ''} onChange={e => updateStage(index, 'delivery_date', e.target.value ? new Date(e.target.value + 'T12:00:00') : null)} />
+                            <TextField label="Hora entrega" type="time" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.time_of_delivery || ''} onChange={e => updateStage(index, 'time_of_delivery', e.target.value)} />
                         </Stack>
 
                     </Stack>
@@ -125,7 +125,7 @@ const BorderCrossingStage = ({
             <Grid size={{ xs: 12 }}><Divider /></Grid>
             
             <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle2" fontWeight={600}>Documentación Aduanal</Typography>
+                <Typography variant="subtitle2" fontWeight={600}>Documentación aduanal</Typography>
                 <Grid container spacing={2} sx={{ mt: 1 }}>
                     {['doda', 'entry', 'manifiesto', 'bl', 'orden_retiro', 'DTOPS', 'avc', 'qr_manifesto'].map(docKey => (
                         <Grid size={{ xs: 6, sm: 4, md: 2 }} key={docKey}>

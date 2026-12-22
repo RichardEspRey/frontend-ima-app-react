@@ -26,7 +26,7 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
     setEnviando(true);
     try {
       await solicitarEliminacion(gasto.id_gasto, validado.motivo);
-      toast.success('Solicitud enviada. Quien revisa los gastos la verá en Solicitudes.');
+      toast.success('Solicitud enviada a revisión.');
       onEnviada?.(gasto.id_gasto);
       onClose();
     } catch (err) {
@@ -39,9 +39,9 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
   return (
     <Dialog open={Boolean(gasto)} onClose={enviando ? undefined : onClose} fullWidth maxWidth="sm" PaperProps={{ sx: DIALOG_PAPER_SX }}>
       <DialogTitle sx={DIALOG_TITLE_SX}>
-        <Typography variant="h6" fontWeight={650} color="var(--fg)">Solicitar eliminar el gasto #{gasto?.id_gasto}</Typography>
+        <Typography variant="h6" fontWeight={650} color="var(--fg)">Solicitar la eliminación del gasto #{gasto?.id_gasto}</Typography>
         <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-          El gasto no se borra todavía: quien revisa los gastos verá tu motivo y lo aprobará o rechazará. Te llegará un aviso con la respuesta.
+          La solicitud será revisada antes de eliminar el gasto. Recibirás un aviso con la resolución.
         </Typography>
       </DialogTitle>
       <DialogContent sx={DIALOG_CONTENT_SX}>
@@ -59,7 +59,7 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
         </Stack>
         <TextField
           id="motivo-eliminacion"
-          label="¿Por qué hay que eliminarlo?"
+          label="Motivo"
           placeholder="Ej. Está duplicado con el gasto #1701, se capturó dos veces."
           value={motivo}
           onChange={(e) => { setMotivo(e.target.value.slice(0, LARGO_MAXIMO_MOTIVO)); setError(''); }}

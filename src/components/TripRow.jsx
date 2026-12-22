@@ -17,7 +17,7 @@ import updateLocale from 'dayjs/plugin/updateLocale';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import { TripExpandedDetails } from './TripRow/TripExpandedDetails';
 import { StatusIndicator } from './TripStatusIndicator';
@@ -82,12 +82,12 @@ export const TripRow = ({
   const fichaConductor = isEnRutaTab && (
     <div className="flex flex-col gap-2">
       <FichaTooltip
-        titulo="Detalles del Conductor"
+        titulo="Detalles del conductor"
         datos={[['Nombre', trip.driver_nombre], ['Tel. MEX', trip.driver_phone_mex], ['Tel. USA', trip.driver_phone_usa]]}
       />
       {trip.driver_second_nombre && (
         <FichaTooltip
-          titulo="Segundo Conductor"
+          titulo="Segundo conductor"
           datos={[['Nombre', trip.driver_second_nombre], ['Tel. MEX', trip.driver_second_phone_mex], ['Tel. USA', trip.driver_second_phone_usa]]}
         />
       )}
@@ -96,7 +96,7 @@ export const TripRow = ({
 
   const fichaCamion = isEnRutaTab && (
     <FichaTooltip
-      titulo="Detalles del Camión"
+      titulo="Detalles del camión"
       datos={[['Unidad', trip.truck_unidad], ['VIN', trip.truck_vin], ['Placas (MEX)', trip.truck_placa_mex], ['Placas (USA)', trip.truck_placa_eua]]}
     />
   );
@@ -105,13 +105,13 @@ export const TripRow = ({
     <div className="flex flex-col gap-2">
       {trip.caja_id && (
         <FichaTooltip
-          titulo="Detalles del Tráiler"
+          titulo="Detalles del tráiler"
           datos={[['Tipo', 'Interno'], ['Número de caja', trip.caja_no_caja], ['Placas', trip.caja_placa], ['ID Interno', trip.caja_id]]}
         />
       )}
       {trip.caja_externa_id && (
         <FichaTooltip
-          titulo="Detalles del Tráiler"
+          titulo="Detalles del tráiler"
           datos={[['Tipo', 'Externo'], ['Número de caja', trip.caja_externa_no_caja], ['Placas', trip.caja_externa_placas]]}
         />
       )}
@@ -251,8 +251,8 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
                 <Button variant="discreto" size="icono-sm" aria-label={`Más acciones del viaje ${trip.trip_number}`}><DotsThreeVerticalIcon weight="bold" /></Button>
               </MenuDisparador>
               <MenuContenido>
-                <MenuOpcion icono={WrenchIcon} onSelect={() => onOpenRoadRepair && onOpenRoadRepair(trip)}>Reparación en Ruta</MenuOpcion>
-                <MenuOpcion icono={ClipboardTextIcon} onSelect={() => onOpenInspection && onOpenInspection(trip)}>Inspección Operativa</MenuOpcion>
+                <MenuOpcion icono={WrenchIcon} onSelect={() => onOpenRoadRepair && onOpenRoadRepair(trip)}>Reparación en ruta</MenuOpcion>
+                <MenuOpcion icono={ClipboardTextIcon} onSelect={() => onOpenInspection && onOpenInspection(trip)}>Inspección operativa</MenuOpcion>
                 {onHistorial && <MenuOpcion icono={ClockCounterClockwiseIcon} onSelect={() => onHistorial(trip)}>Historial</MenuOpcion>}
               </MenuContenido>
             </Menu>

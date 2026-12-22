@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LockIcon } from '@phosphor-icons/react/dist/csr/Lock';
 import { UserIcon } from '@phosphor-icons/react/dist/csr/User';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import fondo from '../../assets/images/hero.jpg';
 import logo from '../../assets/images/logo.png';
@@ -26,7 +26,7 @@ const Login = () => {
 
     if (!usermail || !password) {
       return Swal.fire({
-        icon: 'warning', title: 'Campos incompletos', text: 'Por favor, ingresa tu usuario y contraseña.',
+        icon: 'warning', title: 'Campos obligatorios', text: 'Ingresa tu usuario y contraseña.',
         confirmButtonColor: 'var(--accion)'
       });
     }
@@ -54,13 +54,13 @@ const Login = () => {
         navigate('/home');
       } else {
         Swal.fire({
-          icon: 'error', title: 'Acceso Denegado', text: data.message || 'Usuario o contraseña incorrectos.',
+          icon: 'error', title: 'Acceso denegado', text: data.message || 'Usuario o contraseña incorrectos.',
           confirmButtonColor: 'var(--accion)'
         });
       }
     } catch {
       Swal.fire({
-        icon: 'error', title: 'Error de Red', text: 'No se pudo conectar con el servidor. Revisa tu conexión.',
+        icon: 'error', title: 'No se pudo conectar con el servidor', text: 'No se pudo conectar con el servidor. Revisa tu conexión.',
         confirmButtonColor: 'var(--accion)'
       });
     }
@@ -78,8 +78,7 @@ const Login = () => {
           <img src={logo} alt="IMA Express" className="mb-12 h-16 object-contain dark:hidden" />
           <img src={logoBlanco} alt="IMA Express" className="mb-12 hidden h-16 object-contain dark:block" />
 
-          <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg">Bienvenido de nuevo</h1>
-          <p className="mt-1.5 text-base text-fg-muted">Ingresa tus credenciales para acceder a la plataforma.</p>
+          <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg">Iniciar sesión</h1>
 
           <form onSubmit={handleLogin} className="mt-8 flex flex-col gap-5">
             <CampoTexto

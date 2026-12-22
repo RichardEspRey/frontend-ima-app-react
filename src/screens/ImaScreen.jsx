@@ -3,7 +3,7 @@ import { Box, Typography, Button, Grid, Paper, Stack, InputLabel, CircularProgre
 import '@/styles/formularioClasico.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivoEditor.jsx'; 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 
 const ImaScreen = () => {
@@ -66,7 +66,7 @@ const ImaScreen = () => {
           icon: 'success',
           title: 'Success',
           text: `Document ${tipo_documento} updated`,
-          confirmButtonText: 'Accept'
+          confirmButtonText: 'Aceptar'
         });
         
         if (isConfirmed){
@@ -95,7 +95,7 @@ const ImaScreen = () => {
       Swal.fire({
         icon: 'info',
         title: 'No changes detected',
-        text: 'No changes were detected in the documents.'
+        text: 'No se detectaron cambios en los documentos.'
       });
       return;
     }
@@ -105,8 +105,8 @@ const ImaScreen = () => {
       html: `<b>Updates detected:</b><br>${cambios.join('<br>')}`,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: 'Yes, save',
-      cancelButtonText: 'Cancel'
+      confirmButtonText: 'Guardar',
+      cancelButtonText: 'Cancelar'
     });
 
     if (!isConfirmed) return;
@@ -199,7 +199,7 @@ const ImaScreen = () => {
                     size="small"
                     sx={{ width: 150 }}
                 >
-                    {doc ? 'Reemplazar' : 'Subir Documento'}
+                    {doc ? 'Reemplazar' : 'Subir documento'}
                 </Button>
                 
                 {doc ? (
@@ -227,7 +227,7 @@ const ImaScreen = () => {
                         </Button>
                     </Paper>
                 ) : (
-                    <Typography variant="body2" color="text.secondary">Sin Archivo</Typography>
+                    <Typography variant="body2" color="text.secondary">Sin archivo</Typography>
                 )}
             </Stack>
         </Box>
@@ -238,7 +238,7 @@ const ImaScreen = () => {
       return (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}> 
               <CircularProgress /> 
-              <Typography ml={2}>Cargando documentos...</Typography> 
+              <Typography ml={2}>Cargando documentos…</Typography> 
           </Box>
       );
   }
@@ -246,7 +246,7 @@ const ImaScreen = () => {
   return (
     <Box>
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
-        Document Upload IMA EXPRESS LCC
+        Carga de documentos IMA EXPRESS LLC
       </Typography>
       
       {/* Contenedor principal del formulario */}
@@ -254,8 +254,8 @@ const ImaScreen = () => {
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
-          <Button variant="outlined" onClick={() => window.location.reload()}>Cancel</Button>
-          <Button variant="contained" color="primary" onClick={handleSubmit}>Save</Button>
+          <Button variant="outlined" onClick={() => window.location.reload()}>Cancelar</Button>
+          <Button variant="contained" color="primary" onClick={handleSubmit}>Guardar</Button>
         </Stack>
 
         <Grid container spacing={4}>

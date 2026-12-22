@@ -78,7 +78,7 @@ const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
           </Tooltip>
         ) : null}
         <Typography variant="caption" color="var(--fg-subtle)" fontWeight={600}>
-          {personasDentro.length === 0 ? 'Nadie lo ve' : `${personasDentro.length} ${personasDentro.length === 1 ? 'persona' : 'personas'}`}
+          {personasDentro.length === 0 ? 'Sin usuarios asignados' : `${personasDentro.length} ${personasDentro.length === 1 ? 'persona' : 'personas'}`}
         </Typography>
       </Stack>
     </Box>
@@ -184,7 +184,7 @@ const KpisManager = () => {
           Gestor de KPIs
         </Typography>
         <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-          Elige un indicador para ajustar su meta y decidir quién lo ve en Inicio.
+          Metas y visibilidad de los indicadores que se muestran en Inicio.
         </Typography>
       </Box>
 
@@ -281,7 +281,7 @@ const KpisManager = () => {
             />
           ) : (
             <Paper elevation={0} sx={{ border: '1px dashed var(--line-strong)', borderRadius: '8px', py: 8, textAlign: 'center' }}>
-              <Typography color="var(--fg-subtle)">Todavía no hay indicadores.</Typography>
+              <Typography color="var(--fg-subtle)">No hay indicadores.</Typography>
             </Paper>
           )}
         </Box>

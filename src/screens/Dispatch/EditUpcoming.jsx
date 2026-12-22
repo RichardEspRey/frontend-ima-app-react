@@ -3,7 +3,7 @@ import { Box, Typography, Container, Alert, Paper, Stack, CircularProgress, Butt
 import { useParams, useNavigate } from "react-router-dom";
 import useGuardadoUnico from '../../hooks/useGuardadoUnico';
 import { comprobarGuardado } from '../../utils/comprobarGuardado';
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 import { parseISO, format } from "date-fns";
 import { ArrowBack as ArrowBackIcon } from '../../components/ui/iconos';
 
@@ -130,8 +130,8 @@ const EditUpComing = () => {
 
                     setEtapas(processedEtapas);
                     if ((trip.country_code || "") === "MX") setActiveForm(0);
-                } else throw new Error(result.message || "Error al cargar viaje");
-            } catch (err) { setError(err.message); Swal.fire("Error", err.message, "error"); } 
+                } else throw new Error(result.message || "No se pudo cargar el viaje");
+            } catch (err) { setError(err.message); Swal.fire('No se pudo completar la operación', err.message, "error"); } 
             finally { setLoading(false); }
         };
         fetchTripDetails();
@@ -230,11 +230,11 @@ const EditUpComing = () => {
                     const fdInv = new FormData(); fdInv.append("op", "update_invoices"); fdInv.append("trip_id", tripId); fdInv.append("invoices", JSON.stringify(invoicesPayload));
                     await comprobarGuardado(await fetch(`${apiHost}/update_invoices.php`, { method: "POST", body: fdInv }));
                 } catch (invErr) { invoicesGuardados = false; console.warn("Error guardando invoices:", invErr); }
-                if (invoicesGuardados) Swal.fire("Guardado", result.message, "success");
-                else Swal.fire("Viaje guardado, invoices no", "El viaje se guardó, pero los números de invoice no. Ábrelo y guárdalo otra vez.", "warning");
+                if (invoicesGuardados) Swal.fire('Cambios guardados', result.message, "success");
+                else Swal.fire("Invoices sin guardar", "El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.", "warning");
                 navigate("/admin-trips");
             } else throw new Error(result.message);
-        } catch (e) { Swal.fire("Error", e.message, "error"); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', e.message, "error"); }
     };
 
     // Objeto consolidado para pasarlo limpio al renderer
@@ -247,7 +247,7 @@ const EditUpComing = () => {
 
     if (loading) {
         return (
-            <Container maxWidth={false} disableGutters sx={{ pb: 4 }}><Paper sx={{ p: 4, borderRadius: '8px' }}><Stack direction="row" spacing={2} alignItems="center"><CircularProgress /><Typography>Cargando viaje...</Typography></Stack></Paper></Container>
+            <Container maxWidth={false} disableGutters sx={{ pb: 4 }}><Paper sx={{ p: 4, borderRadius: '8px' }}><Stack direction="row" spacing={2} alignItems="center"><CircularProgress /><Typography>Cargando viaje…</Typography></Stack></Paper></Container>
         );
     }
 
@@ -257,7 +257,6 @@ const EditUpComing = () => {
             <Box sx={{ mb: 4, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2 }}>
                 <Box>
                     <Typography variant="h4" fontWeight={650} color="text.primary" gutterBottom>Editar Viaje (Up Coming)</Typography>
-                    <Typography variant="body1" color="text.secondary">Modifica los parámetros y guarda cambios.</Typography>
                     {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
                 </Box>
 

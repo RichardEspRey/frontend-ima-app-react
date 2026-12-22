@@ -10,7 +10,7 @@ import {
   Delete as DeleteIcon, AddCircleOutline as AddCircleOutlineIcon, Edit as EditIcon,
 } from './ui/iconos';
 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import FieldLabel from './Gastos/FieldLabel';
 import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
@@ -176,7 +176,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
     const handleAddReport = () => {
         if (!currentReport.tipo_violacion || !currentReport.descripcion) {
-            Swal.fire('Atención', 'Selecciona el tipo de violación y la descripción para agregar a la lista.', 'warning');
+            Swal.fire('Selecciona el tipo de violación y la descripción para agregar a la lista', '', 'warning');
             return;
         }
         setReportesList(prev => [...prev, currentReport]);
@@ -190,7 +190,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
     const handleFileChange = (e) => {
         const newFiles = Array.from(e.target.files);
         if (files.length + newFiles.length > 3) {
-            Swal.fire('Atención', 'Solo puedes subir un máximo de 3 documentos.', 'warning');
+            Swal.fire('Solo puedes subir un máximo de 3 documentos', '', 'warning');
             return;
         }
         setFiles(prev => [...prev, ...newFiles].slice(0, 3));
@@ -209,9 +209,9 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             html: `Se eliminará <b>${doc.file_name || 'este documento'}</b> de forma permanente.`,
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Sí, eliminar',
+            confirmButtonText: 'Eliminar',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#d32f2f'
+            confirmButtonColor: '#c62828'
         });
         if (!confirm.isConfirmed) return;
 
@@ -234,7 +234,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             onDocumentsChanged?.();
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Documento eliminado', showConfirmButton: false, timer: 2000 });
         } catch (error) {
-            Swal.fire('Error', error.message || 'Problema de conexión.', 'error');
+            Swal.fire('No se pudo completar la operación', error.message || 'No se pudo conectar con el servidor.', 'error');
         } finally {
             setDeletingDocId(null);
         }
@@ -245,7 +245,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
         // Validación general
         if (!formData.truck_id || !formData.operador || !formData.fecha_inspeccion || !formData.ciudad || !formData.estado) {
-            Swal.fire('Error', 'Por favor llena los campos obligatorios de la unidad (*).', 'error');
+            Swal.fire('Completa los campos obligatorios de la unidad (*)', '', 'error');
             return;
         }
 
@@ -261,7 +261,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
         // Validar que exista al menos un reporte en la lista
         if (finalReportesList.length === 0) {
-            Swal.fire('Error', 'Debes agregar al menos un reporte de inspección a la lista.', 'error');
+            Swal.fire('Agrega al menos un reporte de inspección', '', 'error');
             return;
         }
 
@@ -287,13 +287,13 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             const result = await res.json();
 
             if (result.status === 'success') {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Operación exitosa', showConfirmButton: false, timer: 2000 });
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Cambios guardados', showConfirmButton: false, timer: 2000 });
                 onSuccess();
             } else {
                 throw new Error(result.message);
             }
         } catch (error) {
-            Swal.fire('Error', error.message, 'error');
+            Swal.fire('No se pudo completar la operación', error.message, 'error');
         } finally {
             setSaving(false);
         }
@@ -310,10 +310,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             Safety · Inspecciones
                         </Typography>
                         <Typography variant="h5" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
-                            {editData ? 'Editar Inspección' : 'Nueva Inspección'}
-                        </Typography>
-                        <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
-                            Captura la unidad, las violaciones detectadas y las multas.
+                            {editData ? 'Editar inspección' : 'Nueva inspección'}
                         </Typography>
                     </Box>
                     <Stack direction="row" alignItems="center" spacing={1}>
@@ -333,7 +330,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 </Stack>
                 {(!formData.trip_id || editingTrip) && (
                   <Box sx={{ maxWidth: 320, mt: 1 }}>
-                    <FieldLabel>Viaje Asociado</FieldLabel>
+                    <FieldLabel>Viaje asociado</FieldLabel>
                     <Autocomplete
                         fullWidth
                         disabled={!!initialTrip}
@@ -346,7 +343,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             if (reason === 'input') handleSearchTrip(newInputValue);
                         }}
                         loading={loadingTrips}
-                        noOptionsText="Ingresa el número exacto del viaje..."
+                        noOptionsText="Número de viaje"
                         renderInput={(params) => (
                             <TextField
                                 {...params}
@@ -379,10 +376,10 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             
                             {/* SECCIÓN 1: DATOS DE LA UNIDAD */}
                             <Paper elevation={0} sx={CARD_SX}>
-                                <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos de la Unidad</Typography>
+                                <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos de la unidad</Typography>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
-                                        <FieldLabel>Unidad (Camión) *</FieldLabel>
+                                        <FieldLabel>Unidad (camión) *</FieldLabel>
                                         <TextField
                                             select fullWidth name="truck_id"
                                             value={formData.truck_id} onChange={handleChange} required
@@ -402,7 +399,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
                             {/* SECCIÓN 2: REPORTE DE INSPECCIÓN (Múltiples Registros) */}
                             <Paper elevation={0} sx={CARD_SX}>
-                                <Typography variant="overline" sx={SECTION_LABEL_SX}>Reporte de Inspección</Typography>
+                                <Typography variant="overline" sx={SECTION_LABEL_SX}>Reporte de inspección</Typography>
 
                                 <Grid container spacing={2} alignItems="flex-start" sx={{ mb: 1 }}>
                                     <Grid size={{ xs: 12, sm: 4 }}>
@@ -414,7 +411,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                         <TextField fullWidth name="estado" placeholder="Estado/Provincia" value={formData.estado} onChange={handleChange} required {...inputProps} />
                                     </Grid>
                                     <Grid size={{ xs: 12, sm: 4 }}>
-                                        <FieldLabel>Fecha de Inspección *</FieldLabel>
+                                        <FieldLabel>Fecha de inspección *</FieldLabel>
                                         <TextField
                                             fullWidth
                                             type="date"
@@ -429,7 +426,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
                                 <Grid container spacing={2} alignItems="flex-start">
                                     <Grid size={{ xs: 12, sm: 4 }}>
-                                        <FieldLabel>Tipo de Violación</FieldLabel>
+                                        <FieldLabel>Tipo de violación</FieldLabel>
                                         <TextField 
                                             select fullWidth name="tipo_violacion" 
                                             value={currentReport.tipo_violacion} onChange={handleReportChange}
@@ -452,7 +449,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                             renderInput={(params) => (
                                                 <TextField 
                                                     {...params} 
-                                                    placeholder="Ej. Llantas lisas, Fugas..." 
+                                                    placeholder="Ej. Llantas lisas, Fugas…" 
                                                     fullWidth 
                                                     {...inputProps} 
                                                     inputProps={{
@@ -467,7 +464,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
                                     <Grid size={{ xs: 12 }}>
                                         <FieldLabel>Comentarios</FieldLabel>
-                                        <TextField fullWidth multiline rows={2} placeholder="Notas adicionales..." name="comentarios" value={currentReport.comentarios} onChange={handleReportChange} helperText={`${currentReport.comentarios.length}/500`} {...inputProps} />
+                                        <TextField fullWidth multiline rows={2} placeholder="Notas adicionales…" name="comentarios" value={currentReport.comentarios} onChange={handleReportChange} helperText={`${currentReport.comentarios.length}/500`} {...inputProps} />
                                     </Grid>
                                     
                                     <Grid size={{ xs: 12 }} display="flex" justifyContent="flex-end">
@@ -522,7 +519,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
                             {/* SECCIÓN 3: ADMINISTRACIÓN Y COMPROBANTES */}
                             <Paper elevation={0} sx={CARD_SX}>
-                                <Typography variant="overline" sx={SECTION_LABEL_SX}>Administración y Comprobantes</Typography>
+                                <Typography variant="overline" sx={SECTION_LABEL_SX}>Administración y comprobantes</Typography>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
                                         <FieldLabel>Multa IMA</FieldLabel>
@@ -540,7 +537,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                 DOCUMENTOS YA GUARDADOS
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                                                Da clic en el documento para abrirlo, o en el bote de basura para eliminarlo permanentemente.
+                                                Haz clic en un documento para abrirlo. La eliminación es permanente.
                                             </Typography>
                                             {/* El botón de borrar va FUERA del chip: dentro, el chip es un <a>
                                                 y el clic abría el documento antes de mostrar la confirmación. */}
@@ -600,7 +597,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                         }} component="label">
                                             <CloudUploadIcon sx={{ fontSize: 40, color: 'var(--marca-texto)', mb: 1 }} />
                                             <Typography variant="button" fontWeight={600} color="primary" sx={{ display: 'block', width: '100%' }}>
-                                                Seleccionar Archivos (PDF/IMG)
+                                                Seleccionar archivos (PDF/IMG)
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
                                                 Máximo 3 archivos permitidos
@@ -637,7 +634,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                     Cancelar
                 </Button>
                 <Button type="submit" form="inspectionForm" variant="contained" disabled={saving || loading} sx={DARK_BTN_SX}>
-                    {saving ? 'Guardando...' : 'Guardar Inspección'}
+                    {saving ? 'Guardando…' : 'Guardar inspección'}
                 </Button>
             </DialogActions>
         </Dialog>

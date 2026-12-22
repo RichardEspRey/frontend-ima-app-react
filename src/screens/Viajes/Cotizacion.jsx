@@ -361,7 +361,7 @@ export default function Cotizacion() {
       else if (rate !== "")
         setTarifa((parseFloat(rate) * total).toFixed(2));
     } catch (e) {
-      setError(e.message || "Error al calcular distancias.");
+      setError(e.message || "No se pudieron calcular las distancias.");
     } finally {
       setLoading(false);
     }
@@ -563,7 +563,7 @@ export default function Cotizacion() {
                 "&:hover": { borderColor: "var(--amber-500)", bgcolor: "var(--amber-50)" },
               }}
             >
-              Agregar Parada
+              Agregar parada
             </Button>
 
             <LocationAutocomplete
@@ -575,8 +575,8 @@ export default function Cotizacion() {
             />
 
             <LocationAutocomplete
-              label="Origen Camión"
-              placeholder="Ciudad o CP — millas vacías"
+              label="Origen camión"
+              placeholder="Ciudad o código postal"
               value={origenCamionLoc}
               onChange={setOrigenCamionLoc}
               startIcon={<LocalShippingIcon sx={{ mr: 1, color: "primary.main", fontSize: 18 }} />}
@@ -590,7 +590,7 @@ export default function Cotizacion() {
               disableElevation
               sx={{ textTransform: "none", fontWeight: 600, borderRadius: '4px' }}
             >
-              {loading ? "Calculando..." : "Buscar Millas"}
+              {loading ? "Calculando…" : "Buscar millas"}
             </Button>
 
             {error && (
@@ -622,7 +622,7 @@ export default function Cotizacion() {
           <Box sx={{ px: 2.5, py: 1.5, borderBottom: "1px solid var(--line)" }}>
             <Typography variant="subtitle2" fontWeight={600} color="text.secondary"
               sx={{  }}>
-              Mapa de Ruta
+              Mapa de ruta
             </Typography>
           </Box>
 
@@ -633,7 +633,7 @@ export default function Cotizacion() {
               { color: "var(--c-4caf50)", label: "Origen" },
               { color: "var(--amber-500)", label: "Paradas" },
               { color: "var(--c-f44336)", label: "Destino" },
-              { color: "var(--c-9c27b0)", label: "Origen Camión" },
+              { color: "var(--c-9c27b0)", label: "Origen camión" },
             ].map(({ color, label }) => (
               <Stack key={label} direction="row" alignItems="center" spacing={0.8}>
                 <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: color,
@@ -684,7 +684,7 @@ export default function Cotizacion() {
               {geoMarkers?.truck && (
                 <Marker position={[geoMarkers.truck.lat, geoMarkers.truck.lon]}
                   icon={makeDotIcon("#9c27b0", 16)}>
-                  <Popup>Origen Camión: {origenCamionLoc.input}</Popup>
+                  <Popup>Origen camión: {origenCamionLoc.input}</Popup>
                 </Marker>
               )}
               {geoMarkers?.origin && (
@@ -726,7 +726,7 @@ export default function Cotizacion() {
             <SummaryRow label="Origen" value={origenLoc.input} />
             <SummaryRow label="Destino" value={destinoLoc.input} />
             {origenCamionLoc.input && (
-              <SummaryRow label="Origen Camión" value={origenCamionLoc.input} />
+              <SummaryRow label="Origen camión" value={origenCamionLoc.input} />
             )}
           </Box>
 
@@ -738,11 +738,11 @@ export default function Cotizacion() {
                 Distancias
               </Typography>
               <Box sx={{ mt: 1, mb: 2 }}>
-                {millasViaje !== null && <SummaryRow label="Millas de Viaje" value={fmtMi(millasViaje)} />}
-                {millasVacias !== null && <SummaryRow label="Millas Vacías" value={fmtMi(millasVacias)} />}
+                {millasViaje !== null && <SummaryRow label="Millas de viaje" value={fmtMi(millasViaje)} />}
+                {millasVacias !== null && <SummaryRow label="Millas vacías" value={fmtMi(millasVacias)} />}
                 {millasViaje !== null && (
                   <SummaryRow
-                    label="Total Millas"
+                    label="Total millas"
                     value={fmtMi(millasViaje + (millasVacias ?? 0))}
                     bold
                   />
@@ -805,7 +805,7 @@ export default function Cotizacion() {
                 ))}
                 <SummaryRow label="Destino" value={previewQuote.destinoLoc?.input} />
                 {previewQuote.origenCamionLoc?.input && (
-                  <SummaryRow label="Origen Camión" value={previewQuote.origenCamionLoc.input} />
+                  <SummaryRow label="Origen camión" value={previewQuote.origenCamionLoc.input} />
                 )}
               </Box>
             </Box>
@@ -816,11 +816,11 @@ export default function Cotizacion() {
                 Distancias
               </Typography>
               <Box sx={{ mt: 1 }}>
-                <SummaryRow label="Millas de Viaje" value={fmtMi(previewQuote.millasViaje)} />
-                <SummaryRow label="Millas Vacías" value={fmtMi(previewQuote.millasVacias)} />
+                <SummaryRow label="Millas de viaje" value={fmtMi(previewQuote.millasViaje)} />
+                <SummaryRow label="Millas vacías" value={fmtMi(previewQuote.millasVacias)} />
                 {previewQuote.millasViaje != null && (
                   <SummaryRow
-                    label="Total Millas"
+                    label="Total millas"
                     value={fmtMi(previewQuote.millasViaje + (previewQuote.millasVacias ?? 0))}
                     bold
                   />
@@ -854,7 +854,7 @@ export default function Cotizacion() {
           <Box sx={{ px: 2.5, py: 1.5, borderBottom: "1px solid var(--line)" }}>
             <Typography variant="subtitle2" fontWeight={600} color="text.secondary"
               sx={{  }}>
-              Mapa de Ruta — {previewQuote.name}
+              Mapa de ruta: {previewQuote.name}
             </Typography>
           </Box>
 
@@ -865,7 +865,7 @@ export default function Cotizacion() {
               { color: "var(--c-4caf50)", label: "Origen" },
               { color: "var(--amber-500)", label: "Paradas" },
               { color: "var(--c-f44336)", label: "Destino" },
-              { color: "var(--c-9c27b0)", label: "Origen Camión" },
+              { color: "var(--c-9c27b0)", label: "Origen camión" },
             ].map(({ color, label }) => (
               <Stack key={label} direction="row" alignItems="center" spacing={0.8}>
                 <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: color,
@@ -928,7 +928,7 @@ export default function Cotizacion() {
               {previewGeoMarkers?.truck && (
                 <Marker position={[previewGeoMarkers.truck.lat, previewGeoMarkers.truck.lon]}
                   icon={makeDotIcon("#9c27b0", 16)}>
-                  <Popup>Origen Camión: {previewQuote.origenCamionLoc.input}</Popup>
+                  <Popup>Origen camión: {previewQuote.origenCamionLoc.input}</Popup>
                 </Marker>
               )}
               {previewGeoMarkers?.origin && (

@@ -57,7 +57,7 @@ export default function DetallePago() {
             <Box sx={PAGE_SHELL_SX}>
                 <Paper elevation={0} sx={{ p: 4, border: '1px dashed var(--line)', borderRadius: 2, textAlign: 'center' }}>
                     <Typography variant="body2" color="var(--red-700)" fontWeight={600} sx={{ mb: 2 }}>
-                        Falta la información de la semana. Vuelve a la pantalla anterior y ábrela otra vez.
+                        No se encontró la información de la semana. Ábrela de nuevo desde Nómina.
                     </Typography>
                     {volver}
                 </Paper>
