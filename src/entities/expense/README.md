@@ -11,7 +11,7 @@ Los gastos: los generales de Expense Manager (`save_expense.php`), los de viaje 
 - `model/orden.js` — `ORDEN_ACCESSORS`, `ordenarGastos`
 - `model/registros.js` — `PAIS_REGISTRO`, `PERIODO_FISCAL`, `periodosDe`, `esquemaResumenViaje`, `identificadorViaje`, `filtrarResumen`… (11)
 - `model/tipos.js` — `TIPO_REGISTRO`, `CAMPO_RESPUESTA`, `CATALOGO_REGISTRO`, `descriptorDe`
-- `model/valores.js` — `esGastoMXN`, `totalDeDetalles`, `totalUSD`, `totalMXN`, `tipoGastoPrincipal`
+- `model/valores.js` — `esGastoMXN`, `totalDeDetalles`, `totalUSD`, `totalMXN`, `tipoGastoPrincipal`, `montoTotalEnMonedaDelPais`, `repartirPorTipo`
 
 Pruebas: `dtops.test.js`, `gastos.test.js`, `orden.test.js`, `registros.test.js`.
 

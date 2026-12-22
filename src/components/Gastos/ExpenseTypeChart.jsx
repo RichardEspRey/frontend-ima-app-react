@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { montoTotalEnMonedaDelPais, repartirPorTipo } from '../../entities/expense';
 import { Box, Typography, Stack } from '../../shared/ui/piezas';
 import { BarChart } from '../../shared/ui/piezas';
 import { COLOR } from '../../shared/ui/tokens';
@@ -39,10 +40,16 @@ export const ExpenseTypeChart = ({ gastos, country, loading }) => {
     const indexByKey = {};
     months.forEach(({ year, month }, i) => { indexByKey[`${year}-${month}`] = i; });
 
+    const aportes = [];
+    gastosDelPais.forEach(g => {
+      const [y, m] = String(g.fecha_gasto || '').split('-').map(Number);
+      const idx = indexByKey[`${y}-${m}`];
+      if (idx === undefined) return;
+      aportes.push({ idx, porTipo: repartirPorTipo(g, montoTotalEnMonedaDelPais(g)) });
+    });
+
     const types = new Set();
-    gastosDelPais.forEach(g => (g.detalles || []).forEach(d => {
-      if (d.tipo_gasto) types.add(d.tipo_gasto);
-    }));
+    aportes.forEach(({ porTipo }) => Object.keys(porTipo).forEach(t => types.add(t)));
 
     const buckets = months.map(({ year, month }) => {
       const row = { label: `${MONTH_LABELS_ES[month - 1]} ${String(year).slice(2)}` };
@@ -50,20 +57,8 @@ export const ExpenseTypeChart = ({ gastos, country, loading }) => {
       return row;
     });
 
-    gastosDelPais.forEach(g => {
-      const fecha = g.fecha_gasto;
-      if (!fecha) return;
-      const [y, m] = fecha.split('-').map(Number);
-      if (!y || !m) return;
-      const idx = indexByKey[`${y}-${m}`];
-      if (idx === undefined) return;
-
-      (g.detalles || []).forEach(d => {
-        if (!d.tipo_gasto) return;
-        const cant = parseFloat(d.cantidad_articulo ?? 0) || 0;
-        const pu = parseFloat(d.precio_unitario ?? 0) || 0;
-        buckets[idx][d.tipo_gasto] += cant * pu;
-      });
+    aportes.forEach(({ idx, porTipo }) => {
+      Object.entries(porTipo).forEach(([t, monto]) => { buckets[idx][t] += monto; });
     });
 
     const totalByType = {};

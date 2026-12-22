@@ -1,7 +1,7 @@
 {
   "name": "imaappdesktopreact",
   "private": true,
-  "version": "1.6.6",
+  "version": "1.6.7",
   "description": "IMA Express Desktop Application",
   "author": "IMA Express",
   "type": "module",

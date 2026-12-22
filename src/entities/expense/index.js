@@ -46,6 +46,9 @@ export {
   totalUSD,
   totalMXN,
   tipoGastoPrincipal,
+  SIN_TIPO,
+  montoTotalEnMonedaDelPais,
+  repartirPorTipo,
 } from "./model/valores"
 
 export { ORDEN_ACCESSORS, ordenarGastos, siguienteOrden } from "./model/orden"
