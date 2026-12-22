@@ -6,7 +6,7 @@ import {
     Box, Typography, CircularProgress, 
     Alert, Snackbar, Stack, Chip
 } from '@mui/material';
-import { Security as SecurityIcon } from '@mui/icons-material';
+import { Security as SecurityIcon } from '../components/ui/iconos';
 
 import { useAuthStore } from '../store/useAuthStore';
 
@@ -143,24 +143,24 @@ const ProfileAccessManager = () => {
     if (loading) {
         return (
             <Box display="flex" justifyContent="center" alignItems="center" height="80vh">
-                <CircularProgress sx={{ color: '#0f172a' }} />
+                <CircularProgress sx={{ color: 'var(--fg)' }} />
             </Box>
         );
     }
 
     return (
-        <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: '#f8fafc' }}>
+        <Box sx={{ p: 0 }}>
             <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} spacing={2}>
                 <Box>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <SecurityIcon sx={{ color: '#3b82f6', fontSize: 32 }} />
+                    <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                        <SecurityIcon sx={{ color: 'var(--blue-500)', fontSize: 32 }} />
                         Gestor de Accesos
                     </Typography>
-                    <Typography variant="subtitle1" color="#64748b" sx={{ mt: 0.5 }}>
+                    <Typography variant="subtitle1" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                         Administración de políticas por usuario.
                     </Typography>
                 </Box>
-                <Chip label="Nivel de Seguridad: ROOT" color="error" variant="outlined" sx={{ fontWeight: 700, borderRadius: 2 }} />
+                <Chip label="Nivel de Seguridad: ROOT" color="error" variant="outlined" sx={{ fontWeight: 600, borderRadius: 2 }} />
             </Stack>
 
             {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}

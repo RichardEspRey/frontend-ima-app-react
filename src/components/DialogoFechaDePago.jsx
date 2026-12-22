@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, TextField, Box, Stack, Chip } from '@mui/material';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import { CheckCircleOutline as CheckCircleOutlineIcon } from './ui/iconos';
 import {
   DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, SECTION_TITLE_SX, SECTION_LABEL_SX,
   CARD_SX, DARK_BTN_SX, GHOST_BTN_SX, INPUT_SX, CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_WARN_SX, CHIP_DANGER_SX,
@@ -13,7 +13,7 @@ const NUMERO_SX = { fontVariantNumeric: 'tabular-nums' };
 const Dato = ({ etiqueta, children }) => (
   <Box sx={{ minWidth: 0 }}>
     <Typography sx={SECTION_LABEL_SX}>{etiqueta}</Typography>
-    <Typography variant="body2" sx={{ color: '#0f172a', fontWeight: 600, ...NUMERO_SX }} noWrap>{children}</Typography>
+    <Typography variant="body2" sx={{ color: 'var(--fg)', fontWeight: 600, ...NUMERO_SX }} noWrap>{children}</Typography>
   </Box>
 );
 
@@ -35,10 +35,10 @@ const Contenido = ({ etapa, onConfirmar, onCancelar }) => {
     <>
       <DialogTitle sx={DIALOG_TITLE_SX}>
         <Typography variant="h6" sx={SECTION_TITLE_SX}>¿En qué fecha se hizo el pago?</Typography>
-        <Typography variant="body2" color="#64748b">Con esta fecha se calculan los días de crédito.</Typography>
+        <Typography variant="body2" color="var(--fg-subtle)">Con esta fecha se calculan los días de crédito.</Typography>
       </DialogTitle>
       <DialogContent sx={{ ...DIALOG_CONTENT_SX, '&&': { pt: { xs: 2, md: 3 } } }}>
-        <Box sx={{ ...CARD_SX, bgcolor: '#fff', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 2 }}>
+        <Box sx={{ ...CARD_SX, bgcolor: 'var(--surface)', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 2 }}>
           <Dato etiqueta="INVOICE">{etapa.invoice_number || '—'}</Dato>
           <Dato etiqueta="TARIFA">{etapa.rate_tarifa != null ? money(etapa.rate_tarifa) : '—'}</Dato>
           <Dato etiqueta="COMPAÑÍA">{etapa.company_name || '—'}</Dato>
@@ -57,12 +57,12 @@ const Contenido = ({ etapa, onConfirmar, onCancelar }) => {
           helperText={problema || ' '}
           InputLabelProps={{ shrink: true }}
           inputProps={{ max: hoy, ...(inicio ? { min: inicio } : {}) }}
-          InputProps={{ sx: { ...INPUT_SX, bgcolor: '#fff' } }}
+          InputProps={{ sx: { ...INPUT_SX, bgcolor: 'var(--surface)' } }}
           sx={{ mt: 3 }}
         />
 
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mt: 0.5 }}>
-          <Typography variant="body2" color="#475569">Días de crédito</Typography>
+          <Typography variant="body2" color="var(--fg-muted)">Días de crédito</Typography>
           <Chip
             size="small"
             label={dias == null ? '—' : `${dias} ${dias === 1 ? 'día' : 'días'}`}

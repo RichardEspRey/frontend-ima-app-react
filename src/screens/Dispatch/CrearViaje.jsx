@@ -6,15 +6,12 @@ import {
 } from "@mui/material";
 
 // Iconos
-import LocalShippingIcon from "@mui/icons-material/LocalShipping";
-import LanguageIcon from "@mui/icons-material/Language";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import NumbersIcon from "@mui/icons-material/Numbers";
-import GroupIcon from "@mui/icons-material/Group";
+import {
+  LocalShipping as LocalShippingIcon, Language as LanguageIcon, CalendarToday as CalendarTodayIcon,
+  Numbers as NumbersIcon, Group as GroupIcon, ArrowBack as ArrowBackIcon, Close as CloseIcon,
+} from '../../components/ui/iconos';
 
 import { useNavigate, useLocation } from "react-router-dom";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import CloseIcon from "@mui/icons-material/Close";
 import Swal from "sweetalert2";
 
 // Componentes Hijos
@@ -200,7 +197,7 @@ const CrearViaje = () => {
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} sx={{ mb: 4 }} spacing={2}>
         <Box>
-          <Typography variant="h4" fontWeight={800} color="primary.main" gutterBottom>
+          <Typography variant="h4" fontWeight={650} color="primary.main" gutterBottom>
             Crear Nuevo Viaje
           </Typography>
           <Typography variant="body1" color="text.secondary">
@@ -211,7 +208,7 @@ const CrearViaje = () => {
             variant="outlined" 
             startIcon={<ArrowBackIcon />} 
             onClick={() => navigate('/admin-trips')}
-            sx={{ fontWeight: 600, bgcolor: 'white', borderColor: '#cbd5e1', color: '#475569' }}
+            sx={{ fontWeight: 600, bgcolor: 'var(--surface)', borderColor: 'var(--line-strong)', color: 'var(--fg-muted)' }}
         >
             Volver a Viajes
         </Button>
@@ -235,7 +232,7 @@ const CrearViaje = () => {
 
       {/* Panel de Configuración */}
       <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 3 }}>
-        <Typography variant="h6" fontWeight={700} gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        <Typography variant="h6" fontWeight={600} gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <LocalShippingIcon color="primary" /> Configuración General
         </Typography>
         <Divider sx={{ mb: 3 }} />
@@ -268,7 +265,7 @@ const CrearViaje = () => {
 
           {/* ====== TRANSNACIONAL ====== */}
           <Grid item xs={12}>
-            <Paper variant="outlined" sx={{ p: 2, bgcolor: "#f8f9fa", borderRadius: 2 }}>
+            <Paper variant="outlined" sx={{ p: 2, bgcolor: "var(--surface-2)", borderRadius: 2 }}>
               <Stack spacing={1}>
                 <FormControlLabel control={<Checkbox checked={viajeTransnacional} onChange={handleTransnationalChange} />} label="Viaje transnacional" />
                 {viajeTransnacional && (

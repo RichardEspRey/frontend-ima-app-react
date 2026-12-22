@@ -1,73 +1,48 @@
-import { Box, Typography, Stack, Button, Paper, Grid } from '@mui/material';
-import HourglassBottomIcon from '@mui/icons-material/HourglassBottomOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
-
+import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { HourglassLowIcon } from '@phosphor-icons/react/dist/csr/HourglassLow';
+import { Button } from '../ui/button';
 import { StageEmptyCard } from './StageEmptyCard';
 import { StageNormalCard } from './StageNormalCard';
 import { StageUpcomingCard } from './StageUpcomingCard';
 
-const actionBtnSx = { textTransform: 'none', fontWeight: 600, borderRadius: 1.5, boxShadow: 'none' };
-
 export const TripExpandedDetails = ({
-    trip, isUpcomingTab, isDespachoTab, onAlmostOver, onFinalize, getDocumentUrl
+  trip, isUpcomingTab, isDespachoTab, onAlmostOver, onFinalize, getDocumentUrl,
 }) => {
-
   const isCompleted = trip.status === 'Completed';
+  const antesDeSalir = isUpcomingTab || isDespachoTab;
+  const etapas = Array.isArray(trip.etapas) ? trip.etapas : [];
 
   return (
-    <Box sx={{ margin: 1, padding: 2.5, border: '1px solid #e2e8f0', borderRadius: 2, bgcolor: '#fafbfc' }}>
-
-      {!isUpcomingTab && !isDespachoTab && (
-        <Paper elevation={0} sx={{ p: 1.75, mb: 2.5, bgcolor: '#fff', border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: 2, flexWrap: 'wrap', gap: 1.5 }}>
-          <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem' }}>
-            Acciones Rápidas
-          </Typography>
-          <Stack direction="row" spacing={1.5}>
-            <Button size="small" variant="outlined" startIcon={<HourglassBottomIcon />} onClick={() => onAlmostOver(trip.trip_id, trip.trip_number, trip.country_code, Boolean(trip.caja_externa_id || trip.caja_externa_numero))} disabled={trip.status === 'Almost Over'}
-              sx={{ ...actionBtnSx, borderColor: '#cbd5e1', color: '#334155' }}>
-              Marcar Almost Over
+    <section aria-label={`Etapas del viaje ${trip.trip_number}`} className="px-4 pt-3 pb-5 lg:pl-12">
+      <div className="mb-3 flex min-h-[30px] flex-wrap items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold text-fg">Detalles de etapas y logística</h3>
+        {!antesDeSalir && (
+          <div className="flex gap-2">
+            <Button
+              size="sm" variant="contorno" disabled={trip.status === 'Almost Over'}
+              onClick={() => onAlmostOver(trip.trip_id, trip.trip_number, trip.country_code, Boolean(trip.caja_externa_id || trip.caja_externa_numero))}
+            >
+              <HourglassLowIcon />Marcar Almost Over
             </Button>
-            <Button size="small" variant="contained" startIcon={<CheckCircleOutlineIcon />} onClick={() => onFinalize(trip.trip_id, trip.trip_number)}
-              sx={{ ...actionBtnSx, bgcolor: '#16a34a', '&:hover': { bgcolor: '#15803d' } }}>
-              Finalizar Viaje
+            <Button size="sm" variant="exito" onClick={() => onFinalize(trip.trip_id, trip.trip_number)}>
+              <CheckCircleIcon />Finalizar viaje
             </Button>
-          </Stack>
-        </Paper>
-      )}
+          </div>
+        )}
+      </div>
 
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
-        <LayersOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
-        <Typography variant="subtitle2" sx={{ fontSize: '0.8rem', fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-          Detalles de Etapas y Logística
-        </Typography>
-      </Stack>
-
-      {Array.isArray(trip.etapas) && trip.etapas.length > 0 ? (
-        <Grid container spacing={2}>
-          {trip.etapas.map((etapa) => {
-
-            if (etapa.stageType === 'emptyMileage') {
-              return <StageEmptyCard key={etapa.trip_stage_id || etapa.id || Math.random()} etapa={etapa} />;
-            }
-
-            if (isUpcomingTab || isDespachoTab) {
-                return (
-                    <Grid item xs={12} key={etapa.trip_stage_id || etapa.id || Math.random()}>
-                        <StageUpcomingCard etapa={etapa} getDocumentUrl={getDocumentUrl} />
-                    </Grid>
-                );
-            }
-
-            return <StageNormalCard key={etapa.trip_stage_id || etapa.id || Math.random()} etapa={etapa} getDocumentUrl={getDocumentUrl} isCompleted={isCompleted} />;
-
+      {etapas.length > 0 ? (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-3">
+          {etapas.map((etapa, i) => {
+            const key = etapa.trip_stage_id || etapa.id || i;
+            if (etapa.stageType === 'emptyMileage') return <StageEmptyCard key={key} etapa={etapa} />;
+            if (antesDeSalir) return <StageUpcomingCard key={key} etapa={etapa} getDocumentUrl={getDocumentUrl} />;
+            return <StageNormalCard key={key} etapa={etapa} getDocumentUrl={getDocumentUrl} isCompleted={isCompleted} />;
           })}
-        </Grid>
+        </div>
       ) : (
-        <Typography variant="body2" sx={{ fontStyle: 'italic', color: '#94a3b8', textAlign: 'center', py: 2 }}>
-          No hay información detallada de etapas para este viaje.
-        </Typography>
+        <p className="py-4 text-sm text-fg-subtle">No hay información detallada de etapas para este viaje.</p>
       )}
-    </Box>
+    </section>
   );
 };

@@ -3,7 +3,7 @@ import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, 
     Paper, TextField, Box, IconButton, TablePagination, Typography
 } from '@mui/material';
-import { Edit as EditIcon, Search as SearchIcon } from '@mui/icons-material';
+import { Edit as EditIcon, Search as SearchIcon } from './ui/iconos';
 
 const UserTable = ({ users, onEditUser }) => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -39,7 +39,7 @@ const UserTable = ({ users, onEditUser }) => {
     };
 
     return (
-        <Paper elevation={0} sx={{ p: 3, border: '1px solid #e2e8f0', borderRadius: 3 }}>
+        <Paper elevation={0} sx={{ p: 3, border: '1px solid var(--line)', borderRadius: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h6">Lista de Usuarios ({filteredUsers.length} resultados)</Typography>
                 
@@ -64,11 +64,11 @@ const UserTable = ({ users, onEditUser }) => {
                 <Table>
                     <TableHead>
                         <TableRow sx={{ backgroundColor: 'action.hover' }}>
-                            <TableCell sx={{ fontWeight: 'bold' }}>ID</TableCell>
-                            <TableCell sx={{ fontWeight: 'bold' }}>Nombre</TableCell>
-                            <TableCell sx={{ fontWeight: 'bold' }}>Email</TableCell>
-                            <TableCell sx={{ fontWeight: 'bold' }}>Rol</TableCell>
-                            <TableCell sx={{ fontWeight: 'bold' }}>Acciones</TableCell>
+                            <TableCell sx={{ fontWeight: 650 }}>ID</TableCell>
+                            <TableCell sx={{ fontWeight: 650 }}>Nombre</TableCell>
+                            <TableCell sx={{ fontWeight: 650 }}>Email</TableCell>
+                            <TableCell sx={{ fontWeight: 650 }}>Rol</TableCell>
+                            <TableCell sx={{ fontWeight: 650 }}>Acciones</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>

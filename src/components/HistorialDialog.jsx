@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Box, Button, Chip, CircularProgress, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography,
 } from '@mui/material';
-import HistoryIcon from '@mui/icons-material/History';
+import { History as HistoryIcon } from './ui/iconos';
 import { historialDe } from '../services/bitacora';
 import { INICIO_BITACORA, TABLA_RAIZ, agruparHistorial } from '../utils/historial';
 import {
@@ -22,23 +22,23 @@ const Entrada = ({ e }) => {
   const [abierto, setAbierto] = useState(false);
   const chipSx = e.titulo.startsWith('Eliminó') ? CHIP_DANGER_SX : CHIP_OPERACION[e.operacion];
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr)', gap: 1.5, py: 1.5, borderTop: '1px solid #f1f5f9', '&:first-of-type': { borderTop: 'none' } }}>
-      <Typography variant="caption" color="#94a3b8" fontWeight={700} sx={{ pt: 0.25, fontVariantNumeric: 'tabular-nums' }}>{e.hora}</Typography>
+    <Box sx={{ display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr)', gap: 1.5, py: 1.5, borderTop: '1px solid var(--line)', '&:first-of-type': { borderTop: 'none' } }}>
+      <Typography variant="caption" color="var(--fg-subtle)" fontWeight={600} sx={{ pt: 0.25, fontVariantNumeric: 'tabular-nums' }}>{e.hora}</Typography>
       <Box sx={{ minWidth: 0 }}>
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
           <Chip size="small" label={e.titulo.startsWith('Eliminó') ? 'Eliminado' : NOMBRE_OPERACION[e.operacion]} sx={chipSx} />
-          <Typography variant="body2" fontWeight={700} color="#0f172a">{e.titulo}</Typography>
-          <Typography variant="caption" color="#64748b">· {e.autor}</Typography>
+          <Typography variant="body2" fontWeight={600} color="var(--fg)">{e.titulo}</Typography>
+          <Typography variant="caption" color="var(--fg-subtle)">· {e.autor}</Typography>
         </Stack>
         {e.campos.length > 0 && (
           <Box component="dl" sx={{ m: 0, mt: 0.75, display: 'grid', gridTemplateColumns: 'minmax(110px, max-content) minmax(0, 1fr)', columnGap: 1.5, rowGap: 0.5 }}>
             {e.campos.map((c) => (
               <Box key={c.campo} sx={{ display: 'contents' }}>
-                <Typography component="dt" variant="caption" color="#64748b" fontWeight={600}>{c.etiqueta}</Typography>
+                <Typography component="dt" variant="caption" color="var(--fg-subtle)" fontWeight={600}>{c.etiqueta}</Typography>
                 <Typography component="dd" variant="caption" sx={{ m: 0, wordBreak: 'break-word' }}>
-                  <Box component="span" sx={{ color: '#b91c1c', textDecoration: 'line-through', textDecorationColor: '#fca5a5' }}>{c.antes}</Box>
-                  <Box component="span" sx={{ color: '#94a3b8', mx: 0.75 }}>→</Box>
-                  <Box component="span" sx={{ color: '#15803d', fontWeight: 600 }}>{c.despues}</Box>
+                  <Box component="span" sx={{ color: 'var(--red-700)', textDecoration: 'line-through', textDecorationColor: 'var(--red-300)' }}>{c.antes}</Box>
+                  <Box component="span" sx={{ color: 'var(--fg-subtle)', mx: 0.75 }}>→</Box>
+                  <Box component="span" sx={{ color: 'var(--green-700)', fontWeight: 600 }}>{c.despues}</Box>
                 </Typography>
               </Box>
             ))}
@@ -53,8 +53,8 @@ const Entrada = ({ e }) => {
               <Box component="dl" sx={{ m: 0, mt: 0.5, display: 'grid', gridTemplateColumns: 'minmax(110px, max-content) minmax(0, 1fr)', columnGap: 1.5, rowGap: 0.5 }}>
                 {e.datos.map((d) => (
                   <Box key={d.campo} sx={{ display: 'contents' }}>
-                    <Typography component="dt" variant="caption" color="#64748b" fontWeight={600}>{d.etiqueta}</Typography>
-                    <Typography component="dd" variant="caption" color="#334155" sx={{ m: 0, wordBreak: 'break-word' }}>{d.valor}</Typography>
+                    <Typography component="dt" variant="caption" color="var(--fg-subtle)" fontWeight={600}>{d.etiqueta}</Typography>
+                    <Typography component="dd" variant="caption" color="var(--fg-2)" sx={{ m: 0, wordBreak: 'break-word' }}>{d.valor}</Typography>
                   </Box>
                 ))}
               </Box>
@@ -87,10 +87,10 @@ const HistorialDialog = ({ entidad, id, titulo, onClose }) => {
     <Dialog open={abierto} onClose={onClose} fullWidth maxWidth="md" PaperProps={{ sx: DIALOG_PAPER_SX }}>
       <DialogTitle sx={DIALOG_TITLE_SX}>
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <HistoryIcon sx={{ color: '#64748b' }} />
+          <HistoryIcon sx={{ color: 'var(--fg-subtle)' }} />
           <Box>
-            <Typography variant="h6" fontWeight={800} color="#0f172a">Historial · {titulo}</Typography>
-            <Typography variant="body2" color="#64748b">
+            <Typography variant="h6" fontWeight={650} color="var(--fg)">Historial · {titulo}</Typography>
+            <Typography variant="body2" color="var(--fg-subtle)">
               Todo lo que se ha guardado, con quién y cuándo. La bitácora registra desde el {INICIO_BITACORA}.
             </Typography>
           </Box>
@@ -100,20 +100,20 @@ const HistorialDialog = ({ entidad, id, titulo, onClose }) => {
         {estado.cargando ? (
           <Stack alignItems="center" sx={{ py: 6 }}><CircularProgress size={28} /></Stack>
         ) : estado.error ? (
-          <Typography color="#b91c1c" variant="body2">{estado.error}</Typography>
+          <Typography color="var(--red-700)" variant="body2">{estado.error}</Typography>
         ) : estado.grupos.length === 0 ? (
-          <Typography color="#94a3b8" variant="body2" sx={{ py: 4, textAlign: 'center' }}>
+          <Typography color="var(--fg-subtle)" variant="body2" sx={{ py: 4, textAlign: 'center' }}>
             No hay cambios registrados desde el {INICIO_BITACORA}.
           </Typography>
         ) : (
           <Stack spacing={2.5}>
             {estado.recortado && (
-              <Typography variant="caption" color="#b45309">Se muestran los {estado.total} cambios más recientes.</Typography>
+              <Typography variant="caption" color="var(--amber-700)">Se muestran los {estado.total} cambios más recientes.</Typography>
             )}
             {estado.grupos.map((g) => (
               <Box key={g.dia}>
                 <Typography variant="overline" sx={SECTION_LABEL_SX}>{diaLargo(g.dia)}</Typography>
-                <Box sx={{ mt: 0.5, bgcolor: '#fff', border: '1px solid #e2e8f0', borderRadius: 2, px: 2 }}>
+                <Box sx={{ mt: 0.5, bgcolor: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 2, px: 2 }}>
                   {g.entradas.map((e) => <Entrada key={e.id} e={e} />)}
                 </Box>
               </Box>

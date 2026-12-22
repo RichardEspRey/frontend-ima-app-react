@@ -145,7 +145,7 @@ const DieselEditor = () => {
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#d32f2f',
-      cancelButtonColor: '#3085d6',
+      cancelButtonColor: 'var(--accion)',
       confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
     });

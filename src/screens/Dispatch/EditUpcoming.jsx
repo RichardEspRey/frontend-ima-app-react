@@ -3,7 +3,7 @@ import { Box, Typography, Container, Alert, Paper, Stack, CircularProgress, Butt
 import { useParams, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { parseISO, format } from "date-fns";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { ArrowBack as ArrowBackIcon } from '../../components/ui/iconos';
 
 import TripConfigPanel from "../../components/EditUpcoming/TripConfigPanel";
 import TripFormRenderer from "../../components/EditUpcoming/TripFormRenderer";
@@ -250,7 +250,7 @@ const EditUpComing = () => {
             {/* Header */}
             <Box sx={{ mb: 4, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2 }}>
                 <Box>
-                    <Typography variant="h4" fontWeight={800} color="primary.main" gutterBottom>Editar Viaje (Up Coming)</Typography>
+                    <Typography variant="h4" fontWeight={650} color="primary.main" gutterBottom>Editar Viaje (Up Coming)</Typography>
                     <Typography variant="body1" color="text.secondary">Modifica los parámetros y guarda cambios.</Typography>
                     {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
                 </Box>
@@ -264,12 +264,12 @@ const EditUpComing = () => {
                         borderColor: 'divider',
                         fontWeight: 600, 
                         textTransform: 'none',
-                        bgcolor: 'white',
+                        bgcolor: 'var(--surface)',
                         px: 3,
                         boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)',
                         '&:hover': {
-                            bgcolor: '#f5f5f5',
-                            borderColor: '#bdbdbd'
+                            bgcolor: 'var(--surface-3)',
+                            borderColor: 'var(--line-strong)'
                         }
                     }}
                 >

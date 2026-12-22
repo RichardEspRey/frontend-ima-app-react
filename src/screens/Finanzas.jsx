@@ -5,13 +5,10 @@ import {
   Tooltip, Stack, MenuItem, Tabs, Tab, Grid, Divider,
   Autocomplete, TableFooter
 } from '@mui/material';
-import SaveIcon from '@mui/icons-material/Save';
-import FilterListIcon from '@mui/icons-material/FilterList';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import SearchIcon from '@mui/icons-material/Search';
-import ReceiptIcon from '@mui/icons-material/Receipt'; 
-import BusinessIcon from '@mui/icons-material/Business';
+import {
+  Save as SaveIcon, FilterList as FilterListIcon, AccessTime as AccessTimeIcon,
+  CheckCircle as CheckCircleIcon, Search as SearchIcon, Receipt as ReceiptIcon, Business as BusinessIcon,
+} from '../components/ui/iconos';
 import Swal from 'sweetalert2';
 
 import { TripFinanceRow } from '../components/TripFinanceRow';
@@ -250,7 +247,7 @@ const Finanzas = () => {
     <Paper sx={{ m: 2, p: 3, minHeight: '85vh' }}>
       
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" fontWeight={800} color="text.primary">Administrador de Finanzas</Typography>
+        <Typography variant="h4" fontWeight={650} color="text.primary">Administrador de Finanzas</Typography>
         <Typography variant="body2" color="text.secondary">Gestión de cobros y pagos de viajes</Typography>
       </Box>
 
@@ -261,7 +258,7 @@ const Finanzas = () => {
             variant="fullWidth" 
             indicatorColor="primary"
             textColor="primary"
-            sx={{ bgcolor: '#f8f9fa' }}
+            sx={{ bgcolor: 'var(--surface-2)' }}
         >
             <Tab icon={<AccessTimeIcon />} label="Pendientes de Cobrar" iconPosition="start" sx={{ fontWeight: 600, py: 3 }} />
             <Tab icon={<CheckCircleIcon />} label="Pagados / Histórico" iconPosition="start" sx={{ fontWeight: 600, py: 3 }} />
@@ -270,14 +267,14 @@ const Finanzas = () => {
 
       {!loading && tabValue === 0 && (
         <Box sx={{ mb: 4 }}>
-             <Typography variant="subtitle2" textTransform="uppercase" fontWeight={700} color="text.secondary" mb={2}>
+             <Typography variant="subtitle2" textTransform="uppercase" fontWeight={600} color="text.secondary" mb={2}>
                 Resumen de Pendientes
              </Typography>
              <AlertSummaryCards globalCounts={globalAlertCounts} />
         </Box>
       )}
 
-      <Paper elevation={0} sx={{ p: 2, mb: 3, bgcolor: '#f5f5f5', borderRadius: 2, border: '1px solid #e0e0e0' }}>
+      <Paper elevation={0} sx={{ p: 2, mb: 3, bgcolor: 'var(--surface-3)', borderRadius: 2, border: '1px solid var(--line)' }}>
         <Grid container spacing={2} alignItems="center">
             
             <Grid size={{ xs: 12, sm: 6, md: 2 }}>
@@ -290,7 +287,7 @@ const Finanzas = () => {
                     onChange={(e) => { setSearch(e.target.value); setPage(0); }} 
                     InputProps={{
                         startAdornment: <SearchIcon fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} />,
-                        sx: { bgcolor: 'white' }
+                        sx: { bgcolor: 'var(--surface)' }
                     }}
                 />
             </Grid>
@@ -305,7 +302,7 @@ const Finanzas = () => {
                     onChange={(e) => { setInvoiceSearch(e.target.value); setPage(0); }} 
                     InputProps={{
                         startAdornment: <ReceiptIcon fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} />,
-                        sx: { bgcolor: 'white' }
+                        sx: { bgcolor: 'var(--surface)' }
                     }}
                 />
             </Grid>
@@ -325,7 +322,7 @@ const Finanzas = () => {
                             label="Buscar Compañía" 
                             placeholder="Seleccionar..." 
                             size="small"
-                            sx={{ bgcolor: 'white' }}
+                            sx={{ bgcolor: 'var(--surface)' }}
                             InputProps={{
                                 ...params.InputProps,
                                 startAdornment: (
@@ -351,7 +348,7 @@ const Finanzas = () => {
                     onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
                     InputProps={{
                         startAdornment: <FilterListIcon fontSize="small" sx={{ mr: 1, color: 'action.active' }} />,
-                        sx: { bgcolor: 'white' }
+                        sx: { bgcolor: 'var(--surface)' }
                     }}
                 >
                     <MenuItem value="All">Todos los estatus</MenuItem>
@@ -377,7 +374,7 @@ const Finanzas = () => {
                             disabled={saving || !dirtyCount} 
                             onClick={saveAll}
                             size="large"
-                            sx={{ px: 4, fontWeight: 700, boxShadow: 2 }}
+                            sx={{ px: 4, fontWeight: 600, boxShadow: 2 }}
                         >
                             Guardar
                         </Button>
@@ -395,7 +392,7 @@ const Finanzas = () => {
                     value={fechaDesde}
                     onChange={(e) => { setFechaDesde(e.target.value); setPage(0); }}
                     slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: fechaHasta || undefined } }}
-                    sx={{ bgcolor: 'white' }}
+                    sx={{ bgcolor: 'var(--surface)' }}
                 />
             </Grid>
 
@@ -408,7 +405,7 @@ const Finanzas = () => {
                     value={fechaHasta}
                     onChange={(e) => { setFechaHasta(e.target.value); setPage(0); }}
                     slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: fechaDesde || undefined } }}
-                    sx={{ bgcolor: 'white' }}
+                    sx={{ bgcolor: 'var(--surface)' }}
                 />
             </Grid>
 
@@ -430,14 +427,14 @@ const Finanzas = () => {
         <Table stickyHeader size="small">
           <TableHead>
             <TableRow>
-              <TableCell width={50} sx={{ bgcolor: '#fff' }} />
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff' }}>Trip Number</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff' }}>Stages</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff', textAlign: 'right' }}>Total Rate</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff', textAlign: 'right' }}>Total Pagado</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff', whiteSpace: 'nowrap' }}>Finalización</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff' }}>Estatus General</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff', textAlign: 'center' }}>Alertas</TableCell>
+              <TableCell width={50} sx={{ bgcolor: 'var(--surface)' }} />
+              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)' }}>Trip Number</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)' }}>Stages</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', textAlign: 'right' }}>Total Rate</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', textAlign: 'right' }}>Total Pagado</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', whiteSpace: 'nowrap' }}>Finalización</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)' }}>Estatus General</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', textAlign: 'center' }}>Alertas</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -468,20 +465,20 @@ const Finanzas = () => {
 
           {hayFiltros && !loading && filteredAndSorted.length > 0 && (
             <TableFooter>
-              <TableRow sx={{ bgcolor: '#f8fafc', '& td': { borderTop: '2px solid #e2e8f0', borderBottom: 'none' } }}>
+              <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { borderTop: '2px solid var(--line)', borderBottom: 'none' } }}>
                 <TableCell colSpan={3} sx={{ py: 1.75 }}>
-                  <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                  <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: 'var(--fg-subtle)' }}>
                     Total filtrado
                   </Typography>
-                  <Typography variant="body2" color="#64748b">
+                  <Typography variant="body2" color="var(--fg-subtle)">
                     {totales.viajes} viaje{totales.viajes === 1 ? '' : 's'} · {totales.etapas} etapa{totales.etapas === 1 ? '' : 's'}
                   </Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={800} color="#0f172a">{money(totales.tarifa)}</Typography>
+                  <Typography variant="body2" fontWeight={650} color="var(--fg)">{money(totales.tarifa)}</Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={800} color="#0f172a">{money(totales.pagada)}</Typography>
+                  <Typography variant="body2" fontWeight={650} color="var(--fg)">{money(totales.pagada)}</Typography>
                 </TableCell>
                 <TableCell colSpan={3} />
               </TableRow>

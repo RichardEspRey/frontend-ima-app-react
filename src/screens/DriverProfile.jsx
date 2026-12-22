@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom'; 
 import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress, Chip } from '@mui/material'; 
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import { CloudUpload as CloudUploadIcon, OpenInNew as OpenInNewIcon } from '../components/ui/iconos';
 import Swal from 'sweetalert2';
 
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -126,8 +125,8 @@ const DriverProfile = () => {
   const renderDynamicField = (req) => {
       const doc = docsData[req.key_name] || {};
       return (
-          <Box key={req.key_name} sx={{ mb: 3, p: 2, border: '1px dashed #cbd5e1', borderRadius: 2, bgcolor: '#f8fafc' }}>
-              <Typography variant="subtitle2" fontWeight={700} color="#334155" mb={1}>{req.label}</Typography>
+          <Box key={req.key_name} sx={{ mb: 3, p: 2, border: '1px dashed var(--line-strong)', borderRadius: 2, bgcolor: 'var(--surface-2)' }}>
+              <Typography variant="subtitle2" fontWeight={600} color="var(--fg-2)" mb={1}>{req.label}</Typography>
               
               {req.tipo === 'text' ? (
                   <TextField fullWidth size="small" placeholder="Ingresar valor..." value={doc.valor_texto || ''} onChange={e => handleDocChange(req.key_name, 'valor_texto', e.target.value)} />
@@ -151,19 +150,19 @@ const DriverProfile = () => {
   };
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, bgcolor: '#fff' }}>
+    <Box sx={{ p: { xs: 2, md: 4 }, bgcolor: 'var(--surface)' }}>
         <Stack direction="row" justifyContent="space-between" mb={3}>
-            <Typography variant="h4" fontWeight={800}>{isEditing ? `Editar Chofer: ${baseData.nombre}` : 'Nuevo Chofer'}</Typography>
+            <Typography variant="h4" fontWeight={650}>{isEditing ? `Editar Chofer: ${baseData.nombre}` : 'Nuevo Chofer'}</Typography>
             <Stack direction="row" spacing={2}>
                 <Button variant="outlined" onClick={() => navigate(-1)}>Cancelar</Button>
-                <Button variant="contained" disableElevation sx={{ bgcolor: '#0f172a' }} onClick={handleSave}>Guardar Expediente</Button>
+                <Button variant="contained" disableElevation sx={{ bgcolor: 'var(--accion)' }} onClick={handleSave}>Guardar Expediente</Button>
             </Stack>
         </Stack>
 
         <Grid container spacing={4}>
             {/* COLUMNA 1: Datos Base (Duros) */}
             <Grid item xs={12} md={4}>
-                <Typography variant="h6" fontWeight={700} borderBottom="2px solid #0f172a" pb={1} mb={3}>1. Datos Base</Typography>
+                <Typography variant="h6" fontWeight={600} borderBottom="2px solid var(--marca-texto)" pb={1} mb={3}>1. Datos Base</Typography>
                 <TextField label="Nombre Completo" fullWidth size="small" sx={{ mb: 2 }} value={baseData.nombre} onChange={e => handleBaseChange('nombre', e.target.value)} />
                 <TextField type="date" label="Fecha Ingreso" fullWidth size="small" InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} value={baseData.fecha_ingreso} onChange={e => handleBaseChange('fecha_ingreso', e.target.value)} />
                 <TextField type="date" label="Fecha Nacimiento" fullWidth size="small" InputLabelProps={{ shrink: true }} sx={{ mb: 2 }} value={baseData.fecha_nacimiento} onChange={e => handleBaseChange('fecha_nacimiento', e.target.value)} />
@@ -175,14 +174,14 @@ const DriverProfile = () => {
 
             {/* COLUMNA 2: Dinámicos Personales y Viaje */}
             <Grid item xs={12} md={4}>
-                <Typography variant="h6" fontWeight={700} borderBottom="2px solid #3b82f6" pb={1} mb={3}>2. Personales y RRHH</Typography>
+                <Typography variant="h6" fontWeight={600} borderBottom="2px solid var(--blue-500)" pb={1} mb={3}>2. Personales y RRHH</Typography>
                 {reqsPersonales.map(renderDynamicField)}
                 {reqsOtros.map(renderDynamicField)}
             </Grid>
 
             {/* COLUMNA 3: Dinámicos Viaje */}
             <Grid item xs={12} md={4}>
-                <Typography variant="h6" fontWeight={700} borderBottom="2px solid #10b981" pb={1} mb={3}>3. Documentos de Viaje</Typography>
+                <Typography variant="h6" fontWeight={600} borderBottom="2px solid var(--emerald-500)" pb={1} mb={3}>3. Documentos de Viaje</Typography>
                 {reqsViaje.map(renderDynamicField)}
             </Grid>
         </Grid>

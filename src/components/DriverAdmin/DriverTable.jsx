@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
 import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Tooltip, IconButton, TablePagination, Menu, MenuItem, Chip } from '@mui/material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import WarningIcon from '@mui/icons-material/Warning';
-import ErrorIcon from '@mui/icons-material/Error';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline'; 
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import HistoryIcon from '@mui/icons-material/History';
+import {
+  EditOutlined as EditOutlinedIcon, DeleteOutline as DeleteOutlineIcon, CheckCircle as CheckCircleIcon,
+  Warning as WarningIcon, Error as ErrorIcon, HelpOutline as HelpOutlineIcon, MoreVert as MoreVertIcon,
+  History as HistoryIcon,
+} from '../ui/iconos';
 import CalificacionChip from '../Encuestas/CalificacionChip';
 
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -17,7 +14,7 @@ const renderDocIcon = (req, val) => {
         return val?.valor_texto ? <Typography variant="body2" fontWeight={600} color="primary" noWrap>{val.valor_texto}</Typography> : <Typography variant="body2" color="text.disabled">-</Typography>;
     }
     if (!val || (!val.url_pdf && !val.valor_texto)) {
-        return <Tooltip title="Faltante"><HelpOutlineIcon sx={{ color: '#cbd5e1' }} /></Tooltip>;
+        return <Tooltip title="Faltante"><HelpOutlineIcon sx={{ color: 'var(--fg-faint)' }} /></Tooltip>;
     }
     if (req.tiene_vencimiento == 1 && val.fecha_vencimiento) {
         const diff = Math.floor((new Date(val.fecha_vencimiento) - new Date()) / (1000 * 60 * 60 * 24));
@@ -72,30 +69,30 @@ const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rows
     };
 
     return (
-        <Paper elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
+        <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 3, overflow: 'hidden' }}>
             <TableContainer sx={{ overflowX: 'auto' }}> 
                 <Table size="small">
-                    <TableHead sx={{ bgcolor: '#f1f5f9' }}>
+                    <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
                         <TableRow>
-                            <TableCell sx={{ fontWeight: 700, color: '#475569' }}>#</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: '#475569', minWidth: 150 }}>Nombre</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Estado</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: '#475569', whiteSpace: 'nowrap' }}>Calificación</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>#</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', minWidth: 150 }}>Nombre</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Estado</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', whiteSpace: 'nowrap' }}>Calificación</TableCell>
                             {visibleConfigFields.map(req => (
-                                <TableCell key={req.key_name} align="center" sx={{ fontWeight: 700, color: '#475569', whiteSpace: 'nowrap' }}>
+                                <TableCell key={req.key_name} align="center" sx={{ fontWeight: 600, color: 'var(--fg-muted)', whiteSpace: 'nowrap' }}>
                                     <Tooltip title={req.label}>
                                         <span>{req.label.length > 12 ? req.label.substring(0, 12) + '...' : req.label}</span>
                                     </Tooltip>
                                 </TableCell>
                             ))}
-                            <TableCell align="center" sx={{ fontWeight: 700, color: '#475569', minWidth: 80 }}>Acciones</TableCell>
+                            <TableCell align="center" sx={{ fontWeight: 600, color: 'var(--fg-muted)', minWidth: 80 }}>Acciones</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {filteredDrivers.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map(driver => (
                             <TableRow key={driver.driver_id} hover>
                                 <TableCell>{driver.driver_id}</TableCell>
-                                <TableCell sx={{ fontWeight: 600, color: '#0f172a' }}>{driver.nombre}</TableCell>
+                                <TableCell sx={{ fontWeight: 600, color: 'var(--fg)' }}>{driver.nombre}</TableCell>
                                 <TableCell>
                                     <Chip 
                                         label={(driver.estado || 'Activo')} 

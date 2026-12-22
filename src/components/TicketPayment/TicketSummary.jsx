@@ -2,7 +2,7 @@ import { Paper, Stack, Typography, Divider } from "@mui/material";
 
 const TicketSummary = ({ totalMillasAjustadas, customRate, gastos, totalAvances, totalPagar }) => {
   return (
-    <Paper elevation={0} sx={{ bgcolor: '#263238', color: '#fff', p: 3, borderRadius: 2, textAlign: 'right' }}>
+    <Paper elevation={0} sx={{ bgcolor: 'var(--accion-hover)', color: '#fff', p: 3, borderRadius: 2, textAlign: 'right' }}>
         <Stack spacing={1}>
             <Stack direction="row" justifyContent="space-between">
                 <Typography variant="body2" color="rgba(255,255,255,0.7)">Millas Totales (Ajustadas):</Typography>
@@ -25,7 +25,7 @@ const TicketSummary = ({ totalMillasAjustadas, customRate, gastos, totalAvances,
             
             <Stack direction="row" justifyContent="space-between" alignItems="center">
                 <Typography variant="h6" fontWeight={400}>Total a Pagar:</Typography>
-                <Typography variant="h3" fontWeight={700}>${isNaN(totalPagar) ? "0.00" : totalPagar.toFixed(2)}</Typography>
+                <Typography variant="h3" fontWeight={600}>${isNaN(totalPagar) ? "0.00" : totalPagar.toFixed(2)}</Typography>
             </Stack>
         </Stack>
     </Paper>

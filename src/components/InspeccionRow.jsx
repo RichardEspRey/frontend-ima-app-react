@@ -3,11 +3,11 @@ import React from 'react';
 import {
     Button, TableCell, TableRow, IconButton, Collapse, Box, Typography, CircularProgress, Chip, Grid, Divider
 } from '@mui/material';
-import { KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons-material';
+import { KeyboardArrowDown, KeyboardArrowUp } from './ui/iconos';
 
 function Categoria({ titulo, items = [] }) {
   return (
-    <Box sx={{ p: 2, border: '1px solid #ddd', borderRadius: 1, bgcolor: '#f9f9f9' }}>
+    <Box sx={{ p: 2, border: '1px solid var(--line-strong)', borderRadius: 1, bgcolor: 'var(--surface-2)' }}>
       <Typography variant="h6" fontWeight={600} sx={{ mb: 1, fontSize: '1.05rem' }}>{titulo} ({items.length})</Typography>
       {items.length === 0 ? (
         <Typography variant="body2" color="text.secondary">Sin registros.</Typography>
@@ -58,7 +58,7 @@ export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, h
                 
                 {/* Fallas/Total de Conteo */}
                 <TableCell sx={{ whiteSpace: 'nowrap', textAlign: 'left', fontWeight: 500 }}>
-                    <Typography component="div" fontWeight={700}>Total: {row.total_cnt ?? 0}</Typography>
+                    <Typography component="div" fontWeight={600}>Total: {row.total_cnt ?? 0}</Typography>
                     {(row.cnt_motor || row.cnt_exterior || row.cnt_neumaticos || row.cnt_cabina || row.cnt_remolque || row.cnt_otro) && (
                         <Typography variant="caption" color="text.secondary">
                             M:{row.cnt_motor||0} E:{row.cnt_exterior||0} N:{row.cnt_neumaticos||0} C:{row.cnt_cabina||0} R:{row.cnt_remolque||0} O:{row.cnt_otro||0}

@@ -5,8 +5,7 @@ import {
 } from '@mui/material'; 
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import SearchIcon from '@mui/icons-material/Search';
+import { Visibility as VisibilityIcon, Search as SearchIcon } from '../../components/ui/iconos';
 import BotonActualizar from '../../components/BotonActualizar';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, TABS_WRAPPER_SX, TAB_SX, CARD_SX, SECTION_LABEL_SX,
@@ -105,10 +104,10 @@ const GastosAdmin = () => {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Gastos · Viajes</Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Travel Expense Manager
           </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Gastos que registran los operadores en cada viaje.
           </Typography>
         </Box>
@@ -133,13 +132,13 @@ const GastosAdmin = () => {
               placeholder="Buscar por Trip# o Driver"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              sx={{ bgcolor: 'white' }}
+              sx={{ bgcolor: 'var(--surface)' }}
               slotProps={{
                 input: {
                   sx: INPUT_SX,
                   startAdornment: (
                     <InputAdornment position="start">
-                      <SearchIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
+                      <SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
                     </InputAdornment>
                   ),
                 },
@@ -165,7 +164,7 @@ const GastosAdmin = () => {
             {filteredRegistros.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
-                  <Typography color="#94a3b8" variant="body2">No se encontraron registros de gastos de viaje.</Typography>
+                  <Typography color="var(--fg-subtle)" variant="body2">No se encontraron registros de gastos de viaje.</Typography>
                 </TableCell>
               </TableRow>
             ) : (
@@ -178,7 +177,7 @@ const GastosAdmin = () => {
                   <TableCell align="right">
                     <Chip size="small" label={row.registros} sx={{ ...CHIP_NEUTRO_SX, minWidth: 32 }} />
                   </TableCell>
-                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                     {money(row.monto)}
                   </TableCell>
                   <TableCell sx={CELL_SX}>{row.nombre}</TableCell>

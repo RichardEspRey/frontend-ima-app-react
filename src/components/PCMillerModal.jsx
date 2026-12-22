@@ -5,10 +5,9 @@ import {
     TableContainer, TableHead, TableRow, TextField, Paper,
     CircularProgress, IconButton, Tooltip, Alert
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import SaveIcon from '@mui/icons-material/Save';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import {
+  Add as AddIcon, Delete as DeleteIcon, Save as SaveIcon, CloudUpload as CloudUploadIcon,
+} from './ui/iconos';
 import * as pdfjsLib from 'pdfjs-dist';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs';
@@ -291,14 +290,14 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
             fullWidth
             slotProps={{ paper: { sx: { height: '92vh', display: 'flex', flexDirection: 'column' } } }}
         >
-            <DialogTitle sx={{ fontWeight: 700, borderBottom: '1px solid #e0e0e0', pb: 1.5 }}>
+            <DialogTitle sx={{ fontWeight: 600, borderBottom: '1px solid var(--line)', pb: 1.5 }}>
                 Reporte PC Miller — Revisión y extracción de datos
             </DialogTitle>
 
             <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, p: 2.5, overflow: 'hidden', flex: 1 }}>
 
                 {/* ── Document preview ── */}
-                <Box sx={{ flex: '0 0 55%', border: '1px solid #e0e0e0', borderRadius: 1, overflow: 'hidden', bgcolor: '#f5f5f5' }}>
+                <Box sx={{ flex: '0 0 55%', border: '1px solid var(--line)', borderRadius: 1, overflow: 'hidden', bgcolor: 'var(--surface-3)' }}>
                     {previewUrl ? (
                         isPdf ? (
                             <iframe src={previewUrl} width="100%" height="100%" style={{ border: 'none', display: 'block' }} title="Reporte PC Miller" />
@@ -314,7 +313,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
 
                 {/* ── Extracted state rows ── */}
                 <Box sx={{ flex: 1, overflow: 'auto' }}>
-                    <Typography variant="subtitle1" fontWeight={700} mb={1}>
+                    <Typography variant="subtitle1" fontWeight={600} mb={1}>
                         Datos Extraídos — State / Country
                     </Typography>
 
@@ -334,9 +333,9 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                             <TableContainer component={Paper} variant="outlined" sx={{ mb: 1.5 }}>
                                 <Table size="small">
                                     <TableHead>
-                                        <TableRow sx={{ bgcolor: '#f5f5f5' }}>
-                                            <TableCell sx={{ fontWeight: 700 }}>State / Country</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }}>Total Mi</TableCell>
+                                        <TableRow sx={{ bgcolor: 'var(--surface-3)' }}>
+                                            <TableCell sx={{ fontWeight: 600 }}>State / Country</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Total Mi</TableCell>
                                             <TableCell width={52} />
                                         </TableRow>
                                     </TableHead>
@@ -369,7 +368,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                 </Box>
             </DialogContent>
 
-            <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid #e0e0e0', justifyContent: 'space-between' }}>
+            <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid var(--line)', justifyContent: 'space-between' }}>
                 {/* Left: Delete */}
                 <Button
                     variant="outlined"

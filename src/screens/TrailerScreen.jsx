@@ -172,12 +172,12 @@ const TrailerScreen = () => {
     <Box sx={{ p: 3 }}>
 
       {/* Título Principal */}
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Alta de Caja (Trailer)
       </Typography>
       
       {/* Contenedor principal del formulario */}
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid #ccc' }}>
+      <Paper elevation={1} sx={{ p: 3, border: '1px solid var(--line-strong)' }}>
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
@@ -190,7 +190,7 @@ const TrailerScreen = () => {
           
           {/* Columna 1: Datos Generales */}
           <Grid item xs={12} md={6}>
-            <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+            <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                 Registros Generales
             </Typography>
             
@@ -202,7 +202,7 @@ const TrailerScreen = () => {
               
           {/* Columna 2: Documentos (Unificado) */}
           <Grid item xs={12} md={6}>
-            <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+            <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                 Documentos de Cumplimiento
             </Typography>
 

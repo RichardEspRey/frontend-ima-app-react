@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
     Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography,
 } from '@mui/material';
-import { PersonOff as PersonOffIcon, PersonAddAlt1 as PersonAddIcon } from '@mui/icons-material';
+import { PersonOff as PersonOffIcon, PersonAddAlt1 as PersonAddIcon } from './ui/iconos';
 import {
     MINIMO_MOTIVO, esAdmin, estaActivo, motivoParaNoDarDeBaja, motivoParaNoReactivar, motivoValido, textoDeBaja,
 } from '../utils/bajaUsuarios';
@@ -41,23 +41,23 @@ const ZonaDeBaja = ({ actor, usuario, usuarios, onDarDeBaja, onReactivar }) => {
     };
 
     return (
-        <Box sx={{ mt: 4, p: 2, borderRadius: 2, border: '1px solid', borderColor: activo ? '#fecaca' : '#e2e8f0', bgcolor: activo ? '#fef2f2' : '#f8fafc' }}>
+        <Box sx={{ mt: 4, p: 2, borderRadius: 2, border: '1px solid', borderColor: activo ? 'var(--red-200)' : 'var(--line)', bgcolor: activo ? 'var(--red-50)' : 'var(--surface-2)' }}>
             {activo ? (
                 <Stack spacing={1.5}>
                     <Box>
-                        <Typography variant="subtitle2" fontWeight={800} color="#991b1b">Dar de baja</Typography>
-                        <Typography variant="caption" color="#7f1d1d">
+                        <Typography variant="subtitle2" fontWeight={650} color="var(--red-800)">Dar de baja</Typography>
+                        <Typography variant="caption" color="var(--red-900)">
                             Para quien ya no trabaja en IMA. No podrá entrar a la app de escritorio ni a la móvil, y si tiene la sesión abierta se le cierra. Sus gastos, viajes y la bitácora se conservan, y se puede reactivar.
                         </Typography>
                     </Box>
-                    {bloqueo && <Typography variant="caption" color="#64748b">{bloqueo}</Typography>}
+                    {bloqueo && <Typography variant="caption" color="var(--fg-subtle)">{bloqueo}</Typography>}
                     <Button
                         variant="outlined"
                         color="error"
                         startIcon={<PersonOffIcon />}
                         disabled={Boolean(bloqueo)}
                         onClick={() => setAbierto(true)}
-                        sx={{ fontWeight: 700, borderRadius: 2, textTransform: 'none', alignSelf: 'flex-start' }}
+                        sx={{ fontWeight: 600, borderRadius: 2, textTransform: 'none', alignSelf: 'flex-start' }}
                     >
                         Dar de baja
                     </Button>
@@ -65,16 +65,16 @@ const ZonaDeBaja = ({ actor, usuario, usuarios, onDarDeBaja, onReactivar }) => {
             ) : (
                 <Stack spacing={1.5}>
                     <Alert severity="warning" sx={{ borderRadius: 2 }}>
-                        <Typography variant="body2" fontWeight={700}>{textoDeBaja(usuario)}</Typography>
+                        <Typography variant="body2" fontWeight={600}>{textoDeBaja(usuario)}</Typography>
                         {usuario.baja_motivo && <Typography variant="caption">Motivo: {usuario.baja_motivo}</Typography>}
                     </Alert>
-                    {bloqueo && <Typography variant="caption" color="#64748b">{bloqueo}</Typography>}
+                    {bloqueo && <Typography variant="caption" color="var(--fg-subtle)">{bloqueo}</Typography>}
                     <Button
                         variant="contained"
                         startIcon={guardando ? <CircularProgress size={16} color="inherit" /> : <PersonAddIcon />}
                         disabled={Boolean(bloqueo) || guardando}
                         onClick={reactivar}
-                        sx={{ bgcolor: '#0f172a', fontWeight: 700, borderRadius: 2, textTransform: 'none', boxShadow: 'none', alignSelf: 'flex-start', '&:hover': { bgcolor: '#1e293b' } }}
+                        sx={{ bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: 2, textTransform: 'none', boxShadow: 'none', alignSelf: 'flex-start', '&:hover': { bgcolor: 'var(--accion-hover)' } }}
                     >
                         Reactivar cuenta
                     </Button>
@@ -82,7 +82,7 @@ const ZonaDeBaja = ({ actor, usuario, usuarios, onDarDeBaja, onReactivar }) => {
             )}
 
             <Dialog open={abierto} onClose={cerrar} maxWidth="xs" fullWidth>
-                <DialogTitle sx={{ fontWeight: 800 }}>¿Dar de baja a {usuario.name}?</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 650 }}>¿Dar de baja a {usuario.name}?</DialogTitle>
                 <DialogContent>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                         Ya no podrá iniciar sesión. Sus permisos se guardan por si se reactiva.
@@ -100,14 +100,14 @@ const ZonaDeBaja = ({ actor, usuario, usuarios, onDarDeBaja, onReactivar }) => {
                     />
                 </DialogContent>
                 <DialogActions sx={{ p: 2 }}>
-                    <Button onClick={cerrar} color="inherit" disabled={guardando} sx={{ textTransform: 'none', fontWeight: 700 }}>Cancelar</Button>
+                    <Button onClick={cerrar} color="inherit" disabled={guardando} sx={{ textTransform: 'none', fontWeight: 600 }}>Cancelar</Button>
                     <Button
                         variant="contained"
                         color="error"
                         onClick={confirmarBaja}
                         disabled={!motivoValido(motivo) || guardando}
                         startIcon={guardando ? <CircularProgress size={16} color="inherit" /> : <PersonOffIcon />}
-                        sx={{ textTransform: 'none', fontWeight: 700 }}
+                        sx={{ textTransform: 'none', fontWeight: 600 }}
                     >
                         Dar de baja
                     </Button>

@@ -75,7 +75,7 @@ const GeneralTripInfoComplete = ({
                         disabled={isFormDisabled}
                         variant="outlined"
                         size="small"
-                        sx={{ '& .MuiInputBase-root': { backgroundColor: '#fff' } }}
+                        sx={{ '& .MuiInputBase-root': { backgroundColor: 'var(--surface)' } }}
                     >
                         <MenuItem value="MX">México (MX)</MenuItem>
                         <MenuItem value="US">Estados Unidos (US)</MenuItem>
@@ -95,7 +95,7 @@ const GeneralTripInfoComplete = ({
                         variant="outlined"
                         size="small"
                         sx={{ 
-                            '& .MuiInputBase-root': { backgroundColor: '#fff' } 
+                            '& .MuiInputBase-root': { backgroundColor: 'var(--surface)' } 
                         }}
                     />
                 </Grid>
@@ -190,13 +190,13 @@ const GeneralTripInfoComplete = ({
                             disabled={isFormDisabled}
                             variant="outlined"
                             size="small"
-                            sx={{ '& .MuiInputBase-root': { backgroundColor: '#fff' } }}
+                            sx={{ '& .MuiInputBase-root': { backgroundColor: 'var(--surface)' } }}
                         />
                     </Grid>
                 )}
             </Grid>
 
-            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed #e0e0e0' }}>
+            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed var(--line)' }}>
                 <Typography variant="subtitle2" gutterBottom>Configuración de Caja (Trailer)</Typography>
                 <Grid container spacing={2} alignItems="center">
                     <Grid item>
@@ -258,8 +258,8 @@ const GeneralTripInfoComplete = ({
                 </Grid>
             </Box>
 
-            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed #e0e0e0' }}>
-                <Paper variant="outlined" sx={{ p: 2, bgcolor: '#f8f9fa' }}>
+            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed var(--line)' }}>
+                <Paper variant="outlined" sx={{ p: 2, bgcolor: 'var(--surface-2)' }}>
                     <Stack spacing={1}>
                         <FormControlLabel
                             control={

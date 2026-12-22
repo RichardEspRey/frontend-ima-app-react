@@ -4,7 +4,7 @@ import {
     TableBody, Stack, Button, Chip, Box, TableContainer, CircularProgress,
 } from '@mui/material';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { ArrowBack as ArrowBackIcon } from '../../components/ui/iconos';
 import { ResumenRegistro } from '../../components/EditorRegistro';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
@@ -55,8 +55,8 @@ export default function DetallePago() {
     if (!weekData) {
         return (
             <Box sx={PAGE_SHELL_SX}>
-                <Paper elevation={0} sx={{ p: 4, border: '1px dashed #e2e8f0', borderRadius: 2, textAlign: 'center' }}>
-                    <Typography variant="body2" color="#b91c1c" fontWeight={600} sx={{ mb: 2 }}>
+                <Paper elevation={0} sx={{ p: 4, border: '1px dashed var(--line)', borderRadius: 2, textAlign: 'center' }}>
+                    <Typography variant="body2" color="var(--red-700)" fontWeight={600} sx={{ mb: 2 }}>
                         Falta la información de la semana. Vuelve a la pantalla anterior y ábrela otra vez.
                     </Typography>
                     {volver}
@@ -73,12 +73,12 @@ export default function DetallePago() {
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Nómina</Typography>
                     <Stack direction="row" alignItems="center" spacing={1.5} sx={PAGE_TITLE_SX}>
-                        <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em">
+                        <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
                             Semana {weekData.semana} · {weekData.anio}
                         </Typography>
                         <Chip size="small" label={weekData.estado} sx={autorizado ? CHIP_NEUTRO_SX : CHIP_WARN_SX} />
                     </Stack>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5, ...NUMERO_SX }}>
+                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5, ...NUMERO_SX }}>
                         Desglose por empleado · corte al {weekData.fecha_corte}
                     </Typography>
                 </Box>
@@ -118,7 +118,7 @@ export default function DetallePago() {
                                     <TableCell sx={CELL_MUTED_SX}>{d.puesto || '—'}</TableCell>
                                     <TableCell><Chip size="small" label={d.frecuencia_pago} sx={CHIP_NEUTRO_SX} /></TableCell>
                                     <TableCell><Chip size="small" label={mx ? 'MXN' : 'USD'} sx={mx ? CHIP_OK_SX : CHIP_INFO_SX} /></TableCell>
-                                    <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 800, color: '#0f172a' }}>
+                                    <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 650, color: 'var(--fg)' }}>
                                         {mx ? pesos(d.sueldo) : dolares(d.sueldo)}
                                     </TableCell>
                                 </TableRow>
@@ -129,7 +129,7 @@ export default function DetallePago() {
                                 <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
                                     {cargando
                                         ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="#94a3b8">No hubo empleados activos antes de la fecha de corte.</Typography>}
+                                        : <Typography variant="body2" color="var(--fg-subtle)">No hubo empleados activos antes de la fecha de corte.</Typography>}
                                 </TableCell>
                             </TableRow>
                         )}

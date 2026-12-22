@@ -183,7 +183,7 @@ const Inspeccion_final = () => {
   return (
     <Box sx={{ p: 3 }}>
       {/* Título Principal  */}
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Inspecciones de Camiones
       </Typography>
 
@@ -206,9 +206,9 @@ const Inspeccion_final = () => {
             color="primary"
             sx={{ mb: { xs: 1, sm: 0 } }}
         >
-            <ToggleButton value="All" sx={{ fontWeight: 'bold', px: 3 }}>Todos</ToggleButton>
-            <ToggleButton value="US" sx={{ fontWeight: 'bold', px: 3 }}>USA</ToggleButton>
-            <ToggleButton value="MX" sx={{ fontWeight: 'bold', px: 3 }}>México</ToggleButton>
+            <ToggleButton value="All" sx={{ fontWeight: 650, px: 3 }}>Todos</ToggleButton>
+            <ToggleButton value="US" sx={{ fontWeight: 650, px: 3 }}>USA</ToggleButton>
+            <ToggleButton value="MX" sx={{ fontWeight: 650, px: 3 }}>México</ToggleButton>
         </ToggleButtonGroup>
       </Box>
 

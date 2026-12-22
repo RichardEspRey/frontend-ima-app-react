@@ -180,7 +180,7 @@ const TripRouteSummary = ({ tripId, apiHost }) => {
 
     return (
         <Paper sx={{ p: 2, mt: 3 }}>
-            <Typography variant="h6" fontWeight={700}>Resumen del viaje</Typography>
+            <Typography variant="h6" fontWeight={600}>Resumen del viaje</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                 {data ? `Del ${fmtFecha(data.fecha_inicio)} al ${fmtFecha(data.fecha_fin)}${data.unidad ? ` · Unidad ${data.unidad}` : ''}` : 'Ruta según Wialon'}
             </Typography>

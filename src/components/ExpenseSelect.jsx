@@ -7,7 +7,7 @@ const customSelectStyles = {
         ...provided,
         padding: '4px',
         borderRadius: '5px',
-        border: '1px solid #ccc',
+        border: '1px solid var(--line-strong)',
         fontSize: '16px',
         minHeight: '40px',
     }),

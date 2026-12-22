@@ -19,30 +19,30 @@
     margin-bottom: 20px;
   }
   
-  button {
+  button:where(:not([data-slot])) {
     padding: 10px 20px;
     font-weight: bold;
     border-radius: 6px;
     border: none;
     cursor: pointer;
   }
-  button:hover {
-    background-color: #ccc;
+  button:where(:not([data-slot])):hover {
+    background-color: var(--line-strong);
   }
   
   .guardar {
-    background-color: #1554e3;
+    background-color: var(--accion);
     color: white;
   }
   
   .cancelar {
     background-color: white;
-    border: 1px solid #000;
+    border: 1px solid var(--marca-texto);
   }
 
  .eliminar {
     background-color: rgb(255, 33, 33);
-    border: 1px solid #000;
+    border: 1px solid var(--marca-texto);
   }
   
   .form-columns {
@@ -66,7 +66,7 @@
     padding: 12px;
     margin-bottom: 20px;
     border-radius: 5px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--line-strong);
   }
   
   /* Modal */

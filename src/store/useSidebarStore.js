@@ -3,8 +3,8 @@ import { persist, createJSONStorage } from "zustand/middleware";
 
 /** @typedef {'expanded' | 'collapsed'} SidebarMode */
 
-export const SIDEBAR_WIDTH_EXPANDED = 280;
-export const SIDEBAR_WIDTH_COLLAPSED = 72;
+export const SIDEBAR_WIDTH_EXPANDED = 248;
+export const SIDEBAR_WIDTH_COLLAPSED = 64;
 
 export const useSidebarStore = create(
   persist(

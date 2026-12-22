@@ -1,39 +1,18 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Popover } from "radix-ui";
+import { BellIcon } from "@phosphor-icons/react/dist/csr/Bell";
+import { BroomIcon } from "@phosphor-icons/react/dist/csr/Broom";
+import { ChecksIcon } from "@phosphor-icons/react/dist/csr/Checks";
+import { GearSixIcon } from "@phosphor-icons/react/dist/csr/GearSix";
+import { XIcon } from "@phosphor-icons/react/dist/csr/X";
 import {
-  IconButton,
-  Badge,
-  Popover,
-  Box,
-  Typography,
-  List,
-  ListItemButton,
-  ListItemAvatar,
-  ListItemText,
-  Avatar,
-  Divider,
-  Button,
-  Tabs,
-  Tab,
-  IconButton as CloseButton,
-} from "@mui/material";
-import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
-import CloseIcon from "@mui/icons-material/Close";
-import SettingsIcon from "@mui/icons-material/Settings";
-import LocalShippingIcon from "@mui/icons-material/LocalShipping";
-import BuildIcon from "@mui/icons-material/Build";
-import LocalGasStationIcon from "@mui/icons-material/LocalGasStation";
-import EventAvailableIcon from "@mui/icons-material/EventAvailable";
-import DescriptionIcon from "@mui/icons-material/Description";
-import FactCheckIcon from "@mui/icons-material/FactCheck";
-import EventBusyIcon from "@mui/icons-material/EventBusy";
-import HourglassTopIcon from "@mui/icons-material/HourglassTop";
-import SummarizeIcon from "@mui/icons-material/Summarize";
-import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
-import DeleteSweepOutlinedIcon from "@mui/icons-material/DeleteSweepOutlined";
-import TaskAltIcon from "@mui/icons-material/TaskAlt";
-import DoneAllIcon from "@mui/icons-material/DoneAll";
-import ClearAllIcon from "@mui/icons-material/ClearAll";
+  LocalShipping as LocalShippingIcon, Build as BuildIcon, LocalGasStation as LocalGasStationIcon,
+  EventAvailable as EventAvailableIcon, Description as DescriptionIcon, FactCheck as FactCheckIcon,
+  EventBusy as EventBusyIcon, HourglassTop as HourglassTopIcon, Summarize as SummarizeIcon,
+  ChatBubbleOutline as ChatBubbleOutlineIcon, DeleteSweepOutlined as DeleteSweepOutlinedIcon,
+  TaskAlt as TaskAltIcon,
+} from './ui/iconos';
 import { toast } from "react-toastify";
 import { useAuthStore } from "../store/useAuthStore";
 import { UNIDAD, obtenerAvisosDeInspecciones, obtenerSuscriptoresInspeccion } from "../services/mantenimiento";
@@ -50,6 +29,11 @@ import {
   llaveLeidas as seenKey,
   llaveOcultas as hiddenKey,
 } from "../utils/notificacionesLocales";
+import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
+import { Pestanas } from "./ui/pestanas";
+
+const FILTROS = [{ id: 0, label: "All" }, { id: 1, label: "Unread" }, { id: 2, label: "Read" }];
 
 const LISTA_MS = 5 * 60 * 1000;
 const SUSCRIPTORES_MS = 5 * 60 * 1000;
@@ -80,21 +64,21 @@ const relativeTime = (createdAt) => {
 };
 
 const ASPECTO = {
-  bl: { icono: LocalShippingIcon, fondo: "#e0e9fd", color: "#1d4ed8" },
-  inspeccion: { icono: BuildIcon, fondo: "#ffedd5", color: "#ea580c" },
-  mantenimiento: { icono: BuildIcon, fondo: "#ffedd5", color: "#ea580c" },
-  diesel: { icono: LocalGasStationIcon, fondo: "#fef3c7", color: "#b45309" },
-  programacion: { icono: EventAvailableIcon, fondo: "#dcfce7", color: "#15803d" },
-  despacho: { icono: LocalShippingIcon, fondo: "#e0e9fd", color: "#1d4ed8" },
-  documentos: { icono: DescriptionIcon, fondo: "#ede9fe", color: "#6d28d9" },
-  safety: { icono: FactCheckIcon, fondo: "#ccfbf1", color: "#0f766e" },
-  doc_vencido: { icono: EventBusyIcon, fondo: "#fee2e2", color: "#b91c1c" },
-  doc_por_vencer: { icono: HourglassTopIcon, fondo: "#fef3c7", color: "#b45309" },
-  doc_semanal: { icono: SummarizeIcon, fondo: "#e2e8f0", color: "#334155" },
-  comentario: { icono: ChatBubbleOutlineIcon, fondo: "#e0f2fe", color: "#0369a1" },
-  sin_diesel: { icono: LocalGasStationIcon, fondo: "#fee2e2", color: "#b91c1c" },
-  solicitud_eliminacion: { icono: DeleteSweepOutlinedIcon, fondo: "#fffbeb", color: "#b45309" },
-  solicitud_resuelta: { icono: TaskAltIcon, fondo: "#f1f5f9", color: "#334155" },
+  bl: { icono: LocalShippingIcon, fondo: "var(--c-e0e9fd)", color: "var(--blue-700)" },
+  inspeccion: { icono: BuildIcon, fondo: "var(--orange-100)", color: "var(--orange-600)" },
+  mantenimiento: { icono: BuildIcon, fondo: "var(--orange-100)", color: "var(--orange-600)" },
+  diesel: { icono: LocalGasStationIcon, fondo: "var(--amber-100)", color: "var(--amber-700)" },
+  programacion: { icono: EventAvailableIcon, fondo: "var(--green-100)", color: "var(--green-700)" },
+  despacho: { icono: LocalShippingIcon, fondo: "var(--c-e0e9fd)", color: "var(--blue-700)" },
+  documentos: { icono: DescriptionIcon, fondo: "var(--violet-100)", color: "var(--violet-700)" },
+  safety: { icono: FactCheckIcon, fondo: "var(--teal-100)", color: "var(--teal-700)" },
+  doc_vencido: { icono: EventBusyIcon, fondo: "var(--red-100)", color: "var(--red-700)" },
+  doc_por_vencer: { icono: HourglassTopIcon, fondo: "var(--amber-100)", color: "var(--amber-700)" },
+  doc_semanal: { icono: SummarizeIcon, fondo: "var(--surface-4)", color: "var(--fg-2)" },
+  comentario: { icono: ChatBubbleOutlineIcon, fondo: "var(--sky-100)", color: "var(--sky-700)" },
+  sin_diesel: { icono: LocalGasStationIcon, fondo: "var(--red-100)", color: "var(--red-700)" },
+  solicitud_eliminacion: { icono: DeleteSweepOutlinedIcon, fondo: "var(--amber-50)", color: "var(--amber-700)" },
+  solicitud_resuelta: { icono: TaskAltIcon, fondo: "var(--surface-3)", color: "var(--fg-2)" },
 };
 
 const nomenclaturaDe = (trip) => {
@@ -110,7 +94,7 @@ const NotificationBell = () => {
   const apiHost = import.meta.env.VITE_API_HOST;
   const isAdmin = user?.tipo_usuario?.toLowerCase() === "admin";
 
-  const [anchorEl, setAnchorEl] = useState(null);
+  const [open, setOpen] = useState(false);
   const [tab, setTab] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [inspecciones, setInspecciones] = useState([]);
@@ -119,8 +103,6 @@ const NotificationBell = () => {
   const pedidas = useRef(new Set(Object.keys(nomenclaturas)));
   const [seenIds, setSeenIds] = useState(() => leerIds(seenKey(user?.id)));
   const [ocultas, setOcultas] = useState(() => leerIds(hiddenKey(user?.id)));
-
-  const open = Boolean(anchorEl);
 
   useEffect(() => {
     const releer = () => {
@@ -284,13 +266,13 @@ const NotificationBell = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [todas, seenIds, nomenclaturas]);
 
-  const handleOpen = (e) => {
-    setAnchorEl(e.currentTarget);
-    fetchNotifications();
+  const cambiarAbierta = (abierta) => {
+    setOpen(abierta);
+    if (abierta) fetchNotifications();
   };
 
   const handleClose = () => {
-    setAnchorEl(null);
+    setOpen(false);
   };
 
   const marcarLeida = (n) => {
@@ -334,21 +316,21 @@ const NotificationBell = () => {
     guardarIds(hiddenKey(user?.id), updated);
     toast(
       ({ closeToast }) => (
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <Typography variant="body2" sx={{ flexGrow: 1 }}>
+        <div className="flex items-center gap-3">
+          <span className="flex-1 text-sm">
             {ids.length === 1 ? "Se quitó 1 notificación leída." : `Se quitaron ${ids.length} notificaciones leídas.`}
-          </Typography>
+          </span>
           <Button
-            size="small"
+            size="sm"
+            variant="contorno"
             onClick={() => {
               devolverOcultas(ids);
               closeToast();
             }}
-            sx={{ textTransform: "none", fontWeight: 800 }}
           >
             Deshacer
           </Button>
-        </Box>
+        </div>
       ),
       { position: "bottom-right", autoClose: 6000 }
     );
@@ -375,196 +357,115 @@ const NotificationBell = () => {
   }, [filtered]);
 
   return (
-    <>
-      <IconButton onClick={handleOpen} sx={{ color: "#0f172a" }}>
-        <Badge badgeContent={unreadCount} color="primary">
-          <NotificationsNoneIcon />
-        </Badge>
-      </IconButton>
-
-      <Popover
-        open={open}
-        anchorEl={anchorEl}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-        slotProps={{
-          paper: {
-            sx: {
-              width: 400,
-              maxHeight: 560,
-              mt: 1,
-              borderRadius: 3,
-              boxShadow: "0 12px 32px rgba(15, 23, 42, 0.16)",
-            },
-          },
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", px: 2.5, pt: 2, pb: 1.5 }}>
-          <Typography variant="subtitle1" fontWeight={800} color="#0f172a">
-            Notice Board
-          </Typography>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-            {isAdmin && (
-              <Button
-                size="small"
-                startIcon={<SettingsIcon fontSize="small" />}
-                sx={{ textTransform: "none", fontWeight: 700, color: "#475569", borderRadius: 2 }}
-                onClick={() => {
-                  handleClose();
-                  navigate("/notifications-manager");
-                }}
-              >
-                Administrar
-              </Button>
-            )}
-            <CloseButton size="small" onClick={handleClose}>
-              <CloseIcon fontSize="small" />
-            </CloseButton>
-          </Box>
-        </Box>
-
-        <Tabs
-          value={tab}
-          onChange={(_, v) => setTab(v)}
-          sx={{
-            px: 2.5,
-            minHeight: 36,
-            borderBottom: "1px solid #e2e8f0",
-            "& .MuiTab-root": { minHeight: 36, textTransform: "none", fontWeight: 700, color: "#64748b" },
-            "& .Mui-selected": { color: "#0f172a !important" },
-            "& .MuiTabs-indicator": { backgroundColor: "#0f172a" },
-          }}
+    <Popover.Root open={open} onOpenChange={cambiarAbierta}>
+      <Popover.Trigger asChild>
+        <Button
+          variant="discreto"
+          size="icono"
+          className="relative"
+          aria-label={unreadCount > 0 ? `Notificaciones, ${unreadCount} sin leer` : "Notificaciones"}
         >
-          <Tab label="All" />
-          <Tab label="Unread" />
-          <Tab label="Read" />
-        </Tabs>
-
-        <Box sx={{ maxHeight: 400, overflowY: "auto" }}>
-          {groups.length === 0 && (
-            <Typography variant="body2" color="#94a3b8" sx={{ px: 2.5, py: 4, textAlign: "center" }}>
-              {tab === 1 ? "Estás al día" : "No hay notificaciones"}
-            </Typography>
+          <BellIcon />
+          {unreadCount > 0 && (
+            <span className="absolute -top-0.5 left-[19px] flex h-[17px] min-w-[17px] items-center justify-center rounded-[5px] bg-accion px-1 text-2xs font-semibold text-white tabular-nums ring-2 ring-surface">
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
           )}
+        </Button>
+      </Popover.Trigger>
 
-          {groups.map(({ group, items }) => (
-            <Box key={group}>
-              <Typography
-                variant="caption"
-                sx={{ px: 2.5, pt: 1.5, pb: 0.5, display: "block", color: "#94a3b8", fontWeight: 700 }}
-              >
-                {group}
-              </Typography>
-              <List disablePadding>
-                {items.map((n) => {
-                  const isUnread = !seenIds.has(n.id);
-                  const { aspecto, titulo, subtitulo, detalle, destino } = presentar(n);
-                  const Icono = aspecto.icono;
-                  return (
-                    <ListItemButton
-                      key={n.id}
-                      onClick={() => abrir(n, destino)}
-                      sx={{
-                        px: 2.5,
-                        py: 1.25,
-                        alignItems: "flex-start",
-                        bgcolor: isUnread ? "#f0faf5" : "transparent",
-                        "&:hover": { bgcolor: isUnread ? "#e6f6ee" : "#f8fafc" },
-                        "&:hover .quitar-notificacion": { opacity: 1 },
-                      }}
-                    >
-                      <ListItemAvatar sx={{ minWidth: 44 }}>
-                        <Avatar sx={{ bgcolor: aspecto.fondo, color: aspecto.color, width: 36, height: 36 }}>
-                          <Icono fontSize="small" />
-                        </Avatar>
-                      </ListItemAvatar>
-                      <ListItemText
-                        sx={{ minWidth: 0 }}
-                        primary={
-                          <Typography variant="body2" fontWeight={800} color="#0f172a">
-                            {titulo}
-                          </Typography>
-                        }
-                        secondary={
-                          <>
-                            <Typography component="span" variant="caption" color="#64748b" noWrap sx={{ display: "block" }}>
-                              {subtitulo}
-                            </Typography>
-                            {detalle && (
-                              <Typography component="span" variant="caption" color="#94a3b8" sx={{ display: "block" }}>
-                                {detalle}
-                              </Typography>
-                            )}
-                          </>
-                        }
-                      />
-                      <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 0.5, ml: 1 }}>
-                        <Typography variant="caption" color="#94a3b8" whiteSpace="nowrap">
-                          {relativeTime(n.created_at)}
-                        </Typography>
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                          {isUnread && (
-                            <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: "#2563eb" }} />
-                          )}
-                          <CloseButton
-                            className="quitar-notificacion"
-                            size="small"
-                            title="Quitar de la campana"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              ocultar(n);
-                            }}
-                            sx={{ p: 0.25, opacity: 0, transition: "opacity .15s", color: "#94a3b8", "&:focus-visible": { opacity: 1 } }}
-                          >
-                            <CloseIcon sx={{ fontSize: 16 }} />
-                          </CloseButton>
-                        </Box>
-                      </Box>
-                    </ListItemButton>
-                  );
-                })}
-              </List>
-              <Divider />
-            </Box>
-          ))}
-        </Box>
+      <Popover.Portal>
+        <Popover.Content
+          align="end"
+          sideOffset={6}
+          collisionPadding={12}
+          aria-label="Notificaciones"
+          className="z-[1400] flex max-h-[min(600px,var(--radix-popover-content-available-height))] w-[420px] animate-[aparecer-panel_.16s_var(--ease-salida)] flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-3 outline-none"
+        >
+          <div className="flex h-12 shrink-0 items-center justify-between pr-2 pl-4">
+            <h2 className="text-base font-semibold text-fg">Notice Board</h2>
+            <div className="flex items-center gap-1">
+              {isAdmin && (
+                <Button size="sm" variant="discreto" onClick={() => { handleClose(); navigate("/notifications-manager"); }}>
+                  <GearSixIcon />Administrar
+                </Button>
+              )}
+              <Popover.Close asChild>
+                <Button size="icono-sm" variant="discreto" aria-label="Cerrar"><XIcon /></Button>
+              </Popover.Close>
+            </div>
+          </div>
 
-        {todas.length > 0 && (
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 1,
-              px: 1.5,
-              py: 1,
-              borderTop: "1px solid #e2e8f0",
-              bgcolor: "#fafbfc",
-            }}
-          >
-            <Button
-              size="small"
-              startIcon={<DoneAllIcon fontSize="small" />}
-              disabled={unreadCount === 0}
-              onClick={marcarTodasLeidas}
-              sx={{ textTransform: "none", fontWeight: 700, color: "#1d4ed8", borderRadius: 2 }}
-            >
-              Marcar todo como leído
-            </Button>
-            <Button
-              size="small"
-              startIcon={<ClearAllIcon fontSize="small" />}
-              disabled={leidas.length === 0}
-              onClick={limpiarLeidas}
-              sx={{ textTransform: "none", fontWeight: 700, color: "#475569", borderRadius: 2 }}
-            >
-              Limpiar leídas{leidas.length > 0 ? ` (${leidas.length})` : ""}
-            </Button>
-          </Box>
-        )}
-      </Popover>
-    </>
+          <div className="shrink-0 border-b border-line px-4 pb-3">
+            <Pestanas compacta etiqueta="Filtrar notificaciones" valor={tab} onCambio={setTab} opciones={FILTROS} />
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+            {groups.length === 0 && (
+              <div className="flex flex-col items-center px-6 py-12 text-center">
+                <BellIcon className="mb-2 size-6 text-fg-subtle" />
+                <p className="text-sm font-semibold text-fg-2">{tab === 1 ? "Estás al día" : "No hay notificaciones"}</p>
+              </div>
+            )}
+
+            {groups.map(({ group, items }) => (
+              <section key={group}>
+                <h3 className="px-4 pt-3 pb-1 text-xs font-semibold text-fg-subtle">{group}</h3>
+                <ul className="list-none px-2">
+                  {items.map((n) => {
+                    const isUnread = !seenIds.has(n.id);
+                    const { aspecto, titulo, subtitulo, detalle, destino } = presentar(n);
+                    const Icono = aspecto.icono;
+                    return (
+                      <li key={n.id} className="group relative">
+                        <button
+                          type="button"
+                          data-slot="aviso"
+                          onClick={() => abrir(n, destino)}
+                          className="flex w-full items-start gap-3 rounded-md px-2 py-2.5 text-left transition-colors duration-150 group-hover:bg-surface-3 focus-visible:ring-[3px] focus-visible:ring-anillo"
+                        >
+                          <Icono sx={{ fontSize: 20, color: aspecto.color, flexShrink: 0 }} />
+                          <span className="min-w-0 flex-1">
+                            <span className={cn("block text-sm", isUnread ? "font-semibold text-fg" : "font-medium text-fg-muted")}>{titulo}</span>
+                            <span className="block truncate text-xs text-fg-subtle">{subtitulo}</span>
+                            {detalle && <span className="block text-xs text-fg-subtle">{detalle}</span>}
+                          </span>
+                          <span className="flex shrink-0 items-center gap-2 pt-0.5 text-xs text-fg-subtle tabular-nums">
+                            {relativeTime(n.created_at)}
+                            <span className={cn("size-2 rounded-full", isUnread ? "bg-accion" : "bg-transparent")} />
+                          </span>
+                        </button>
+                        <Button
+                          size="icono-sm"
+                          variant="contorno"
+                          title="Quitar de la campana"
+                          aria-label="Quitar de la campana"
+                          onClick={() => ocultar(n)}
+                          className="absolute right-1.5 bottom-1 size-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [&_svg]:size-3.5"
+                        >
+                          <XIcon />
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+
+          {todas.length > 0 && (
+            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line p-2">
+              <Button size="sm" variant="discreto" disabled={unreadCount === 0} onClick={marcarTodasLeidas}>
+                <ChecksIcon />Marcar todo como leído
+              </Button>
+              <Button size="sm" variant="discreto" disabled={leidas.length === 0} onClick={limpiarLeidas}>
+                <BroomIcon />Limpiar leídas{leidas.length > 0 ? ` (${leidas.length})` : ""}
+              </Button>
+            </div>
+          )}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 };
 

@@ -6,18 +6,13 @@ import {
   Grid, Divider, InputAdornment, Tooltip, IconButton, TableSortLabel, TableFooter, Tabs, Tab
 } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
-import AddIcon from '@mui/icons-material/Add';
-import InsertChartOutlinedIcon from '@mui/icons-material/InsertChartOutlined';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import FilterListIcon from '@mui/icons-material/FilterList';
-import SearchIcon from '@mui/icons-material/Search';
-import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
-import SellOutlinedIcon from '@mui/icons-material/SellOutlined';
-import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
-import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
-import NotesOutlinedIcon from '@mui/icons-material/NotesOutlined';
-import RefreshIcon from '@mui/icons-material/Refresh';
+import {
+  Add as AddIcon, InsertChartOutlined as InsertChartOutlinedIcon, ExpandLess as ExpandLessIcon,
+  ExpandMore as ExpandMoreIcon, FilterList as FilterListIcon, Search as SearchIcon,
+  PublicOutlined as PublicOutlinedIcon, SellOutlined as SellOutlinedIcon,
+  CategoryOutlined as CategoryOutlinedIcon, AccountTreeOutlined as AccountTreeOutlinedIcon,
+  NotesOutlined as NotesOutlinedIcon, Refresh as RefreshIcon,
+} from '../../components/ui/iconos';
 
 // Componentes
 import GastoRow from '../../components/GastoRow';
@@ -64,7 +59,7 @@ const CeldaOrdenable = ({ campo, label, orden, onOrdenar, align = 'left' }) => {
             color: 'inherit !important',
             whiteSpace: 'nowrap',
             '& .MuiTableSortLabel-icon': {
-              color: '#64748b !important',
+              color: 'var(--fg-subtle) !important',
               width: 0,
               mx: 0,
               overflow: 'hidden',
@@ -301,17 +296,17 @@ const AdminGastos = () => {
   };
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: '#f8fafc' }}>
+    <Box sx={{ p: 0 }}>
 
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, letterSpacing: '0.12em', fontSize: '0.7rem', lineHeight: 1 }}>
+          <Typography variant="overline" sx={{ display: 'none' }}>
             Gastos · Administración
           </Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
+          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
             Expense Manager
           </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Control y administración general de gastos por país, tipo y categoría.
           </Typography>
         </Box>
@@ -325,8 +320,8 @@ const AdminGastos = () => {
             endIcon={showChart ? <ExpandLessIcon /> : <ExpandMoreIcon />}
             onClick={() => setShowChart(p => !p)}
             sx={{
-              bgcolor: 'white', borderColor: '#cbd5e1', color: '#334155',
-              fontWeight: 600, textTransform: 'none', borderRadius: 2, px: 2.5, py: 1.1,
+              bgcolor: 'var(--surface)', borderColor: 'var(--line-strong)', color: 'var(--fg-2)',
+              fontWeight: 600, textTransform: 'none', borderRadius: 2, 
             }}
           >
             Gráfica de Gastos
@@ -356,14 +351,14 @@ const AdminGastos = () => {
       ) : (
       <>
       <Collapse in={showChart}>
-        <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid #e2e8f0', mb: 3 }} elevation={0}>
+        <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid var(--line)', mb: 3 }} elevation={0}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} sx={{ mb: 1 }}>
             <Box>
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Analítica</Typography>
-              <Typography variant="h6" fontWeight={700} color="#0f172a" sx={{ lineHeight: 1.3 }}>
+              <Typography variant="h6" fontWeight={600} color="var(--fg)" sx={{ lineHeight: 1.3 }}>
                 Gastos por Tipo (Acumulativo Mensual)
               </Typography>
-              <Typography variant="body2" color="#64748b">
+              <Typography variant="body2" color="var(--fg-subtle)">
                 Últimos 12 meses · Total por mes dividido por Expense Type, en {chartCountry === 'MX' ? 'pesos mexicanos' : 'dólares'}
               </Typography>
             </Box>
@@ -373,12 +368,12 @@ const AdminGastos = () => {
               size="small"
               onChange={(e, val) => val && setChartCountry(val)}
               sx={{
-                bgcolor: '#f1f5f9', borderRadius: 2.5, p: 0.5, gap: 0.5,
+                bgcolor: 'var(--surface-3)', borderRadius: 2.5, p: 0.5, gap: 0.5,
                 '& .MuiToggleButton-root': {
                   border: 'none', borderRadius: '8px !important', px: 3, py: 0.75,
-                  fontWeight: 600, fontSize: '0.85rem', textTransform: 'none', color: '#64748b',
+                  fontWeight: 600, fontSize: '0.85rem', textTransform: 'none', color: 'var(--fg-subtle)',
                 },
-                '& .Mui-selected': { bgcolor: '#0f172a !important', color: '#fff !important' },
+                '& .Mui-selected': { bgcolor: 'var(--accion) !important', color: '#fff !important' },
               }}
             >
               <ToggleButton value="US">USA</ToggleButton>
@@ -395,15 +390,15 @@ const AdminGastos = () => {
           startIcon={<FilterListIcon />}
           onClick={() => setEstado({ showFilters: !showFilters })}
           sx={{
-            bgcolor: 'white', borderColor: activeFilterCount > 0 ? '#0f172a' : '#cbd5e1',
-            color: '#334155', fontWeight: 600, textTransform: 'none', borderRadius: 2,
+            bgcolor: 'var(--surface)', borderColor: activeFilterCount > 0 ? 'var(--marca-texto)' : 'var(--line-strong)',
+            color: 'var(--fg-2)', fontWeight: 600, textTransform: 'none', borderRadius: 2,
           }}
         >
           {showFilters ? 'Ocultar Filtros' : 'Mostrar Filtros'}
           {activeFilterCount > 0 && (
             <Box component="span" sx={{
               ml: 1, minWidth: 20, height: 20, px: 0.6, borderRadius: '10px',
-              bgcolor: '#0f172a', color: '#fff', fontSize: '0.72rem', fontWeight: 700,
+              bgcolor: 'var(--accion)', color: '#fff', fontSize: '0.72rem', fontWeight: 600,
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             }}>
               {activeFilterCount}
@@ -416,7 +411,7 @@ const AdminGastos = () => {
             <IconButton
               onClick={fetchGastos}
               disabled={loading}
-              sx={{ bgcolor: 'white', border: '1px solid #cbd5e1', borderRadius: 2, color: '#334155' }}
+              sx={{ bgcolor: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: 2, color: 'var(--fg-2)' }}
             >
               <RefreshIcon fontSize="small" />
             </IconButton>
@@ -425,7 +420,7 @@ const AdminGastos = () => {
       </Box>
 
       <Collapse in={showFilters}>
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 2, border: '1px solid #e2e8f0' }} elevation={0}>
+        <Paper sx={{ p: 3, mb: 3, borderRadius: 2, border: '1px solid var(--line)' }} elevation={0}>
           <Stack spacing={2.5}>
             <Box>
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Búsqueda</Typography>
@@ -439,7 +434,7 @@ const AdminGastos = () => {
                   <TextField
                     label="Buscar" placeholder="ID, país, moneda…" size="small" fullWidth
                     value={search} onChange={(e) => handleFilterChange('search', e.target.value)}
-                    InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> }}
+                    InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment> }}
                   />
                 </Grid>
                 <Grid
@@ -453,7 +448,7 @@ const AdminGastos = () => {
                     <Select
                       value={filterCountry} label="País"
                       onChange={(e) => handleFilterChange('filterCountry', e.target.value)}
-                      startAdornment={<InputAdornment position="start"><PublicOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment>}
+                      startAdornment={<InputAdornment position="start"><PublicOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment>}
                     >
                       {uniqueCountries.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
                     </Select>
@@ -468,13 +463,13 @@ const AdminGastos = () => {
                   <TextField
                     label="Descripción" placeholder="Llantas, aceite, filtro…" size="small" fullWidth
                     value={filterDescription} onChange={(e) => handleFilterChange('filterDescription', e.target.value)}
-                    InputProps={{ startAdornment: <InputAdornment position="start"><NotesOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> }}
+                    InputProps={{ startAdornment: <InputAdornment position="start"><NotesOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment> }}
                   />
                 </Grid>
               </Grid>
             </Box>
 
-            <Divider sx={{ borderColor: '#f1f5f9' }} />
+            <Divider sx={{ borderColor: 'var(--line)' }} />
 
             <Box>
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Clasificación</Typography>
@@ -490,7 +485,7 @@ const AdminGastos = () => {
                     <Select
                       value={filterType} label="Tipo de Gasto"
                       onChange={(e) => handleFilterChange('filterType', e.target.value)}
-                      startAdornment={<InputAdornment position="start"><SellOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment>}
+                      startAdornment={<InputAdornment position="start"><SellOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment>}
                     >
                       {uniqueTypes.map(t => <MenuItem key={t} value={t}>{t}</MenuItem>)}
                     </Select>
@@ -507,7 +502,7 @@ const AdminGastos = () => {
                     <Select
                       value={filterCategory} label="Categoría"
                       onChange={(e) => handleFilterChange('filterCategory', e.target.value)}
-                      startAdornment={<InputAdornment position="start"><CategoryOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment>}
+                      startAdornment={<InputAdornment position="start"><CategoryOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment>}
                     >
                       {uniqueCategories.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
                     </Select>
@@ -527,7 +522,7 @@ const AdminGastos = () => {
                         <Select
                           value={filterSubcategory} label="Subcategoría"
                           onChange={(e) => handleFilterChange('filterSubcategory', e.target.value)}
-                          startAdornment={<InputAdornment position="start"><AccountTreeOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment>}
+                          startAdornment={<InputAdornment position="start"><AccountTreeOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment>}
                         >
                           <MenuItem value="All">All</MenuItem>
                           {uniqueSubcategories.map(sub => <MenuItem key={sub} value={sub}>{sub}</MenuItem>)}
@@ -539,7 +534,7 @@ const AdminGastos = () => {
               </Grid>
             </Box>
 
-            <Divider sx={{ borderColor: '#f1f5f9' }} />
+            <Divider sx={{ borderColor: 'var(--line)' }} />
 
             <Box>
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Periodo</Typography>
@@ -576,7 +571,7 @@ const AdminGastos = () => {
                 variant="text"
                 disabled={activeFilterCount === 0}
                 onClick={clearFilters}
-                sx={{ textTransform: 'none', fontWeight: 600, color: '#64748b' }}
+                sx={{ textTransform: 'none', fontWeight: 600, color: 'var(--fg-subtle)' }}
               >
                 Limpiar Filtros
               </Button>
@@ -585,7 +580,7 @@ const AdminGastos = () => {
         </Paper>
       </Collapse>
 
-      <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2, overflowX: 'auto' }}>
+      <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 2, overflowX: 'auto' }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -607,8 +602,8 @@ const AdminGastos = () => {
             ) : slice.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={10} align="center" sx={{ py: 6 }}>
-                  <Typography variant="body2" color="#64748b" fontWeight={600}>No se encontraron gastos.</Typography>
-                  <Typography variant="caption" color="#94a3b8">
+                  <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>No se encontraron gastos.</Typography>
+                  <Typography variant="caption" color="var(--fg-subtle)">
                     Ajusta los filtros o registra un nuevo gasto.
                   </Typography>
                 </TableCell>
@@ -633,21 +628,21 @@ const AdminGastos = () => {
 
           {activeFilterCount > 0 && !loading && ordenados.length > 0 && (
             <TableFooter>
-              <TableRow sx={{ bgcolor: '#f8fafc', '& td': { borderTop: '2px solid #e2e8f0', borderBottom: 'none' } }}>
+              <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { borderTop: '2px solid var(--line)', borderBottom: 'none' } }}>
                 <TableCell colSpan={5} sx={{ py: 1.75 }}>
-                  <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, textTransform: 'uppercase' }}>
+                  <Typography variant="caption" sx={{ ...SECTION_LABEL_SX }}>
                     Total filtrado
                   </Typography>
-                  <Typography variant="body2" color="#64748b">
+                  <Typography variant="body2" color="var(--fg-subtle)">
                     {totales.cuantos} gasto{totales.cuantos === 1 ? '' : 's'}
                     {totales.sinConversion > 0 && ` · ${totales.sinConversion} sin conversión a pesos`}
                   </Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={800} color="#0f172a">{money(totales.usd)}</Typography>
+                  <Typography variant="body2" fontWeight={650} color="var(--fg)">{money(totales.usd)}</Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={800} color="#0f172a">{moneyMXN(totales.mxn)}</Typography>
+                  <Typography variant="body2" fontWeight={650} color="var(--fg)">{moneyMXN(totales.mxn)}</Typography>
                 </TableCell>
                 <TableCell colSpan={3} />
               </TableRow>
@@ -656,12 +651,12 @@ const AdminGastos = () => {
         </Table>
       </TableContainer>
 
-      <Box sx={{ bgcolor: 'white', border: '1px solid #e2e8f0', borderTop: 'none', borderBottomLeftRadius: 8, borderBottomRightRadius: 8 }}>
+      <Box sx={{ bgcolor: 'var(--surface)', border: '1px solid var(--line)', borderTop: 'none', borderBottomLeftRadius: 8, borderBottomRightRadius: 8 }}>
           <TablePagination
             rowsPerPageOptions={[20, 40, 60, { label: 'All', value: -1 }]} 
             component="div" count={ordenados.length} rowsPerPage={rowsPerPage} page={page}
             onPageChange={(e, n) => setEstado({ page: n })} onRowsPerPageChange={(e) => setEstado({ rowsPerPage: parseInt(e.target.value, 10), page: 0 })}
-            sx={{ color: '#475569', '.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': { fontSize: '0.8rem' } }}
+            sx={{ color: 'var(--fg-muted)', '.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': { fontSize: '0.8rem' } }}
           />
       </Box>
 

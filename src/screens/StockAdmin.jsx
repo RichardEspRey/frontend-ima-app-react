@@ -30,21 +30,21 @@ import {
 // **Definición de las categorías para el filtro**
 const CATEGORIES = ['Todas', 'Consumibles', 'Refacciones', 'Herramientas'];
 
-const TONO_NEUTRO = { bg: '#f8fafc', texto: '#475569', borde: '#e2e8f0', acento: '#cbd5e1' };
+const TONO_NEUTRO = { bg: 'var(--surface-2)', texto: 'var(--fg-muted)', borde: 'var(--line)', acento: 'var(--fg-faint)' };
 
 const TONOS_CATEGORIA = {
-    Refacciones: { bg: '#eef2ff', texto: '#4338ca', borde: '#e0e7ff', acento: '#6366f1' },
-    Consumibles: { bg: '#f0fdfa', texto: '#0f766e', borde: '#99f6e4', acento: '#14b8a6' },
-    Herramientas: { bg: '#fffbeb', texto: '#b45309', borde: '#fde68a', acento: '#f59e0b' },
-    Basicos: { bg: '#f5f3ff', texto: '#6d28d9', borde: '#ddd6fe', acento: '#8b5cf6' },
+    Refacciones: { bg: 'var(--indigo-50)', texto: 'var(--indigo-700)', borde: 'var(--indigo-100)', acento: 'var(--indigo-500)' },
+    Consumibles: { bg: 'var(--teal-50)', texto: 'var(--teal-700)', borde: 'var(--teal-200)', acento: 'var(--teal-500)' },
+    Herramientas: { bg: 'var(--amber-50)', texto: 'var(--amber-700)', borde: 'var(--amber-200)', acento: 'var(--amber-500)' },
+    Basicos: { bg: 'var(--violet-50)', texto: 'var(--violet-700)', borde: 'var(--violet-200)', acento: 'var(--violet-500)' },
 };
 
 const tonoCategoria = (nombre) => TONOS_CATEGORIA[nombre] || TONO_NEUTRO;
 
 const tonoStock = (cantidad) => (
     cantidad <= 0
-        ? { bg: '#fef2f2', texto: '#b91c1c', borde: '#fecaca' }
-        : { bg: '#f8fafc', texto: '#334155', borde: '#e2e8f0' }
+        ? { bg: 'var(--red-50)', texto: 'var(--red-700)', borde: 'var(--red-200)' }
+        : { bg: 'var(--surface-2)', texto: 'var(--fg-2)', borde: 'var(--line)' }
 );
 
 
@@ -206,7 +206,7 @@ const StockAdmin = () => {
                                         sx={{ ...CELL_STRONG_SX, borderLeft: `3px solid ${tonoCategoria(item.nombre_categoria).acento}` }}
                                     >
                                         {item.nombre_articulo?.trim() || (
-                                            <Box component="span" sx={{ color: '#94a3b8', fontWeight: 500 }}>Sin nombre</Box>
+                                            <Box component="span" sx={{ color: 'var(--fg-subtle)', fontWeight: 500 }}>Sin nombre</Box>
                                         )}
                                     </TableCell>
                                     <TableCell>
@@ -227,7 +227,7 @@ const StockAdmin = () => {
                                             component="span"
                                             sx={{
                                                 display: 'inline-block', minWidth: 44, py: 0.25, borderRadius: 1.5,
-                                                fontWeight: 700, fontSize: '0.78rem',
+                                                fontWeight: 600, fontSize: '0.78rem',
                                                 bgcolor: tonoStock(Number(item.cantidad_stock) || 0).bg,
                                                 color: tonoStock(Number(item.cantidad_stock) || 0).texto,
                                                 border: `1px solid ${tonoStock(Number(item.cantidad_stock) || 0).borde}`,
@@ -241,10 +241,10 @@ const StockAdmin = () => {
                         ) : (
                             <TableRow>
                                 <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                                    <Typography variant="body2" color="#64748b" fontWeight={600}>
+                                    <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
                                         No se encontraron artículos.
                                     </Typography>
-                                    <Typography variant="caption" color="#94a3b8">
+                                    <Typography variant="caption" color="var(--fg-subtle)">
                                         Ajusta la búsqueda o el filtro de categoría.
                                     </Typography>
                                 </TableCell>
@@ -260,12 +260,12 @@ const StockAdmin = () => {
 
                     {!loading && filteredInventory.length > 0 && (
                         <TableFooter>
-                            <TableRow sx={{ bgcolor: '#f8fafc', '& td': { borderTop: '2px solid #e2e8f0', borderBottom: 'none' } }}>
+                            <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { borderTop: '2px solid var(--line)', borderBottom: 'none' } }}>
                                 <TableCell colSpan={2} sx={{ py: 1.75 }}>
-                                    <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, textTransform: 'uppercase' }}>
+                                    <Typography variant="caption" sx={{ ...SECTION_LABEL_SX }}>
                                         Resumen
                                     </Typography>
-                                    <Typography variant="body2" color="#64748b">
+                                    <Typography variant="body2" color="var(--fg-subtle)">
                                         {filteredInventory.length} artículo{filteredInventory.length === 1 ? '' : 's'}
                                     </Typography>
                                 </TableCell>
@@ -273,7 +273,7 @@ const StockAdmin = () => {
                                     <Chip
                                         size="small"
                                         label={`${agotados} agotado${agotados === 1 ? '' : 's'}`}
-                                        sx={{ ...CHIP_SX, bgcolor: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca' }}
+                                        sx={{ ...CHIP_SX, bgcolor: 'var(--red-50)', color: 'var(--red-700)', border: '1px solid var(--red-200)' }}
                                     />
                                 </TableCell>
                             </TableRow>

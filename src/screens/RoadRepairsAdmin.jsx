@@ -3,10 +3,8 @@ import {
     Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer,
     TableHead, TableRow, IconButton, CircularProgress, Chip, Stack
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
+import { Add as AddIcon, Edit as EditIcon, PictureAsPdf as PictureAsPdfIcon } from '../components/ui/iconos';
 import { fechaCorta } from '../utils/fechas';
-import EditIcon from '@mui/icons-material/Edit';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import RoadRepairModal from '../components/RoadRepairModal';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX,
@@ -71,10 +69,10 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
                         Safety · Reparaciones
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Reparaciones en Carretera
                     </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                         Reparaciones realizadas fuera de taller durante un viaje.
                     </Typography>
                 </Box>
@@ -108,10 +106,10 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                         ) : repairs.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
-                                    <Typography variant="body2" color="#64748b" fontWeight={600}>
+                                    <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
                                         No hay reparaciones registradas.
                                     </Typography>
-                                    <Typography variant="caption" color="#94a3b8">
+                                    <Typography variant="caption" color="var(--fg-subtle)">
                                         Agrega la primera con el botón de arriba.
                                     </Typography>
                                 </TableCell>
@@ -127,15 +125,15 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                                             <Chip
                                                 label={row.formatted_trip}
                                                 size="small"
-                                                sx={{ ...CHIP_SX, bgcolor: '#eef2ff', color: '#4338ca', border: '1px solid #e0e7ff' }}
+                                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
                                             />
                                         ) : (
-                                            <Typography variant="caption" color="#94a3b8">No asociado</Typography>
+                                            <Typography variant="caption" color="var(--fg-subtle)">No asociado</Typography>
                                         )}
                                     </TableCell>
                                     <TableCell align="right" sx={CELL_MUTED_SX}>{money(row.costo_reparacion)}</TableCell>
                                     <TableCell align="right" sx={CELL_MUTED_SX}>{money(row.costo_refacciones)}</TableCell>
-                                    <TableCell align="right" sx={{ fontWeight: 800, color: '#0f172a' }}>
+                                    <TableCell align="right" sx={{ fontWeight: 650, color: 'var(--fg)' }}>
                                         {money(row.total)}
                                     </TableCell>
                                     <TableCell>
@@ -152,12 +150,12 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                                                         rel="noopener noreferrer"
                                                         clickable
                                                         size="small"
-                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .MuiChip-icon': { color: '#b91c1c' } }}
+                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .MuiChip-icon': { color: 'var(--red-700)' } }}
                                                     />
                                                 ))}
                                             </Stack>
                                         ) : (
-                                            <Typography variant="caption" color="#94a3b8">Sin documentos</Typography>
+                                            <Typography variant="caption" color="var(--fg-subtle)">Sin documentos</Typography>
                                         )}
                                     </TableCell>
                                     <TableCell align="center">

@@ -1,11 +1,9 @@
 import React from 'react';
 import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Tooltip, IconButton, TablePagination } from '@mui/material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import WarningIcon from '@mui/icons-material/Warning';
-import ErrorIcon from '@mui/icons-material/Error';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline'; 
+import {
+  EditOutlined as EditOutlinedIcon, DeleteOutline as DeleteOutlineIcon, CheckCircle as CheckCircleIcon,
+  Warning as WarningIcon, Error as ErrorIcon, HelpOutline as HelpOutlineIcon,
+} from '../ui/iconos';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -15,7 +13,7 @@ const renderDocIcon = (req, val) => {
     }
 
     if (!val || (!val.url_pdf && !val.valor_texto)) {
-        return <Tooltip title="Faltante"><HelpOutlineIcon sx={{ color: '#cbd5e1' }} /></Tooltip>;
+        return <Tooltip title="Faltante"><HelpOutlineIcon sx={{ color: 'var(--fg-faint)' }} /></Tooltip>;
     }
 
     if (req.tiene_vencimiento == 1 && val.fecha_vencimiento) {
@@ -41,28 +39,28 @@ const TruckTable = ({ filteredTrucks, visibleConfigFields, page, setPage, rowsPe
     };
 
     return (
-        <Paper elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
+        <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 3, overflow: 'hidden' }}>
             <TableContainer sx={{ overflowX: 'auto' }}> 
                 <Table size="small">
-                    <TableHead sx={{ bgcolor: '#f1f5f9' }}>
+                    <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
                         <TableRow>
-                            <TableCell sx={{ fontWeight: 700, color: '#475569', minWidth: 80 }}>Unidad</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: '#475569', minWidth: 100 }}>Placa MEX</TableCell>
-                            <TableCell sx={{ fontWeight: 700, color: '#475569', minWidth: 100 }}>Placa USA</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', minWidth: 80 }}>Unidad</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', minWidth: 100 }}>Placa MEX</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', minWidth: 100 }}>Placa USA</TableCell>
                             {visibleConfigFields.map(req => (
-                                <TableCell key={req.key_name} align="center" sx={{ fontWeight: 700, color: '#475569', whiteSpace: 'nowrap' }}>
+                                <TableCell key={req.key_name} align="center" sx={{ fontWeight: 600, color: 'var(--fg-muted)', whiteSpace: 'nowrap' }}>
                                     <Tooltip title={req.label}>
                                         <span>{req.label.length > 12 ? req.label.substring(0, 12) + '...' : req.label}</span>
                                     </Tooltip>
                                 </TableCell>
                             ))}
-                            <TableCell align="center" sx={{ fontWeight: 700, color: '#475569', minWidth: 100 }}>Acciones</TableCell>
+                            <TableCell align="center" sx={{ fontWeight: 600, color: 'var(--fg-muted)', minWidth: 100 }}>Acciones</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {filteredTrucks.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map(truck => (
                             <TableRow key={truck.truck_id} hover>
-                                <TableCell sx={{ fontWeight: 800, color: '#0f172a' }}>{truck.unidad}</TableCell>
+                                <TableCell sx={{ fontWeight: 650, color: 'var(--fg)' }}>{truck.unidad}</TableCell>
                                 <TableCell>{truck.placa_mex || '-'}</TableCell>
                                 <TableCell>{truck.placa_eua || '-'}</TableCell>
                                 {visibleConfigFields.map(req => (

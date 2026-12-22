@@ -32,10 +32,10 @@ const ModalDatosPendiente = ({ reparacion, onCancelar, onGuardar }) => {
         <Dialog open onClose={guardando ? undefined : onCancelar} maxWidth="xs" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
             <DialogTitle sx={{ pb: 1 }}>
                 <Typography variant="overline" sx={SECTION_LABEL_SX}>Reparación pendiente</Typography>
-                <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ mt: 0.25 }}>
+                <Typography variant="h6" fontWeight={650} color="var(--fg)" sx={{ mt: 0.25 }}>
                     Operador y fecha de enviado
                 </Typography>
-                <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                     {reparacion.descripcion}
                 </Typography>
             </DialogTitle>

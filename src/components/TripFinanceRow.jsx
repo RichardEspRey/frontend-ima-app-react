@@ -3,8 +3,7 @@ import {
   TableRow, TableCell, IconButton, Chip, Stack, Typography, 
   Collapse, Box, Divider, Table, TableHead, TableBody, Tooltip, Badge 
 } from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import { KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon } from './ui/iconos';
 import { STATUS_OPTIONS } from '../constants/finances';
 import { StageDetailRow } from './StageDetailRow'; 
 import { money, countCriticalStages } from '../utils/financeHelpers';
@@ -19,7 +18,7 @@ const StatusChip = ({ value }) => {
     <Chip
       label={meta.label}
       size="small"
-      sx={{ bgcolor: meta.color, color: ['#fdd835'].includes(meta.color) ? '#000' : '#fff', fontWeight: 600 }}
+      sx={{ bgcolor: meta.color, color: ['var(--c-fdd835)'].includes(meta.color) ? 'var(--fg)' : '#fff', fontWeight: 600 }}
     />
   );
 };
@@ -82,7 +81,7 @@ export const TripFinanceRow = ({ trip, isOpen, onToggle, onStageChange }) => {
         <TableCell colSpan={8} sx={{ p: 0, borderBottom: isOpen ? '1px solid rgba(224,224,224,1)' : 0 }}>
           <Collapse in={isOpen} timeout="auto" unmountOnExit>
             <Box sx={{ p: 2 }}>
-              <Typography variant="h6" fontWeight={700} gutterBottom>Stages</Typography>
+              <Typography variant="h6" fontWeight={600} gutterBottom>Stages</Typography>
               <Divider sx={{ mb: 1 }} />
               <Table size="small">
                 <TableHead>
@@ -95,7 +94,7 @@ export const TripFinanceRow = ({ trip, isOpen, onToggle, onStageChange }) => {
                     <TableCell sx={{ fontWeight: 600 }}>Método de pago</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Tarifa pagada</TableCell>
                     <TableCell sx={{ fontWeight: 600, textAlign: 'center' }}>Días Crédito</TableCell>
-                    <TableCell sx={{ fontWeight: 600, color: '#d32f2f' }}>% Déficit</TableCell>
+                    <TableCell sx={{ fontWeight: 600, color: 'var(--c-d32f2f)' }}>% Déficit</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
                   </TableRow>
                 </TableHead>

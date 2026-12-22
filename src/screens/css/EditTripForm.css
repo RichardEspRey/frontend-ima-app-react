@@ -17,8 +17,8 @@
 }
 
 .trip-card-edit {
-  background-color: #f9f9f9;
-  border: 1px solid #ddd;
+  background-color: var(--surface-2);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 20px;
   width: 100%;
@@ -44,8 +44,8 @@
 }
 
 .additional-card {
-  background-color: #f9f9f9;
-  border: 1px solid #ddd;
+  background-color: var(--surface-2);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 20px;
   width: 100%;
@@ -98,12 +98,12 @@
 
 .cancel-button {
   background-color: white;
-  border: 1px solid #000;
+  border: 1px solid var(--marca-texto);
 }
 
 
 .accept-button {
-  background-color: #1554e3;
+  background-color: var(--accion);
   color: white;
 }
 
@@ -124,7 +124,7 @@
   padding: 12px 15px;
   margin-bottom: 25px;
   border-radius: 5px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--line-strong);
   width: 100%;
   font-size: 16px;
 }
@@ -133,7 +133,7 @@
   padding: 15px;
   margin-bottom: 25px;
   border-radius: 5px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--line-strong);
   width: 100%;
   font-size: 16px;
 }

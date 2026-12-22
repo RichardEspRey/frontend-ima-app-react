@@ -3,9 +3,7 @@ import {
     Alert, Box, Button, Chip, CircularProgress, Collapse, IconButton, Paper, Stack, Table,
     TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography
 } from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import { KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon, CheckCircleOutline as CheckCircleOutlineIcon } from '../ui/iconos';
 
 import BarraFiltros from './BarraFiltros';
 import { COLOR_INSPECCION, UNIDAD, obtenerInspeccionesSinFallas } from '../../services/mantenimiento';
@@ -138,7 +136,7 @@ const PanelSinFallas = () => {
 
                         {!cargando && visibles.length === 0 && !error && (
                             <TableRow>
-                                <TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6, color: '#64748b' }}>
+                                <TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6, color: 'var(--fg-subtle)' }}>
                                     {hayFiltros
                                         ? 'Ninguna inspección coincide con los filtros.'
                                         : 'No hay inspecciones sin fallas.'}
@@ -157,36 +155,36 @@ const PanelSinFallas = () => {
                                             </IconButton>
                                         </TableCell>
                                         <TableCell>
-                                            <Typography fontWeight={800} color="#0f172a">
+                                            <Typography fontWeight={650} color="var(--fg)">
                                                 {fila.nomenclatura || fila.trip_number || `Viaje ${fila.viaje_id}`}
                                             </Typography>
                                         </TableCell>
                                         <TableCell>
-                                            <Typography variant="body2" color="#475569">
+                                            <Typography variant="body2" color="var(--fg-muted)">
                                                 {(fila.fecha_creacion || '').slice(0, 10) || '—'}
                                             </Typography>
                                         </TableCell>
                                         <TableCell>
-                                            <Typography variant="body2" color="#334155">{fila.operador || '—'}</Typography>
+                                            <Typography variant="body2" color="var(--fg-2)">{fila.operador || '—'}</Typography>
                                         </TableCell>
                                         <TableCell>
-                                            <Typography variant="body2" fontWeight={700} color="#334155">{fila.no_camion || '—'}</Typography>
+                                            <Typography variant="body2" fontWeight={600} color="var(--fg-2)">{fila.no_camion || '—'}</Typography>
                                         </TableCell>
                                         <TableCell>
-                                            <Typography variant="body2" fontWeight={700} color="#334155">{fila.no_caja || '—'}</Typography>
+                                            <Typography variant="body2" fontWeight={600} color="var(--fg-2)">{fila.no_caja || '—'}</Typography>
                                         </TableCell>
                                     </TableRow>
 
                                     <TableRow>
-                                        <TableCell colSpan={COLUMNAS} sx={{ py: 0, borderBottom: estaAbierta ? '1px solid #e2e8f0' : 'none' }}>
+                                        <TableCell colSpan={COLUMNAS} sx={{ py: 0, borderBottom: estaAbierta ? '1px solid var(--line)' : 'none' }}>
                                             <Collapse in={estaAbierta} timeout="auto" unmountOnExit>
-                                                <Box sx={{ py: 2, bgcolor: '#f8fafc', px: 2, borderRadius: 2, my: 1.5 }}>
-                                                    <Typography variant="caption" color="#64748b" sx={{ display: 'block', mb: 1 }}>
+                                                <Box sx={{ py: 2, bgcolor: 'var(--surface-2)', px: 2, borderRadius: 2, my: 1.5 }}>
+                                                    <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mb: 1 }}>
                                                         Lo que escribió el operador
                                                     </Typography>
 
                                                     {fila.reporte.length === 0 && (
-                                                        <Typography variant="body2" color="#64748b">
+                                                        <Typography variant="body2" color="var(--fg-subtle)">
                                                             La inspección llegó sin ningún renglón.
                                                         </Typography>
                                                     )}
@@ -198,13 +196,13 @@ const PanelSinFallas = () => {
                                                                     size="small"
                                                                     label={renglon.categoria}
                                                                     sx={{
-                                                                        minWidth: 96, height: 22, fontWeight: 700, bgcolor: 'white',
+                                                                        minWidth: 96, height: 22, fontWeight: 600, bgcolor: 'var(--surface)',
                                                                         color: COLOR_INSPECCION[renglon.unidad_tipo] || COLOR_INSPECCION[UNIDAD.CAMION],
                                                                         border: `1px solid ${COLOR_INSPECCION[renglon.unidad_tipo] || COLOR_INSPECCION[UNIDAD.CAMION]}`,
                                                                     }}
                                                                 />
-                                                                <Typography variant="body2" color="#334155">
-                                                                    {renglon.texto || <em style={{ color: '#94a3b8' }}>(vacío)</em>}
+                                                                <Typography variant="body2" color="var(--fg-2)">
+                                                                    {renglon.texto || <em style={{ color: 'var(--fg-subtle)' }}>(vacío)</em>}
                                                                 </Typography>
                                                             </Stack>
                                                         ))}

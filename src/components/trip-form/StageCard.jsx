@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
 import { Box, Paper, Typography, Grid, IconButton, Button, TextField, Chip, Divider, Stack } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
-import DownloadIcon from '@mui/icons-material/Download';
-import DocumentScannerIcon from '@mui/icons-material/DocumentScanner';
+import {
+  Delete as DeleteIcon, AddCircleOutline as AddCircleOutlineIcon, UploadFile as UploadFileIcon,
+  Download as DownloadIcon, DocumentScanner as DocumentScannerIcon, Receipt as ReceiptIcon,
+} from '../ui/iconos';
 import DocumentScanModal from '../DocumentScanModal';
 import EmptyStage from '../TripFormUSA/EmptyStage';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
 import DatePicker from 'react-datepicker';
 import { selectStyles, getDocumentUrl } from '../../utils/tripFormConstants';
-import ReceiptIcon from '@mui/icons-material/Receipt';
 import { useAuthStore } from '../../store/useAuthStore';
 
 const DocButton = ({ label, doc, onClick, disabled, apiHost }) => (
@@ -30,7 +28,7 @@ const DocButton = ({ label, doc, onClick, disabled, apiHost }) => (
         </Button>
         {doc && (
             <Typography variant="caption" display="block" sx={{ mt: 0.5, fontStyle: 'italic', wordBreak: 'break-all' }}>
-                <a href={getDocumentUrl(doc, apiHost)} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: '#1976d2' }}>
+                <a href={getDocumentUrl(doc, apiHost)} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'var(--marca-texto)' }}>
                     {doc.fileName}
                 </a>
                 {doc.vencimiento && ` (V: ${doc.vencimiento})`}
@@ -90,18 +88,18 @@ const StageCard = ({
 
     const getHeaderInfo = () => {
         switch (etapa.stageType) {
-            case 'borderCrossing': return { label: 'Cruce Fronterizo', color: '#ff9800' };
-            case 'emptyMileage': return { label: 'Etapa Vacía', color: '#9e9e9e' };
-            default: return { label: 'Viaje Normal', color: '#2196f3' };
+            case 'borderCrossing': return { label: 'Cruce Fronterizo', color: 'var(--c-ff9800)' };
+            case 'emptyMileage': return { label: 'Etapa Vacía', color: 'var(--fg-subtle)' };
+            default: return { label: 'Viaje Normal', color: 'var(--c-2196f3)' };
         }
     };
     const headerInfo = getHeaderInfo();
 
     return (
         <Paper elevation={3} sx={{ mb: 3, overflow: 'hidden', borderLeft: `6px solid ${headerInfo.color}` }}>
-            <Box sx={{ p: 2, bgcolor: '#f8f9fa', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee' }}>
+            <Box sx={{ p: 2, bgcolor: 'var(--surface-2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--line)' }}>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <Chip label={index + 1} size="small" style={{ backgroundColor: headerInfo.color, color: '#fff', fontWeight: 'bold' }} />
+                    <Chip label={index + 1} size="small" style={{ backgroundColor: headerInfo.color, color: '#fff', fontWeight: 650 }} />
                     <Typography variant="subtitle1" fontWeight={600}>
                         {headerInfo.label}
                     </Typography>
@@ -114,7 +112,7 @@ const StageCard = ({
                             color="primary"
                             variant="outlined"
                             onClick={() => handleOpenInvoiceModal(index)}
-                            sx={{ mr: 1, bgcolor: 'white' }}
+                            sx={{ mr: 1, bgcolor: 'var(--surface)' }}
                         >
                             Invoice
                         </Button>
@@ -323,7 +321,7 @@ const StageCard = ({
                         </Grid>
 
                         {Array.isArray(etapa.stops_in_transit) && etapa.stops_in_transit.length > 0 && (
-                            <Box sx={{ mt: 3, p: 2, bgcolor: '#fff3e0', borderRadius: 2 }}>
+                            <Box sx={{ mt: 3, p: 2, bgcolor: 'var(--c-fff3e0)', borderRadius: 2 }}>
                                 <Typography variant="subtitle2" gutterBottom color="warning.dark">Paradas en Ruta ({etapa.stops_in_transit.length})</Typography>
                                 {etapa.stops_in_transit.map((stop, stopIndex) => (
                                     <Paper key={stop.stop_id || `stop-${stopIndex}`} sx={{ p: 2, mb: 1, position: 'relative' }}>

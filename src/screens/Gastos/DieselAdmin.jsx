@@ -4,8 +4,7 @@ import {
     TextField, Button, Stack, CircularProgress, Tooltip, Chip, TablePagination, Tabs, Tab, MenuItem, InputAdornment, Grid
 } from '@mui/material'; 
 import { useNavigate, useLocation } from 'react-router-dom';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import SearchIcon from '@mui/icons-material/Search';
+import { Visibility as VisibilityIcon, Search as SearchIcon } from '../../components/ui/iconos';
 import BotonActualizar from '../../components/BotonActualizar';
 import { PERIODO_VACIO, textoDePeriodos, tienePeriodo } from '../../utils/periodos';
 import {
@@ -24,7 +23,7 @@ const Contador = ({ valor, titulo, sx }) => (
             <Chip label={valor} size="small" sx={{ ...sx, minWidth: 32 }} />
         </Tooltip>
     ) : (
-        <Typography variant="caption" color="#cbd5e1">—</Typography>
+        <Typography variant="caption" color="var(--fg-faint)">—</Typography>
     )
 );
 
@@ -159,10 +158,10 @@ const DieselAdmin = () => {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Gastos · Diesel</Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Diesel Management System
           </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Cargas de combustible por viaje, con lo que falta conciliar con estados y Fleet One.
           </Typography>
         </Box>
@@ -195,13 +194,13 @@ const DieselAdmin = () => {
               placeholder="Buscar por Trip# o Driver"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-              sx={{ bgcolor: 'white' }}
+              sx={{ bgcolor: 'var(--surface)' }}
               slotProps={{
                 input: {
                   sx: INPUT_SX,
                   startAdornment: (
                     <InputAdornment position="start">
-                      <SearchIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
+                      <SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
                     </InputAdornment>
                   ),
                 },
@@ -216,7 +215,7 @@ const DieselAdmin = () => {
               size="small"
               value={periodoFilter}
               onChange={(e) => { setPeriodoFilter(e.target.value); setPage(0); }}
-              sx={{ bgcolor: 'white' }}
+              sx={{ bgcolor: 'var(--surface)' }}
               slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true }, input: { sx: INPUT_SX } }}
             >
               <MenuItem value=""><em>Todos</em></MenuItem>
@@ -250,7 +249,7 @@ const DieselAdmin = () => {
             {slice.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={10} align="center" sx={{ py: 6 }}>
-                  <Typography color="#94a3b8" variant="body2">
+                  <Typography color="var(--fg-subtle)" variant="body2">
                     {tabValue === 0
                       ? "No hay registros con Fleet One pendientes."
                       : "No hay registros completados para mostrar."}
@@ -263,7 +262,7 @@ const DieselAdmin = () => {
                   <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{row.nomenclatura || row.trip_number}</TableCell>
                   <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
                   <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{row.total_galones.toFixed(2)} gal</TableCell>
-                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{money(row.total_monto)}</TableCell>
+                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{money(row.total_monto)}</TableCell>
                   <TableCell sx={CELL_SX}>{row.nombre}</TableCell>
                   <TableCell align="center">
                     <Contador valor={row.state_pending_count} titulo={`Faltan ${row.state_pending_count} estados`} sx={CHIP_DANGER_SX} />

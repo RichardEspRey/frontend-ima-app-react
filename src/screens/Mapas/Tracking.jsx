@@ -8,18 +8,13 @@ import {
   Slider, IconButton, Divider, LinearProgress, TextField, InputAdornment, Button, Grid, CircularProgress
 } from "@mui/material";
 
-import SpeedIcon from '@mui/icons-material/Speed';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
-import SettingsIcon from '@mui/icons-material/Settings';
-import SearchIcon from '@mui/icons-material/Search';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import CloseIcon from '@mui/icons-material/Close';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import {
+  Speed as SpeedIcon, LocationOn as LocationOnIcon, AccessTime as AccessTimeIcon,
+  LocalGasStation as LocalGasStationIcon, Settings as SettingsIcon, Search as SearchIcon,
+  KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon, Close as CloseIcon,
+  CheckCircle as CheckCircleIcon, RadioButtonUnchecked as RadioButtonUncheckedIcon,
+  LocalShipping as LocalShippingIcon,
+} from '../../components/ui/iconos';
 
 import Swal from 'sweetalert2';
 import truckIcon from "../../assets/images/icons/truck.png";

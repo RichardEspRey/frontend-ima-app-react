@@ -12,8 +12,8 @@ const percent = (v) => (v == null ? null : `${Number(v).toFixed(1)}%`);
 const ChartHeader = ({ title, subtitle }) => (
   <Box sx={{ mb: 1 }}>
     <Typography variant="overline" sx={SECTION_LABEL_SX}>Analítica</Typography>
-    <Typography variant="h6" fontWeight={700} color="#0f172a" sx={{ lineHeight: 1.3 }}>{title}</Typography>
-    <Typography variant="body2" color="#64748b">{subtitle}</Typography>
+    <Typography variant="h6" fontWeight={600} color="var(--fg)" sx={{ lineHeight: 1.3 }}>{title}</Typography>
+    <Typography variant="body2" color="var(--fg-subtle)">{subtitle}</Typography>
   </Box>
 );
 
@@ -58,7 +58,7 @@ export const MargenCharts = ({ trips, loading }) => {
           yAxis={[{
             valueFormatter: money,
             width: 95,
-            colorMap: { type: 'piecewise', thresholds: [0], colors: ['#dc2626', '#16a34a'] },
+            colorMap: { type: 'piecewise', thresholds: [0], colors: ['var(--red-600)', 'var(--green-600)'] },
           }]}
           series={[
             { dataKey: 'margen', label: 'Margen', valueFormatter: (v, { dataIndex }) => (dataset[dataIndex].viajes ? money(v) : null) },
@@ -81,8 +81,8 @@ export const MargenCharts = ({ trips, loading }) => {
           xAxis={[{ dataKey: 'label', scaleType: 'band' }]}
           yAxis={[{ valueFormatter: (v) => `${v}%`, width: 60 }]}
           series={[
-            { dataKey: 'pctDiesel', label: 'Costo Diesel', stack: 'total', color: '#d97706', valueFormatter: percent },
-            { dataKey: 'pctDriver', label: 'Pago Driver', stack: 'total', color: '#2563eb', valueFormatter: percent },
+            { dataKey: 'pctDiesel', label: 'Costo Diesel', stack: 'total', color: 'var(--amber-600)', valueFormatter: percent },
+            { dataKey: 'pctDriver', label: 'Pago Driver', stack: 'total', color: 'var(--blue-600)', valueFormatter: percent },
           ]}
           height={380}
           margin={{ top: 20, right: 20, bottom: 30, left: 10 }}

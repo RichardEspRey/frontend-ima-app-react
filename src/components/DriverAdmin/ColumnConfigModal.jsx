@@ -1,12 +1,11 @@
 import React from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box, Chip, IconButton } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CloseIcon from '@mui/icons-material/Close';
+import { CheckCircle as CheckCircleIcon, Close as CloseIcon } from '../ui/iconos';
 
 const ColumnConfigModal = ({ open, onClose, configFields, toggleColumnVisibility }) => {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-            <DialogTitle sx={{ fontWeight: 800, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <DialogTitle sx={{ fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 Mostrar Columnas
                 <IconButton onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
                     <CloseIcon />
@@ -34,8 +33,8 @@ const ColumnConfigModal = ({ open, onClose, configFields, toggleColumnVisibility
                     })}
                 </Box>
             </DialogContent>
-            <DialogActions sx={{ p: 2, bgcolor: '#f8fafc', borderTop: '1px solid #e2e8f0' }}>
-                <Button onClick={onClose} variant="contained" disableElevation sx={{ bgcolor: '#0f172a' }}>Aplicar Cambios</Button>
+            <DialogActions sx={{ p: 2, bgcolor: 'var(--surface-2)', borderTop: '1px solid var(--line)' }}>
+                <Button onClick={onClose} variant="contained" disableElevation sx={{ bgcolor: 'var(--accion)' }}>Aplicar Cambios</Button>
             </DialogActions>
         </Dialog>
     );

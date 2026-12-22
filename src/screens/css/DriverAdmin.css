@@ -18,7 +18,7 @@
   
   .toolbar input {
     padding: 10px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--line-strong);
     border-radius: 5px;
     width: 300px;
   }
@@ -29,7 +29,7 @@
   }
   
   .table-container {
-    background-color: #fff;
+    background-color: var(--surface);
     padding: 20px;
     border-radius: 8px;
     border: 1px groove rgb(190, 190, 190);
@@ -42,17 +42,17 @@
   
   thead th {
     font-size: 20px;
-    color: #333;
-    border-bottom: 2px solid #ccc;
+    color: var(--fg);
+    border-bottom: 2px solid var(--line-strong);
     padding: 10px;
     text-align: left;
   }
   
   tbody td {
     font-size: 16px;
-    color: #555;
+    color: var(--fg-muted);
     padding: 10px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--line);
   }
   
   .pagination {
@@ -70,7 +70,7 @@
   }
 
   .ver-boton {
-  background-color: #007bff;
+  background-color: var(--accion);
   color: white;
   border: none;
   border-radius: 3px;
@@ -81,5 +81,5 @@
 }
 
 .ver-boton:hover {
-  background-color: #0056b3;
+  background-color: var(--accion-hover);
 }

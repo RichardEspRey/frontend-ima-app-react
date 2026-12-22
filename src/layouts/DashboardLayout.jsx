@@ -86,34 +86,20 @@ const DashboardLayout = () => {
   }, [user?.id]);
 
   return (
-    <Box 
-      sx={{ 
-        display: 'flex', 
-        height: '100vh', 
-        bgcolor: '#f8fafc',
-        overflow: 'hidden',
-        fontFamily: '"Roboto", "Segoe UI", Arial, sans-serif'
-      }}
-    >
+    <div className="flex h-screen overflow-hidden bg-bg">
       <Sidebar />
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div className="flex min-w-0 flex-1 flex-col">
         <Header />
-        <Box 
+        <Box
+          component="main"
           key={pathname}
-          sx={{ 
-            flex: 1, 
-            overflowY: 'auto', 
-            p: { xs: 2, md: 4 }, 
-            '&::-webkit-scrollbar': { width: '8px' },
-            '&::-webkit-scrollbar-thumb': { bgcolor: '#cbd5e1', borderRadius: '4px' },
-            '&::-webkit-scrollbar-track': { bgcolor: 'transparent' },
-            ...ENTRADA_PANTALLA_SX,
-          }}
+          className="flex-1 overflow-y-auto px-4 py-5 lg:px-7 lg:py-6"
+          sx={ENTRADA_PANTALLA_SX}
         >
           <Outlet />
         </Box>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };
 

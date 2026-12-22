@@ -69,10 +69,10 @@ export const selectStyles = {
     ...provided,
     padding: "2px",
     borderRadius: "4px",
-    border: "1px solid #c4c4c4",
+    border: "1px solid var(--line-strong)",
     fontSize: "15px",
     minHeight: "45px",
-    backgroundColor: "#fff",
+    backgroundColor: "var(--surface)",
   }),
   menu: (provided) => ({ ...provided, zIndex: 9999 }),
 };

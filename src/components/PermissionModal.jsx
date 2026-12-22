@@ -3,7 +3,7 @@ import {
     Accordion, AccordionSummary, AccordionDetails, 
     Switch, FormControlLabel, Tooltip
 } from '@mui/material';
-import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
+import { ExpandMore as ExpandMoreIcon } from './ui/iconos';
 
 const style = {
     position: 'absolute',
@@ -53,7 +53,7 @@ const PermissionModal = ({ open, handleClose, user, sectionsToManage, handlePerm
                                             id={`${section.name}-header`}
                                             sx={{ p: 0, '& .MuiAccordionSummary-content': { margin: '0 !important' } }}
                                         >
-                                            <Typography variant="subtitle1" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
+                                            <Typography variant="subtitle1" sx={{ fontWeight: 650, color: 'primary.main' }}>
                                                 {section.name}
                                             </Typography>
                                         </AccordionSummary>

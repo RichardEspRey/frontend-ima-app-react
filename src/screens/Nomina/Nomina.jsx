@@ -5,10 +5,10 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
-import LockOpenIcon from '@mui/icons-material/LockOpen';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import {
+  ManageAccounts as ManageAccountsIcon, LockOpen as LockOpenIcon, LockOutlined as LockOutlinedIcon,
+  VisibilityOutlined as VisibilityOutlinedIcon,
+} from '../../components/ui/iconos';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
     CELL_STRONG_SX, CELL_MUTED_SX, DARK_BTN_SX, GHOST_BTN_SX, CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_INFO_SX,
@@ -21,7 +21,7 @@ const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 const BOTON_FILA_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 
 const AUTORIZAR_BTN_SX = {
-    textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 1.5, py: 0.4, fontSize: '0.78rem', boxShadow: 'none',
+    textTransform: 'none', fontWeight: 600, borderRadius: 2, px: 1.5, py: 0.4, fontSize: '0.78rem', boxShadow: 'none',
     bgcolor: '#f59e0b', color: '#fff', '&:hover': { bgcolor: '#d97706', boxShadow: 'none' },
 };
 
@@ -54,7 +54,7 @@ export default function PagosAdministrativos() {
             showCancelButton: true,
             confirmButtonText: 'Sí, Autorizar',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#0f172a',
+            confirmButtonColor: 'var(--accion)',
         });
 
         if (confirm.isConfirmed) {
@@ -80,10 +80,10 @@ export default function PagosAdministrativos() {
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Nómina</Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Nómina Administrativa
                     </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                         Control de nómina semanal y autorización de pagos.
                     </Typography>
                 </Box>
@@ -119,14 +119,14 @@ export default function PagosAdministrativos() {
                                     <TableCell align="center">
                                         <Chip size="small" label={`${w.emps_mx} personas`} sx={CHIP_OK_SX} />
                                     </TableCell>
-                                    <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 700, color: '#0f172a' }}>
-                                        {pesos(w.total_mx)} <Typography component="span" variant="caption" color="#94a3b8">MXN</Typography>
+                                    <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 600, color: 'var(--fg)' }}>
+                                        {pesos(w.total_mx)} <Typography component="span" variant="caption" color="var(--fg-subtle)">MXN</Typography>
                                     </TableCell>
                                     <TableCell align="center">
                                         <Chip size="small" label={`${w.emps_us} personas`} sx={CHIP_INFO_SX} />
                                     </TableCell>
-                                    <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 700, color: '#0f172a' }}>
-                                        {dolares(w.total_us)} <Typography component="span" variant="caption" color="#94a3b8">USD</Typography>
+                                    <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 600, color: 'var(--fg)' }}>
+                                        {dolares(w.total_us)} <Typography component="span" variant="caption" color="var(--fg-subtle)">USD</Typography>
                                     </TableCell>
                                     <TableCell align="center">
                                         {pendiente ? (
@@ -156,7 +156,7 @@ export default function PagosAdministrativos() {
                                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                                     {cargando
                                         ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="#94a3b8">No hay semanas registradas.</Typography>}
+                                        : <Typography variant="body2" color="var(--fg-subtle)">No hay semanas registradas.</Typography>}
                                 </TableCell>
                             </TableRow>
                         )}

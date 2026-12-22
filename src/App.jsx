@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ThemeProvider } from '@mui/material/styles';
 import AppRouter from './navigation/AppRouter';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { LLAVE_TEMA, temaMui } from './styles/temaMui';
+import { ProveedorTooltip } from './components/ui/tooltip';
 import notiSound from '../src/assets/sounds/Update2.mp3';
 
 // Contexto temporal para pasar si hay update
@@ -39,6 +42,8 @@ const App = () => {
   }, []);
 
   return (
+    <ThemeProvider theme={temaMui} defaultMode="light" modeStorageKey={LLAVE_TEMA} disableTransitionOnChange>
+    <ProveedorTooltip>
     <UpdateContext.Provider value={{ updateDisponible }}>
         <AppRouter />
         <ToastContainer position="top-right"
@@ -53,6 +58,8 @@ const App = () => {
           theme="light"
            />
     </UpdateContext.Provider>
+    </ProveedorTooltip>
+    </ThemeProvider>
   );
 };
 

@@ -1,13 +1,13 @@
 import { Chip, Tooltip } from '@mui/material';
-import StarRoundedIcon from '@mui/icons-material/StarRounded';
+import { StarRounded as StarRoundedIcon } from '../ui/iconos';
 import { formatoCalificacion, nivelCalificacion, BASE_CALIFICACION } from '../../utils/encuestas';
 
 const COLORES = {
-  excelente: { bg: '#f0fdf4', fg: '#15803d', borde: '#bbf7d0' },
-  bien: { bg: '#f7fee7', fg: '#4d7c0f', borde: '#d9f99d' },
-  regular: { bg: '#fefce8', fg: '#a16207', borde: '#fde68a' },
-  mal: { bg: '#fef2f2', fg: '#b91c1c', borde: '#fecaca' },
-  sin: { bg: '#f8fafc', fg: '#94a3b8', borde: '#e2e8f0' },
+  excelente: { bg: 'var(--green-50)', fg: 'var(--green-700)', borde: 'var(--green-200)' },
+  bien: { bg: 'var(--lime-50)', fg: 'var(--lime-700)', borde: 'var(--lime-200)' },
+  regular: { bg: 'var(--yellow-50)', fg: 'var(--yellow-700)', borde: 'var(--amber-200)' },
+  mal: { bg: 'var(--red-50)', fg: 'var(--red-700)', borde: 'var(--red-200)' },
+  sin: { bg: 'var(--surface-2)', fg: 'var(--fg-subtle)', borde: 'var(--line)' },
 };
 
 const CalificacionChip = ({ calificacion, evaluaciones, base = BASE_CALIFICACION, onClick }) => {
@@ -22,7 +22,7 @@ const CalificacionChip = ({ calificacion, evaluaciones, base = BASE_CALIFICACION
       label={hay ? `${formatoCalificacion(calificacion)}${evaluaciones ? ` (${evaluaciones})` : ''}` : 'Sin calificar'}
       onClick={clicable ? onClick : undefined}
       sx={{
-        bgcolor: c.bg, color: c.fg, border: `1px solid ${c.borde}`, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
+        bgcolor: c.bg, color: c.fg, border: `1px solid ${c.borde}`, fontWeight: 600, fontVariantNumeric: 'tabular-nums',
         cursor: clicable ? 'pointer' : 'default',
         '&:hover': clicable ? { filter: 'brightness(0.96)' } : undefined,
       }}

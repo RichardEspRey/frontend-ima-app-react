@@ -7,8 +7,8 @@ const MONTH_LABELS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago',
 // Paleta fija para que cada Expense Type conserve siempre el mismo color entre
 // renders/filtros; se recicla si hay más tipos que colores en la lista.
 const PALETTE = [
-  '#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2',
-  '#db2777', '#65a30d', '#ea580c', '#4f46e5', '#059669', '#b91c1c',
+  'var(--blue-600)', 'var(--green-600)', 'var(--amber-600)', 'var(--red-600)', 'var(--violet-600)', 'var(--cyan-600)',
+  'var(--pink-600)', 'var(--lime-600)', 'var(--orange-600)', 'var(--indigo-600)', 'var(--emerald-600)', 'var(--red-700)',
 ];
 
 const money = (currency) => (v) =>

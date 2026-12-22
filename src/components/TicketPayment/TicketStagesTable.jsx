@@ -3,15 +3,15 @@ import { Typography, Table, TableHead, TableBody, TableRow, TableCell, Chip, Tex
 const TicketStagesTable = ({ stages, ajustes, handleAjuste, getDestino }) => {
   return (
     <>
-      <Typography variant="h6" fontWeight={700} gutterBottom sx={{ mt: 4 }}>Detalle de Recorrido</Typography>
+      <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mt: 4 }}>Detalle de Recorrido</Typography>
       <Table size="small" sx={{ mb: 4 }}>
-        <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+        <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
           <TableRow>
-            <TableCell sx={{ fontWeight: 700 }}>Destino (Zip / Ciudad)</TableCell>
-            <TableCell sx={{ fontWeight: 700 }}>Tipo Etapa</TableCell>
-            <TableCell align="right" sx={{ fontWeight: 700 }}>Millas Orig.</TableCell>
-            <TableCell align="center" sx={{ fontWeight: 700 }}>Ajuste (-)</TableCell>
-            <TableCell align="right" sx={{ fontWeight: 700 }}>Millas Finales</TableCell>
+            <TableCell sx={{ fontWeight: 600 }}>Destino (Zip / Ciudad)</TableCell>
+            <TableCell sx={{ fontWeight: 600 }}>Tipo Etapa</TableCell>
+            <TableCell align="right" sx={{ fontWeight: 600 }}>Millas Orig.</TableCell>
+            <TableCell align="center" sx={{ fontWeight: 600 }}>Ajuste (-)</TableCell>
+            <TableCell align="right" sx={{ fontWeight: 600 }}>Millas Finales</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -50,7 +50,7 @@ const TicketStagesTable = ({ stages, ajustes, handleAjuste, getDestino }) => {
                   />
                 </TableCell>
 
-                <TableCell align="right" sx={{ fontWeight: 700 }}>{finalMillas.toFixed(2)}</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 600 }}>{finalMillas.toFixed(2)}</TableCell>
               </TableRow>
             );
           })}

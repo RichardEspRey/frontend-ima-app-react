@@ -3,9 +3,7 @@ import {
     Dialog, DialogTitle, DialogContent, DialogActions,
     TextField, Button, Grid, Typography, Divider, Box, Chip, Paper, Autocomplete
 } from '@mui/material';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import SaveIcon from '@mui/icons-material/Save';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { PictureAsPdf as PictureAsPdfIcon, Save as SaveIcon, ArrowBack as ArrowBackIcon } from './ui/iconos';
 import Swal from 'sweetalert2';
 import InvoicePreview from './InvoicePreview';
 import { invalidarCatalogo } from '../utils/catalogos';

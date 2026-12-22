@@ -31,7 +31,7 @@ const selectStyles = {
         ...provided,
         padding: '4px',
         borderRadius: '5px',
-        border: '1px solid #ccc',
+        border: '1px solid var(--line-strong)',
         fontSize: '16px',
         minHeight: '40px',
     }),
@@ -558,7 +558,7 @@ const BorderCrossingFormNew = ({
             {/* <style>{`
                 .trip-mode-selector, .trailer-type-selector {
                     display: flex;
-                    border: 1px solid #ccc;
+                    border: 1px solid var(--line-strong);
                     border-radius: 5px;
                     overflow: hidden;
                     width: 100%;
@@ -567,16 +567,16 @@ const BorderCrossingFormNew = ({
                     flex-grow: 1;
                     padding: 10px;
                     border: none;
-                    background-color: #f0f0f0;
+                    background-color: var(--surface-3);
                     cursor: pointer;
                     transition: background-color 0.2s;
                     font-size: 16px;
                 }
                 .trip-mode-selector button:not(:last-child), .trailer-type-selector button:not(:last-child) {
-                    border-right: 1px solid #ccc;
+                    border-right: 1px solid var(--line-strong);
                 }
                 .trip-mode-selector button.active, .trailer-type-selector button.active {
-                    background-color: #007bff;
+                    background-color: var(--accion);
                     color: white;
                 }
             `}</style> */}

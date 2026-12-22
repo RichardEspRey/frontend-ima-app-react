@@ -1,8 +1,8 @@
 import { Paper, Typography, Grid, TextField, MenuItem, Stack, FormControlLabel, Checkbox, Box, Divider } from '@mui/material';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import LanguageIcon from '@mui/icons-material/Language';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import NumbersIcon from '@mui/icons-material/Numbers';
+import {
+  LocalShipping as LocalShippingIcon, Language as LanguageIcon, CalendarToday as CalendarTodayIcon,
+  Numbers as NumbersIcon,
+} from '../ui/iconos';
 
 const TripConfigPanel = ({
     pais, setPais, anio, setAnio, tripNumber, tripYear2Digits,
@@ -14,7 +14,7 @@ const TripConfigPanel = ({
 }) => {
     return (
         <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 3 }}>
-            <Typography variant="h6" fontWeight={700} gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Typography variant="h6" fontWeight={600} gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <LocalShippingIcon color="primary" /> Configuración General
             </Typography>
             <Divider sx={{ mb: 3 }} />
@@ -52,7 +52,7 @@ const TripConfigPanel = ({
 
                 {/* Transnacional */}
                 <Grid item xs={12} md={5}>
-                    <Paper variant="outlined" sx={{ p: 2, bgcolor: "#f8f9fa", borderRadius: 2 }}>
+                    <Paper variant="outlined" sx={{ p: 2, bgcolor: "var(--surface-2)", borderRadius: 2 }}>
                         <Stack spacing={1}>
                             <FormControlLabel
                                 control={<Checkbox checked={viajeTransnacional} onChange={handleTransnationalChange} />}

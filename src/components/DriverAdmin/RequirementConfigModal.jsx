@@ -1,11 +1,11 @@
 import React from 'react';
 import { Dialog, DialogTitle, DialogContent, Stack, Box, Typography, Chip, Divider, TextField, Grid, MenuItem, FormControlLabel, Switch, Button, IconButton } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
+import { Close as CloseIcon } from '../ui/iconos';
 
 const RequirementConfigModal = ({ open, onClose, configFields, newField, setNewField, handleCreateField, handleDeleteField }) => {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-            <DialogTitle sx={{ fontWeight: 800, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <DialogTitle sx={{ fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 Configurar Requisitos
                 <IconButton onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
                     <CloseIcon />
@@ -13,8 +13,8 @@ const RequirementConfigModal = ({ open, onClose, configFields, newField, setNewF
             </DialogTitle>
             <DialogContent>
                 <Stack spacing={3} sx={{ mt: 1 }}>
-                    <Box sx={{ bgcolor: '#f8fafc', p: 2, borderRadius: 2, border: '1px solid #e2e8f0' }}>
-                        <Typography variant="subtitle2" fontWeight={700} mb={1}>Requisitos Activos (Se pedirán en el Alta):</Typography>
+                    <Box sx={{ bgcolor: 'var(--surface-2)', p: 2, borderRadius: 2, border: '1px solid var(--line)' }}>
+                        <Typography variant="subtitle2" fontWeight={600} mb={1}>Requisitos Activos (Se pedirán en el Alta):</Typography>
                         <Stack direction="row" flexWrap="wrap" gap={1}>
                             {configFields.map(f => (
                                 <Chip key={f.key_name} label={f.label} onDelete={() => handleDeleteField(f.key_name, f.label)} size="small" color="primary" variant="outlined" />
@@ -22,7 +22,7 @@ const RequirementConfigModal = ({ open, onClose, configFields, newField, setNewF
                         </Stack>
                     </Box>
                     <Divider />
-                    <Typography variant="subtitle2" fontWeight={700}>Crear Nuevo Requisito</Typography>
+                    <Typography variant="subtitle2" fontWeight={600}>Crear Nuevo Requisito</Typography>
                     <TextField label="Nombre del Requisito" fullWidth size="small" value={newField.label} onChange={(e) => setNewField({...newField, label: e.target.value})} />
                     <Grid container spacing={2}>
                         <Grid item xs={6}>

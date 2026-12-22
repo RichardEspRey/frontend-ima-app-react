@@ -4,13 +4,11 @@ import {
   Box, Grid, Paper, Typography, TextField, Button,
   Stack, Divider, IconButton, CircularProgress, Chip, Tooltip
 } from '@mui/material';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import SaveIcon from '@mui/icons-material/Save';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
-import AddIcon from '@mui/icons-material/Add';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import {
+  DeleteOutline as DeleteOutlineIcon, Save as SaveIcon, AttachFile as AttachFileIcon,
+  InsertDriveFileOutlined as InsertDriveFileOutlinedIcon, Add as AddIcon, ArrowBack as ArrowBackIcon,
+  ReceiptLongOutlined as ReceiptLongOutlinedIcon,
+} from '../../components/ui/iconos';
 import Select from 'react-select';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -257,37 +255,37 @@ const ExpenseEdit = () => {
 
   if (loading) {
     return (
-      <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: '#f8fafc', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pt: 12 }}>
+      <Box sx={{ p: 0, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pt: 12 }}>
         <CircularProgress />
       </Box>
     );
   }
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: '#f8fafc' }}>
+    <Box sx={{ p: 0 }}>
       <style>{DATEPICKER_CSS}</style>
 
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, letterSpacing: '0.12em', fontSize: '0.7rem', lineHeight: 1 }}>
+          <Typography variant="overline" sx={{ display: 'none' }}>
             Gastos · Edición
           </Typography>
           <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mt: 0.25 }}>
-            <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em">
+            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
               Gasto #{id_gasto}
             </Typography>
             <Chip
               size="small"
               label={esMXN ? 'MXN' : 'USD'}
               sx={{
-                height: 22, fontWeight: 700, fontSize: '0.7rem', letterSpacing: '0.04em',
-                bgcolor: esMXN ? '#f0fdfa' : '#eef2ff',
-                color: esMXN ? '#0f766e' : '#4338ca',
+                height: 22, fontWeight: 600, fontSize: '0.7rem', 
+                bgcolor: esMXN ? 'var(--teal-50)' : 'var(--indigo-50)',
+                color: esMXN ? 'var(--teal-700)' : 'var(--indigo-700)',
                 border: `1px solid ${esMXN ? '#99f6e4' : '#e0e7ff'}`,
               }}
             />
           </Stack>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Actualiza los datos generales, los conceptos y los documentos del gasto.
           </Typography>
         </Box>
@@ -380,7 +378,7 @@ const ExpenseEdit = () => {
                           <Button
                             size="small"
                             onClick={traerTasaDelGasto}
-                            sx={{ textTransform: 'none', fontWeight: 700, minWidth: 0, px: 1, color: '#334155' }}
+                            sx={{ textTransform: 'none', fontWeight: 600, minWidth: 0, px: 1, color: 'var(--fg-2)' }}
                           >
                             Buscar
                           </Button>
@@ -406,11 +404,11 @@ const ExpenseEdit = () => {
             </Grid>
             {esMXN && (
               faltaTasa ? (
-                <Typography variant="caption" sx={{ display: 'block', mt: 2, color: '#b91c1c', fontWeight: 600 }}>
+                <Typography variant="caption" sx={{ display: 'block', mt: 2, color: 'var(--red-700)', fontWeight: 600 }}>
                   Sin tipo de cambio no se puede convertir a dólares: el Total (USD) que ves es el monto en pesos, no una conversión. Pulsa &quot;Buscar&quot; para traer la tasa de la fecha del gasto, o escríbela.
                 </Typography>
               ) : (
-                <Typography variant="caption" color="#94a3b8" sx={{ display: 'block', mt: 2 }}>
+                <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mt: 2 }}>
                   El total en USD se recalcula solo al cambiar el monto original o el tipo de cambio; también puedes escribirlo a mano.
                 </Typography>
               )
@@ -421,7 +419,7 @@ const ExpenseEdit = () => {
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
               <Box>
                 <Typography variant="overline" sx={SECTION_LABEL_SX}>Conceptos</Typography>
-                <Typography variant="body2" color="#64748b">
+                <Typography variant="body2" color="var(--fg-subtle)">
                   {expenseDetails.length} concepto{expenseDetails.length === 1 ? '' : 's'} en este gasto
                 </Typography>
               </Box>
@@ -432,13 +430,13 @@ const ExpenseEdit = () => {
 
             {expenseDetails.length === 0 ? (
               <Box sx={{
-                py: 6, textAlign: 'center', borderRadius: 2, border: '1px dashed #cbd5e1', bgcolor: '#fafbfc',
+                py: 6, textAlign: 'center', borderRadius: 2, border: '1px dashed var(--line-strong)', bgcolor: 'var(--surface-2)',
               }}>
-                <ReceiptLongOutlinedIcon sx={{ fontSize: 28, color: '#cbd5e1' }} />
-                <Typography variant="body2" color="#64748b" fontWeight={600} sx={{ mt: 1 }}>
+                <ReceiptLongOutlinedIcon sx={{ fontSize: 28, color: 'var(--fg-faint)' }} />
+                <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600} sx={{ mt: 1 }}>
                   Este gasto no tiene conceptos.
                 </Typography>
-                <Typography variant="caption" color="#94a3b8">Agrega al menos uno antes de guardar.</Typography>
+                <Typography variant="caption" color="var(--fg-subtle)">Agrega al menos uno antes de guardar.</Typography>
               </Box>
             ) : (
               <Stack spacing={2}>
@@ -459,13 +457,13 @@ const ExpenseEdit = () => {
                     <Paper
                       key={detail.id}
                       elevation={0}
-                      sx={{ p: 2.5, borderRadius: 2, border: '1px solid #e2e8f0', bgcolor: '#fafbfc' }}
+                      sx={{ p: 2.5, borderRadius: 2, border: '1px solid var(--line)', bgcolor: 'var(--surface-2)' }}
                     >
                       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
                         <Stack direction="row" alignItems="center" spacing={1}>
                           <Box sx={{
-                            width: 22, height: 22, borderRadius: '50%', bgcolor: '#0f172a', color: '#fff',
-                            fontSize: '0.7rem', fontWeight: 700,
+                            width: 22, height: 22, borderRadius: '50%', bgcolor: 'var(--accion)', color: '#fff',
+                            fontSize: '0.7rem', fontWeight: 600,
                             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                           }}>
                             {index + 1}
@@ -473,14 +471,14 @@ const ExpenseEdit = () => {
                           <Typography variant="caption" sx={SECTION_LABEL_SX}>Concepto</Typography>
                         </Stack>
                         <Stack direction="row" alignItems="center" spacing={1}>
-                          <Typography variant="body2" fontWeight={700} color="#0f172a">
+                          <Typography variant="body2" fontWeight={600} color="var(--fg)">
                             {money(lineTotal)}
                           </Typography>
                           <Tooltip title="Eliminar concepto">
                             <IconButton
                               size="small"
                               onClick={() => handleRemoveDetail(detail.id)}
-                              sx={{ color: '#94a3b8', '&:hover': { color: '#dc2626', bgcolor: '#fef2f2' } }}
+                              sx={{ color: 'var(--fg-subtle)', '&:hover': { color: 'var(--red-600)', bgcolor: 'var(--red-50)' } }}
                             >
                               <DeleteOutlineIcon fontSize="small" />
                             </IconButton>
@@ -488,7 +486,7 @@ const ExpenseEdit = () => {
                         </Stack>
                       </Stack>
 
-                      <Divider sx={{ borderColor: '#e2e8f0', mb: 2 }} />
+                      <Divider sx={{ borderColor: 'var(--line)', mb: 2 }} />
 
                       <Grid container spacing={2}>
                         <Grid
@@ -554,7 +552,7 @@ const ExpenseEdit = () => {
                             fullWidth size="small" placeholder="Descripción del artículo o servicio"
                             value={detail.itemDescription}
                             onChange={e => handleDetailChange(detail.id, 'itemDescription', e.target.value)}
-                            InputProps={{ sx: { borderRadius: 2, bgcolor: '#fff' } }}
+                            InputProps={{ sx: { borderRadius: 2, bgcolor: 'var(--surface)' } }}
                           />
                         </Grid>
                         <Grid
@@ -567,7 +565,7 @@ const ExpenseEdit = () => {
                             fullWidth size="small" type="number"
                             value={detail.price}
                             onChange={e => handleDetailChange(detail.id, 'price', e.target.value)}
-                            InputProps={{ sx: { borderRadius: 2, bgcolor: '#fff' } }}
+                            InputProps={{ sx: { borderRadius: 2, bgcolor: 'var(--surface)' } }}
                           />
                         </Grid>
                         <Grid
@@ -580,7 +578,7 @@ const ExpenseEdit = () => {
                             fullWidth size="small" type="number"
                             value={detail.quantity}
                             onChange={e => handleDetailChange(detail.id, 'quantity', e.target.value)}
-                            InputProps={{ sx: { borderRadius: 2, bgcolor: '#fff' } }}
+                            InputProps={{ sx: { borderRadius: 2, bgcolor: 'var(--surface)' } }}
                           />
                         </Grid>
                       </Grid>
@@ -601,44 +599,44 @@ const ExpenseEdit = () => {
             <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Resumen</Typography>
 
-              <Typography variant="h3" fontWeight={800} color="#0f172a" letterSpacing="-0.03em" sx={{ mt: 1 }}>
+              <Typography variant="h3" fontWeight={650} color="var(--fg)" letterSpacing="-0.03em" sx={{ mt: 1 }}>
                 {money(totalAmount)}
               </Typography>
-              <Typography variant="caption" color="#94a3b8">Total capturado (USD)</Typography>
+              <Typography variant="caption" color="var(--fg-subtle)">Total capturado (USD)</Typography>
 
-              <Divider sx={{ borderColor: '#f1f5f9', my: 2 }} />
+              <Divider sx={{ borderColor: 'var(--line)', my: 2 }} />
 
               <Stack spacing={1.25}>
                 <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body2" color="#64748b">País</Typography>
-                  <Typography variant="body2" fontWeight={600} color="#0f172a">{country?.label || '—'}</Typography>
+                  <Typography variant="body2" color="var(--fg-subtle)">País</Typography>
+                  <Typography variant="body2" fontWeight={600} color="var(--fg)">{country?.label || '—'}</Typography>
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body2" color="#64748b">Fecha del gasto</Typography>
-                  <Typography variant="body2" fontWeight={600} color="#0f172a">{expenseDate.toLocaleDateString()}</Typography>
+                  <Typography variant="body2" color="var(--fg-subtle)">Fecha del gasto</Typography>
+                  <Typography variant="body2" fontWeight={600} color="var(--fg)">{expenseDate.toLocaleDateString()}</Typography>
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body2" color="#64748b">Monto original</Typography>
-                  <Typography variant="body2" fontWeight={600} color={originalAmount === '' ? '#cbd5e1' : '#0f172a'}>
+                  <Typography variant="body2" color="var(--fg-subtle)">Monto original</Typography>
+                  <Typography variant="body2" fontWeight={600} color={originalAmount === '' ? 'var(--fg-faint)' : 'var(--fg)'}>
                     {originalAmount === ''
                       ? 'Sin registrar'
                       : `${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(Number(originalAmount) || 0)} ${esMXN ? 'MXN' : 'USD'}`}
                   </Typography>
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body2" color="#64748b">Conceptos</Typography>
-                  <Typography variant="body2" fontWeight={600} color="#0f172a">{expenseDetails.length}</Typography>
+                  <Typography variant="body2" color="var(--fg-subtle)">Conceptos</Typography>
+                  <Typography variant="body2" fontWeight={600} color="var(--fg)">{expenseDetails.length}</Typography>
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body2" color="#64748b">Suma de conceptos</Typography>
-                  <Typography variant="body2" fontWeight={600} color="#0f172a">
+                  <Typography variant="body2" color="var(--fg-subtle)">Suma de conceptos</Typography>
+                  <Typography variant="body2" fontWeight={600} color="var(--fg)">
                     {new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(detailsSum)}
                   </Typography>
                 </Stack>
               </Stack>
 
               {esMXN && (
-                <Typography variant="caption" color="#94a3b8" sx={{ display: 'block', mt: 2 }}>
+                <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mt: 2 }}>
                   Este gasto se capturó en pesos: los precios de los conceptos están en MXN y el total en USD.
                 </Typography>
               )}
@@ -654,21 +652,21 @@ const ExpenseEdit = () => {
                     <Paper
                       key={f.id_documento ?? `nueva-${f.name}-${f.lastModified}-${i}`}
                       elevation={0}
-                      sx={{ p: 1.25, borderRadius: 2, border: '1px solid #e2e8f0', bgcolor: '#fafbfc', display: 'flex', alignItems: 'center', gap: 1 }}
+                      sx={{ p: 1.25, borderRadius: 2, border: '1px solid var(--line)', bgcolor: 'var(--surface-2)', display: 'flex', alignItems: 'center', gap: 1 }}
                     >
-                      <InsertDriveFileOutlinedIcon sx={{ fontSize: 20, color: '#94a3b8' }} />
-                      <Typography variant="caption" noWrap sx={{ flexGrow: 1, color: '#334155' }} title={f.name}>
+                      <InsertDriveFileOutlinedIcon sx={{ fontSize: 20, color: 'var(--fg-subtle)' }} />
+                      <Typography variant="caption" noWrap sx={{ flexGrow: 1, color: 'var(--fg-2)' }} title={f.name}>
                         {f.name || 'Archivo actual'}
                       </Typography>
                       {f.url && (
                         <Button size="small" href={f.url} target="_blank" rel="noopener noreferrer"
-                          sx={{ textTransform: 'none', fontWeight: 700, color: '#334155', minWidth: 0 }}>
+                          sx={{ textTransform: 'none', fontWeight: 600, color: 'var(--fg-2)', minWidth: 0 }}>
                           Ver
                         </Button>
                       )}
                       <Tooltip title="Quitar archivo">
                         <IconButton size="small" onClick={() => handleRemoveFactura(i)}
-                          sx={{ color: '#94a3b8', '&:hover': { color: '#dc2626', bgcolor: '#fef2f2' } }}>
+                          sx={{ color: 'var(--fg-subtle)', '&:hover': { color: 'var(--red-600)', bgcolor: 'var(--red-50)' } }}>
                           <DeleteOutlineIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
@@ -689,7 +687,7 @@ const ExpenseEdit = () => {
                     ? files.ticketJpg.type?.startsWith('image/')
                     : isImageUrl(ticketUrl);
                   return (
-                    <Paper elevation={0} sx={{ p: 1.25, borderRadius: 2, border: '1px solid #e2e8f0', bgcolor: '#fafbfc' }}>
+                    <Paper elevation={0} sx={{ p: 1.25, borderRadius: 2, border: '1px solid var(--line)', bgcolor: 'var(--surface-2)' }}>
                       {ticketIsImage ? (
                         <PhotoProvider>
                           <PhotoView src={ticketUrl}>
@@ -703,15 +701,15 @@ const ExpenseEdit = () => {
                       ) : (
                         <Box sx={{
                           height: 160, display: 'flex', flexDirection: 'column', alignItems: 'center',
-                          justifyContent: 'center', gap: 1, bgcolor: '#fff', borderRadius: 1.5, border: '1px dashed #cbd5e1',
+                          justifyContent: 'center', gap: 1, bgcolor: 'var(--surface)', borderRadius: 1.5, border: '1px dashed var(--line-strong)',
                         }}>
-                          <InsertDriveFileOutlinedIcon sx={{ fontSize: 30, color: '#94a3b8' }} />
-                          <Typography variant="caption" color="#64748b" noWrap sx={{ maxWidth: '90%' }}>
+                          <InsertDriveFileOutlinedIcon sx={{ fontSize: 30, color: 'var(--fg-subtle)' }} />
+                          <Typography variant="caption" color="var(--fg-subtle)" noWrap sx={{ maxWidth: '90%' }}>
                             {files.ticketJpg.name || 'Documento'}
                           </Typography>
                           {ticketUrl && (
                             <Button size="small" href={ticketUrl} target="_blank" rel="noopener noreferrer"
-                              sx={{ textTransform: 'none', fontWeight: 700, color: '#334155' }}>
+                              sx={{ textTransform: 'none', fontWeight: 600, color: 'var(--fg-2)' }}>
                               Ver documento
                             </Button>
                           )}
@@ -720,7 +718,7 @@ const ExpenseEdit = () => {
                       <Button
                         size="small" fullWidth onClick={() => handleRemoveFile('ticketJpg')}
                         startIcon={<DeleteOutlineIcon fontSize="small" />}
-                        sx={{ mt: 1, textTransform: 'none', fontWeight: 600, color: '#64748b', '&:hover': { color: '#dc2626', bgcolor: '#fef2f2' } }}
+                        sx={{ mt: 1, textTransform: 'none', fontWeight: 600, color: 'var(--fg-subtle)', '&:hover': { color: 'var(--red-600)', bgcolor: 'var(--red-50)' } }}
                       >
                         Quitar
                       </Button>

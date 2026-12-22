@@ -39,8 +39,8 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
   return (
     <Dialog open={Boolean(gasto)} onClose={enviando ? undefined : onClose} fullWidth maxWidth="sm" PaperProps={{ sx: DIALOG_PAPER_SX }}>
       <DialogTitle sx={DIALOG_TITLE_SX}>
-        <Typography variant="h6" fontWeight={800} color="#0f172a">Solicitar eliminar el gasto #{gasto?.id_gasto}</Typography>
-        <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+        <Typography variant="h6" fontWeight={650} color="var(--fg)">Solicitar eliminar el gasto #{gasto?.id_gasto}</Typography>
+        <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
           El gasto no se borra todavía: quien revisa los gastos verá tu motivo y lo aprobará o rechazará. Te llegará un aviso con la respuesta.
         </Typography>
       </DialogTitle>
@@ -53,7 +53,7 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
               size="small"
               variant="outlined"
               onClick={() => { setMotivo((actual) => (actual.trim() ? `${actual.trim()}. ${sugerido}` : sugerido)); setError(''); }}
-              sx={{ fontWeight: 600, bgcolor: '#fff' }}
+              sx={{ fontWeight: 600, bgcolor: 'var(--surface)' }}
             />
           ))}
         </Stack>
@@ -68,7 +68,7 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
           fullWidth
           autoFocus
           error={Boolean(error)}
-          sx={{ bgcolor: '#fff' }}
+          sx={{ bgcolor: 'var(--surface)' }}
           helperText={error || `${motivo.trim().length}/${LARGO_MAXIMO_MOTIVO}`}
         />
       </DialogContent>
@@ -80,7 +80,7 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
           variant="contained"
           onClick={enviar}
           disabled={enviando}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 3, py: 1.1, bgcolor: '#b45309', boxShadow: 'none', '&:hover': { bgcolor: '#92400e', boxShadow: 'none' } }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2, bgcolor: '#b45309', boxShadow: 'none', '&:hover': { bgcolor: '#92400e', boxShadow: 'none' } }}
         >
           {enviando ? 'Enviando…' : 'Enviar solicitud'}
         </Button>

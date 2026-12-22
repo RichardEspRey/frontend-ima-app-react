@@ -1,7 +1,6 @@
 import React from 'react';
 import { Grid, TextField, Paper, Typography, Stack, Autocomplete } from '@mui/material';
-import PlaceIcon from '@mui/icons-material/Place';
-import FlagIcon from '@mui/icons-material/Flag';
+import { Place as PlaceIcon, Flag as FlagIcon } from '../ui/iconos';
 import { format } from 'date-fns';
 
 const EmptyStage = ({ etapa, index, updateStage, origenes }) => {
@@ -9,7 +8,7 @@ const EmptyStage = ({ etapa, index, updateStage, origenes }) => {
         <Grid container spacing={3}>
             {/* ORIGEN (MOVIMIENTO VACÍO) */}
             <Grid item xs={12} md={6}>
-                <Paper variant="outlined" sx={{ p: 2, height: '100%', bgcolor: '#f8fafc' }}>
+                <Paper variant="outlined" sx={{ p: 2, height: '100%', bgcolor: 'var(--surface-2)' }}>
                     <Typography variant="subtitle2" color="primary" sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                         <PlaceIcon fontSize="small" /> ORIGEN (MOVIMIENTO VACÍO)
                     </Typography>
@@ -47,7 +46,7 @@ const EmptyStage = ({ etapa, index, updateStage, origenes }) => {
 
             {/* DESTINO (MOVIMIENTO VACÍO) */}
             <Grid item xs={12} md={6}>
-                <Paper variant="outlined" sx={{ p: 2, height: '100%', bgcolor: '#f8fafc' }}>
+                <Paper variant="outlined" sx={{ p: 2, height: '100%', bgcolor: 'var(--surface-2)' }}>
                     <Typography variant="subtitle2" color="error" sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                         <FlagIcon fontSize="small" /> DESTINO (MOVIMIENTO VACÍO)
                     </Typography>

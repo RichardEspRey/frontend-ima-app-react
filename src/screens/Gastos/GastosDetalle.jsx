@@ -4,8 +4,7 @@ import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
     Button, Box, Typography, Stack, CircularProgress
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import { ArrowBack as ArrowBackIcon, EditOutlined as EditOutlinedIcon } from '../../components/ui/iconos';
 import { ResumenRegistro } from '../../components/EditorRegistro';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
@@ -89,10 +88,10 @@ const GastosDetalle = () => {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
           <Box>
             <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Gastos · Viajes</Typography>
-            <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                 Expense Details
             </Typography>
-            <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+            <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                 Gastos registrados en el viaje #{registros[0]?.trip_number || tripId}.
             </Typography>
           </Box>
@@ -126,7 +125,7 @@ const GastosDetalle = () => {
             {registros.length === 0 ? (
                 <TableRow>
                     <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                        <Typography color="#94a3b8" variant="body2">No hay registros de gastos para este viaje.</Typography>
+                        <Typography color="var(--fg-subtle)" variant="body2">No hay registros de gastos para este viaje.</Typography>
                     </TableCell>
                 </TableRow>
             ) : (
@@ -136,7 +135,7 @@ const GastosDetalle = () => {
                     <TableCell sx={CELL_STRONG_SX}>{row.trip_number}</TableCell>
                     <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
                     <TableCell sx={CELL_SX}>{row.tipo}</TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 700, color: '#b91c1c', fontVariantNumeric: 'tabular-nums' }}>
+                    <TableCell align="right" sx={{ fontWeight: 600, color: 'var(--red-700)', fontVariantNumeric: 'tabular-nums' }}>
                         {money(row.monto)}
                     </TableCell>
                     <TableCell sx={CELL_SX}>{row.nombre}</TableCell>

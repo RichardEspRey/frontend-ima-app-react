@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import './index.css'; // si tienes estilos globales
+import './index.css';
 import { version } from '../package.json';
 import { useAuthStore } from './store/useAuthStore';
 import { instalarIdentidad } from './utils/identidadPeticiones';

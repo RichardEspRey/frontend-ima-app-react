@@ -4,9 +4,7 @@ import {
   TableContainer, TableHead, TableRow, Button, CircularProgress, 
   Stack, TextField, TablePagination, Chip, IconButton, Grid, Tooltip
 } from "@mui/material";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
-import OpacityIcon from '@mui/icons-material/Opacity';
+import { ArrowBack as ArrowBackIcon, DeleteSweep as DeleteSweepIcon, Opacity as OpacityIcon } from '../components/ui/iconos';
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
@@ -95,10 +93,10 @@ export default function AfinacionesHistory() {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Afinaciones</Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Historial de Afinaciones
           </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Cada reinicio de contador con las millas al corte y el aceite restante.
           </Typography>
         </Box>
@@ -166,7 +164,7 @@ export default function AfinacionesHistory() {
                     ) : filteredData.length === 0 ? (
                         <TableRow>
                             <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                                <Typography variant="body2" color="#94a3b8">No se encontraron registros con estos filtros.</Typography>
+                                <Typography variant="body2" color="var(--fg-subtle)">No se encontraron registros con estos filtros.</Typography>
                             </TableCell>
                         </TableRow>
                     ) : (

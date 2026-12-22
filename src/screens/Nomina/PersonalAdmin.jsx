@@ -4,10 +4,10 @@ import {
     TableBody, Stack, IconButton, Dialog, DialogTitle, DialogContent, TextField,
     MenuItem, DialogActions, Box, TableContainer, Chip, Grid, Tooltip, CircularProgress,
 } from '@mui/material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import AddIcon from '@mui/icons-material/Add';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import {
+  EditOutlined as EditOutlinedIcon, DeleteOutline as DeleteOutlineIcon, Add as AddIcon,
+  ArrowBack as ArrowBackIcon,
+} from '../../components/ui/iconos';
 import Swal from 'sweetalert2';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -22,8 +22,8 @@ const apiHost = import.meta.env.VITE_API_HOST;
 const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 
 const BORRAR_BTN_SX = {
-    ...ICON_BTN_SX, borderRadius: 2, color: '#b91c1c', borderColor: '#fecaca',
-    '&:hover': { bgcolor: '#fef2f2', borderColor: '#fca5a5' },
+    ...ICON_BTN_SX, borderRadius: 2, color: 'var(--red-700)', borderColor: 'var(--red-200)',
+    '&:hover': { bgcolor: 'var(--red-50)', borderColor: 'var(--red-300)' },
 };
 
 const EDITAR_BTN_SX = { ...ICON_BTN_SX, borderRadius: 2 };
@@ -87,10 +87,10 @@ export default function PersonalAdmin() {
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Nómina</Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Catálogo de Personal
                     </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                         Gestiona los empleados, sus sueldos y la divisa de su nómina.
                     </Typography>
                 </Box>
@@ -123,7 +123,7 @@ export default function PersonalAdmin() {
                                 <TableRow key={p.id} hover>
                                     <TableCell sx={CELL_STRONG_SX}>{p.nombre}</TableCell>
                                     <TableCell sx={CELL_MUTED_SX}>{p.puesto || '—'}</TableCell>
-                                    <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 700, color: '#0f172a' }}>
+                                    <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 600, color: 'var(--fg)' }}>
                                         {monto(p.sueldo, mx)}
                                     </TableCell>
                                     <TableCell><Chip size="small" label={p.frecuencia_pago} sx={CHIP_NEUTRO_SX} /></TableCell>
@@ -152,7 +152,7 @@ export default function PersonalAdmin() {
                                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                                     {cargando
                                         ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="#94a3b8">No hay personal registrado activo.</Typography>}
+                                        : <Typography variant="body2" color="var(--fg-subtle)">No hay personal registrado activo.</Typography>}
                                 </TableCell>
                             </TableRow>
                         )}
@@ -169,22 +169,22 @@ export default function PersonalAdmin() {
                 <DialogContent sx={DIALOG_CONTENT_SX}>
                     <Grid container spacing={2} sx={{ mt: 0.5 }}>
                         <Grid size={12}>
-                            <TextField label="Nombre completo" value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} fullWidth sx={{ bgcolor: '#fff' }} />
+                            <TextField label="Nombre completo" value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }} />
                         </Grid>
                         <Grid size={12}>
-                            <TextField label="Puesto (Ej. Mecánico, Velador, Limpieza)" value={form.puesto} onChange={e => setForm({ ...form, puesto: e.target.value })} fullWidth sx={{ bgcolor: '#fff' }} />
+                            <TextField label="Puesto (Ej. Mecánico, Velador, Limpieza)" value={form.puesto} onChange={e => setForm({ ...form, puesto: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }} />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
-                            <TextField label="Sueldo a pagar" type="number" value={form.sueldo} onChange={e => setForm({ ...form, sueldo: e.target.value })} fullWidth sx={{ bgcolor: '#fff' }} />
+                            <TextField label="Sueldo a pagar" type="number" value={form.sueldo} onChange={e => setForm({ ...form, sueldo: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }} />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
-                            <TextField select label="Nómina (Divisa)" value={form.tipo_nomina} onChange={e => setForm({ ...form, tipo_nomina: e.target.value })} fullWidth sx={{ bgcolor: '#fff' }}>
+                            <TextField select label="Nómina (Divisa)" value={form.tipo_nomina} onChange={e => setForm({ ...form, tipo_nomina: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }}>
                                 <MenuItem value="MX">Pesos (MXN)</MenuItem>
                                 <MenuItem value="US">Dólares (USD)</MenuItem>
                             </TextField>
                         </Grid>
                         <Grid size={12}>
-                            <TextField select label="Frecuencia de Pago" value={form.frecuencia_pago} onChange={e => setForm({ ...form, frecuencia_pago: e.target.value })} fullWidth sx={{ bgcolor: '#fff' }}>
+                            <TextField select label="Frecuencia de Pago" value={form.frecuencia_pago} onChange={e => setForm({ ...form, frecuencia_pago: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }}>
                                 <MenuItem value="Semanal">Semanal</MenuItem>
                                 <MenuItem value="Quincenal">Quincenal</MenuItem>
                                 <MenuItem value="Mensual">Mensual</MenuItem>

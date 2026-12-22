@@ -8,20 +8,20 @@ const selectStyles = {
         ...provided,
         padding: '4px',
         borderRadius: '5px',
-        border: '1px solid #ccc',
+        border: '1px solid var(--line-strong)',
         fontSize: '16px',
         minHeight: '40px',
     }),
     menu: (provided) => ({
         ...provided,
         zIndex: 9999,
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)',
     }),
     option: (provided, state) => ({
         ...provided,
-        backgroundColor: state.isSelected ? '#3C48E1' : state.isFocused ? '#f0f0f0' : null,
-        color: state.isSelected ? 'white' : '#333',
+        backgroundColor: state.isSelected ? 'var(--accion)' : state.isFocused ? 'var(--surface-3)' : null,
+        color: state.isSelected ? 'white' : 'var(--fg)',
     }),
 };
 

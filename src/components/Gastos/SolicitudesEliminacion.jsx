@@ -3,8 +3,7 @@ import {
   Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
   Paper, Stack, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Tooltip, Typography,
 } from '@mui/material';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import DoNotDisturbOnOutlinedIcon from '@mui/icons-material/DoNotDisturbOnOutlined';
+import { CheckCircleOutline as CheckCircleOutlineIcon, DoNotDisturbOnOutlined as DoNotDisturbOnOutlinedIcon } from '../ui/iconos';
 import { toast } from 'react-toastify';
 import { aprobarSolicitud, listarSolicitudes, resolverSolicitud } from '../../services/solicitudesGastos';
 import { LARGO_MAXIMO_MOTIVO } from '../../utils/solicitudesGastos';
@@ -27,7 +26,7 @@ const PESTANAS = [
 ];
 
 const BTN_PELIGRO_SX = {
-  fontWeight: 700, borderRadius: 2, textTransform: 'none', boxShadow: 'none', px: 2, py: 0.75, whiteSpace: 'nowrap',
+  fontWeight: 600, borderRadius: 2, textTransform: 'none', boxShadow: 'none', px: 2, py: 0.75, whiteSpace: 'nowrap',
   bgcolor: '#b91c1c', '&:hover': { bgcolor: '#991b1b', boxShadow: 'none' },
 };
 
@@ -64,10 +63,10 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
   return (
     <Dialog open={Boolean(solicitud)} onClose={guardando ? undefined : onClose} fullWidth maxWidth="sm" PaperProps={{ sx: DIALOG_PAPER_SX }}>
       <DialogTitle sx={DIALOG_TITLE_SX}>
-        <Typography variant="h6" fontWeight={800} color="#0f172a">
+        <Typography variant="h6" fontWeight={650} color="var(--fg)">
           {aprobar ? `¿Eliminar el gasto #${solicitud?.id_gasto}?` : `¿Rechazar la solicitud del gasto #${solicitud?.id_gasto}?`}
         </Typography>
-        <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+        <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
           {aprobar
             ? 'Se elimina igual que con el botón de borrar: se revierte el stock que haya sumado al inventario y deja de aparecer en la lista.'
             : 'El gasto se queda como está. A quien lo pidió le llega un aviso con tu nota.'}
@@ -75,9 +74,9 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
       </DialogTitle>
       <DialogContent sx={DIALOG_CONTENT_SX}>
         {solicitud && (
-          <Box sx={{ mb: 2, pl: 1.5, borderLeft: '3px solid #fde68a' }}>
-            <Typography variant="body2" color="#0f172a" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{solicitud.motivo}</Typography>
-            <Typography variant="caption" color="#94a3b8">{solicitud.solicitante || 'Sin nombre'} · {horaCorta(solicitud.solicitado_en)}</Typography>
+          <Box sx={{ mb: 2, pl: 1.5, borderLeft: '3px solid var(--amber-200)' }}>
+            <Typography variant="body2" color="var(--fg)" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{solicitud.motivo}</Typography>
+            <Typography variant="caption" color="var(--fg-subtle)">{solicitud.solicitante || 'Sin nombre'} · {horaCorta(solicitud.solicitado_en)}</Typography>
           </Box>
         )}
         <TextField
@@ -88,7 +87,7 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
           multiline
           minRows={2}
           fullWidth
-          sx={{ bgcolor: '#fff' }}
+          sx={{ bgcolor: 'var(--surface)' }}
         />
       </DialogContent>
       <DialogActions sx={DIALOG_ACTIONS_SX}>
@@ -97,7 +96,7 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
           variant="contained"
           onClick={confirmar}
           disabled={guardando}
-          sx={aprobar ? { ...BTN_PELIGRO_SX, py: 1.1, px: 3 } : { ...BTN_PELIGRO_SX, py: 1.1, px: 3, bgcolor: '#0f172a', '&:hover': { bgcolor: '#1e293b' } }}
+          sx={aprobar ? { ...BTN_PELIGRO_SX, py: 1.1, px: 3 } : { ...BTN_PELIGRO_SX, py: 1.1, px: 3, bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}
         >
           {guardando ? 'Guardando…' : aprobar ? 'Sí, eliminar' : 'Rechazar'}
         </Button>
@@ -152,7 +151,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
       </Box>
 
       {error && (
-        <Typography color="#b91c1c" variant="body2" sx={{ mb: 2 }}>{error}</Typography>
+        <Typography color="var(--red-700)" variant="body2" sx={{ mb: 2 }}>{error}</Typography>
       )}
 
       <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
@@ -176,7 +175,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
             ) : lista.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
-                  <Typography color="#94a3b8" variant="body2">{PESTANAS.find((p) => p.id === pestana).vacio}</Typography>
+                  <Typography color="var(--fg-subtle)" variant="body2">{PESTANAS.find((p) => p.id === pestana).vacio}</Typography>
                 </TableCell>
               </TableRow>
             ) : (

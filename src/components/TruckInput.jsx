@@ -37,7 +37,7 @@ const TruckInput = ({ label, documentKey, documentos, abrirModal, handleClear })
                             display: 'flex', 
                             alignItems: 'center', 
                             justifyContent: 'space-between',
-                            bgcolor: '#f5f5f5'
+                            bgcolor: 'var(--surface-3)'
                         }}
                     >
                         {/* Nombre del archivo y vencimiento */}

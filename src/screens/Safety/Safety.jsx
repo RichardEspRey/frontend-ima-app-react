@@ -6,7 +6,7 @@ import {
 } from "@mui/material";
 
 import Swal from "sweetalert2";
-import SearchIcon from '@mui/icons-material/Search';
+import { Search as SearchIcon } from '../../components/ui/iconos';
 
 import { DocumentCell } from "../../components/DocumentCell.jsx";
 import { PCMillerModal } from "../../components/PCMillerModal.jsx";
@@ -173,10 +173,10 @@ export default function Safety() {
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
             Safety · Cumplimiento
           </Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Safety &amp; Cumplimiento
           </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Control de documentos para viajes completados.
           </Typography>
         </Box>
@@ -215,10 +215,10 @@ export default function Safety() {
                   input: {
                     startAdornment: (
                       <InputAdornment position="start">
-                        <SearchIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
+                        <SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
                       </InputAdornment>
                     ),
-                    sx: { bgcolor: 'white', minWidth: 300 }
+                    sx: { bgcolor: 'var(--surface)', minWidth: 300 }
                   }
                 }}
               />
@@ -261,10 +261,10 @@ export default function Safety() {
                   ) : pageData.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                        <Typography variant="body2" color="#64748b" fontWeight={600}>
+                        <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
                           No se encontraron viajes.
                         </Typography>
-                        <Typography variant="caption" color="#94a3b8">
+                        <Typography variant="caption" color="var(--fg-subtle)">
                           Ajusta la búsqueda o revisa otra pestaña.
                         </Typography>
                       </TableCell>
@@ -273,11 +273,11 @@ export default function Safety() {
                     pageData.map((row) => (
                       <TableRow key={row.trip_id} hover>
                         <TableCell>
-                          <Typography variant="body2" fontWeight={700} color="#0f172a">
+                          <Typography variant="body2" fontWeight={600} color="var(--fg)">
                             {row.trip_number}
                           </Typography>
                           {row.driver_nombre && (
-                            <Typography variant="caption" display="block" color="#64748b">
+                            <Typography variant="caption" display="block" color="var(--fg-subtle)">
                               {row.driver_nombre}
                             </Typography>
                           )}

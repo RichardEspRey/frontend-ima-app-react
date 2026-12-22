@@ -211,7 +211,7 @@ const ImaScreen = () => {
                             display: 'flex', 
                             alignItems: 'center', 
                             justifyContent: 'space-between',
-                            bgcolor: '#f5f5f5'
+                            bgcolor: 'var(--surface-3)'
                         }}
                     >
                         <Typography variant="body2" sx={{ mr: 1 }}>
@@ -245,12 +245,12 @@ const ImaScreen = () => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Document Upload IMA EXPRESS LCC
       </Typography>
       
       {/* Contenedor principal del formulario */}
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid #ccc' }}>
+      <Paper elevation={1} sx={{ p: 3, border: '1px solid var(--line-strong)' }}>
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
@@ -261,7 +261,7 @@ const ImaScreen = () => {
         <Grid container spacing={4}>
             {/* Columna 1: USA Documents */}
             <Grid item xs={12} md={6}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     USA Documents
                 </Typography>
                 
@@ -276,7 +276,7 @@ const ImaScreen = () => {
 
             {/* Columna 2: MEX Documents */}
             <Grid item xs={12} md={6}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     MEX Documents
                 </Typography>
                 

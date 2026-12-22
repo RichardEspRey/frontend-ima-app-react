@@ -4,8 +4,7 @@ import {
   InputAdornment, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead,
   TablePagination, TableRow, TextField, Typography,
 } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import SearchIcon from '@mui/icons-material/Search';
+import { Close as CloseIcon, Search as SearchIcon } from '../components/ui/iconos';
 import BotonActualizar from '../components/BotonActualizar';
 import { useAuthStore } from '../store/useAuthStore';
 import { detalleBitacora, filtrosBitacora, listarBitacora } from '../services/bitacora';
@@ -16,7 +15,7 @@ import {
   CELL_SX, CELL_MUTED_SX, DIALOG_PAPER_SX,
 } from '../styles/estilosTabla';
 
-const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: '#f8fafc', color: '#475569', border: '1px solid #e2e8f0' };
+const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: 'var(--surface-2)', color: 'var(--fg-muted)', border: '1px solid var(--line)' };
 
 const OPERACION = { I: 'Alta', U: 'Cambio', D: 'Borrado' };
 
@@ -30,7 +29,7 @@ const Resultado = ({ valor }) => {
 
 const Dato = ({ etiqueta, children }) => (
   <Box sx={{ mb: 1.5 }}>
-    <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, display: 'block', textTransform: 'uppercase' }}>{etiqueta}</Typography>
+    <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, display: 'block' }}>{etiqueta}</Typography>
     <Typography variant="body2" sx={CELL_STRONG_SX}>{children || '—'}</Typography>
   </Box>
 );
@@ -55,13 +54,13 @@ const Detalle = ({ id, onCerrar }) => {
 
   return (
     <Dialog open={Boolean(id)} onClose={onCerrar} maxWidth="md" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #e2e8f0' }}>
-        <Typography variant="h6" fontWeight={800} color="#0f172a">
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--line)' }}>
+        <Typography variant="h6" fontWeight={650} color="var(--fg)">
           {fila ? accionDe(fila.archivo, fila.op) : 'Detalle'}
         </Typography>
         <IconButton size="small" onClick={onCerrar}><CloseIcon fontSize="small" /></IconButton>
       </DialogTitle>
-      <DialogContent sx={{ bgcolor: '#f8fafc', p: 3 }}>
+      <DialogContent sx={{ bgcolor: 'var(--surface-2)', p: 3 }}>
         {cargando && <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress size={28} /></Box>}
         {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
         {fila && (
@@ -89,7 +88,7 @@ const Detalle = ({ id, onCerrar }) => {
             <Box>
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos que se enviaron</Typography>
               {datos.length === 0 ? (
-                <Typography variant="body2" color="#94a3b8" sx={{ mt: 1 }}>No se enviaron datos.</Typography>
+                <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 1 }}>No se enviaron datos.</Typography>
               ) : (
                 <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, mt: 1 }}>
                   <Table size="small">
@@ -109,7 +108,7 @@ const Detalle = ({ id, onCerrar }) => {
             <Box>
               <Typography variant="overline" sx={SECTION_LABEL_SX}>Antes y después</Typography>
               {cambios.length === 0 ? (
-                <Typography variant="body2" color="#94a3b8" sx={{ mt: 1 }}>
+                <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 1 }}>
                   Todavía no se registra el antes y el después de esta acción.
                 </Typography>
               ) : (
@@ -131,7 +130,7 @@ const Detalle = ({ id, onCerrar }) => {
               )}
             </Box>
 
-            <Typography variant="caption" color="#94a3b8">Petición {fila.peticion}</Typography>
+            <Typography variant="caption" color="var(--fg-subtle)">Petición {fila.peticion}</Typography>
           </Stack>
         )}
       </DialogContent>
@@ -216,8 +215,8 @@ const Bitacora = () => {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Configuración · Auditoría</Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Bitácora</Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Bitácora</Typography>
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Quién hizo cada cambio y cuándo. Las horas están en hora de Monterrey.
           </Typography>
         </Box>
@@ -230,16 +229,16 @@ const Bitacora = () => {
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <TextField fullWidth size="small" type="date" label="Desde" value={filtros.desde}
               onChange={(e) => cambiar('desde', e.target.value)}
-              slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: filtros.hasta || undefined } }} sx={{ bgcolor: 'white' }} />
+              slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: filtros.hasta || undefined } }} sx={{ bgcolor: 'var(--surface)' }} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <TextField fullWidth size="small" type="date" label="Hasta" value={filtros.hasta}
               onChange={(e) => cambiar('hasta', e.target.value)}
-              slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: filtros.desde || undefined } }} sx={{ bgcolor: 'white' }} />
+              slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: filtros.desde || undefined } }} sx={{ bgcolor: 'var(--surface)' }} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <TextField fullWidth select size="small" label="Usuario" value={filtros.usuario}
-              onChange={(e) => cambiar('usuario', e.target.value)} sx={{ bgcolor: 'white' }}>
+              onChange={(e) => cambiar('usuario', e.target.value)} sx={{ bgcolor: 'var(--surface)' }}>
               <MenuItem value="">Todos</MenuItem>
               <MenuItem value="sin">Sin usuario</MenuItem>
               {opciones.usuarios.map((u) => (
@@ -249,7 +248,7 @@ const Bitacora = () => {
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <TextField fullWidth select size="small" label="Módulo" value={filtros.archivo}
-              onChange={(e) => cambiar('archivo', e.target.value)} sx={{ bgcolor: 'white' }}>
+              onChange={(e) => cambiar('archivo', e.target.value)} sx={{ bgcolor: 'var(--surface)' }}>
               <MenuItem value="">Todos</MenuItem>
               {modulos.map((m) => (
                 <MenuItem key={m.archivo} value={m.archivo}>{m.nombre}</MenuItem>
@@ -258,7 +257,7 @@ const Bitacora = () => {
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <TextField fullWidth select size="small" label="Resultado" value={filtros.resultado}
-              onChange={(e) => cambiar('resultado', e.target.value)} sx={{ bgcolor: 'white' }}>
+              onChange={(e) => cambiar('resultado', e.target.value)} sx={{ bgcolor: 'var(--surface)' }}>
               <MenuItem value="">Todos</MenuItem>
               <MenuItem value="exito">Correctos</MenuItem>
               <MenuItem value="error">Con error</MenuItem>
@@ -267,7 +266,7 @@ const Bitacora = () => {
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <TextField fullWidth size="small" placeholder="Buscar en datos…" value={texto}
               onChange={(e) => setTexto(e.target.value)} sx={{ bgcolor: 'white' }}
-              slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> } }} />
+              slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment> } }} />
           </Grid>
         </Grid>
       </Paper>
@@ -295,17 +294,17 @@ const Bitacora = () => {
             ) : datos.filas.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
-                  <Typography color="#94a3b8" variant="body2">No hay registros con estos filtros.</Typography>
+                  <Typography color="var(--fg-subtle)" variant="body2">No hay registros con estos filtros.</Typography>
                 </TableCell>
               </TableRow>
             ) : (
               datos.filas.map((fila) => (
                 <TableRow key={fila.id} hover onClick={() => setAbierto(fila.id)} sx={{ cursor: 'pointer', opacity: cargando ? 0.6 : 1 }}>
                   <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{horaLocal(fila.fecha_utc)}</TableCell>
-                  <TableCell sx={nombreDeUsuario(fila) ? CELL_STRONG_SX : { color: '#94a3b8' }}>{nombreDeUsuario(fila) || 'Sin usuario'}</TableCell>
+                  <TableCell sx={nombreDeUsuario(fila) ? CELL_STRONG_SX : { color: 'var(--fg-subtle)' }}>{nombreDeUsuario(fila) || 'Sin usuario'}</TableCell>
                   <TableCell>
                     <Typography variant="body2" sx={CELL_SX}>{accionDe(fila.archivo, fila.op)}</Typography>
-                    <Typography variant="caption" color="#94a3b8">{moduloDe(fila.archivo)}</Typography>
+                    <Typography variant="caption" color="var(--fg-subtle)">{moduloDe(fila.archivo)}</Typography>
                   </TableCell>
                   <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap' }}>{textoDeApp(fila)}</TableCell>
                   <TableCell><Resultado valor={fila.resultado} /></TableCell>

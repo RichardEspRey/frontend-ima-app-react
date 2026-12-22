@@ -3,7 +3,7 @@ import {
   Box, Paper, Typography, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Chip, CircularProgress, Stack, Tooltip,
 } from "@mui/material";
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { InfoOutlined as InfoOutlinedIcon } from '../components/ui/iconos';
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
   CELL_STRONG_SX, CHIP_OK_SX, CHIP_WARN_SX, CHIP_DANGER_SX, CHIP_NEUTRO_SX,
@@ -14,10 +14,10 @@ const apiHost = import.meta.env.VITE_API_HOST;
 const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 
 const RENDIMIENTO = {
-  bueno: { chip: CHIP_OK_SX, texto: '#15803d' },
-  regular: { chip: CHIP_WARN_SX, texto: '#b45309' },
-  malo: { chip: CHIP_DANGER_SX, texto: '#b91c1c' },
-  sinDato: { chip: CHIP_NEUTRO_SX, texto: '#94a3b8' },
+  bueno: { chip: CHIP_OK_SX, texto: 'var(--green-700)' },
+  regular: { chip: CHIP_WARN_SX, texto: 'var(--amber-700)' },
+  malo: { chip: CHIP_DANGER_SX, texto: 'var(--red-700)' },
+  sinDato: { chip: CHIP_NEUTRO_SX, texto: 'var(--fg-subtle)' },
 };
 
 const rendimientoDe = (mpg) => {
@@ -63,14 +63,14 @@ export default function Autonomia() {
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Autonomías</Typography>
           <Stack direction="row" alignItems="center" spacing={1} sx={PAGE_TITLE_SX}>
-            <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em">
+            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
               Autonomía (MPG)
             </Typography>
             <Tooltip title="Cálculo basado en las últimas 5 cargas mayores a 100 galones. Autonomía = Distancia / Galones.">
-              <InfoOutlinedIcon sx={{ color: '#94a3b8', cursor: 'help', fontSize: 20 }} />
+              <InfoOutlinedIcon sx={{ color: 'var(--fg-subtle)', cursor: 'help', fontSize: 20 }} />
             </Tooltip>
           </Stack>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Rendimiento de cada camión en sus últimas cinco cargas de diesel.
           </Typography>
         </Box>
@@ -92,7 +92,7 @@ export default function Autonomia() {
                   Registro {num}
                 </TableCell>
               ))}
-              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center', width: 140, color: '#0f172a' }}>
+              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center', width: 140, color: 'var(--fg)' }}>
                 Promedio
               </TableCell>
             </TableRow>
@@ -102,13 +102,13 @@ export default function Autonomia() {
               <TableRow>
                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                   <CircularProgress size={24} />
-                  <Typography variant="body2" color="#94a3b8" sx={{ mt: 1 }}>Calculando rendimiento de flota…</Typography>
+                  <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 1 }}>Calculando rendimiento de flota…</Typography>
                 </TableCell>
               </TableRow>
             ) : trucks.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                  <Typography variant="body2" color="#94a3b8">
+                  <Typography variant="body2" color="var(--fg-subtle)">
                     No hay suficientes cargas de más de 100 galones para calcular la autonomía.
                   </Typography>
                 </TableCell>
@@ -120,7 +120,7 @@ export default function Autonomia() {
                   <TableRow key={truck.truck_id} hover>
                     <TableCell sx={{ borderLeft: `3px solid ${promedio.texto}`, pl: 2 }}>
                       <Typography variant="body2" sx={CELL_STRONG_SX}>{truck.unidad}</Typography>
-                      <Typography variant="caption" color="#94a3b8" sx={{ fontFamily: 'monospace' }}>
+                      <Typography variant="caption" color="var(--fg-subtle)" sx={{ fontFamily: 'monospace' }}>
                         {truck.placa}
                       </Typography>
                     </TableCell>
@@ -129,23 +129,23 @@ export default function Autonomia() {
                       <TableCell key={idx} align="center">
                         {reg ? (
                           <Box>
-                            <Typography variant="body2" fontWeight={700} color={rendimientoDe(reg.mpg).texto} sx={NUMERO_SX}>
+                            <Typography variant="body2" fontWeight={600} color={rendimientoDe(reg.mpg).texto} sx={NUMERO_SX}>
                               {reg.mpg.toFixed(2)}
                             </Typography>
-                            <Typography variant="caption" display="block" color="#64748b" sx={{ lineHeight: 1.2, ...NUMERO_SX }}>
+                            <Typography variant="caption" display="block" color="var(--fg-subtle)" sx={{ lineHeight: 1.2, ...NUMERO_SX }}>
                               {reg.galones.toFixed(0)} gal
                             </Typography>
-                            <Typography variant="caption" display="block" color="#94a3b8" fontSize={10}>
+                            <Typography variant="caption" display="block" color="var(--fg-subtle)" fontSize={10}>
                               {new Date(reg.fecha).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                             </Typography>
                           </Box>
                         ) : (
-                          <Typography variant="caption" color="#cbd5e1">—</Typography>
+                          <Typography variant="caption" color="var(--fg-faint)">—</Typography>
                         )}
                       </TableCell>
                     ))}
 
-                    <TableCell align="center" sx={{ bgcolor: '#fafbfc' }}>
+                    <TableCell align="center" sx={{ bgcolor: 'var(--surface-2)' }}>
                       <Chip size="small" label={`${truck.promedio.toFixed(2)} MPG`} sx={{ ...promedio.chip, minWidth: 84, ...NUMERO_SX }} />
                     </TableCell>
                   </TableRow>

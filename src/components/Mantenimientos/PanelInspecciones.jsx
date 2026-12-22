@@ -5,12 +5,11 @@ import {
     Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Tabs,
     TextField, ToggleButton, ToggleButtonGroup, Typography
 } from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
-import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
-import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import {
+  KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
+  BuildOutlined as BuildOutlinedIcon, ScheduleOutlined as ScheduleOutlinedIcon,
+  BlockOutlined as BlockOutlinedIcon, CheckCircleOutline as CheckCircleOutlineIcon,
+} from '../ui/iconos';
 
 import Swal from 'sweetalert2';
 
@@ -240,7 +239,7 @@ const PanelInspecciones = () => {
                     onChange={(_evento, valor) => {
                         if (valor) { setLado(valor); setSeleccionados([]); setPagina(0); setAbierta(null); }
                     }}
-                    sx={{ bgcolor: '#f1f5f9', borderRadius: 2.5, p: 0.5, gap: 0.5 }}
+                    sx={{ bgcolor: 'var(--surface-3)', borderRadius: 2.5, p: 0.5, gap: 0.5 }}
                 >
                     {LADOS.map(l => (
                         <ToggleButton
@@ -248,8 +247,8 @@ const PanelInspecciones = () => {
                             value={l.id}
                             sx={{
                                 border: 'none', borderRadius: '8px !important', px: 3, py: 0.75,
-                                fontWeight: 600, textTransform: 'none', color: '#64748b',
-                                '&.Mui-selected': { bgcolor: '#0f172a', color: 'white', '&:hover': { bgcolor: '#1e293b' } },
+                                fontWeight: 600, textTransform: 'none', color: 'var(--fg-subtle)',
+                                '&.Mui-selected': { bgcolor: 'var(--accion)', color: 'white', '&:hover': { bgcolor: 'var(--accion-hover)' } },
                             }}
                         >
                             {l.etiqueta}
@@ -330,7 +329,7 @@ const PanelInspecciones = () => {
 
                         {!cargando && visibles.length === 0 && !error && (
                             <TableRow>
-                                <TableCell colSpan={6} align="center" sx={{ py: 6, color: '#64748b' }}>
+                                <TableCell colSpan={6} align="center" sx={{ py: 6, color: 'var(--fg-subtle)' }}>
                                     {hayFiltros
                                         ? 'Ninguna inspección coincide con los filtros.'
                                         : `No hay inspecciones con puntos de ${lado === UNIDAD.CAJA ? 'caja' : 'camión'} en esta pestaña.`}
@@ -347,20 +346,20 @@ const PanelInspecciones = () => {
                                         </IconButton>
                                     </TableCell>
                                     <TableCell>
-                                        <Typography fontWeight={800} color="#0f172a">
+                                        <Typography fontWeight={650} color="var(--fg)">
                                             {fila.nomenclatura || fila.trip_number}
                                         </Typography>
                                     </TableCell>
                                     <TableCell>
-                                        <Typography variant="body2" color="#475569">
+                                        <Typography variant="body2" color="var(--fg-muted)">
                                             {(fila.fecha_creacion || '').slice(0, 10) || '—'}
                                         </Typography>
                                     </TableCell>
                                     <TableCell>
-                                        <Typography variant="body2" color="#334155">{fila.operador}</Typography>
+                                        <Typography variant="body2" color="var(--fg-2)">{fila.operador}</Typography>
                                     </TableCell>
                                     <TableCell>
-                                        <Typography variant="body2" fontWeight={700} color="#334155">
+                                        <Typography variant="body2" fontWeight={600} color="var(--fg-2)">
                                             {lado === UNIDAD.CAJA ? (fila.no_caja || '—') : (fila.no_camion || '—')}
                                         </Typography>
                                     </TableCell>
@@ -368,15 +367,15 @@ const PanelInspecciones = () => {
                                         <Chip
                                             size="small"
                                             label={fila.por_atender}
-                                            sx={{ height: 22, fontWeight: 700, bgcolor: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe' }}
+                                            sx={{ height: 22, fontWeight: 600, bgcolor: 'var(--blue-50)', color: 'var(--blue-700)', border: '1px solid var(--blue-200)' }}
                                         />
                                     </TableCell>
                                 </TableRow>
 
                                 <TableRow key={`${fila.viaje_id}-detalle`}>
-                                    <TableCell colSpan={6} sx={{ py: 0, borderBottom: abierta === fila.viaje_id ? '1px solid #e2e8f0' : 'none' }}>
+                                    <TableCell colSpan={6} sx={{ py: 0, borderBottom: abierta === fila.viaje_id ? '1px solid var(--line)' : 'none' }}>
                                         <Collapse in={abierta === fila.viaje_id} timeout="auto" unmountOnExit>
-                                            <Box sx={{ py: 2.5, bgcolor: '#f8fafc', px: 2, borderRadius: 2, my: 1.5 }}>
+                                            <Box sx={{ py: 2.5, bgcolor: 'var(--surface-2)', px: 2, borderRadius: 2, my: 1.5 }}>
                                                 {cargandoDetalle && <CircularProgress size={22} />}
 
                                                 {!cargandoDetalle && (
@@ -410,7 +409,7 @@ const PanelInspecciones = () => {
                                                                     startIcon={<ScheduleOutlinedIcon />}
                                                                     disabled={elegidos.length === 0}
                                                                     onClick={() => resolver(ESTATUS_PUNTO.EN_PENDIENTES)}
-                                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                                                    sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                                                                 >
                                                                     Mandar a pendientes
                                                                 </Button>
@@ -420,7 +419,7 @@ const PanelInspecciones = () => {
                                                                     startIcon={<BlockOutlinedIcon />}
                                                                     disabled={elegidos.length === 0}
                                                                     onClick={descartar}
-                                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                                                    sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                                                                 >
                                                                     Descartar
                                                                 </Button>
@@ -433,7 +432,7 @@ const PanelInspecciones = () => {
                                                                     startIcon={<CheckCircleOutlineIcon />}
                                                                     disabled={sinResolver > 0}
                                                                     onClick={cerrarLado}
-                                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                                                    sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                                                                 >
                                                                     {sinResolver > 0
                                                                         ? `Faltan ${sinResolver} por resolver`

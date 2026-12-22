@@ -1,9 +1,7 @@
 import {
     Box, Button, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography
 } from '@mui/material';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import AddIcon from '@mui/icons-material/Add';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
+import { DeleteOutline as DeleteOutlineIcon, Add as AddIcon, AttachFile as AttachFileIcon } from '../ui/iconos';
 
 import { SECTION_LABEL_SX } from '../../styles/estilosTabla';
 
@@ -34,7 +32,7 @@ const GastoServicio = ({ gasto, indice, categorias, onCambiar, onEliminar }) => 
     const esMexico = gasto.pais === 'MX';
 
     return (
-        <Paper elevation={0} sx={{ p: 2, borderRadius: 2, border: '1px dashed #cbd5e1', bgcolor: '#f8fafc', mb: 1.5 }}>
+        <Paper elevation={0} sx={{ p: 2, borderRadius: 2, border: '1px dashed var(--line-strong)', bgcolor: 'var(--surface-2)', mb: 1.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
                 <Typography variant="overline" sx={SECTION_LABEL_SX}>Gasto {indice + 1}</Typography>
                 <IconButton size="small" color="error" onClick={onEliminar}>
@@ -82,7 +80,7 @@ const GastoServicio = ({ gasto, indice, categorias, onCambiar, onEliminar }) => 
             <Divider sx={{ my: 1.5 }} />
 
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-                <Typography variant="caption" sx={{ fontWeight: 700, color: '#475569' }}>
+                <Typography variant="caption" sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>
                     Conceptos · tipo Mantenimiento
                 </Typography>
                 <Button
@@ -141,7 +139,7 @@ const GastoServicio = ({ gasto, indice, categorias, onCambiar, onEliminar }) => 
 
                 <Box sx={{ flexGrow: 1 }} />
 
-                <Typography variant="body2" fontWeight={800} color="#0f172a">${total.toFixed(2)}</Typography>
+                <Typography variant="body2" fontWeight={650} color="var(--fg)">${total.toFixed(2)}</Typography>
             </Stack>
         </Paper>
     );

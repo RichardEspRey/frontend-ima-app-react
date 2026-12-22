@@ -3,7 +3,7 @@ import {
   Alert, AvatarGroup, Avatar, Box, Button, Chip, CircularProgress, InputAdornment, List, ListItemButton, Paper, Stack,
   TextField, Tooltip, Typography,
 } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
+import { Search as SearchIcon } from '../components/ui/iconos';
 import Flashy from '@pablotheblink/flashyjs';
 import { useAuthStore } from '../store/useAuthStore';
 import { asignarKpi, obtenerCatalogoKpis, obtenerSuscriptoresKpis } from '../services/kpis';
@@ -16,7 +16,7 @@ import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, INPUT_SX } from '../sty
 const TODOS = 'todos';
 
 const ETIQUETA_SX = {
-  color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem', textTransform: 'uppercase',
+  color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem',
 };
 
 const llave = (clave, userId) => `${clave}:${userId}`;
@@ -55,21 +55,21 @@ const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
       alignItems: 'center',
       gap: 1.5,
       border: '1px solid',
-      borderColor: seleccionado ? '#0f172a' : 'transparent',
-      '&.Mui-selected': { bgcolor: '#fff', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.08)' },
-      '&.Mui-selected:hover': { bgcolor: '#fff' },
-      '&:hover': { bgcolor: '#fff' },
+      borderColor: seleccionado ? 'var(--marca-texto)' : 'transparent',
+      '&.Mui-selected': { bgcolor: 'var(--surface)', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.08)' },
+      '&.Mui-selected:hover': { bgcolor: 'var(--surface)' },
+      '&:hover': { bgcolor: 'var(--surface)' },
     }}
   >
     <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-      <Typography variant="body2" fontWeight={800} color="#0f172a" noWrap>{kpi.nombre}</Typography>
-      <Typography variant="caption" color="#64748b" noWrap sx={{ display: 'block' }}>{textoMeta(kpi)}</Typography>
+      <Typography variant="body2" fontWeight={650} color="var(--fg)" noWrap>{kpi.nombre}</Typography>
+      <Typography variant="caption" color="var(--fg-subtle)" noWrap sx={{ display: 'block' }}>{textoMeta(kpi)}</Typography>
       <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mt: 0.75 }}>
         {personasDentro.length > 0 ? (
           <Tooltip title={personasDentro.map(nombreDePersona).join(', ')}>
             <AvatarGroup
               max={4}
-              sx={{ '& .MuiAvatar-root': { width: 20, height: 20, fontSize: '0.6rem', fontWeight: 800, bgcolor: '#dbeafe', color: '#1d4ed8', borderColor: '#fff' } }}
+              sx={{ '& .MuiAvatar-root': { width: 20, height: 20, fontSize: '0.72rem', fontWeight: 650, bgcolor: 'var(--blue-100)', color: 'var(--blue-700)', borderColor: '#fff' } }}
             >
               {personasDentro.map((p) => (
                 <Avatar key={p.id}>{nombreDePersona(p)[0]?.toUpperCase()}</Avatar>
@@ -77,7 +77,7 @@ const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
             </AvatarGroup>
           </Tooltip>
         ) : null}
-        <Typography variant="caption" color="#94a3b8" fontWeight={600}>
+        <Typography variant="caption" color="var(--fg-subtle)" fontWeight={600}>
           {personasDentro.length === 0 ? 'Nadie lo ve' : `${personasDentro.length} ${personasDentro.length === 1 ? 'persona' : 'personas'}`}
         </Typography>
       </Stack>
@@ -180,10 +180,10 @@ const KpisManager = () => {
     <Box sx={PAGE_SHELL_SX}>
       <Box sx={{ mb: 3 }}>
         <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Configuración</Typography>
-        <Typography variant="h4" fontWeight={800} color="#0f172a" sx={PAGE_TITLE_SX}>
+        <Typography variant="h4" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
           Gestor de KPIs
         </Typography>
-        <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+        <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
           Elige un indicador para ajustar su meta y decidir quién lo ve en Inicio.
         </Typography>
       </Box>
@@ -203,7 +203,7 @@ const KpisManager = () => {
           <Paper
             elevation={0}
             sx={{
-              p: 1.5, borderRadius: 3, bgcolor: '#f8fafc', border: '1px solid #e2e8f0',
+              p: 1.5, borderRadius: 3, bgcolor: 'var(--surface-2)', border: '1px solid var(--line)',
               position: { lg: 'sticky' }, top: { lg: 16 },
             }}
           >
@@ -213,7 +213,7 @@ const KpisManager = () => {
               placeholder="Buscar indicador"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              sx={{ mb: 1.25, bgcolor: '#fff' }}
+              sx={{ mb: 1.25, bgcolor: 'var(--surface)' }}
               slotProps={{
                 input: {
                   sx: INPUT_SX,
@@ -232,12 +232,12 @@ const KpisManager = () => {
                       label={g.nombre}
                       onClick={() => setModulo(g.modulo)}
                       sx={{
-                        fontWeight: 700,
-                        bgcolor: activo ? '#0f172a' : '#fff',
-                        color: activo ? '#fff' : '#475569',
+                        fontWeight: 600,
+                        bgcolor: activo ? 'var(--accion)' : 'var(--surface)',
+                        color: activo ? '#fff' : 'var(--fg-muted)',
                         border: '1px solid',
-                        borderColor: activo ? '#0f172a' : '#e2e8f0',
-                        '&:hover': { bgcolor: activo ? '#0f172a' : '#f1f5f9' },
+                        borderColor: activo ? 'var(--marca-texto)' : 'var(--line)',
+                        '&:hover': { bgcolor: activo ? 'var(--accion)' : 'var(--surface-3)' },
                       }}
                     />
                   );
@@ -246,7 +246,7 @@ const KpisManager = () => {
             )}
 
             {grupos.length === 0 && (
-              <Typography variant="body2" color="#94a3b8" sx={{ py: 4, textAlign: 'center' }}>
+              <Typography variant="body2" color="var(--fg-subtle)" sx={{ py: 4, textAlign: 'center' }}>
                 Ningún indicador coincide.
               </Typography>
             )}
@@ -280,8 +280,8 @@ const KpisManager = () => {
               onMetaGuardada={cargarKpis}
             />
           ) : (
-            <Paper elevation={0} sx={{ border: '1px dashed #cbd5e1', borderRadius: 3, py: 8, textAlign: 'center' }}>
-              <Typography color="#94a3b8">Todavía no hay indicadores.</Typography>
+            <Paper elevation={0} sx={{ border: '1px dashed var(--line-strong)', borderRadius: 3, py: 8, textAlign: 'center' }}>
+              <Typography color="var(--fg-subtle)">Todavía no hay indicadores.</Typography>
             </Paper>
           )}
         </Box>

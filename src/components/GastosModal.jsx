@@ -12,7 +12,7 @@ import {
   TableBody,
   CircularProgress,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Close as CloseIcon } from './ui/iconos';
 import Swal from "sweetalert2";
 
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -23,7 +23,7 @@ const modalStyle = {
   left: "50%",
   transform: "translate(-50%, -50%)",
   width: "600px",
-  bgcolor: "white",
+  bgcolor: "var(--surface)",
   boxShadow: 24,
   p: 3,
   borderRadius: "10px",
@@ -73,7 +73,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
 
         {/* Header */}
         <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" fontWeight={600}>
             Gastos del Viaje
           </Typography>
 

@@ -5,16 +5,16 @@ import { ESTATUS_PUNTO, ETIQUETA_ESTATUS, agruparPorRubro } from '../../services
 const CARD_RUBRO_SX = {
     p: 2,
     borderRadius: 2,
-    border: '1px solid #e2e8f0',
-    bgcolor: 'white',
+    border: '1px solid var(--line)',
+    bgcolor: 'var(--surface)',
     minWidth: 280,
     flex: '1 1 300px',
 };
 
 const COLOR_ESTATUS = {
-    [ESTATUS_PUNTO.EN_PENDIENTES]: { bgcolor: '#eff6ff', color: '#1d4ed8' },
-    [ESTATUS_PUNTO.CON_ORDEN]: { bgcolor: '#ecfdf5', color: '#047857' },
-    [ESTATUS_PUNTO.DESCARTADO]: { bgcolor: '#fef2f2', color: '#b91c1c' },
+    [ESTATUS_PUNTO.EN_PENDIENTES]: { bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' },
+    [ESTATUS_PUNTO.CON_ORDEN]: { bgcolor: 'var(--emerald-50)', color: 'var(--emerald-700)' },
+    [ESTATUS_PUNTO.DESCARTADO]: { bgcolor: 'var(--red-50)', color: 'var(--red-700)' },
 };
 
 const estaResuelto = (punto) => punto.estatus && punto.estatus !== ESTATUS_PUNTO.SIN_RESOLVER;
@@ -28,7 +28,7 @@ const RubrosInspeccion = ({ puntos, seleccionados, onAlternar, onAlternarRubro }
 
     if (rubros.length === 0) {
         return (
-            <Typography variant="body2" sx={{ fontStyle: 'italic', color: '#94a3b8', py: 2 }}>
+            <Typography variant="body2" sx={{ fontStyle: 'italic', color: 'var(--fg-subtle)', py: 2 }}>
                 El operador no reportó nada que atender de este lado.
             </Typography>
         );
@@ -54,12 +54,12 @@ const RubrosInspeccion = ({ puntos, seleccionados, onAlternar, onAlternarRubro }
                                     onChange={() => onAlternarRubro(claves, !todos)}
                                     sx={{ p: 0.5 }}
                                 />
-                                <Typography fontWeight={800} color="#0f172a">{rubro.etiqueta}</Typography>
+                                <Typography fontWeight={650} color="var(--fg)">{rubro.etiqueta}</Typography>
                             </Stack>
                             <Chip
                                 size="small"
                                 label={abiertos.length > 0 ? abiertos.length : '✓'}
-                                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700, bgcolor: '#f1f5f9', color: '#475569' }}
+                                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 600, bgcolor: 'var(--surface-3)', color: 'var(--fg-muted)' }}
                             />
                         </Stack>
 
@@ -85,7 +85,7 @@ const RubrosInspeccion = ({ puntos, seleccionados, onAlternar, onAlternarRubro }
                                                 <Typography
                                                     variant="body2"
                                                     component="span"
-                                                    color={resuelto ? '#94a3b8' : '#334155'}
+                                                    color={resuelto ? 'var(--fg-subtle)' : 'var(--fg-2)'}
                                                     sx={punto.estatus === ESTATUS_PUNTO.DESCARTADO
                                                         ? { textDecoration: 'line-through' }
                                                         : undefined}
@@ -99,7 +99,7 @@ const RubrosInspeccion = ({ puntos, seleccionados, onAlternar, onAlternarRubro }
                                                             ? `Orden #${punto.id_orden}`
                                                             : ETIQUETA_ESTATUS[punto.estatus]}
                                                         sx={{
-                                                            ml: 1, height: 18, fontSize: '0.65rem', fontWeight: 700,
+                                                            ml: 1, height: 18, fontSize: '0.72rem', fontWeight: 600,
                                                             ...COLOR_ESTATUS[punto.estatus],
                                                         }}
                                                     />

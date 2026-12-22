@@ -5,12 +5,10 @@ import {
 } from '@mui/material';
 
 // Íconos para la UI
-import CloseIcon from '@mui/icons-material/Close';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import EditIcon from '@mui/icons-material/Edit';
+import {
+  Close as CloseIcon, CloudUpload as CloudUploadIcon, InsertDriveFile as InsertDriveFileIcon,
+  Delete as DeleteIcon, AddCircleOutline as AddCircleOutlineIcon, Edit as EditIcon,
+} from './ui/iconos';
 
 import Swal from 'sweetalert2';
 import FieldLabel from './Gastos/FieldLabel';
@@ -311,10 +309,10 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                         <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
                             Safety · Inspecciones
                         </Typography>
-                        <Typography variant="h5" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
+                        <Typography variant="h5" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
                             {editData ? 'Editar Inspección' : 'Nueva Inspección'}
                         </Typography>
-                        <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                        <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                             Captura la unidad, las violaciones detectadas y las multas.
                         </Typography>
                     </Box>
@@ -323,12 +321,12 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             <Chip
                                 label={`Viaje: ${formData.trip_number_search || formData.trip_id}`}
                                 size="small"
-                                sx={{ ...CHIP_SX, bgcolor: '#eef2ff', color: '#4338ca', border: '1px solid #e0e7ff' }}
+                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
                                 onDelete={initialTrip ? undefined : () => setEditingTrip(true)}
                                 deleteIcon={initialTrip ? undefined : <EditIcon sx={{ fontSize: 15 }} />}
                             />
                         )}
-                        <IconButton onClick={onClose} sx={{ color: '#64748b' }} disabled={saving}>
+                        <IconButton onClick={onClose} sx={{ color: 'var(--fg-subtle)' }} disabled={saving}>
                             <CloseIcon />
                         </IconButton>
                     </Stack>
@@ -355,7 +353,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 fullWidth
                                 placeholder="Ej. 102"
                                 {...inputProps}
-                                sx={{ bgcolor: 'white' }}
+                                sx={{ bgcolor: 'var(--surface)' }}
                                 InputProps={{
                                     ...params.InputProps,
                                     endAdornment: (
@@ -478,7 +476,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                             variant="outlined" 
                                             startIcon={<AddCircleOutlineIcon />} 
                                             onClick={handleAddReport}
-                                            sx={{ fontWeight: 'bold' }}
+                                            sx={{ fontWeight: 650 }}
                                         >
                                             Agregar a la lista
                                         </Button>
@@ -493,14 +491,14 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                         </Typography>
                                         <Stack spacing={1.5}>
                                             {reportesList.map((reporte, index) => (
-                                                <Paper key={index} variant="outlined" sx={{ p: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: '#fafafa', borderColor: '#e0e0e0' }}>
+                                                <Paper key={index} variant="outlined" sx={{ p: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: 'var(--surface-2)', borderColor: 'var(--line)' }}>
                                                     <Box sx={{ width: '100%' }}>
                                                         <Box display="flex" alignItems="center" gap={1} mb={0.5}>
                                                             <Chip 
                                                                 label={reporte.tipo_violacion} 
                                                                 size="small" 
                                                                 color={reporte.tipo_violacion === 'Warning' ? 'warning' : 'error'} 
-                                                                sx={{ height: 22, fontSize: '0.7rem', fontWeight: 'bold' }} 
+                                                                sx={{ height: 22, fontSize: '0.7rem', fontWeight: 650 }} 
                                                             />
                                                             <Typography variant="body2" fontWeight={600}>
                                                                 {reporte.descripcion}
@@ -538,7 +536,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                     {/* Documentos ya guardados (solo al editar un registro existente) */}
                                     {Array.isArray(formData.documentos) && formData.documentos.length > 0 && (
                                         <Grid size={{ xs: 12 }}>
-                                            <Typography variant="caption" fontWeight={700} color="textSecondary" display="block" sx={{ mb: 0.5 }}>
+                                            <Typography variant="caption" fontWeight={600} color="textSecondary" display="block" sx={{ mb: 0.5 }}>
                                                 DOCUMENTOS YA GUARDADOS
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
@@ -596,12 +594,12 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                     <Grid size={{ xs: 12 }}>
                                         <Box sx={{
                                             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                                            width: '100%', boxSizing: 'border-box', border: '2px dashed #90caf9',
-                                            bgcolor: '#e3f2fd', py: 4, px: 2, textAlign: 'center', borderRadius: 2,
-                                            cursor: 'pointer', transition: '0.2s', '&:hover': { bgcolor: '#e1f5fe', borderColor: '#42a5f5' }
+                                            width: '100%', boxSizing: 'border-box', border: '2px dashed var(--c-90caf9)',
+                                            bgcolor: 'var(--c-e3f2fd)', py: 4, px: 2, textAlign: 'center', borderRadius: 2,
+                                            cursor: 'pointer', transition: '0.2s', '&:hover': { bgcolor: 'var(--c-e1f5fe)', borderColor: 'var(--c-42a5f5)' }
                                         }} component="label">
-                                            <CloudUploadIcon sx={{ fontSize: 40, color: '#1976d2', mb: 1 }} />
-                                            <Typography variant="button" fontWeight={700} color="primary" sx={{ display: 'block', width: '100%' }}>
+                                            <CloudUploadIcon sx={{ fontSize: 40, color: 'var(--marca-texto)', mb: 1 }} />
+                                            <Typography variant="button" fontWeight={600} color="primary" sx={{ display: 'block', width: '100%' }}>
                                                 Seleccionar Archivos (PDF/IMG)
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>

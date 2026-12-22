@@ -256,12 +256,12 @@ const DriverEditor = () => {
     <Box sx={{ p: 3 }}>
 
       {/* Título Principal */}
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Editing Driver: {formData.nombre} (ID: {id})
       </Typography>
       
       {/* Contenedor principal del formulario */}
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid #ccc' }}>
+      <Paper elevation={1} sx={{ p: 3, border: '1px solid var(--line-strong)' }}>
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
@@ -272,7 +272,7 @@ const DriverEditor = () => {
         <Grid container spacing={4}>
             {/* Columna 1: Información Personal y Documentos MX */}
             <Grid item xs={12} md={4}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Datos Personales
                 </Typography>
                 
@@ -285,7 +285,7 @@ const DriverEditor = () => {
                 <TextField label="CURP" fullWidth size="small" sx={{ mb: 2 }} value={formData.curp} onChange={(e) => handleInputChange('curp', e.target.value)} />
                 <TextField label="RFC" fullWidth size="small" sx={{ mb: 2 }} value={formData.rfc} onChange={(e) => handleInputChange('rfc', e.target.value)} />
                 
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1, mt: 3 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1, mt: 3 }}>
                     Documentos Personales (MX)
                 </Typography>
                 
@@ -299,7 +299,7 @@ const DriverEditor = () => {
 
             {/* Columna 2: Documentos de Viaje y Contacto */}
             <Grid item xs={12} md={4}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Documentos de Viaje
                 </Typography>
                 
@@ -311,7 +311,7 @@ const DriverEditor = () => {
                 <DriverInput label="APTO Medico (PDF)" documentKey="APTO" documentos={documentos} abrirModal={abrirModal} handleClear={handleClearDocument} />
                 <DriverInput label="Antidoping" documentKey="Atidoping" documentos={documentos} abrirModal={abrirModal} handleClear={handleClearDocument} />
                 
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1, mt: 3 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1, mt: 3 }}>
                     Contacto
                 </Typography>
                 
@@ -323,7 +323,7 @@ const DriverEditor = () => {
 
             {/* Columna 3: Otros Documentos */}
             <Grid item xs={12} md={4}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Otros Documentos
                 </Typography>
                 

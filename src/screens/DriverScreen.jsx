@@ -179,12 +179,12 @@ const DriverScreen = () => {
     <Box sx={{ p: 3 }}>
 
       {/* Título Principal */}
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Driver Registration
       </Typography>
       
       {/* Contenedor principal del formulario */}
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid #ccc' }}>
+      <Paper elevation={1} sx={{ p: 3, border: '1px solid var(--line-strong)' }}>
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
@@ -195,7 +195,7 @@ const DriverScreen = () => {
         <Grid container spacing={4}>
             {/* Columna 1: Información Principal y Documentos Personales */}
             <Grid item xs={12} md={4}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Datos del Conductor
                 </Typography>
                 
@@ -228,7 +228,7 @@ const DriverScreen = () => {
                     onChange={(e) => handleInputChange('rfc', e.target.value)}
                 />
                 
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1, mt: 3 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1, mt: 3 }}>
                     Documentos Personales (MX)
                 </Typography>
                 
@@ -241,7 +241,7 @@ const DriverScreen = () => {
 
             {/* Columna 2: Documentos de Viaje */}
             <Grid item xs={12} md={4}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Documentos de Viaje
                 </Typography>
                 
@@ -259,7 +259,7 @@ const DriverScreen = () => {
                 <DriverInput label="APTO Medico (PDF)" documentKey="APTO" documentos={documentos} abrirModal={abrirModal} handleClear={handleClearDocument} />
                 <DriverInput label="Antidoping" documentKey="Atidoping" documentos={documentos} abrirModal={abrirModal} handleClear={handleClearDocument} />
                 
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1, mt: 3 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1, mt: 3 }}>
                     Contacto
                 </Typography>
                 
@@ -284,7 +284,7 @@ const DriverScreen = () => {
 
             {/* Columna 3: Campos sin Asignar / Reserva (Mantener estructura de 3 columnas) */}
             <Grid item xs={12} md={4}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Otros Documentos
                 </Typography>
                 

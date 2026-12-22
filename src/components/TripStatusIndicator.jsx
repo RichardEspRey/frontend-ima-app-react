@@ -1,24 +1,29 @@
-import { Box, Typography } from '@mui/material';
-
-const STATUS_STYLES = {
-    'Completed': '#16a34a',
-    'In Transit': '#d97706',
-    'Almost Over': '#2563eb',
-    'Cancelled': '#dc2626',
-    'In Coming': '#0891b2',
+const CLAVES = {
+    'Completed': 'completed',
+    'In Transit': 'in-transit',
+    'Almost Over': 'almost-over',
+    'Cancelled': 'cancelled',
+    'In Coming': 'in-coming',
 };
 
-export const getStatusColor = (status) => STATUS_STYLES[status || 'In Transit'] || '#64748b';
+const claveDe = (status) => CLAVES[status || 'In Transit'] || 'otro';
 
-// Barra de acento + punto en vez de un Chip sólido: mismo significado de color
-// que antes, tratamiento más editorial y menos "template".
+export const getStatusColor = (status) => `var(--estatus-${claveDe(status)})`;
+
+export const getStatusTonos = (status) => {
+    const base = `--estatus-${claveDe(status)}`;
+    return { punto: `var(${base})`, fondo: `var(${base}-suave)`, texto: `var(${base}-texto)` };
+};
+
 export const StatusIndicator = ({ status }) => {
-    const value = status || 'In Transit';
-    const color = getStatusColor(value);
+    const { punto, fondo, texto } = getStatusTonos(status);
     return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: color, flexShrink: 0 }} />
-            <Typography variant="body2" fontWeight={600} sx={{ color }}>{value}</Typography>
-        </Box>
+        <span
+            className="inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-xs font-semibold whitespace-nowrap"
+            style={{ backgroundColor: fondo, color: texto }}
+        >
+            <span className="size-[7px] shrink-0 rounded-full" style={{ backgroundColor: punto }} />
+            {status || 'In Transit'}
+        </span>
     );
 };

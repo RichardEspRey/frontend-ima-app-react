@@ -3,7 +3,7 @@ import {
     Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent,
     DialogTitle, Divider, Stack, TextField, Typography
 } from '@mui/material';
-import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import { ReceiptLongOutlined as ReceiptLongOutlinedIcon } from '../ui/iconos';
 import { format } from 'date-fns';
 import Swal from 'sweetalert2';
 
@@ -76,7 +76,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                 <Stack direction="row" spacing={1.5} alignItems="center">
                     <ReceiptLongOutlinedIcon color="primary" />
                     <Box>
-                        <Typography variant="h6" fontWeight={800}>Gasto del DTOPS</Typography>
+                        <Typography variant="h6" fontWeight={650}>Gasto del DTOPS</Typography>
                         <Typography variant="body2" color="text.secondary">
                             Se registra en Expense Manager con este documento como ticket.
                         </Typography>
@@ -106,14 +106,14 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                     )}
 
                     <Box>
-                        <Typography variant="subtitle2" fontWeight={700} gutterBottom>Monto (USD)</Typography>
+                        <Typography variant="subtitle2" fontWeight={600} gutterBottom>Monto (USD)</Typography>
                         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                             {MONTOS_DTOPS.map(valor => (
                                 <Button
                                     key={valor}
                                     variant={montoPredeterminado === valor ? 'contained' : 'outlined'}
                                     onClick={() => setMontoPredeterminado(valor)}
-                                    sx={{ fontWeight: 700, minWidth: 110 }}
+                                    sx={{ fontWeight: 600, minWidth: 110 }}
                                 >
                                     ${valor.toFixed(2)}
                                 </Button>
@@ -122,7 +122,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                                 variant={montoPredeterminado === null ? 'contained' : 'outlined'}
                                 color="secondary"
                                 onClick={() => setMontoPredeterminado(null)}
-                                sx={{ fontWeight: 700, minWidth: 110 }}
+                                sx={{ fontWeight: 600, minWidth: 110 }}
                             >
                                 Otro monto
                             </Button>
@@ -158,7 +158,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                     <Divider />
 
                     <Stack spacing={1}>
-                        <Typography variant="subtitle2" fontWeight={700}>Se guarda así</Typography>
+                        <Typography variant="subtitle2" fontWeight={600}>Se guarda así</Typography>
                         <ResumenFila etiqueta="País" valor="Estados Unidos" />
                         <ResumenFila etiqueta="Moneda" valor="USD" />
                         <ResumenFila etiqueta="Descripción" valor={tripNumber} />

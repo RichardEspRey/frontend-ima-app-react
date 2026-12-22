@@ -4,10 +4,9 @@ import {
     TextField, Button, Stack, CircularProgress,
 } from '@mui/material';
 
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import WarningIcon from '@mui/icons-material/Warning';
-import ErrorIcon from '@mui/icons-material/Error';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import {
+  CheckCircle as CheckCircleIcon, Warning as WarningIcon, Error as ErrorIcon, HelpOutline as HelpOutlineIcon,
+} from '../components/ui/iconos';
 
 import ModalArchivo from '../components/ModalArchivoEditor.jsx';
 import { Tooltip } from 'react-tooltip';
@@ -163,7 +162,7 @@ const ImaAdmin = () => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Documents Administrator IMA EXPRESS LCC
       </Typography>
       
@@ -171,8 +170,8 @@ const ImaAdmin = () => {
         <Button variant="contained" onClick={fetchDocs} size="small">Refrescar Estatus</Button>
       </Stack>
 
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid #ccc' }}>
-        <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mb: 3, borderBottom: '1px solid #eee', pb: 1 }}>
+      <Paper elevation={1} sx={{ p: 3, border: '1px solid var(--line-strong)' }}>
+        <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mb: 3, borderBottom: '1px solid var(--line)', pb: 1 }}>
              Estatus General de Documentos
         </Typography>
 

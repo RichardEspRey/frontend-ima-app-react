@@ -2,7 +2,7 @@ import React from 'react';
 import { TableCell, TableRow, TextField, Select, MenuItem, InputAdornment, Box, Typography, Chip } from '@mui/material';
 import { PAYMENT_METHODS, STATUS_OPTIONS } from '../constants/finances';
 import { useAuthStore } from '../store/useAuthStore';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import { AccessTime as AccessTimeIcon } from './ui/iconos';
 
 // Helpers 
 const money = (v) =>
@@ -81,7 +81,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
     }
 
     return (
-        <TableRow hover selected={!!stage._dirty} sx={{ bgcolor: stage._dirty ? '#fff3e0' : 'transparent' }}> 
+        <TableRow hover selected={!!stage._dirty} sx={{ bgcolor: stage._dirty ? 'var(--c-fff3e0)' : 'transparent' }}> 
             <TableCell sx={{ fontWeight: 500 }}>
                 {stage.invoice_number ? stage.invoice_number : <em>-</em>}
             </TableCell>
@@ -89,7 +89,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
             <TableCell>{stage.origin || <em>-</em>}</TableCell>
             <TableCell>{stage.destination || <em>-</em>}</TableCell>
             
-            <TableCell sx={{ fontWeight: 600, color: '#3C48E1' }}>
+            <TableCell sx={{ fontWeight: 600, color: 'var(--marca-texto)' }}>
                 {stage.rate_tarifa != null ? money(stage.rate_tarifa) : <em>-</em>}
             </TableCell>
 
@@ -100,7 +100,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
                     onChange={(e) => handleStageFieldChange(trip_id, stage.trip_stage_id, 'payment_method', e.target.value)}
                     displayEmpty
                     fullWidth
-                    sx={{ bgcolor: stage._dirty ? '#ffe0b2' : 'transparent' }} 
+                    sx={{ bgcolor: stage._dirty ? 'var(--c-ffe0b2)' : 'transparent' }} 
                 >
                     <MenuItem value=""><em>Seleccionar…</em></MenuItem>
                     {PAYMENT_METHODS.map(opt => (
@@ -120,7 +120,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
                     placeholder="0.00"
                     inputProps={{ inputMode: 'decimal' }}
                     fullWidth
-                    sx={{ bgcolor: stage._dirty ? '#ffe0b2' : 'transparent' }}
+                    sx={{ bgcolor: stage._dirty ? 'var(--c-ffe0b2)' : 'transparent' }}
                     InputProps={{
                         startAdornment: <InputAdornment position="start">$</InputAdornment>,
                     }}
@@ -135,7 +135,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
                         size="small" 
                         color={daysColor} 
                         variant={isPagada ? "filled" : "outlined"}
-                        sx={{ fontWeight: 'bold' }}
+                        sx={{ fontWeight: 650 }}
                     />
                 ) : (
                     <Typography variant="caption" color="text.secondary">—</Typography>
@@ -144,8 +144,8 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
             {/* ------------------------------------- */}
 
             
-            <TableCell sx={{ fontWeight: 700 }}>
-                <Typography variant="body2" color={deficitColor} fontWeight="bold">
+            <TableCell sx={{ fontWeight: 600 }}>
+                <Typography variant="body2" color={deficitColor} fontWeight={650}>
                     {isPagada ? deficitContent : '-'}
                 </Typography>
             </TableCell>
@@ -158,7 +158,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
                     onChange={(e) => handleStageFieldChange(trip_id, stage.trip_stage_id, 'status', Number(e.target.value))}
                     displayEmpty
                     fullWidth
-                    sx={{ bgcolor: stage._dirty ? '#ffe0b2' : 'transparent' }}
+                    sx={{ bgcolor: stage._dirty ? 'var(--c-ffe0b2)' : 'transparent' }}
                     renderValue={renderStatusValue}
                 >
                     <MenuItem value=""><em>Seleccionar status…</em></MenuItem>

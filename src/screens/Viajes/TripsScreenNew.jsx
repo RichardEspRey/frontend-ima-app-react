@@ -109,12 +109,12 @@ const TripScreenNew = () => {
     // =========================
     return (
         <Box sx={{ p: 3 }}>
-            <Typography variant="h4" fontWeight={700} gutterBottom>
+            <Typography variant="h4" fontWeight={600} gutterBottom>
                 Alta de Viajes / Etapas
             </Typography>
 
             {/* CABECERA */}
-            <Paper elevation={1} sx={{ p: 3, mb: 3, border: "1px solid #ccc" }}>
+            <Paper elevation={1} sx={{ p: 3, mb: 3, border: "1px solid var(--line-strong)" }}>
                 <Tabs
                     value={activeForm}
                     onChange={(_, v) => setActiveForm(v)}
@@ -223,7 +223,7 @@ const TripScreenNew = () => {
             </Paper>
 
             {/* FORMULARIOS */}
-            <Paper elevation={1} sx={{ p: 3, border: "1px solid #ccc" }}>
+            <Paper elevation={1} sx={{ p: 3, border: "1px solid var(--line-strong)" }}>
                 {activeForm === 0 && (
                     <BorderCrossingFormNew
                         key={formKey}

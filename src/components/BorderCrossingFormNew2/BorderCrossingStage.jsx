@@ -1,7 +1,6 @@
 import React from 'react';
 import { Grid, Typography, Paper, Stack, TextField, Divider, Box, Autocomplete } from '@mui/material';
-import FlagIcon from '@mui/icons-material/Flag';
-import PlaceIcon from '@mui/icons-material/Place';
+import { Flag as FlagIcon, Place as PlaceIcon } from '../ui/iconos';
 import { format } from 'date-fns';
 import SelectWrapper from '../SelectWrapper'; 
 import StopsSection from './StopsSection';
@@ -19,7 +18,7 @@ const BorderCrossingStage = ({
         <Grid container spacing={3}>
             {/* Compañía */}
             <Grid item xs={12} md={3}>
-                <Typography variant="caption" fontWeight={700}>Compañía</Typography>
+                <Typography variant="caption" fontWeight={600}>Compañía</Typography>
                 <SelectWrapper
                     label="Company:" isCreatable
                     value={companyOptions.find(c => c.value === etapa.company_id) || null}
@@ -33,7 +32,7 @@ const BorderCrossingStage = ({
 
             {/* ORIGEN */}
             <Grid item xs={12} md={4}>
-                <Paper variant="outlined" sx={{ p: 2, height: '100%', bgcolor: '#f5f5f5' }}>
+                <Paper variant="outlined" sx={{ p: 2, height: '100%', bgcolor: 'var(--surface-3)' }}>
                     <Typography variant="subtitle2" color="primary" sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                         <PlaceIcon fontSize="small" /> ORIGEN
                     </Typography>
@@ -126,7 +125,7 @@ const BorderCrossingStage = ({
             <Grid item xs={12}><Divider /></Grid>
             
             <Grid item xs={12}>
-                <Typography variant="subtitle2" fontWeight={700}>Documentación Aduanal</Typography>
+                <Typography variant="subtitle2" fontWeight={600}>Documentación Aduanal</Typography>
                 <Grid container spacing={2} sx={{ mt: 1 }}>
                     {['doda', 'entry', 'manifiesto', 'bl', 'orden_retiro', 'DTOPS', 'avc', 'qr_manifesto'].map(docKey => (
                         <Grid item xs={6} sm={4} md={2} key={docKey}>

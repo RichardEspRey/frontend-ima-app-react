@@ -6,8 +6,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
+import { Refresh as RefreshIcon, DeleteSweep as DeleteSweepIcon } from '../components/ui/iconos';
 
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -321,10 +320,10 @@ const ServiceOrderAdmin = () => {
                         ) : filteredOrders.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
-                                    <Typography variant="body2" color="#64748b" fontWeight={600}>
+                                    <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
                                         No se encontraron órdenes.
                                     </Typography>
-                                    <Typography variant="caption" color="#94a3b8">
+                                    <Typography variant="caption" color="var(--fg-subtle)">
                                         Ajusta los filtros o crea una nueva orden.
                                     </Typography>
                                 </TableCell>

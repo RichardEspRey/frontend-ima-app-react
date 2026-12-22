@@ -15,37 +15,37 @@ export const customSelectStyles = {
     minHeight: 40,
     borderRadius: 8,
     fontSize: '0.9rem',
-    backgroundColor: '#fff',
-    borderColor: state.isFocused ? '#0f172a' : '#cbd5e1',
-    boxShadow: state.isFocused ? '0 0 0 1px #0f172a' : 'none',
-    '&:hover': { borderColor: state.isFocused ? '#0f172a' : '#94a3b8' },
+    backgroundColor: 'var(--surface)',
+    borderColor: state.isFocused ? 'var(--marca-texto)' : 'var(--line-strong)',
+    boxShadow: state.isFocused ? '0 0 0 1px var(--marca-texto)' : 'none',
+    '&:hover': { borderColor: state.isFocused ? 'var(--marca-texto)' : 'var(--line-strong)' },
   }),
-  placeholder: (provided) => ({ ...provided, color: '#94a3b8' }),
+  placeholder: (provided) => ({ ...provided, color: 'var(--fg-subtle)' }),
   menu: (provided) => ({ ...provided, zIndex: 9999, borderRadius: 8, overflow: 'hidden' }),
   option: (provided, state) => ({
     ...provided,
     fontSize: '0.9rem',
-    backgroundColor: state.isSelected ? '#0f172a' : state.isFocused ? '#f1f5f9' : '#fff',
-    color: state.isSelected ? '#fff' : '#334155',
+    backgroundColor: state.isSelected ? 'var(--accion)' : state.isFocused ? 'var(--surface-3)' : 'var(--surface)',
+    color: state.isSelected ? '#fff' : 'var(--fg-2)',
   }),
 };
 
 export const DATEPICKER_CSS = `
   .expense-datepicker {
     padding: 8.5px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--line-strong);
     border-radius: 8px;
     width: 100%;
     font-size: 0.9rem;
-    color: #334155;
+    color: var(--fg-2);
     box-sizing: border-box;
     height: 40px;
-    background: #fff;
+    background: var(--surface);
     transition: border-color .15s, box-shadow .15s;
   }
   .expense-datepicker:focus {
-    border-color: #0f172a;
-    box-shadow: 0 0 0 1px #0f172a;
+    border-color: var(--marca-texto);
+    box-shadow: 0 0 0 1px var(--marca-texto);
     outline: none;
   }
   .expense-datepicker-wrapper { width: 100%; display: block; }

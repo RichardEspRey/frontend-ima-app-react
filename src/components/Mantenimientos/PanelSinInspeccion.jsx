@@ -3,7 +3,7 @@ import {
     Alert, Box, Button, Chip, CircularProgress, Paper, Stack, Table, TableBody, TableCell,
     TableContainer, TableHead, TablePagination, TableRow, TextField, Typography
 } from '@mui/material';
-import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
+import { ReportProblemOutlined as ReportProblemOutlinedIcon } from '../ui/iconos';
 
 import BarraFiltros from './BarraFiltros';
 import { obtenerViajesSinInspeccion } from '../../services/mantenimiento';
@@ -117,7 +117,7 @@ const PanelSinInspeccion = () => {
             </BarraFiltros>
 
             {!cargando && porOperador.length > 0 && (
-                <Paper elevation={0} sx={{ ...CARD_SX, mb: 2.5, bgcolor: 'white' }}>
+                <Paper elevation={0} sx={{ ...CARD_SX, mb: 2.5, bgcolor: 'var(--surface)' }}>
                     <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, display: 'block', mb: 1.5 }}>
                         Por operador
                     </Typography>
@@ -130,11 +130,11 @@ const PanelSinInspeccion = () => {
                                     label={`${nombre} · ${total}`}
                                     onClick={() => cambiarFiltro('operador', elegido ? '' : nombre)}
                                     sx={{
-                                        fontWeight: 700,
-                                        bgcolor: elegido ? '#0f172a' : '#fffbeb',
-                                        color: elegido ? 'white' : '#b45309',
+                                        fontWeight: 600,
+                                        bgcolor: elegido ? 'var(--accion)' : 'var(--amber-50)',
+                                        color: elegido ? 'white' : 'var(--amber-700)',
                                         border: `1px solid ${elegido ? '#0f172a' : '#fde68a'}`,
-                                        '&:hover': { bgcolor: elegido ? '#1e293b' : '#fef3c7' },
+                                        '&:hover': { bgcolor: elegido ? 'var(--accion-hover)' : 'var(--amber-100)' },
                                     }}
                                 />
                             );
@@ -163,7 +163,7 @@ const PanelSinInspeccion = () => {
 
                         {!cargando && visibles.length === 0 && !error && (
                             <TableRow>
-                                <TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6, color: '#64748b' }}>
+                                <TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6, color: 'var(--fg-subtle)' }}>
                                     {hayFiltros
                                         ? 'Ningún viaje coincide con los filtros.'
                                         : 'Todos los viajes terminados tienen su inspección.'}
@@ -174,31 +174,31 @@ const PanelSinInspeccion = () => {
                         {!cargando && visibles.map(fila => (
                             <TableRow key={fila.viaje_id} hover>
                                 <TableCell>
-                                    <Typography fontWeight={800} color="#0f172a">
+                                    <Typography fontWeight={650} color="var(--fg)">
                                         {fila.nomenclatura || fila.trip_number}
                                     </Typography>
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" color="#475569">
+                                    <Typography variant="body2" color="var(--fg-muted)">
                                         {(fila.creation_date || '').slice(0, 10) || '—'}
                                     </Typography>
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" color="#475569">
+                                    <Typography variant="body2" color="var(--fg-muted)">
                                         {(fila.return_date || '').slice(0, 10) || '—'}
                                     </Typography>
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" color="#334155">{fila.operador || '—'}</Typography>
+                                    <Typography variant="body2" color="var(--fg-2)">{fila.operador || '—'}</Typography>
                                     {fila.operador_2 && (
-                                        <Typography variant="caption" color="#64748b">{fila.operador_2}</Typography>
+                                        <Typography variant="caption" color="var(--fg-subtle)">{fila.operador_2}</Typography>
                                     )}
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" fontWeight={700} color="#334155">{fila.no_camion || '—'}</Typography>
+                                    <Typography variant="body2" fontWeight={600} color="var(--fg-2)">{fila.no_camion || '—'}</Typography>
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" fontWeight={700} color="#334155">{fila.no_caja || '—'}</Typography>
+                                    <Typography variant="body2" fontWeight={600} color="var(--fg-2)">{fila.no_caja || '—'}</Typography>
                                 </TableCell>
                             </TableRow>
                         ))}

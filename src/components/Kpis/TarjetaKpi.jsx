@@ -2,7 +2,7 @@ import { Box, Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { ESTADO_MES, SENTIDO, conUltimosMeses, formatoValor, mesCorto, mesLargo, resumenKpi, textoMeta, textoSinFecha } from '../../utils/kpis';
 import { COLORES_ESTADO as COLORES } from './coloresKpi';
 
-const ALTO_GRAFICA = 96;
+const ALTO_GRAFICA = 88;
 
 const Barras = ({ kpi, meses }) => {
   const tope = Math.max(...meses.map((m) => Number(m.valor) || 0), Number(kpi.meta) || 0, 1);
@@ -14,7 +14,7 @@ const Barras = ({ kpi, meses }) => {
         {altoMeta !== null && (
           <Box
             sx={{
-              position: 'absolute', left: 0, right: 0, bottom: altoMeta, borderTop: '1.5px dashed #475569',
+              position: 'absolute', left: 0, right: 0, bottom: altoMeta, borderTop: '1.5px dashed var(--fg-subtle)',
               opacity: 0.55, pointerEvents: 'none', zIndex: 1,
             }}
           />
@@ -28,7 +28,7 @@ const Barras = ({ kpi, meses }) => {
               arrow
               title={
                 <Box sx={{ p: 0.25 }}>
-                  <Typography variant="caption" fontWeight={800} sx={{ display: 'block', textTransform: 'capitalize' }}>
+                  <Typography variant="caption" fontWeight={650} sx={{ display: 'block', textTransform: 'capitalize' }}>
                     {mesLargo(m.mes)}
                   </Typography>
                   <Typography variant="caption" sx={{ display: 'block' }}>
@@ -39,7 +39,7 @@ const Barras = ({ kpi, meses }) => {
             >
               <Box
                 sx={{
-                  flex: 1, height: `${alto}px`, borderRadius: '4px 4px 1px 1px', bgcolor: color.barra,
+                  flex: 1, maxWidth: 40, mx: 'auto', height: `${alto}px`, borderRadius: '3px 3px 0 0', bgcolor: color.barra,
                   opacity: m.enCurso ? 0.85 : 1, transition: 'height 0.4s ease',
                   backgroundImage: m.enCurso
                     ? 'repeating-linear-gradient(135deg, rgba(255,255,255,0.35) 0 4px, transparent 4px 8px)'
@@ -56,9 +56,9 @@ const Barras = ({ kpi, meses }) => {
           <Typography
             key={m.mes}
             variant="caption"
-            color={m.enCurso ? '#0f172a' : '#94a3b8'}
-            fontWeight={m.enCurso ? 800 : 600}
-            sx={{ flex: 1, textAlign: 'center', fontSize: '0.62rem', lineHeight: 1.2, visibility: meses.length > 6 && i % 2 === meses.length % 2 ? 'hidden' : 'visible' }}
+            color={m.enCurso ? 'var(--fg)' : 'var(--fg-subtle)'}
+            fontWeight={m.enCurso ? 650 : 600}
+            sx={{ flex: 1, textAlign: 'center', fontSize: '0.72rem', lineHeight: 1.2, visibility: meses.length > 6 && i % 2 === meses.length % 2 ? 'hidden' : 'visible' }}
           >
             {mesCorto(m.mes).split(' ')[0]}
           </Typography>
@@ -75,13 +75,13 @@ const TarjetaKpi = ({ kpi: completo, meses: cuantos }) => {
   const colorAnterior = anterior ? COLORES[anterior.estado] : null;
 
   return (
-    <Paper elevation={0} sx={{ p: { xs: 2, lg: 2.5 }, borderRadius: 2, border: '1px solid #e2e8f0' }}>
+    <Paper elevation={0} sx={{ p: { xs: 2, lg: 2.5 }, borderRadius: 2, border: '1px solid var(--line)' }}>
       <Stack direction="row" alignItems="flex-start" spacing={1} sx={{ mb: 1.5 }}>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography variant="subtitle1" fontWeight={800} color="#0f172a" letterSpacing="-0.01em" noWrap>
+          <Typography variant="subtitle1" fontWeight={650} color="var(--fg)" letterSpacing="-0.01em" noWrap>
             {kpi.nombre}
           </Typography>
-          <Typography variant="caption" color="#94a3b8" fontWeight={600}>
+          <Typography variant="caption" color="var(--fg-subtle)" fontWeight={600}>
             {textoMeta(kpi)}
             {kpi.sentido === SENTIDO.TOPE ? ' · menos es mejor' : ''}
           </Typography>
@@ -91,14 +91,14 @@ const TarjetaKpi = ({ kpi: completo, meses: cuantos }) => {
       {actual && (
         <Stack direction="row" alignItems="flex-end" spacing={2} sx={{ mb: 2 }}>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.64rem', display: 'block', lineHeight: 1.4, textTransform: 'uppercase' }}>
+            <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem', display: 'block', lineHeight: 1.4 }}>
               {mesLargo(actual.mes)}
             </Typography>
             <Stack direction="row" alignItems="baseline" spacing={0.75}>
-              <Typography sx={{ fontSize: '2rem', fontWeight: 800, color: colorActual.texto, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+              <Typography sx={{ fontSize: '2rem', fontWeight: 600, color: colorActual.texto, lineHeight: 1, letterSpacing: '-0.01em', fontVariantNumeric: 'proportional-nums' }}>
                 {formatoValor(actual.valor, kpi.decimales)}
               </Typography>
-              <Typography variant="body2" color="#64748b" fontWeight={600}>{kpi.unidad}</Typography>
+              <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>{kpi.unidad}</Typography>
             </Stack>
           </Box>
           <Box sx={{ flexGrow: 1 }} />
@@ -106,12 +106,12 @@ const TarjetaKpi = ({ kpi: completo, meses: cuantos }) => {
             <Chip
               size="small"
               label={colorActual.etiqueta}
-              sx={{ fontWeight: 700, fontSize: '0.68rem', bgcolor: colorActual.fondo, color: colorActual.texto }}
+              sx={{ fontWeight: 600, fontSize: '0.72rem', bgcolor: colorActual.fondo, color: colorActual.texto }}
             />
             {anterior && (
-              <Typography variant="caption" color="#64748b" whiteSpace="nowrap">
+              <Typography variant="caption" color="var(--fg-subtle)" whiteSpace="nowrap">
                 {mesCorto(anterior.mes)}:{' '}
-                <Box component="span" sx={{ fontWeight: 800, color: colorAnterior.texto }}>
+                <Box component="span" sx={{ fontWeight: 650, color: colorAnterior.texto }}>
                   {formatoValor(anterior.valor, kpi.decimales)}
                 </Box>
               </Typography>
@@ -123,16 +123,16 @@ const TarjetaKpi = ({ kpi: completo, meses: cuantos }) => {
       <Barras kpi={kpi} meses={meses} />
 
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mt: 1.25 }}>
-        <Typography variant="caption" color="#64748b">
+        <Typography variant="caption" color="var(--fg-subtle)">
           {evaluados > 0 ? (
             <>
-              <Box component="span" sx={{ fontWeight: 800, color: '#0f172a' }}>{cumplidos} de {evaluados}</Box> meses con la meta cumplida
+              <Box component="span" sx={{ fontWeight: 650, color: 'var(--fg)' }}>{cumplidos} de {evaluados}</Box> meses con la meta cumplida
             </>
           ) : 'Captura una meta para ver qué meses la cumplieron'}
         </Typography>
         {kpi.sin_fecha > 0 && (
           <Tooltip title={textoSinFecha(kpi).detalle}>
-            <Typography variant="caption" color="#b45309" fontWeight={700} sx={{ cursor: 'help', whiteSpace: 'nowrap', ml: 1 }}>
+            <Typography variant="caption" color="var(--amber-700)" fontWeight={600} sx={{ cursor: 'help', whiteSpace: 'nowrap', ml: 1 }}>
               {textoSinFecha(kpi).corto}
             </Typography>
           </Tooltip>

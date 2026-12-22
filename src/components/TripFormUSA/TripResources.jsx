@@ -1,5 +1,5 @@
 import { Box, Typography, Grid, Stack, Button, Paper, Divider, InputLabel } from '@mui/material';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import { LocalShipping as LocalShippingIcon } from '../ui/iconos';
 import SelectWrapper from '../../components/SelectWrapper';
 
 const TripResources = ({ 
@@ -11,8 +11,8 @@ const TripResources = ({
     const { activeDrivers, activeTrucks, activeTrailers, activeExternalTrailers } = options;
 
     return (
-        <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 2, borderTop: '4px solid #1976d2' }}>
-            <Typography variant="h6" fontWeight={700} gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 2, borderTop: '4px solid var(--marca-texto)' }}>
+            <Typography variant="h6" fontWeight={600} gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <LocalShippingIcon color="primary" /> Recursos del Viaje
             </Typography>
             <Divider sx={{ mb: 3 }} />

@@ -24,7 +24,7 @@ import {
     SubdirectoryArrowRight as SubIcon,
     ExpandLess, ExpandMore,
     Search as SearchIcon
-} from '@mui/icons-material';
+} from './ui/iconos';
 
 // A partir de cuántos permisos "hoja" seguidos se usa la cuadrícula compacta en vez de filas.
 const COMPACT_GRID_THRESHOLD = 5;
@@ -67,8 +67,8 @@ const CountBadge = ({ enabled, total }) => (
         label={`${enabled}/${total}`}
         size="small"
         sx={{
-            height: 18, fontSize: '0.65rem', fontWeight: 700, ml: 1,
-            bgcolor: enabled > 0 ? 'primary.main' : '#e0e0e0',
+            height: 18, fontSize: '0.72rem', fontWeight: 600, ml: 1,
+            bgcolor: enabled > 0 ? 'primary.main' : 'var(--surface-4)',
             color: enabled > 0 ? '#fff' : 'text.secondary'
         }}
     />
@@ -89,12 +89,12 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1,
                 minWidth: 168, maxWidth: 240, flex: '1 1 168px',
                 px: 1.25, py: 0.5, borderRadius: 2,
-                border: '1px solid', borderColor: isAllowed ? '#1976d2' : '#e0e0e0',
-                bgcolor: isAllowed ? 'rgba(25, 118, 210, 0.06)' : '#fff',
+                border: '1px solid', borderColor: isAllowed ? 'var(--marca-texto)' : 'var(--line)',
+                bgcolor: isAllowed ? 'rgba(25, 118, 210, 0.06)' : 'var(--surface)',
                 cursor: disabled ? 'default' : 'pointer',
                 opacity: disabled ? 0.55 : 1,
                 transition: 'all 0.15s',
-                '&:hover': disabled ? {} : { borderColor: '#1976d2', bgcolor: 'rgba(25, 118, 210, 0.1)' },
+                '&:hover': disabled ? {} : { borderColor: 'var(--marca-texto)', bgcolor: 'rgba(25, 118, 210, 0.1)' },
             }}
         >
             <Box sx={{ minWidth: 0 }}>
@@ -111,7 +111,7 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
                     <Typography
                         variant="caption"
                         color="text.secondary"
-                        sx={{ lineHeight: 1.2, fontSize: '0.65rem', display: 'block' }}
+                        sx={{ lineHeight: 1.2, fontSize: '0.72rem', display: 'block' }}
                     >
                         No tiene permiso
                     </Typography>
@@ -136,11 +136,11 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
 
         return (
             <React.Fragment>
-                <ListItem sx={{ pl: 2 + (level * 4), py: 0.5, bgcolor: '#eef2f6' }}>
+                <ListItem sx={{ pl: 2 + (level * 4), py: 0.5, bgcolor: 'var(--surface-3)' }}>
                     <ListItemText
                         primary={
                             <Stack direction="row" alignItems="center">
-                                <Typography variant="overline" fontWeight={700} color="text.secondary" sx={{ fontSize: '0.68rem', letterSpacing: 0.4 }}>
+                                <Typography variant="overline" fontWeight={600} color="text.secondary" sx={{ fontSize: '0.72rem', letterSpacing: 0.4 }}>
                                     {node.name}
                                 </Typography>
                                 <CountBadge enabled={enabled} total={total} />
@@ -211,7 +211,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                     py: 1,
                     cursor: hasSubItems ? 'pointer' : 'default',
                     bgcolor: isAllowed ? 'rgba(25, 118, 210, 0.04)' : 'transparent',
-                    borderLeft: isAllowed ? '4px solid #1976d2' : '4px solid transparent',
+                    borderLeft: isAllowed ? '4px solid var(--marca-texto)' : '4px solid transparent',
                     opacity: existInDB && isParentAllowed ? 1 : 0.6,
                     transition: 'all 0.2s'
                 }}
@@ -260,7 +260,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
             {hasSubItems && (
                 <Collapse in={isExpanded} timeout="auto" unmountOnExit>
                     {useCompactGrid ? (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, pl: 2 + ((level + 1) * 4), pr: 2, pt: 1, pb: 1.5, bgcolor: isRoot ? '#fafafa' : 'transparent' }}>
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, pl: 2 + ((level + 1) * 4), pr: 2, pt: 1, pb: 1.5, bgcolor: isRoot ? 'var(--surface-2)' : 'transparent' }}>
                             {displaySubItems.map(child => (
                                 <PermissionChip
                                     key={child.featureKey || child.name}
@@ -274,7 +274,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                             ))}
                         </Box>
                     ) : (
-                        <List component="div" disablePadding sx={{ bgcolor: isRoot ? '#fafafa' : 'transparent' }}>
+                        <List component="div" disablePadding sx={{ bgcolor: isRoot ? 'var(--surface-2)' : 'transparent' }}>
                             {displaySubItems.map(child => (
                                 <PermissionNode
                                     key={child.featureKey || child.name}
@@ -366,10 +366,10 @@ const AccessDrawer = ({
                 sx: { width: { xs: '100%', sm: 450 }, padding: 0, display: 'flex', flexDirection: 'column' }
             }}
         >
-            <Box sx={{ p: 3, bgcolor: '#0f172a', color: 'white', flexShrink: 0 }}>
+            <Box sx={{ p: 3, bgcolor: 'var(--sidebar)', color: 'white', flexShrink: 0 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                     <Stack direction="row" spacing={2} alignItems="center">
-                        <Avatar sx={{ bgcolor: 'rgba(255,255,255,0.12)', color: 'white', fontWeight: 'bold' }}>
+                        <Avatar sx={{ bgcolor: 'rgba(255,255,255,0.12)', color: 'white', fontWeight: 650 }}>
                             {getInitials(user.name)}
                         </Avatar>
                         <Box>
@@ -386,7 +386,7 @@ const AccessDrawer = ({
                                     sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none' }}
                                 />
                                 {!estaActivo(user) && (
-                                    <Chip label="Dado de baja" size="small" sx={{ bgcolor: '#fecaca', color: '#991b1b', fontWeight: 700, border: 'none' }} />
+                                    <Chip label="Dado de baja" size="small" sx={{ bgcolor: 'var(--red-200)', color: 'var(--red-800)', fontWeight: 600, border: 'none' }} />
                                 )}
                             </Stack>
                         </Box>
@@ -408,7 +408,7 @@ const AccessDrawer = ({
             <Box sx={{ flex: 1, overflowY: 'auto' }}>
                 {pestana === 'datos' && (
                     <Box sx={{ p: 3 }}>
-                        <Typography variant="overline" color="text.secondary" fontWeight="bold">
+                        <Typography variant="overline" color="text.secondary" fontWeight={650}>
                             Información del usuario
                         </Typography>
                         <Divider sx={{ mb: 3, mt: 0.5 }} />
@@ -446,7 +446,7 @@ const AccessDrawer = ({
                                     )}
                                 />
                             )}
-                            <Button variant="contained" startIcon={<SaveIcon />} onClick={() => onUpdateUser(user.id, form)} fullWidth sx={{ bgcolor: '#0f172a', fontWeight: 700, borderRadius: 2, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: '#1e293b' } }}>
+                            <Button variant="contained" startIcon={<SaveIcon />} onClick={() => onUpdateUser(user.id, form)} fullWidth sx={{ bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: 2, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'var(--accion-hover)' } }}>
                                 Guardar
                             </Button>
                         </Stack>
@@ -463,7 +463,7 @@ const AccessDrawer = ({
                                 InputProps={{ startAdornment: <SearchIcon color="action" sx={{ mr: 1 }} /> }}
                                 sx={{ mb: 2 }}
                             />
-                            <Typography variant="overline" color="text.secondary" fontWeight="bold">
+                            <Typography variant="overline" color="text.secondary" fontWeight={650}>
                                 Configuración de Accesos
                             </Typography>
                             <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
@@ -488,7 +488,7 @@ const AccessDrawer = ({
                             </Box>
                         ) : (
                             <Box sx={{ p: 2 }}>
-                                <Typography variant="overline" color="text.secondary" fontWeight="bold">
+                                <Typography variant="overline" color="text.secondary" fontWeight={650}>
                                     Configuración de Accesos
                                 </Typography>
                                 <List sx={{ width: '100%', bgcolor: 'background.paper' }}>

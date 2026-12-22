@@ -7,16 +7,12 @@ import {
   CircularProgress, IconButton, Dialog, DialogTitle, DialogContent,
   DialogActions, List, ListItem, ListItemButton, ListItemText,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
-import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
-import FmdGoodIcon from "@mui/icons-material/FmdGood";
-import LocalShippingIcon from "@mui/icons-material/LocalShipping";
-import AddLocationAltIcon from "@mui/icons-material/AddLocationAlt";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import PlaceIcon from "@mui/icons-material/Place";
-import HistoryIcon from "@mui/icons-material/History";
-import SaveIcon from "@mui/icons-material/Save";
-import CloseIcon from "@mui/icons-material/Close";
+import {
+  Search as SearchIcon, ReceiptLong as ReceiptLongIcon, FmdGood as FmdGoodIcon,
+  LocalShipping as LocalShippingIcon, AddLocationAlt as AddLocationAltIcon,
+  DeleteOutline as DeleteOutlineIcon, Place as PlaceIcon, History as HistoryIcon, Save as SaveIcon,
+  Close as CloseIcon,
+} from '../../components/ui/iconos';
 
 // ── API base ────────────────────────────────────────────────────────────────
 
@@ -200,7 +196,7 @@ function LocationAutocomplete({ label, placeholder, value, onChange, startIcon }
                 py: 1,
                 cursor: "pointer",
                 "&:hover": { bgcolor: "action.hover" },
-                borderBottom: i < suggestions.length - 1 ? "1px solid #f0f0f0" : "none",
+                borderBottom: i < suggestions.length - 1 ? "1px solid var(--line)" : "none",
               }}
             >
               <Typography variant="body2" fontWeight={500} noWrap>
@@ -227,7 +223,7 @@ function SummaryRow({ label, value, bold }) {
       </Typography>
       <Typography
         variant="body2"
-        fontWeight={bold ? 700 : 500}
+        fontWeight={650 ? 700 : 500}
         sx={{ textAlign: "right", wordBreak: "break-word", maxWidth: "60%" }}
       >
         {value || "—"}
@@ -487,11 +483,11 @@ export default function Cotizacion() {
   const allCoords = [...(routeCoords ?? []), ...(emptyCoords ?? [])];
 
   return (
-    <Box sx={{ p: 3, bgcolor: "#f4f6f8", minHeight: "100vh" }}>
+    <Box sx={{ p: 3, bgcolor: "var(--surface-3)", minHeight: "100vh" }}>
       {/* Title */}
       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>Cotizador de viajes</Typography>
+          <Typography variant="h5" fontWeight={600}>Cotizador de viajes</Typography>
           <Box sx={{ width: 44, height: 3, bgcolor: "primary.main", mt: 0.75, borderRadius: 1 }} />
         </Box>
 
@@ -521,9 +517,9 @@ export default function Cotizacion() {
         {/* ── Panel 1: Form ─────────────────────────────────────────────────── */}
         <Paper
           elevation={0}
-          sx={{ flex: "0 0 300px", p: 3, borderRadius: 2, border: "1px solid #e0e0e0" }}
+          sx={{ flex: "0 0 300px", p: 3, borderRadius: 2, border: "1px solid var(--line)" }}
         >
-          <Typography variant="subtitle2" fontWeight={700} color="text.secondary"
+          <Typography variant="subtitle2" fontWeight={600} color="text.secondary"
             sx={{ mb: 2, textTransform: "uppercase", letterSpacing: 0.5 }}>
             Ruta
           </Typography>
@@ -545,7 +541,7 @@ export default function Cotizacion() {
                     placeholder="Ciudad o código postal"
                     value={stop}
                     onChange={(loc) => updateStop(i, loc)}
-                    startIcon={<PlaceIcon sx={{ mr: 1, color: "#f59e0b", fontSize: 18 }} />}
+                    startIcon={<PlaceIcon sx={{ mr: 1, color: "var(--amber-500)", fontSize: 18 }} />}
                   />
                 </Box>
                 <IconButton
@@ -565,8 +561,8 @@ export default function Cotizacion() {
               onClick={addStop}
               sx={{
                 textTransform: "none", alignSelf: "flex-start",
-                borderStyle: "dashed", color: "#f59e0b", borderColor: "#f59e0b",
-                "&:hover": { borderColor: "#d97706", borderStyle: "dashed" },
+                borderStyle: "dashed", color: "var(--amber-500)", borderColor: "var(--amber-500)",
+                "&:hover": { borderColor: "var(--amber-600)", borderStyle: "dashed" },
               }}
             >
               Agregar Parada
@@ -606,7 +602,7 @@ export default function Cotizacion() {
 
           <Divider sx={{ my: 3 }} />
 
-          <Typography variant="subtitle2" fontWeight={700} color="text.secondary"
+          <Typography variant="subtitle2" fontWeight={600} color="text.secondary"
             sx={{ mb: 2, textTransform: "uppercase", letterSpacing: 0.5 }}>
             Cotización
           </Typography>
@@ -623,10 +619,10 @@ export default function Cotizacion() {
         {/* ── Panel 2: Map ──────────────────────────────────────────────────── */}
         <Paper
           elevation={0}
-          sx={{ flex: "1 1 420px", borderRadius: 2, border: "1px solid #e0e0e0" }}
+          sx={{ flex: "1 1 420px", borderRadius: 2, border: "1px solid var(--line)" }}
         >
-          <Box sx={{ px: 2.5, py: 1.5, borderBottom: "1px solid #e0e0e0" }}>
-            <Typography variant="subtitle2" fontWeight={700} color="text.secondary"
+          <Box sx={{ px: 2.5, py: 1.5, borderBottom: "1px solid var(--line)" }}>
+            <Typography variant="subtitle2" fontWeight={600} color="text.secondary"
               sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
               Mapa de Ruta
             </Typography>
@@ -634,12 +630,12 @@ export default function Cotizacion() {
 
           {/* Legend */}
           <Stack direction="row" spacing={2.5}
-            sx={{ px: 2.5, py: 1, borderBottom: "1px solid #f0f0f0", flexWrap: "wrap" }}>
+            sx={{ px: 2.5, py: 1, borderBottom: "1px solid var(--line)", flexWrap: "wrap" }}>
             {[
-              { color: "#4caf50", label: "Origen" },
-              { color: "#f59e0b", label: "Paradas" },
-              { color: "#f44336", label: "Destino" },
-              { color: "#9c27b0", label: "Origen Camión" },
+              { color: "var(--c-4caf50)", label: "Origen" },
+              { color: "var(--amber-500)", label: "Paradas" },
+              { color: "var(--c-f44336)", label: "Destino" },
+              { color: "var(--c-9c27b0)", label: "Origen Camión" },
             ].map(({ color, label }) => (
               <Stack key={label} direction="row" alignItems="center" spacing={0.8}>
                 <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: color,
@@ -648,7 +644,7 @@ export default function Cotizacion() {
               </Stack>
             ))}
             <Stack direction="row" alignItems="center" spacing={0.8}>
-              <Box sx={{ width: 20, height: 3, bgcolor: "#1976d2", borderRadius: 1 }} />
+              <Box sx={{ width: 20, height: 3, bgcolor: "var(--accion)", borderRadius: 1 }} />
               <Typography variant="caption" color="text.secondary">Ruta</Typography>
             </Stack>
             <Stack direction="row" alignItems="center" spacing={0.8}>
@@ -717,14 +713,14 @@ export default function Cotizacion() {
         {/* ── Panel 3: Summary ──────────────────────────────────────────────── */}
         <Paper
           elevation={0}
-          sx={{ flex: "0 0 250px", p: 3, borderRadius: 2, border: "1px solid #e0e0e0" }}
+          sx={{ flex: "0 0 250px", p: 3, borderRadius: 2, border: "1px solid var(--line)" }}
         >
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2.5 }}>
             <ReceiptLongIcon sx={{ color: "primary.main" }} />
-            <Typography variant="subtitle1" fontWeight={700}>Resumen</Typography>
+            <Typography variant="subtitle1" fontWeight={600}>Resumen</Typography>
           </Stack>
 
-          <Typography variant="caption" fontWeight={700} color="primary"
+          <Typography variant="caption" fontWeight={600} color="primary"
             sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
             Ruta
           </Typography>
@@ -739,7 +735,7 @@ export default function Cotizacion() {
           {(millasViaje !== null || millasVacias !== null) && (
             <>
               <Divider sx={{ my: 1.5 }} />
-              <Typography variant="caption" fontWeight={700} color="primary"
+              <Typography variant="caption" fontWeight={600} color="primary"
                 sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
                 Distancias
               </Typography>
@@ -758,7 +754,7 @@ export default function Cotizacion() {
           )}
 
           <Divider sx={{ my: 1.5 }} />
-          <Typography variant="caption" fontWeight={700} color="primary"
+          <Typography variant="caption" fontWeight={600} color="primary"
             sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
             Cotización
           </Typography>
@@ -776,13 +772,13 @@ export default function Cotizacion() {
         <>
         <Paper
           elevation={0}
-          sx={{ mt: 2.5, p: 3, borderRadius: 2, border: "1px solid #e0e0e0" }}
+          sx={{ mt: 2.5, p: 3, borderRadius: 2, border: "1px solid var(--line)" }}
         >
           <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
             <Box>
               <Stack direction="row" alignItems="center" spacing={1}>
                 <ReceiptLongIcon sx={{ color: "primary.main" }} />
-                <Typography variant="subtitle1" fontWeight={700}>{previewQuote.name}</Typography>
+                <Typography variant="subtitle1" fontWeight={600}>{previewQuote.name}</Typography>
               </Stack>
               <Typography variant="caption" color="text.secondary">
                 Guardada el {new Date(previewQuote.savedAt).toLocaleString("es-MX")}
@@ -800,7 +796,7 @@ export default function Cotizacion() {
 
           <Box sx={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
             <Box sx={{ flex: "1 1 220px" }}>
-              <Typography variant="caption" fontWeight={700} color="primary"
+              <Typography variant="caption" fontWeight={600} color="primary"
                 sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
                 Ruta
               </Typography>
@@ -817,7 +813,7 @@ export default function Cotizacion() {
             </Box>
 
             <Box sx={{ flex: "1 1 220px" }}>
-              <Typography variant="caption" fontWeight={700} color="primary"
+              <Typography variant="caption" fontWeight={600} color="primary"
                 sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
                 Distancias
               </Typography>
@@ -835,7 +831,7 @@ export default function Cotizacion() {
             </Box>
 
             <Box sx={{ flex: "1 1 220px" }}>
-              <Typography variant="caption" fontWeight={700} color="primary"
+              <Typography variant="caption" fontWeight={600} color="primary"
                 sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
                 Cotización
               </Typography>
@@ -855,10 +851,10 @@ export default function Cotizacion() {
         {/* ── Mapa de ruta del historial ───────────────────────────────────── */}
         <Paper
           elevation={0}
-          sx={{ mt: 2, borderRadius: 2, border: "1px solid #e0e0e0" }}
+          sx={{ mt: 2, borderRadius: 2, border: "1px solid var(--line)" }}
         >
-          <Box sx={{ px: 2.5, py: 1.5, borderBottom: "1px solid #e0e0e0" }}>
-            <Typography variant="subtitle2" fontWeight={700} color="text.secondary"
+          <Box sx={{ px: 2.5, py: 1.5, borderBottom: "1px solid var(--line)" }}>
+            <Typography variant="subtitle2" fontWeight={600} color="text.secondary"
               sx={{ textTransform: "uppercase", letterSpacing: 0.5 }}>
               Mapa de Ruta — {previewQuote.name}
             </Typography>
@@ -866,12 +862,12 @@ export default function Cotizacion() {
 
           {/* Legend */}
           <Stack direction="row" spacing={2.5}
-            sx={{ px: 2.5, py: 1, borderBottom: "1px solid #f0f0f0", flexWrap: "wrap" }}>
+            sx={{ px: 2.5, py: 1, borderBottom: "1px solid var(--line)", flexWrap: "wrap" }}>
             {[
-              { color: "#4caf50", label: "Origen" },
-              { color: "#f59e0b", label: "Paradas" },
-              { color: "#f44336", label: "Destino" },
-              { color: "#9c27b0", label: "Origen Camión" },
+              { color: "var(--c-4caf50)", label: "Origen" },
+              { color: "var(--amber-500)", label: "Paradas" },
+              { color: "var(--c-f44336)", label: "Destino" },
+              { color: "var(--c-9c27b0)", label: "Origen Camión" },
             ].map(({ color, label }) => (
               <Stack key={label} direction="row" alignItems="center" spacing={0.8}>
                 <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: color,
@@ -880,7 +876,7 @@ export default function Cotizacion() {
               </Stack>
             ))}
             <Stack direction="row" alignItems="center" spacing={0.8}>
-              <Box sx={{ width: 20, height: 3, bgcolor: "#1976d2", borderRadius: 1 }} />
+              <Box sx={{ width: 20, height: 3, bgcolor: "var(--accion)", borderRadius: 1 }} />
               <Typography variant="caption" color="text.secondary">Ruta</Typography>
             </Stack>
             <Stack direction="row" alignItems="center" spacing={0.8}>

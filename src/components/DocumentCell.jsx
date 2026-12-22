@@ -2,10 +2,10 @@ import {
   Box, Stack, Chip, IconButton, Tooltip
 } from "@mui/material";
 
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import {
+  ErrorOutline as ErrorOutlineIcon, CloudUpload as CloudUploadIcon, Visibility as VisibilityIcon,
+  CheckCircle as CheckCircleIcon,
+} from './ui/iconos';
 
 import { CHIP_OK_SX, CHIP_DANGER_SX, ICON_BTN_SX } from '../styles/estilosTabla';
 
@@ -17,14 +17,14 @@ export const DocumentCell = ({ isUploaded, docName, onUpload, onView }) => {
                     icon={<CheckCircleIcon sx={{ fontSize: 14 }} />}
                     label="Subido"
                     size="small"
-                    sx={{ ...CHIP_OK_SX, minWidth: 92, '& .MuiChip-icon': { color: '#15803d', ml: 0.75 } }}
+                    sx={{ ...CHIP_OK_SX, minWidth: 92, '& .MuiChip-icon': { color: 'var(--green-700)', ml: 0.75 } }}
                 />
             ) : (
                 <Chip
                     icon={<ErrorOutlineIcon sx={{ fontSize: 14 }} />}
                     label="Falta"
                     size="small"
-                    sx={{ ...CHIP_DANGER_SX, minWidth: 92, '& .MuiChip-icon': { color: '#b91c1c', ml: 0.75 } }}
+                    sx={{ ...CHIP_DANGER_SX, minWidth: 92, '& .MuiChip-icon': { color: 'var(--red-700)', ml: 0.75 } }}
                 />
             )}
 

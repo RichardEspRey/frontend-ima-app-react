@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import RouteIcon from '@mui/icons-material/Route';
+import { Route as RouteIcon } from '../../components/ui/iconos';
 
 // Componentes modulares
 import TicketHeader from "../../components/TicketPayment/TicketHeader";
@@ -134,7 +134,7 @@ const TicketPayment = () => {
                 <p>Total Anticipos: <b>$${totalAvances.toFixed(2)}</b></p>
                 <p>Gastos: <b>$${Number(gastos).toFixed(2)}</b></p>
             </div>
-            <h3 style="margin-top:10px; color:#2e7d32">Total: $${totalPagar.toFixed(2)}</h3>
+            <h3 style="margin-top:10px; color:var(--c-2e7d32)">Total: $${totalPagar.toFixed(2)}</h3>
         `,
         icon: 'question',
         showCancelButton: true,
@@ -302,14 +302,14 @@ const TicketPayment = () => {
 
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
         
-        <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3} pb={2} borderBottom="1px solid #eee">
+        <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3} pb={2} borderBottom="1px solid var(--line)">
             <Box>
-                <Typography variant="h4" fontWeight={800} color="primary.main">Ticket de Pago</Typography>
+                <Typography variant="h4" fontWeight={650} color="primary.main">Ticket de Pago</Typography>
                 <Typography variant="body2" color="text.secondary">ID Transacción: {trip_id}</Typography>
             </Box>
             <Box textAlign="right">
-                <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 'bold', fontSize: '1rem', px: 1 }} />
-                <Chip label={`Caja: ${info.caja || 'N/A'}`} color="default" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }} />
+                <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 650, fontSize: '1rem', px: 1 }} />
+                <Chip label={`Caja: ${info.caja || 'N/A'}`} color="default" sx={{ fontWeight: 650, fontSize: '0.9rem' }} />
             </Box>
         </Stack>
 
@@ -358,8 +358,8 @@ const TicketPayment = () => {
                     
                     <Grid item xs={12} sm={6}>
                         <Stack spacing={2} sx={{ height: '100%' }}>
-                            <Paper elevation={0} sx={{ p: 2, bgcolor: '#f8f9fa', border: '1px dashed #cfd8dc', borderRadius: 2 }}>
-                                <Typography variant="caption" fontWeight={700} color="text.secondary" gutterBottom sx={{ textTransform: 'uppercase', mb: 1.5, display: 'block' }}>
+                            <Paper elevation={0} sx={{ p: 2, bgcolor: 'var(--surface-2)', border: '1px dashed var(--line-strong)', borderRadius: 2 }}>
+                                <Typography variant="caption" fontWeight={600} color="text.secondary" gutterBottom sx={{ mb: 1.5, display: 'block' }}>
                                     Notas Internas
                                 </Typography>
                                 <TextField
@@ -370,13 +370,13 @@ const TicketPayment = () => {
                                     value={comentarios}
                                     onChange={(e) => setComentarios(e.target.value)}
                                     variant="outlined"
-                                    sx={{ bgcolor: '#fff' }}
+                                    sx={{ bgcolor: 'var(--surface)' }}
                                 />
                             </Paper>
 
                             {/* Caja de Comentarios para el Operador (PDF) */}
-                            <Paper elevation={0} sx={{ p: 2, bgcolor: '#e3f2fd', border: '1px solid #90caf9', borderRadius: 2 }}>
-                                <Typography variant="caption" fontWeight={800} color="info.main" gutterBottom sx={{ textTransform: 'uppercase', mb: 1.5, display: 'block' }}>
+                            <Paper elevation={0} sx={{ p: 2, bgcolor: 'var(--c-e3f2fd)', border: '1px solid var(--c-90caf9)', borderRadius: 2 }}>
+                                <Typography variant="caption" fontWeight={650} color="info.main" gutterBottom sx={{ mb: 1.5, display: 'block' }}>
                                     Comentarios
                                 </Typography>
                                 <TextField
@@ -387,7 +387,7 @@ const TicketPayment = () => {
                                     value={comentariosOperador}
                                     onChange={(e) => setComentariosOperador(e.target.value)}
                                     variant="outlined"
-                                    sx={{ bgcolor: '#fff' }}
+                                    sx={{ bgcolor: 'var(--surface)' }}
                                 />
                             </Paper>
                         </Stack>

@@ -3,8 +3,7 @@ import {
     Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography,
     Stack, ToggleButtonGroup, ToggleButton, Box, IconButton
 } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import { Close as CloseIcon, Inventory2Outlined as Inventory2OutlinedIcon } from './ui/iconos';
 
 const STATUS_OPTIONS_BY_COUNTRY = {
     US: ['Impo', 'Vacio'],
@@ -29,21 +28,21 @@ const AlmostOverCajaModal = ({ open, tripNumber, countryCode, saving, onCancel, 
         <Dialog open={open} onClose={!saving ? onCancel : undefined} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
             <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', pb: 1 }}>
                 <Box>
-                    <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem' }}>
+                    <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem' }}>
                         Marcar Almost Over
                     </Typography>
-                    <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ mt: 0.25 }}>
+                    <Typography variant="h6" fontWeight={650} color="var(--fg)" sx={{ mt: 0.25 }}>
                         Viaje #{tripNumber}
                     </Typography>
                 </Box>
-                <IconButton onClick={onCancel} disabled={saving} sx={{ color: '#64748b' }}>
+                <IconButton onClick={onCancel} disabled={saving} sx={{ color: 'var(--fg-subtle)' }}>
                     <CloseIcon />
                 </IconButton>
             </DialogTitle>
             <DialogContent>
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
-                    <Inventory2OutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
-                    <Typography variant="body2" fontWeight={600} color="#334155">
+                    <Inventory2OutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
+                    <Typography variant="body2" fontWeight={600} color="var(--fg-2)">
                         ¿Cuál es el status de la caja?
                     </Typography>
                 </Stack>
@@ -55,8 +54,8 @@ const AlmostOverCajaModal = ({ open, tripNumber, countryCode, saving, onCancel, 
                     sx={{
                         '& .MuiToggleButton-root': {
                             textTransform: 'none', fontWeight: 600, fontSize: '0.85rem',
-                            py: 1, color: '#64748b', borderColor: '#e2e8f0',
-                            '&.Mui-selected': { bgcolor: '#0f172a', color: '#fff', '&:hover': { bgcolor: '#1e293b' } },
+                            py: 1, color: 'var(--fg-subtle)', borderColor: 'var(--line)',
+                            '&.Mui-selected': { bgcolor: 'var(--accion)', color: '#fff', '&:hover': { bgcolor: 'var(--accion-hover)' } },
                         },
                     }}
                 >
@@ -74,8 +73,8 @@ const AlmostOverCajaModal = ({ open, tripNumber, countryCode, saving, onCancel, 
                     onClick={handleConfirm}
                     disabled={!status || saving}
                     sx={{
-                        bgcolor: '#0f172a', fontWeight: 700, borderRadius: 2, px: 3, textTransform: 'none', boxShadow: 'none',
-                        '&:hover': { bgcolor: '#1e293b', boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
+                        bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: 2, px: 3, textTransform: 'none', boxShadow: 'none',
+                        '&:hover': { bgcolor: 'var(--accion-hover)', boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
                     }}
                 >
                     {saving ? 'Enviando...' : 'Enviar'}

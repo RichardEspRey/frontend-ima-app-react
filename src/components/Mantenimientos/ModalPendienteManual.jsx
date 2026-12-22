@@ -49,10 +49,10 @@ const ModalPendienteManual = ({ unidadTipo: tipoInicial, onCancelar, onGuardar }
         <Dialog open onClose={guardando ? undefined : onCancelar} maxWidth="xs" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
             <DialogTitle sx={{ pb: 1 }}>
                 <Typography variant="overline" sx={SECTION_LABEL_SX}>Mantenimiento</Typography>
-                <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ mt: 0.25 }}>
+                <Typography variant="h6" fontWeight={650} color="var(--fg)" sx={{ mt: 0.25 }}>
                     Levantar reparación pendiente
                 </Typography>
-                <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                     Para lo que el taller vio y nadie reportó en un viaje.
                 </Typography>
             </DialogTitle>

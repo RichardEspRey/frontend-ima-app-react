@@ -5,11 +5,10 @@ import {
   Table, TableBody, TableCell, TableHead, TableRow, IconButton, Tooltip,
 } from "@mui/material";
 
-import RefreshIcon from '@mui/icons-material/Refresh';
-import SettingsIcon from '@mui/icons-material/Settings';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
+import {
+  Refresh as RefreshIcon, Settings as SettingsIcon, EditOutlined as EditOutlinedIcon,
+  VerifiedUser as VerifiedUserIcon, PhotoCameraOutlined as PhotoCameraOutlinedIcon,
+} from '../ui/iconos';
 import {
   DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, SECTION_TITLE_SX,
   DARK_BTN_SX, GHOST_BTN_SX, ICON_BTN_SX, HEADER_ROW_SX, HEADER_CELL_SX, CELL_STRONG_SX, CELL_MUTED_SX,
@@ -19,13 +18,13 @@ const numberFmt = (n) => new Intl.NumberFormat('en-US').format(Number(n).toFixed
 
 const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 
-const CAMPO_SX = { mt: 2, bgcolor: '#fff' };
+const CAMPO_SX = { mt: 2, bgcolor: 'var(--surface)' };
 
 const Dialogo = ({ open, onClose, titulo, subtitulo, maxWidth = 'xs', contenidoSx, acciones, children }) => (
   <Dialog open={open} onClose={onClose} maxWidth={maxWidth} fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
     <DialogTitle sx={DIALOG_TITLE_SX}>
       <Typography variant="h6" sx={SECTION_TITLE_SX}>{titulo}</Typography>
-      {subtitulo && <Typography variant="body2" color="#64748b">{subtitulo}</Typography>}
+      {subtitulo && <Typography variant="body2" color="var(--fg-subtle)">{subtitulo}</Typography>}
     </DialogTitle>
     <DialogContent sx={{ ...DIALOG_CONTENT_SX, ...contenidoSx }}>{children}</DialogContent>
     <DialogActions sx={DIALOG_ACTIONS_SX}>{acciones}</DialogActions>
@@ -59,7 +58,7 @@ export const ResetModal = ({ open, onClose, onConfirm, saving, truck }) => {
             subtitulo={truck?.unidad ? `Camión ${truck.unidad}` : null}
             acciones={<Acciones onClose={onClose} onConfirm={() => onConfirm(oil)} saving={saving} icono={<RefreshIcon />} texto="Confirmar reinicio" />}
         >
-            <Typography variant="body2" color="#475569">
+            <Typography variant="body2" color="var(--fg-muted)">
                 Al confirmar, se guardará el registro actual de <b>{truck && numberFmt(truck.millas_acumuladas)} millas</b> y el contador volverá a cero.
             </Typography>
             <TextField autoFocus label="% Vida de Aceite Restante" type="number" fullWidth value={oil} onChange={(e) => setOil(e.target.value)} InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment>, inputProps: { min: 0, max: 100 } }} disabled={saving} sx={CAMPO_SX} />
@@ -79,7 +78,7 @@ export const ManualUpdateModal = ({ open, onClose, onConfirm, saving, truck }) =
             subtitulo={truck?.unidad ? `Camión ${truck.unidad}` : null}
             acciones={<Acciones onClose={onClose} onConfirm={() => onConfirm(miles)} saving={saving} icono={<SettingsIcon />} texto="Aplicar ajuste" />}
         >
-            <Typography variant="body2" color="#475569">Ingresa el odómetro exacto de la última afinación.</Typography>
+            <Typography variant="body2" color="var(--fg-muted)">Ingresa el odómetro exacto de la última afinación.</Typography>
             <TextField autoFocus label="Odómetro Base (mi)" type="number" fullWidth value={miles} onChange={(e) => setMiles(e.target.value)} disabled={saving} sx={CAMPO_SX} />
         </Dialogo>
     );
@@ -97,7 +96,7 @@ export const LimitModal = ({ open, onClose, onConfirm, saving, truck }) => {
             subtitulo={truck?.unidad ? `Camión ${truck.unidad}` : null}
             acciones={<Acciones onClose={onClose} onConfirm={() => onConfirm(limit)} saving={saving} icono={<EditOutlinedIcon />} texto="Guardar límite" />}
         >
-            <Typography variant="body2" color="#475569">Define cada cuántas millas requiere mantenimiento.</Typography>
+            <Typography variant="body2" color="var(--fg-muted)">Define cada cuántas millas requiere mantenimiento.</Typography>
             <TextField autoFocus label="Límite (millas)" type="number" fullWidth value={limit} onChange={(e) => setLimit(e.target.value)} InputProps={{ endAdornment: <InputAdornment position="end">mi</InputAdornment> }} disabled={saving} sx={CAMPO_SX} />
         </Dialogo>
     );
@@ -115,7 +114,7 @@ export const CorrectOdometerModal = ({ open, onClose, onConfirm, saving, truck }
             subtitulo={truck?.unidad ? `Camión ${truck.unidad}` : null}
             acciones={<Acciones onClose={onClose} onConfirm={() => onConfirm(correctMiles)} saving={saving} icono={<VerifiedUserIcon />} texto="Aplicar corrección" />}
         >
-            <Typography variant="body2" color="#475569">Si el operador escribió mal el odómetro, ingresa el correcto aquí.</Typography>
+            <Typography variant="body2" color="var(--fg-muted)">Si el operador escribió mal el odómetro, ingresa el correcto aquí.</Typography>
             <TextField autoFocus label="Odómetro Correcto (mi)" type="number" fullWidth value={correctMiles} onChange={(e) => setCorrectMiles(e.target.value)} disabled={saving} sx={CAMPO_SX} />
         </Dialogo>
     );
@@ -136,18 +135,18 @@ export const HistoryModal = ({ open, onClose, truck, onOpenPhoto, onOpenCorrect 
             <Table size="small" stickyHeader>
                 <TableHead>
                     <TableRow sx={HEADER_ROW_SX}>
-                        <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: '#fafbfc' }}>Viaje</TableCell>
-                        <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: '#fafbfc' }}>Fecha</TableCell>
-                        <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: '#fafbfc', textAlign: 'right' }}>Odómetro</TableCell>
-                        <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: '#fafbfc', textAlign: 'center' }}>Evidencia</TableCell>
-                        <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: '#fafbfc', textAlign: 'center' }}>Corregir</TableCell>
+                        <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: 'var(--surface-2)' }}>Viaje</TableCell>
+                        <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: 'var(--surface-2)' }}>Fecha</TableCell>
+                        <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: 'var(--surface-2)', textAlign: 'right' }}>Odómetro</TableCell>
+                        <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: 'var(--surface-2)', textAlign: 'center' }}>Evidencia</TableCell>
+                        <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: 'var(--surface-2)', textAlign: 'center' }}>Corregir</TableCell>
                     </TableRow>
                 </TableHead>
-                <TableBody sx={{ bgcolor: '#fff' }}>
+                <TableBody sx={{ bgcolor: 'var(--surface)' }}>
                     {historyRecords.length === 0 ? (
                         <TableRow>
                             <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
-                                <Typography variant="body2" color="#94a3b8">No hay registros recientes.</Typography>
+                                <Typography variant="body2" color="var(--fg-subtle)">No hay registros recientes.</Typography>
                             </TableCell>
                         </TableRow>
                     ) : (
@@ -200,8 +199,8 @@ export const PhotoModal = ({ open, onClose, photoUrl }) => {
             acciones={<Button variant="outlined" onClick={onClose} sx={GHOST_BTN_SX}>Cerrar</Button>}
         >
             {imageUrl
-                ? <img src={imageUrl} alt="Odómetro" style={{ maxWidth: '100%', maxHeight: '60vh', borderRadius: 8, border: '1px solid #e2e8f0' }} />
-                : <Typography variant="body2" color="#94a3b8">No hay imagen disponible.</Typography>}
+                ? <img src={imageUrl} alt="Odómetro" style={{ maxWidth: '100%', maxHeight: '60vh', borderRadius: 8, border: '1px solid var(--line)' }} />
+                : <Typography variant="body2" color="var(--fg-subtle)">No hay imagen disponible.</Typography>}
         </Dialogo>
     );
 };

@@ -1,5 +1,5 @@
 import { Paper, Typography, Grid, TextField, IconButton } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
+import { Delete as DeleteIcon } from '../ui/iconos';
 import DocButton from './DocButton';
 
 const StopsSection = ({ stops, stageIndex, updateStop, removeStop, openDocModal }) => {
@@ -7,7 +7,7 @@ const StopsSection = ({ stops, stageIndex, updateStop, removeStop, openDocModal 
 
     return (
         <Grid item xs={12}>
-            <Paper sx={{ p: 2, bgcolor: '#fff8e1', border: '1px dashed #ffb74d' }}>
+            <Paper sx={{ p: 2, bgcolor: 'var(--c-fff8e1)', border: '1px dashed var(--c-ffb74d)' }}>
                 <Typography variant="subtitle2" color="warning.dark">Paradas</Typography>
                 {stops.map((stop, si) => (
                     <Grid container spacing={1} key={si} alignItems="center" sx={{ mt: 1 }}>

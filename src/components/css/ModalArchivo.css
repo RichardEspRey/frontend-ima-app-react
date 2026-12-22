@@ -14,7 +14,7 @@
   }
   
   .modal {
-    background-color: #fff;
+    background-color: var(--surface);
     width: 600px;
     max-width: 90%;
     max-height: calc(100vh - 32px);
@@ -47,42 +47,42 @@
   .custom-datepicker {
     width: 100%;
     padding: 8px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--line-strong);
     margin-bottom: 20px;
     border-radius: 5px;
   }
   
   .dropzone {
-    border: 2px dashed #ccc;
+    border: 2px dashed var(--line-strong);
     padding: 40px;
     text-align: center;
     border-radius: 8px;
-    background-color: #f9f9f9;
+    background-color: var(--surface-2);
     margin-bottom: 20px;
   }
   
   .dropzone:hover {
-    border-color: #0a3d91;
+    border-color: var(--c-0a3d91);
   }
 
   .dropzone-activa {
-    border-color: #0a3d91;
-    background-color: #eef3fb;
+    border-color: var(--c-0a3d91);
+    background-color: var(--surface-3);
   }
 
   .archivo-nombre {
     margin-top: 12px;
     font-size: 14px;
-    color: #334155;
+    color: var(--fg-2);
     word-break: break-all;
   }
 
   .modal-aviso {
     padding: 10px 12px;
     border-radius: 6px;
-    background-color: #fef2f2;
-    border: 1px solid #fca5a5;
-    color: #b91c1c;
+    background-color: var(--red-50);
+    border: 1px solid var(--red-300);
+    color: var(--red-700);
     font-size: 14px;
   }
   
@@ -139,12 +139,12 @@
     bottom: -20px;
     margin-bottom: -20px;
     padding: 12px 0 20px;
-    background-color: #fff;
+    background-color: var(--surface);
   }
   
   .cancelar {
     background-color: white;
-    border: 1px solid #000;
+    border: 1px solid var(--marca-texto);
     padding: 10px 20px;
     border-radius: 6px;
     cursor: pointer;

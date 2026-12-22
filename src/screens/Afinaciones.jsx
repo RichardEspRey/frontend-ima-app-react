@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { Box, Typography, Button, CircularProgress, Stack } from "@mui/material";
-import HistoryIcon from '@mui/icons-material/History';
+import { History as HistoryIcon } from '../components/ui/iconos';
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom"; 
 
@@ -96,10 +96,10 @@ export default function Afinaciones() {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Afinaciones</Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Control de Afinaciones
           </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Estatus actual de la flota: cambio de aceite y mantenimiento preventivo.
           </Typography>
         </Box>

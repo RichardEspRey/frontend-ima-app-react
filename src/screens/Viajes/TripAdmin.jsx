@@ -1,32 +1,34 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
-    Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-    Button, TablePagination, TextField, Box, Typography, CircularProgress, Alert,
-    Grid, Stack, FormControl, InputLabel, Select, MenuItem, Collapse, Tabs, Tab,
-    Dialog, DialogTitle, DialogContent, DialogActions, IconButton, Tooltip,
+    Button as BotonMui, Paper, TextField, Box, Typography, CircularProgress, Alert,
+    Grid, Stack, FormControl, InputLabel, Select, MenuItem, TablePagination,
+    Dialog, DialogTitle, DialogContent, DialogActions, IconButton,
     InputAdornment, Divider, ToggleButtonGroup, ToggleButton
 } from '@mui/material';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-
-import FilterListIcon from '@mui/icons-material/FilterList';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
-import AddIcon from '@mui/icons-material/Add';
-import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
-import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
-import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
-import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
-import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
-import TripOriginIcon from '@mui/icons-material/TripOrigin';
-import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
-import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
-import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
-import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
-import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
-import CloseIcon from '@mui/icons-material/Close';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { ArrowsLeftRightIcon } from '@phosphor-icons/react/dist/csr/ArrowsLeftRight';
+import { BuildingsIcon } from '@phosphor-icons/react/dist/csr/Buildings';
+import { CalendarBlankIcon } from '@phosphor-icons/react/dist/csr/CalendarBlank';
+import { FunnelSimpleIcon } from '@phosphor-icons/react/dist/csr/FunnelSimple';
+import { IdentificationBadgeIcon } from '@phosphor-icons/react/dist/csr/IdentificationBadge';
+import { MapPinIcon } from '@phosphor-icons/react/dist/csr/MapPin';
+import { PackageIcon } from '@phosphor-icons/react/dist/csr/Package';
+import { PencilSimpleIcon } from '@phosphor-icons/react/dist/csr/PencilSimple';
+import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus';
+import { RadioButtonIcon } from '@phosphor-icons/react/dist/csr/RadioButton';
+import { TicketIcon } from '@phosphor-icons/react/dist/csr/Ticket';
+import { TrashIcon } from '@phosphor-icons/react/dist/csr/Trash';
+import { TruckIcon } from '@phosphor-icons/react/dist/csr/Truck';
+import { UserIcon } from '@phosphor-icons/react/dist/csr/User';
+import { XIcon } from '@phosphor-icons/react/dist/csr/X';
+import { Add as AddIcon, ApartmentOutlined as ApartmentOutlinedIcon, ArrowForward as ArrowForwardIcon, Close as CloseIcon, Inventory2Outlined as Inventory2OutlinedIcon, LocalShippingOutlined as LocalShippingOutlinedIcon, PersonOutline as PersonOutlineIcon, PlaceOutlined as PlaceOutlinedIcon, ScheduleOutlined as ScheduleOutlinedIcon } from '../../components/ui/iconos';
+import { Button } from '../../components/ui/button';
+import { CampoOpciones, CampoTexto } from '../../components/ui/campo';
+import { Pestanas } from '../../components/ui/pestanas';
+import { Encabezado, FilaVacia, FilasCargando, Tabla, Td, Th, Tr } from '../../components/ui/tabla';
+import { Tooltip } from '../../components/ui/tooltip';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import CreatableSelect from 'react-select/creatable';
@@ -47,7 +49,6 @@ import AlmostOverCajaModal from '../../components/AlmostOverCajaModal';
 import useFetchCompanies from '../../hooks/useFetchCompanies';
 import BotonActualizar from '../../components/BotonActualizar';
 import { selectStyles } from '../../utils/tripFormConstants';
-import { HEADER_ROW_SX, HEADER_CELL_SX } from '../../styles/estilosTabla';
 import { useEncuestaEvento } from '../../hooks/useEncuestaEvento';
 import { EVENTOS_ENCUESTA, RESULTADO_ENCUESTA } from '../../utils/encuestas';
 
@@ -89,6 +90,18 @@ async function getRoute(points) {
         coords: data.routes[0].geometry.coordinates.map(([lon, lat]) => [lat, lon]),
     };
 }
+
+const FILTROS = [
+    { campo: 'filterTrip', etiqueta: 'Trip Number', icono: TicketIcon },
+    { campo: 'filterDriver', etiqueta: 'Driver', icono: UserIcon },
+    { campo: 'filterTruck', etiqueta: 'Truck', icono: TruckIcon },
+    { campo: 'filterTrailer', etiqueta: 'Trailer', icono: PackageIcon },
+    { campo: 'filterOrigin', etiqueta: 'Origin', icono: RadioButtonIcon },
+    { campo: 'filterDestination', etiqueta: 'Destination', icono: MapPinIcon },
+    { campo: 'filterDirection', etiqueta: 'Direction', icono: ArrowsLeftRightIcon },
+    { campo: 'filterCompany', etiqueta: 'Company', icono: BuildingsIcon },
+    { campo: 'filterCI', etiqueta: 'CI', icono: IdentificationBadgeIcon },
+];
 
 const DIRECTION_OPTIONS = [
     { value: 'All', label: 'Todas las Direcciones' },
@@ -349,7 +362,7 @@ const TripAdmin = () => {
         }
     };
 
-    const handleTabChange = (event, newValue) => setEstado({ tabValue: newValue, page: 0 });
+    const handleTabChange = (newValue) => setEstado({ tabValue: newValue, page: 0 });
     const handleFilterChange = (campo, value) => setFiltro({ [campo]: value });
 
     const handleEditTrip = (tripId) => navigate(tabValue === 0 ? `/edit-trip-upcoming/${tripId}` : `/edit-trip/${tripId}`);
@@ -419,7 +432,7 @@ const TripAdmin = () => {
     const handleFinalizeTrip = async (tripId, tripNumber) => {
         if (!tripId) return;
         const now = dayjs().format('YYYY-MM-DDTHH:mm');
-        const inputStyle = 'width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:15px;box-sizing:border-box';
+        const inputStyle = 'width:100%;padding:8px;border:1px solid var(--line-strong);border-radius:4px;font-size:15px;box-sizing:border-box';
         const confirmation = await Swal.fire({
             title: '¿Finalizar Viaje?',
             html: `
@@ -467,7 +480,7 @@ const TripAdmin = () => {
             if (!result.isConfirmed) return;
             reactivationType = 'operadores';
         } else {
-            const result = await Swal.fire({ title: 'Reactivar Viaje', text: `Selecciona el tipo de reactivación`, icon: 'question', showDenyButton: true, showCancelButton: true, confirmButtonText: 'Administrativos', denyButtonText: 'Operadores', cancelButtonText: 'Cancelar', confirmButtonColor: '#3085d6', denyButtonColor: '#d33' });
+            const result = await Swal.fire({ title: 'Reactivar Viaje', text: `Selecciona el tipo de reactivación`, icon: 'question', showDenyButton: true, showCancelButton: true, confirmButtonText: 'Administrativos', denyButtonText: 'Operadores', cancelButtonText: 'Cancelar', confirmButtonColor: 'var(--accion)', denyButtonColor: '#d33' });
             if (result.isDismissed) return;
             if (result.isConfirmed) reactivationType = 'admin';
             else if (result.isDenied) reactivationType = 'operadores';
@@ -712,221 +725,122 @@ const TripAdmin = () => {
         return cols;
     }, [showDocsColumn, tabValue, veColumnaAdmin, isEnRutaTab]);
 
+    const valoresFiltro = { filterTrip, filterDriver, filterTruck, filterTrailer, filterOrigin, filterDestination, filterDirection, filterCompany, filterCI };
+    const filtrosVisibles = FILTROS.filter(f => f.campo !== 'filterCI' || canManageInvoice);
+    const filtrosActivos = FILTROS.filter(f => valoresFiltro[f.campo] && valoresFiltro[f.campo] !== 'All');
+    const veMenuAdmin = veColumnaAdmin && (tabValue === 3 || tabValue === 2);
+    const programados = scheduledTrips.length;
+
     if (allowedTabs.length === 0) {
         return (
-            <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: '#f8fafc' }}>
-                <Typography variant="h4" fontWeight={800} color="#0f172a" gutterBottom>Administrador de Viajes</Typography>
+            <div>
+                <h1 className="mb-4 text-2xl font-semibold tracking-[-0.015em] text-fg">Administrador de Viajes</h1>
                 <Alert severity="warning">No tienes privilegios de lectura en este módulo.</Alert>
-            </Box>
+            </div>
         );
     }
 
     return (
-        <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: '#f8fafc' }}>
-            <style>{`.swal2-container { z-index: 2000 !important; }`}</style>
+        <div>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg">Administrador de Viajes</h1>
+                    <p className="mt-1 text-sm text-fg-muted">Gestión y control de despachos, estatus y rutas en tiempo real.</p>
+                </div>
 
-            <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
-                <Box>
-                    <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.12em', fontSize: '0.7rem', lineHeight: 1 }}>
-                        Viajes · Tiempo Real
-                    </Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
-                        Administrador de Viajes
-                    </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-                        Gestión y control de despachos, estatus y rutas en tiempo real.
-                    </Typography>
-                </Box>
-
-                <Stack direction="row" spacing={1.5} flexWrap="wrap">
+                <div className="flex flex-wrap gap-2">
                     <BotonActualizar onActualizar={actualizarPantalla} />
-
-                    <Button
-                        variant="outlined"
-                        startIcon={<Inventory2OutlinedIcon />}
-                        onClick={() => navigate('/estatus-cajas')}
-                        sx={{
-                            borderColor: '#cbd5e1', color: '#334155', bgcolor: 'white', fontWeight: 700,
-                            borderRadius: 2, px: 3, py: 1.1, textTransform: 'none', boxShadow: 'none',
-                            '&:hover': { borderColor: '#94a3b8', bgcolor: '#f8fafc' },
-                        }}
-                    >
-                        Estatus de cajas
-                    </Button>
-
+                    <Button variant="contorno" onClick={() => navigate('/estatus-cajas')}><PackageIcon />Estatus de cajas</Button>
                     {(isAdmin || userPermissions?.viajes_crear) && (
-                        <Button
-                            variant="contained"
-                            startIcon={<AddIcon />}
-                            onClick={() => navigate('/CrearViaje')}
-                            sx={{
-                                bgcolor: '#0f172a', fontWeight: 700, borderRadius: 2, px: 3, py: 1.1,
-                                textTransform: 'none', boxShadow: 'none', transition: 'all 0.15s',
-                                '&:hover': { bgcolor: '#1e293b', boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
-                            }}
-                        >
-                            Crear Nuevo Viaje
-                        </Button>
+                        <Button onClick={() => navigate('/CrearViaje')}><PlusIcon weight="bold" />Crear nuevo viaje</Button>
                     )}
-                </Stack>
-            </Stack>
+                </div>
+            </div>
 
-            <Box sx={{ mb: 3, display: 'inline-flex', bgcolor: '#f1f5f9', borderRadius: 2.5, p: 0.5 }}>
-                <Tabs
-                    value={tabValue}
-                    onChange={handleTabChange}
-                    variant="scrollable"
-                    scrollButtons="auto"
-                    allowScrollButtonsMobile
-                    TabIndicatorProps={{ sx: { display: 'none' } }}
-                    sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
-                >
-                    {allowedTabs.map(tab => (
-                        <Tab
-                            key={tab.id}
-                            label={tab.label}
-                            value={tab.id}
-                            disableRipple
-                            sx={{
-                                minHeight: 36, minWidth: 0, px: 2.5, py: 1, borderRadius: 2,
-                                fontWeight: 600, fontSize: '0.85rem', textTransform: 'none',
-                                color: '#64748b', transition: 'background-color 0.15s, color 0.15s',
-                                '&.Mui-selected': { bgcolor: '#0f172a', color: '#fff' },
-                            }}
-                        />
-                    ))}
-                </Tabs>
-            </Box>
+            <Pestanas etiqueta="Etapas de los viajes" valor={tabValue} onCambio={handleTabChange} opciones={allowedTabs} className="mb-4" />
 
             {isProgramacionTab ? (
-                <Box>
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-                        <Typography variant="body2" color="#64748b">
-                            {loadingScheduled ? 'Cargando programaciones…' : `${scheduledTrips.length} viaje${scheduledTrips.length === 1 ? '' : 's'} programado${scheduledTrips.length === 1 ? '' : 's'}`}
-                        </Typography>
-                        <Button
-                            variant="contained"
-                            startIcon={<AddIcon />}
-                            onClick={() => handleOpenScheduleModal()}
-                            sx={{
-                                bgcolor: '#0f172a', fontWeight: 700, borderRadius: 2, px: 3, textTransform: 'none', boxShadow: 'none',
-                                '&:hover': { bgcolor: '#1e293b', boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
-                            }}
-                        >
-                            Programar Viaje
-                        </Button>
-                    </Stack>
+                <div>
+                    <div className="mb-3 flex items-center justify-between gap-4">
+                        <p className="text-sm text-fg-muted">
+                            {loadingScheduled ? 'Cargando programaciones…' : `${programados} viaje${programados === 1 ? '' : 's'} programado${programados === 1 ? '' : 's'}`}
+                        </p>
+                        <Button onClick={() => handleOpenScheduleModal()}><PlusIcon weight="bold" />Programar viaje</Button>
+                    </div>
 
-                    <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2, overflow: 'hidden' }}>
-                        <Table size="small">
-                            <TableHead>
-                                <TableRow sx={HEADER_ROW_SX}>
-                                    <TableCell sx={HEADER_CELL_SX}>Operador</TableCell>
-                                    <TableCell sx={HEADER_CELL_SX}>Camión</TableCell>
-                                    <TableCell sx={HEADER_CELL_SX}>Distancia Nv Laredo</TableCell>
-                                    <TableCell sx={HEADER_CELL_SX}>Caja</TableCell>
-                                    <TableCell sx={HEADER_CELL_SX}>Caja Externa</TableCell>
-                                    <TableCell sx={HEADER_CELL_SX}>Compañía</TableCell>
-                                    <TableCell sx={HEADER_CELL_SX}>Destino</TableCell>
-                                    <TableCell sx={HEADER_CELL_SX}>Salida</TableCell>
-                                    <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Acciones</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {loadingScheduled ? (
-                                    <TableRow>
-                                        <TableCell colSpan={9} align="center" sx={{ py: 5 }}>
-                                            <CircularProgress size={22} sx={{ mr: 1.5, verticalAlign: 'middle', color: '#94a3b8' }} />
-                                            <Typography component="span" color="#64748b" fontWeight={500}>Cargando programaciones...</Typography>
-                                        </TableCell>
-                                    </TableRow>
-                                ) : scheduledTrips.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
-                                            <InboxOutlinedIcon sx={{ fontSize: 34, color: '#cbd5e1', mb: 1 }} />
-                                            <Typography variant="body2" color="#94a3b8" fontWeight={500}>
-                                                No hay viajes programados. Usa "Programar Viaje" para agregar uno.
-                                            </Typography>
-                                        </TableCell>
-                                    </TableRow>
-                                ) : (
-                                    scheduledTrips.map(trip => (
-                                        <TableRow
-                                            key={trip.id}
-                                            hover
-                                            selected={selectedMapTripId === trip.id}
-                                            onClick={() => handleSelectTripRow(trip)}
-                                            sx={{ cursor: 'pointer' }}
-                                        >
-                                            <TableCell sx={{ fontWeight: 600 }}>{trip.driver_nombre || '-'}</TableCell>
-                                            <TableCell>{trip.truck_unidad  || '-'}</TableCell>
-                                            <TableCell sx={{ color: '#64748b' }}>
-                                                {trip.dist_nv_l != null ? `${trip.dist_nv_l} Km` : 'No obtenido'}
-                                            </TableCell>
-                                            <TableCell>{trip.caja_numero   || '-'}</TableCell>
-                                            <TableCell>{trip.caja_externa_numero || '-'}</TableCell>
-                                            <TableCell>{trip.nombre_compania || '-'}</TableCell>
-                                            <TableCell>{trip.destino || '-'}</TableCell>
-                                            <TableCell sx={{ fontVariantNumeric: 'tabular-nums', color: '#64748b' }}>{trip.salida ? dayjs(trip.salida).format('DD/MM/YYYY HH:mm') : '-'}</TableCell>
-                                            <TableCell align="center">
-                                                <Button
-                                                    size="small"
-                                                    variant="outlined"
-                                                    color="success"
-                                                    onClick={(e) => { e.stopPropagation(); navigate('/CrearViaje', { state: { presetTrip: trip } }); }}
-                                                    sx={{ textTransform: 'none', fontWeight: 600, mr: 1 }}
-                                                >
-                                                    Aprobar
-                                                </Button>
-                                                <Tooltip title="Editar">
-                                                    <IconButton size="small" onClick={(e) => { e.stopPropagation(); handleOpenScheduleModal(trip); }} sx={{ '&:hover': { bgcolor: '#f1f5f9' } }}>
-                                                        <EditIcon fontSize="small" />
-                                                    </IconButton>
+                    <Tabla>
+                        <Encabezado>
+                            <Th>Operador</Th>
+                            <Th>Camión</Th>
+                            <Th>Distancia Nv Laredo</Th>
+                            <Th>Caja</Th>
+                            <Th>Caja Externa</Th>
+                            <Th>Compañía</Th>
+                            <Th>Destino</Th>
+                            <Th>Salida</Th>
+                            <Th className="text-right">Acciones</Th>
+                        </Encabezado>
+                        <tbody>
+                            {loadingScheduled ? (
+                                <FilasCargando columnas={9} filas={5} />
+                            ) : programados === 0 ? (
+                                <FilaVacia
+                                    columnas={9}
+                                    icono={CalendarBlankIcon}
+                                    titulo="No hay viajes programados"
+                                    texto="Usa «Programar viaje» para apartar operador, camión y caja."
+                                />
+                            ) : (
+                                scheduledTrips.map(trip => (
+                                    <Tr
+                                        key={trip.id}
+                                        data-activa={selectedMapTripId === trip.id}
+                                        onClick={() => handleSelectTripRow(trip)}
+                                        className="cursor-pointer"
+                                    >
+                                        <Td className="font-semibold text-fg">{trip.driver_nombre || '-'}</Td>
+                                        <Td>{trip.truck_unidad || '-'}</Td>
+                                        <Td className={trip.dist_nv_l != null ? undefined : 'text-fg-subtle'}>
+                                            {trip.dist_nv_l != null ? `${trip.dist_nv_l} Km` : 'No obtenido'}
+                                        </Td>
+                                        <Td>{trip.caja_numero || '-'}</Td>
+                                        <Td>{trip.caja_externa_numero || '-'}</Td>
+                                        <Td>{trip.nombre_compania || '-'}</Td>
+                                        <Td>{trip.destino || '-'}</Td>
+                                        <Td className="whitespace-nowrap">{trip.salida ? dayjs(trip.salida).format('DD/MM/YYYY HH:mm') : '-'}</Td>
+                                        <Td>
+                                            <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                                                <Button size="sm" variant="exito" className="mr-1" onClick={() => navigate('/CrearViaje', { state: { presetTrip: trip } })}>Aprobar</Button>
+                                                <Tooltip texto="Editar">
+                                                    <Button size="icono-sm" variant="discreto" aria-label="Editar" onClick={() => handleOpenScheduleModal(trip)}><PencilSimpleIcon /></Button>
                                                 </Tooltip>
-                                                <Tooltip title="Eliminar">
-                                                    <IconButton size="small" color="error" onClick={(e) => { e.stopPropagation(); handleDeleteSchedule(trip.id); }} sx={{ '&:hover': { bgcolor: '#fef2f2' } }}>
-                                                        <DeleteIcon fontSize="small" />
-                                                    </IconButton>
+                                                <Tooltip texto="Eliminar">
+                                                    <Button size="icono-sm" variant="discreto" aria-label="Eliminar" className="hover:bg-(--red-50) hover:text-(--red-700)" onClick={() => handleDeleteSchedule(trip.id)}><TrashIcon /></Button>
                                                 </Tooltip>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
+                                            </div>
+                                        </Td>
+                                    </Tr>
+                                ))
+                            )}
+                        </tbody>
+                    </Tabla>
 
                     {selectedMapTripId && (
-                        <Paper elevation={0} sx={{ mt: 2, border: '1px solid #e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
-                            <Box sx={{ px: 2.5, py: 1.5, borderBottom: '1px solid #e2e8f0' }}>
-                                <Typography variant="subtitle2" fontWeight={700} color="#475569"
-                                    sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                    Ruta a Nuevo Laredo — Camión {scheduledTrips.find(t => t.id === selectedMapTripId)?.truck_unidad || ''}
-                                </Typography>
-                            </Box>
-
-                            <Stack direction="row" spacing={2.5}
-                                sx={{ px: 2.5, py: 1, borderBottom: '1px solid #f1f5f9', flexWrap: 'wrap' }}>
-                                <Stack direction="row" alignItems="center" spacing={0.8}>
-                                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#9c27b0',
-                                        border: '2px solid white', boxShadow: '0 0 3px rgba(0,0,0,.3)' }} />
-                                    <Typography variant="caption" color="text.secondary">Camión</Typography>
-                                </Stack>
-                                <Stack direction="row" alignItems="center" spacing={0.8}>
-                                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#f44336',
-                                        border: '2px solid white', boxShadow: '0 0 3px rgba(0,0,0,.3)' }} />
-                                    <Typography variant="caption" color="text.secondary">Nuevo Laredo</Typography>
-                                </Stack>
-                                <Stack direction="row" alignItems="center" spacing={0.8}>
-                                    <Box sx={{ width: 20, height: 3, bgcolor: '#1976d2', borderRadius: 1 }} />
-                                    <Typography variant="caption" color="text.secondary">Ruta</Typography>
-                                </Stack>
-                            </Stack>
-
+                        <section className="mt-4 overflow-hidden rounded-lg border border-line bg-surface shadow-1">
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+                                <h2 className="text-base font-semibold text-fg">
+                                    Ruta a Nuevo Laredo, camión {scheduledTrips.find(t => t.id === selectedMapTripId)?.truck_unidad || ''}
+                                </h2>
+                                <div className="flex gap-4 text-xs font-medium text-fg-muted">
+                                    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#9c27b0]" />Camión</span>
+                                    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#f44336]" />Nuevo Laredo</span>
+                                    <span className="flex items-center gap-1.5"><span className="h-[3px] w-5 rounded-full bg-[#1976d2]" />Ruta</span>
+                                </div>
+                            </div>
                             <Box sx={{ position: 'relative', height: 420 }}>
                                 {mapLoading && (
                                     <Stack alignItems="center" justifyContent="center"
-                                        sx={{ position: 'absolute', inset: 0, zIndex: 1000, bgcolor: 'rgba(255,255,255,0.7)' }}>
+                                        sx={{ position: 'absolute', inset: 0, zIndex: 1000, bgcolor: 'var(--surface)' }}>
                                         <CircularProgress size={32} />
                                         <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
                                             Calculando ruta…
@@ -972,155 +886,95 @@ const TripAdmin = () => {
                                     )}
                                 </MapContainer>
                             </Box>
-                        </Paper>
+                        </section>
                     )}
-                </Box>
+                </div>
             ) : (
                 <>
-                    <Box sx={{ mb: 2 }}>
+                    <div className="mb-3 flex flex-wrap items-center gap-2">
                         <Button
-                            variant="outlined"
-                            startIcon={<FilterListIcon />}
+                            variant="contorno"
+                            aria-expanded={showFilters}
+                            aria-controls="filtros-viajes"
                             onClick={() => setEstado({ showFilters: !showFilters })}
-                            sx={{
-                                bgcolor: 'white', borderColor: activeFilterCount > 0 ? '#0f172a' : '#cbd5e1',
-                                color: '#334155', fontWeight: 600, textTransform: 'none', borderRadius: 2,
-                            }}
                         >
-                            {showFilters ? 'Ocultar Filtros' : 'Mostrar Filtros'}
+                            <FunnelSimpleIcon />{showFilters ? 'Ocultar filtros' : 'Mostrar filtros'}
                             {activeFilterCount > 0 && (
-                                <Box component="span" sx={{
-                                    ml: 1, minWidth: 20, height: 20, px: 0.6, borderRadius: '10px',
-                                    bgcolor: '#0f172a', color: '#fff', fontSize: '0.72rem', fontWeight: 700,
-                                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                                }}>
-                                    {activeFilterCount}
-                                </Box>
+                                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded bg-accion px-1 text-2xs font-semibold text-white tabular-nums">{activeFilterCount}</span>
                             )}
                         </Button>
-                    </Box>
 
-            <Collapse in={showFilters}>
-                <Paper sx={{ p: 3, mb: 3, borderRadius: 2, border: '1px solid #e2e8f0' }} elevation={0}>
-                    <Stack spacing={2.5}>
-                        <Box>
-                            <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem' }}>
-                                Identificación
-                            </Typography>
-                            <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                                <Grid item xs={12} sm={6} md={3}>
-                                    <TextField label="Trip Number" size="small" fullWidth value={filterTrip} onChange={(e) => handleFilterChange('filterTrip', e.target.value)}
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><ConfirmationNumberOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> }} />
-                                </Grid>
-                                <Grid item xs={12} sm={6} md={3}>
-                                    <TextField label="Driver" size="small" fullWidth value={filterDriver} onChange={(e) => handleFilterChange('filterDriver', e.target.value)}
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><PersonOutlineIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> }} />
-                                </Grid>
-                                <Grid item xs={12} sm={6} md={3}>
-                                    <TextField label="Truck" size="small" fullWidth value={filterTruck} onChange={(e) => handleFilterChange('filterTruck', e.target.value)}
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><LocalShippingOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> }} />
-                                </Grid>
-                                <Grid item xs={12} sm={6} md={3}>
-                                    <TextField label="Trailer" size="small" fullWidth value={filterTrailer} onChange={(e) => handleFilterChange('filterTrailer', e.target.value)}
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><Inventory2OutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> }} />
-                                </Grid>
-                            </Grid>
-                        </Box>
+                        {filtrosActivos.map(f => (
+                            <span key={f.campo} className="flex h-9 items-center gap-1.5 rounded-md bg-accion-suave pr-1 pl-3 text-sm text-marca-texto">
+                                {f.etiqueta}: <span className="font-semibold">{valoresFiltro[f.campo]}</span>
+                                <button
+                                    type="button"
+                                    data-slot="quitar-filtro"
+                                    aria-label={`Quitar filtro ${f.etiqueta}`}
+                                    onClick={() => handleFilterChange(f.campo, f.campo === 'filterDirection' ? 'All' : '')}
+                                    className="flex size-7 items-center justify-center rounded transition-colors hover:bg-surface focus-visible:ring-[3px] focus-visible:ring-anillo"
+                                >
+                                    <XIcon weight="bold" className="size-3" />
+                                </button>
+                            </span>
+                        ))}
+                        {activeFilterCount > 0 && <Button variant="discreto" onClick={() => limpiarFiltros()}>Limpiar filtros</Button>}
+                    </div>
 
-                        <Divider sx={{ borderColor: '#f1f5f9' }} />
+                    {showFilters && (
+                        <div id="filtros-viajes" className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-4 gap-y-3.5 rounded-lg border border-line bg-surface p-4 shadow-1">
+                            {filtrosVisibles.map(({ campo, etiqueta, icono }) => campo === 'filterDirection' ? (
+                                <CampoOpciones
+                                    key={campo} etiqueta={etiqueta} icono={icono} opciones={DIRECTION_OPTIONS}
+                                    value={filterDirection} onChange={(e) => handleFilterChange(campo, e.target.value)}
+                                />
+                            ) : (
+                                <CampoTexto
+                                    key={campo} etiqueta={etiqueta} icono={icono}
+                                    value={valoresFiltro[campo]} onChange={(e) => handleFilterChange(campo, e.target.value)}
+                                />
+                            ))}
+                        </div>
+                    )}
 
-                        <Box>
-                            <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem' }}>
-                                Ruta
-                            </Typography>
-                            <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                                <Grid item xs={12} sm={6} md={4}>
-                                    <TextField label="Origin" size="small" fullWidth value={filterOrigin} onChange={(e) => handleFilterChange('filterOrigin', e.target.value)}
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><TripOriginIcon sx={{ fontSize: 16, color: '#94a3b8' }} /></InputAdornment> }} />
-                                </Grid>
-                                <Grid item xs={12} sm={6} md={4}>
-                                    <TextField label="Destination" size="small" fullWidth value={filterDestination} onChange={(e) => handleFilterChange('filterDestination', e.target.value)}
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><PlaceOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> }} />
-                                </Grid>
-                                <Grid item xs={12} sm={6} md={4}>
-                                    <TextField select label="Direction" size="small" fullWidth value={filterDirection} onChange={(e) => handleFilterChange('filterDirection', e.target.value)}
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><SwapHorizIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> }}>
-                                        {DIRECTION_OPTIONS.map((option) => (<MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>))}
-                                    </TextField>
-                                </Grid>
-                            </Grid>
-                        </Box>
+                    {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-                        <Divider sx={{ borderColor: '#f1f5f9' }} />
-
-                        <Box>
-                            <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem' }}>
-                                Otros
-                            </Typography>
-                            <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                                <Grid item xs={12} sm={6} md={4}>
-                                    <TextField label="Company" size="small" fullWidth value={filterCompany} onChange={(e) => handleFilterChange('filterCompany', e.target.value)}
-                                        InputProps={{ startAdornment: <InputAdornment position="start"><ApartmentOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> }} />
-                                </Grid>
-                                {canManageInvoice && (
-                                    <Grid item xs={12} sm={6} md={4}>
-                                        <TextField label="CI" size="small" fullWidth value={filterCI} onChange={(e) => handleFilterChange('filterCI', e.target.value)}
-                                            InputProps={{ startAdornment: <InputAdornment position="start"><BadgeOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} /></InputAdornment> }} />
-                                    </Grid>
-                                )}
-                            </Grid>
-                        </Box>
-
-                        <Stack direction="row" justifyContent="flex-end">
-                            <Button
-                                variant="text"
-                                disabled={activeFilterCount === 0}
-                                sx={{ textTransform: 'none', fontWeight: 600, color: '#64748b' }}
-                                onClick={() => {
-                                    limpiarFiltros();
-                                }}
-                            >
-                                Limpiar Filtros
-                            </Button>
-                        </Stack>
-                    </Stack>
-                </Paper>
-            </Collapse>
-
-                    {error && <Alert severity="error" sx={{ my: 2 }}>{error}</Alert>}
-
-                    <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 2, overflow: 'hidden' }}>
-                        <Table size="small">
-                            <TableHead>
-                                <TableRow sx={HEADER_ROW_SX}>
-                                    <TableCell sx={HEADER_CELL_SX} />
-                                    <TableCell sx={HEADER_CELL_SX}>Trip</TableCell>
-                                    <TableCell sx={HEADER_CELL_SX}>Driver(s)</TableCell>
-                                    <TableCell sx={HEADER_CELL_SX}>Truck</TableCell>
-                                    <TableCell sx={HEADER_CELL_SX}>Trailer</TableCell>
-
-                                    {!showDocsColumn && <TableCell sx={HEADER_CELL_SX}>Initial Date</TableCell>}
-                                    <TableCell sx={HEADER_CELL_SX}>Status</TableCell>
-                                    {!showDocsColumn && <TableCell sx={HEADER_CELL_SX}>Return Date</TableCell>}
-                                    {showDocsColumn && <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Documentos Faltantes</TableCell>}
-
-                                    {isEnRutaTab && <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Copiar Info</TableCell>}
-
-                                    <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Actions</TableCell>
-                                    {veColumnaAdmin && (tabValue === 3 || tabValue === 2) && <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Admin</TableCell>}
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {loading ? (
-                                    <TableRow><TableCell colSpan={currentTableColSpan} align="center" sx={{ py: 5 }}><CircularProgress size={22} sx={{ mr: 1.5, verticalAlign: 'middle', color: '#94a3b8' }} /><Typography component="span" color="#64748b" fontWeight={500}>Actualizando datos...</Typography></TableCell></TableRow>
-                                ) : trips.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={currentTableColSpan} align="center" sx={{ py: 6 }}>
-                                            <InboxOutlinedIcon sx={{ fontSize: 34, color: '#cbd5e1', mb: 1 }} />
-                                            <Typography variant="body2" color="#94a3b8" fontWeight={500}>No se localizaron registros en esta categoría.</Typography>
-                                        </TableCell>
-                                    </TableRow>
-                                ) : (
+                    <Tabla
+                        aria-busy={loading}
+                        pie={
+                            <TablePagination
+                                rowsPerPageOptions={[25, 50, 100]} component="div" count={totalRows} rowsPerPage={rowsPerPage} page={page}
+                                onPageChange={(e, newPage) => setEstado({ page: newPage })}
+                                onRowsPerPageChange={(e) => setEstado({ rowsPerPage: parseInt(e.target.value, 10), page: 0 })}
+                            />
+                        }
+                    >
+                        <Encabezado>
+                            <Th><span className="sr-only">Etapas</span></Th>
+                            <Th>Trip</Th>
+                            <Th>Driver(s)</Th>
+                            <Th>Truck</Th>
+                            <Th>Trailer</Th>
+                            {!showDocsColumn && <Th>Initial Date</Th>}
+                            <Th>Status</Th>
+                            {!showDocsColumn && <Th>Return Date</Th>}
+                            {showDocsColumn && <Th>Documentos Faltantes</Th>}
+                            {isEnRutaTab && <Th className="text-center">Copiar Info</Th>}
+                            <Th className="text-right">Actions</Th>
+                            {veMenuAdmin && <Th className="text-center">Admin</Th>}
+                        </Encabezado>
+                        <tbody>
+                            {loading ? (
+                                <FilasCargando columnas={currentTableColSpan} />
+                            ) : trips.length === 0 ? (
+                                <FilaVacia
+                                    columnas={currentTableColSpan}
+                                    icono={TruckIcon}
+                                    titulo="No hay viajes en esta pestaña"
+                                    texto={activeFilterCount > 0 ? 'Ningún viaje coincide con los filtros.' : 'Cuando un viaje pase a esta etapa aparecerá aquí.'}
+                                    accion={activeFilterCount > 0 && <Button size="sm" variant="contorno" onClick={() => limpiarFiltros()}>Limpiar filtros</Button>}
+                                />
+                            ) : (
                                     trips.map((trip) => {
                                         const { total, list } = getTripMissingDocs(trip);
                                         return (
@@ -1153,29 +1007,19 @@ const TripAdmin = () => {
                                             />
                                         );
                                     })
-                                )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-
-                    <Box sx={{ bgcolor: 'white', border: '1px solid #e2e8f0', borderTop: 'none', borderBottomLeftRadius: 8, borderBottomRightRadius: 8 }}>
-                        <TablePagination
-                            rowsPerPageOptions={[25, 50, 100]} component="div" count={totalRows} rowsPerPage={rowsPerPage} page={page}
-                            onPageChange={(e, newPage) => setEstado({ page: newPage })}
-                            onRowsPerPageChange={(e) => setEstado({ rowsPerPage: parseInt(e.target.value, 10), page: 0 })}
-                            sx={{ color: '#475569', '.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': { fontSize: '0.8rem' } }}
-                        />
-                    </Box>
+                            )}
+                        </tbody>
+                    </Tabla>
                 </>
             )}
 
             <Dialog open={openScheduleModal} onClose={handleCloseScheduleModal} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
                 <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', pb: 1 }}>
                     <Box>
-                        <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem' }}>
+                        <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem' }}>
                             Programación de Viajes
                         </Typography>
-                        <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ mt: -0.25 }}>
+                        <Typography variant="h6" fontWeight={650} color="var(--fg)" sx={{ mt: -0.25 }}>
                             {editingScheduleId !== null ? 'Editar Viaje Programado' : 'Programar Viaje'}
                         </Typography>
                     </Box>
@@ -1186,35 +1030,35 @@ const TripAdmin = () => {
                 <DialogContent>
                     {loadingProgramacion ? (
                         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-                            <CircularProgress size={32} sx={{ color: '#94a3b8' }} />
+                            <CircularProgress size={32} sx={{ color: 'var(--fg-subtle)' }} />
                         </Box>
                     ) : (
                         <Stack spacing={2.5} sx={{ mt: 0.5 }}>
                             {(scheduleForm.operador_id || scheduleForm.camion_id || scheduleForm.caja_id) && (
                                 <Stack
                                     direction="row" alignItems="center" spacing={1} flexWrap="wrap"
-                                    sx={{ p: 1.5, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}
+                                    sx={{ p: 1.5, bgcolor: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 2 }}
                                 >
-                                    <Typography variant="body2" fontWeight={600} color={scheduleForm.operador_id ? '#0f172a' : '#cbd5e1'}>
+                                    <Typography variant="body2" fontWeight={600} color={scheduleForm.operador_id ? 'var(--fg)' : 'var(--fg-faint)'}>
                                         {scheduleForm.operador_id ? getDriverName(scheduleForm.operador_id) : 'Operador'}
                                     </Typography>
-                                    <ArrowForwardIcon sx={{ fontSize: 14, color: '#cbd5e1' }} />
-                                    <Typography variant="body2" fontWeight={600} color={scheduleForm.camion_id ? '#0f172a' : '#cbd5e1'}>
+                                    <ArrowForwardIcon sx={{ fontSize: 14, color: 'var(--fg-faint)' }} />
+                                    <Typography variant="body2" fontWeight={600} color={scheduleForm.camion_id ? 'var(--fg)' : 'var(--fg-faint)'}>
                                         {scheduleForm.camion_id ? getTruckUnidad(scheduleForm.camion_id) : 'Camión'}
                                     </Typography>
-                                    <ArrowForwardIcon sx={{ fontSize: 14, color: '#cbd5e1' }} />
-                                    <Typography variant="body2" fontWeight={600} color={scheduleForm.caja_id ? '#0f172a' : '#cbd5e1'}>
+                                    <ArrowForwardIcon sx={{ fontSize: 14, color: 'var(--fg-faint)' }} />
+                                    <Typography variant="body2" fontWeight={600} color={scheduleForm.caja_id ? 'var(--fg)' : 'var(--fg-faint)'}>
                                         {scheduleForm.caja_id ? getCajaLabel(scheduleForm.caja_id) : 'Caja'}
                                     </Typography>
                                 </Stack>
                             )}
 
                             <Box>
-                                <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem' }}>
+                                <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem' }}>
                                     Recursos
                                 </Typography>
                                 <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <FormControl fullWidth>
                                             <InputLabel id="sel-operador-label" shrink>Operador</InputLabel>
                                             <Select
@@ -1223,7 +1067,7 @@ const TripAdmin = () => {
                                                 notched
                                                 value={scheduleForm.operador_id}
                                                 label="Operador"
-                                                startAdornment={<InputAdornment position="start"><PersonOutlineIcon sx={{ fontSize: 20, color: '#94a3b8', ml: 0.5 }} /></InputAdornment>}
+                                                startAdornment={<InputAdornment position="start"><PersonOutlineIcon sx={{ fontSize: 20, color: 'var(--fg-subtle)', ml: 0.5 }} /></InputAdornment>}
                                                 onChange={(e) => handleScheduleFormChange('operador_id', e.target.value)}
                                                 renderValue={(val) => {
                                                     if (!val) return <Typography color="text.disabled" variant="body1">Selecciona un operador</Typography>;
@@ -1247,7 +1091,7 @@ const TripAdmin = () => {
                                             </Select>
                                         </FormControl>
                                     </Grid>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
                                         <FormControl fullWidth>
                                             <InputLabel id="sel-camion-label" shrink>Camión</InputLabel>
                                             <Select
@@ -1256,7 +1100,7 @@ const TripAdmin = () => {
                                                 notched
                                                 value={scheduleForm.camion_id}
                                                 label="Camión"
-                                                startAdornment={<InputAdornment position="start"><LocalShippingOutlinedIcon sx={{ fontSize: 20, color: '#94a3b8', ml: 0.5 }} /></InputAdornment>}
+                                                startAdornment={<InputAdornment position="start"><LocalShippingOutlinedIcon sx={{ fontSize: 20, color: 'var(--fg-subtle)', ml: 0.5 }} /></InputAdornment>}
                                                 onChange={(e) => handleScheduleFormChange('camion_id', e.target.value)}
                                                 renderValue={(val) => {
                                                     if (!val) return <Typography color="text.disabled" variant="body1">Selecciona un camión</Typography>;
@@ -1286,10 +1130,10 @@ const TripAdmin = () => {
                                             </Select>
                                         </FormControl>
                                     </Grid>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                                            <ApartmentOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
-                                            <Typography variant="body2" fontWeight={600} color="#334155">Compañía</Typography>
+                                            <ApartmentOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
+                                            <Typography variant="body2" fontWeight={600} color="var(--fg-2)">Compañía</Typography>
                                         </Stack>
                                         <CreatableSelect
                                             value={companyOptions.find(opt => opt.value === scheduleForm.company_id) || null}
@@ -1303,10 +1147,10 @@ const TripAdmin = () => {
                                             formatCreateLabel={(v) => `Crear "${v}"`}
                                         />
                                     </Grid>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.25 }}>
-                                            <Inventory2OutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
-                                            <Typography variant="body2" fontWeight={600} color="#334155">Caja</Typography>
+                                            <Inventory2OutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
+                                            <Typography variant="body2" fontWeight={600} color="var(--fg-2)">Caja</Typography>
                                             <ToggleButtonGroup
                                                 value={scheduleTrailerType}
                                                 exclusive
@@ -1316,8 +1160,8 @@ const TripAdmin = () => {
                                                     ml: 'auto',
                                                     '& .MuiToggleButton-root': {
                                                         textTransform: 'none', fontWeight: 600, fontSize: '0.78rem',
-                                                        px: 1.5, py: 0.3, color: '#64748b', borderColor: '#e2e8f0',
-                                                        '&.Mui-selected': { bgcolor: '#0f172a', color: '#fff', '&:hover': { bgcolor: '#1e293b' } },
+                                                        px: 1.5, py: 0.3, color: 'var(--fg-subtle)', borderColor: 'var(--line)',
+                                                        '&.Mui-selected': { bgcolor: 'var(--accion)', color: '#fff', '&:hover': { bgcolor: 'var(--accion-hover)' } },
                                                     },
                                                 }}
                                             >
@@ -1378,13 +1222,13 @@ const TripAdmin = () => {
                                                     </Select>
                                                 </FormControl>
                                                 <Tooltip title="Registrar nueva caja externa">
-                                                    <Button
+                                                    <BotonMui
                                                         variant="outlined"
                                                         onClick={() => setIsModalCajaExternaOpen(true)}
-                                                        sx={{ minWidth: 44, px: 0, borderColor: '#cbd5e1', color: '#0f172a', borderRadius: 2 }}
+                                                        sx={{ minWidth: 44, px: 0, borderColor: 'var(--line-strong)', color: 'var(--fg)', borderRadius: 2 }}
                                                     >
                                                         <AddIcon fontSize="small" />
-                                                    </Button>
+                                                    </BotonMui>
                                                 </Tooltip>
                                             </Stack>
                                         )}
@@ -1392,17 +1236,17 @@ const TripAdmin = () => {
                                 </Grid>
                             </Box>
 
-                            <Divider sx={{ borderColor: '#f1f5f9' }} />
+                            <Divider sx={{ borderColor: 'var(--line)' }} />
 
                             <Box>
-                                <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.68rem' }}>
+                                <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem' }}>
                                     Detalles del Viaje
                                 </Typography>
                                 <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                                            <PlaceOutlinedIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
-                                            <Typography variant="body2" fontWeight={600} color="#334155">Destino</Typography>
+                                            <PlaceOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
+                                            <Typography variant="body2" fontWeight={600} color="var(--fg-2)">Destino</Typography>
                                         </Stack>
                                         <TextField
                                             fullWidth
@@ -1412,7 +1256,7 @@ const TripAdmin = () => {
                                             placeholder="Escribe el destino..."
                                         />
                                     </Grid>
-                                    <Grid item xs={12}>
+                                    <Grid size={12}>
                                         <TextField
                                             label="Salida"
                                             type="datetime-local"
@@ -1420,7 +1264,7 @@ const TripAdmin = () => {
                                             value={scheduleForm.salida}
                                             onChange={(e) => handleScheduleFormChange('salida', e.target.value)}
                                             InputLabelProps={{ shrink: true }}
-                                            InputProps={{ startAdornment: <InputAdornment position="start"><ScheduleOutlinedIcon sx={{ fontSize: 20, color: '#94a3b8' }} /></InputAdornment> }}
+                                            InputProps={{ startAdornment: <InputAdornment position="start"><ScheduleOutlinedIcon sx={{ fontSize: 20, color: 'var(--fg-subtle)' }} /></InputAdornment> }}
                                         />
                                     </Grid>
                                 </Grid>
@@ -1429,16 +1273,16 @@ const TripAdmin = () => {
                     )}
                 </DialogContent>
                 <DialogActions sx={{ px: 3, pb: 2.5, pt: 1 }}>
-                    <Button onClick={handleCloseScheduleModal} color="inherit" sx={{ textTransform: 'none', fontWeight: 600 }}>Cancelar</Button>
-                    <Button
+                    <BotonMui onClick={handleCloseScheduleModal} color="inherit" sx={{ textTransform: 'none', fontWeight: 600 }}>Cancelar</BotonMui>
+                    <BotonMui
                         variant="contained" onClick={handleSaveSchedule}
                         sx={{
-                            bgcolor: '#0f172a', fontWeight: 700, borderRadius: 2, px: 3, textTransform: 'none', boxShadow: 'none',
-                            '&:hover': { bgcolor: '#1e293b', boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
+                            bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: 2, px: 3, textTransform: 'none', boxShadow: 'none',
+                            '&:hover': { bgcolor: 'var(--accion-hover)', boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
                         }}
                     >
                         Guardar
-                    </Button>
+                    </BotonMui>
                 </DialogActions>
             </Dialog>
 
@@ -1479,7 +1323,7 @@ const TripAdmin = () => {
                 titulo={`Viaje ${historialViaje?.trip_number || ''}`.trim()}
                 onClose={() => setHistorialViaje(null)}
             />
-        </Box>
+        </div>
     );
 };
 

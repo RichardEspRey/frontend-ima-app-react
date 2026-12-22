@@ -51,7 +51,7 @@ const GeneralTripInfo = ({
                         variant="outlined"
                         size="small"
                         sx={{ 
-                            '& .MuiInputBase-root': { backgroundColor: '#fff' } 
+                            '& .MuiInputBase-root': { backgroundColor: 'var(--surface)' } 
                         }}
                     />
                 </Grid>
@@ -135,7 +135,7 @@ const GeneralTripInfo = ({
                 </Grid>
             </Grid>
 
-            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed #e0e0e0' }}>
+            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed var(--line)' }}>
                 <Typography variant="subtitle2" gutterBottom>Configuración de Caja (Trailer)</Typography>
                 <Grid container spacing={2} alignItems="center">
                     <Grid item>

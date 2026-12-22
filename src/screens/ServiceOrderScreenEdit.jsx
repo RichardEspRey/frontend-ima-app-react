@@ -3,10 +3,9 @@ import {
     Autocomplete, Box, Button, Chip, CircularProgress, Collapse, Divider, FormControlLabel,
     IconButton, MenuItem, Paper, Stack, Switch, TextField, Typography
 } from "@mui/material";
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import SaveIcon from '@mui/icons-material/Save';
-import AddIcon from '@mui/icons-material/Add';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import {
+  DeleteOutline as DeleteOutlineIcon, Save as SaveIcon, Add as AddIcon, ArrowBack as ArrowBackIcon,
+} from '../components/ui/iconos';
 import Swal from "sweetalert2";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -28,9 +27,9 @@ const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 
 const CHIP_ESTATUS = { abierta: CHIP_WARN_SX, pendiente: CHIP_INFO_SX, completado: CHIP_OK_SX };
 
-const CHIP_MANUAL_SX = { ...CHIP_SX, bgcolor: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa' };
+const CHIP_MANUAL_SX = { ...CHIP_SX, bgcolor: 'var(--orange-50)', color: 'var(--orange-700)', border: '1px solid var(--orange-200)' };
 
-const CHIP_GASTO_SX = { ...CHIP_SX, height: 20, fontSize: '0.65rem', bgcolor: '#f0fdf4', color: '#15803d', border: '1px solid #bbf7d0' };
+const CHIP_GASTO_SX = { ...CHIP_SX, height: 20, fontSize: '0.72rem', bgcolor: 'var(--green-50)', color: 'var(--green-700)', border: '1px solid var(--green-200)' };
 
 const chipEstatus = (estatus) => CHIP_ESTATUS[String(estatus || '').toLowerCase()] || CHIP_NEUTRO_SX;
 
@@ -39,22 +38,22 @@ const subtotal = (d) => d.subtotal ?? d.cantidad * d.costo;
 const totalConceptos = (detalles) => detalles.reduce((a, d) => a + subtotal(d), 0);
 
 const Conceptos = ({ detalles, onQuitar }) => (
-    <Stack divider={<Box sx={{ borderTop: '1px dashed #e2e8f0' }} />}>
+    <Stack divider={<Box sx={{ borderTop: '1px dashed var(--line)' }} />}>
         {detalles.map(d => (
             <Stack key={d.uid} direction="row" justifyContent="space-between" alignItems="center" spacing={1.5} sx={{ py: 1 }}>
                 <Box sx={{ minWidth: 0 }}>
                     <Stack direction="row" spacing={1} alignItems="center">
-                        <Typography variant="body2" fontWeight={600} color="#334155" noWrap title={d.descripcion}>
+                        <Typography variant="body2" fontWeight={600} color="var(--fg-2)" noWrap title={d.descripcion}>
                             {d.descripcion || '—'}
                         </Typography>
                         {d.id_gasto && <Chip size="small" label={`Gasto #${d.id_gasto}`} sx={CHIP_GASTO_SX} />}
                     </Stack>
-                    <Typography variant="caption" color="#94a3b8" sx={NUMERO_SX}>
+                    <Typography variant="caption" color="var(--fg-subtle)" sx={NUMERO_SX}>
                         {d.tipo_detalle}{d.categoria ? ` · ${d.categoria}` : ''} · {d.cantidad} × {money(d.costo)}
                     </Typography>
                 </Box>
                 <Stack direction="row" spacing={0.5} alignItems="center">
-                    <Typography variant="body2" fontWeight={700} color="#0f172a" sx={NUMERO_SX}>{money(subtotal(d))}</Typography>
+                    <Typography variant="body2" fontWeight={600} color="var(--fg)" sx={NUMERO_SX}>{money(subtotal(d))}</Typography>
                     {onQuitar && (
                         <IconButton size="small" color="error" onClick={() => onQuitar(d.uid)}>
                             <DeleteOutlineIcon fontSize="small" />
@@ -294,16 +293,16 @@ export default function ServiceOrderScreenEdit() {
         <Box sx={PAGE_SHELL_SX}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
                 <Box>
-                    <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
-                        Mantenimientos · Reparaciones · {unidad}
+                    <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600 }}>
+                        {unidad}
                     </Typography>
                     <Stack direction="row" spacing={1.5} alignItems="center" sx={PAGE_TITLE_SX}>
-                        <Typography variant="h4" fontWeight={800} color="#0f172a">
+                        <Typography variant="h4" fontWeight={650} color="var(--fg)">
                             Orden de servicio #{orderId}
                         </Typography>
                         {estatusOrden && <Chip size="small" label={estatusOrden} sx={chipEstatus(estatusOrden)} />}
                     </Stack>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                         Un servicio por cada reparación. Los cambios se guardan hasta que presiones «Guardar cambios».
                     </Typography>
                 </Box>
@@ -314,7 +313,7 @@ export default function ServiceOrderScreenEdit() {
 
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems="flex-start">
                 <Box sx={{ flex: '1 1 auto', minWidth: 0, width: '100%' }}>
-                    <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', mb: 2 }}>
+                    <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', mb: 2 }}>
                         <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos generales</Typography>
                         <Stack direction="row" spacing={2} sx={{ mt: 1.5 }} flexWrap="wrap" useFlexGap>
                             {ordenDeCaja ? (
@@ -344,15 +343,15 @@ export default function ServiceOrderScreenEdit() {
                     </Paper>
 
                     {services.length === 0 && (
-                        <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', mb: 2, textAlign: 'center', borderStyle: 'dashed' }}>
-                            <Typography variant="body2" color="#94a3b8">La orden no tiene servicios.</Typography>
+                        <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', mb: 2, textAlign: 'center', borderStyle: 'dashed' }}>
+                            <Typography variant="body2" color="var(--fg-subtle)">La orden no tiene servicios.</Typography>
                         </Paper>
                     )}
 
                     {services.map((s, idx) => {
                         const totalItems = totalConceptos(s.detalles);
                         return (
-                            <Paper key={s.id_local} elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', mb: 2 }}>
+                            <Paper key={s.id_local} elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', mb: 2 }}>
                                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1.5 }}>
                                     <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                                         <Typography variant="overline" sx={SECTION_LABEL_SX}>Servicio {idx + 1}</Typography>
@@ -401,7 +400,7 @@ export default function ServiceOrderScreenEdit() {
                                         size="small" label="Costo Mano de Obra" type="number" sx={{ minWidth: 170 }}
                                         value={s.costo_mano_obra || ''}
                                         onChange={e => actualizarServicio(s.id_local, { costo_mano_obra: Number(e.target.value) || 0 })}
-                                        InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: '#94a3b8' }}>$</Typography> }}
+                                        InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: 'var(--fg-subtle)' }}>$</Typography> }}
                                     />
                                 </Stack>
 
@@ -416,11 +415,11 @@ export default function ServiceOrderScreenEdit() {
                                 )}
 
                                 <Box sx={{ textAlign: 'right', mt: 1.5 }}>
-                                    <Typography variant="caption" color="#64748b" sx={NUMERO_SX}>
+                                    <Typography variant="caption" color="var(--fg-subtle)" sx={NUMERO_SX}>
                                         Mano de obra {money(s.costo_mano_obra)}
                                         {totalItems > 0 && ` · Conceptos ${money(totalItems)}`}
                                     </Typography>
-                                    <Typography fontWeight={800} color="#0f172a" sx={NUMERO_SX}>
+                                    <Typography fontWeight={650} color="var(--fg)" sx={NUMERO_SX}>
                                         {money((s.costo_mano_obra || 0) + totalItems)}
                                     </Typography>
                                 </Box>
@@ -429,7 +428,7 @@ export default function ServiceOrderScreenEdit() {
                     })}
 
                     <Collapse in={nuevoAbierto} unmountOnExit>
-                        <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', mb: 2, borderStyle: 'dashed', borderColor: '#cbd5e1' }}>
+                        <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', mb: 2, borderStyle: 'dashed', borderColor: 'var(--line-strong)' }}>
                             <Typography variant="overline" sx={SECTION_LABEL_SX}>Nuevo servicio</Typography>
 
                             <Autocomplete
@@ -462,7 +461,7 @@ export default function ServiceOrderScreenEdit() {
                                 <TextField
                                     size="small" label="Costo Mano de Obra" type="number" sx={{ minWidth: 170 }}
                                     value={costoMO} onChange={e => setCostoMO(e.target.value)}
-                                    InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: '#94a3b8' }}>$</Typography> }}
+                                    InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: 'var(--fg-subtle)' }}>$</Typography> }}
                                 />
                             </Stack>
 
@@ -470,11 +469,11 @@ export default function ServiceOrderScreenEdit() {
 
                             <FormControlLabel
                                 control={<Switch size="small" checked={usarItems} onChange={e => setUsarItems(e.target.checked)} />}
-                                label={<Typography variant="body2" fontWeight={600} color="#334155">Usar refacciones del inventario</Typography>}
+                                label={<Typography variant="body2" fontWeight={600} color="var(--fg-2)">Usar refacciones del inventario</Typography>}
                             />
 
                             {usarItems && (
-                                <Box sx={{ mt: 1.5, p: 2, borderRadius: 2, border: '1px dashed #cbd5e1', bgcolor: '#f8fafc' }}>
+                                <Box sx={{ mt: 1.5, p: 2, borderRadius: 2, border: '1px dashed var(--line-strong)', bgcolor: 'var(--surface-2)' }}>
                                     <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                                         <Autocomplete
                                             size="small"
@@ -488,7 +487,7 @@ export default function ServiceOrderScreenEdit() {
                                                 <li {...props} key={opcion.value}>
                                                     <Box>
                                                         <Typography variant="body2">{opcion.label}</Typography>
-                                                        <Typography variant="caption" color="#94a3b8">
+                                                        <Typography variant="caption" color="var(--fg-subtle)">
                                                             {opcion.cantidad_stock} en stock · {money(opcion.costo_unidad)}
                                                         </Typography>
                                                     </Box>
@@ -536,28 +535,28 @@ export default function ServiceOrderScreenEdit() {
                         <Button
                             startIcon={<AddIcon />}
                             onClick={() => setNuevoAbierto(true)}
-                            sx={{ textTransform: 'none', fontWeight: 700 }}
+                            sx={{ textTransform: 'none', fontWeight: 600 }}
                         >
                             Agregar otro servicio
                         </Button>
                     )}
                 </Box>
 
-                <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', width: { xs: '100%', md: 320 }, flexShrink: 0, position: { md: 'sticky' }, top: 16 }}>
+                <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', width: { xs: '100%', md: 320 }, flexShrink: 0, position: { md: 'sticky' }, top: 16 }}>
                     <Typography variant="overline" sx={SECTION_LABEL_SX}>Detalle de orden</Typography>
 
                     <Stack spacing={1} sx={{ mt: 1.5, mb: 2, maxHeight: '50vh', overflowY: 'auto' }}>
                         {services.length === 0 && (
-                            <Typography variant="body2" sx={{ fontStyle: 'italic', color: '#94a3b8' }}>
+                            <Typography variant="body2" sx={{ fontStyle: 'italic', color: 'var(--fg-subtle)' }}>
                                 No hay servicios en la orden.
                             </Typography>
                         )}
                         {services.map((s, idx) => (
                             <Stack key={s.id_local} direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-                                <Typography variant="body2" color="#334155" noWrap sx={{ maxWidth: 190 }} title={s.tipo_reparacion}>
+                                <Typography variant="body2" color="var(--fg-2)" noWrap sx={{ maxWidth: 190 }} title={s.tipo_reparacion}>
                                     {idx + 1}. {s.tipo_reparacion || 'Sin descripción'}
                                 </Typography>
-                                <Typography variant="body2" fontWeight={700} color="#0f172a" sx={NUMERO_SX}>
+                                <Typography variant="body2" fontWeight={600} color="var(--fg)" sx={NUMERO_SX}>
                                     {money((s.costo_mano_obra || 0) + totalConceptos(s.detalles))}
                                 </Typography>
                             </Stack>
@@ -567,8 +566,8 @@ export default function ServiceOrderScreenEdit() {
                     <Divider />
 
                     <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mt: 2 }}>
-                        <Typography variant="body2" color="#64748b">Total</Typography>
-                        <Typography variant="h5" fontWeight={800} color="#0f172a" sx={NUMERO_SX}>{money(totalGeneral)}</Typography>
+                        <Typography variant="body2" color="var(--fg-subtle)">Total</Typography>
+                        <Typography variant="h5" fontWeight={650} color="var(--fg)" sx={NUMERO_SX}>{money(totalGeneral)}</Typography>
                     </Stack>
 
                     <Button

@@ -1,7 +1,5 @@
 import { Typography, Stack, Box, TextField, InputAdornment, IconButton, Button, Tooltip } from "@mui/material";
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import { DeleteOutline as DeleteOutlineIcon, AddCircleOutline as AddCircleOutlineIcon, ReceiptLong as ReceiptLongIcon } from '../ui/iconos';
 
 const TicketDeductions = ({ 
     avances, handleAvanceChange, visibleAdvances, addNextAdvance, removeAdvance, 
@@ -11,8 +9,8 @@ const TicketDeductions = ({
     <>
       <Typography variant="subtitle2" textTransform="uppercase" color="text.secondary" mb={2}>Deducciones y Gastos</Typography>
       <Stack spacing={2}>
-          <Box sx={{ border: '1px dashed #ccc', p: 2, borderRadius: 1 }}>
-              <Typography variant="caption" fontWeight={700} color="primary" gutterBottom>Anticipos / Avances</Typography>
+          <Box sx={{ border: '1px dashed var(--line-strong)', p: 2, borderRadius: 1 }}>
+              <Typography variant="caption" fontWeight={600} color="primary" gutterBottom>Anticipos / Avances</Typography>
               <Stack spacing={1}>
                   <TextField 
                       fullWidth size="small" label="Avance 1" type="number" 
@@ -64,7 +62,7 @@ const TicketDeductions = ({
                   InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
               />
               <Tooltip title="Ver detalle de gastos">
-                  <IconButton color="primary" onClick={() => setOpenGastosModal(true)} sx={{ border: '1px solid #ddd', borderRadius: 1 }}>
+                  <IconButton color="primary" onClick={() => setOpenGastosModal(true)} sx={{ border: '1px solid var(--line-strong)', borderRadius: 1 }}>
                       <ReceiptLongIcon />
                   </IconButton>
               </Tooltip>

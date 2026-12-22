@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import {
   Box, Paper, Typography, Grid, Chip, CircularProgress, Stack, TextField, InputAdornment, MenuItem 
 } from "@mui/material";
-import FilterListIcon from '@mui/icons-material/FilterList';
+import { FilterList as FilterListIcon } from '../components/ui/iconos';
 import Swal from 'sweetalert2';
 
 import UnitCard from "../components/UnitCard";
@@ -88,7 +88,7 @@ export default function EstatusUnidades() {
             <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="center" justifyContent="space-between" mb={3} spacing={2}>
                 <Box>
                     <Stack direction="row" alignItems="center" spacing={2}>
-                        <Typography variant="h4" fontWeight={700}>
+                        <Typography variant="h4" fontWeight={600}>
                             Tablero de Combustible
                         </Typography>
                         <Chip label="Tiempo Real" color="success" size="small" variant="outlined" />
@@ -143,7 +143,7 @@ export default function EstatusUnidades() {
                         ))
                     ) : (
                         <Grid item xs={12}>
-                            <Paper sx={{ p: 4, textAlign: 'center', bgcolor: '#f5f5f5' }}>
+                            <Paper sx={{ p: 4, textAlign: 'center', bgcolor: 'var(--surface-3)' }}>
                                 <Typography color="text.secondary">
                                     No hay unidades con el estatus "{statusFilter}"
                                 </Typography>

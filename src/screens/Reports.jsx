@@ -3,10 +3,10 @@ import {
   Box, Button, CircularProgress, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   ToggleButton, ToggleButtonGroup, Typography,
 } from '@mui/material';
-import AssessmentIcon from '@mui/icons-material/Assessment';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
-import RefreshIcon from '@mui/icons-material/Refresh';
+import {
+  Assessment as AssessmentIcon, ArrowUpward as ArrowUpwardIcon, ArrowDownward as ArrowDownwardIcon,
+  Refresh as RefreshIcon,
+} from '../components/ui/iconos';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { ChartsReferenceLine } from '@mui/x-charts/ChartsReferenceLine';
@@ -22,27 +22,27 @@ import {
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
-const AZUL = '#2a78d6';
-const NARANJA = '#eb6834';
+const AZUL = 'var(--c-2a78d6)';
+const NARANJA = 'var(--c-eb6834)';
 const ALTO_GRAFICA = 300;
 
 const GRAFICA_SX = {
-  '& .MuiChartsAxis-line, & .MuiChartsAxis-tick': { stroke: '#e2e8f0' },
-  '& .MuiChartsAxis-tickLabel': { fill: '#64748b', fontSize: 12 },
-  '& .MuiChartsGrid-line': { stroke: '#f1f5f9' },
-  '& .MuiChartsLegend-label': { color: '#475569', fontWeight: 600 },
+  '& .MuiChartsAxis-line, & .MuiChartsAxis-tick': { stroke: 'var(--fg-faint)' },
+  '& .MuiChartsAxis-tickLabel': { fill: 'var(--fg-subtle)', fontSize: 12 },
+  '& .MuiChartsGrid-line': { stroke: 'var(--fg-faint)' },
+  '& .MuiChartsLegend-label': { color: 'var(--fg-muted)', fontWeight: 600 },
 };
 
 const EJE_DINERO = [{ valueFormatter: dineroCorto, width: 56 }];
 
 const SEGMENTADO_SX = {
-  bgcolor: '#f1f5f9', borderRadius: 2.5, p: 0.5, gap: 0.5,
+  bgcolor: 'var(--surface-3)', borderRadius: 2.5, p: 0.5, gap: 0.5,
   '& .MuiToggleButton-root': {
     border: 'none', borderRadius: '8px !important', px: 1.75, py: 0.5,
-    textTransform: 'none', fontWeight: 600, fontSize: '0.8rem', color: '#64748b',
+    textTransform: 'none', fontWeight: 600, fontSize: '0.8rem', color: 'var(--fg-subtle)',
   },
-  '& .MuiToggleButton-root.Mui-selected': { bgcolor: '#0f172a', color: '#fff' },
-  '& .MuiToggleButton-root.Mui-selected:hover': { bgcolor: '#1e293b' },
+  '& .MuiToggleButton-root.Mui-selected': { bgcolor: 'var(--accion)', color: '#fff' },
+  '& .MuiToggleButton-root.Mui-selected:hover': { bgcolor: 'var(--accion-hover)' },
 };
 
 const pedirGrafica = async (op, campos = {}) => {
@@ -81,11 +81,11 @@ const Segmentado = ({ valor, opciones, onChange }) => (
 );
 
 const Tarjeta = ({ titulo, descripcion, accion, children, sx }) => (
-  <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, borderRadius: 3, border: '1px solid #e2e8f0', ...sx }}>
+  <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, borderRadius: 3, border: '1px solid var(--line)', ...sx }}>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={2} flexWrap="wrap" sx={{ mb: 2 }}>
       <Box>
-        <Typography fontWeight={800} color="#0f172a">{titulo}</Typography>
-        {descripcion && <Typography variant="caption" color="#64748b">{descripcion}</Typography>}
+        <Typography fontWeight={650} color="var(--fg)">{titulo}</Typography>
+        {descripcion && <Typography variant="caption" color="var(--fg-subtle)">{descripcion}</Typography>}
       </Box>
       {accion}
     </Stack>
@@ -104,8 +104,8 @@ const Estado = ({ cargando, error, vacio, onReintentar, children }) => {
   if (error) {
     return (
       <Stack alignItems="center" justifyContent="center" spacing={1} sx={{ height: ALTO_GRAFICA }}>
-        <Typography variant="body2" color="#b91c1c">{error}</Typography>
-        <Button size="small" startIcon={<RefreshIcon />} onClick={onReintentar} sx={{ textTransform: 'none', fontWeight: 700 }}>
+        <Typography variant="body2" color="var(--red-700)">{error}</Typography>
+        <Button size="small" startIcon={<RefreshIcon />} onClick={onReintentar} sx={{ textTransform: 'none', fontWeight: 600 }}>
           Reintentar
         </Button>
       </Stack>
@@ -114,7 +114,7 @@ const Estado = ({ cargando, error, vacio, onReintentar, children }) => {
   if (vacio) {
     return (
       <Stack alignItems="center" justifyContent="center" sx={{ height: ALTO_GRAFICA }}>
-        <Typography variant="body2" color="#94a3b8">No hay datos en este rango.</Typography>
+        <Typography variant="body2" color="var(--fg-subtle)">No hay datos en este rango.</Typography>
       </Stack>
     );
   }
@@ -125,22 +125,22 @@ const Indicador = ({ etiqueta, valor, detalle, cambio, subirEsBueno }) => {
   const hayCambio = cambio !== null && cambio !== undefined;
   const sube = hayCambio && cambio > 0;
   const bueno = hayCambio && (sube === subirEsBueno);
-  const color = !hayCambio || Math.abs(cambio) < 0.005 ? '#64748b' : bueno ? '#15803d' : '#b91c1c';
+  const color = !hayCambio || Math.abs(cambio) < 0.005 ? 'var(--fg-subtle)' : bueno ? 'var(--green-700)' : 'var(--red-700)';
   const Flecha = sube ? ArrowUpwardIcon : ArrowDownwardIcon;
   return (
-    <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: '1px solid #e2e8f0' }}>
-      <Typography sx={{ ...SECTION_LABEL_SX, textTransform: 'uppercase' }}>{etiqueta}</Typography>
-      <Typography sx={{ fontSize: '1.75rem', fontWeight: 800, color: '#0f172a', lineHeight: 1.2, mt: 0.75, fontVariantNumeric: 'tabular-nums' }}>
+    <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: '1px solid var(--line)' }}>
+      <Typography sx={{ ...SECTION_LABEL_SX }}>{etiqueta}</Typography>
+      <Typography sx={{ fontSize: '1.75rem', fontWeight: 650, color: 'var(--fg)', lineHeight: 1.2, mt: 0.75, fontVariantNumeric: 'tabular-nums' }}>
         {valor}
       </Typography>
       <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.5, minHeight: 20 }}>
         {hayCambio && (
           <Stack direction="row" alignItems="center" sx={{ color }}>
             <Flecha sx={{ fontSize: 14 }} />
-            <Typography variant="caption" fontWeight={800}>{`${Math.abs(cambio * 100).toFixed(1)}%`}</Typography>
+            <Typography variant="caption" fontWeight={650}>{`${Math.abs(cambio * 100).toFixed(1)}%`}</Typography>
           </Stack>
         )}
-        <Typography variant="caption" color="#94a3b8" noWrap>{detalle}</Typography>
+        <Typography variant="caption" color="var(--fg-subtle)" noWrap>{detalle}</Typography>
       </Stack>
     </Paper>
   );
@@ -222,8 +222,8 @@ export default function Reports() {
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'flex-end' }} gap={2} sx={{ mb: 3 }}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Reportes</Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" sx={PAGE_TITLE_SX}>Reportes financieros</Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+          <Typography variant="h4" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>Reportes financieros</Typography>
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Facturación, cobranza, mantenimiento y diesel mes por mes.
           </Typography>
         </Box>
@@ -285,8 +285,8 @@ export default function Reports() {
                 y={promedioMtto}
                 label="Promedio"
                 labelAlign="end"
-                lineStyle={{ stroke: '#475569', strokeDasharray: '4 4', strokeWidth: 1.5 }}
-                labelStyle={{ fill: '#475569', fontSize: 11, fontWeight: 700 }}
+                lineStyle={{ stroke: 'var(--fg-muted)', strokeDasharray: '4 4', strokeWidth: 1.5 }}
+                labelStyle={{ fill: 'var(--fg-muted)', fontSize: 11, fontWeight: 600 }}
               />
             </BarChart>
           </Estado>
@@ -343,25 +343,25 @@ export default function Reports() {
               <Table stickyHeader size="small">
                 <TableHead>
                   <TableRow sx={HEADER_ROW_SX}>
-                    <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: '#fafbfc' }}>Mes</TableCell>
-                    <TableCell align="right" sx={{ ...HEADER_CELL_SX, bgcolor: '#fafbfc' }}>Galones</TableCell>
-                    <TableCell align="right" sx={{ ...HEADER_CELL_SX, bgcolor: '#fafbfc' }}>Gasto total</TableCell>
-                    <TableCell align="right" sx={{ ...HEADER_CELL_SX, bgcolor: '#fafbfc' }}>FleetOne</TableCell>
-                    <TableCell align="right" sx={{ ...HEADER_CELL_SX, bgcolor: '#fafbfc' }}>Precio promedio</TableCell>
+                    <TableCell sx={{ ...HEADER_CELL_SX, bgcolor: 'var(--surface-2)' }}>Mes</TableCell>
+                    <TableCell align="right" sx={{ ...HEADER_CELL_SX, bgcolor: 'var(--surface-2)' }}>Galones</TableCell>
+                    <TableCell align="right" sx={{ ...HEADER_CELL_SX, bgcolor: 'var(--surface-2)' }}>Gasto total</TableCell>
+                    <TableCell align="right" sx={{ ...HEADER_CELL_SX, bgcolor: 'var(--surface-2)' }}>FleetOne</TableCell>
+                    <TableCell align="right" sx={{ ...HEADER_CELL_SX, bgcolor: 'var(--surface-2)' }}>Precio promedio</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {[...dieselMeses].reverse().map((m) => (
                     <TableRow key={m.periodo} hover>
-                      <TableCell sx={{ color: '#0f172a', fontWeight: 600, textTransform: 'capitalize' }}>{m.etiqueta}</TableCell>
-                      <TableCell align="right" sx={{ color: '#334155', fontVariantNumeric: 'tabular-nums' }}>{numero(m.galones, 2)}</TableCell>
-                      <TableCell align="right" sx={{ color: '#334155', fontVariantNumeric: 'tabular-nums' }}>{dinero(m.monto, 2)}</TableCell>
-                      <TableCell align="right" sx={{ color: '#334155', fontVariantNumeric: 'tabular-nums' }}>{dinero(m.fleetone, 2)}</TableCell>
-                      <TableCell align="right" sx={{ color: '#0f172a', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{dinero(m.precio, 2)}</TableCell>
+                      <TableCell sx={{ color: 'var(--fg)', fontWeight: 600, textTransform: 'capitalize' }}>{m.etiqueta}</TableCell>
+                      <TableCell align="right" sx={{ color: 'var(--fg-2)', fontVariantNumeric: 'tabular-nums' }}>{numero(m.galones, 2)}</TableCell>
+                      <TableCell align="right" sx={{ color: 'var(--fg-2)', fontVariantNumeric: 'tabular-nums' }}>{dinero(m.monto, 2)}</TableCell>
+                      <TableCell align="right" sx={{ color: 'var(--fg-2)', fontVariantNumeric: 'tabular-nums' }}>{dinero(m.fleetone, 2)}</TableCell>
+                      <TableCell align="right" sx={{ color: 'var(--fg)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{dinero(m.precio, 2)}</TableCell>
                     </TableRow>
                   ))}
                   {dieselMeses.length > 0 && (
-                    <TableRow sx={{ bgcolor: '#f8fafc', '& td': { fontWeight: 800, color: '#0f172a', fontVariantNumeric: 'tabular-nums' } }}>
+                    <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'tabular-nums' } }}>
                       <TableCell>Total</TableCell>
                       <TableCell align="right">{numero(totalGalones, 2)}</TableCell>
                       <TableCell align="right">{dinero(totalMonto, 2)}</TableCell>

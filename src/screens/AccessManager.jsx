@@ -15,7 +15,7 @@ import {
     List, ListItem, ListItemText, Checkbox, Divider, IconButton,
     Autocomplete,
 } from '@mui/material';
-import { PersonAdd as PersonAddIcon, Group as GroupIcon, Delete as DeleteIcon, Edit as EditIcon, Search as SearchIcon } from '@mui/icons-material';
+import { PersonAdd as PersonAddIcon, Group as GroupIcon, Delete as DeleteIcon, Edit as EditIcon, Search as SearchIcon } from '../components/ui/iconos';
 import { InputAdornment, Chip } from '@mui/material';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, DARK_BTN_SX, GHOST_BTN_SX,
@@ -351,10 +351,10 @@ const ProfileAccessManager = () => {
             <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'flex-end' }} gap={2} sx={{ mb: 4 }}>
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Administración</Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
                         Gestor de accesos
                     </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                         {soloDrivers
                             ? 'Da de alta a los Drivers y decide qué pueden usar en la app móvil.'
                             : 'Usuarios, sus permisos en escritorio y en el móvil, y los equipos de trabajo.'}
@@ -441,12 +441,12 @@ const ProfileAccessManager = () => {
             {/* MODAL GESTOR DE EQUIPOS MEJORADO */}
             <Dialog open={teamsModalOpen} onClose={() => setTeamsModalOpen(false)} maxWidth="md" fullWidth>
                 <DialogTitle>Gestor de Equipos (Teams)</DialogTitle>
-                <DialogContent dividers sx={{ backgroundColor: '#f9fafb', p: 3 }}>
+                <DialogContent dividers sx={{ backgroundColor: 'var(--surface-2)', p: 3 }}>
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3}>
                         
                         {/* Panel Izquierdo: Lista y Edición de Equipos */}
-                        <Box sx={{ width: { xs: '100%', sm: '40%' }, backgroundColor: '#fff', p: 2, borderRadius: 2, boxShadow: '0 2px 10px rgba(0,0,0,0.05)' }}>
-                            <Typography variant="subtitle1" fontWeight="bold" mb={2} color="primary">
+                        <Box sx={{ width: { xs: '100%', sm: '40%' }, backgroundColor: 'var(--surface)', p: 2, borderRadius: 2, boxShadow: '0 2px 10px rgba(0,0,0,0.05)' }}>
+                            <Typography variant="subtitle1" fontWeight={650} mb={2} color="primary">
                                 {editingTeamId ? '✏️ Editar Equipo' : '➕ Crear Equipo'}
                             </Typography>
                             <Stack spacing={1.5} mb={3}>
@@ -464,9 +464,9 @@ const ProfileAccessManager = () => {
                             </Stack>
 
                             <Divider sx={{ mb: 2 }} />
-                            <Typography variant="subtitle2" fontWeight="bold" color="text.secondary" mb={1}>Equipos Existentes</Typography>
+                            <Typography variant="subtitle2" fontWeight={650} color="text.secondary" mb={1}>Equipos Existentes</Typography>
                             
-                            <List dense sx={{ border: '1px solid #e0e0e0', borderRadius: 1, maxHeight: 250, overflow: 'auto', bgcolor: '#fafafa' }}>
+                            <List dense sx={{ border: '1px solid var(--line)', borderRadius: 1, maxHeight: 250, overflow: 'auto', bgcolor: 'var(--surface-2)' }}>
                                 {teamsList.length === 0 && <Typography variant="caption" sx={{ p: 2, display: 'block', textAlign: 'center', color: 'text.secondary' }}>No hay equipos creados</Typography>}
                                 {teamsList.map(t => (
                                     <ListItem 
@@ -483,7 +483,7 @@ const ProfileAccessManager = () => {
                                                     <EditIcon fontSize="small" sx={{ color: selectedTeamId === t.team_id ? '#fff' : 'action.active' }} />
                                                 </IconButton>
                                                 <IconButton edge="end" size="small" onClick={(e) => { e.stopPropagation(); setTeamToDelete(t.team_id); }}>
-                                                    <DeleteIcon fontSize="small" sx={{ color: selectedTeamId === t.team_id ? '#ffcdd2' : 'error.main' }} />
+                                                    <DeleteIcon fontSize="small" sx={{ color: selectedTeamId === t.team_id ? 'var(--c-ffcdd2)' : 'error.main' }} />
                                                 </IconButton>
                                             </Stack>
                                         }
@@ -502,7 +502,7 @@ const ProfileAccessManager = () => {
                         </Box>
 
                         {/* Panel Derecho: Asignación de Usuarios Inteligente */}
-                        <Box sx={{ width: { xs: '100%', sm: '60%' }, backgroundColor: '#fff', p: 2, borderRadius: 2, boxShadow: '0 2px 10px rgba(0,0,0,0.05)' }}>
+                        <Box sx={{ width: { xs: '100%', sm: '60%' }, backgroundColor: 'var(--surface)', p: 2, borderRadius: 2, boxShadow: '0 2px 10px rgba(0,0,0,0.05)' }}>
                             {!selectedTeamId ? (
                                 <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" height="100%" opacity={0.6}>
                                     <GroupIcon sx={{ fontSize: 60, color: 'text.secondary', mb: 2 }} />
@@ -512,10 +512,10 @@ const ProfileAccessManager = () => {
                                 <>
                                     <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                                         <Box display="flex" alignItems="center" gap={1}>
-                                            <Typography variant="h6" fontWeight="bold">Integrantes</Typography>
+                                            <Typography variant="h6" fontWeight={650}>Integrantes</Typography>
                                             <Chip label={`${teamMembers.length} asignados`} size="small" color="primary" />
                                         </Box>
-                                        <Button variant="contained" color="success" size="small" onClick={handleSaveTeamMembers} sx={{ fontWeight: 'bold' }}>Guardar Cambios</Button>
+                                        <Button variant="contained" color="success" size="small" onClick={handleSaveTeamMembers} sx={{ fontWeight: 650 }}>Guardar Cambios</Button>
                                     </Box>
 
                                     <TextField 
@@ -524,7 +524,7 @@ const ProfileAccessManager = () => {
                                         InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> }}
                                     />
 
-                                    <List dense sx={{ border: '1px solid #e0e0e0', borderRadius: 1, maxHeight: 320, overflow: 'auto' }}>
+                                    <List dense sx={{ border: '1px solid var(--line)', borderRadius: 1, maxHeight: 320, overflow: 'auto' }}>
                                         {allUsersList
                                             .filter(u => (u.name || u.user).toLowerCase().includes(userSearchTerm.toLowerCase()))
                                             .sort((a, b) => {
@@ -557,13 +557,13 @@ const ProfileAccessManager = () => {
                         </Box>
                     </Stack>
                 </DialogContent>
-                <DialogActions sx={{ p: 2, backgroundColor: '#f9fafb' }}>
-                    <Button onClick={() => setTeamsModalOpen(false)} sx={{ fontWeight: 'bold' }}>Cerrar Gestor</Button>
+                <DialogActions sx={{ p: 2, backgroundColor: 'var(--surface-2)' }}>
+                    <Button onClick={() => setTeamsModalOpen(false)} sx={{ fontWeight: 650 }}>Cerrar Gestor</Button>
                 </DialogActions>
             </Dialog>
 
             <Dialog open={!!teamToDelete} onClose={() => setTeamToDelete(null)} maxWidth="xs" fullWidth>
-                <DialogTitle sx={{ color: '#d32f2f', fontWeight: 'bold' }}>Eliminar Equipo</DialogTitle>
+                <DialogTitle sx={{ color: 'var(--c-d32f2f)', fontWeight: 650 }}>Eliminar Equipo</DialogTitle>
                 <DialogContent dividers>
                     <Typography>
                         ¿Estás seguro de que deseas eliminar este equipo? 
@@ -573,8 +573,8 @@ const ProfileAccessManager = () => {
                     </Typography>
                 </DialogContent>
                 <DialogActions sx={{ p: 2 }}>
-                    <Button onClick={() => setTeamToDelete(null)} color="inherit" sx={{ fontWeight: 'bold' }}>Cancelar</Button>
-                    <Button variant="contained" color="error" onClick={confirmDeleteTeam} sx={{ fontWeight: 'bold' }}>Sí, Eliminar</Button>
+                    <Button onClick={() => setTeamToDelete(null)} color="inherit" sx={{ fontWeight: 650 }}>Cancelar</Button>
+                    <Button variant="contained" color="error" onClick={confirmDeleteTeam} sx={{ fontWeight: 650 }}>Sí, Eliminar</Button>
                 </DialogActions>
             </Dialog>
         </Box>

@@ -1,9 +1,9 @@
 import { Box, Typography } from "@mui/material";
 
 const FuelGauge = ({ percent, value, capacity }) => {
-    let color = '#2e7d32'; 
-    if (percent < 50) color = '#fbc02d'; 
-    if (percent < 20) color = '#d32f2f';
+    let color = 'var(--c-2e7d32)'; 
+    if (percent < 50) color = 'var(--c-fbc02d)'; 
+    if (percent < 20) color = 'var(--c-d32f2f)';
 
     const radius = 80;
     const stroke = 12;
@@ -17,7 +17,7 @@ const FuelGauge = ({ percent, value, capacity }) => {
                 <path
                     d={`M 20,100 A 80,80 0 0 1 180,100`} 
                     fill="none"
-                    stroke="#e0e0e0"
+                    stroke="var(--fg-faint)"
                     strokeWidth={stroke}
                     strokeLinecap="round"
                 />
@@ -31,11 +31,11 @@ const FuelGauge = ({ percent, value, capacity }) => {
                     strokeDashoffset={strokeDashoffset}
                     style={{ transition: 'stroke-dashoffset 0.8s ease-in-out' }}
                 />
-                <text x="10" y="105" fontSize="12" fontWeight="bold" fill="#999">E</text>
-                <text x="182" y="105" fontSize="12" fontWeight="bold" fill="#999">F</text>
+                <text x="10" y="105" fontSize="12" fontWeight={650} fill="var(--fg-subtle)">E</text>
+                <text x="182" y="105" fontSize="12" fontWeight={650} fill="var(--fg-subtle)">F</text>
             </svg>
             <Box sx={{ position: 'absolute', bottom: 10, left: 0, width: '100%', textAlign: 'center' }}>
-                <Typography variant="h5" fontWeight={800} color="text.primary" sx={{ lineHeight: 1 }}>
+                <Typography variant="h5" fontWeight={650} color="text.primary" sx={{ lineHeight: 1 }}>
                     {Math.round(percent)}%
                 </Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>

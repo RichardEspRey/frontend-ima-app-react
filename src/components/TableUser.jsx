@@ -4,7 +4,7 @@ import {
     Paper, TextField, Box, Button, TablePagination, Typography, Chip,
     Tabs, Tab, Avatar, InputAdornment, Stack, Tooltip,
 } from '@mui/material';
-import { Search as SearchIcon, ManageAccounts as ManageAccountsIcon } from '@mui/icons-material';
+import { Search as SearchIcon, ManageAccounts as ManageAccountsIcon } from './ui/iconos';
 import { HEADER_CELL_SX, PAGINATION_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX, GHOST_BTN_SX, INPUT_SX } from '../styles/estilosTabla';
 import { isDriver } from '../utils/usuarios';
 import { nombreDeRol } from '../utils/perfil';
@@ -20,19 +20,19 @@ const PESTANAS = [
 
 const TABS_SX = {
     minHeight: 48,
-    '& .MuiTabs-indicator': { height: 2, bgcolor: '#0f172a', borderRadius: 1 },
+    '& .MuiTabs-indicator': { height: 2, bgcolor: 'var(--accion)', borderRadius: 1 },
     '& .MuiTab-root': {
         minHeight: 48, minWidth: 0, px: 0, mr: 3, textTransform: 'none',
-        fontWeight: 600, fontSize: '0.875rem', color: '#64748b', bgcolor: 'transparent',
+        fontWeight: 600, fontSize: '0.875rem', color: 'var(--fg-subtle)', bgcolor: 'transparent',
         borderRadius: 0, transition: 'color 0.15s',
     },
-    '& .MuiTab-root:hover, & .MuiTab-root.Mui-focusVisible': { bgcolor: 'transparent', color: '#0f172a' },
-    '& .MuiTab-root.Mui-selected': { color: '#0f172a' },
+    '& .MuiTab-root:hover, & .MuiTab-root.Mui-focusVisible': { bgcolor: 'transparent', color: 'var(--fg)' },
+    '& .MuiTab-root.Mui-selected': { color: 'var(--fg)' },
 };
 
 const CONTEO_SX = (activa) => ({
-    ml: 1, px: 0.9, py: 0.1, borderRadius: 10, fontSize: '0.72rem', fontWeight: 700, lineHeight: 1.6,
-    bgcolor: activa ? '#0f172a' : '#f1f5f9', color: activa ? '#fff' : '#64748b',
+    ml: 1, px: 0.9, py: 0.1, borderRadius: 10, fontSize: '0.72rem', fontWeight: 600, lineHeight: 1.6,
+    bgcolor: activa ? 'var(--accion)' : 'var(--surface-3)', color: activa ? '#fff' : 'var(--fg-subtle)',
     fontVariantNumeric: 'tabular-nums',
 });
 
@@ -41,17 +41,17 @@ const PUNTO_SX = { width: 8, height: 8, borderRadius: '50%', bgcolor: '#22c55e',
 const iniciales = (nombre) => (nombre || 'U').split(' ').filter(Boolean).map(p => p[0]).join('').substring(0, 2).toUpperCase();
 
 const colorAvatar = (user) => {
-    if (!estaActivo(user)) return { bgcolor: '#f1f5f9', color: '#94a3b8' };
-    return isDriver(user.type) ? { bgcolor: '#f5f3ff', color: '#6d28d9' } : { bgcolor: '#eef2ff', color: '#4338ca' };
+    if (!estaActivo(user)) return { bgcolor: 'var(--surface-3)', color: 'var(--fg-subtle)' };
+    return isDriver(user.type) ? { bgcolor: 'var(--violet-50)', color: 'var(--violet-700)' } : { bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)' };
 };
 
 const Persona = ({ user }) => (
     <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
-        <Avatar sx={{ width: 34, height: 34, fontSize: '0.8rem', fontWeight: 700, ...colorAvatar(user) }}>
+        <Avatar sx={{ width: 34, height: 34, fontSize: '0.8rem', fontWeight: 600, ...colorAvatar(user) }}>
             {iniciales(user.name)}
         </Avatar>
         <Box sx={{ minWidth: 0 }}>
-            <Typography variant="body2" sx={{ ...CELL_STRONG_SX, color: estaActivo(user) ? CELL_STRONG_SX.color : '#64748b' }} noWrap>{user.name}</Typography>
+            <Typography variant="body2" sx={{ ...CELL_STRONG_SX, color: estaActivo(user) ? CELL_STRONG_SX.color : 'var(--fg-subtle)' }} noWrap>{user.name}</Typography>
             <Typography variant="caption" sx={CELL_MUTED_SX} noWrap>{user.user}</Typography>
         </Box>
     </Stack>
@@ -95,13 +95,13 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
     );
 
     return (
-        <Paper elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
+        <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 3, overflow: 'hidden' }}>
             <Stack
                 direction={{ xs: 'column', md: 'row' }}
                 justifyContent="space-between"
                 alignItems={{ xs: 'stretch', md: 'center' }}
                 gap={{ xs: 1, md: 2 }}
-                sx={{ px: 2.5, pt: { xs: 1, md: 0 }, borderBottom: '1px solid #e2e8f0' }}
+                sx={{ px: 2.5, pt: { xs: 1, md: 0 }, borderBottom: '1px solid var(--line)' }}
             >
                 <Tabs
                     value={pestanaActiva.id}
@@ -131,16 +131,16 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                     value={searchTerm}
                     onChange={(e) => { setSearchTerm(e.target.value); setPage(0); }}
                     InputProps={{
-                        startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" sx={{ color: '#94a3b8' }} /></InputAdornment>,
+                        startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" sx={{ color: 'var(--fg-subtle)' }} /></InputAdornment>,
                     }}
-                    sx={{ width: { xs: '100%', md: 300 }, mb: { xs: 1.5, md: 0 }, '& .MuiOutlinedInput-root': { ...INPUT_SX, bgcolor: '#f8fafc' } }}
+                    sx={{ width: { xs: '100%', md: 300 }, mb: { xs: 1.5, md: 0 }, '& .MuiOutlinedInput-root': { ...INPUT_SX, bgcolor: 'var(--surface-2)' } }}
                 />
             </Stack>
 
             <Box sx={{ overflowX: 'auto' }}>
                 <Table>
                     <TableHead>
-                        <TableRow sx={{ bgcolor: '#fafbfc' }}>
+                        <TableRow sx={{ bgcolor: 'var(--surface-2)' }}>
                             <TableCell sx={HEADER_CELL_SX}>Usuario</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Rol</TableCell>
                             {verBajas ? (
@@ -164,7 +164,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                                 {verBajas ? (
                                     <>
                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                                            <Typography variant="body2" sx={{ color: '#334155', fontWeight: 600 }}>
+                                            <Typography variant="body2" sx={{ color: 'var(--fg-2)', fontWeight: 600 }}>
                                                 {fechaDeBaja(user.baja_fecha) || 'Sin fecha'}
                                             </Typography>
                                             {user.baja_por_nombre && (
@@ -173,7 +173,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                                         </TableCell>
                                         <TableCell sx={{ maxWidth: 320 }}>
                                             <Tooltip title={user.baja_motivo || ''} arrow placement="top-start">
-                                                <Typography variant="body2" sx={{ color: user.baja_motivo ? '#334155' : '#94a3b8' }} noWrap>
+                                                <Typography variant="body2" sx={{ color: user.baja_motivo ? 'var(--fg-2)' : 'var(--fg-subtle)' }} noWrap>
                                                     {user.baja_motivo || 'Sin motivo'}
                                                 </Typography>
                                             </Tooltip>
@@ -183,7 +183,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                                     <TableCell>
                                         <Stack direction="row" spacing={1} alignItems="center">
                                             <Box sx={PUNTO_SX} />
-                                            <Typography variant="body2" sx={{ color: '#334155' }}>Activo</Typography>
+                                            <Typography variant="body2" sx={{ color: 'var(--fg-2)' }}>Activo</Typography>
                                         </Stack>
                                     </TableCell>
                                 )}
@@ -204,11 +204,11 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                         {paginatedUsers.length === 0 && (
                             <TableRow>
                                 <TableCell colSpan={verBajas ? 5 : 4} align="center" sx={{ py: 8, borderBottom: 'none' }}>
-                                    <Typography variant="body2" fontWeight={600} color="#334155">
+                                    <Typography variant="body2" fontWeight={600} color="var(--fg-2)">
                                         {searchTerm ? 'Nadie coincide con la búsqueda' : verBajas ? 'Nadie está dado de baja' : 'No hay usuarios aquí'}
                                     </Typography>
                                     {verBajas && !searchTerm && (
-                                        <Typography variant="caption" color="#94a3b8">
+                                        <Typography variant="caption" color="var(--fg-subtle)">
                                             Cuando alguien deje de trabajar en IMA, dalo de baja desde «Gestionar».
                                         </Typography>
                                     )}
@@ -219,7 +219,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                 </Table>
             </Box>
 
-            <Box sx={{ borderTop: '1px solid #e2e8f0' }}>
+            <Box sx={{ borderTop: '1px solid var(--line)' }}>
                 <TablePagination
                     component="div"
                     count={filteredUsers.length}

@@ -4,10 +4,10 @@ import {
     Alert, Box, Button, Chip, CircularProgress, IconButton, MenuItem, Paper, Select, Stack,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import {
+  ArrowBack as ArrowBackIcon, Refresh as RefreshIcon, UploadFile as UploadFileIcon,
+  OpenInNew as OpenInNewIcon,
+} from '../../components/ui/iconos';
 import Swal from 'sweetalert2';
 
 import ModalArchivo from '../../components/ModalArchivo';
@@ -46,13 +46,13 @@ const CeldaComentario = ({ caja, deshabilitado, onGuardar }) => {
             onBlur={guardarSiCambio}
             inputProps={{ maxLength: LARGO_COMENTARIO }}
             helperText={texto.length > LARGO_COMENTARIO - 50 ? `${texto.length}/${LARGO_COMENTARIO}` : undefined}
-            sx={{ minWidth: 260, bgcolor: 'white' }}
+            sx={{ minWidth: 260, bgcolor: 'var(--surface)' }}
         />
     );
 };
 
 const MuestraColor = ({ color }) => (
-    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: color?.punto ?? '#cbd5e1', flexShrink: 0 }} />
+    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: color?.punto ?? 'var(--line-strong)', flexShrink: 0 }} />
 );
 
 const SelectorEstatus = ({ valor, opciones, vacio, ancho, deshabilitado, onCambiar }) => {
@@ -87,10 +87,10 @@ const SelectorEstatus = ({ valor, opciones, vacio, ancho, deshabilitado, onCambi
     );
 };
 
-const celdaVacia = <Typography variant="body2" color="#94a3b8">—</Typography>;
+const celdaVacia = <Typography variant="body2" color="var(--fg-subtle)">—</Typography>;
 
 const ChipFianza = ({ fianza }) => {
-    if (!fianza?.fecha_vencimiento) return <Chip size="small" label="Sin fianza" sx={{ bgcolor: '#f1f5f9', color: '#64748b', fontWeight: 700 }} />;
+    if (!fianza?.fecha_vencimiento) return <Chip size="small" label="Sin fianza" sx={{ bgcolor: 'var(--surface-3)', color: 'var(--fg-subtle)', fontWeight: 600 }} />;
 
     const vencida = fianza.estado === 'Vencida';
     return (
@@ -99,9 +99,9 @@ const ChipFianza = ({ fianza }) => {
                 size="small"
                 label={vencida ? 'Vencida' : 'Activa'}
                 sx={{
-                    fontWeight: 700,
-                    bgcolor: vencida ? '#fef2f2' : '#f0fdf4',
-                    color: vencida ? '#b91c1c' : '#15803d',
+                    fontWeight: 600,
+                    bgcolor: vencida ? 'var(--red-50)' : 'var(--green-50)',
+                    color: vencida ? 'var(--red-700)' : 'var(--green-700)',
                 }}
             />
         </Tooltip>
@@ -189,13 +189,13 @@ const EstatusCajas = () => {
     }, [cajas]);
 
     return (
-        <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: '#f8fafc' }}>
+        <Box sx={{ p: 0 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={2} sx={{ mb: 4 }}>
                 <Box>
-                    <Typography variant="overline" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em' }}>
+                    <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, }}>
                         Viajes · Unidades
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a">Estatus de cajas</Typography>
+                    <Typography variant="h4" fontWeight={650} color="var(--fg)">Estatus de cajas</Typography>
                     <Typography variant="body1" color="text.secondary">
                         Dónde está cada caja y con qué viaje. {resumen.cargadas} cargadas · {resumen.vacias} vacías.
                     </Typography>
@@ -204,13 +204,13 @@ const EstatusCajas = () => {
                 <Stack direction="row" spacing={1.5}>
                     <Button
                         variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/admin-trips')}
-                        sx={{ color: 'text.secondary', borderColor: 'divider', fontWeight: 600, textTransform: 'none', bgcolor: 'white', px: 3 }}
+                        sx={{ color: 'text.secondary', borderColor: 'divider', fontWeight: 600, textTransform: 'none', bgcolor: 'var(--surface)', px: 3 }}
                     >
                         Volver a Viajes
                     </Button>
                     <Button
                         variant="contained" startIcon={<RefreshIcon />} onClick={() => cargar()} disabled={loading}
-                        sx={{ bgcolor: '#0f172a', fontWeight: 700, borderRadius: 2, px: 3, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: '#1e293b' } }}
+                        sx={{ bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: 2, px: 3, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'var(--accion-hover)' } }}
                     >
                         Actualizar
                     </Button>
@@ -219,7 +219,7 @@ const EstatusCajas = () => {
 
             {error && <Alert severity="error" sx={{ mb: 3 }} action={<Button onClick={() => cargar()}>Reintentar</Button>}>{error}</Alert>}
 
-            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e2e8f0', borderRadius: 3 }}>
+            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 3 }}>
                 <Table>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
@@ -240,7 +240,7 @@ const EstatusCajas = () => {
 
                         {!loading && cajas.length === 0 && !error && (
                             <TableRow>
-                                <TableCell colSpan={COLUMNAS.length} align="center" sx={{ py: 6, color: '#64748b' }}>
+                                <TableCell colSpan={COLUMNAS.length} align="center" sx={{ py: 6, color: 'var(--fg-subtle)' }}>
                                     No hay cajas activas que mostrar.
                                 </TableCell>
                             </TableRow>
@@ -249,15 +249,15 @@ const EstatusCajas = () => {
                         {!loading && cajas.map(caja => (
                             <TableRow key={caja.caja_id} hover>
                                 <TableCell>
-                                    <Typography fontWeight={800} color="#0f172a">{caja.no_caja}</Typography>
+                                    <Typography fontWeight={650} color="var(--fg)">{caja.no_caja}</Typography>
                                     {caja.trip_number && (
-                                        <Typography variant="caption" color="#64748b">Viaje {caja.trip_number}</Typography>
+                                        <Typography variant="caption" color="var(--fg-subtle)">Viaje {caja.trip_number}</Typography>
                                     )}
                                 </TableCell>
 
                                 <TableCell>
                                     {caja.operador && !UBICACIONES_SIN_OPERADOR.includes(caja.ubicacion)
-                                        ? <Typography variant="body2" color="#334155">{caja.operador}</Typography>
+                                        ? <Typography variant="body2" color="var(--fg-2)">{caja.operador}</Typography>
                                         : celdaVacia}
                                 </TableCell>
 
@@ -303,7 +303,7 @@ const EstatusCajas = () => {
 
                                 <TableCell>
                                     {caja.broker
-                                        ? <Typography variant="body2" color="#334155">{caja.broker}</Typography>
+                                        ? <Typography variant="body2" color="var(--fg-2)">{caja.broker}</Typography>
                                         : celdaVacia}
                                 </TableCell>
 

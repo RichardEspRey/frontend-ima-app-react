@@ -2,8 +2,7 @@ import { useState, useEffect } from "react";
 import {
   Box, Paper, Typography, Grid, Chip, Stack, Slider, IconButton, Button
 } from "@mui/material";
-import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
-import SettingsIcon from '@mui/icons-material/Settings';
+import { LocalGasStation as LocalGasStationIcon, Settings as SettingsIcon } from './ui/iconos';
 import FuelGauge from "./FuelGauge";
 
 const UnitCard = ({ truck, onUpdate, onConfig }) => {
@@ -41,10 +40,10 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
         <Paper elevation={3} sx={{ borderRadius: 3, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%', minWidth: 250 }}>
             <Box sx={{ p: 2, pb: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <Box>
-                    <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1.2 }}>
+                    <Typography variant="h6" fontWeight={650} sx={{ lineHeight: 1.2 }}>
                         Unidad {truck.unidad}
                     </Typography>
-                    <Chip label={truck.Placa_MEX} size="small" variant="outlined" sx={{ mt: 0.5, height: 20, fontSize: '0.65rem', fontWeight: 600 }} />
+                    <Chip label={truck.Placa_MEX} size="small" variant="outlined" sx={{ mt: 0.5, height: 20, fontSize: '0.72rem', fontWeight: 600 }} />
                 </Box>
                 <IconButton size="small" onClick={() => onConfig(truck)}>
                     <SettingsIcon fontSize="small" />
@@ -53,15 +52,15 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
 
             <Box sx={{ px: 2, mt: 1 }}>
                 <Box sx={{ 
-                    bgcolor: truck.trip_number ? '#e3f2fd' : '#f5f5f5', 
-                    color: truck.trip_number ? '#1565c0' : '#757575',
+                    bgcolor: truck.trip_number ? 'var(--c-e3f2fd)' : 'var(--surface-3)', 
+                    color: truck.trip_number ? 'var(--marca-texto)' : 'var(--fg-subtle)',
                     p: 0.8, borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between'
                 }}>
-                    <Typography variant="caption" fontWeight={700}>
+                    <Typography variant="caption" fontWeight={600}>
                         {truck.trip_number ? `Viaje #${truck.trip_number}` : 'Sin Viaje Activo'}
                     </Typography>
                     {truck.trip_number && (
-                        <Chip label={truck.status || 'Activo'} size="small" color={getStatusColor(truck.status)} sx={{ height: 18, fontSize: '0.6rem' }} />
+                        <Chip label={truck.status || 'Activo'} size="small" color={getStatusColor(truck.status)} sx={{ height: 18, fontSize: '0.72rem' }} />
                     )}
                 </Box>
             </Box>
@@ -70,12 +69,12 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
                 <FuelGauge percent={percent} value={fuel} capacity={truck.tank_capacity} />
             </Box>
 
-            <Box sx={{ bgcolor: '#fafafa', p: 2, flexGrow: 1, borderTop: '1px solid #eee' }}>
+            <Box sx={{ bgcolor: 'var(--surface-2)', p: 2, flexGrow: 1, borderTop: '1px solid var(--line)' }}>
                 <Box sx={{ mb: 2 }}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5}>
-                        <Typography variant="caption" fontWeight={700} color="text.secondary">Ajuste Manual</Typography>
+                        <Typography variant="caption" fontWeight={600} color="text.secondary">Ajuste Manual</Typography>
                         {dirty && (
-                            <Button size="small" variant="contained" color="primary" onClick={handleSaveAdjustment} sx={{ minWidth: 50, py: 0, fontSize: '0.6rem', height: 20 }}>
+                            <Button size="small" variant="contained" color="primary" onClick={handleSaveAdjustment} sx={{ minWidth: 50, py: 0, fontSize: '0.72rem', height: 20 }}>
                                 Guardar
                             </Button>
                         )}
@@ -88,22 +87,22 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
                             max={Number(truck.tank_capacity) || 200} 
                             onChange={handleSliderChange} 
                             size="small"
-                            sx={{ color: percent < 20 ? '#d32f2f' : '#1976d2', '& .MuiSlider-thumb': { width: 12, height: 12 } }}
+                            sx={{ color: percent < 20 ? 'var(--c-d32f2f)' : 'var(--marca-texto)', '& .MuiSlider-thumb': { width: 12, height: 12 } }}
                         />
                     </Stack>
                 </Box>
 
-                <Grid container spacing={1} sx={{ pt: 1, borderTop: '1px dashed #e0e0e0' }}>
-                    <Grid item xs={6} sx={{ textAlign: 'center', borderRight: '1px solid #eee' }}>
+                <Grid container spacing={1} sx={{ pt: 1, borderTop: '1px dashed var(--line)' }}>
+                    <Grid item xs={6} sx={{ textAlign: 'center', borderRight: '1px solid var(--line)' }}>
                         <Typography variant="caption" color="text.secondary" display="block">Autonomía</Typography>
-                        <Typography variant="body1" fontWeight={800} color="primary.main">
+                        <Typography variant="body1" fontWeight={650} color="primary.main">
                             {truck.avg_mpg > 0 ? Number(truck.avg_mpg).toFixed(2) : '--'}
                             <span style={{ fontSize: '0.7em', marginLeft: 2, fontWeight: 400 }}>MPG</span>
                         </Typography>
                     </Grid>
                     <Grid item xs={6} sx={{ textAlign: 'center' }}>
                         <Typography variant="caption" color="text.secondary" display="block">Rango Est.</Typography>
-                        <Typography variant="body1" fontWeight={800} color="secondary.main">
+                        <Typography variant="body1" fontWeight={650} color="secondary.main">
                             {truck.estimated_range > 0 ? Number(truck.estimated_range).toFixed(0) : '--'}
                             <span style={{ fontSize: '0.7em', marginLeft: 2, fontWeight: 400 }}>mi</span>
                         </Typography>

@@ -3,7 +3,7 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Stack, Box,
   ToggleButtonGroup, ToggleButton, TextField, Paper, Alert, CircularProgress,
 } from '@mui/material';
-import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import { PersonOutline as PersonOutlineIcon } from '../ui/iconos';
 import Swal from 'sweetalert2';
 
 import { guardarEncuesta } from '../../services/encuestas';
@@ -14,7 +14,7 @@ import {
   DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, PAGE_OVERLINE_SX, CARD_SX,
 } from '../../styles/estilosTabla';
 
-const COLOR_POR_VALOR = { 1: '#b91c1c', 2: '#ea580c', 3: '#ca8a04', 4: '#16a34a', 5: '#15803d' };
+const COLOR_POR_VALOR = { 1: 'var(--red-700)', 2: 'var(--orange-600)', 3: 'var(--yellow-600)', 4: 'var(--green-600)', 5: 'var(--green-700)' };
 
 const OpcionesPregunta = ({ opciones, valor, onElegir }) => (
   <ToggleButtonGroup
@@ -22,15 +22,15 @@ const OpcionesPregunta = ({ opciones, valor, onElegir }) => (
     size="small"
     value={valor}
     onChange={(e, nuevo) => { if (nuevo !== null) onElegir(nuevo); }}
-    sx={{ flexWrap: 'wrap', gap: 0.75, '& .MuiToggleButtonGroup-grouped': { border: '1px solid #e2e8f0 !important', borderRadius: '8px !important', m: 0 } }}
+    sx={{ flexWrap: 'wrap', gap: 0.75, '& .MuiToggleButtonGroup-grouped': { border: '1px solid var(--line) !important', borderRadius: '8px !important', m: 0 } }}
   >
     {opciones.map(o => (
       <ToggleButton
         key={o.id}
         value={o.id}
         sx={{
-          textTransform: 'none', fontWeight: 600, px: 1.5, color: '#475569', bgcolor: '#fff',
-          '&.Mui-selected, &.Mui-selected:hover': { bgcolor: COLOR_POR_VALOR[o.valor] ?? '#0f172a', color: '#fff' },
+          textTransform: 'none', fontWeight: 600, px: 1.5, color: 'var(--fg-muted)', bgcolor: 'var(--surface)',
+          '&.Mui-selected, &.Mui-selected:hover': { bgcolor: COLOR_POR_VALOR[o.valor] ?? 'var(--accion)', color: '#fff' },
         }}
       >
         {o.etiqueta}
@@ -69,28 +69,28 @@ const EncuestaDialog = ({ open, encuestas = [], contextoId, titulo, textoConfirm
     <Dialog open={open} onClose={guardando ? undefined : onCancel} maxWidth="md" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
       <DialogTitle sx={DIALOG_TITLE_SX}>
         <Typography sx={PAGE_OVERLINE_SX}>Calificación del operador</Typography>
-        <Typography variant="h6" fontWeight={800} color="#0f172a">{titulo}</Typography>
+        <Typography variant="h6" fontWeight={650} color="var(--fg)">{titulo}</Typography>
       </DialogTitle>
 
       <DialogContent sx={DIALOG_CONTENT_SX}>
         <Stack spacing={3} sx={{ pt: 1 }}>
           {encuestas.map(encuesta => encuesta.sujetos.map(sujeto => (
-            <Paper key={`${encuesta.id}:${sujeto.id}`} elevation={0} sx={{ ...CARD_SX, bgcolor: '#fff' }}>
+            <Paper key={`${encuesta.id}:${sujeto.id}`} elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)' }}>
               <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
-                <PersonOutlineIcon sx={{ color: '#64748b' }} />
+                <PersonOutlineIcon sx={{ color: 'var(--fg-subtle)' }} />
                 <Box>
-                  <Typography fontWeight={700} color="#0f172a">{sujeto.nombre}</Typography>
-                  <Typography variant="caption" color="#64748b">{encuesta.nombre}</Typography>
+                  <Typography fontWeight={600} color="var(--fg)">{sujeto.nombre}</Typography>
+                  <Typography variant="caption" color="var(--fg-subtle)">{encuesta.nombre}</Typography>
                 </Box>
               </Stack>
 
               <Stack spacing={2.25}>
                 {encuesta.preguntas.map(pregunta => (
                   <Box key={pregunta.id}>
-                    <Typography variant="caption" fontWeight={700} color="#64748b" sx={{ textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    <Typography variant="caption" fontWeight={600} color="var(--fg-subtle)">
                       {pregunta.categoria}
                     </Typography>
-                    <Typography variant="body2" color="#0f172a" sx={{ mb: 1 }}>{pregunta.texto}</Typography>
+                    <Typography variant="body2" color="var(--fg)" sx={{ mb: 1 }}>{pregunta.texto}</Typography>
                     <OpcionesPregunta
                       opciones={encuesta.opciones}
                       valor={valorElegido(estado, encuesta.id, sujeto.id, pregunta.id)}
@@ -117,7 +117,7 @@ const EncuestaDialog = ({ open, encuestas = [], contextoId, titulo, textoConfirm
       </DialogContent>
 
       <DialogActions sx={DIALOG_ACTIONS_SX}>
-        <Typography variant="body2" color="#64748b" sx={{ mr: 'auto' }}>
+        <Typography variant="body2" color="var(--fg-subtle)" sx={{ mr: 'auto' }}>
           {porContestar > 0 ? `Faltan ${porContestar} respuesta(s)` : 'Listo para guardar'}
         </Typography>
         <Button onClick={onCancel} disabled={guardando} color="inherit">Cancelar</Button>
@@ -127,7 +127,7 @@ const EncuestaDialog = ({ open, encuestas = [], contextoId, titulo, textoConfirm
           onClick={guardar}
           disabled={porContestar > 0 || guardando}
           startIcon={guardando ? <CircularProgress size={16} color="inherit" /> : null}
-          sx={{ bgcolor: '#0f172a', '&:hover': { bgcolor: '#334155' }, fontWeight: 700, textTransform: 'none' }}
+          sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' }, fontWeight: 600, textTransform: 'none' }}
         >
           {textoConfirmar}
         </Button>

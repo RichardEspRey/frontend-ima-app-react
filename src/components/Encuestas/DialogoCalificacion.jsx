@@ -3,7 +3,7 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Stack, Box, Chip, Alert,
   CircularProgress, Table, TableHead, TableBody, TableRow, TableCell, Grid,
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { ArrowBack as ArrowBackIcon } from '../ui/iconos';
 
 import RadarCalificacion from './RadarCalificacion';
 import CalificacionChip from './CalificacionChip';
@@ -60,7 +60,7 @@ const ListaDeEje = ({ eje }) => (
     </TableHead>
     <TableBody>
       {eje.valores.length === 0 ? (
-        <TableRow><TableCell colSpan={4} align="center" sx={{ color: '#94a3b8', py: 3 }}>Sin respuestas en esta categoría.</TableCell></TableRow>
+        <TableRow><TableCell colSpan={4} align="center" sx={{ color: 'var(--fg-subtle)', py: 3 }}>Sin respuestas en esta categoría.</TableCell></TableRow>
       ) : eje.valores.map(v => (
         <TableRow key={v.contexto_id} hover>
           <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{v.contexto ?? `#${v.contexto_id}`}</TableCell>
@@ -68,7 +68,7 @@ const ListaDeEje = ({ eje }) => (
           <TableCell>
             <Stack spacing={0.25}>
               {(v.desglose ?? []).map(d => (
-                <Typography key={d.encuesta} variant="caption" color="#475569" sx={{ whiteSpace: 'nowrap' }}>
+                <Typography key={d.encuesta} variant="caption" color="var(--fg-muted)" sx={{ whiteSpace: 'nowrap' }}>
                   {d.encuesta}: <b>{d.etiqueta}</b> ({formatoCalificacion(d.valor)})
                 </Typography>
               ))}
@@ -84,10 +84,10 @@ const ListaDeEje = ({ eje }) => (
 );
 
 const ListaIncompletas = ({ incompletas }) => (
-  <Box sx={{ ...CARD_SX, bgcolor: '#fff', p: 0, overflow: 'hidden' }}>
-    <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid #e2e8f0' }}>
-      <Typography variant="subtitle2" fontWeight={700} color="#0f172a">Viajes incompletos</Typography>
-      <Typography variant="caption" color="#64748b">Les falta una encuesta; no cuentan para la calificación hasta que tengan las dos.</Typography>
+  <Box sx={{ ...CARD_SX, bgcolor: 'var(--surface)', p: 0, overflow: 'hidden' }}>
+    <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid var(--line)' }}>
+      <Typography variant="subtitle2" fontWeight={600} color="var(--fg)">Viajes incompletos</Typography>
+      <Typography variant="caption" color="var(--fg-subtle)">Les falta una encuesta; no cuentan para la calificación hasta que tengan las dos.</Typography>
     </Box>
     <Box sx={{ overflowX: 'auto' }}>
       <Table size="small">
@@ -152,15 +152,15 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
       <DialogTitle sx={DIALOG_TITLE_SX}>
         <Typography sx={PAGE_OVERLINE_SX}>Calificación del operador</Typography>
         <Stack direction="row" alignItems="baseline" spacing={2} flexWrap="wrap">
-          <Typography variant="h6" fontWeight={800} color="#0f172a">{perfil?.sujeto || nombre}</Typography>
+          <Typography variant="h6" fontWeight={650} color="var(--fg)">{perfil?.sujeto || nombre}</Typography>
           {perfil?.calificacion !== null && perfil?.calificacion !== undefined && (
-            <Typography variant="h6" fontWeight={800} color="#0f172a" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-              {formatoCalificacion(perfil.calificacion)} <Typography component="span" color="#64748b">/ {perfil.base}</Typography>
+            <Typography variant="h6" fontWeight={650} color="var(--fg)" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+              {formatoCalificacion(perfil.calificacion)} <Typography component="span" color="var(--fg-subtle)">/ {perfil.base}</Typography>
             </Typography>
           )}
         </Stack>
         {perfil && (
-          <Typography variant="body2" color="#64748b">
+          <Typography variant="body2" color="var(--fg-subtle)">
             Promedio de sus últimos {perfil.evaluaciones.length} de {perfil.ventana} viajes con las dos encuestas (Antes + Después).
           </Typography>
         )}
@@ -177,16 +177,16 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
         {perfil && perfil.evaluaciones.length > 0 && (
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, md: 5 }}>
-              <Box sx={{ ...CARD_SX, bgcolor: '#fff' }}>
-                <Typography variant="subtitle2" fontWeight={700} color="#0f172a">Por categoría (1 a 5)</Typography>
-                <Typography variant="caption" color="#64748b">Toca una punta para ver las calificaciones que la forman.</Typography>
+              <Box sx={{ ...CARD_SX, bgcolor: 'var(--surface)' }}>
+                <Typography variant="subtitle2" fontWeight={600} color="var(--fg)">Por categoría (1 a 5)</Typography>
+                <Typography variant="caption" color="var(--fg-subtle)">Toca una punta para ver las calificaciones que la forman.</Typography>
                 <RadarCalificacion ejes={perfil.ejes} seleccionado={eje} onSeleccionar={setEje} />
               </Box>
             </Grid>
             <Grid size={{ xs: 12, md: 7 }}>
-              <Box sx={{ ...CARD_SX, bgcolor: '#fff', p: 0, overflow: 'hidden' }}>
-                <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 2, py: 1.5, borderBottom: '1px solid #e2e8f0' }}>
-                  <Typography variant="subtitle2" fontWeight={700} color="#0f172a">
+              <Box sx={{ ...CARD_SX, bgcolor: 'var(--surface)', p: 0, overflow: 'hidden' }}>
+                <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 2, py: 1.5, borderBottom: '1px solid var(--line)' }}>
+                  <Typography variant="subtitle2" fontWeight={600} color="var(--fg)">
                     {ejeElegido ? `${ejeElegido.categoria} · ${formatoCalificacion(ejeElegido.promedio)} (${etiquetaRadar(ejeElegido.promedio)})` : 'Evaluaciones que forman la calificación'}
                   </Typography>
                   {ejeElegido && (

@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper, Tabs, Tab, Dialog, DialogTitle, DialogContent, DialogActions, Alert } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import SettingsIcon from '@mui/icons-material/Settings';
-import ViewColumnIcon from '@mui/icons-material/ViewColumn'; 
+import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
 import Swal from 'sweetalert2';
 
 import DriverTable from '../components/DriverAdmin/DriverTable';
@@ -226,14 +224,14 @@ const DriverAdmin = () => {
   if (loading && drivers.length === 0) return <Box p={5} display="flex" justifyContent="center"><CircularProgress /></Box>;
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: '#f8fafc' }}>
+    <Box sx={{ p: 0 }}>
       <style>{`.swal2-container { z-index: 2000 !important; }`}</style>
 
       {/* HEADER Y BOTONERA */}
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} spacing={2}>
         <Box>
-            <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em">Gestión de Conductores</Typography>
-            <Typography variant="subtitle1" color="#64748b">Administración centralizada de perfiles y requisitos.</Typography>
+            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Gestión de Conductores</Typography>
+            <Typography variant="subtitle1" color="var(--fg-subtle)">Administración centralizada de perfiles y requisitos.</Typography>
         </Box>
         <Stack direction="row" spacing={2}>
             {isAdmin && (
@@ -246,13 +244,13 @@ const DriverAdmin = () => {
                     </Button>
                 </>
             )}
-            <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => openDriverEditor(null)} sx={{ bgcolor: '#0f172a', '&:hover': { bgcolor: '#334155' } }}>Alta Conductor</Button>
+            <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => openDriverEditor(null)} sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}>Alta Conductor</Button>
         </Stack>
       </Stack>
 
-      <Paper elevation={0} sx={{ mb: 3, border: '1px solid #e2e8f0', borderRadius: 3, overflow: 'hidden' }}>
+      <Paper elevation={0} sx={{ mb: 3, border: '1px solid var(--line)', borderRadius: 3, overflow: 'hidden' }}>
           {/* TABS */}
-          <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'white' }}>
+          <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'var(--surface)' }}>
               <Tabs value={tabValue} onChange={(e, val) => { setTabValue(val); setPage(0); }}>
                   <Tab label={`Activos (${activosCount})`} />
                   <Tab label={`Bajas (${bajasCount})`} />
@@ -288,7 +286,7 @@ const DriverAdmin = () => {
 
       {/* MODAL DE BAJAS A AGREGAR ANTES DE CERRAR EL BOX PRINCIPAL */}
       <Dialog open={openBajaModal} onClose={() => setOpenBajaModal(false)} maxWidth="sm" fullWidth>
-          <DialogTitle sx={{ fontWeight: 800, bgcolor: '#0f172a', color: 'white' }}>
+          <DialogTitle sx={{ fontWeight: 650, bgcolor: 'var(--sidebar)', color: 'white' }}>
               Dar de baja a conductor
           </DialogTitle>
           <DialogContent sx={{ mt: 2 }}>
@@ -297,9 +295,9 @@ const DriverAdmin = () => {
                   El conductor ya no aparecerá en la lista de activos.
               </Alert>
               
-              <Box mb={3} p={2} bgcolor="#f8fafc" borderRadius={2} border="1px solid #e2e8f0">
+              <Box mb={3} p={2} bgcolor="var(--surface-2)" borderRadius={2} border="1px solid var(--line)">
                   <Typography variant="body2" color="text.secondary">Conductor</Typography>
-                  <Typography variant="subtitle1" fontWeight={700}>{driverToBaja?.nombre}</Typography>
+                  <Typography variant="subtitle1" fontWeight={600}>{driverToBaja?.nombre}</Typography>
                   <Typography variant="caption" color="text.secondary">ID: {driverToBaja?.driver_id}</Typography>
               </Box>
 
@@ -318,7 +316,7 @@ const DriverAdmin = () => {
                   />
               </Stack>
           </DialogContent>
-          <DialogActions sx={{ p: 2, bgcolor: '#f8fafc', borderTop: '1px solid #e2e8f0' }}>
+          <DialogActions sx={{ p: 2, bgcolor: 'var(--surface-2)', borderTop: '1px solid var(--line)' }}>
               <Button onClick={() => setOpenBajaModal(false)} color="inherit">Cancelar</Button>
               <Button onClick={handleConfirmarBaja} variant="contained" color="error" disableElevation>Confirmar baja</Button>
           </DialogActions>

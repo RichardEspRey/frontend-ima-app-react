@@ -1,5 +1,5 @@
 import { Box, Typography, Grid, IconButton, TextField, InputLabel, Paper} from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
+import { Delete as DeleteIcon } from './ui/iconos';
 import ExpenseSelect from './ExpenseSelect';
 import { useMemo } from 'react';
 
@@ -24,7 +24,7 @@ const DetailRow = ({
         : null;
 
     return (
-        <Paper elevation={1} sx={{ p: 2, mb: 3, border: '1px solid #ccc' }}>
+        <Paper elevation={1} sx={{ p: 2, mb: 3, border: '1px solid var(--line-strong)' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="subtitle1" fontWeight={600}>
                     Detalle de Gasto {index + 1}
@@ -61,7 +61,7 @@ const DetailRow = ({
                 </Grid>
                 <Grid item xs={12} sm={2} sx={{ mb: 2 }}>
                     <InputLabel sx={{ fontWeight: 600, fontSize: '0.9rem' }}>Subtotal:</InputLabel>
-                    <Typography variant="body1" fontWeight={700}>${getSubtotal(detail.price, detail.quantity)}</Typography>
+                    <Typography variant="body1" fontWeight={600}>${getSubtotal(detail.price, detail.quantity)}</Typography>
                 </Grid>
                 
 

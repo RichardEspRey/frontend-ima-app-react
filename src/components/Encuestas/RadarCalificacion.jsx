@@ -24,18 +24,18 @@ const RadarCalificacion = ({ ejes = [], seleccionado = null, onSeleccionar }) =>
     <Box sx={{ width: '100%', maxWidth: TAMANO, mx: 'auto' }}>
       <svg viewBox={`0 0 ${TAMANO} ${TAMANO}`} width="100%" role="img" aria-label="Calificación por categoría">
         {NIVELES.filter(n => n > ESCALA_RADAR.min).map(nivel => (
-          <polygon key={nivel} points={anillo(nivel)} fill={nivel === ESCALA_RADAR.max ? '#f8fafc' : 'none'} stroke="#e2e8f0" strokeWidth={1} />
+          <polygon key={nivel} points={anillo(nivel)} fill={nivel === ESCALA_RADAR.max ? 'var(--fg-faint)' : 'none'} stroke="var(--fg-faint)" strokeWidth={1} />
         ))}
         {ejes.map((eje, i) => {
           const punta = verticeRadar(i, ejes.length, RADIO, CENTRO);
-          return <line key={eje.categoria_id} x1={CENTRO} y1={CENTRO} x2={punta.x} y2={punta.y} stroke="#e2e8f0" strokeWidth={1} />;
+          return <line key={eje.categoria_id} x1={CENTRO} y1={CENTRO} x2={punta.x} y2={punta.y} stroke="var(--fg-faint)" strokeWidth={1} />;
         })}
         {NIVELES.filter(n => n > ESCALA_RADAR.min).map(nivel => {
           const p = verticeRadar(0, ejes.length, ((nivel - ESCALA_RADAR.min) / (ESCALA_RADAR.max - ESCALA_RADAR.min)) * RADIO, CENTRO);
-          return <text key={nivel} x={p.x + 4} y={p.y + 3} fontSize={9} fill="#94a3b8">{nivel}</text>;
+          return <text key={nivel} x={p.x + 4} y={p.y + 3} fontSize={9} fill="var(--fg-subtle)">{nivel}</text>;
         })}
 
-        <polygon points={poligono} fill="rgba(15,23,42,0.12)" stroke="#0f172a" strokeWidth={2} strokeLinejoin="round" />
+        <polygon points={poligono} fill="rgba(15,23,42,0.12)" stroke="var(--fg)" strokeWidth={2} strokeLinejoin="round" />
 
         {puntos.map((p, i) => {
           const activo = seleccionado === p.categoria_id;
@@ -43,11 +43,11 @@ const RadarCalificacion = ({ ejes = [], seleccionado = null, onSeleccionar }) =>
           return (
             <g key={p.categoria_id} onClick={() => onSeleccionar?.(activo ? null : p.categoria_id)} style={{ cursor: 'pointer' }}>
               <circle cx={p.x} cy={p.y} r={16} fill="transparent" />
-              <circle cx={p.x} cy={p.y} r={activo ? 7 : 5} fill={activo ? '#2563eb' : '#0f172a'} stroke="#fff" strokeWidth={2} />
-              <text x={etiqueta.x} y={etiqueta.y - 4} textAnchor={anclaTexto(etiqueta.x)} fontSize={11} fontWeight={700} fill={activo ? '#2563eb' : '#334155'}>
+              <circle cx={p.x} cy={p.y} r={activo ? 7 : 5} fill={activo ? 'var(--blue-600)' : 'var(--fg)'} stroke="#fff" strokeWidth={2} />
+              <text x={etiqueta.x} y={etiqueta.y - 4} textAnchor={anclaTexto(etiqueta.x)} fontSize={11} fontWeight={600} fill={activo ? 'var(--blue-600)' : 'var(--fg-2)'}>
                 {p.categoria}
               </text>
-              <text x={etiqueta.x} y={etiqueta.y + 10} textAnchor={anclaTexto(etiqueta.x)} fontSize={11} fill={activo ? '#2563eb' : '#64748b'}>
+              <text x={etiqueta.x} y={etiqueta.y + 10} textAnchor={anclaTexto(etiqueta.x)} fontSize={11} fill={activo ? 'var(--blue-600)' : 'var(--fg-subtle)'}>
                 {formatoCalificacion(p.promedio)}
               </text>
             </g>

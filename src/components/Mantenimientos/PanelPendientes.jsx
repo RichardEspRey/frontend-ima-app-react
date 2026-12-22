@@ -5,10 +5,10 @@ import {
     IconButton, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography
 } from '@mui/material';
 import dayjs from 'dayjs';
-import AddIcon from '@mui/icons-material/Add';
-import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
-import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import {
+  Add as AddIcon, BuildOutlined as BuildOutlinedIcon, BlockOutlined as BlockOutlinedIcon,
+  EditOutlined as EditOutlinedIcon,
+} from '../ui/iconos';
 import Swal from 'sweetalert2';
 
 import BarraFiltros from './BarraFiltros';
@@ -193,15 +193,15 @@ const PanelPendientes = () => {
                 <ToggleButtonGroup
                     exclusive size="small" value={lado}
                     onChange={(_evento, valor) => { if (valor) { setLado(valor); setPagina(0); } }}
-                    sx={{ bgcolor: '#f1f5f9', borderRadius: 2.5, p: 0.5, gap: 0.5 }}
+                    sx={{ bgcolor: 'var(--surface-3)', borderRadius: 2.5, p: 0.5, gap: 0.5 }}
                 >
                     {LADOS.map(l => (
                         <ToggleButton
                             key={l.id} value={l.id}
                             sx={{
                                 border: 'none', borderRadius: '8px !important', px: 3, py: 0.75,
-                                fontWeight: 600, textTransform: 'none', color: '#64748b',
-                                '&.Mui-selected': { bgcolor: '#0f172a', color: 'white', '&:hover': { bgcolor: '#1e293b' } },
+                                fontWeight: 600, textTransform: 'none', color: 'var(--fg-subtle)',
+                                '&.Mui-selected': { bgcolor: 'var(--accion)', color: 'white', '&:hover': { bgcolor: 'var(--accion-hover)' } },
                             }}
                         >
                             {l.etiqueta}
@@ -258,7 +258,7 @@ const PanelPendientes = () => {
 
                         {!cargando && unidades.length === 0 && !error && (
                             <TableRow>
-                                <TableCell colSpan={3} align="center" sx={{ py: 6, color: '#64748b' }}>
+                                <TableCell colSpan={3} align="center" sx={{ py: 6, color: 'var(--fg-subtle)' }}>
                                     {hayFiltros
                                         ? 'Ninguna reparación coincide con los filtros.'
                                         : `No hay reparaciones pendientes de ${lado === UNIDAD.CAJA ? 'cajas' : 'camiones'}.`}
@@ -274,8 +274,8 @@ const PanelPendientes = () => {
                             return (
                                 <TableRow key={unidad.clave} hover>
                                     <TableCell sx={{ verticalAlign: 'top' }}>
-                                        <Typography fontWeight={800} color="#0f172a">{unidad.etiqueta}</Typography>
-                                        <Typography variant="caption" color="#64748b">
+                                        <Typography fontWeight={650} color="var(--fg)">{unidad.etiqueta}</Typography>
+                                        <Typography variant="caption" color="var(--fg-subtle)">
                                             {vigentes} pendiente{vigentes === 1 ? '' : 's'}
                                         </Typography>
                                     </TableCell>
@@ -290,7 +290,7 @@ const PanelPendientes = () => {
                                                     onChange={() => alternarUnidad(unidad, !todas)}
                                                 />
                                             }
-                                            label={<Typography variant="caption" fontWeight={700} color="#475569">Seleccionar todo</Typography>}
+                                            label={<Typography variant="caption" fontWeight={600} color="var(--fg-muted)">Seleccionar todo</Typography>}
                                         />
 
                                         {unidad.reparaciones.map((reparacion, indice) => (
@@ -304,27 +304,27 @@ const PanelPendientes = () => {
                                                 <Box sx={{ pt: 0.4 }}>
                                                     <Typography
                                                         variant="body2" component="span"
-                                                        color={esDescartada(reparacion) ? '#94a3b8' : '#334155'}
+                                                        color={esDescartada(reparacion) ? 'var(--fg-subtle)' : 'var(--fg-2)'}
                                                         sx={esDescartada(reparacion) ? { textDecoration: 'line-through' } : undefined}
                                                     >
                                                         {indice + 1}. {reparacion.descripcion}
                                                     </Typography>
                                                     {esDescartada(reparacion) && (
-                                                        <Chip size="small" label={ETIQUETA_ESTATUS[ESTATUS_PUNTO.DESCARTADO]} sx={{ ml: 1, height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: '#fef2f2', color: '#b91c1c' }} />
+                                                        <Chip size="small" label={ETIQUETA_ESTATUS[ESTATUS_PUNTO.DESCARTADO]} sx={{ ml: 1, height: 18, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--red-50)', color: 'var(--red-700)' }} />
                                                     )}
                                                     {reparacion.categoria && (
-                                                        <Chip size="small" label={reparacion.categoria} sx={{ ml: 1, height: 18, fontSize: '0.65rem', bgcolor: '#f1f5f9', color: '#475569' }} />
+                                                        <Chip size="small" label={reparacion.categoria} sx={{ ml: 1, height: 18, fontSize: '0.72rem', bgcolor: 'var(--surface-3)', color: 'var(--fg-muted)' }} />
                                                     )}
                                                     {reparacion.origen === 'manual' && (
-                                                        <Chip size="small" label="a mano" sx={{ ml: 0.5, height: 18, fontSize: '0.65rem', bgcolor: '#eff6ff', color: '#1d4ed8' }} />
+                                                        <Chip size="small" label="a mano" sx={{ ml: 0.5, height: 18, fontSize: '0.72rem', bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' }} />
                                                     )}
                                                     {(reparacion.nomenclatura || reparacion.trip_number) && (
-                                                        <Typography variant="caption" color="#94a3b8" sx={{ ml: 1 }}>
+                                                        <Typography variant="caption" color="var(--fg-subtle)" sx={{ ml: 1 }}>
                                                             viaje {reparacion.nomenclatura || reparacion.trip_number}
                                                         </Typography>
                                                     )}
                                                     <Stack direction="row" alignItems="center" spacing={0.5}>
-                                                        <Typography variant="caption" color="#64748b">
+                                                        <Typography variant="caption" color="var(--fg-subtle)">
                                                             {reparacion.operador || 'Sin operador'}
                                                             {' · enviado '}
                                                             {reparacion.fecha_reporte ? dayjs(reparacion.fecha_reporte).format('DD/MM/YY') : 'sin fecha'}
@@ -332,7 +332,7 @@ const PanelPendientes = () => {
                                                         {!esDescartada(reparacion) && (
                                                             <Tooltip title="Editar operador y fecha de enviado">
                                                                 <IconButton size="small" sx={{ p: 0.25 }} onClick={() => setEnEdicion(reparacion)}>
-                                                                    <EditOutlinedIcon sx={{ fontSize: 14, color: '#94a3b8' }} />
+                                                                    <EditOutlinedIcon sx={{ fontSize: 14, color: 'var(--fg-subtle)' }} />
                                                                 </IconButton>
                                                             </Tooltip>
                                                         )}
@@ -353,7 +353,7 @@ const PanelPendientes = () => {
                                                     etiquetaUnidad: unidad.etiqueta,
                                                     pendientes: seleccion,
                                                 })}
-                                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                                sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                                             >
                                                 Realizar orden ({seleccion.length})
                                             </Button>
@@ -361,7 +361,7 @@ const PanelPendientes = () => {
                                                 variant="outlined" size="small" color="error" startIcon={<BlockOutlinedIcon />}
                                                 disabled={seleccion.length === 0}
                                                 onClick={() => descartar(unidad)}
-                                                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
+                                                sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                                             >
                                                 Descartar
                                             </Button>

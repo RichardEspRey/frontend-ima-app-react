@@ -8,13 +8,11 @@ import {
 } from '@mui/material';
 
 // Íconos
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import AddCircleIcon from '@mui/icons-material/AddCircle';
-import PersonIcon from '@mui/icons-material/Person';
-import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import {
+  ArrowBack as ArrowBackIcon, AddCircle as AddCircleIcon, Person as PersonIcon,
+  AdminPanelSettings as AdminPanelSettingsIcon, CloudUpload as CloudUploadIcon,
+  InsertDriveFile as InsertDriveFileIcon, EditOutlined as EditOutlinedIcon,
+} from '../../components/ui/iconos';
 import { ResumenRegistro } from '../../components/EditorRegistro';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX, HEADER_CELL_SX,
@@ -42,7 +40,7 @@ const money = (v) =>
 
 const formatCellData = (val) => {
     if (val === null || val === undefined || val === '' || val === '0' || val === '0.00' || val === 0) {
-        return <span style={{ color: '#ccc' }}>—</span>;
+        return <span style={{ color: 'var(--fg-faint)' }}>—</span>;
     }
     return val;
 };
@@ -208,10 +206,10 @@ const DieselDetalle = () => {
           <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
               <Box>
                 <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Gastos · Diesel</Typography>
-                <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                     Diesel Detail
                 </Typography>
-                <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                     Cargas de combustible del viaje #{registros[0]?.trip_number || tripId}.
                 </Typography>
               </Box>
@@ -256,12 +254,12 @@ const DieselDetalle = () => {
                 {registros.length === 0 ? (
                     <TableRow>
                         <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
-                            <Typography color="#94a3b8" variant="body2">No hay registros para este viaje.</Typography>
+                            <Typography color="var(--fg-subtle)" variant="body2">No hay registros para este viaje.</Typography>
                         </TableCell>
                     </TableRow>
                 ) : (
                     registros.map((row, idx) => (
-                    <TableRow key={row.id} hover sx={{ bgcolor: row.is_manual ? '#fffdf5' : 'inherit' }}>
+                    <TableRow key={row.id} hover sx={{ bgcolor: row.is_manual ? 'var(--surface-2)' : 'inherit' }}>
                         <TableCell sx={CELL_MUTED_SX}>{idx + 1}</TableCell>
                         <TableCell>
                             {row.is_manual ? (
@@ -274,11 +272,11 @@ const DieselDetalle = () => {
                         <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
                         <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{row.odometro} mi</TableCell>
                         <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{row.galones} gal</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                        <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                             {money(row.monto)}
                         </TableCell>
                         <TableCell>
-                            <Typography variant="body2" fontWeight={row.is_manual ? 400 : 600} color={row.is_manual ? '#64748b' : '#334155'}>
+                            <Typography variant="body2" fontWeight={row.is_manual ? 400 : 600} color={row.is_manual ? 'var(--fg-subtle)' : 'var(--fg-2)'}>
                                 {row.nombre || '—'}
                             </Typography>
                         </TableCell>
@@ -314,7 +312,7 @@ const DieselDetalle = () => {
           <Dialog open={openAddModal} onClose={handleCloseModal} maxWidth="md" fullWidth scroll="paper" PaperProps={{ sx: DIALOG_PAPER_SX }}>
               <DialogTitle sx={DIALOG_TITLE_SX}>
                   <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, display: 'block' }}>Gastos · Diesel</Typography>
-                  <Typography variant="h6" component="span" fontWeight={800} color="#0f172a">
+                  <Typography variant="h6" component="span" fontWeight={650} color="var(--fg)">
                       Nuevo Registro Manual (A destiempo)
                   </Typography>
               </DialogTitle>
@@ -323,7 +321,7 @@ const DieselDetalle = () => {
                       <Grid size={{ xs: 12, md: 6 }}>
                           <Paper elevation={0} sx={{ ...CARD_SX, height: '100%' }}>
                               <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos del Ticket</Typography>
-                              <Typography variant="body2" color="#64748b" sx={{ mt: 0.5, mb: 2.5 }}>
+                              <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5, mb: 2.5 }}>
                                   Este registro se marcará como insertado manualmente por tu usuario.
                               </Typography>
                               <Grid container spacing={2}>
@@ -358,15 +356,15 @@ const DieselDetalle = () => {
                               <Box sx={{
                                   mt: 1.5,
                                   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                                  width: '100%', border: '2px dashed #cbd5e1', bgcolor: '#f8fafc',
+                                  width: '100%', border: '2px dashed var(--line-strong)', bgcolor: 'var(--surface-2)',
                                   py: 4, px: 2, textAlign: 'center', borderRadius: 2,
-                                  cursor: 'pointer', transition: '0.2s', '&:hover': { bgcolor: '#f1f5f9', borderColor: '#94a3b8' }
+                                  cursor: 'pointer', transition: '0.2s', '&:hover': { bgcolor: 'var(--surface-3)', borderColor: 'var(--line-strong)' }
                               }} component="label">
-                                  <CloudUploadIcon sx={{ fontSize: 36, color: '#64748b', mb: 1 }} />
-                                  <Typography variant="body2" fontWeight={700} color="#0f172a">
+                                  <CloudUploadIcon sx={{ fontSize: 36, color: 'var(--fg-subtle)', mb: 1 }} />
+                                  <Typography variant="body2" fontWeight={600} color="var(--fg)">
                                       Seleccionar Tickets (PDF/IMG)
                                   </Typography>
-                                  <Typography variant="caption" color="#94a3b8" sx={{ display: 'block', mt: 0.5 }}>
+                                  <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mt: 0.5 }}>
                                       Puedes subir múltiples archivos
                                   </Typography>
                                   <input type="file" hidden multiple accept=".pdf,.jpg,.jpeg,.png" onChange={handleManualFileChange} />
@@ -374,7 +372,7 @@ const DieselDetalle = () => {
 
                               {manualFiles.length > 0 && (
                                   <Box sx={{ mt: 3 }}>
-                                      <Typography variant="caption" fontWeight={600} color="#64748b" sx={{ display: 'block', mb: 1 }}>
+                                      <Typography variant="caption" fontWeight={600} color="var(--fg-subtle)" sx={{ display: 'block', mb: 1 }}>
                                           Archivos adjuntos ({manualFiles.length}):
                                       </Typography>
                                       <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>

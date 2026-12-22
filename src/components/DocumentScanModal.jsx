@@ -4,8 +4,7 @@ import {
     Stack, TextField, Checkbox, Autocomplete, LinearProgress, Alert,
     Accordion, AccordionSummary, AccordionDetails,
 } from '@mui/material';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { CloudUpload as CloudUploadIcon, ExpandMore as ExpandMoreIcon } from './ui/iconos';
 import { readLoadDocument } from '../utils/documentOcr';
 
 const STOP_WORDS = new Set(['inc', 'llc', 'co', 'corp', 'corporation', 'company', 'the', 'de', 'sa', 'cv', 'ltd']);

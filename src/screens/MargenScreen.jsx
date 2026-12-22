@@ -4,10 +4,10 @@ import {
   TablePagination, TextField, Box, Typography, CircularProgress, Stack, Button,
   Tabs, Tab, Collapse, TableSortLabel, Autocomplete, Switch, FormControlLabel, Tooltip
 } from '@mui/material';
-import InsertChartOutlinedIcon from '@mui/icons-material/InsertChartOutlined';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import FilterAltOffOutlinedIcon from '@mui/icons-material/FilterAltOffOutlined';
+import {
+  InsertChartOutlined as InsertChartOutlinedIcon, ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon,
+  FilterAltOffOutlined as FilterAltOffOutlinedIcon,
+} from '../components/ui/iconos';
 import Swal from 'sweetalert2';
 
 import { MargenRow } from '../components/MargenRow';
@@ -170,7 +170,7 @@ const MargenScreen = () => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 1 }}>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 1 }}>
         Reporte de Margen de Utilidad
       </Typography>
 
@@ -233,14 +233,14 @@ const MargenScreen = () => {
           startIcon={<InsertChartOutlinedIcon />}
           endIcon={showCharts ? <ExpandLessIcon /> : <ExpandMoreIcon />}
           onClick={() => setShowCharts(p => !p)}
-          sx={{ bgcolor: 'white', borderColor: '#cbd5e1', color: '#334155', fontWeight: 600, textTransform: 'none' }}
+          sx={{ bgcolor: 'var(--surface)', borderColor: 'var(--line-strong)', color: 'var(--fg-2)', fontWeight: 600, textTransform: 'none' }}
         >
           Gráficas de Margen
         </Button>
       </Stack>
 
       <Collapse in={showCharts}>
-        <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid #e2e8f0', mb: 3 }} elevation={0}>
+        <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid var(--line)', mb: 3 }} elevation={0}>
           <MargenCharts trips={calculatedTrips} loading={loading} />
         </Paper>
       </Collapse>
@@ -258,7 +258,7 @@ const MargenScreen = () => {
                 {encabezadoMonto('diesel', 'Costo Diesel')}
                 {encabezadoMonto('driver_pay', 'Pago Driver')}
                 <TableCell sx={{ fontWeight: 600, textAlign: 'center' }}>Estatus</TableCell>
-                {encabezadoMonto('totalMargin', 'Margen Total (USD)', { fontWeight: 700, bgcolor: '#f0f0f0' })}
+                {encabezadoMonto('totalMargin', 'Margen Total (USD)', { fontWeight: 600, bgcolor: 'var(--surface-3)' })}
               </TableRow>
             </TableHead>
 

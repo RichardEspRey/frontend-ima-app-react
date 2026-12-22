@@ -3,10 +3,10 @@ import {
   Box, Typography, Stack, Tabs, Tab, Table, TableHead, TableRow, TableCell, TableBody, TableContainer,
   TablePagination, Button, Chip, Autocomplete, TextField, IconButton, Collapse, CircularProgress, Alert, Tooltip,
 } from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
-import RefreshIcon from '@mui/icons-material/Refresh';
+import {
+  KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
+  RateReviewOutlined as RateReviewOutlinedIcon, Refresh as RefreshIcon,
+} from '../components/ui/iconos';
 import Swal from 'sweetalert2';
 
 import EncuestaDialog from '../components/Encuestas/EncuestaDialog';
@@ -30,7 +30,7 @@ const ChipEstatus = ({ estatus }) => (
 
 const Vacio = ({ colSpan, texto }) => (
   <TableRow>
-    <TableCell colSpan={colSpan} align="center" sx={{ py: 5, color: '#94a3b8' }}>{texto}</TableCell>
+    <TableCell colSpan={colSpan} align="center" sx={{ py: 5, color: 'var(--fg-subtle)' }}>{texto}</TableCell>
   </TableRow>
 );
 
@@ -71,10 +71,10 @@ const Pendientes = ({ catalogo, onRespondida }) => {
           sx={{ width: 240 }}
         />
         <Button variant="outlined" startIcon={<RefreshIcon />} onClick={cargar} sx={GHOST_BTN_SX}>Actualizar</Button>
-        <Typography variant="body2" color="#64748b">{visibles.length} pendiente(s)</Typography>
+        <Typography variant="body2" color="var(--fg-subtle)">{visibles.length} pendiente(s)</Typography>
       </Stack>
 
-      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: '#fff', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -102,12 +102,12 @@ const Pendientes = ({ catalogo, onRespondida }) => {
                   {f.puede_responder ? (
                     <Button size="small" variant="contained" disableElevation startIcon={<RateReviewOutlinedIcon />}
                       onClick={() => setRespondiendo(f)}
-                      sx={{ bgcolor: '#0f172a', '&:hover': { bgcolor: '#334155' }, textTransform: 'none', fontWeight: 700 }}>
+                      sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' }, textTransform: 'none', fontWeight: 600 }}>
                       Responder
                     </Button>
                   ) : (
                     <Tooltip title="Pídele a alguien con permiso para responder esta encuesta, o que te lo den en el Gestor de accesos.">
-                      <Typography variant="caption" color="#94a3b8">Sin permiso para responder</Typography>
+                      <Typography variant="caption" color="var(--fg-subtle)">Sin permiso para responder</Typography>
                     </Tooltip>
                   )}
                 </TableCell>
@@ -181,14 +181,14 @@ const FilaRespondida = ({ fila }) => {
                 <Stack spacing={1}>
                   {valores.map(v => (
                     <Stack key={v.pregunta_id} direction="row" spacing={2} alignItems="baseline">
-                      <Typography variant="caption" fontWeight={700} color="#64748b" sx={{ minWidth: 140, textTransform: 'uppercase' }}>{v.categoria}</Typography>
-                      <Typography variant="body2" color="#334155" sx={{ flex: 1 }}>{v.texto}</Typography>
-                      <Typography variant="body2" fontWeight={700} color="#0f172a" sx={{ whiteSpace: 'nowrap' }}>{v.etiqueta} ({v.valor})</Typography>
-                      <Typography variant="caption" color="#64748b" sx={{ whiteSpace: 'nowrap', minWidth: 70, textAlign: 'right' }}>{formatoCalificacion(v.obtenidos)} / {formatoCalificacion(v.posibles)} pts</Typography>
+                      <Typography variant="caption" fontWeight={600} color="var(--fg-subtle)" sx={{ minWidth: 140 }}>{v.categoria}</Typography>
+                      <Typography variant="body2" color="var(--fg-2)" sx={{ flex: 1 }}>{v.texto}</Typography>
+                      <Typography variant="body2" fontWeight={600} color="var(--fg)" sx={{ whiteSpace: 'nowrap' }}>{v.etiqueta} ({v.valor})</Typography>
+                      <Typography variant="caption" color="var(--fg-subtle)" sx={{ whiteSpace: 'nowrap', minWidth: 70, textAlign: 'right' }}>{formatoCalificacion(v.obtenidos)} / {formatoCalificacion(v.posibles)} pts</Typography>
                     </Stack>
                   ))}
                   {fila.comentario && (
-                    <Typography variant="body2" color="#475569" sx={{ pt: 1, fontStyle: 'italic' }}>«{fila.comentario}»</Typography>
+                    <Typography variant="body2" color="var(--fg-muted)" sx={{ pt: 1, fontStyle: 'italic' }}>«{fila.comentario}»</Typography>
                   )}
                 </Stack>
               )}
@@ -235,7 +235,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
         />
       </Stack>
 
-      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: '#fff', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -278,7 +278,7 @@ const Conductores = ({ conductores, cargando }) => {
 
   return (
     <>
-      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: '#fff' }}>
+      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)' }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -335,8 +335,8 @@ const Encuestas = () => {
     <Box sx={PAGE_SHELL_SX}>
       <Box sx={{ mb: 3 }}>
         <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Viajes · Encuestas</Typography>
-        <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Encuestas</Typography>
-        <Typography variant="body2" color="#64748b">Calificación de los operadores antes y después de cada viaje.</Typography>
+        <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Encuestas</Typography>
+        <Typography variant="body2" color="var(--fg-subtle)">Calificación de los operadores antes y después de cada viaje.</Typography>
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

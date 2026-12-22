@@ -5,9 +5,7 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip,
   CircularProgress, Stack, InputAdornment
 } from "@mui/material";
-import DeleteIcon from '@mui/icons-material/Delete';
-import SaveIcon from '@mui/icons-material/Save';
-import AddCircleIcon from '@mui/icons-material/AddCircle';
+import { Delete as DeleteIcon, Save as SaveIcon, AddCircle as AddCircleIcon } from '../components/ui/iconos';
 import Swal from "sweetalert2";
 import { useNavigate } from "react-router-dom";
 import Select from "react-select";
@@ -162,7 +160,7 @@ export default function ServiceOrderScreen() {
         <Container maxWidth="xl" sx={{ py: 4 }}>
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
-                    <Typography variant="h4" fontWeight={700} color="text.primary">Nueva Orden de Servicio</Typography>
+                    <Typography variant="h4" fontWeight={600} color="text.primary">Nueva Orden de Servicio</Typography>
                     <Typography variant="body2" color="text.secondary">Registro inicial de mantenimiento</Typography>
                 </Box>
                 <Button variant="outlined" color="inherit" onClick={() => navigate('/admin-service-order')}>
@@ -265,7 +263,7 @@ export default function ServiceOrderScreen() {
                         />
 
                         {usarItems && (
-                            <Box sx={{ mt: 2, p: 2, bgcolor: '#f5f5f5', borderRadius: 2 }}>
+                            <Box sx={{ mt: 2, p: 2, bgcolor: 'var(--surface-3)', borderRadius: 2 }}>
                                 <Grid container spacing={2} alignItems="flex-end">
                                     <Grid item xs={12} md={6}>
                                         <Typography variant="caption">Artículo</Typography>
@@ -294,7 +292,7 @@ export default function ServiceOrderScreen() {
                                     <TableContainer component={Paper} sx={{ mt: 2 }} variant="outlined">
                                         <Table size="small">
                                             <TableHead>
-                                                <TableRow sx={{ bgcolor: '#eee' }}>
+                                                <TableRow sx={{ bgcolor: 'var(--surface-4)' }}>
                                                     <TableCell>Desc</TableCell>
                                                     <TableCell>Tipo</TableCell>
                                                     <TableCell align="right">Cant</TableCell>
@@ -339,7 +337,7 @@ export default function ServiceOrderScreen() {
 
                 <Grid item xs={12} lg={4}>
                     <Paper sx={{ p: 3, borderRadius: 2, position: 'sticky', top: 20 }} elevation={4}>
-                        <Typography variant="h6" fontWeight={700} gutterBottom>Detalle de Orden</Typography>
+                        <Typography variant="h6" fontWeight={600} gutterBottom>Detalle de Orden</Typography>
                         <Divider sx={{ mb: 2 }} />
 
                         <Box sx={{ maxHeight: '60vh', overflowY: 'auto', pr: 1 }}>
@@ -350,7 +348,7 @@ export default function ServiceOrderScreen() {
                             ) : (
                                 <Stack spacing={2}>
                                     {services.map((s, idx) => (
-                                        <Paper key={s.id} variant="outlined" sx={{ p: 2, position: 'relative', bgcolor: '#fafafa' }}>
+                                        <Paper key={s.id} variant="outlined" sx={{ p: 2, position: 'relative', bgcolor: 'var(--surface-2)' }}>
                                             <IconButton 
                                                 size="small" 
                                                 color="error" 
@@ -360,7 +358,7 @@ export default function ServiceOrderScreen() {
                                                 <DeleteIcon fontSize="small" />
                                             </IconButton>
                                             
-                                            <Typography variant="subtitle2" fontWeight={700}>Servicio #{idx + 1}</Typography>
+                                            <Typography variant="subtitle2" fontWeight={600}>Servicio #{idx + 1}</Typography>
                                             <Typography variant="body2" sx={{ mt: 0.5 }}>
                                                 {s.tipo_mantenimiento} — <b>{s.origen_servicio}</b>
                                             </Typography>
@@ -374,7 +372,7 @@ export default function ServiceOrderScreen() {
                                             </Stack>
                                             
                                             {s.items.length > 0 && (
-                                                <Box mt={1} pt={1} borderTop="1px dashed #ccc">
+                                                <Box mt={1} pt={1} borderTop="1px dashed var(--line-strong)">
                                                     <Typography variant="caption" color="text.secondary">
                                                         {s.items.length} Refacciones/Consumibles
                                                     </Typography>
@@ -386,10 +384,10 @@ export default function ServiceOrderScreen() {
                             )}
                         </Box>
 
-                        <Box sx={{ mt: 3, pt: 2, borderTop: '2px solid #eee' }}>
+                        <Box sx={{ mt: 3, pt: 2, borderTop: '2px solid var(--line)' }}>
                             <Stack direction="row" justifyContent="space-between" alignItems="center">
                                 <Typography variant="h6">Total General:</Typography>
-                                <Typography variant="h4" fontWeight={800} color="primary.main">
+                                <Typography variant="h4" fontWeight={650} color="primary.main">
                                     {money(totalGeneral)}
                                 </Typography>
                             </Stack>
@@ -399,7 +397,7 @@ export default function ServiceOrderScreen() {
                             fullWidth 
                             variant="contained" 
                             size="large"
-                            sx={{ mt: 3, py: 1.5, fontSize: '1.1rem', fontWeight: 700 }}
+                            sx={{ mt: 3, py: 1.5, fontSize: '1.1rem', fontWeight: 600 }}
                             disabled={saving || services.length === 0}
                             onClick={enviarOrden}
                             startIcon={saving ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />}

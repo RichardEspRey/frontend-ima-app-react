@@ -43,7 +43,7 @@ export const useAuthStore = create(
               icon: "warning",
               title: "Cuenta dada de baja",
               text: MENSAJE_CUENTA_DADA_DE_BAJA,
-              confirmButtonColor: "#0f172a",
+              confirmButtonColor: "var(--accion)",
             });
             return;
           }

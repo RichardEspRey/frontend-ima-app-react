@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react';
 import {
   Avatar, Box, Button, Chip, CircularProgress, IconButton, Paper, Stack, Tooltip, Typography,
 } from '@mui/material';
-import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import LogoutIcon from '@mui/icons-material/Logout';
-import ComputerOutlinedIcon from '@mui/icons-material/ComputerOutlined';
+import {
+  BadgeOutlined as BadgeOutlinedIcon, VisibilityOutlined as VisibilityOutlinedIcon,
+  VisibilityOffOutlined as VisibilityOffOutlinedIcon, ContentCopy as ContentCopyIcon, Logout as LogoutIcon,
+  ComputerOutlined as ComputerOutlinedIcon,
+} from '../components/ui/iconos';
 import { toast } from 'react-toastify';
 import { version } from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
@@ -34,8 +33,8 @@ const Tarjeta = ({ icono, tinte, color, titulo, subtitulo, accion, children }) =
     <Stack direction="row" spacing={1.5} alignItems="center">
       <Box sx={{ ...ICONO_SX, bgcolor: tinte, color }}>{icono}</Box>
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Typography fontWeight={800} color="#0f172a">{titulo}</Typography>
-        {subtitulo && <Typography variant="caption" color="#64748b">{subtitulo}</Typography>}
+        <Typography fontWeight={650} color="var(--fg)">{titulo}</Typography>
+        {subtitulo && <Typography variant="caption" color="var(--fg-subtle)">{subtitulo}</Typography>}
       </Box>
       {accion}
     </Stack>
@@ -45,8 +44,8 @@ const Tarjeta = ({ icono, tinte, color, titulo, subtitulo, accion, children }) =
 
 const Dato = ({ etiqueta, valor }) => (
   <Box>
-    <Typography sx={{ ...SECTION_LABEL_SX, textTransform: 'uppercase' }}>{etiqueta}</Typography>
-    <Typography variant="body2" fontWeight={700} color="#0f172a" sx={{ mt: 0.25 }}>{valor}</Typography>
+    <Typography sx={{ ...SECTION_LABEL_SX }}>{etiqueta}</Typography>
+    <Typography variant="body2" fontWeight={600} color="var(--fg)" sx={{ mt: 0.25 }}>{valor}</Typography>
   </Box>
 );
 
@@ -56,19 +55,19 @@ const Renglon = ({ etiqueta, children, ayuda }) => (
   <Box
     sx={{
       display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '180px minmax(0, 1fr)' }, gap: { xs: 0.25, sm: 2 },
-      alignItems: 'center', py: 1.5, borderTop: '1px solid #f1f5f9', '&:first-of-type': { borderTop: 'none' },
+      alignItems: 'center', py: 1.5, borderTop: '1px solid var(--line)', '&:first-of-type': { borderTop: 'none' },
     }}
   >
-    <Typography sx={{ ...SECTION_LABEL_SX, textTransform: 'uppercase' }}>{etiqueta}</Typography>
+    <Typography sx={{ ...SECTION_LABEL_SX }}>{etiqueta}</Typography>
     <Box sx={{ minWidth: 0 }}>
       {children}
-      {ayuda && <Typography variant="caption" color="#94a3b8" sx={{ display: 'block' }}>{ayuda}</Typography>}
+      {ayuda && <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block' }}>{ayuda}</Typography>}
     </Box>
   </Box>
 );
 
 const Valor = ({ children, vacio }) => (
-  <Typography variant="body2" fontWeight={vacio ? 500 : 700} color={vacio ? '#94a3b8' : '#0f172a'} sx={{ wordBreak: 'break-word' }}>
+  <Typography variant="body2" fontWeight={vacio ? 500 : 700} color={vacio ? 'var(--fg-subtle)' : 'var(--fg)'} sx={{ wordBreak: 'break-word' }}>
     {children}
   </Typography>
 );
@@ -89,7 +88,7 @@ const Contrasena = ({ valor }) => {
   return (
     <Stack direction="row" alignItems="center" spacing={0.5}>
       <Typography
-        variant="body2" fontWeight={700} color="#0f172a"
+        variant="body2" fontWeight={600} color="var(--fg)"
         sx={{ fontFamily: visible ? 'inherit' : 'monospace', letterSpacing: visible ? 0 : '0.15em', wordBreak: 'break-all' }}
       >
         {visible ? valor : '•'.repeat(Math.min(Math.max(valor.length, 8), 16))}
@@ -133,8 +132,8 @@ const DatosCuenta = ({ user, rol }) => {
   return (
     <Tarjeta
       icono={<BadgeOutlinedIcon fontSize="small" />}
-      tinte="#eef2ff"
-      color="#4338ca"
+      tinte="var(--indigo-50)"
+      color="var(--indigo-700)"
       titulo="Datos de la cuenta"
       subtitulo="El correo y la fecha de entrada los captura quien administra el Gestor de accesos"
     >
@@ -145,7 +144,7 @@ const DatosCuenta = ({ user, rol }) => {
           <Renglon etiqueta="Nombre"><Valor>{perfil.name || user?.name || 'Sin nombre'}</Valor></Renglon>
           <Renglon etiqueta="Correo de la empresa">
             {correo ? (
-              <Typography component="a" href={`mailto:${correo}`} variant="body2" fontWeight={700} sx={{ color: '#1d4ed8', textDecoration: 'none', wordBreak: 'break-all', '&:hover': { textDecoration: 'underline' } }}>
+              <Typography component="a" href={`mailto:${correo}`} variant="body2" fontWeight={600} sx={{ color: 'var(--blue-700)', textDecoration: 'none', wordBreak: 'break-all', '&:hover': { textDecoration: 'underline' } }}>
                 {correo}
               </Typography>
             ) : <Valor vacio>{SIN_CAPTURAR}</Valor>}
@@ -157,7 +156,7 @@ const DatosCuenta = ({ user, rol }) => {
           <Renglon etiqueta="Usuario"><Valor>{perfil.user || user?.username || '—'}</Valor></Renglon>
           <Renglon etiqueta="Rol"><Valor>{rol}</Valor></Renglon>
           {error && (
-            <Typography variant="caption" color="#b45309" sx={{ display: 'block', mt: 1 }}>{error}</Typography>
+            <Typography variant="caption" color="var(--amber-700)" sx={{ display: 'block', mt: 1 }}>{error}</Typography>
           )}
         </Box>
       )}
@@ -171,8 +170,8 @@ const Aplicacion = () => {
   return (
     <Tarjeta
       icono={<ComputerOutlinedIcon fontSize="small" />}
-      tinte="#f1f5f9"
-      color="#334155"
+      tinte="var(--surface-3)"
+      color="var(--fg-2)"
       titulo="Aplicación"
       subtitulo="Lo que tiene instalado esta computadora"
     >
@@ -212,16 +211,16 @@ const Perfil = () => {
         elevation={0}
         sx={{
           mt: 1, mb: 3, p: { xs: 2.5, md: 3.5 }, borderRadius: 3, color: '#fff',
-          background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
+          background: 'linear-gradient(135deg, var(--accion-hover) 0%, var(--accion) 100%)',
           display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2.5,
           flexDirection: { xs: 'column', sm: 'row' },
         }}
       >
-        <Avatar sx={{ width: 72, height: 72, fontSize: '1.6rem', fontWeight: 800, bgcolor: '#fff', color: '#0f172a' }}>
+        <Avatar sx={{ width: 72, height: 72, fontSize: '1.6rem', fontWeight: 650, bgcolor: 'var(--surface)', color: 'var(--fg)' }}>
           {iniciales(user?.name)}
         </Avatar>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography variant="h4" fontWeight={800} letterSpacing="-0.02em" sx={{ lineHeight: 1.15 }}>
+          <Typography variant="h4" fontWeight={650} letterSpacing="-0.02em" sx={{ lineHeight: 1.15 }}>
             {user?.name || 'Sin nombre'}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
@@ -234,8 +233,8 @@ const Perfil = () => {
           startIcon={<LogoutIcon />}
           onClick={logout}
           sx={{
-            textTransform: 'none', fontWeight: 700, borderRadius: 2, color: '#fecaca', borderColor: 'rgba(254, 202, 202, 0.4)',
-            '&:hover': { bgcolor: '#ef4444', color: '#fff', borderColor: '#ef4444' },
+            textTransform: 'none', fontWeight: 600, borderRadius: 2, color: 'var(--red-200)', borderColor: 'rgba(254, 202, 202, 0.4)',
+            '&:hover': { bgcolor: '#ef4444', color: '#fff', borderColor: 'var(--red-500)' },
           }}
         >
           Cerrar sesión

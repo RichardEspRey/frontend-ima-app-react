@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Box, Typography, Stack, Button, Paper, CircularProgress } from '@mui/material';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import SaveIcon from '@mui/icons-material/Save';
+import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from './ui/iconos';
 import Swal from 'sweetalert2';
 import { format } from 'date-fns';
 
@@ -263,11 +262,11 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
             />
 
             {/* 2. SECCIÓN DE ETAPAS */}
-            <Typography variant="h6" fontWeight={700} gutterBottom sx={{ mt: 4, mb: 2 }}>Información del viaje</Typography>
-            <Paper sx={{ mb: 3, p: 2, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+            <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mt: 4, mb: 2 }}>Información del viaje</Typography>
+            <Paper sx={{ mb: 3, p: 2, bgcolor: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 2 }}>
                 <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="center" justifyContent="space-between" spacing={2}>
                     <Box>
-                        <Typography variant="subtitle1" fontWeight={700} color="#0f172a">Configuración Inicial del Viaje</Typography>
+                        <Typography variant="subtitle1" fontWeight={600} color="var(--fg)">Configuración Inicial del Viaje</Typography>
                         <Typography variant="body2" color="text.secondary">Indica si el conductor arranca con carga o debe hacer un movimiento en vacío primero.</Typography>
                     </Box>
                     
@@ -276,7 +275,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
                             variant={etapas[0]?.stageType === 'normalTrip' ? 'contained' : 'outlined'} 
                             disableElevation
                             onClick={() => handleEtapaChange(0, 'stageType', 'normalTrip')}
-                            sx={{ fontWeight: 700 }}
+                            sx={{ fontWeight: 600 }}
                         >
                             Arranca Con Carga
                         </Button>
@@ -285,7 +284,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
                             color="secondary"
                             disableElevation
                             onClick={() => handleEtapaChange(0, 'stageType', 'emptyMileage')}
-                            sx={{ fontWeight: 700 }}
+                            sx={{ fontWeight: 600 }}
                         >
                             Arranca Vacío
                         </Button>
@@ -322,7 +321,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
             </Stack>
 
             {/* 4. FOOTER FLOTANTE */}
-            <Paper elevation={10} sx={{ position: 'fixed', bottom: 0, left: '250px', right: 0, p: 2, zIndex: 1000, textAlign: 'right', bgcolor: '#fff' }}>
+            <Paper elevation={10} sx={{ position: 'fixed', bottom: 0, left: '250px', right: 0, p: 2, zIndex: 1000, textAlign: 'right', bgcolor: 'var(--surface)' }}>
                 <Box sx={{ maxWidth: '1600px', mx: 'auto' }}>
                     <Button variant="contained" size="large" color="success" startIcon={loadingSave ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={onSaveOverride ?? handleSubmit} disabled={loadingSave} sx={{ px: 6 }}>
                         {loadingSave ? "Guardando..." : "GUARDAR VIAJE"}

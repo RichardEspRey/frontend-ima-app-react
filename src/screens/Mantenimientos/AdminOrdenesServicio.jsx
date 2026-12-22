@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Box, Tabs, Tab, Typography, Stack, Button, Alert } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
+import { Add as AddIcon } from '../../components/ui/iconos';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '../../store/useAuthStore';
@@ -53,10 +53,10 @@ const AdminOrdenesServicio = () => {
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
                         Mantenimientos · Administración
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Administrador de Órdenes de Servicio
                     </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                    <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                         Órdenes de servicio del taller e inventario de refacciones y consumibles.
                     </Typography>
                 </Box>

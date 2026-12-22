@@ -474,8 +474,8 @@ const TripFormNew = ({
             </Stack>
 
             {/* SECCIÓN DE INFORMACIÓN GENERAL */}
-            <Paper elevation={1} sx={{ p: 4, mb: 4, border: '1px solid #ccc' }}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1, mb: 3 }}>
+            <Paper elevation={1} sx={{ p: 4, mb: 4, border: '1px solid var(--line-strong)' }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1, mb: 3 }}>
                     Información General
                 </Typography>
 
@@ -567,12 +567,12 @@ const TripFormNew = ({
 
             {/* Sección de Etapas */}
             <Box sx={{ mb: 4 }}>
-                <Typography variant="h5" fontWeight={700} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1, mb: 3 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1, mb: 3 }}>
                     Detalles de Etapas
                 </Typography>
 
                 {etapas.map((etapa, index) => (
-                    <Paper key={index} elevation={1} sx={{ p: 4, mb: 4, border: '1px solid #ccc' }}>
+                    <Paper key={index} elevation={1} sx={{ p: 4, mb: 4, border: '1px solid var(--line-strong)' }}>
                         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
                             <Typography variant="h6" fontWeight={600}>
                                 {`Etapa ${etapa.stage_number} (${etapa.stageType === 'borderCrossing' ? 'Cruce Fronterizo' : 'Viaje Normal'})`}
@@ -681,7 +681,7 @@ const TripFormNew = ({
 
                             {/* Fila 6: Documentos */}
                             <Grid item xs={12}>
-                                <Typography variant="subtitle1" fontWeight={600} sx={{ mt: 2, mb: 1, borderTop: '1px dashed #ccc', pt: 1 }}>
+                                <Typography variant="subtitle1" fontWeight={600} sx={{ mt: 2, mb: 1, borderTop: '1px dashed var(--line-strong)', pt: 1 }}>
                                     Documentos de Etapa
                                 </Typography>
                             </Grid>
