@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert, AvatarGroup, Avatar, Box, Button, Chip, CircularProgress, InputAdornment, List, ListItemButton, Paper, Stack,
   TextField, Tooltip, Typography,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { Search as SearchIcon } from '../components/ui/iconos';
 import Flashy from '@pablotheblink/flashyjs';
 import { useAuthStore } from '../store/useAuthStore';
@@ -56,8 +56,8 @@ const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
       gap: 1.5,
       border: '1px solid',
       borderColor: seleccionado ? 'var(--marca-texto)' : 'transparent',
-      '&.Mui-selected': { bgcolor: 'var(--surface)', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.08)' },
-      '&.Mui-selected:hover': { bgcolor: 'var(--surface)' },
+      '&.Ima-selected': { bgcolor: 'var(--surface)', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.08)' },
+      '&.Ima-selected:hover': { bgcolor: 'var(--surface)' },
       '&:hover': { bgcolor: 'var(--surface)' },
     }}
   >
@@ -69,7 +69,7 @@ const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
           <Tooltip title={personasDentro.map(nombreDePersona).join(', ')}>
             <AvatarGroup
               max={4}
-              sx={{ '& .MuiAvatar-root': { width: 20, height: 20, fontSize: '0.72rem', fontWeight: 650, bgcolor: 'var(--blue-100)', color: 'var(--blue-700)', borderColor: '#fff' } }}
+              sx={{ '& .ImaAvatar-root': { width: 20, height: 20, fontSize: '0.72rem', fontWeight: 650, bgcolor: 'var(--blue-100)', color: 'var(--blue-700)', borderColor: '#fff' } }}
             >
               {personasDentro.map((p) => (
                 <Avatar key={p.id}>{nombreDePersona(p)[0]?.toUpperCase()}</Avatar>
@@ -203,7 +203,7 @@ const KpisManager = () => {
           <Paper
             elevation={0}
             sx={{
-              p: 1.5, borderRadius: 3, bgcolor: 'var(--surface-2)', border: '1px solid var(--line)',
+              p: 1.5, borderRadius: '8px', bgcolor: 'var(--surface-2)', border: '1px solid var(--line)',
               position: { lg: 'sticky' }, top: { lg: 16 },
             }}
           >
@@ -280,7 +280,7 @@ const KpisManager = () => {
               onMetaGuardada={cargarKpis}
             />
           ) : (
-            <Paper elevation={0} sx={{ border: '1px dashed var(--line-strong)', borderRadius: 3, py: 8, textAlign: 'center' }}>
+            <Paper elevation={0} sx={{ border: '1px dashed var(--line-strong)', borderRadius: '8px', py: 8, textAlign: 'center' }}>
               <Typography color="var(--fg-subtle)">Todavía no hay indicadores.</Typography>
             </Paper>
           )}

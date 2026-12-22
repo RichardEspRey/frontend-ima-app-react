@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Dialog } from '@mui/material';
+import { Dialog } from '@/components/ui/piezas';
 import { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import { ArrowRightIcon } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { BellIcon } from '@phosphor-icons/react/dist/csr/Bell';

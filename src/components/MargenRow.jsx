@@ -1,4 +1,4 @@
-import { TableCell, TableRow, Stack, Tooltip, Chip } from '@mui/material';
+import { TableCell, TableRow, Stack, Tooltip, Chip } from '@/components/ui/piezas';
 import { CheckCircle as CheckCircleIcon, Cancel as CancelIcon } from './ui/iconos';
 import { valorMostrado } from '../utils/margenColumnas';
 

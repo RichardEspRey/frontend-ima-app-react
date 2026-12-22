@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
     Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent,
     DialogTitle, Divider, Stack, TextField, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { ReceiptLongOutlined as ReceiptLongOutlinedIcon } from '../ui/iconos';
 import { format } from 'date-fns';
 import Swal from 'sweetalert2';

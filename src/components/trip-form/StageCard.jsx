@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Paper, Typography, Grid, IconButton, Button, TextField, Chip, Divider, Stack } from '@mui/material';
+import { Box, Paper, Typography, Grid, IconButton, Button, TextField, Chip, Divider, Stack } from '@/components/ui/piezas';
 import {
   Delete as DeleteIcon, AddCircleOutline as AddCircleOutlineIcon, UploadFile as UploadFileIcon,
   Download as DownloadIcon, DocumentScanner as DocumentScannerIcon, Receipt as ReceiptIcon,

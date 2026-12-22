@@ -14,9 +14,9 @@ import {
     FormControl, InputLabel, Select, MenuItem, Stack,
     List, ListItem, ListItemText, Checkbox, Divider, IconButton,
     Autocomplete,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { PersonAdd as PersonAddIcon, Group as GroupIcon, Delete as DeleteIcon, Edit as EditIcon, Search as SearchIcon } from '../components/ui/iconos';
-import { InputAdornment, Chip } from '@mui/material';
+import { InputAdornment, Chip } from '@/components/ui/piezas';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, DARK_BTN_SX, GHOST_BTN_SX,
 } from '../styles/estilosTabla';
@@ -474,7 +474,7 @@ const ProfileAccessManager = () => {
                                         selected={selectedTeamId === t.team_id}
                                         sx={{ 
                                             transition: '0.2s', 
-                                            '&.Mui-selected': { backgroundColor: 'primary.light', color: 'primary.contrastText' },
+                                            '&.Ima-selected': { backgroundColor: 'primary.light', color: 'primary.contrastText' },
                                             '&:hover': { backgroundColor: 'action.hover' }
                                         }}
                                         secondaryAction={

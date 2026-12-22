@@ -2,7 +2,7 @@ import React from 'react';
 import { 
   TableRow, TableCell, IconButton, Chip, Stack, Typography, 
   Collapse, Box, Divider, Table, TableHead, TableBody, Tooltip, Badge 
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon } from './ui/iconos';
 import { STATUS_OPTIONS } from '../constants/finances';
 import { StageDetailRow } from './StageDetailRow'; 
@@ -30,7 +30,7 @@ const AlertBadge = ({ count, statusValue, tooltip }) => {
         <Tooltip title={tooltip}>
             <Badge
                 badgeContent={count}
-                sx={{ '& .MuiBadge-badge': { bgcolor: meta.color, color: statusValue === 2 ? 'black' : 'white' } }}
+                sx={{ '& .ImaBadge-badge': { bgcolor: meta.color, color: statusValue === 2 ? 'black' : 'white' } }}
             >
                 <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: meta.color }} />
             </Badge>

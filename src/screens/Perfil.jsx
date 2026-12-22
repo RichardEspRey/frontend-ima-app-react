@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Avatar, Box, Button, Chip, CircularProgress, IconButton, Paper, Stack, Tooltip, Typography,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   BadgeOutlined as BadgeOutlinedIcon, VisibilityOutlined as VisibilityOutlinedIcon,
   VisibilityOffOutlined as VisibilityOffOutlinedIcon, ContentCopy as ContentCopyIcon, Logout as LogoutIcon,
@@ -29,7 +29,7 @@ const servidor = () => {
 };
 
 const Tarjeta = ({ icono, tinte, color, titulo, subtitulo, accion, children }) => (
-  <Paper elevation={0} sx={{ ...CARD_SX, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
+  <Paper elevation={0} sx={{ ...CARD_SX, borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: 2 }}>
     <Stack direction="row" spacing={1.5} alignItems="center">
       <Box sx={{ ...ICONO_SX, bgcolor: tinte, color }}>{icono}</Box>
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>

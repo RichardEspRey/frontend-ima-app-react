@@ -1,4 +1,4 @@
-import { Paper, Typography, Grid, TextField, IconButton } from '@mui/material';
+import { Paper, Typography, Grid, TextField, IconButton } from '@/components/ui/piezas';
 import { Delete as DeleteIcon } from '../ui/iconos';
 import DocButton from './DocButton';
 

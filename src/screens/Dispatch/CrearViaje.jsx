@@ -3,7 +3,7 @@ import {
   Box, Typography, Paper, TextField, Stack, Tabs, Tab, MenuItem,
   Checkbox, FormControlLabel, Container, Grid, Divider, Alert,
   Button, IconButton
-} from "@mui/material";
+} from "@/components/ui/piezas";
 
 // Iconos
 import {
@@ -231,7 +231,7 @@ const CrearViaje = () => {
       )}
 
       {/* Panel de Configuración */}
-      <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 3 }}>
+      <Paper variant="outlined" sx={{ p: 3, mb: 4, borderRadius: '8px' }}>
         <Typography variant="h6" fontWeight={600} gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <LocalShippingIcon color="primary" /> Configuración General
         </Typography>

@@ -1,4 +1,4 @@
-import { Grid, Card, CardContent, Stack, Typography, Box, TextField, InputAdornment } from "@mui/material";
+import { Grid, Card, CardContent, Stack, Typography, Box, TextField, InputAdornment } from "@/components/ui/piezas";
 import { Person as PersonIcon, LocalShipping as LocalShippingIcon, AttachMoney as AttachMoneyIcon } from '../ui/iconos';
 
 const TicketInfoCards = ({ driverName, unidad, customRate, setCustomRate }) => {
@@ -11,14 +11,14 @@ const TicketInfoCards = ({ driverName, unidad, customRate, setCustomRate }) => {
                       <Grid size={{ xs: 6 }}>
                           <Stack direction="row" spacing={1} alignItems="center" mb={1}>
                               <PersonIcon color="action" fontSize="small" />
-                              <Typography variant="caption" textTransform="uppercase" fontWeight={600} color="text.secondary">Conductor</Typography>
+                              <Typography variant="caption" fontWeight={600} color="text.secondary">Conductor</Typography>
                           </Stack>
                           <Typography variant="h6" fontWeight={600}>{driverName}</Typography>
                       </Grid>
                       <Grid size={{ xs: 6 }}>
                           <Stack direction="row" spacing={1} alignItems="center" mb={1}>
                               <LocalShippingIcon color="action" fontSize="small" />
-                              <Typography variant="caption" textTransform="uppercase" fontWeight={600} color="text.secondary">Unidad</Typography>
+                              <Typography variant="caption" fontWeight={600} color="text.secondary">Unidad</Typography>
                           </Stack>
                           <Typography variant="h6" fontWeight={600}>{unidad}</Typography>
                       </Grid>
@@ -30,7 +30,7 @@ const TicketInfoCards = ({ driverName, unidad, customRate, setCustomRate }) => {
       <Grid size={{ xs: 12, md: 4 }}>
             <Card variant="outlined" sx={{ height: '100%', borderColor: 'primary.light', bgcolor: 'var(--c-e3f2fd)' }}>
               <CardContent>
-                  <Typography variant="caption" textTransform="uppercase" fontWeight={600} color="primary.main">Tarifa por Milla</Typography>
+                  <Typography variant="caption" fontWeight={600} color="primary.main">Tarifa por Milla</Typography>
                   <Box mt={1}>
                       <TextField 
                           value={customRate}

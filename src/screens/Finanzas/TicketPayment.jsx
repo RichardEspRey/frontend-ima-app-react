@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Box, Paper, Typography, Divider, Grid, Stack, Chip, TextField } from "@mui/material";
+import { Box, Paper, Typography, Divider, Grid, Stack, Chip, TextField } from "@/components/ui/piezas";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
 
@@ -300,7 +300,7 @@ const TicketPayment = () => {
         onAuthorize={AutorizarPago} 
       />
 
-      <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
+      <Paper variant="outlined" sx={{ p: 4 }}>
         
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3} pb={2} borderBottom="1px solid var(--line)">
             <Box>

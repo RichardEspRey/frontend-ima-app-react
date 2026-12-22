@@ -1,4 +1,4 @@
-import { Stack, Button } from "@mui/material";
+import { Stack, Button } from "@/components/ui/piezas";
 import { ArrowBack as ArrowBackIcon, Print as PrintIcon, CheckCircle as CheckCircleIcon } from '../ui/iconos';
 
 const TicketHeader = ({ onBack, onPrint, onAuthorize }) => {

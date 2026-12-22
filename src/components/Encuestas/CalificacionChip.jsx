@@ -1,4 +1,4 @@
-import { Chip, Tooltip } from '@mui/material';
+import { Chip, Tooltip } from '@/components/ui/piezas';
 import { StarRounded as StarRoundedIcon } from '../ui/iconos';
 import { formatoCalificacion, nivelCalificacion, BASE_CALIFICACION } from '../../utils/encuestas';
 

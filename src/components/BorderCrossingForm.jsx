@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ModalArchivo from './ModalArchivo';
-import './css/BorderCrossingForm.css';
+import '@/styles/formularioClasico.css';
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
 import useFetchActiveTrucks from '../hooks/useFetchActiveTrucks';
 import useFetchActiveTrailers from '../hooks/useFetchActiveTrailers';
@@ -27,13 +27,15 @@ const initialNormalTripDocs = {
 };
 
 const selectStyles = {
+    dropdownIndicator: (base) => ({ ...base, padding: 7 }),
+    clearIndicator: (base) => ({ ...base, padding: 7 }),
     control: (provided) => ({
         ...provided,
         padding: '4px',
         borderRadius: '5px',
         border: '1px solid var(--line-strong)',
         fontSize: '16px',
-        minHeight: '40px',
+        minHeight: 36,
     }),
 };
 

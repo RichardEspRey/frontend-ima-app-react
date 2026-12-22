@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
     Box, Typography, Paper, Grid,
     TextField, Button, Stack, CircularProgress,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 
 import {
   CheckCircle as CheckCircleIcon, Warning as WarningIcon, Error as ErrorIcon, HelpOutline as HelpOutlineIcon,
@@ -170,7 +170,7 @@ const ImaAdmin = () => {
         <Button variant="contained" onClick={fetchDocs} size="small">Refrescar Estatus</Button>
       </Stack>
 
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid var(--line-strong)' }}>
+      <Paper variant="outlined" sx={{ p: 3 }}>
         <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mb: 3, borderBottom: '1px solid var(--line)', pb: 1 }}>
              Estatus General de Documentos
         </Typography>

@@ -1,4 +1,4 @@
-import { Box, Paper, Tabs, Tab, Alert } from '@mui/material';
+import { Box, Paper, Tabs, Tab, Alert } from '@/components/ui/piezas';
 
 import TripFormUSA from '../TripFormUSA'; 
 import TripFormMX from '../TripFormMX'; 

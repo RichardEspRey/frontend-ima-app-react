@@ -1,4 +1,4 @@
-import { Box, Typography, Stack, Button, InputLabel, Paper } from '@mui/material';
+import { Box, Typography, Stack, Button, InputLabel, Paper } from '@/components/ui/piezas';
 
 /**
  * Componente para subir y visualizar el estado de un documento de camión.

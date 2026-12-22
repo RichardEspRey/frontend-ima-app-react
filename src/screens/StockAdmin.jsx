@@ -20,7 +20,7 @@ import {
     Button,
     Chip,
     TableFooter
-} from '@mui/material';
+} from '@/components/ui/piezas';
 
 import {
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CARD_SX, SECTION_LABEL_SX,
@@ -131,12 +131,8 @@ const StockAdmin = () => {
 
     return (
         <Box>
-            <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-                <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                    Filtros de Búsqueda
-                </Typography>
-
-                <Stack direction="row" spacing={2} sx={{ mt: 1.5 }} alignItems="center" flexWrap="wrap" useFlexGap>
+            <Paper elevation={0} sx={{ ...CARD_SX, mb: 2 }}>
+                <Stack direction="row" spacing={2} alignItems="flex-end" flexWrap="wrap" useFlexGap>
                     <TextField
                         label="Búsqueda Rápida"
                         variant="outlined"
@@ -203,7 +199,7 @@ const StockAdmin = () => {
                                     <TableCell
                                         component="th"
                                         scope="row"
-                                        sx={{ ...CELL_STRONG_SX, borderLeft: `3px solid ${tonoCategoria(item.nombre_categoria).acento}` }}
+                                        sx={CELL_STRONG_SX}
                                     >
                                         {item.nombre_articulo?.trim() || (
                                             <Box component="span" sx={{ color: 'var(--fg-subtle)', fontWeight: 500 }}>Sin nombre</Box>
@@ -226,7 +222,7 @@ const StockAdmin = () => {
                                         <Box
                                             component="span"
                                             sx={{
-                                                display: 'inline-block', minWidth: 44, py: 0.25, borderRadius: 1.5,
+                                                display: 'inline-block', minWidth: 44, py: 0.25, borderRadius: '4px',
                                                 fontWeight: 600, fontSize: '0.78rem',
                                                 bgcolor: tonoStock(Number(item.cantidad_stock) || 0).bg,
                                                 color: tonoStock(Number(item.cantidad_stock) || 0).texto,
@@ -260,7 +256,7 @@ const StockAdmin = () => {
 
                     {!loading && filteredInventory.length > 0 && (
                         <TableFooter>
-                            <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { borderTop: '2px solid var(--line)', borderBottom: 'none' } }}>
+                            <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { borderTop: '1px solid var(--line-strong)', borderBottom: 'none' } }}>
                                 <TableCell colSpan={2} sx={{ py: 1.75 }}>
                                     <Typography variant="caption" sx={{ ...SECTION_LABEL_SX }}>
                                         Resumen

@@ -6,7 +6,7 @@ import {
   Box, Typography, TextField, Button, Paper, Divider, Stack,
   CircularProgress, IconButton, Dialog, DialogTitle, DialogContent,
   DialogActions, List, ListItem, ListItemButton, ListItemText,
-} from "@mui/material";
+} from "@/components/ui/piezas";
 import {
   Search as SearchIcon, ReceiptLong as ReceiptLongIcon, FmdGood as FmdGoodIcon,
   LocalShipping as LocalShippingIcon, AddLocationAlt as AddLocationAltIcon,
@@ -184,7 +184,7 @@ function LocationAutocomplete({ label, placeholder, value, onChange, startIcon }
             zIndex: 1500,
             maxHeight: 230,
             overflowY: "auto",
-            borderRadius: 1.5,
+            borderRadius: '4px',
           }}
         >
           {suggestions.map((opt, i) => (
@@ -495,7 +495,7 @@ export default function Cotizacion() {
             variant="outlined"
             startIcon={<HistoryIcon />}
             onClick={() => { setHistorialOpen(true); reloadHistorial(); }}
-            sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
+            sx={{ textTransform: "none", fontWeight: 600, borderRadius: '4px' }}
           >
             Historial
           </Button>
@@ -504,7 +504,7 @@ export default function Cotizacion() {
             startIcon={<SaveIcon />}
             onClick={() => setSaveModalOpen(true)}
             disableElevation
-            sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
+            sx={{ textTransform: "none", fontWeight: 600, borderRadius: '4px' }}
           >
             Guardar
           </Button>
@@ -559,9 +559,8 @@ export default function Cotizacion() {
               startIcon={<AddLocationAltIcon />}
               onClick={addStop}
               sx={{
-                textTransform: "none", alignSelf: "flex-start",
-                borderStyle: "dashed", color: "var(--amber-500)", borderColor: "var(--amber-500)",
-                "&:hover": { borderColor: "var(--amber-600)", borderStyle: "dashed" },
+                alignSelf: "flex-start", color: "var(--amber-700)", borderColor: "var(--amber-200)",
+                "&:hover": { borderColor: "var(--amber-500)", bgcolor: "var(--amber-50)" },
               }}
             >
               Agregar Parada
@@ -589,7 +588,7 @@ export default function Cotizacion() {
               onClick={buscar}
               disabled={loading}
               disableElevation
-              sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
+              sx={{ textTransform: "none", fontWeight: 600, borderRadius: '4px' }}
             >
               {loading ? "Calculando..." : "Buscar Millas"}
             </Button>

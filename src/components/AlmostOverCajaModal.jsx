@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography,
     Stack, ToggleButtonGroup, ToggleButton, Box, IconButton
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { Close as CloseIcon, Inventory2Outlined as Inventory2OutlinedIcon } from './ui/iconos';
 
 const STATUS_OPTIONS_BY_COUNTRY = {
@@ -25,7 +25,7 @@ const AlmostOverCajaModal = ({ open, tripNumber, countryCode, saving, onCancel, 
     };
 
     return (
-        <Dialog open={open} onClose={!saving ? onCancel : undefined} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+        <Dialog open={open} onClose={!saving ? onCancel : undefined} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: '8px' } }}>
             <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', pb: 1 }}>
                 <Box>
                     <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem' }}>
@@ -52,10 +52,10 @@ const AlmostOverCajaModal = ({ open, tripNumber, countryCode, saving, onCancel, 
                     fullWidth
                     onChange={(e, val) => { if (val) setStatus(val); }}
                     sx={{
-                        '& .MuiToggleButton-root': {
+                        '& .ImaToggleButton-root': {
                             textTransform: 'none', fontWeight: 600, fontSize: '0.85rem',
                             py: 1, color: 'var(--fg-subtle)', borderColor: 'var(--line)',
-                            '&.Mui-selected': { bgcolor: 'var(--accion)', color: '#fff', '&:hover': { bgcolor: 'var(--accion-hover)' } },
+                            '&.Ima-selected': { bgcolor: 'var(--accion)', color: '#fff', '&:hover': { bgcolor: 'var(--accion-hover)' } },
                         },
                     }}
                 >

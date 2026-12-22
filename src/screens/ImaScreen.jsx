@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Typography, Button, Grid, Paper, Stack, InputLabel, CircularProgress } from '@mui/material'; 
-import './css/ConductoresScreen.css'; 
+import { Box, Typography, Button, Grid, Paper, Stack, InputLabel, CircularProgress } from '@/components/ui/piezas'; 
+import '@/styles/formularioClasico.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivoEditor.jsx'; 
 import Swal from 'sweetalert2';
@@ -250,7 +250,7 @@ const ImaScreen = () => {
       </Typography>
       
       {/* Contenedor principal del formulario */}
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid var(--line-strong)' }}>
+      <Paper variant="outlined" sx={{ p: 3 }}>
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>

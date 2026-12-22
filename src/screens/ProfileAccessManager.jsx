@@ -5,7 +5,7 @@ import PermissionDrawer from '../components/PermissionDrawer';
 import { 
     Box, Typography, CircularProgress, 
     Alert, Snackbar, Stack, Chip
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { Security as SecurityIcon } from '../components/ui/iconos';
 
 import { useAuthStore } from '../store/useAuthStore';

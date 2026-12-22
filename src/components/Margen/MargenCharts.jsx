@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { Box, Typography, Stack, CircularProgress } from '@mui/material';
-import { BarChart } from '@mui/x-charts/BarChart';
+import { Box, Typography, Stack, CircularProgress } from '@/components/ui/piezas';
+import { BarChart } from '@/components/ui/piezas/graficas';
 import { MONTH_LABELS_ES, getRollingMonths, margenPorMes } from '../../utils/margenMensual';
 import { SECTION_LABEL_SX } from '../../styles/estilosTabla';
 

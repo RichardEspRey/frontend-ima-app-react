@@ -19,15 +19,10 @@
     "electron:build": "npm run dist"
   },
   "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@fontsource-variable/sofia-sans": "^5.3.1",
+    "@fontsource-variable/public-sans": "^5.3.1",
     "@fortawesome/fontawesome-svg-core": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/react-fontawesome": "^0.2.2",
-    "@mui/icons-material": "^7.1.0",
-    "@mui/material": "^7.3.4",
-    "@mui/x-charts": "^8.14.1",
     "@pablotheblink/flashyjs": "^1.0.5",
     "@phosphor-icons/react": "^2.1.10",
     "@reduxjs/toolkit": "^2.6.1",

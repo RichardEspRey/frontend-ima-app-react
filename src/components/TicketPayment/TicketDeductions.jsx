@@ -1,4 +1,4 @@
-import { Typography, Stack, Box, TextField, InputAdornment, IconButton, Button, Tooltip } from "@mui/material";
+import { Typography, Stack, Box, TextField, InputAdornment, IconButton, Button, Tooltip } from "@/components/ui/piezas";
 import { DeleteOutline as DeleteOutlineIcon, AddCircleOutline as AddCircleOutlineIcon, ReceiptLong as ReceiptLongIcon } from '../ui/iconos';
 
 const TicketDeductions = ({ 
@@ -7,7 +7,7 @@ const TicketDeductions = ({
 }) => {
   return (
     <>
-      <Typography variant="subtitle2" textTransform="uppercase" color="text.secondary" mb={2}>Deducciones y Gastos</Typography>
+      <Typography variant="subtitle2" color="text.secondary" mb={2}>Deducciones y Gastos</Typography>
       <Stack spacing={2}>
           <Box sx={{ border: '1px dashed var(--line-strong)', p: 2, borderRadius: 1 }}>
               <Typography variant="caption" fontWeight={600} color="primary" gutterBottom>Anticipos / Avances</Typography>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Box, Tabs, Tab, Typography, Stack, Button, Alert } from '@mui/material';
+import { Box, Tabs, Tab, Typography, Stack, Button, Alert } from '@/components/ui/piezas';
 import { Add as AddIcon } from '../../components/ui/iconos';
 import { useNavigate } from 'react-router-dom';
 
@@ -86,7 +86,7 @@ const AdminOrdenesServicio = () => {
                                 scrollButtons="auto"
                                 allowScrollButtonsMobile
                                 TabIndicatorProps={{ sx: { display: 'none' } }}
-                                sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
+                                sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
                             >
                                 {allowedTabs.map(tab => (
                                     <Tab key={tab.id} label={tab.label} value={tab.id} disableRipple sx={TAB_SX} />

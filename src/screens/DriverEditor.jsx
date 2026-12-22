@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom'; 
-import { Box, Paper, Typography, Grid, Stack, TextField, Button, InputLabel, CircularProgress } from '@mui/material'; 
+import { Box, Paper, Typography, Grid, Stack, TextField, Button, InputLabel, CircularProgress } from '@/components/ui/piezas'; 
 
 // import './css/ConductoresScreen.css'; 
 import 'react-datepicker/dist/react-datepicker.css';
@@ -261,12 +261,12 @@ const DriverEditor = () => {
       </Typography>
       
       {/* Contenedor principal del formulario */}
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid var(--line-strong)' }}>
+      <Paper variant="outlined" sx={{ p: 3 }}>
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
-          <Button variant="outlined" color="error" onClick={cancelar}>Cancel</Button>
-          <Button variant="contained" color="success" onClick={handleSubmit}>Save Changes</Button>
+          <Button variant="outlined" color="inherit" onClick={cancelar}>Cancel</Button>
+          <Button variant="contained" onClick={handleSubmit}>Save Changes</Button>
         </Stack>
 
         <Grid container spacing={4}>

@@ -1,15 +1,10 @@
-import { keyframes } from '@mui/material';
-
 export const CURVA_SUAVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 export const DURACION_ENTRADA_MS = 180;
 export const PASO_ESCALONADO_MS = 0;
 export const BLOQUES_ESCALONADOS = 8;
 
-const entrarPantalla = keyframes`
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: none; }
-`;
+const entrarPantalla = 'ima-entrar-pantalla';
 
 const BLOQUES = '& > * > *';
 

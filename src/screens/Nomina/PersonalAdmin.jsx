@@ -3,7 +3,7 @@ import {
     Paper, Typography, Button, Table, TableHead, TableRow, TableCell,
     TableBody, Stack, IconButton, Dialog, DialogTitle, DialogContent, TextField,
     MenuItem, DialogActions, Box, TableContainer, Chip, Grid, Tooltip, CircularProgress,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   EditOutlined as EditOutlinedIcon, DeleteOutline as DeleteOutlineIcon, Add as AddIcon,
   ArrowBack as ArrowBackIcon,

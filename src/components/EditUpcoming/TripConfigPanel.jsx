@@ -1,4 +1,4 @@
-import { Paper, Typography, Grid, TextField, MenuItem, Stack, FormControlLabel, Checkbox, Box, Divider } from '@mui/material';
+import { Paper, Typography, Grid, TextField, MenuItem, Stack, FormControlLabel, Checkbox, Box, Divider } from '@/components/ui/piezas';
 import {
   LocalShipping as LocalShippingIcon, Language as LanguageIcon, CalendarToday as CalendarTodayIcon,
   Numbers as NumbersIcon,
@@ -13,7 +13,7 @@ const TripConfigPanel = ({
     movementNumber, setMovementNumber
 }) => {
     return (
-        <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 3 }}>
+        <Paper variant="outlined" sx={{ p: 3, mb: 4, borderRadius: '8px' }}>
             <Typography variant="h6" fontWeight={600} gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <LocalShippingIcon color="primary" /> Configuración General
             </Typography>

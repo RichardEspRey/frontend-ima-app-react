@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper, Tabs, Tab, Dialog, DialogTitle, DialogContent, DialogActions, Alert } from '@mui/material';
+import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper, Tabs, Tab, Dialog, DialogTitle, DialogContent, DialogActions, Alert } from '@/components/ui/piezas';
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
 import Swal from 'sweetalert2';
 
@@ -248,7 +248,7 @@ const DriverAdmin = () => {
         </Stack>
       </Stack>
 
-      <Paper elevation={0} sx={{ mb: 3, border: '1px solid var(--line)', borderRadius: 3, overflow: 'hidden' }}>
+      <Paper elevation={0} sx={{ mb: 3, border: '1px solid var(--line)', borderRadius: '8px', overflow: 'hidden' }}>
           {/* TABS */}
           <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'var(--surface)' }}>
               <Tabs value={tabValue} onChange={(e, val) => { setTabValue(val); setPage(0); }}>

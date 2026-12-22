@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
     Divider, FormControlLabel, Paper, Stack, TextField, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { Add as AddIcon, Save as SaveIcon, Close as CloseIcon } from '../ui/iconos';
 
 import ServicioOrden from './ServicioOrden';
@@ -172,7 +172,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
 
     return (
         <Dialog open onClose={guardando ? undefined : onCerrar} maxWidth="lg" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
-            <DialogTitle sx={DIALOG_TITLE_SX}>
+            <DialogTitle sx={{ ...DIALOG_TITLE_SX, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}>
                 <Box>
                     <Typography variant="overline" sx={SECTION_LABEL_SX}>
                         Mantenimiento · {lado === UNIDAD.CAJA ? 'Caja' : 'Camión'} {etiquetaUnidad}
@@ -221,7 +221,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                                 {previos.map(pendiente => (
                                     <FormControlLabel
                                         key={pendiente.id}
-                                        sx={{ display: 'block', ml: 0 }}
+                                        sx={{ display: 'flex', ml: 0 }}
                                         control={
                                             <Checkbox
                                                 size="small"

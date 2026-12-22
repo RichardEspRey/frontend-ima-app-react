@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
     TextField, Button, Grid, Typography, Divider, Box, Chip, Paper, Autocomplete
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { PictureAsPdf as PictureAsPdfIcon, Save as SaveIcon, ArrowBack as ArrowBackIcon } from './ui/iconos';
 import Swal from 'sweetalert2';
 import InvoicePreview from './InvoicePreview';
@@ -177,14 +177,14 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
 
     return (
         <Dialog open={isOpen} onClose={onClose} maxWidth="md" fullWidth>
-            <DialogTitle sx={{ bgcolor: '#0f172a', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="h6" fontWeight="bold">
                     {viewMode === 'form' ? `Datos del Invoice - Etapa ${stageData?.stage_number}` : 'Vista Previa del Documento'}
                 </Typography>
-                <Chip label={tripData?.trip_number ? `Viaje: #${tripData.trip_number}` : ''} sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }} />
+                {tripData?.trip_number && <Chip size="small" label={`Viaje #${tripData.trip_number}`} />}
             </DialogTitle>
             
-            <DialogContent dividers sx={{ bgcolor: '#f1f5f9', p: viewMode === 'form' ? 3 : 0 }}>
+            <DialogContent dividers sx={{ bgcolor: 'var(--surface-2)', p: viewMode === 'form' ? 3 : 0 }}>
                 
                 {/* === VISTA 1: FORMULARIO === */}
                 {viewMode === 'form' && (
@@ -296,7 +296,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
 
             </DialogContent>
             
-            <DialogActions sx={{ p: 2, bgcolor: '#f8fafc', borderTop: '1px solid #e2e8f0', justifyContent: 'space-between' }}>
+            <DialogActions sx={{ p: 2, borderTop: '1px solid var(--line)', justifyContent: 'space-between' }}>
                 {viewMode === 'form' ? (
                     <>
                         <Button onClick={onClose} color="inherit" sx={{ fontWeight: 600 }}>Cancelar</Button>

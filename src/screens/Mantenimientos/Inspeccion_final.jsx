@@ -3,7 +3,7 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   Button, Box, Typography, CircularProgress, Stack, Tabs, Tab, ToggleButtonGroup,
   ToggleButton
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 

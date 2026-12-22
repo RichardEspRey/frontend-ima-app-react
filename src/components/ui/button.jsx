@@ -21,10 +21,10 @@ const estilosBoton = cva(
         peligro: 'border-line-strong bg-surface text-(--red-700) shadow-1 hover:border-(--red-200) hover:bg-(--red-50) active:bg-(--red-100) disabled:text-fg-faint',
       },
       size: {
-        sm: 'h-[30px] px-2.5 text-xs [&_svg]:size-[15px]',
-        md: 'h-9 px-3.5 text-sm [&_svg]:size-[17px]',
+        sm: 'h-8 px-3 text-xs [&_svg]:size-[15px]',
+        md: 'h-9 px-4 text-sm [&_svg]:size-[17px]',
         lg: 'h-11 px-5 text-base [&_svg]:size-[18px]',
-        'icono-sm': 'size-[30px] [&_svg]:size-[17px]',
+        'icono-sm': 'size-8 [&_svg]:size-[17px]',
         icono: 'size-9 [&_svg]:size-[19px]',
       },
     },

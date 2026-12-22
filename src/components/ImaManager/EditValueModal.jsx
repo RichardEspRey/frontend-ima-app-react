@@ -2,7 +2,7 @@ import React from 'react';
 import { 
     Dialog, DialogTitle, DialogContent, DialogActions, Stack, Typography, 
     TextField, Button, Paper, Box, Chip, Tooltip, IconButton 
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   DeleteOutline as DeleteOutlineIcon, CloudUploadOutlined as CloudUploadOutlinedIcon,
   CheckCircle as CheckCircleIcon, OpenInNew as OpenInNewIcon,
@@ -14,7 +14,7 @@ const apiHost = import.meta.env.VITE_API_HOST;
 
 const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave, onDelete }) => {
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3, p: 1 } }}>
+        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px', p: 1 } }}>
             <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="h6" fontWeight={650} color="var(--fg)">Gestionar: {editItem?.label}</Typography>
                 <Tooltip title="Ocultar requisito del panel">
@@ -39,7 +39,7 @@ const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave
                     )}
                     
                     {editItem?.tipo === 'file' && (
-                        <Box sx={{ border: '2px dashed var(--line-strong)', bgcolor: 'var(--surface-2)', p: 4, textAlign: 'center', borderRadius: 3, cursor: 'pointer', transition: '0.2s', '&:hover': { borderColor: 'var(--blue-500)', bgcolor: 'var(--blue-50)' } }} component="label">
+                        <Box sx={{ border: '2px dashed var(--line-strong)', bgcolor: 'var(--surface-2)', p: 4, textAlign: 'center', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', '&:hover': { borderColor: 'var(--blue-500)', bgcolor: 'var(--blue-50)' } }} component="label">
                             <CloudUploadOutlinedIcon sx={{ fontSize: 48, color: 'var(--fg-subtle)', mb: 1 }} />
                             <Typography variant="subtitle1" fontWeight={600} color="var(--fg)">Seleccionar archivo</Typography>
                             <Typography variant="body2" color="var(--fg-subtle)" mb={2}>PDF, JPG o PNG permitidos.</Typography>

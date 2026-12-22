@@ -2,7 +2,7 @@ import {
     Modal, Box, Typography, Card, Paper, Grid, 
     Accordion, AccordionSummary, AccordionDetails, 
     Switch, FormControlLabel, Tooltip
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { ExpandMore as ExpandMoreIcon } from './ui/iconos';
 
 const style = {
@@ -51,7 +51,7 @@ const PermissionModal = ({ open, handleClose, user, sectionsToManage, handlePerm
                                             expandIcon={<ExpandMoreIcon />}
                                             aria-controls={`${section.name}-content`}
                                             id={`${section.name}-header`}
-                                            sx={{ p: 0, '& .MuiAccordionSummary-content': { margin: '0 !important' } }}
+                                            sx={{ p: 0, '& .ImaAccordionSummary-content': { margin: '0 !important' } }}
                                         >
                                             <Typography variant="subtitle1" sx={{ fontWeight: 650, color: 'primary.main' }}>
                                                 {section.name}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Avatar, Box, Button, Checkbox, Chip, Divider, InputAdornment, List, ListItemButton, ListItemIcon, ListItemText, Paper,
   Stack, TextField, ToggleButton, ToggleButtonGroup, Typography,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { Search as SearchIcon, LockOutlined as LockOutlinedIcon } from '../ui/iconos';
 import Flashy from '@pablotheblink/flashyjs';
 import TarjetaKpi from './TarjetaKpi';
@@ -107,7 +107,7 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador, onGuardado }) => 
               size="small"
               value={base}
               onChange={(_, valor) => valor && setBase(valor)}
-              sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, px: 1.75, borderRadius: 2 } }}
+              sx={{ '& .ImaToggleButton-root': { textTransform: 'none', fontWeight: 600, px: 1.75, borderRadius: 2 } }}
             >
               {basesFechaDe(kpi).map((b) => (
                 <ToggleButton key={b.id} value={b.id}>{b.nombre}</ToggleButton>
@@ -195,7 +195,7 @@ const QuienLoVe = ({ kpi, personas, asignados, guardando, onCambiar }) => {
                 divider={i < visibles.length - 1}
                 disabled={ocupado}
                 onClick={() => onCambiar(kpi, [persona], !dentro)}
-                sx={{ py: 0.75, '&.Mui-disabled': { opacity: 0.6 } }}
+                sx={{ py: 0.75, '&.Ima-disabled': { opacity: 0.6 } }}
               >
                 <ListItemIcon sx={{ minWidth: 44 }}>
                   <Avatar sx={{ width: 30, height: 30, fontSize: '0.75rem', fontWeight: 650, bgcolor: dentro ? 'var(--blue-100)' : 'var(--surface-3)', color: dentro ? 'var(--blue-700)' : 'var(--fg-subtle)' }}>
@@ -231,7 +231,7 @@ const PanelKpi = ({ kpi, personas, asignados, guardando, puedeEditar, onCambiar,
   const vistaPrevia = useMemo(() => conMetaDeBorrador(kpi, borrador), [kpi, borrador]);
 
   return (
-    <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 3, p: { xs: 2, md: 3 } }}>
+    <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: '8px', p: { xs: 2, md: 3 } }}>
       <Stack spacing={0.5} sx={{ mb: 2.5 }}>
         <Stack direction="row" spacing={1} alignItems="center">
           <Chip size="small" label={kpi.modulo || 'General'} sx={{ fontWeight: 600, bgcolor: 'var(--surface-3)', color: 'var(--fg-muted)', height: 22 }} />

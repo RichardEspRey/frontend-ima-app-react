@@ -3,7 +3,7 @@ import {
     Alert, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton,
     InputAdornment, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, TextField,
     Tooltip, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   Add as AddIcon, EditOutlined as EditOutlinedIcon, Check as CheckIcon, Close as CloseIcon,
 } from '../ui/iconos';

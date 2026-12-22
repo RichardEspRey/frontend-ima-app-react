@@ -1,6 +1,6 @@
 import {
     Box, Button, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { DeleteOutline as DeleteOutlineIcon, Add as AddIcon, AttachFile as AttachFileIcon } from '../ui/iconos';
 
 import { SECTION_LABEL_SX } from '../../styles/estilosTabla';

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Grid, TextField, InputAdornment } from '@mui/material';
+import { Grid, TextField, InputAdornment } from '@/components/ui/piezas';
 import Swal from 'sweetalert2';
 import { CargandoEditor, EditorShell, EvidenciasEditables, ResumenRegistro, TarjetaEditor } from '../../components/EditorRegistro';
 import { textoDeCambios } from '../../utils/evidencias';

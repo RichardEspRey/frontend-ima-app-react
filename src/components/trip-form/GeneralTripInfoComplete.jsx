@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Paper, Typography, Grid, ToggleButton, ToggleButtonGroup, TextField, Button, MenuItem, Checkbox, FormControlLabel, Stack } from '@mui/material';
+import { Box, Paper, Typography, Grid, ToggleButton, ToggleButtonGroup, TextField, Button, MenuItem, Checkbox, FormControlLabel, Stack } from '@/components/ui/piezas';
 import Select from 'react-select';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -43,7 +43,7 @@ const GeneralTripInfoComplete = ({
     };
 
     return (
-        <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+        <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
             <Typography variant="h6" color="text.primary" gutterBottom fontWeight={600}>
                 Información General
             </Typography>
@@ -75,7 +75,7 @@ const GeneralTripInfoComplete = ({
                         disabled={isFormDisabled}
                         variant="outlined"
                         size="small"
-                        sx={{ '& .MuiInputBase-root': { backgroundColor: 'var(--surface)' } }}
+                        sx={{ '& .ImaInputBase-root': { backgroundColor: 'var(--surface)' } }}
                     >
                         <MenuItem value="MX">México (MX)</MenuItem>
                         <MenuItem value="US">Estados Unidos (US)</MenuItem>
@@ -95,7 +95,7 @@ const GeneralTripInfoComplete = ({
                         variant="outlined"
                         size="small"
                         sx={{ 
-                            '& .MuiInputBase-root': { backgroundColor: 'var(--surface)' } 
+                            '& .ImaInputBase-root': { backgroundColor: 'var(--surface)' } 
                         }}
                     />
                 </Grid>
@@ -190,7 +190,7 @@ const GeneralTripInfoComplete = ({
                             disabled={isFormDisabled}
                             variant="outlined"
                             size="small"
-                            sx={{ '& .MuiInputBase-root': { backgroundColor: 'var(--surface)' } }}
+                            sx={{ '& .ImaInputBase-root': { backgroundColor: 'var(--surface)' } }}
                         />
                     </Grid>
                 )}

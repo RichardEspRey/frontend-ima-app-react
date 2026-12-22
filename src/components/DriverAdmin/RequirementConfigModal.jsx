@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, Stack, Box, Typography, Chip, Divider, TextField, Grid, MenuItem, FormControlLabel, Switch, Button, IconButton } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, Stack, Box, Typography, Chip, Divider, TextField, Grid, MenuItem, FormControlLabel, Switch, Button, IconButton } from '@/components/ui/piezas';
 import { Close as CloseIcon } from '../ui/iconos';
 
 const RequirementConfigModal = ({ open, onClose, configFields, newField, setNewField, handleCreateField, handleDeleteField }) => {

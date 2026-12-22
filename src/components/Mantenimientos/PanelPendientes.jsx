@@ -3,7 +3,7 @@ import {
     Alert, Box, Button, Checkbox, Chip, CircularProgress, FormControlLabel, MenuItem, Paper,
     Stack, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow,
     IconButton, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import dayjs from 'dayjs';
 import {
   Add as AddIcon, BuildOutlined as BuildOutlinedIcon, BlockOutlined as BlockOutlinedIcon,
@@ -193,16 +193,10 @@ const PanelPendientes = () => {
                 <ToggleButtonGroup
                     exclusive size="small" value={lado}
                     onChange={(_evento, valor) => { if (valor) { setLado(valor); setPagina(0); } }}
-                    sx={{ bgcolor: 'var(--surface-3)', borderRadius: 2.5, p: 0.5, gap: 0.5 }}
                 >
                     {LADOS.map(l => (
                         <ToggleButton
                             key={l.id} value={l.id}
-                            sx={{
-                                border: 'none', borderRadius: '8px !important', px: 3, py: 0.75,
-                                fontWeight: 600, textTransform: 'none', color: 'var(--fg-subtle)',
-                                '&.Mui-selected': { bgcolor: 'var(--accion)', color: 'white', '&:hover': { bgcolor: 'var(--accion-hover)' } },
-                            }}
                         >
                             {l.etiqueta}
                         </ToggleButton>
@@ -353,7 +347,6 @@ const PanelPendientes = () => {
                                                     etiquetaUnidad: unidad.etiqueta,
                                                     pendientes: seleccion,
                                                 })}
-                                                sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                                             >
                                                 Realizar orden ({seleccion.length})
                                             </Button>
@@ -361,7 +354,6 @@ const PanelPendientes = () => {
                                                 variant="outlined" size="small" color="error" startIcon={<BlockOutlinedIcon />}
                                                 disabled={seleccion.length === 0}
                                                 onClick={() => descartar(unidad)}
-                                                sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                                             >
                                                 Descartar
                                             </Button>

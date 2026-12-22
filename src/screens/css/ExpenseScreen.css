@@ -126,7 +126,7 @@
 }
 
 /* Estilo para los Select de Material-UI cuando se les asigna la clase */
-.form-select .MuiInputBase-root { /* Targeting the inner input base of MUI Select */
+.form-select .ImaInputBase-root { /* Targeting the inner input base of MUI Select */
     height: 40px; /* Adjust height if needed */
 }
 

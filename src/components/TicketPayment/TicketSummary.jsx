@@ -1,4 +1,4 @@
-import { Paper, Stack, Typography, Divider } from "@mui/material";
+import { Paper, Stack, Typography, Divider } from "@/components/ui/piezas";
 
 const TicketSummary = ({ totalMillasAjustadas, customRate, gastos, totalAvances, totalPagar }) => {
   return (

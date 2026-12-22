@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, TextField, Box, Stack, Chip } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, TextField, Box, Stack, Chip } from '@/components/ui/piezas';
 import { CheckCircleOutline as CheckCircleOutlineIcon } from './ui/iconos';
 import {
   DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, SECTION_TITLE_SX, SECTION_LABEL_SX,

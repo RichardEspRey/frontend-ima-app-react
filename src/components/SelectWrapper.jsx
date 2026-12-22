@@ -1,16 +1,18 @@
 import React from 'react';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
-import { InputLabel, Box, Typography } from '@mui/material';
+import { InputLabel, Box, Typography } from '@/components/ui/piezas';
 
 const selectStyles = {
+    dropdownIndicator: (base) => ({ ...base, padding: 7 }),
+    clearIndicator: (base) => ({ ...base, padding: 7 }),
     control: (provided) => ({
         ...provided,
         padding: 0,
         borderRadius: '6px',
         border: '1px solid var(--line-strong)',
         fontSize: '0.8125rem',
-        minHeight: '40px',
+        minHeight: 36,
     }),
     menu: (provided) => ({
         ...provided,

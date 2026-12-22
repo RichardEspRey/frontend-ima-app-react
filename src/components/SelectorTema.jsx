@@ -1,8 +1,8 @@
-import { useColorScheme } from '@mui/material/styles';
 import { DesktopIcon } from '@phosphor-icons/react/dist/csr/Desktop';
 import { MoonIcon } from '@phosphor-icons/react/dist/csr/Moon';
 import { SunIcon } from '@phosphor-icons/react/dist/csr/Sun';
 import { Button } from './ui/button';
+import { useTema } from '../styles/temaActivo';
 import { Menu, MenuContenido, MenuDisparador, MenuGrupo, MenuOpcionMarcable } from './ui/menu';
 
 const OPCIONES = [
@@ -12,8 +12,8 @@ const OPCIONES = [
 ];
 
 const SelectorTema = () => {
-  const { mode, setMode, colorScheme } = useColorScheme();
-  const Icono = colorScheme === 'dark' ? MoonIcon : SunIcon;
+  const { modo, esquema, cambiarModo } = useTema();
+  const Icono = esquema === 'dark' ? MoonIcon : SunIcon;
 
   return (
     <Menu>
@@ -21,7 +21,7 @@ const SelectorTema = () => {
         <Button variant="discreto" size="icono" aria-label="Cambiar entre modo claro y oscuro"><Icono /></Button>
       </MenuDisparador>
       <MenuContenido>
-        <MenuGrupo value={mode} onValueChange={setMode}>
+        <MenuGrupo value={modo} onValueChange={cambiarModo}>
           {OPCIONES.map((o) => (
             <MenuOpcionMarcable key={o.valor} value={o.valor} icono={o.icono}>{o.nombre}</MenuOpcionMarcable>
           ))}

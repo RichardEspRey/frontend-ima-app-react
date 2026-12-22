@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   Box, Typography, Tooltip, IconButton, LinearProgress, Chip, Button, Stack, Badge,
-} from "@mui/material";
+} from "@/components/ui/piezas";
 
 import {
   Refresh as RefreshIcon, SettingsOutlined as SettingsOutlinedIcon, EditOutlined as EditOutlinedIcon,
@@ -68,7 +68,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
 
                         return (
                             <TableRow key={truck.truck_id} hover sx={{ bgcolor: alarmaActiva ? 'var(--red-50)' : 'inherit' }}>
-                                <TableCell sx={{ borderLeft: `3px solid ${color.acento}`, pl: 2 }}>
+                                <TableCell>
                                     <Stack direction="row" alignItems="center" spacing={1}>
                                         <Typography variant="body1" sx={{ ...CELL_STRONG_SX, fontWeight: 600 }}>{truck.unidad}</Typography>
                                         {alarmaActiva && (
@@ -97,7 +97,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                                         <LinearProgress
                                             variant="determinate"
                                             value={progress}
-                                            sx={{ flex: 1, height: 8, borderRadius: 4, bgcolor: 'var(--surface-3)', '& .MuiLinearProgress-bar': { bgcolor: color.barra, borderRadius: 4 } }}
+                                            sx={{ flex: 1, height: 8, borderRadius: 4, bgcolor: 'var(--surface-3)', '& .ImaLinearProgress-bar': { bgcolor: color.barra, borderRadius: 4 } }}
                                         />
                                         <Typography variant="caption" color="var(--fg-subtle)" sx={{ minWidth: 34, textAlign: 'right', ...NUMERO_SX }}>
                                             {progress.toFixed(0)}%
@@ -106,7 +106,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                                 </TableCell>
 
                                 <TableCell align="center">
-                                    <Box sx={{ px: 1.5, py: 1, border: `1px ${alarmaActiva ? 'solid #fecaca' : 'dashed #e2e8f0'}`, borderRadius: 2, display: 'inline-block', bgcolor: alarmaActiva ? 'var(--surface)' : 'transparent', minWidth: 140 }}>
+                                    <Box sx={{ px: 1.5, py: 1, border: `1px ${alarmaActiva ? 'solid var(--red-200)' : 'solid var(--line)'}`, borderRadius: 2, display: 'inline-block', bgcolor: alarmaActiva ? 'var(--surface)' : 'transparent', minWidth: 140 }}>
                                         <Typography variant="caption" sx={{ display: 'block', color: alarmaActiva ? 'var(--red-700)' : 'var(--fg-subtle)', fontWeight: 600 }}>
                                             {alarmaActiva ? 'Nueva captura' : 'Última captura'}
                                         </Typography>

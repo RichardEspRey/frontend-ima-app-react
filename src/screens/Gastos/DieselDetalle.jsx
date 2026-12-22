@@ -5,7 +5,7 @@ import {
     Button, Box, Typography, Stack, CircularProgress, Chip,
     Dialog, DialogTitle, DialogContent, DialogActions, Grid, TextField, InputAdornment,
     Switch, Tooltip
-} from '@mui/material';
+} from '@/components/ui/piezas';
 
 // Íconos
 import {
@@ -40,7 +40,7 @@ const money = (v) =>
 
 const formatCellData = (val) => {
     if (val === null || val === undefined || val === '' || val === '0' || val === '0.00' || val === 0) {
-        return <span style={{ color: 'var(--fg-faint)' }}>—</span>;
+        return <span style={{ color: 'var(--fg-subtle)' }}>—</span>;
     }
     return val;
 };
@@ -263,9 +263,9 @@ const DieselDetalle = () => {
                         <TableCell sx={CELL_MUTED_SX}>{idx + 1}</TableCell>
                         <TableCell>
                             {row.is_manual ? (
-                                <Chip size="small" icon={<AdminPanelSettingsIcon sx={{ fontSize: 14 }} />} label={`Manual: ${row.created_by || 'Admin'}`} sx={{ ...CHIP_WARN_SX, '& .MuiChip-icon': { color: 'inherit' } }} />
+                                <Chip size="small" icon={<AdminPanelSettingsIcon sx={{ fontSize: 14 }} />} label={`Manual: ${row.created_by || 'Admin'}`} sx={{ ...CHIP_WARN_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
                             ) : (
-                                <Chip size="small" icon={<PersonIcon sx={{ fontSize: 14 }} />} label="App Móvil" sx={{ ...CHIP_INFO_SX, '& .MuiChip-icon': { color: 'inherit' } }} />
+                                <Chip size="small" icon={<PersonIcon sx={{ fontSize: 14 }} />} label="App Móvil" sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
                             )}
                         </TableCell>
                         <TableCell sx={CELL_STRONG_SX}>{row.trip_number}</TableCell>
@@ -383,7 +383,7 @@ const DieselDetalle = () => {
                                                   label={file.name}
                                                   onDelete={() => removeManualFile(index)}
                                                   size="small"
-                                                  sx={{ ...CHIP_INFO_SX, '& .MuiChip-icon': { color: 'inherit' } }}
+                                                  sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }}
                                               />
                                           ))}
                                       </Stack>

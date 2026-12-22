@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import {
   TableRow, TableCell, IconButton, Collapse, Box, Typography,
   Table, TableHead, TableBody, Chip, Stack, Button, Tooltip
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon, Edit as EditIcon,
   DeleteOutline as DeleteOutlineIcon, DeleteSweepOutlined as DeleteSweepOutlinedIcon,
@@ -78,13 +78,10 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
 
   const lastExpenseType = tipoGastoPrincipal(gasto) || '—';
 
-  // Franja de color a la izquierda de la fila según el país del gasto.
-  const accentColor = esMXN ? 'var(--teal-600)' : 'var(--indigo-600)';
-
   return (
     <>
-      <TableRow hover sx={{ '& > *': { borderBottom: 'unset' } }}>
-        <TableCell padding="checkbox" sx={{ borderLeft: `3px solid ${accentColor}` }}>
+      <TableRow hover sx={{ '& > *': { borderBottom: open ? 'none' : undefined } }}>
+        <TableCell padding="checkbox">
           <IconButton size="small" onClick={() => setOpen((p) => !p)} sx={{ color: 'var(--fg-subtle)' }}>
             {open ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
           </IconButton>
@@ -111,7 +108,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
                 size="small"
                 icon={<HourglassTopIcon sx={{ fontSize: 14 }} />}
                 label="Eliminación solicitada"
-                sx={{ display: 'flex', width: 'fit-content', mt: 0.5, height: 20, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)', '& .MuiChip-icon': { color: 'var(--amber-700)' } }}
+                sx={{ display: 'flex', width: 'fit-content', mt: 0.5, height: 20, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)', '& .ImaChip-icon': { color: 'var(--amber-700)' } }}
               />
             </Tooltip>
           )}
@@ -125,7 +122,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
               height: 22, fontSize: '0.7rem', fontWeight: 600, 
               bgcolor: esMXN ? 'var(--teal-50)' : 'var(--indigo-50)',
               color: esMXN ? 'var(--teal-700)' : 'var(--indigo-700)',
-              border: `1px solid ${esMXN ? '#99f6e4' : '#e0e7ff'}`,
+              border: `1px solid ${esMXN ? 'var(--teal-200)' : 'var(--indigo-100)'}`,
             }}
           />
         </TableCell>
@@ -138,7 +135,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
 
         <TableCell align="right">
           {totalMXNMostrado === null ? (
-            <Typography variant="body2" color="var(--fg-faint)">—</Typography>
+            <Typography variant="body2" color="var(--fg-subtle)">—</Typography>
           ) : totalMXNEsConvertido ? (
             <Tooltip title="Convertido con la tasa de cambio de hoy (el gasto se registró en USD)">
               <Box component="span" sx={{ ...secundarioSx, cursor: 'help', borderBottom: '1px dashed var(--line-strong)' }}>
@@ -157,18 +154,14 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
         <TableCell>
           {gasto.updated_name
             ? <Typography variant="body2" color="var(--fg-muted)">{gasto.updated_name}</Typography>
-            : <Typography variant="body2" color="var(--fg-faint)">—</Typography>}
+            : <Typography variant="body2" color="var(--fg-subtle)">—</Typography>}
         </TableCell>
 
-        <TableCell align="center">
+        <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
           <Tooltip title="Editar gasto">
             <IconButton
               size="small"
               onClick={() => navigate(`/edit-expense/${gasto.id_gasto}`)}
-              sx={{
-                color: 'var(--fg-2)', border: '1px solid var(--line)', borderRadius: 1.5,
-                '&:hover': { bgcolor: 'var(--accion)', color: '#fff', borderColor: 'var(--marca-texto)' },
-              }}
             >
               <EditIcon fontSize="small" />
             </IconButton>
@@ -180,11 +173,6 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
                 size="small"
                 onClick={() => onHistorial(gasto)}
                 aria-label="Historial"
-                sx={{
-                  ml: 0.5,
-                  color: 'var(--fg-muted)', border: '1px solid var(--line)', borderRadius: 1.5,
-                  '&:hover': { bgcolor: 'var(--accion)', color: '#fff', borderColor: 'var(--marca-texto)' },
-                }}
               >
                 <HistoryIcon fontSize="small" />
               </IconButton>
@@ -198,11 +186,8 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
                   size="small"
                   onClick={eliminarGasto}
                   disabled={eliminando}
-                  sx={{
-                    ml: 0.5,
-                    color: 'var(--red-700)', border: '1px solid var(--red-200)', borderRadius: 1.5,
-                    '&:hover': { bgcolor: '#b91c1c', color: '#fff', borderColor: 'var(--red-700)' },
-                  }}
+                  aria-label="Eliminar gasto"
+                  sx={{ '&:hover': { bgcolor: 'var(--red-50)', color: 'var(--red-700)' } }}
                 >
                   <DeleteOutlineIcon fontSize="small" />
                 </IconButton>
@@ -218,11 +203,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
                   onClick={() => onSolicitar?.(gasto)}
                   disabled={solicitudPendiente}
                   aria-label="Solicitar eliminación"
-                  sx={{
-                    ml: 0.5,
-                    color: 'var(--amber-700)', border: '1px solid var(--amber-200)', borderRadius: 1.5,
-                    '&:hover': { bgcolor: '#b45309', color: '#fff', borderColor: 'var(--amber-700)' },
-                  }}
+                  sx={{ color: 'var(--amber-700)', '&:hover': { bgcolor: 'var(--amber-50)' } }}
                 >
                   <DeleteSweepOutlinedIcon fontSize="small" />
                 </IconButton>
@@ -233,20 +214,16 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
       </TableRow>
 
       <TableRow>
-        <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={10}>
+        <TableCell sx={{ p: 0, borderBottom: open ? '1px solid var(--line)' : 'none' }} colSpan={10}>
           <Collapse in={open} timeout="auto" unmountOnExit>
-            <Box sx={{ my: 1.5, mx: 1, p: 2.5, border: '1px solid var(--line)', borderRadius: 2, bgcolor: 'var(--surface-2)' }}>
-              <Typography variant="overline" sx={MICRO_LABEL_SX}>
-                Detalle del gasto #{gasto.id_gasto}
-              </Typography>
-
+            <Box sx={{ pl: 7, pr: 3, pt: 1, pb: 2.5, bgcolor: 'var(--surface-2)', borderTop: '1px solid var(--line)' }}>
               {detalles.length === 0 ? (
                 <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 1 }}>
                   Sin conceptos registrados.
                 </Typography>
               ) : (
-                <Table size="small" sx={{ mb: 3, mt: 1, bgcolor: 'var(--surface)', borderRadius: 2, border: '1px solid var(--line)' }}>
-                  <TableHead>
+                <Table size="small" sx={{ mb: 2.5, '& tbody tr:last-child td': { borderBottom: 'none' }, '& td:first-of-type, & th:first-of-type': { pl: 0 }, '& td:last-child, & th:last-child': { pr: 0 } }}>
+                  <TableHead sx={{ bgcolor: 'transparent' }}>
                     <TableRow>
                       <TableCell sx={SUB_HEADER_CELL_SX}>Expense Type</TableCell>
                       <TableCell sx={SUB_HEADER_CELL_SX}>Category</TableCell>
@@ -313,7 +290,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
                           ) : (
                             <Box sx={{
                               height: 84, display: 'flex', flexDirection: 'column', alignItems: 'center',
-                              justifyContent: 'center', gap: 0.5, borderRadius: 1.5, bgcolor: 'var(--surface-2)',
+                              justifyContent: 'center', gap: 0.5, borderRadius: '4px', bgcolor: 'var(--surface-2)',
                               border: '1px dashed var(--line-strong)',
                             }}>
                               <InsertDriveFileOutlinedIcon sx={{ fontSize: 22, color: 'var(--fg-subtle)' }} />

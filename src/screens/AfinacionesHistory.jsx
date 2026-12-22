@@ -3,7 +3,7 @@ import {
   Box, Paper, Typography, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Button, CircularProgress, 
   Stack, TextField, TablePagination, Chip, IconButton, Grid, Tooltip
-} from "@mui/material";
+} from "@/components/ui/piezas";
 import { ArrowBack as ArrowBackIcon, DeleteSweep as DeleteSweepIcon, Opacity as OpacityIcon } from '../components/ui/iconos';
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -106,7 +106,6 @@ export default function AfinacionesHistory() {
       </Stack>
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de Búsqueda</Typography>
         <Grid container spacing={2} alignItems="center" sx={{ mt: 0.5 }}>
             <Grid size={{ xs: 12, sm: 3 }}>
                 <TextField 
@@ -124,16 +123,14 @@ export default function AfinacionesHistory() {
                         selected={startDate}
                         onChange={(date) => { setStartDate(date); setPage(0); }}
                         selectsStart startDate={startDate} endDate={endDate}
-                        placeholderText="Fecha Inicio" dateFormat="dd/MM/yyyy"
-                        className="form-input-datepicker" isClearable 
+                        placeholderText="Fecha Inicio" dateFormat="dd/MM/yyyy" isClearable 
                         customInput={<TextField size="small" fullWidth label="Desde" />}
                     />
                     <DatePicker
                         selected={endDate}
                         onChange={(date) => { setEndDate(date); setPage(0); }}
                         selectsEnd startDate={startDate} endDate={endDate} minDate={startDate}
-                        placeholderText="Fecha Fin" dateFormat="dd/MM/yyyy"
-                        className="form-input-datepicker" isClearable 
+                        placeholderText="Fecha Fin" dateFormat="dd/MM/yyyy" isClearable 
                         customInput={<TextField size="small" fullWidth label="Hasta" />}
                     />
                 </Stack>

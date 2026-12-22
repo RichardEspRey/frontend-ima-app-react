@@ -1,4 +1,4 @@
-import { Box, Typography, Stack, Button, InputLabel, Paper } from '@mui/material';
+import { Box, Typography, Stack, Button, InputLabel, Paper } from '@/components/ui/piezas';
 import { RemoveCircleOutline } from './ui/iconos';
 
 const StageInput = ({ label, docType, stageIndex, documentos, abrirModal }) => {

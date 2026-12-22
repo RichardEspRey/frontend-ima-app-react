@@ -1,4 +1,4 @@
-import { Box, Checkbox, Chip, FormControlLabel, Paper, Stack, Typography } from '@mui/material';
+import { Box, Checkbox, Chip, FormControlLabel, Paper, Stack, Typography } from '@/components/ui/piezas';
 
 import { ESTATUS_PUNTO, ETIQUETA_ESTATUS, agruparPorRubro } from '../../services/mantenimiento';
 

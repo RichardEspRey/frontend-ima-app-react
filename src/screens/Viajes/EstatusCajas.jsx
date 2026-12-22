@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     Alert, Box, Button, Chip, CircularProgress, IconButton, MenuItem, Paper, Select, Stack,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   ArrowBack as ArrowBackIcon, Refresh as RefreshIcon, UploadFile as UploadFileIcon,
   OpenInNew as OpenInNewIcon,
@@ -70,8 +70,8 @@ const SelectorEstatus = ({ valor, opciones, vacio, ancho, deshabilitado, onCambi
                 bgcolor: color?.fondo ?? 'white',
                 color: color?.texto,
                 fontWeight: color ? 700 : 400,
-                '& .MuiOutlinedInput-notchedOutline': { borderColor: color ? 'transparent' : undefined },
-                '& .MuiSelect-icon': { color: color?.texto },
+                '& .ImaOutlinedInput-notchedOutline': { borderColor: color ? 'transparent' : undefined },
+                '& .ImaSelect-icon': { color: color?.texto },
             }}
         >
             <MenuItem value="" disabled>{vacio}</MenuItem>
@@ -216,7 +216,7 @@ const EstatusCajas = () => {
 
             {error && <Alert severity="error" sx={{ mb: 3 }} action={<Button onClick={() => cargar()}>Reintentar</Button>}>{error}</Alert>}
 
-            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 3 }}>
+            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: '8px' }}>
                 <Table>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Alert, Box, Button, Chip, CircularProgress, Paper, Stack, Table, TableBody, TableCell,
     TableContainer, TableHead, TablePagination, TableRow, TextField, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { ReportProblemOutlined as ReportProblemOutlinedIcon } from '../ui/iconos';
 
 import BarraFiltros from './BarraFiltros';
@@ -133,7 +133,7 @@ const PanelSinInspeccion = () => {
                                         fontWeight: 600,
                                         bgcolor: elegido ? 'var(--accion)' : 'var(--amber-50)',
                                         color: elegido ? 'white' : 'var(--amber-700)',
-                                        border: `1px solid ${elegido ? '#0f172a' : '#fde68a'}`,
+                                        border: `1px solid ${elegido ? 'var(--fg)' : 'var(--amber-200)'}`,
                                         '&:hover': { bgcolor: elegido ? 'var(--accion-hover)' : 'var(--amber-100)' },
                                     }}
                                 />

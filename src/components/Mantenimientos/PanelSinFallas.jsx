@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Alert, Box, Button, Chip, CircularProgress, Collapse, IconButton, Paper, Stack, Table,
     TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon, CheckCircleOutline as CheckCircleOutlineIcon } from '../ui/iconos';
 
 import BarraFiltros from './BarraFiltros';
@@ -120,7 +120,7 @@ const PanelSinFallas = () => {
                 <Table>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
-                            <TableCell sx={{ ...HEADER_CELL_SX, width: 50 }} />
+                            <TableCell sx={{ ...HEADER_CELL_SX, width: 44 }} />
                             <TableCell sx={HEADER_CELL_SX}>Viaje</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Operador</TableCell>
@@ -176,9 +176,9 @@ const PanelSinFallas = () => {
                                     </TableRow>
 
                                     <TableRow>
-                                        <TableCell colSpan={COLUMNAS} sx={{ py: 0, borderBottom: estaAbierta ? '1px solid var(--line)' : 'none' }}>
+                                        <TableCell colSpan={COLUMNAS} sx={{ p: 0, borderBottom: estaAbierta ? '1px solid var(--line)' : 'none' }}>
                                             <Collapse in={estaAbierta} timeout="auto" unmountOnExit>
-                                                <Box sx={{ py: 2, bgcolor: 'var(--surface-2)', px: 2, borderRadius: 2, my: 1.5 }}>
+                                                <Box sx={{ pl: 7, pr: 3, py: 2.5, bgcolor: 'var(--surface-2)', borderTop: '1px solid var(--line)' }}>
                                                     <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mb: 1 }}>
                                                         Lo que escribió el operador
                                                     </Typography>

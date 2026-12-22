@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Stack, Box, Chip, Alert,
   CircularProgress, Table, TableHead, TableBody, TableRow, TableCell, Grid,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { ArrowBack as ArrowBackIcon } from '../ui/iconos';
 
 import RadarCalificacion from './RadarCalificacion';

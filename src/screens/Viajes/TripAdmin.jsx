@@ -4,7 +4,7 @@ import {
     Grid, Stack, FormControl, InputLabel, Select, MenuItem, TablePagination,
     Dialog, DialogTitle, DialogContent, DialogActions, IconButton,
     InputAdornment, Divider, ToggleButtonGroup, ToggleButton
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -1013,7 +1013,7 @@ const TripAdmin = () => {
                 </>
             )}
 
-            <Dialog open={openScheduleModal} onClose={handleCloseScheduleModal} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+            <Dialog open={openScheduleModal} onClose={handleCloseScheduleModal} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px' } }}>
                 <DialogTitle sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', pb: 1 }}>
                     <Box>
                         <Typography variant="overline" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem' }}>
@@ -1158,10 +1158,10 @@ const TripAdmin = () => {
                                                 onChange={(e, val) => handleScheduleTrailerTypeChange(val)}
                                                 sx={{
                                                     ml: 'auto',
-                                                    '& .MuiToggleButton-root': {
+                                                    '& .ImaToggleButton-root': {
                                                         textTransform: 'none', fontWeight: 600, fontSize: '0.78rem',
                                                         px: 1.5, py: 0.3, color: 'var(--fg-subtle)', borderColor: 'var(--line)',
-                                                        '&.Mui-selected': { bgcolor: 'var(--accion)', color: '#fff', '&:hover': { bgcolor: 'var(--accion-hover)' } },
+                                                        '&.Ima-selected': { bgcolor: 'var(--accion)', color: '#fff', '&:hover': { bgcolor: 'var(--accion-hover)' } },
                                                     },
                                                 }}
                                             >

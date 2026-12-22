@@ -3,7 +3,7 @@ import {
   Paper, Table, TableHead, TableRow, TableCell, TableBody,
   TextField, Box, Typography, Button, InputAdornment, Stack,
   CircularProgress, Container
-} from "@mui/material";
+} from "@/components/ui/piezas";
 import Swal from "sweetalert2";
 import { useNavigate } from 'react-router-dom';
 
@@ -105,7 +105,7 @@ const MillasDriversTable = () => {
   return (
     <Container maxWidth={false} disableGutters sx={{ pb: 4 }}>
       
-      <Paper elevation={2} sx={{ p: 3, mb: 3, borderRadius: 2 }}>
+      <Paper variant="outlined" sx={{ p: 3, mb: 3, borderRadius: 2 }}>
         <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems="center" spacing={2}>
           
           <Box>
@@ -221,7 +221,7 @@ const MillasDriversTable = () => {
             color="primary" 
             startIcon={<SaveIcon />} 
             onClick={handleSave}
-            sx={{ px: 4, borderRadius: 3 }}
+            sx={{ px: 4, borderRadius: '8px' }}
         >
             Guardar Todo
         </Button>

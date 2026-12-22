@@ -18,7 +18,7 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from "@mui/material";
+} from "@/components/ui/piezas";
 import {
   LocalShipping as LocalShippingIcon, Build as BuildIcon, LocalGasStation as LocalGasStationIcon,
   EventAvailable as EventAvailableIcon, Description as DescriptionIcon, FactCheck as FactCheckIcon,
@@ -467,7 +467,7 @@ const NotificationsManager = () => {
                   rowSpan={2}
                   sx={{ position: "sticky", left: 0, zIndex: 4, bgcolor: "var(--surface)", minWidth: ANCHO_PERSONA, borderBottom: BORDE, verticalAlign: "bottom" }}
                 >
-                  <Typography variant="caption" fontWeight={600} color="var(--fg-subtle)" sx={{ textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                  <Typography variant="caption" fontWeight={600} color="var(--fg-subtle)">
                     Persona
                   </Typography>
                 </TableCell>
@@ -478,7 +478,7 @@ const NotificationsManager = () => {
                     colSpan={seccion.categorias.length}
                     sx={{ borderLeft: BORDE, borderBottom: "none", bgcolor: "var(--surface-2)", py: 0.75 }}
                   >
-                    <Typography variant="caption" fontWeight={650} color="var(--fg-muted)" sx={{ textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                    <Typography variant="caption" fontWeight={650} color="var(--fg-muted)">
                       {seccion.nombre}
                     </Typography>
                   </TableCell>

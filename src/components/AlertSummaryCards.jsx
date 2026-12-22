@@ -1,4 +1,4 @@
-import { Stack } from '@mui/material';
+import { Stack } from '@/components/ui/piezas';
 import { STATUS_OPTIONS } from '../constants/finances';
 
 const money = (v) =>

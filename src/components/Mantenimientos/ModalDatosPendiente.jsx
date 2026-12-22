@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@/components/ui/piezas';
 
 import CamposOperadorFecha from './CamposOperadorFecha';
 import { DIALOG_PAPER_SX, SECTION_LABEL_SX } from '../../styles/estilosTabla';

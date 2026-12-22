@@ -143,7 +143,7 @@
   }
   
   .cancelar {
-    background-color: white;
+    background-color: var(--surface);
     border: 1px solid var(--marca-texto);
     padding: 10px 20px;
     border-radius: 6px;

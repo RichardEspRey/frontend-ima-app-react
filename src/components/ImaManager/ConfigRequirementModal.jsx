@@ -2,11 +2,11 @@ import React from 'react';
 import { 
     Dialog, DialogTitle, DialogContent, DialogActions, Stack, Typography, 
     TextField, Grid, MenuItem, Box, FormControlLabel, Switch, Button 
-} from '@mui/material';
+} from '@/components/ui/piezas';
 
 const ConfigRequirementModal = ({ open, onClose, newField, setNewField, onSave }) => {
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3, p: 1 } }}>
+        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px', p: 1 } }}>
             <DialogTitle sx={{ fontWeight: 650, color: 'var(--fg)', pb: 1 }}>Agregar Requisito</DialogTitle>
             <DialogContent>
                 <Typography variant="body2" color="var(--fg-subtle)" mb={3}>Define un nuevo documento o campo de texto. Aparecerá inmediatamente en el panel para ser gestionado.</Typography>

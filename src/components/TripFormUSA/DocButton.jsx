@@ -1,4 +1,4 @@
-import { Paper, Box, Typography, IconButton } from '@mui/material';
+import { Paper, Box, Typography, IconButton } from '@/components/ui/piezas';
 import { UploadFile as UploadFileIcon } from '../ui/iconos';
 
 const DocButton = ({ label, doc, onClick }) => {

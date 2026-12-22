@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Box, Button, Chip, CircularProgress, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { History as HistoryIcon } from './ui/iconos';
 import { historialDe } from '../services/bitacora';
 import { INICIO_BITACORA, TABLA_RAIZ, agruparHistorial } from '../utils/historial';

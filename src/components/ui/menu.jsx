@@ -25,7 +25,7 @@ export const MenuOpcion = ({ className, icono: Icono, peligro = false, children,
   <DropdownMenu.Item
     data-slot="menu-item"
     className={cn(
-      'flex h-[34px] cursor-pointer items-center gap-2.5 rounded-[5px] px-2.5 font-medium outline-none select-none',
+      'flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 font-medium outline-none select-none',
       'data-[highlighted]:bg-surface-3 data-[highlighted]:text-fg data-[disabled]:cursor-not-allowed data-[disabled]:text-fg-faint',
       peligro && 'text-(--red-700) data-[highlighted]:bg-(--red-50) data-[highlighted]:text-(--red-700)',
       className
@@ -40,7 +40,7 @@ export const MenuOpcion = ({ className, icono: Icono, peligro = false, children,
 export const MenuOpcionMarcable = ({ icono: Icono, children, ...props }) => (
   <DropdownMenu.RadioItem
     data-slot="menu-item"
-    className="flex h-[34px] cursor-pointer items-center gap-2.5 rounded-[5px] px-2.5 font-medium outline-none select-none data-[highlighted]:bg-surface-3 data-[highlighted]:text-fg data-[state=checked]:bg-accion-suave data-[state=checked]:text-marca-texto"
+    className="flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 font-medium outline-none select-none data-[highlighted]:bg-surface-3 data-[highlighted]:text-fg data-[state=checked]:bg-accion-suave data-[state=checked]:text-marca-texto"
     {...props}
   >
     {Icono && <Icono className="size-[17px] shrink-0" />}

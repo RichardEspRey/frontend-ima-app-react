@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import './css/ConductoresScreen.css';
+import '@/styles/formularioClasico.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivo.jsx';
 import Swal from 'sweetalert2';

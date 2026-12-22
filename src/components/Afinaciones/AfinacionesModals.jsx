@@ -3,7 +3,7 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions, Button,
   Typography, TextField, InputAdornment, CircularProgress,
   Table, TableBody, TableCell, TableHead, TableRow, IconButton, Tooltip,
-} from "@mui/material";
+} from "@/components/ui/piezas";
 
 import {
   Refresh as RefreshIcon, Settings as SettingsIcon, EditOutlined as EditOutlinedIcon,

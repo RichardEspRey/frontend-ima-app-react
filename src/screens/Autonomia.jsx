@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import {
   Box, Paper, Typography, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Chip, CircularProgress, Stack, Tooltip,
-} from "@mui/material";
+} from "@/components/ui/piezas";
 import { InfoOutlined as InfoOutlinedIcon } from '../components/ui/iconos';
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
@@ -118,7 +118,7 @@ export default function Autonomia() {
                 const promedio = rendimientoDe(truck.promedio);
                 return (
                   <TableRow key={truck.truck_id} hover>
-                    <TableCell sx={{ borderLeft: `3px solid ${promedio.texto}`, pl: 2 }}>
+                    <TableCell>
                       <Typography variant="body2" sx={CELL_STRONG_SX}>{truck.unidad}</Typography>
                       <Typography variant="caption" color="var(--fg-subtle)" sx={{ fontFamily: 'monospace' }}>
                         {truck.placa}
@@ -140,7 +140,7 @@ export default function Autonomia() {
                             </Typography>
                           </Box>
                         ) : (
-                          <Typography variant="caption" color="var(--fg-faint)">—</Typography>
+                          <Typography variant="caption" color="var(--fg-subtle)">—</Typography>
                         )}
                       </TableCell>
                     ))}

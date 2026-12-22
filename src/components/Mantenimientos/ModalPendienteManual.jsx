@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
     Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField,
     ToggleButton, ToggleButtonGroup, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 
 import useFetchActiveTrucks from '../../hooks/Edit_Trips_complete/useFetchActiveTrucks';
 import useFetchActiveTrailers from '../../hooks/Edit_Trips_complete/useFetchActiveTrailers';

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress } from '@mui/material'; 
+import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress } from '@/components/ui/piezas'; 
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivo.jsx'; 
 import Swal from 'sweetalert2';
@@ -163,11 +163,11 @@ const TruckScreen = () => {
       </Typography>
       
       {/* Contenedor principal del formulario */}
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid var(--line-strong)' }}>
+      <Paper variant="outlined" sx={{ p: 3 }}>
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
-          <Button variant="outlined" color="error" onClick={cancelar}>Cancelar</Button>
+          <Button variant="outlined" color="inherit" onClick={cancelar}>Cancelar</Button>
           <Button variant="contained" color="primary" onClick={handleSubmit}>Guardar</Button>
         </Stack>
 

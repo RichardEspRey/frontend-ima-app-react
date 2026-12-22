@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Box } from '@/components/ui/piezas';
 import { ESCALA_RADAR, formatoCalificacion, puntosRadar, verticeRadar } from '../../utils/encuestas';
 
 const TAMANO = 340;

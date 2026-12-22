@@ -3,7 +3,7 @@ import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
     Button, TablePagination, TextField, Box, Typography, CircularProgress,
     Stack, Grid, FormControl, InputLabel, Select, MenuItem, IconButton, Autocomplete, Tooltip
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { Refresh as RefreshIcon, DeleteSweep as DeleteSweepIcon } from '../components/ui/iconos';
@@ -166,12 +166,9 @@ const ServiceOrderAdmin = () => {
 
     return (
         <Box>
-            <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-                <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                    Filtros de Búsqueda
-                </Typography>
+            <Paper elevation={0} sx={{ ...CARD_SX, mb: 2, p: 2 }}>
                 
-                <Grid container spacing={2} alignItems="center">
+                <Grid container spacing={2} alignItems="flex-end">
                     
                     <Grid size={{ xs: 6, sm: 4, md: 1.5 }}>
                         <TextField
@@ -251,8 +248,7 @@ const ServiceOrderAdmin = () => {
                                 startDate={startDate}
                                 endDate={endDate}
                                 placeholderText="Desde"
-                                dateFormat="dd/MM/yyyy"
-                                className="form-input-datepicker" 
+                                dateFormat="dd/MM/yyyy" 
                                 isClearable
                                 customInput={<TextField size="small" fullWidth label="Desde" />}
                             />
@@ -265,7 +261,6 @@ const ServiceOrderAdmin = () => {
                                 minDate={startDate}
                                 placeholderText="Hasta"
                                 dateFormat="dd/MM/yyyy"
-                                className="form-input-datepicker"
                                 isClearable
                                 customInput={<TextField size="small" fullWidth label="Hasta" />}
                             />
@@ -273,16 +268,11 @@ const ServiceOrderAdmin = () => {
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 'grow' }} display="flex" justifyContent="flex-end" gap={1}>
-                        <Tooltip title="Limpiar filtros">
-                            <IconButton onClick={clearFilters} sx={{ ...ICON_BTN_SX, borderRadius: 2 }}>
-                                <DeleteSweepIcon fontSize="small" />
-                            </IconButton>
-                        </Tooltip>
+                        <Button onClick={clearFilters}>Limpiar</Button>
                         <Button
                             variant="outlined"
                             onClick={fetchOrders}
                             startIcon={<RefreshIcon />}
-                            sx={{ ...GHOST_BTN_SX, py: 0.75 }}
                         >
                             Refrescar
                         </Button>
@@ -306,7 +296,7 @@ const ServiceOrderAdmin = () => {
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Refacciones</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>T. cambio</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Total</TableCell>
-                            <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Acciones</TableCell>
+                            <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Acciones</TableCell>
                         </TableRow>
                     </TableHead>
 

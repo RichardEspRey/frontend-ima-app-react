@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
     Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer,
     TableHead, TableRow, IconButton, CircularProgress, Chip, Stack
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { Add as AddIcon, Edit as EditIcon, PictureAsPdf as PictureAsPdfIcon } from '../components/ui/iconos';
 import { fechaCorta } from '../utils/fechas';
 import InspectionModal from '../components/InspectionModal';
@@ -162,7 +162,7 @@ const InspectionsAdmin = ({ embedded = false }) => {
                                                         rel="noopener noreferrer"
                                                         clickable
                                                         size="small"
-                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .MuiChip-icon': { color: 'var(--red-700)' } }}
+                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .ImaChip-icon': { color: 'var(--red-700)' } }}
                                                     />
                                                 ))}
                                             </Stack>

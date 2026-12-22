@@ -10,7 +10,7 @@ export const PAGE_OVERLINE_SX = {
 
 export const PAGE_TITLE_SX = { mt: 0 };
 
-export const CARD_SX = { p: 2.5, borderRadius: '8px', border: '1px solid var(--line)' };
+export const CARD_SX = { p: 2, borderRadius: '8px', border: '1px solid var(--line)' };
 
 export const DIALOG_PAPER_SX = { borderRadius: '12px', overflow: 'hidden' };
 
@@ -46,7 +46,7 @@ export const PAGINATION_BOX_SX = {
 
 export const PAGINATION_SX = {
   color: 'var(--fg-muted)',
-  '.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': { fontSize: '0.8rem' },
+  '.ImaTablePagination-selectLabel, .ImaTablePagination-displayedRows': { fontSize: '0.8rem' },
 };
 
 export const TABS_WRAPPER_SX = {
@@ -58,7 +58,7 @@ export const TAB_SX = {
   fontWeight: 600, fontSize: '0.8125rem', textTransform: 'none',
   color: 'var(--fg-muted)', transition: 'background-color 0.15s, color 0.15s',
   '&:hover': { color: 'var(--fg)' },
-  '&.Mui-selected': { bgcolor: 'var(--surface)', color: 'var(--fg)', boxShadow: 'var(--sombra-1)' },
+  '&.Ima-selected': { bgcolor: 'var(--surface)', color: 'var(--fg)', boxShadow: 'var(--sombra-1)' },
 };
 
 export const CHIP_SX = {

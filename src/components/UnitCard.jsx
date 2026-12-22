@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   Box, Paper, Typography, Grid, Chip, Stack, Slider, IconButton, Button
-} from "@mui/material";
+} from "@/components/ui/piezas";
 import { LocalGasStation as LocalGasStationIcon, Settings as SettingsIcon } from './ui/iconos';
 import FuelGauge from "./FuelGauge";
 
@@ -37,7 +37,7 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
         : 0;
 
     return (
-        <Paper elevation={3} sx={{ borderRadius: 3, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%', minWidth: 250 }}>
+        <Paper elevation={3} sx={{ borderRadius: '8px', overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%', minWidth: 250 }}>
             <Box sx={{ p: 2, pb: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <Box>
                     <Typography variant="h6" fontWeight={650} sx={{ lineHeight: 1.2 }}>
@@ -87,7 +87,7 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
                             max={Number(truck.tank_capacity) || 200} 
                             onChange={handleSliderChange} 
                             size="small"
-                            sx={{ color: percent < 20 ? 'var(--c-d32f2f)' : 'var(--marca-texto)', '& .MuiSlider-thumb': { width: 12, height: 12 } }}
+                            sx={{ color: percent < 20 ? 'var(--c-d32f2f)' : 'var(--marca-texto)', '& .ImaSlider-thumb': { width: 12, height: 12 } }}
                         />
                     </Stack>
                 </Box>

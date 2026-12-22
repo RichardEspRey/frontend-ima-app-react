@@ -2,7 +2,7 @@
 import React from 'react';
 import {
     Button, TableCell, TableRow, IconButton, Collapse, Box, Typography, CircularProgress, Chip, Grid, Divider
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { KeyboardArrowDown, KeyboardArrowUp } from './ui/iconos';
 
 function Categoria({ titulo, items = [] }) {

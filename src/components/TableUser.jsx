@@ -3,7 +3,7 @@ import {
     Table, TableBody, TableCell, TableHead, TableRow,
     Paper, TextField, Box, Button, TablePagination, Typography, Chip,
     Tabs, Tab, Avatar, InputAdornment, Stack, Tooltip,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { Search as SearchIcon, ManageAccounts as ManageAccountsIcon } from './ui/iconos';
 import { HEADER_CELL_SX, PAGINATION_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX, GHOST_BTN_SX, INPUT_SX } from '../styles/estilosTabla';
 import { isDriver } from '../utils/usuarios';
@@ -20,14 +20,14 @@ const PESTANAS = [
 
 const TABS_SX = {
     minHeight: 48,
-    '& .MuiTabs-indicator': { height: 2, bgcolor: 'var(--accion)', borderRadius: 1 },
-    '& .MuiTab-root': {
+    '& .ImaTabs-indicator': { height: 2, bgcolor: 'var(--accion)', borderRadius: 1 },
+    '& .ImaTab-root': {
         minHeight: 48, minWidth: 0, px: 0, mr: 3, textTransform: 'none',
         fontWeight: 600, fontSize: '0.875rem', color: 'var(--fg-subtle)', bgcolor: 'transparent',
         borderRadius: 0, transition: 'color 0.15s',
     },
-    '& .MuiTab-root:hover, & .MuiTab-root.Mui-focusVisible': { bgcolor: 'transparent', color: 'var(--fg)' },
-    '& .MuiTab-root.Mui-selected': { color: 'var(--fg)' },
+    '& .ImaTab-root:hover, & .ImaTab-root.Ima-focusVisible': { bgcolor: 'transparent', color: 'var(--fg)' },
+    '& .ImaTab-root.Ima-selected': { color: 'var(--fg)' },
 };
 
 const CONTEO_SX = (activa) => ({
@@ -95,7 +95,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
     );
 
     return (
-        <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 3, overflow: 'hidden' }}>
+        <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: '8px', overflow: 'hidden' }}>
             <Stack
                 direction={{ xs: 'column', md: 'row' }}
                 justifyContent="space-between"
@@ -133,7 +133,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                     InputProps={{
                         startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" sx={{ color: 'var(--fg-subtle)' }} /></InputAdornment>,
                     }}
-                    sx={{ width: { xs: '100%', md: 300 }, mb: { xs: 1.5, md: 0 }, '& .MuiOutlinedInput-root': { ...INPUT_SX, bgcolor: 'var(--surface-2)' } }}
+                    sx={{ width: { xs: '100%', md: 300 }, mb: { xs: 1.5, md: 0 }, '& .ImaOutlinedInput-root': { ...INPUT_SX, bgcolor: 'var(--surface-2)' } }}
                 />
             </Stack>
 

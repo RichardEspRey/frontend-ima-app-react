@@ -1,4 +1,4 @@
-import { Box, Button, ButtonBase, Card, CardActionArea, CardMedia, Chip, CircularProgress, Grid, IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, Button, ButtonBase, Card, CardActionArea, CardMedia, Chip, CircularProgress, Grid, IconButton, Paper, Stack, Tooltip, Typography } from '@/components/ui/piezas';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
 import {

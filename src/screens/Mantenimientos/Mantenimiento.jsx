@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { Box, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Stack, Tab, Tabs, Typography } from '@/components/ui/piezas';
 import PanelInspecciones from '../../components/Mantenimientos/PanelInspecciones';
 import PanelPendientes from '../../components/Mantenimientos/PanelPendientes';
 import ServiceOrderAdmin from '../ServiceOrderAdmin.jsx';

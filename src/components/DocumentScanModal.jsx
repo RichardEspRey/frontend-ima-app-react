@@ -3,7 +3,7 @@ import {
     Dialog, DialogTitle, DialogContent, DialogActions, Button, Box, Typography,
     Stack, TextField, Checkbox, Autocomplete, LinearProgress, Alert,
     Accordion, AccordionSummary, AccordionDetails,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { CloudUpload as CloudUploadIcon, ExpandMore as ExpandMoreIcon } from './ui/iconos';
 import { readLoadDocument } from '../utils/documentOcr';
 

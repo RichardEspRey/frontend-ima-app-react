@@ -4,7 +4,7 @@ import {
   TablePagination, TextField, Box, Typography, CircularProgress, Button, Badge, 
   Tooltip, Stack, MenuItem, Tabs, Tab, Grid, Divider,
   Autocomplete, TableFooter
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   Save as SaveIcon, FilterList as FilterListIcon, AccessTime as AccessTimeIcon,
   CheckCircle as CheckCircleIcon, Search as SearchIcon, Receipt as ReceiptIcon, Business as BusinessIcon,
@@ -458,7 +458,7 @@ const Finanzas = () => {
 
           {hayFiltros && !loading && filteredAndSorted.length > 0 && (
             <TableFooter>
-              <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { borderTop: '2px solid var(--line)', borderBottom: 'none' } }}>
+              <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { borderTop: '1px solid var(--line-strong)', borderBottom: 'none' } }}>
                 <TableCell colSpan={3} sx={{ py: 1.75 }}>
                   <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: 'var(--fg-subtle)' }}>
                     Total filtrado

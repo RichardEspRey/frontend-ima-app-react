@@ -1,15 +1,16 @@
-import { forwardRef } from 'react';
-import { SvgIcon } from '@mui/material';
+import { cn } from '@/lib/utils';
+import { claseSx, color as colorTema } from './piezas/estilo';
 
 export const crearIcono = (Phosphor, weight = 'regular') => {
-  const Glifo = forwardRef(function Glifo(props, ref) {
-    const resto = { ...props };
-    delete resto.ownerState;
-    return <Phosphor ref={ref} weight={weight} {...resto} />;
-  });
-  const Icono = forwardRef(function Icono(props, ref) {
-    return <SvgIcon ref={ref} component={Glifo} inheritViewBox {...props} />;
-  });
-  Icono.muiName = 'SvgIcon';
+  const Icono = ({ color, fontSize = 'medium', sx, className, titleAccess, htmlColor, style, ...props }) => (
+    <Phosphor
+      weight={weight}
+      aria-hidden={titleAccess ? undefined : true}
+      aria-label={titleAccess}
+      className={cn('ImaSvgIcon-root', `letra-${fontSize}`, className, claseSx(sx))}
+      style={{ ...(color && color !== 'inherit' && { color: colorTema(color) }), ...(htmlColor && { color: htmlColor }), ...style }}
+      {...props}
+    />
+  );
   return Icono;
 };

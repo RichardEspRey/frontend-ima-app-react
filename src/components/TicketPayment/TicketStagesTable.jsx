@@ -1,4 +1,4 @@
-import { Typography, Table, TableHead, TableBody, TableRow, TableCell, Chip, TextField } from "@mui/material";
+import { Typography, Table, TableHead, TableBody, TableRow, TableCell, Chip, TextField } from "@/components/ui/piezas";
 
 const TicketStagesTable = ({ stages, ajustes, handleAjuste, getDestino }) => {
   return (

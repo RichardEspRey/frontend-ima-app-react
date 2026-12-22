@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Stack, Button, Paper, CircularProgress } from '@mui/material';
+import { Box, Typography, Stack, Button, Paper, CircularProgress } from '@/components/ui/piezas';
 import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from './ui/iconos';
 import Swal from 'sweetalert2';
 import { format } from 'date-fns';

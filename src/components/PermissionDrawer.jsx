@@ -3,7 +3,7 @@ import {
     Drawer, Box, Typography, IconButton,
     List, ListItem, ListItemText, ListItemIcon, Switch,
     Avatar, TextField, Chip, Stack, Collapse
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
     Close as CloseIcon,
     Search as SearchIcon,

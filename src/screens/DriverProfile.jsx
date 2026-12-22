@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom'; 
-import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress, Chip } from '@mui/material'; 
+import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress, Chip } from '@/components/ui/piezas'; 
 import { CloudUpload as CloudUploadIcon, OpenInNew as OpenInNewIcon } from '../components/ui/iconos';
 import Swal from 'sweetalert2';
 

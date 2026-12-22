@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   Button, Select, MenuItem, FormControl, InputLabel,
   Dialog, DialogTitle, DialogContent, DialogActions, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 
 const EditDetailModal = ({ detail, isOpen, onClose, onSave }) => {
   const [currentStatus, setCurrentStatus] = useState('Pendiente');

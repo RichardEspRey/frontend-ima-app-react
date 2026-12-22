@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Box, Typography, Stack, Tabs, Tab, Table, TableHead, TableRow, TableCell, TableBody, TableContainer,
   TablePagination, Button, Chip, Autocomplete, TextField, IconButton, Collapse, CircularProgress, Alert, Tooltip,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
   RateReviewOutlined as RateReviewOutlinedIcon, Refresh as RefreshIcon,

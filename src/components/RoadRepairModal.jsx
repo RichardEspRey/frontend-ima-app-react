@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
     Button, TextField, MenuItem, Grid, Typography, Box, Paper, Chip, Stack, InputAdornment, Autocomplete, CircularProgress, IconButton, Tooltip
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   Close as CloseIcon, CloudUpload as CloudUploadIcon, PictureAsPdf as PictureAsPdfIcon, Edit as EditIcon,
   Delete as DeleteIcon,

@@ -3,7 +3,7 @@ import {
   Box, Paper, Typography, Stack,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Chip, CircularProgress, Tabs, Tab, TextField, InputAdornment, TablePagination
-} from "@mui/material";
+} from "@/components/ui/piezas";
 
 import Swal from "sweetalert2";
 import { Search as SearchIcon } from '../../components/ui/iconos';
@@ -190,7 +190,7 @@ export default function Safety() {
           scrollButtons="auto"
           allowScrollButtonsMobile
           TabIndicatorProps={{ sx: { display: 'none' } }}
-          sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
+          sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
         >
           <Tab label="Pendientes de Documentación" disableRipple sx={TAB_SX} />
           <Tab label="Cumplimiento Completo" disableRipple sx={TAB_SX} />
@@ -202,10 +202,7 @@ export default function Safety() {
       {(tabValue === 0 || tabValue === 1) && (
         <>
           <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-            <Typography variant="overline" sx={SECTION_LABEL_SX}>
-              Filtros de Búsqueda
-            </Typography>
-            <Box sx={{ mt: 1.5 }}>
+            <Box>
               <TextField
                 size="small"
                 placeholder="Buscar por Trip #..."

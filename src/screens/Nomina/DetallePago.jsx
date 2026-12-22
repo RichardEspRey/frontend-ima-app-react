@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
     Paper, Typography, Table, TableHead, TableRow, TableCell,
     TableBody, Stack, Button, Chip, Box, TableContainer, CircularProgress,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowBack as ArrowBackIcon } from '../../components/ui/iconos';
 import { ResumenRegistro } from '../../components/EditorRegistro';

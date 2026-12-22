@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper } from '@mui/material';
+import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper } from '@/components/ui/piezas';
 
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
 import Swal from 'sweetalert2';
@@ -183,7 +183,7 @@ const TruckAdmin = () => {
       </Stack>
 
       {/* FILTROS BÚSQUEDA */}
-      <Paper elevation={0} sx={{ p: 2, mb: 3, border: '1px solid var(--line)', borderRadius: 3 }}>
+      <Paper elevation={0} sx={{ p: 2, mb: 3, border: '1px solid var(--line)', borderRadius: '8px' }}>
           <Stack direction="row" spacing={2}>
               <TextField label="Buscar por Unidad" size="small" variant="outlined" value={searchUnidad} onChange={(e) => { setSearchUnidad(e.target.value); setPage(0); }} sx={{ width: 250 }} />
               <TextField label="Buscar por Placa (MX/USA)" size="small" variant="outlined" value={searchPlaca} onChange={(e) => { setSearchPlaca(e.target.value); setPage(0); }} sx={{ width: 250 }} />

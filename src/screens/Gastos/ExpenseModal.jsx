@@ -3,7 +3,7 @@ import {
     Box, Paper, Typography, Grid, Stack, TextField, Button, 
     CircularProgress, IconButton, Divider, Dialog, DialogTitle, 
     DialogContent, DialogActions, Chip, Tooltip
-} from '@mui/material'; 
+} from '@/components/ui/piezas'; 
 import {
   DeleteOutline as DeleteOutlineIcon, Add as AddIcon, ReceiptLongOutlined as ReceiptLongOutlinedIcon,
   Save as SaveIcon, AttachFile as AttachFileIcon, Close as CloseIcon,
@@ -15,7 +15,6 @@ import Select from 'react-select';
 
 import ModalArchivo from '../../components/ModalArchivo';
 
-import useFetchInventoryItems from '../../hooks/expense_hooks/useFetchInventoryItems';
 import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategories';
 import useFetchCategories from '../../hooks/expense_hooks/useFetchCategories';
 import useFetchExpenseTypes from '../../hooks/expense_hooks/useFetchExpenseTypes';
@@ -219,7 +218,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             maxWidth="lg"
             fullWidth
             scroll="paper"
-            PaperProps={{ sx: { borderRadius: 3, overflow: 'hidden' } }}
+            PaperProps={{ sx: { borderRadius: '8px', overflow: 'hidden' } }}
         >
             <style>{DATEPICKER_CSS}</style>
 
@@ -431,7 +430,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                                         <IconButton
                                                             onClick={() => handleRemoveDetail(detail.id)}
                                                             sx={{
-                                                                color: 'var(--red-700)', border: '1px solid var(--red-200)', borderRadius: 1.5,
+                                                                color: 'var(--red-700)', border: '1px solid var(--red-200)', borderRadius: '4px',
                                                                 '&:hover': { bgcolor: '#b91c1c', color: '#fff', borderColor: 'var(--red-700)' },
                                                             }}
                                                         >

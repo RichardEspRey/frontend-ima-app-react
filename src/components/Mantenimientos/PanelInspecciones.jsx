@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
     Alert, Box, Button, Chip, CircularProgress, Collapse, IconButton, Paper, Stack, Tab,
     Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Tabs,
     TextField, ToggleButton, ToggleButtonGroup, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
   BuildOutlined as BuildOutlinedIcon, ScheduleOutlined as ScheduleOutlinedIcon,
@@ -239,17 +239,11 @@ const PanelInspecciones = () => {
                     onChange={(_evento, valor) => {
                         if (valor) { setLado(valor); setSeleccionados([]); setPagina(0); setAbierta(null); }
                     }}
-                    sx={{ bgcolor: 'var(--surface-3)', borderRadius: 2.5, p: 0.5, gap: 0.5 }}
                 >
                     {LADOS.map(l => (
                         <ToggleButton
                             key={l.id}
                             value={l.id}
-                            sx={{
-                                border: 'none', borderRadius: '8px !important', px: 3, py: 0.75,
-                                fontWeight: 600, textTransform: 'none', color: 'var(--fg-subtle)',
-                                '&.Mui-selected': { bgcolor: 'var(--accion)', color: 'white', '&:hover': { bgcolor: 'var(--accion-hover)' } },
-                            }}
                         >
                             {l.etiqueta}
                         </ToggleButton>
@@ -313,7 +307,7 @@ const PanelInspecciones = () => {
                 <Table>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
-                            <TableCell sx={{ ...HEADER_CELL_SX, width: 50 }} />
+                            <TableCell sx={{ ...HEADER_CELL_SX, width: 44 }} />
                             <TableCell sx={HEADER_CELL_SX}>Viaje</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Operador</TableCell>
@@ -338,10 +332,10 @@ const PanelInspecciones = () => {
                         )}
 
                         {!cargando && visibles.map(fila => (
-                            <>
-                                <TableRow key={fila.viaje_id} hover>
+                            <Fragment key={fila.viaje_id}>
+                                <TableRow hover>
                                     <TableCell>
-                                        <IconButton size="small" onClick={() => abrir(fila)}>
+                                        <IconButton size="small" aria-label="Ver puntos" aria-expanded={abierta === fila.viaje_id} onClick={() => abrir(fila)}>
                                             {abierta === fila.viaje_id ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                                         </IconButton>
                                     </TableCell>
@@ -372,10 +366,10 @@ const PanelInspecciones = () => {
                                     </TableCell>
                                 </TableRow>
 
-                                <TableRow key={`${fila.viaje_id}-detalle`}>
-                                    <TableCell colSpan={6} sx={{ py: 0, borderBottom: abierta === fila.viaje_id ? '1px solid var(--line)' : 'none' }}>
+                                <TableRow>
+                                    <TableCell colSpan={6} sx={{ p: 0, borderBottom: abierta === fila.viaje_id ? '1px solid var(--line)' : 'none' }}>
                                         <Collapse in={abierta === fila.viaje_id} timeout="auto" unmountOnExit>
-                                            <Box sx={{ py: 2.5, bgcolor: 'var(--surface-2)', px: 2, borderRadius: 2, my: 1.5 }}>
+                                            <Box sx={{ pl: 7, pr: 3, py: 2.5, bgcolor: 'var(--surface-2)', borderTop: '1px solid var(--line)' }}>
                                                 {cargandoDetalle && <CircularProgress size={22} />}
 
                                                 {!cargandoDetalle && (
@@ -409,7 +403,6 @@ const PanelInspecciones = () => {
                                                                     startIcon={<ScheduleOutlinedIcon />}
                                                                     disabled={elegidos.length === 0}
                                                                     onClick={() => resolver(ESTATUS_PUNTO.EN_PENDIENTES)}
-                                                                    sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                                                                 >
                                                                     Mandar a pendientes
                                                                 </Button>
@@ -419,7 +412,6 @@ const PanelInspecciones = () => {
                                                                     startIcon={<BlockOutlinedIcon />}
                                                                     disabled={elegidos.length === 0}
                                                                     onClick={descartar}
-                                                                    sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                                                                 >
                                                                     Descartar
                                                                 </Button>
@@ -432,7 +424,6 @@ const PanelInspecciones = () => {
                                                                     startIcon={<CheckCircleOutlineIcon />}
                                                                     disabled={sinResolver > 0}
                                                                     onClick={cerrarLado}
-                                                                    sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2 }}
                                                                 >
                                                                     {sinResolver > 0
                                                                         ? `Faltan ${sinResolver} por resolver`
@@ -446,7 +437,7 @@ const PanelInspecciones = () => {
                                         </Collapse>
                                     </TableCell>
                                 </TableRow>
-                            </>
+                            </Fragment>
                         ))}
                     </TableBody>
                 </Table>

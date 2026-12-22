@@ -4,7 +4,7 @@ import {
   Grid, Card, CardContent,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Button
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { ArrowBack as ArrowBackIcon, Download as DownloadIcon } from '../components/ui/iconos';
 
 import html2canvas from 'html2canvas';
@@ -33,13 +33,8 @@ const fmtDate = (d) => (d ? new Date(d).toLocaleString('es-MX') : '—');
 const fmtDateOnly = (d) => (d ? new Date(d).toLocaleDateString('es-MX') : '—');
 const fmtTime = (t) => (t ? t.slice(0, 5) : null);
 
-// Barra de acento + título, mismo lenguaje visual que el resto del rediseño
-// de la app (Reports.jsx, etc.), para separar las secciones del resumen.
-const SectionTitle = ({ color, children }) => (
-  <Stack direction="row" alignItems="center" spacing={1.2} sx={{ mb: 1.5, mt: 3.5 }}>
-    <Box sx={{ width: 4, height: 22, bgcolor: color, borderRadius: 1 }} />
-    <Typography variant="subtitle1" fontWeight={650} color="var(--fg)">{children}</Typography>
-  </Stack>
+const SectionTitle = ({ children }) => (
+  <Typography variant="subtitle1" component="h2" fontWeight={650} color="var(--fg)" sx={{ mb: 1.5, mt: 4 }}>{children}</Typography>
 );
 
 const summaryRowSx = { border: 'none', borderBottom: '1px solid var(--line)', py: 1.2 };
@@ -138,14 +133,14 @@ export default function ResumenTrip() {
   const tonosEstatus = getStatusTonos(header.status);
 
   return (
-    <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, m: 2, borderRadius: 3, border: '1px solid var(--line)', bgcolor: 'var(--surface)' }}>
+    <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, m: 2, borderRadius: '8px', border: '1px solid var(--line)', bgcolor: 'var(--surface)' }}>
       <Box sx={{ mb: 2 }} className="no-print">
         <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
           onClick={() => navigate(-1)}
           color="inherit"
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5, borderColor: 'var(--line-strong)', color: 'var(--fg-2)' }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '4px', borderColor: 'var(--line-strong)', color: 'var(--fg-2)' }}
         >
           Volver a TripAdmin
         </Button>
@@ -178,7 +173,7 @@ export default function ResumenTrip() {
         </Box>
 
         {/* ETAPAS */}
-        <SectionTitle color="var(--blue-600)">Detalles de Etapas y Documentos</SectionTitle>
+        <SectionTitle>Detalles de Etapas y Documentos</SectionTitle>
         <Grid container spacing={2}>
           {stages.map((s) => {
             const isEmpty = String(s.stageType || '').toLowerCase() === 'emptymileage';
@@ -193,13 +188,16 @@ export default function ResumenTrip() {
 
             return (
               <Grid size={{ xs: 12, md: 4 }} key={s.trip_stage_id}>
-                <Card variant="outlined" sx={{ height: '100%', borderRadius: 2, borderColor: 'var(--line)', borderLeft: `3px solid ${directionColor}` }}>
+                <Card variant="outlined" sx={{ height: '100%', borderRadius: 2, borderColor: 'var(--line)' }}>
                   <CardContent sx={{ p: 2 }}>
-                    <Typography variant="subtitle2" fontWeight={650} color="var(--fg)">{title}</Typography>
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      <Box component="span" sx={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, bgcolor: directionColor }} />
+                      <Typography variant="subtitle2" fontWeight={650} color="var(--fg)">{title}</Typography>
+                    </Stack>
                     {subtitle && <Typography variant="body2" color="var(--fg-subtle)" sx={{ mb: 1.2 }}>{subtitle}</Typography>}
 
                     {!isEmpty && (
-                      <Box sx={{ bgcolor: 'var(--surface-3)', borderRadius: 1.5, p: 1.4, mb: 1.2 }}>
+                      <Box sx={{ bgcolor: 'var(--surface-3)', borderRadius: '4px', p: 1.4, mb: 1.2 }}>
                         <Stack spacing={0.4}>
                           <Typography variant="caption" sx={{ fontSize: '0.72rem', color: 'var(--fg-2)' }}><strong>Compañía:</strong> {s.nombre_compania || '—'}</Typography>
                           <Typography variant="caption" sx={{ fontSize: '0.72rem', color: 'var(--fg-2)' }}><strong>Bodega Origen:</strong> {s.warehouse_origin_name || '—'}</Typography>
@@ -219,7 +217,7 @@ export default function ResumenTrip() {
                         </Typography>
                       </Box>
                     ) : (
-                      <Box sx={{ bgcolor: 'var(--blue-50)', border: '1px solid var(--blue-200)', borderRadius: 1.5, p: 1.2 }}>
+                      <Box sx={{ bgcolor: 'var(--blue-50)', border: '1px solid var(--blue-200)', borderRadius: '4px', p: 1.2 }}>
                         <Typography variant="subtitle2" fontWeight={600} color="var(--blue-700)">{title}</Typography>
                         <Typography variant="body2" color="var(--blue-900)">Millas PC*Miler: {s.millas_pcmiller ?? '—'}</Typography>
                         <Typography variant="body2" color="var(--blue-900)">Millas Prácticas: {s.millas_pcmiller_practicas ?? '—'}</Typography>
@@ -233,7 +231,7 @@ export default function ResumenTrip() {
         </Grid>
 
         {/* DIESEL */}
-        <SectionTitle color="var(--amber-600)">Diesel</SectionTitle>
+        <SectionTitle>Diesel</SectionTitle>
         <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden', borderColor: 'var(--line)' }}>
           <Table size="small">
             <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
@@ -267,7 +265,7 @@ export default function ResumenTrip() {
         </TableContainer>
 
         {/* GASTOS VIAJE */}
-        <SectionTitle color="var(--red-600)">Gastos viaje</SectionTitle>
+        <SectionTitle>Gastos viaje</SectionTitle>
         <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden', borderColor: 'var(--line)' }}>
           <Table size="small">
             <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
@@ -299,7 +297,7 @@ export default function ResumenTrip() {
         </TableContainer>
 
         {/* TRIP SUMMARY */}
-        <SectionTitle color="var(--fg)">Trip Summary</SectionTitle>
+        <SectionTitle>Trip Summary</SectionTitle>
         <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2, borderColor: 'var(--line)' }}>
           <Table size="small">
             <TableBody>
@@ -349,7 +347,7 @@ export default function ResumenTrip() {
           variant="contained"
           startIcon={<DownloadIcon />}
           onClick={generatePDF}
-          sx={{ bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: 1.5, textTransform: 'none', px: 3, '&:hover': { bgcolor: 'var(--accion-hover)' } }}
+          sx={{ bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: '4px', textTransform: 'none', px: 3, '&:hover': { bgcolor: 'var(--accion-hover)' } }}
         >
           Descargar PDF
         </Button>

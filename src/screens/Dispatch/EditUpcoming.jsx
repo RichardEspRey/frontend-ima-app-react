@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Box, Typography, Container, Alert, Paper, Stack, CircularProgress, Button } from "@mui/material";
+import { Box, Typography, Container, Alert, Paper, Stack, CircularProgress, Button } from "@/components/ui/piezas";
 import { useParams, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { parseISO, format } from "date-fns";
@@ -241,7 +241,7 @@ const EditUpComing = () => {
 
     if (loading) {
         return (
-            <Container maxWidth={false} disableGutters sx={{ pb: 4 }}><Paper sx={{ p: 4, borderRadius: 3 }}><Stack direction="row" spacing={2} alignItems="center"><CircularProgress /><Typography>Cargando viaje...</Typography></Stack></Paper></Container>
+            <Container maxWidth={false} disableGutters sx={{ pb: 4 }}><Paper sx={{ p: 4, borderRadius: '8px' }}><Stack direction="row" spacing={2} alignItems="center"><CircularProgress /><Typography>Cargando viaje...</Typography></Stack></Paper></Container>
         );
     }
 

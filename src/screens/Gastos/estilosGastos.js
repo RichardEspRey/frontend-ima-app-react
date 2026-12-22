@@ -10,9 +10,11 @@ export {
 } from '../../styles/estilosTabla';
 
 export const customSelectStyles = {
+  dropdownIndicator: (base) => ({ ...base, padding: 7 }),
+  clearIndicator: (base) => ({ ...base, padding: 7 }),
   control: (provided, state) => ({
     ...provided,
-    minHeight: 40,
+    minHeight: 36,
     borderRadius: 8,
     fontSize: '0.9rem',
     backgroundColor: 'var(--surface)',
@@ -32,14 +34,14 @@ export const customSelectStyles = {
 
 export const DATEPICKER_CSS = `
   .expense-datepicker {
-    padding: 8.5px 12px;
+    padding: 0 12px;
     border: 1px solid var(--line-strong);
     border-radius: 8px;
     width: 100%;
     font-size: 0.9rem;
     color: var(--fg-2);
     box-sizing: border-box;
-    height: 40px;
+    height: 36px;
     background: var(--surface);
     transition: border-color .15s, box-shadow .15s;
   }

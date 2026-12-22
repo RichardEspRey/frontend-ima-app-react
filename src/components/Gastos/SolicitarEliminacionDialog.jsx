@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { toast } from 'react-toastify';
 import { LARGO_MAXIMO_MOTIVO, MOTIVOS_SUGERIDOS, validarMotivo } from '../../utils/solicitudesGastos';
 import { solicitarEliminacion } from '../../services/solicitudesGastos';

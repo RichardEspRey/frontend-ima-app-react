@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { Box, Typography, Stack, CircularProgress } from '@mui/material';
-import { BarChart } from '@mui/x-charts/BarChart';
+import { Box, Typography, Stack, CircularProgress } from '@/components/ui/piezas';
+import { BarChart } from '@/components/ui/piezas/graficas';
 
 const MONTH_LABELS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
@@ -32,7 +32,7 @@ const getRollingMonths = () => {
 // Gráfica de barras acumulativa (stacked): eje X = últimos 12 meses (ventana
 // móvil), eje Y = dinero, cada columna se divide por Expense Type (una serie
 // por tipo, todas compartiendo el mismo `stack`). El hover y la leyenda de
-// colores los da @mui/x-charts de forma nativa.
+// colores los da la gráfica.
 export const ExpenseTypeChart = ({ gastos, country, loading }) => {
   const currency = country === 'MX' ? 'MXN' : 'USD';
   const formatMoney = money(currency);

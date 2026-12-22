@@ -1,5 +1,5 @@
 import React from 'react';
-import { Grid, TextField, Paper, Typography, Stack, Autocomplete } from '@mui/material';
+import { Grid, TextField, Paper, Typography, Stack, Autocomplete } from '@/components/ui/piezas';
 import { Place as PlaceIcon, Flag as FlagIcon } from '../ui/iconos';
 import { format } from 'date-fns';
 

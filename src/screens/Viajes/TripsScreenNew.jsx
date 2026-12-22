@@ -11,7 +11,7 @@ import {
     MenuItem,
     Checkbox,
     FormControlLabel
-} from "@mui/material";
+} from "@/components/ui/piezas";
 
 import BorderCrossingFormNew from "../../components/BorderCrossingFormNew";
 import TripFormNew from "../../components/TripFormNew";
@@ -109,12 +109,12 @@ const TripScreenNew = () => {
     // =========================
     return (
         <Box>
-            <Typography variant="h4" fontWeight={600} gutterBottom>
+            <Typography variant="h4" fontWeight={650} sx={{ mb: 2.5 }}>
                 Alta de Viajes / Etapas
             </Typography>
 
             {/* CABECERA */}
-            <Paper elevation={1} sx={{ p: 3, mb: 3, border: "1px solid var(--line-strong)" }}>
+            <Paper variant="outlined" sx={{ p: 2.5, mb: 2 }}>
                 <Tabs
                     value={activeForm}
                     onChange={(_, v) => setActiveForm(v)}
@@ -223,7 +223,7 @@ const TripScreenNew = () => {
             </Paper>
 
             {/* FORMULARIOS */}
-            <Paper elevation={1} sx={{ p: 3, border: "1px solid var(--line-strong)" }}>
+            <Paper variant="outlined" sx={{ p: 2.5 }}>
                 {activeForm === 0 && (
                     <BorderCrossingFormNew
                         key={formKey}

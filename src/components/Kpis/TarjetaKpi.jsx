@@ -1,4 +1,4 @@
-import { Box, Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, Chip, Paper, Stack, Tooltip, Typography } from '@/components/ui/piezas';
 import { ESTADO_MES, SENTIDO, conUltimosMeses, formatoValor, mesCorto, mesLargo, resumenKpi, textoMeta, textoSinFecha } from '../../utils/kpis';
 import { COLORES_ESTADO as COLORES } from './coloresKpi';
 

@@ -1,6 +1,6 @@
 import {
   Box, Stack, Chip, IconButton, Tooltip
-} from "@mui/material";
+} from "@/components/ui/piezas";
 
 import {
   ErrorOutline as ErrorOutlineIcon, CloudUpload as CloudUploadIcon, Visibility as VisibilityIcon,
@@ -17,14 +17,14 @@ export const DocumentCell = ({ isUploaded, docName, onUpload, onView }) => {
                     icon={<CheckCircleIcon sx={{ fontSize: 14 }} />}
                     label="Subido"
                     size="small"
-                    sx={{ ...CHIP_OK_SX, minWidth: 92, '& .MuiChip-icon': { color: 'var(--green-700)', ml: 0.75 } }}
+                    sx={{ ...CHIP_OK_SX, minWidth: 92, '& .ImaChip-icon': { color: 'var(--green-700)', ml: 0.75 } }}
                 />
             ) : (
                 <Chip
                     icon={<ErrorOutlineIcon sx={{ fontSize: 14 }} />}
                     label="Falta"
                     size="small"
-                    sx={{ ...CHIP_DANGER_SX, minWidth: 92, '& .MuiChip-icon': { color: 'var(--red-700)', ml: 0.75 } }}
+                    sx={{ ...CHIP_DANGER_SX, minWidth: 92, '& .ImaChip-icon': { color: 'var(--red-700)', ml: 0.75 } }}
                 />
             )}
 

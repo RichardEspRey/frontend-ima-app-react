@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Paper, Typography, Grid, ToggleButton, ToggleButtonGroup, TextField, Button } from '@mui/material';
+import { Box, Paper, Typography, Grid, ToggleButton, ToggleButtonGroup, TextField, Button } from '@/components/ui/piezas';
 import Select from 'react-select';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -18,7 +18,7 @@ const GeneralTripInfo = ({
     setIsModalCajaExternaOpen
 }) => {
     return (
-        <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+        <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
             <Typography variant="h6" color="text.primary" gutterBottom fontWeight={600}>
                 Información General
             </Typography>
@@ -51,7 +51,7 @@ const GeneralTripInfo = ({
                         variant="outlined"
                         size="small"
                         sx={{ 
-                            '& .MuiInputBase-root': { backgroundColor: 'var(--surface)' } 
+                            '& .ImaInputBase-root': { backgroundColor: 'var(--surface)' } 
                         }}
                     />
                 </Grid>

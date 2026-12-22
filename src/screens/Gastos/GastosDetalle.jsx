@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
     Button, Box, Typography, Stack, CircularProgress
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { ArrowBack as ArrowBackIcon, EditOutlined as EditOutlinedIcon } from '../../components/ui/iconos';
 import { ResumenRegistro } from '../../components/EditorRegistro';
 import {

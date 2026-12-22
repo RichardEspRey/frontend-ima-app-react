@@ -1,4 +1,4 @@
-import { Box, Typography, Grid, IconButton, TextField, InputLabel, Paper} from '@mui/material';
+import { Box, Typography, Grid, IconButton, TextField, InputLabel, Paper} from '@/components/ui/piezas';
 import { Delete as DeleteIcon } from './ui/iconos';
 import ExpenseSelect from './ExpenseSelect';
 import { useMemo } from 'react';
@@ -24,7 +24,7 @@ const DetailRow = ({
         : null;
 
     return (
-        <Paper elevation={1} sx={{ p: 2, mb: 3, border: '1px solid var(--line-strong)' }}>
+        <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="subtitle1" fontWeight={600}>
                     Detalle de Gasto {index + 1}

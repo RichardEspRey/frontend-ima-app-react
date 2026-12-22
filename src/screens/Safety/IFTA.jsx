@@ -5,7 +5,7 @@ import {
     InputAdornment, CircularProgress, Stack, Button, MenuItem, Select,
     FormControl, InputLabel, IconButton, Dialog, DialogTitle,
     DialogContent, DialogActions, Switch
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   ListAlt as ListAltIcon, Search as SearchIcon, FilterList as FilterListIcon, Refresh as RefreshIcon,
   PictureAsPdf as PictureAsPdfIcon,
@@ -559,7 +559,6 @@ export default function IFTA() {
                     <Paper variant="outlined" sx={{ p: 2, mb: 2.5 }}>
                         <Stack direction="row" alignItems="center" gap={1} mb={1.5}>
                             <FilterListIcon fontSize="small" color="action" />
-                            <Typography variant="subtitle2" fontWeight={600}>Filtros</Typography>
                         </Stack>
                         <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-end">
                             <Stack direction="row" alignItems="center" sx={{ height: 40 }}>
@@ -772,7 +771,6 @@ export default function IFTA() {
                     <Paper variant="outlined" sx={{ p: 2, mb: 2.5 }}>
                         <Stack direction="row" alignItems="center" gap={1} mb={1.5}>
                             <FilterListIcon fontSize="small" color="action" />
-                            <Typography variant="subtitle2" fontWeight={600}>Filtros</Typography>
                         </Stack>
                         <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-end">
                             <FormControl size="small" sx={{ width: 140 }}>
@@ -933,7 +931,6 @@ export default function IFTA() {
                     <Paper variant="outlined" sx={{ p: 2, mb: 2.5 }}>
                         <Stack direction="row" alignItems="center" gap={1} mb={1.5}>
                             <FilterListIcon fontSize="small" color="action" />
-                            <Typography variant="subtitle2" fontWeight={600}>Filtros</Typography>
                         </Stack>
                         <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-end">
                             <TextField

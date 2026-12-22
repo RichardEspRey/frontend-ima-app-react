@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box, Grid, Paper, Typography, TextField, Button,
   Stack, Divider, IconButton, CircularProgress, Chip, Tooltip
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   DeleteOutline as DeleteOutlineIcon, Save as SaveIcon, AttachFile as AttachFileIcon,
   InsertDriveFileOutlined as InsertDriveFileOutlinedIcon, Add as AddIcon, ArrowBack as ArrowBackIcon,
@@ -701,7 +701,7 @@ const ExpenseEdit = () => {
                       ) : (
                         <Box sx={{
                           height: 160, display: 'flex', flexDirection: 'column', alignItems: 'center',
-                          justifyContent: 'center', gap: 1, bgcolor: 'var(--surface)', borderRadius: 1.5, border: '1px dashed var(--line-strong)',
+                          justifyContent: 'center', gap: 1, bgcolor: 'var(--surface)', borderRadius: '4px', border: '1px dashed var(--line-strong)',
                         }}>
                           <InsertDriveFileOutlinedIcon sx={{ fontSize: 30, color: 'var(--fg-subtle)' }} />
                           <Typography variant="caption" color="var(--fg-subtle)" noWrap sx={{ maxWidth: '90%' }}>

@@ -1,14 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import {
     TableCell, TableRow, Paper, Button, Typography, IconButton, Collapse, Chip, Stack, Box, Tooltip,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
   DeleteOutline as DeleteOutlineIcon, EditOutlined as EditOutlinedIcon,
   VisibilityOutlined as VisibilityOutlinedIcon,
 } from './ui/iconos';
 import {
-    CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, GHOST_BTN_SX, ICON_BTN_SX, SECTION_LABEL_SX,
+    CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, SECTION_LABEL_SX,
     CHIP_OK_SX, CHIP_WARN_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, CHIP_SX,
 } from '../styles/estilosTabla';
 
@@ -19,24 +19,16 @@ const money = (v) =>
 const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
 
 const ESTATUS = {
-    abierta: { chip: CHIP_WARN_SX, acento: 'var(--amber-500)' },
-    pendiente: { chip: CHIP_INFO_SX, acento: 'var(--blue-500)' },
-    completado: { chip: CHIP_OK_SX, acento: 'var(--green-500)' },
+    abierta: { chip: CHIP_WARN_SX },
+    pendiente: { chip: CHIP_INFO_SX },
+    completado: { chip: CHIP_OK_SX },
 };
 
 const CHIP_EXTERNO_SX = { ...CHIP_SX, bgcolor: 'var(--violet-50)', color: 'var(--violet-700)', border: '1px solid var(--violet-200)' };
 
 const MANTENIMIENTO_CHIP = { correctivo: CHIP_WARN_SX, preventivo: CHIP_INFO_SX };
 
-const EDITAR_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
-
-const BORRAR_BTN_SX = {
-    ...ICON_BTN_SX,
-    borderRadius: 2,
-    color: 'var(--red-700)',
-    borderColor: 'var(--red-200)',
-    '&:hover': { bgcolor: 'var(--red-50)', borderColor: 'var(--red-300)' },
-};
+const BORRAR_BTN_SX = { '&:hover': { bgcolor: 'var(--red-50)', color: 'var(--red-700)' } };
 
 const esManoDeObra = (detalle) => String(detalle?.tipo_detalle || '').toLowerCase() === 'mano de obra';
 
@@ -175,7 +167,7 @@ export const OrderRow = ({ order, onEdit, onDelete }) => {
     return (
         <>
             <TableRow hover sx={{ '& > *': { borderBottom: open ? 'none' : undefined } }}>
-                <TableCell sx={{ borderLeft: `3px solid ${estatus?.acento || '#cbd5e1'}`, pl: 1.5, width: 48 }}>
+                <TableCell padding="checkbox">
                     <IconButton size="small" onClick={() => setOpen(!open)} aria-label="Ver servicios">
                         {open ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
                     </IconButton>
@@ -210,8 +202,7 @@ export const OrderRow = ({ order, onEdit, onDelete }) => {
                                     noWrap
                                     title={svc.tipo_reparacion || ''}
                                 >
-                                    {servicios.length > 1 && <Box component="span" sx={{ color: 'var(--fg-subtle)', mr: 0.5 }}>•</Box>}
-                                    {svc.tipo_reparacion || 'Sin reparación indicada'}
+                                                                        {svc.tipo_reparacion || 'Sin reparación indicada'}
                                 </Typography>
                             ))}
                         </Stack>
@@ -225,14 +216,13 @@ export const OrderRow = ({ order, onEdit, onDelete }) => {
                 <TableCell align="right" sx={{ fontWeight: 650, color: 'var(--fg)', ...NUMERO_SX }}>
                     {money(totalMostrado)}
                 </TableCell>
-                <TableCell align="center" sx={{ whiteSpace: 'nowrap' }}>
-                    <Stack direction="row" spacing={1} justifyContent="center" alignItems="center">
+                <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                    <Stack direction="row" spacing={1} justifyContent="flex-end" alignItems="center">
                         <Button
                             size="small"
                             variant="outlined"
                             startIcon={completada ? <VisibilityOutlinedIcon sx={{ fontSize: 16 }} /> : <EditOutlinedIcon sx={{ fontSize: 16 }} />}
                             onClick={() => onEdit(order.id_orden)}
-                            sx={EDITAR_BTN_SX}
                         >
                             {completada ? 'Ver' : 'Editar'}
                         </Button>
@@ -249,10 +239,6 @@ export const OrderRow = ({ order, onEdit, onDelete }) => {
                 <TableCell sx={{ p: 0, borderBottom: open ? '1px solid var(--line)' : 'none' }} colSpan={12}>
                     <Collapse in={open} timeout="auto" unmountOnExit>
                         <Box sx={{ bgcolor: 'var(--surface-2)', px: 3, py: 2.5, borderTop: '1px solid var(--line)' }}>
-                            <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, display: 'block', mb: 1.5 }}>
-                                Servicios de la orden #{order.id_orden}
-                            </Typography>
-
                             {servicios.length === 0 ? (
                                 <Box sx={{ py: 4, textAlign: 'center', border: '1px dashed var(--line)', borderRadius: 2, bgcolor: 'var(--surface)' }}>
                                     <Typography variant="body2" color="var(--fg-subtle)">Esta orden no tiene servicios registrados.</Typography>

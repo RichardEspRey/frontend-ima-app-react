@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Box, Button, CircularProgress, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   ToggleButton, ToggleButtonGroup, Typography,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   Assessment as AssessmentIcon, ArrowUpward as ArrowUpwardIcon, ArrowDownward as ArrowDownwardIcon,
   Refresh as RefreshIcon,
 } from '../components/ui/iconos';
-import { BarChart } from '@mui/x-charts/BarChart';
-import { LineChart } from '@mui/x-charts/LineChart';
-import { ChartsReferenceLine } from '@mui/x-charts/ChartsReferenceLine';
+import { BarChart } from '@/components/ui/piezas/graficas';
+import { LineChart } from '@/components/ui/piezas/graficas';
+import { ChartsReferenceLine } from '@/components/ui/piezas/graficas';
 import ReporteTotalModal from '../components/ReporteTotalModal.jsx';
 import {
   PERIODOS_PRECIO, RANGOS_HISTORIAL, dieselPorMes, dinero, dineroCorto, finanzasPorMes, mantenimientoPorMes, mesCerrado,
@@ -27,22 +27,22 @@ const NARANJA = 'var(--c-eb6834)';
 const ALTO_GRAFICA = 300;
 
 const GRAFICA_SX = {
-  '& .MuiChartsAxis-line, & .MuiChartsAxis-tick': { stroke: 'var(--fg-faint)' },
-  '& .MuiChartsAxis-tickLabel': { fill: 'var(--fg-subtle)', fontSize: 12 },
-  '& .MuiChartsGrid-line': { stroke: 'var(--fg-faint)' },
-  '& .MuiChartsLegend-label': { color: 'var(--fg-muted)', fontWeight: 600 },
+  '& .ImaChartsAxis-line, & .ImaChartsAxis-tick': { stroke: 'var(--fg-faint)' },
+  '& .ImaChartsAxis-tickLabel': { fill: 'var(--fg-subtle)', fontSize: 12 },
+  '& .ImaChartsGrid-line': { stroke: 'var(--fg-faint)' },
+  '& .ImaChartsLegend-label': { color: 'var(--fg-muted)', fontWeight: 600 },
 };
 
 const EJE_DINERO = [{ valueFormatter: dineroCorto, width: 56 }];
 
 const SEGMENTADO_SX = {
-  bgcolor: 'var(--surface-3)', borderRadius: 2.5, p: 0.5, gap: 0.5,
-  '& .MuiToggleButton-root': {
+  bgcolor: 'var(--surface-3)', borderRadius: '8px', p: 0.5, gap: 0.5,
+  '& .ImaToggleButton-root': {
     border: 'none', borderRadius: '8px !important', px: 1.75, py: 0.5,
     textTransform: 'none', fontWeight: 600, fontSize: '0.8rem', color: 'var(--fg-subtle)',
   },
-  '& .MuiToggleButton-root.Mui-selected': { bgcolor: 'var(--accion)', color: '#fff' },
-  '& .MuiToggleButton-root.Mui-selected:hover': { bgcolor: 'var(--accion-hover)' },
+  '& .ImaToggleButton-root.Ima-selected': { bgcolor: 'var(--accion)', color: '#fff' },
+  '& .ImaToggleButton-root.Ima-selected:hover': { bgcolor: 'var(--accion-hover)' },
 };
 
 const pedirGrafica = async (op, campos = {}) => {
@@ -73,7 +73,7 @@ const useGrafica = (op, campos) => {
 };
 
 const Segmentado = ({ valor, opciones, onChange }) => (
-  <ToggleButtonGroup exclusive size="small" value={valor} onChange={(_, v) => v !== null && onChange(v)} sx={SEGMENTADO_SX}>
+  <ToggleButtonGroup exclusive size="small" value={valor} onChange={(_, v) => v !== null && onChange(v)}>
     {opciones.map((o) => (
       <ToggleButton key={o.valor} value={o.valor}>{o.etiqueta}</ToggleButton>
     ))}
@@ -81,7 +81,7 @@ const Segmentado = ({ valor, opciones, onChange }) => (
 );
 
 const Tarjeta = ({ titulo, descripcion, accion, children, sx }) => (
-  <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, borderRadius: 3, border: '1px solid var(--line)', ...sx }}>
+  <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, borderRadius: '8px', border: '1px solid var(--line)', ...sx }}>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={2} flexWrap="wrap" sx={{ mb: 2 }}>
       <Box>
         <Typography fontWeight={650} color="var(--fg)">{titulo}</Typography>
@@ -128,7 +128,7 @@ const Indicador = ({ etiqueta, valor, detalle, cambio, subirEsBueno }) => {
   const color = !hayCambio || Math.abs(cambio) < 0.005 ? 'var(--fg-subtle)' : bueno ? 'var(--green-700)' : 'var(--red-700)';
   const Flecha = sube ? ArrowUpwardIcon : ArrowDownwardIcon;
   return (
-    <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: '1px solid var(--line)' }}>
+    <Paper elevation={0} sx={{ p: 2.5, borderRadius: '8px', border: '1px solid var(--line)' }}>
       <Typography sx={{ ...SECTION_LABEL_SX }}>{etiqueta}</Typography>
       <Typography sx={{ fontSize: '1.75rem', fontWeight: 650, color: 'var(--fg)', lineHeight: 1.2, mt: 0.75, fontVariantNumeric: 'lining-nums' }}>
         {valor}
@@ -310,7 +310,7 @@ export default function Reports() {
                 }]}
                 grid={{ horizontal: true }}
                 hideLegend
-                sx={{ ...GRAFICA_SX, '& .MuiLineElement-root': { strokeWidth: 2 } }}
+                sx={{ ...GRAFICA_SX, '& .ImaLineElement-root': { strokeWidth: 2 } }}
               />
             </Estado>
           </Tarjeta>

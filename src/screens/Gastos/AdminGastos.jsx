@@ -4,7 +4,7 @@ import {
   Button, TablePagination, TextField, Stack, FormControl, InputLabel, Select, MenuItem,
   Typography, CircularProgress, Box, Collapse, ToggleButton, ToggleButtonGroup,
   Grid, Divider, InputAdornment, Tooltip, IconButton, TableSortLabel, TableFooter, Tabs, Tab
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Add as AddIcon, InsertChartOutlined as InsertChartOutlinedIcon, ExpandLess as ExpandLessIcon,
@@ -15,6 +15,7 @@ import {
 } from '../../components/ui/iconos';
 
 // Componentes
+import { Badge } from '../../components/ui/badge';
 import GastoRow from '../../components/GastoRow';
 import ExpenseModal from './ExpenseModal';
 import { ExpenseTypeChart } from '../../components/Gastos/ExpenseTypeChart';
@@ -58,13 +59,13 @@ const CeldaOrdenable = ({ campo, label, orden, onOrdenar, align = 'left' }) => {
           sx={{
             color: 'inherit !important',
             whiteSpace: 'nowrap',
-            '& .MuiTableSortLabel-icon': {
+            '& .ImaTableSortLabel-icon': {
               color: 'var(--fg-subtle) !important',
               width: 0,
               mx: 0,
               overflow: 'hidden',
             },
-            '&.Mui-active .MuiTableSortLabel-icon': { width: 18, ml: '4px' },
+            '&.Ima-active .ImaTableSortLabel-icon': { width: 18, ml: '4px' },
           }}
         >
           {label}
@@ -300,9 +301,6 @@ const AdminGastos = () => {
 
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="overline" sx={{ display: 'none' }}>
-            Gastos · Administración
-          </Typography>
           <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
             Expense Manager
           </Typography>
@@ -354,7 +352,6 @@ const AdminGastos = () => {
         <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid var(--line)', mb: 3 }} elevation={0}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} sx={{ mb: 1 }}>
             <Box>
-              <Typography variant="overline" sx={SECTION_LABEL_SX}>Analítica</Typography>
               <Typography variant="h6" fontWeight={600} color="var(--fg)" sx={{ lineHeight: 1.3 }}>
                 Gastos por Tipo (Acumulativo Mensual)
               </Typography>
@@ -367,14 +364,6 @@ const AdminGastos = () => {
               exclusive
               size="small"
               onChange={(e, val) => val && setChartCountry(val)}
-              sx={{
-                bgcolor: 'var(--surface-3)', borderRadius: 2.5, p: 0.5, gap: 0.5,
-                '& .MuiToggleButton-root': {
-                  border: 'none', borderRadius: '8px !important', px: 3, py: 0.75,
-                  fontWeight: 600, fontSize: '0.85rem', textTransform: 'none', color: 'var(--fg-subtle)',
-                },
-                '& .Mui-selected': { bgcolor: 'var(--accion) !important', color: '#fff !important' },
-              }}
             >
               <ToggleButton value="US">USA</ToggleButton>
               <ToggleButton value="MX">México</ToggleButton>
@@ -384,199 +373,78 @@ const AdminGastos = () => {
         </Paper>
       </Collapse>
 
-      <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+      <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1.5} sx={{ mb: 2 }}>
         <Button
           variant="outlined"
           startIcon={<FilterListIcon />}
+          aria-expanded={showFilters}
           onClick={() => setEstado({ showFilters: !showFilters })}
-          sx={{
-            bgcolor: 'var(--surface)', borderColor: activeFilterCount > 0 ? 'var(--marca-texto)' : 'var(--line-strong)',
-            color: 'var(--fg-2)', fontWeight: 600, textTransform: 'none', borderRadius: 2,
-          }}
         >
-          {showFilters ? 'Ocultar Filtros' : 'Mostrar Filtros'}
-          {activeFilterCount > 0 && (
-            <Box component="span" sx={{
-              ml: 1, minWidth: 20, height: 20, px: 0.6, borderRadius: '10px',
-              bgcolor: 'var(--accion)', color: '#fff', fontSize: '0.72rem', fontWeight: 600,
-              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              {activeFilterCount}
-            </Box>
-          )}
+          {showFilters ? 'Ocultar filtros' : 'Mostrar filtros'}
+          {activeFilterCount > 0 && <Badge tono="marca">{activeFilterCount}</Badge>}
         </Button>
+        {activeFilterCount > 0 && <Button onClick={clearFilters}>Limpiar filtros</Button>}
 
-        <Tooltip title="Actualizar listado">
-          <span>
-            <IconButton
-              onClick={fetchGastos}
-              disabled={loading}
-              sx={{ bgcolor: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: 2, color: 'var(--fg-2)' }}
-            >
-              <RefreshIcon fontSize="small" />
-            </IconButton>
-          </span>
-        </Tooltip>
-      </Box>
+        {!loading && (
+          <Stack direction="row" alignItems="baseline" flexWrap="wrap" gap={2.5} sx={{ ml: 'auto', color: 'var(--fg-muted)' }}>
+            <Typography variant="body2">
+              {totales.cuantos} gasto{totales.cuantos === 1 ? '' : 's'}
+              {totales.sinConversion > 0 && ` · ${totales.sinConversion} sin conversión a pesos`}
+            </Typography>
+            <Typography variant="body2">USD <Box component="strong" sx={{ ml: 0.5, color: 'var(--fg)', fontWeight: 650 }}>{money(totales.usd)}</Box></Typography>
+            <Typography variant="body2">MXN <Box component="strong" sx={{ ml: 0.5, color: 'var(--fg)', fontWeight: 650 }}>{moneyMXN(totales.mxn)}</Box></Typography>
+          </Stack>
+        )}
+      </Stack>
 
       <Collapse in={showFilters}>
-        <Paper sx={{ p: 3, mb: 3, borderRadius: 2, border: '1px solid var(--line)' }} elevation={0}>
-          <Stack spacing={2.5}>
-            <Box>
-              <Typography variant="overline" sx={SECTION_LABEL_SX}>Búsqueda</Typography>
-              <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                    md: 4
-                  }}>
-                  <TextField
-                    label="Buscar" placeholder="ID, país, moneda…" size="small" fullWidth
-                    value={search} onChange={(e) => handleFilterChange('search', e.target.value)}
-                    InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment> }}
-                  />
-                </Grid>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                    md: 4
-                  }}>
-                  <FormControl size="small" fullWidth>
-                    <InputLabel>País</InputLabel>
-                    <Select
-                      value={filterCountry} label="País"
-                      onChange={(e) => handleFilterChange('filterCountry', e.target.value)}
-                      startAdornment={<InputAdornment position="start"><PublicOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment>}
-                    >
-                      {uniqueCountries.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                    md: 4
-                  }}>
-                  <TextField
-                    label="Descripción" placeholder="Llantas, aceite, filtro…" size="small" fullWidth
-                    value={filterDescription} onChange={(e) => handleFilterChange('filterDescription', e.target.value)}
-                    InputProps={{ startAdornment: <InputAdornment position="start"><NotesOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment> }}
-                  />
-                </Grid>
-              </Grid>
-            </Box>
-
-            <Divider sx={{ borderColor: 'var(--line)' }} />
-
-            <Box>
-              <Typography variant="overline" sx={SECTION_LABEL_SX}>Clasificación</Typography>
-              <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                    md: 4
-                  }}>
-                  <FormControl size="small" fullWidth>
-                    <InputLabel>Tipo de Gasto</InputLabel>
-                    <Select
-                      value={filterType} label="Tipo de Gasto"
-                      onChange={(e) => handleFilterChange('filterType', e.target.value)}
-                      startAdornment={<InputAdornment position="start"><SellOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment>}
-                    >
-                      {uniqueTypes.map(t => <MenuItem key={t} value={t}>{t}</MenuItem>)}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                    md: 4
-                  }}>
-                  <FormControl size="small" fullWidth>
-                    <InputLabel>Categoría</InputLabel>
-                    <Select
-                      value={filterCategory} label="Categoría"
-                      onChange={(e) => handleFilterChange('filterCategory', e.target.value)}
-                      startAdornment={<InputAdornment position="start"><CategoryOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment>}
-                    >
-                      {uniqueCategories.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                  <Tooltip
-                    title={
-                      filterCategory === 'All'
-                        ? 'Elige una categoría primero'
-                        : haySubcategorias ? '' : `"${filterCategory}" no tiene subcategorías`
-                    }
-                  >
-                    <span>
-                      <FormControl size="small" fullWidth disabled={!haySubcategorias}>
-                        <InputLabel>Subcategoría</InputLabel>
-                        <Select
-                          value={filterSubcategory} label="Subcategoría"
-                          onChange={(e) => handleFilterChange('filterSubcategory', e.target.value)}
-                          startAdornment={<InputAdornment position="start"><AccountTreeOutlinedIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment>}
-                        >
-                          <MenuItem value="All">All</MenuItem>
-                          {uniqueSubcategories.map(sub => <MenuItem key={sub} value={sub}>{sub}</MenuItem>)}
-                        </Select>
-                      </FormControl>
-                    </span>
-                  </Tooltip>
-                </Grid>
-              </Grid>
-            </Box>
-
-            <Divider sx={{ borderColor: 'var(--line)' }} />
-
-            <Box>
-              <Typography variant="overline" sx={SECTION_LABEL_SX}>Periodo</Typography>
-              <Grid container spacing={2} sx={{ mt: 0.25 }}>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                    md: 3
-                  }}>
-                  <TextField
-                    label="Fecha Inicio" type="date" size="small" fullWidth
-                    value={startDate} onChange={(e) => handleFilterChange('startDate', e.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                  />
-                </Grid>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                    md: 3
-                  }}>
-                  <TextField
-                    label="Fecha Fin" type="date" size="small" fullWidth
-                    value={endDate} onChange={(e) => handleFilterChange('endDate', e.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                  />
-                </Grid>
-              </Grid>
-            </Box>
-
-            <Stack direction="row" justifyContent="flex-end">
-              <Button
-                variant="text"
-                disabled={activeFilterCount === 0}
-                onClick={clearFilters}
-                sx={{ textTransform: 'none', fontWeight: 600, color: 'var(--fg-subtle)' }}
+        <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                label="Buscar" placeholder="ID, país, moneda…" size="small" fullWidth
+                value={search} onChange={(e) => handleFilterChange('search', e.target.value)}
+                InputProps={{ startAdornment: <SearchIcon fontSize="small" /> }}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                label="Descripción" placeholder="Llantas, aceite, filtro…" size="small" fullWidth
+                value={filterDescription} onChange={(e) => handleFilterChange('filterDescription', e.target.value)}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField select label="País" size="small" fullWidth value={filterCountry} onChange={(e) => handleFilterChange('filterCountry', e.target.value)}>
+                {uniqueCountries.map((o) => <MenuItem key={o} value={o}>{o === 'All' ? 'Todos' : o}</MenuItem>)}
+              </TextField>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField select label="Tipo de gasto" size="small" fullWidth value={filterType} onChange={(e) => handleFilterChange('filterType', e.target.value)}>
+                {uniqueTypes.map((o) => <MenuItem key={o} value={o}>{o === 'All' ? 'Todos' : o}</MenuItem>)}
+              </TextField>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField select label="Categoría" size="small" fullWidth value={filterCategory} onChange={(e) => handleFilterChange('filterCategory', e.target.value)}>
+                {uniqueCategories.map((o) => <MenuItem key={o} value={o}>{o === 'All' ? 'Todas' : o}</MenuItem>)}
+              </TextField>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                select label="Subcategoría" size="small" fullWidth disabled={!haySubcategorias}
+                value={filterSubcategory} onChange={(e) => handleFilterChange('filterSubcategory', e.target.value)}
+                helperText={filterCategory !== 'All' && !haySubcategorias ? `"${filterCategory}" no tiene subcategorías` : undefined}
               >
-                Limpiar Filtros
-              </Button>
-            </Stack>
-          </Stack>
+                <MenuItem value="All">{filterCategory === 'All' ? 'Elige una categoría primero' : 'Todas'}</MenuItem>
+                {uniqueSubcategories.map((sub) => <MenuItem key={sub} value={sub}>{sub}</MenuItem>)}
+              </TextField>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField label="Fecha inicio" type="date" size="small" fullWidth value={startDate} onChange={(e) => handleFilterChange('startDate', e.target.value)} />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField label="Fecha fin" type="date" size="small" fullWidth value={endDate} onChange={(e) => handleFilterChange('endDate', e.target.value)} />
+            </Grid>
+          </Grid>
         </Paper>
       </Collapse>
 
@@ -593,7 +461,7 @@ const AdminGastos = () => {
               <CeldaOrdenable campo="mxn"          label="Total (MX)"   orden={orden} onOrdenar={handleOrdenar} align="right" />
               <CeldaOrdenable campo="created_name" label="Created By"   orden={orden} onOrdenar={handleOrdenar} />
               <CeldaOrdenable campo="updated_name" label="Updated By"   orden={orden} onOrdenar={handleOrdenar} />
-              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Actions</TableCell>
+              <TableCell align="right" sx={HEADER_CELL_SX}>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -625,29 +493,6 @@ const AdminGastos = () => {
               ))
             )}
           </TableBody>
-
-          {activeFilterCount > 0 && !loading && ordenados.length > 0 && (
-            <TableFooter>
-              <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { borderTop: '2px solid var(--line)', borderBottom: 'none' } }}>
-                <TableCell colSpan={5} sx={{ py: 1.75 }}>
-                  <Typography variant="caption" sx={{ ...SECTION_LABEL_SX }}>
-                    Total filtrado
-                  </Typography>
-                  <Typography variant="body2" color="var(--fg-subtle)">
-                    {totales.cuantos} gasto{totales.cuantos === 1 ? '' : 's'}
-                    {totales.sinConversion > 0 && ` · ${totales.sinConversion} sin conversión a pesos`}
-                  </Typography>
-                </TableCell>
-                <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={650} color="var(--fg)">{money(totales.usd)}</Typography>
-                </TableCell>
-                <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={650} color="var(--fg)">{moneyMXN(totales.mxn)}</Typography>
-                </TableCell>
-                <TableCell colSpan={3} />
-              </TableRow>
-            </TableFooter>
-          )}
         </Table>
       </TableContainer>
 
@@ -656,7 +501,7 @@ const AdminGastos = () => {
             rowsPerPageOptions={[20, 40, 60, { label: 'All', value: -1 }]} 
             component="div" count={ordenados.length} rowsPerPage={rowsPerPage} page={page}
             onPageChange={(e, n) => setEstado({ page: n })} onRowsPerPageChange={(e) => setEstado({ rowsPerPage: parseInt(e.target.value, 10), page: 0 })}
-            sx={{ color: 'var(--fg-muted)', '.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': { fontSize: '0.8rem' } }}
+            sx={{ color: 'var(--fg-muted)', '.ImaTablePagination-selectLabel, .ImaTablePagination-displayedRows': { fontSize: '0.8rem' } }}
           />
       </Box>
 

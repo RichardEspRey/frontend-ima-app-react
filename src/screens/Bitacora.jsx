@@ -3,7 +3,7 @@ import {
   Alert, Box, Button, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, Grid, IconButton,
   InputAdornment, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead,
   TablePagination, TableRow, TextField, Typography,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { Close as CloseIcon, Search as SearchIcon } from '../components/ui/iconos';
 import BotonActualizar from '../components/BotonActualizar';
 import { useAuthStore } from '../store/useAuthStore';
@@ -224,7 +224,6 @@ const Bitacora = () => {
       </Stack>
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de Búsqueda</Typography>
         <Grid container spacing={2} sx={{ mt: 0.5 }}>
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <TextField fullWidth size="small" type="date" label="Desde" value={filtros.desde}
@@ -264,8 +263,8 @@ const Bitacora = () => {
             </TextField>
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-            <TextField fullWidth size="small" placeholder="Buscar en datos…" value={texto}
-              onChange={(e) => setTexto(e.target.value)} sx={{ bgcolor: 'white' }}
+            <TextField fullWidth size="small" label="Buscar" placeholder="Buscar en datos…" value={texto}
+              onChange={(e) => setTexto(e.target.value)} sx={{ bgcolor: 'var(--surface)' }}
               slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment> } }} />
           </Grid>
         </Grid>

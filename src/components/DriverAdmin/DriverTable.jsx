@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Tooltip, IconButton, TablePagination, Menu, MenuItem, Chip } from '@mui/material';
+import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Tooltip, IconButton, TablePagination, Menu, MenuItem, Chip } from '@/components/ui/piezas';
 import {
   EditOutlined as EditOutlinedIcon, DeleteOutline as DeleteOutlineIcon, CheckCircle as CheckCircleIcon,
   Warning as WarningIcon, Error as ErrorIcon, HelpOutline as HelpOutlineIcon, MoreVert as MoreVertIcon,
@@ -69,7 +69,7 @@ const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rows
     };
 
     return (
-        <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 3, overflow: 'hidden' }}>
+        <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: '8px', overflow: 'hidden' }}>
             <TableContainer sx={{ overflowX: 'auto' }}> 
                 <Table size="small">
                     <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>

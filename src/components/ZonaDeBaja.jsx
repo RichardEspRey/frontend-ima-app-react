@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
     Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { PersonOff as PersonOffIcon, PersonAddAlt1 as PersonAddIcon } from './ui/iconos';
 import {
     MINIMO_MOTIVO, esAdmin, estaActivo, motivoParaNoDarDeBaja, motivoParaNoReactivar, motivoValido, textoDeBaja,

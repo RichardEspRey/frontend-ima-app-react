@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import {
   Box, Paper, Typography, Grid, Chip, CircularProgress, Stack, TextField, InputAdornment, MenuItem 
-} from "@mui/material";
+} from "@/components/ui/piezas";
 import { FilterList as FilterListIcon } from '../components/ui/iconos';
 import Swal from 'sweetalert2';
 
@@ -145,7 +145,7 @@ export default function EstatusUnidades() {
                         <Grid size={{ xs: 12 }}>
                             <Paper sx={{ p: 4, textAlign: 'center', bgcolor: 'var(--surface-3)' }}>
                                 <Typography color="text.secondary">
-                                    No hay unidades con el estatus "{statusFilter}"
+                                    {statusFilter === 'All' ? 'No hay unidades con viaje activo.' : `No hay unidades con el estatus "${statusFilter}".`}
                                 </Typography>
                             </Paper>
                         </Grid>

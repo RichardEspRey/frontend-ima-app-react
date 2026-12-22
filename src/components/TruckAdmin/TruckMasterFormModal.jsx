@@ -1,12 +1,12 @@
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Box, Grid, Typography, Paper, Stack, TextField, Button, IconButton, Tooltip } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Box, Grid, Typography, Paper, Stack, TextField, Button, IconButton, Tooltip } from '@/components/ui/piezas';
 import { CloudUploadOutlined as CloudUploadOutlinedIcon, FilePresent as FilePresentIcon, Close as CloseIcon } from '../ui/iconos';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 const TruckMasterFormModal = ({ open, onClose, truckData, setTruckData, truckDocs, setTruckDocs, configFields, categories, handleSaveTruck, loading }) => {
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: { borderRadius: 3, height: '90vh' } }}>
+        <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: { borderRadius: '8px', height: '90vh' } }}>
             <DialogTitle sx={{ bgcolor: 'var(--surface)', color: 'var(--fg)', borderBottom: '1px solid var(--line)', fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 {truckData.truck_id ? `Editando Camión: ${truckData.unidad}` : 'Alta de Nuevo Camión'}
                 <IconButton onClick={onClose} size="small" sx={{ color: 'var(--fg-subtle)' }}><CloseIcon /></IconButton>

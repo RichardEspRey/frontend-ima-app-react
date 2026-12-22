@@ -4,7 +4,7 @@ import {
     Button, Box, Typography, Table, TableBody, TableCell,
     TableContainer, TableHead, TableRow, TextField, Paper,
     CircularProgress, IconButton, Tooltip, Alert
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   Add as AddIcon, Delete as DeleteIcon, Save as SaveIcon, CloudUpload as CloudUploadIcon,
 } from './ui/iconos';

@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ThemeProvider } from '@mui/material/styles';
 import AppRouter from './navigation/AppRouter';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { LLAVE_TEMA, temaMui } from './styles/temaMui';
+import { useTema } from './styles/temaActivo';
 import { ProveedorTooltip } from './components/ui/tooltip';
 import notiSound from '../src/assets/sounds/Update2.mp3';
 
@@ -12,6 +11,7 @@ export const UpdateContext = React.createContext();
 
 const App = () => {
   const [updateDisponible, setUpdateDisponible] = useState(false);
+  const esquema = useTema((e) => e.esquema);
   const versionAvisada = useRef(null);
 
   useEffect(() => {
@@ -42,7 +42,6 @@ const App = () => {
   }, []);
 
   return (
-    <ThemeProvider theme={temaMui} defaultMode="light" modeStorageKey={LLAVE_TEMA} disableTransitionOnChange>
     <ProveedorTooltip>
     <UpdateContext.Provider value={{ updateDisponible }}>
         <AppRouter />
@@ -55,11 +54,10 @@ const App = () => {
           pauseOnFocusLoss={false}
           draggable={false}
           pauseOnHover
-          theme="light"
+          theme={esquema}
            />
     </UpdateContext.Provider>
     </ProveedorTooltip>
-    </ThemeProvider>
   );
 };
 

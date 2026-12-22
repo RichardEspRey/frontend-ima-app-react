@@ -1,4 +1,4 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Typography } from "@/components/ui/piezas";
 
 const FuelGauge = ({ percent, value, capacity }) => {
     let color = 'var(--c-2e7d32)'; 

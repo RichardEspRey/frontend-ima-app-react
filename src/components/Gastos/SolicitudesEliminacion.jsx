@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
   Paper, Stack, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Tooltip, Typography,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { CheckCircleOutline as CheckCircleOutlineIcon, DoNotDisturbOnOutlined as DoNotDisturbOnOutlinedIcon } from '../ui/iconos';
 import { toast } from 'react-toastify';
 import { aprobarSolicitud, listarSolicitudes, resolverSolicitud } from '../../services/solicitudesGastos';
@@ -74,7 +74,7 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
       </DialogTitle>
       <DialogContent sx={DIALOG_CONTENT_SX}>
         {solicitud && (
-          <Box sx={{ mb: 2, pl: 1.5, borderLeft: '3px solid var(--amber-200)' }}>
+          <Box sx={{ mb: 2, p: 1.5, borderRadius: 2, bgcolor: 'var(--surface-2)' }}>
             <Typography variant="body2" color="var(--fg)" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{solicitud.motivo}</Typography>
             <Typography variant="caption" color="var(--fg-subtle)">{solicitud.solicitante || 'Sin nombre'} · {horaCorta(solicitud.solicitado_en)}</Typography>
           </Box>
@@ -136,7 +136,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
           value={pestana}
           onChange={(_e, valor) => setPestana(valor)}
           TabIndicatorProps={{ sx: { display: 'none' } }}
-          sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
+          sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
         >
           {PESTANAS.map((p) => (
             <Tab

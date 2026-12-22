@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, Paper, Stack, IconButton, Chip, Button } from '@mui/material';
+import { Box, Typography, Paper, Stack, IconButton, Chip, Button } from '@/components/ui/piezas';
 import { Delete as DeleteIcon, AddCircleOutline as AddCircleOutlineIcon } from '../ui/iconos';
 
 import EmptyStage from './EmptyStage';

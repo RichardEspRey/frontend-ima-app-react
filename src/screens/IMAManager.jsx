@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Typography, Button, Grid, Stack, CircularProgress, Chip, Divider, Zoom } from '@mui/material'; 
+import { Box, Typography, Button, Grid, Stack, CircularProgress, Chip, Divider, Zoom } from '@/components/ui/piezas'; 
 
 import {
   Add as AddIcon, CheckCircle as CheckCircleIcon, ErrorOutline as ErrorOutlineIcon,

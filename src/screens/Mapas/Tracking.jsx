@@ -6,7 +6,7 @@ import "leaflet/dist/leaflet.css";
 import {
   Box, Typography, Paper, Stack, Chip,
   Slider, IconButton, Divider, LinearProgress, TextField, InputAdornment, Button, Grid, CircularProgress
-} from "@mui/material";
+} from "@/components/ui/piezas";
 
 import {
   Speed as SpeedIcon, LocationOn as LocationOnIcon, AccessTime as AccessTimeIcon,
@@ -606,7 +606,7 @@ export default function Tracking() {
                         <LocalGasStationIcon sx={{ fontSize: 14, color: fuelPercent < 20 ? 'var(--red-500)' : 'var(--fg-subtle)' }} />
                         <LinearProgress
                           variant="determinate" value={fuelPercent}
-                          sx={{ flexGrow: 1, height: 6, borderRadius: 3, bgcolor: 'var(--surface-4)', '& .MuiLinearProgress-bar': { bgcolor: fuelPercent < 20 ? '#ef4444' : '#10b981' } }}
+                          sx={{ flexGrow: 1, height: 6, borderRadius: '8px', bgcolor: 'var(--surface-4)', '& .ImaLinearProgress-bar': { bgcolor: fuelPercent < 20 ? '#ef4444' : '#10b981' } }}
                         />
                       </Box>
                     )}
@@ -683,7 +683,7 @@ export default function Tracking() {
             <Paper elevation={6} sx={{
               position: 'absolute', top: { xs: 10, md: 20 }, right: { xs: 10, md: 20 }, zIndex: 1000,
               width: { xs: 290, sm: 320, md: 340, lg: 360 },
-              borderRadius: 3, overflow: 'hidden',
+              borderRadius: '8px', overflow: 'hidden',
               animation: 'fade-in 0.2s ease-out',
               '@keyframes fade-in': { '0%': { opacity: 0, transform: 'translateY(-10px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } }
             }}>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Box, Typography, Grid, Stack, TextField, Button, Paper, CircularProgress, InputLabel } from '@mui/material';
+import { Box, Typography, Grid, Stack, TextField, Button, Paper, CircularProgress, InputLabel } from '@/components/ui/piezas';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import Swal from 'sweetalert2';
@@ -474,7 +474,7 @@ const TripFormNew = ({
             </Stack>
 
             {/* SECCIÓN DE INFORMACIÓN GENERAL */}
-            <Paper elevation={1} sx={{ p: 4, mb: 4, border: '1px solid var(--line-strong)' }}>
+            <Paper variant="outlined" sx={{ p: 4, mb: 4 }}>
                 <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1, mb: 3 }}>
                     Información General
                 </Typography>

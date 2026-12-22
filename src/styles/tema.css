@@ -5,42 +5,38 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @font-face {
-  font-family: "IMA Sofia";
+  font-family: "IMA Publica";
   font-style: normal;
   font-display: swap;
   font-weight: 1 1000;
-  size-adjust: 106%;
-  src: url("@fontsource-variable/sofia-sans/files/sofia-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  src: url("@fontsource-variable/public-sans/files/public-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113;
 }
 
 @font-face {
-  font-family: "IMA Sofia";
+  font-family: "IMA Publica";
   font-style: normal;
   font-display: swap;
   font-weight: 1 1000;
-  size-adjust: 106%;
-  src: url("@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2") format("woff2-variations");
+  src: url("@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "IMA Sofia";
+  font-family: "IMA Publica";
   font-style: italic;
   font-display: swap;
   font-weight: 1 1000;
-  size-adjust: 106%;
-  src: url("@fontsource-variable/sofia-sans/files/sofia-sans-latin-ext-wght-italic.woff2") format("woff2-variations");
+  src: url("@fontsource-variable/public-sans/files/public-sans-latin-ext-wght-italic.woff2") format("woff2-variations");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113;
 }
 
 @font-face {
-  font-family: "IMA Sofia";
+  font-family: "IMA Publica";
   font-style: italic;
   font-display: swap;
   font-weight: 1 1000;
-  size-adjust: 106%;
-  src: url("@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-italic.woff2") format("woff2-variations");
+  src: url("@fontsource-variable/public-sans/files/public-sans-latin-wght-italic.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -371,7 +367,7 @@
 }
 
 @theme inline {
-  --font-sans: "IMA Sofia", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "IMA Publica", "Segoe UI", system-ui, sans-serif;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -449,7 +445,7 @@
   body {
     background: var(--bg);
     color: var(--fg);
-    font-family: "IMA Sofia", "Segoe UI", system-ui, sans-serif;
+    font-family: "IMA Publica", "Segoe UI", system-ui, sans-serif;
     font-size: 0.875rem;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
@@ -636,11 +632,11 @@ div.swal2-popup.swal2-toast {
   width: 100%;
 }
 
-.react-datepicker__input-container input {
+.react-datepicker__input-container input:not(.ImaInputBase-input) {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
-  min-height: 40px;
+  min-height: 36px;
   font-family: inherit;
   font-size: 0.8125rem;
   color: var(--fg);
@@ -746,7 +742,7 @@ div.swal2-popup.swal2-toast {
 }
 
 [class*="-control"][class^="css-"],
-[class*="-menu"][class^="css-"]:not([class*="Mui"]) {
+[class*="-menu"][class^="css-"] {
   background-color: var(--surface) !important;
   border-color: var(--line-strong) !important;
 }
@@ -757,11 +753,11 @@ div.swal2-popup.swal2-toast {
 }
 
 [class^="css-"][class$="-singleValue"],
-[class^="css-"][class*="-Input"]:not([class*="Mui"]) {
+[class^="css-"][class*="-Input"] {
   color: var(--fg) !important;
 }
 
-[class^="css-"][class$="-placeholder"]:not([class*="Mui"]) {
+[class^="css-"][class$="-placeholder"] {
   color: var(--fg-subtle) !important;
 }
 
@@ -769,6 +765,17 @@ div.swal2-popup.swal2-toast {
   background-color: var(--line) !important;
 }
 
-[class^="css-"][class$="-option"]:not([class*="Mui"]):not([aria-selected="true"]) {
+[class^="css-"][class$="-option"]:not([aria-selected="true"]) {
   color: var(--fg-2) !important;
 }
+
+[class*="css-"][class*="-control"] {
+  min-height: 36px !important;
+  height: auto !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  font-size: 0.8125rem !important;
+}
+[class*="css-"][class*="-indicatorContainer"] { padding: 7px !important; color: var(--fg-subtle) !important; }
+[class*="css-"][class*="-indicatorContainer"]:hover { color: var(--fg) !important; }
+[class*="css-"][class*="-menu"] { font-size: 0.8125rem; border-radius: 8px !important; }

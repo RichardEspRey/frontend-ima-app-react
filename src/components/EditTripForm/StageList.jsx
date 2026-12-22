@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Typography, Stack, Button } from '@mui/material';
+import { Typography, Stack, Button } from '@/components/ui/piezas';
 import StageCard from '../trip-form/StageCard'; 
 
 const StageList = ({

@@ -1,5 +1,5 @@
 import React from 'react';
-import { TableCell, TableRow, TextField, Select, MenuItem, InputAdornment, Box, Typography, Chip } from '@mui/material';
+import { TableCell, TableRow, TextField, Select, MenuItem, InputAdornment, Box, Typography, Chip } from '@/components/ui/piezas';
 import { PAYMENT_METHODS, STATUS_OPTIONS } from '../constants/finances';
 import { useAuthStore } from '../store/useAuthStore';
 import { AccessTime as AccessTimeIcon } from './ui/iconos';

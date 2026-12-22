@@ -1,4 +1,4 @@
-import { Box, Typography, Stack, Button, Paper } from '@mui/material';
+import { Box, Typography, Stack, Button, Paper } from '@/components/ui/piezas';
 import { ArrowBack as ArrowBackIcon } from '../ui/iconos';
 
 const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate }) => {

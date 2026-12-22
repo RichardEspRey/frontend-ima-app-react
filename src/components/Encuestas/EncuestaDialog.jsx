@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Stack, Box,
   ToggleButtonGroup, ToggleButton, TextField, Paper, Alert, CircularProgress,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { PersonOutline as PersonOutlineIcon } from '../ui/iconos';
 import Swal from 'sweetalert2';
 
@@ -22,7 +22,6 @@ const OpcionesPregunta = ({ opciones, valor, onElegir }) => (
     size="small"
     value={valor}
     onChange={(e, nuevo) => { if (nuevo !== null) onElegir(nuevo); }}
-    sx={{ flexWrap: 'wrap', gap: 0.75, '& .MuiToggleButtonGroup-grouped': { border: '1px solid var(--line) !important', borderRadius: '8px !important', m: 0 } }}
   >
     {opciones.map(o => (
       <ToggleButton
@@ -30,7 +29,7 @@ const OpcionesPregunta = ({ opciones, valor, onElegir }) => (
         value={o.id}
         sx={{
           textTransform: 'none', fontWeight: 600, px: 1.5, color: 'var(--fg-muted)', bgcolor: 'var(--surface)',
-          '&.Mui-selected, &.Mui-selected:hover': { bgcolor: COLOR_POR_VALOR[o.valor] ?? 'var(--accion)', color: '#fff' },
+          '&.Ima-selected, &.Ima-selected:hover': { bgcolor: COLOR_POR_VALOR[o.valor] ?? 'var(--accion)', color: '#fff' },
         }}
       >
         {o.etiqueta}

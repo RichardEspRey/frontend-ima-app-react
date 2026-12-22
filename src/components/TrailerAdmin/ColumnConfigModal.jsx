@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box, Chip, IconButton } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box, Chip, IconButton } from '@/components/ui/piezas';
 import { CheckCircle as CheckCircleIcon, Close as CloseIcon } from '../ui/iconos';
 
 const ColumnConfigModal = ({ open, onClose, configFields, hiddenColumns, toggleColumnVisibility }) => {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { Box, Typography, CircularProgress, Alert, Container } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert, Container } from '@/components/ui/piezas';
 import { format, parseISO } from 'date-fns';
 
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
@@ -12,7 +12,7 @@ import useFetchCompanies from '../hooks/useFetchCompanies';
 import useFetchWarehouses from '../hooks/useFetchWarehouses';
 import GeneralTripInfo from '../components/trip-form/GeneralTripInfo';
 import { initialBorderCrossingDocs, NORMAL_TRIP_DOCS_BY_COUNTRY, getDocumentUrl, normalizeDocType } from '../utils/tripFormConstants';
-import './css/EditTripForm.css';
+import '@/styles/formularioClasico.css';
 
 import EditTripHeader from '../components/EditTripForm/EditTripHeader';
 import StageList from '../components/EditTripForm/StageList';

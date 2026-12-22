@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
     Button, Box, Typography, CircularProgress, Alert
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { CloudUpload as CloudUploadIcon, Delete as DeleteIcon } from './ui/iconos';
 
 const apiHost = import.meta.env.VITE_API_HOST;

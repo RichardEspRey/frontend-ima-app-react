@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
     Paper, Typography, Button, Table, TableHead, TableRow,
     TableCell, TableBody, Stack, Chip, Box, TableContainer, CircularProgress,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import {
@@ -110,7 +110,7 @@ export default function PagosAdministrativos() {
                             const pendiente = w.estado === 'Pendiente';
                             return (
                                 <TableRow key={w.period_id} hover>
-                                    <TableCell sx={{ borderLeft: `3px solid ${pendiente ? '#f59e0b' : '#cbd5e1'}`, pl: 2 }}>
+                                    <TableCell>
                                         <Typography variant="body2" sx={CELL_STRONG_SX}>Semana {w.semana} · {w.anio}</Typography>
                                         <Typography variant="caption" sx={{ ...CELL_MUTED_SX, ...NUMERO_SX }}>
                                             Corte {String(w.fecha_corte || '').split(' ')[0]}

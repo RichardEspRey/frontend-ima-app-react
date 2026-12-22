@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Box, Typography, Paper, Stack, Button, CircularProgress, Alert, Table, TableHead, TableBody, TableRow, TableCell, TableContainer, Chip } from '@mui/material';
+import { Box, Typography, Paper, Stack, Button, CircularProgress, Alert, Table, TableHead, TableBody, TableRow, TableCell, TableContainer, Chip } from '@/components/ui/piezas';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';

@@ -3,7 +3,7 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   TablePagination, TextField, Box, Typography, CircularProgress, Stack, Button,
   Tabs, Tab, Collapse, TableSortLabel, Autocomplete, Switch, FormControlLabel, Tooltip
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   InsertChartOutlined as InsertChartOutlinedIcon, ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon,
   FilterAltOffOutlined as FilterAltOffOutlinedIcon,
@@ -186,7 +186,7 @@ const MargenScreen = () => {
         </Tabs>
       </Box>
 
-      <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: 'wrap', rowGap: 2 }} alignItems="center">
+      <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: 'wrap', rowGap: 2 }} alignItems="flex-end">
         <TextField
           size="small"
           label="Buscar Trip number"
@@ -245,7 +245,7 @@ const MargenScreen = () => {
         </Paper>
       </Collapse>
 
-      <Paper elevation={1}>
+      <Paper variant="outlined">
         <TableContainer component={Paper} variant="outlined" sx={{ overflowX: 'auto' }}>
           <Table stickyHeader size="small" sx={{ minWidth: 1100 }}>
             <TableHead>

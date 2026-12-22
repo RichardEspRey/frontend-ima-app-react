@@ -1,12 +1,12 @@
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, DialogActions, Box, Grid, Typography, Paper, Stack, TextField, Button, IconButton, Tooltip } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Box, Grid, Typography, Paper, Stack, TextField, Button, IconButton, Tooltip } from '@/components/ui/piezas';
 import { CloudUploadOutlined as CloudUploadOutlinedIcon, FilePresent as FilePresentIcon, Close as CloseIcon } from '../ui/iconos';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 const TrailerMasterFormModal = ({ open, onClose, trailerData, setTrailerData, trailerDocs, setTrailerDocs, configFields, categories, handleSaveTrailer, loading }) => {
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: { borderRadius: 3, height: '90vh' } }}>
+        <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: { borderRadius: '8px', height: '90vh' } }}>
             <DialogTitle sx={{ bgcolor: 'var(--surface)', color: 'var(--fg)', borderBottom: '1px solid var(--line)', fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 {trailerData.caja_id ? `Editando Caja: ${trailerData.no_caja}` : 'Alta de Nueva Caja'}
                 <IconButton onClick={onClose} size="small" sx={{ color: 'var(--fg-subtle)' }}><CloseIcon /></IconButton>

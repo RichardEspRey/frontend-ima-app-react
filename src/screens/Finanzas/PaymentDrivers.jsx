@@ -3,7 +3,7 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   TablePagination, TextField, Box, Typography, CircularProgress, Chip, Button,
   Stack, Tooltip, IconButton, InputAdornment, Tabs, Tab, Alert, MenuItem
-} from "@mui/material";
+} from "@/components/ui/piezas";
 
 import {
   Visibility as VisibilityIcon, Paid as PaidIcon, AssignmentInd as AssignmentIndIcon, Search as SearchIcon,
@@ -339,7 +339,7 @@ const PaymentDrivers = () => {
             value={pais}
             onChange={(_e, valor) => { setPais(valor); setPage(0); }}
             TabIndicatorProps={{ sx: { display: 'none' } }}
-            sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
+            sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
           >
             {paises.map((codigo) => (
               <Tab key={codigo} value={codigo} disableRipple sx={TAB_SX} label={`Viajes ${codigo} · ${conteoPais[codigo]}`} />
@@ -352,7 +352,7 @@ const PaymentDrivers = () => {
             value={tabValue}
             onChange={handleTabChange}
             TabIndicatorProps={{ sx: { display: 'none' } }}
-            sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
+            sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
           >
             <Tab disableRipple sx={TAB_SX} label={`Pendientes de pago · ${conteoEstado.pendientes}`} />
             <Tab disableRipple sx={TAB_SX} label={`Historial pagados · ${conteoEstado.pagados}`} />
@@ -361,8 +361,7 @@ const PaymentDrivers = () => {
       </Stack>
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de Búsqueda</Typography>
-        <Box sx={{ mt: 1.5 }}>
+        <Box>
           <TextField
             size="small"
             placeholder="Buscar por viaje u operador..."

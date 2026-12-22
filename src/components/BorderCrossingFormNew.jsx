@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ModalArchivo from './ModalArchivo';
-import './css/BorderCrossingForm.css';
+import '@/styles/formularioClasico.css';
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';//hook para obtner los drivers
 import useFetchActiveTrucks from '../hooks/useFetchActiveTrucks';//hook para obtener los trucks
 import useFetchActiveTrailers from '../hooks/useFetchActiveTrailers'; //hook para obtener las cajas externas
@@ -27,13 +27,15 @@ const initialNormalTripDocs = {
 };
 
 const selectStyles = {
+    dropdownIndicator: (base) => ({ ...base, padding: 7 }),
+    clearIndicator: (base) => ({ ...base, padding: 7 }),
     control: (provided) => ({
         ...provided,
         padding: '4px',
         borderRadius: '5px',
         border: '1px solid var(--line-strong)',
         fontSize: '16px',
-        minHeight: '40px',
+        minHeight: 36,
     }),
 };
 

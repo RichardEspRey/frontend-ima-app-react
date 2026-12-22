@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { 
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, 
     Paper, TextField, Box, IconButton, TablePagination, Typography
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import { Edit as EditIcon, Search as SearchIcon } from './ui/iconos';
 
 const UserTable = ({ users, onEditUser }) => {
@@ -39,7 +39,7 @@ const UserTable = ({ users, onEditUser }) => {
     };
 
     return (
-        <Paper elevation={0} sx={{ p: 3, border: '1px solid var(--line)', borderRadius: 3 }}>
+        <Paper elevation={0} sx={{ p: 3, border: '1px solid var(--line)', borderRadius: '8px' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h6">Lista de Usuarios ({filteredUsers.length} resultados)</Typography>
                 

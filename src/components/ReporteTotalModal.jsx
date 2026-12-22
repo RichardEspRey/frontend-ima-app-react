@@ -3,7 +3,7 @@ import {
     Dialog, DialogTitle, DialogContent, DialogActions, Button, Box,
     Table, TableBody, TableCell, TableRow, Typography, Stack, TextField,
     CircularProgress, Alert,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
   Search as SearchIcon, ArrowBack as ArrowBackIcon, KeyboardArrowRight as KeyboardArrowRightIcon,
   KeyboardArrowDown as KeyboardArrowDownIcon,

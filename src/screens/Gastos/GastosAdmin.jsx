@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
     Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
     TextField, Button, Stack, CircularProgress, Tabs, Tab, InputAdornment, Grid, Chip
-} from '@mui/material'; 
+} from '@/components/ui/piezas'; 
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { Visibility as VisibilityIcon, Search as SearchIcon } from '../../components/ui/iconos';
@@ -13,7 +13,7 @@ import {
     GHOST_BTN_SX, INPUT_SX,
 } from '../../styles/estilosTabla';
 
-const PILDORAS_SX = { minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } };
+const PILDORAS_SX = { minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } };
 const VER_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 
 const money = (v) => {
@@ -123,7 +123,6 @@ const GastosAdmin = () => {
       </Box>
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de Búsqueda</Typography>
         <Grid container spacing={2} sx={{ mt: 0.5 }}>
           <Grid size={{ xs: 12, sm: 8, md: 4 }}>
             <TextField

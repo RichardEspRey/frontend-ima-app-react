@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   TablePagination, TextField, Box, Typography, CircularProgress, Button
-} from '@mui/material';
+} from '@/components/ui/piezas';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 

@@ -11,7 +11,7 @@ import {
   TableCell,
   TableBody,
   CircularProgress,
-} from "@mui/material";
+} from "@/components/ui/piezas";
 import { Close as CloseIcon } from './ui/iconos';
 import Swal from "sweetalert2";
 

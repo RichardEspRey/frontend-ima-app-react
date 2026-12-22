@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, useEffect } from "react";
 import {
     Autocomplete, Box, Button, Chip, CircularProgress, Collapse, Divider, FormControlLabel,
     IconButton, MenuItem, Paper, Stack, Switch, TextField, Typography
-} from "@mui/material";
+} from "@/components/ui/piezas";
 import {
   DeleteOutline as DeleteOutlineIcon, Save as SaveIcon, Add as AddIcon, ArrowBack as ArrowBackIcon,
 } from '../components/ui/iconos';

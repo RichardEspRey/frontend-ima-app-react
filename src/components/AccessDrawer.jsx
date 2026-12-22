@@ -6,7 +6,7 @@ import {
     Tabs, Tab, CircularProgress, Collapse,
     Button, FormControl, InputLabel, Select, MenuItem, Divider,
     InputAdornment, Autocomplete
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
 import ZonaDeBaja from './ZonaDeBaja';
 import { estaActivo } from '../utils/bajaUsuarios';
@@ -140,7 +140,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                     <ListItemText
                         primary={
                             <Stack direction="row" alignItems="center">
-                                <Typography variant="overline" fontWeight={600} color="text.secondary" sx={{ fontSize: '0.72rem', letterSpacing: 0.4 }}>
+                                <Typography variant="overline" fontWeight={600} color="text.secondary" sx={{ fontSize: '0.72rem' }}>
                                     {node.name}
                                 </Typography>
                                 <CountBadge enabled={enabled} total={total} />
