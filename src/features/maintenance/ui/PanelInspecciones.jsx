@@ -29,6 +29,7 @@ import { ConstructorOrden } from "./ConstructorOrden";
 import { FilaInspeccion } from "./FilaInspeccion";
 import { PanelSinFallas } from "./PanelSinFallas";
 import { PanelSinInspeccion } from "./PanelSinInspeccion";
+import { contar } from "../../../shared/lib/plural"
 
 const LADOS = [
   { id: UNIDAD.CAMION, etiqueta: "Camión" },
@@ -117,13 +118,13 @@ export function PanelInspecciones() {
           <BarraFiltros
             hayFiltros={panel.hayFiltros}
             onLimpiar={panel.limpiarFiltros}
-            resumen={`${panel.filtradas.length} inspección(es)`}
+            resumen={contar(panel.filtradas.length, "inspección", "inspecciones")}
           >
             <TextField
               size="small"
               label="Viaje"
               placeholder="221 o 221-US"
-              sx={{ width: 170 }}
+              sx={{ width: 140 }}
               value={panel.filtros.viaje}
               onChange={(evento) =>
                 panel.cambiarFiltro("viaje", evento.target.value)
@@ -132,7 +133,8 @@ export function PanelInspecciones() {
             <TextField
               size="small"
               label="Operador"
-              sx={{ width: 200 }}
+              placeholder="Nombre"
+              sx={{ width: 180 }}
               value={panel.filtros.operador}
               onChange={(evento) =>
                 panel.cambiarFiltro("operador", evento.target.value)
@@ -141,7 +143,8 @@ export function PanelInspecciones() {
             <TextField
               size="small"
               label={esCaja ? "Caja (exacto)" : "Camión (exacto)"}
-              sx={{ width: 150 }}
+              placeholder="Ej. 101"
+              sx={{ width: 140 }}
               value={panel.filtros.unidad}
               onChange={(evento) =>
                 panel.cambiarFiltro("unidad", evento.target.value)
@@ -152,7 +155,7 @@ export function PanelInspecciones() {
               type="date"
               label="Desde"
               InputLabelProps={{ shrink: true }}
-              sx={{ width: 160 }}
+              sx={{ width: 155 }}
               value={panel.filtros.desde}
               onChange={(evento) =>
                 panel.cambiarFiltro("desde", evento.target.value)
@@ -163,7 +166,7 @@ export function PanelInspecciones() {
               type="date"
               label="Hasta"
               InputLabelProps={{ shrink: true }}
-              sx={{ width: 160 }}
+              sx={{ width: 155 }}
               value={panel.filtros.hasta}
               onChange={(evento) =>
                 panel.cambiarFiltro("hasta", evento.target.value)

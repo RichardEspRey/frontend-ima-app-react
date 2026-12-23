@@ -324,7 +324,7 @@ export default function CotizadorPage() {
                     icono={<PlaceIcon sx={{ mr: 1, color: COLOR.AVISO, fontSize: 18 }} />}
                   />
                 </Box>
-                <IconButton
+                <IconButton aria-label="Eliminar"
                   size="small"
                   onClick={() => quitarParada(indice)}
                   sx={{ color: "error.light", mt: 0.5, flexShrink: 0 }}
@@ -459,7 +459,7 @@ export default function CotizadorPage() {
                 Guardada el {new Date(vistaPrevia.guardadaEn).toLocaleString("es-MX")}
               </Typography>
             </Box>
-            <IconButton size="small" onClick={() => setVistaPrevia(null)}>
+            <IconButton aria-label="Cerrar" size="small" onClick={() => setVistaPrevia(null)}>
               <CloseIcon fontSize="small" />
             </IconButton>
           </Stack>

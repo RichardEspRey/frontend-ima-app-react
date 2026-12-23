@@ -290,7 +290,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 deleteIcon={initialTrip ? undefined : <EditIcon sx={{ fontSize: 15 }} />}
                             />
                         )}
-                        <IconButton onClick={onClose} sx={{ color: COLOR.APAGADO }} disabled={saving}>
+                        <IconButton aria-label="Cerrar" onClick={onClose} sx={{ color: COLOR.APAGADO }} disabled={saving}>
                             <CloseIcon />
                         </IconButton>
                     </Stack>
@@ -471,7 +471,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                             </Typography>
                                                         )}
                                                     </Box>
-                                                    <IconButton color="error" onClick={() => handleRemoveReport(index)} size="small">
+                                                    <IconButton aria-label="Eliminar" color="error" onClick={() => handleRemoveReport(index)} size="small">
                                                         <DeleteIcon />
                                                     </IconButton>
                                                 </Paper>
@@ -528,7 +528,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                             {doc.id_doc && (
                                                                 <Tooltip title="Eliminar documento">
                                                                     <span>
-                                                                        <IconButton
+                                                                        <IconButton aria-label="Eliminar documento"
                                                                             size="small"
                                                                             color="error"
                                                                             disabled={isDeleting}

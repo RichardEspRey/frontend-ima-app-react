@@ -22,6 +22,7 @@ import { useNavigate, useParams } from "react-router-dom"
 
 import { esManual, usaFleetone, useRegistros } from "../../../entities/expense"
 import { decimales, moneda } from "../../../shared/lib/formato"
+import { contar } from "../../../shared/lib/plural"
 import {
   CARD_SX,
   CELL_MUTED_SX,
@@ -30,6 +31,8 @@ import {
   CHIP_INFO_SX,
   CHIP_WARN_SX,
   DARK_BTN_SX,
+  AvisoCarga,
+  SIN_DATOS,
   GHOST_BTN_SX,
   HEADER_CELL_SX,
   HEADER_ROW_SX,
@@ -113,7 +116,7 @@ function Celda({ columna, registro, onFuenteMargen }) {
           checked={fleetone}
           disabled={!onFuenteMargen}
           onChange={() => onFuenteMargen?.(registro, !fleetone)}
-          slotProps={{ input: { "aria-label": "Margen toma el Fleet One" } }}
+          slotProps={{ input: { "aria-label": `Usar Fleet One en Margen, registro del ${registro.fecha ?? registro.id}` } }}
         />
         <Typography component="span" variant="body2" sx={{ minWidth: 60, textAlign: "left" }}>
           {fleetone ? "Fleet One" : "Total"}
@@ -136,7 +139,7 @@ function Celda({ columna, registro, onFuenteMargen }) {
 /**
  * Los registros de un viaje: sus gastos o sus cargas de diesel.
  *
- * Se llega desde el resumen tocando "View". Cada renglón se abre para editarlo,
+ * Se llega desde el resumen tocando «Ver». Cada renglón se abre para editarlo,
  * y en diesel además se puede capturar una carga a mano.
  *
  * @param {object} props Propiedades del componente.
@@ -150,7 +153,7 @@ export function RegistrosDeViaje({ descriptor, onAlta, onFuenteMargen, children 
   const { tripId } = useParams()
   const navigate = useNavigate()
 
-  const { data: registros = [], isLoading } = useRegistros(descriptor.clave, tripId)
+  const { data: registros = [], isLoading, error, refetch } = useRegistros(descriptor.clave, tripId)
   const columnas = descriptor.columnasDetalle.length + 2
   const viaje = registros[0]?.trip_number ?? tripId
 
@@ -165,7 +168,7 @@ export function RegistrosDeViaje({ descriptor, onAlta, onFuenteMargen, children 
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
         titulo={`Viaje ${viaje}`}
-        descripcion={`${registros.length} registro${registros.length === 1 ? "" : "s"} en este viaje.`}
+        descripcion={error ? undefined : `${contar(registros.length, "registro")} en este viaje.`}
         acciones={
           <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
             <Button
@@ -174,7 +177,7 @@ export function RegistrosDeViaje({ descriptor, onAlta, onFuenteMargen, children 
               onClick={() => navigate(descriptor.rutas.volver)}
               sx={GHOST_BTN_SX}
             >
-              Return
+              Volver
             </Button>
             {onAlta && (
               <Button variant="contained" startIcon={<AddIcon />} onClick={onAlta} sx={DARK_BTN_SX}>
@@ -194,8 +197,10 @@ export function RegistrosDeViaje({ descriptor, onAlta, onFuenteMargen, children 
         ]}
       />
 
-      <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
-        <Table sx={{ minWidth: 800 }} size="small">
+      <AvisoCarga error={error} que="los registros" hayDatos={registros.length > 0} onReintentar={refetch} />
+
+      <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+        <Table sx={{ "& .ImaTableCell-root": { px: 1 } }} aria-label={`${descriptor.etiquetas.plural} del viaje ${viaje}`} size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
               <TableCell sx={HEADER_CELL_SX}>No.</TableCell>
@@ -213,19 +218,19 @@ export function RegistrosDeViaje({ descriptor, onAlta, onFuenteMargen, children 
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
                   <Typography color={COLOR.APAGADO} variant="body2">
-                    {descriptor.etiquetas.vacioDetalle}
+                    {error && registros.length === 0 ? SIN_DATOS : descriptor.etiquetas.vacioDetalle}
                   </Typography>
                 </TableCell>
               </TableRow>
             ) : (
               registros.map((registro, indice) => (
-                <TableRow key={registro.id} hover sx={{ bgcolor: esManual(registro) ? COLOR.AVISO_FONDO : "inherit" }}>
+                <TableRow key={registro.id} hover sx={esManual(registro) ? { bgcolor: COLOR.AVISO_FONDO, "--fila": COLOR.AVISO_FONDO } : undefined}>
                   <TableCell sx={CELL_MUTED_SX}>{indice + 1}</TableCell>
                   {descriptor.columnasDetalle.map((columna) => (
                     <TableCell
                       key={columna.clave}
                       align={columna.alineacion}
-                      sx={{ ...(columna.peso ? CELL_STRONG_SX : CELL_SX), ...NUMERO_SX }}
+                      sx={{ ...(columna.peso ? CELL_STRONG_SX : CELL_SX), ...NUMERO_SX, ...(columna.clave === "fecha" && { whiteSpace: "nowrap" }) }}
                     >
                       <Celda columna={columna} registro={registro} onFuenteMargen={onFuenteMargen} />
                     </TableCell>
@@ -238,7 +243,7 @@ export function RegistrosDeViaje({ descriptor, onAlta, onFuenteMargen, children 
                       onClick={() => navigate(descriptor.rutas.editor(registro.id, registro.trip_id))}
                       sx={EDITAR_BTN_SX}
                     >
-                      Edit
+                      Editar
                     </Button>
                   </TableCell>
                 </TableRow>

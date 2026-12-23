@@ -165,7 +165,7 @@ export function ModalUnidad({
         }}
       >
         {titulo}
-        <IconButton onClick={onCerrar} size="small" sx={{ color: "white" }}>
+        <IconButton aria-label="Cerrar" onClick={onCerrar} size="small" sx={{ color: "white" }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>

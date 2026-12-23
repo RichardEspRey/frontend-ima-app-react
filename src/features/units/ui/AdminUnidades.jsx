@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Alert, Box, Button, Paper, Stack, TextField } from "../../../shared/ui/piezas"
+import { Box, Button, Paper, Stack } from "../../../shared/ui/piezas"
 import {
   Add as AddIcon,
   Settings as SettingsIcon,
@@ -24,14 +24,13 @@ import {
 } from "../../../entities/unit"
 import { indicePorSujeto, useCalificaciones } from "../../../entities/survey"
 import { useSesion } from "../../../shared/auth"
-import { PageHeader, notify, PantallaEsqueleto, Pestanas } from "../../../shared/ui"
+import { AvisoCarga, CampoBusqueda, PageHeader, notify, PantallaEsqueleto, Pestanas } from "../../../shared/ui"
 import { ModalBaja } from "./ModalBaja"
 import { ModalColumnas } from "./ModalColumnas"
 import { ModalRequisitos } from "./ModalRequisitos"
 import { ModalUnidad } from "./ModalUnidad"
 import { TablaUnidades } from "./TablaUnidades"
 import { COLOR } from "../../../shared/ui/tokens"
-import { mensajeDeError } from '../../../shared/api'
 
 const REQUISITO_EN_BLANCO = { label: "", categoria: "USA", tipo: "file", tiene_vencimiento: true }
 const BAJA_EN_BLANCO = { motivo: "", fecha: "", observaciones: "" }
@@ -66,7 +65,7 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
   const [modalRequisitos, setModalRequisitos] = useState(false)
   const [modalColumnas, setModalColumnas] = useState(false)
 
-  const { data, isLoading, error } = useUnidades(tipo)
+  const { data, isLoading, error, refetch } = useUnidades(tipo)
   const conCalificacion = descriptor.columnas.some((columna) => columna.tipo === "calificacion")
   const calificacionesConsulta = useCalificaciones("conductor", { habilitada: conCalificacion })
   const calificaciones = useMemo(
@@ -209,12 +208,6 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
 
   return (
     <Box>
-      {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {mensajeDeError(error)}
-        </Alert>
-      )}
-
       <PageHeader
         titulo={descriptor.etiquetas.titulo}
         descripcion={descriptor.etiquetas.descripcion}
@@ -272,20 +265,25 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
 
         <Stack direction="row" spacing={2} sx={{ p: 2, flexWrap: "wrap" }}>
           {descriptor.busquedas.map((buscador) => (
-            <TextField
+            <CampoBusqueda
               key={buscador.clave}
-              label={buscador.etiqueta}
-              size="small"
-              variant="outlined"
-              value={busqueda[buscador.clave] ?? ""}
-              onChange={(e) => setBusqueda({ ...busqueda, [buscador.clave]: e.target.value })}
-              sx={{ width: 250 }}
+              etiqueta={buscador.etiqueta}
+              valor={busqueda[buscador.clave] ?? ""}
+              onCambio={(texto) => setBusqueda({ ...busqueda, [buscador.clave]: texto })}
             />
           ))}
         </Stack>
       </Paper>
 
+      <AvisoCarga
+        error={error}
+        que={descriptor.etiquetas.conArticulo}
+        hayDatos={Boolean(data?.unidades?.length)}
+        onReintentar={refetch}
+      />
+
       <TablaUnidades
+        fallo={Boolean(error) && !data?.unidades?.length}
         descriptor={descriptor}
         unidades={visibles}
         requisitos={columnas}

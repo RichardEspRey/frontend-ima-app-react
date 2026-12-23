@@ -59,7 +59,7 @@ export function ModalRequisitos({
         sx={{ fontWeight: 650, display: "flex", justifyContent: "space-between", alignItems: "center" }}
       >
         Configurar requisitos de {descriptor.etiquetas.singular}
-        <IconButton onClick={onCerrar} size="small" sx={{ color: "text.secondary" }}>
+        <IconButton aria-label="Cerrar" onClick={onCerrar} size="small" sx={{ color: "text.secondary" }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>

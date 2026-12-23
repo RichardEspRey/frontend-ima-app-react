@@ -61,7 +61,7 @@ const OrdenesServicioPage = () => {
                 mb={4} flexWrap="wrap" gap={2}
             >
                 <Box>
-                    <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" component="h1" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Administrador de órdenes de servicio
                     </Typography>
                 </Box>

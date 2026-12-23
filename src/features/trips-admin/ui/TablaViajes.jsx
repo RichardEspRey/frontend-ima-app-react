@@ -2,36 +2,36 @@ import { TruckIcon } from "@phosphor-icons/react/dist/csr/Truck"
 
 import { TripRow } from "./TripRow"
 import { API_BASE } from "../../../shared/config/env"
-import { AnuncioCarga, Paginacion } from "../../../shared/ui"
+import { AnuncioCarga, Paginacion, SIN_DATOS } from "../../../shared/ui"
 import { Boton } from "../../../shared/ui/controles/boton"
 import { Encabezado, FilaVacia, FilasCargando, Tabla, Th } from "../../../shared/ui/controles/tabla"
-import { columnasDeTabla, documentosFaltantesDeViaje, urlDocumento } from "../model/documentos"
+import { documentosFaltantesDeViaje, urlDocumento } from "../model/documentos"
 
 /**
  * La tabla de viajes, con las columnas que corresponden a la pestaña.
  *
- * Qué columnas hay depende de la pestaña y de los permisos: las de próximos y
- * despacho enseñan los documentos que faltan en lugar de las fechas, la de en
- * ruta añade el botón de copiar, y las de en ruta y finalizados añaden acciones
- * de administración.
+ * Las de próximos y despacho enseñan los documentos que faltan en lugar de las
+ * fechas. Lo demás que cambia por pestaña o por permiso —copiar, reactivar,
+ * editar— va dentro de Acciones, que se queda a la vista al desplazar.
  *
  * @param {object} props Propiedades del componente.
  * @param {Array} props.viajes Los viajes de la página actual.
  * @param {number} props.total Cuántos viajes hay en total.
  * @param {boolean} props.cargando Si se están pidiendo.
+ * @param {boolean} [props.fallo=false] Si la lista está vacía porque la carga falló.
  * @param {object} props.vista En qué pestaña y con qué permisos se está, y si hay filtros puestos.
  * @param {Function} props.onLimpiarFiltros Quita los filtros, desde la tabla vacía.
  * @param {object} props.paginacion Página, tamaño y sus manejadores.
  * @param {object} props.acciones Los manejadores de cada acción de fila.
  * @returns {object} La tabla renderizada.
  */
-export function TablaViajes({ viajes = [], total, cargando, vista, onLimpiarFiltros, paginacion, acciones }) {
+export function TablaViajes({ viajes = [], total, cargando, fallo = false, vista, onLimpiarFiltros, paginacion, acciones }) {
   const { conDocumentos, enRuta, proximos, despacho, finalizados, esAdmin, filtrando } = vista
-  const conAdmin = esAdmin && (finalizados || enRuta)
-  const columnas = columnasDeTabla({ conDocumentos, enRuta, conAdmin })
+  const columnas = conDocumentos ? 8 : 9
 
   return (
     <Tabla
+      fijarUltima
       aria-busy={cargando}
       pie={
         <Paginacion
@@ -50,13 +50,11 @@ export function TablaViajes({ viajes = [], total, cargando, vista, onLimpiarFilt
         <Th>Driver(s)</Th>
         <Th>Camión</Th>
         <Th>Caja</Th>
-        {!conDocumentos && <Th>Initial Date</Th>}
+        {!conDocumentos && <Th>Salida</Th>}
+        {conDocumentos && <Th>Docs. faltantes</Th>}
         <Th>Estatus</Th>
-        {!conDocumentos && <Th>Return Date</Th>}
-        {conDocumentos && <Th>Documentos faltantes</Th>}
-        {enRuta && <Th className="text-center">Copiar info</Th>}
+        {!conDocumentos && <Th>Regreso</Th>}
         <Th className="text-right">Acciones</Th>
-        {conAdmin && <Th className="text-center">Admin</Th>}
       </Encabezado>
 
       <tbody>
@@ -69,9 +67,9 @@ export function TablaViajes({ viajes = [], total, cargando, vista, onLimpiarFilt
           <FilaVacia
             columnas={columnas}
             icono={TruckIcon}
-            titulo="No hay viajes en esta pestaña"
-            texto={filtrando ? "Ningún viaje coincide con los filtros." : undefined}
-            accion={filtrando && <Boton size="sm" variant="contorno" onClick={onLimpiarFiltros}>Limpiar filtros</Boton>}
+            titulo={fallo ? SIN_DATOS : "No hay viajes en esta pestaña"}
+            texto={filtrando && !fallo ? "Ningún viaje coincide con los filtros." : undefined}
+            accion={filtrando && !fallo && <Boton size="sm" variant="contorno" onClick={onLimpiarFiltros}>Limpiar filtros</Boton>}
           />
         ) : (
           viajes.map((viaje) => {

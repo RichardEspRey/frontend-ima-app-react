@@ -45,7 +45,7 @@ function sonar() {
  * Va como aviso flotante y no como diálogo a propósito. Una notificación llega
  * sola, sin que nadie la haya pedido, así que taparle la pantalla a quien está
  * capturando un gasto sería exactamente el anti-patrón que el estándar prohíbe.
- * El aviso aparece arriba a la derecha y se va solo.
+ * El aviso aparece abajo a la derecha y se va solo.
  *
  * Las inspecciones que llegan a Reparaciones también se anuncian, pero no las que
  * ya estaban la primera vez que se consultan: eso sería anunciar el historial

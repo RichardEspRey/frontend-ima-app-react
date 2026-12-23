@@ -28,8 +28,7 @@ import {
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../../../shared/ui/estilos';
 import { COLOR } from '../../../shared/ui/tokens';
-import { FilasEsqueleto, usePaginacion, Paginacion } from '../../../shared/ui';
-import { avisarFallo } from '../../../shared/ui'
+import { AvisoCarga, SIN_DATOS, FilasEsqueleto, usePaginacion, Paginacion } from '../../../shared/ui';
 import { obtenerReparaciones } from '../../../entities/roadside-repair';
 
 const money = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val || 0);
@@ -46,6 +45,7 @@ const money = (val) => new Intl.NumberFormat('en-US', { style: 'currency', curre
 const TablaReparaciones = () => {
     const [repairs, setRepairs] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedRepair, setSelectedRepair] = useState(null);
 
@@ -53,7 +53,8 @@ const TablaReparaciones = () => {
         setLoading(true);
         try {
             setRepairs(await obtenerReparaciones());
-        } catch (error) { avisarFallo('No se pudieron cargar las reparaciones', error) } finally {
+            setFallo(null);
+        } catch (error) { console.error('No se pudieron cargar las reparaciones:', error); setFallo(error) } finally {
             setLoading(false);
         }
     };
@@ -82,7 +83,9 @@ const TablaReparaciones = () => {
     return (
         <>
 
-            <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+            <AvisoCarga error={fallo} que="las reparaciones" hayDatos={repairs.length > 0} onReintentar={fetchRepairs} />
+
+            <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small">
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
@@ -104,7 +107,7 @@ const TablaReparaciones = () => {
                             <TableRow>
                                 <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600}>
-                                        No hay reparaciones registradas.
+                                        {fallo ? SIN_DATOS : 'No hay reparaciones registradas.'}
                                     </Typography>
                                 </TableCell>
                             </TableRow>
@@ -153,7 +156,7 @@ const TablaReparaciones = () => {
                                         )}
                                     </TableCell>
                                     <TableCell align="center">
-                                        <IconButton size="small" onClick={() => handleOpenModal(row)} sx={ICON_BTN_SX}>
+                                        <IconButton aria-label="Editar" size="small" onClick={() => handleOpenModal(row)} sx={ICON_BTN_SX}>
                                             <EditIcon fontSize="small" />
                                         </IconButton>
                                     </TableCell>

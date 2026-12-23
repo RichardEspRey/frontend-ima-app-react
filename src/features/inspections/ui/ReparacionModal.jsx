@@ -199,7 +199,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 deleteIcon={initialTrip ? undefined : <EditIcon sx={{ fontSize: 15 }} />}
                             />
                         )}
-                        <IconButton onClick={onClose} sx={{ color: COLOR.APAGADO }}>
+                        <IconButton aria-label="Cerrar" onClick={onClose} sx={{ color: COLOR.APAGADO }}>
                             <CloseIcon />
                         </IconButton>
                     </Stack>
@@ -377,7 +377,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                     {doc.id_doc && (
                                                         <Tooltip title="Eliminar documento">
                                                             <span>
-                                                                <IconButton
+                                                                <IconButton aria-label="Eliminar documento"
                                                                     size="small"
                                                                     color="error"
                                                                     disabled={isDeleting}

@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "../app/providers/SessionProvider";
 import { ProveedorTooltip } from "../shared/ui/controles/tooltip";
@@ -39,15 +39,13 @@ export function renderPantalla(ui, { path = "/", ruta = "/" } = {}) {
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
 
+  const router = createMemoryRouter([{ path, element: ui }], { initialEntries: [ruta] });
+
   return render(
     <QueryClientProvider client={cliente}>
       <SessionProvider>
         <ProveedorTooltip>
-          <MemoryRouter initialEntries={[ruta]}>
-            <Routes>
-              <Route path={path} element={ui} />
-            </Routes>
-          </MemoryRouter>
+          <RouterProvider router={router} />
         </ProveedorTooltip>
       </SessionProvider>
     </QueryClientProvider>,

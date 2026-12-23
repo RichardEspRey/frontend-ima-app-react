@@ -231,7 +231,7 @@ export default function PerfilPage() {
           {iniciales(user?.name)}
         </Avatar>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography variant="h4" fontWeight={650} letterSpacing="-0.02em" sx={{ lineHeight: 1.15 }}>
+          <Typography variant="h4" component="h1" fontWeight={650} letterSpacing="-0.02em" sx={{ lineHeight: 1.15 }}>
             {user?.name || "Sin nombre"}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>

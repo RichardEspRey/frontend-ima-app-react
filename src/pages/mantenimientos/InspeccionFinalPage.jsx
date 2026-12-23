@@ -17,7 +17,7 @@ import {
 import { InspeccionRow } from '../../features/inspections/ui/InspeccionRow'; 
 import { finalizarInspeccion, obtenerHallazgosFinales, obtenerInspeccionesFinales } from '../../entities/inspection';
 import { mensajeDeError } from '../../shared/api';
-import { Pestanas, Selector, usePaginacion, Paginacion, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, notify } from '../../shared/ui';
+import { AvisoCarga, SIN_DATOS, Pestanas, Selector, usePaginacion, Paginacion, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, notify } from '../../shared/ui';
 
 
 /**
@@ -28,7 +28,7 @@ import { Pestanas, Selector, usePaginacion, Paginacion, TABLE_CONTAINER_SX, HEAD
 const InspeccionFinalPage = () => {
   const [rows, setRows] = useState([]);                      
   const [loadingSummary, setLoadingSummary] = useState(false);
-  const [errorSummary, setErrorSummary] = useState('');
+  const [fallo, setFallo] = useState(null);
 
   const [openByTrip, setOpenByTrip] = useState({});          
   const [detailsByTrip, setDetailsByTrip] = useState({});    
@@ -79,7 +79,6 @@ const InspeccionFinalPage = () => {
 
   const fetchSummary = useCallback(async () => {
     setLoadingSummary(true);
-    setErrorSummary('');
     try {
        const list = await obtenerInspeccionesFinales();
 
@@ -92,8 +91,9 @@ const InspeccionFinalPage = () => {
         }));
 
         setRows(normalized);
+        setFallo(null);
     } catch (e) {
-      setErrorSummary(mensajeDeError(e, 'No se pudo cargar el resumen.'));
+      setFallo(e);
     } finally {
       setLoadingSummary(false);
     }
@@ -145,7 +145,7 @@ const InspeccionFinalPage = () => {
   const { visibles, props: propsPaginacion } = usePaginacion(filteredRows)
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
         Inspecciones de camiones
       </Typography>
@@ -176,10 +176,9 @@ const InspeccionFinalPage = () => {
             <CircularProgress size={20} /> <Typography variant="body2">Cargando…</Typography>
             </Box>
         )}
-        {!!errorSummary && (
-            <Typography color="error" sx={{ ml: 1 }}>Error: {errorSummary}</Typography>
-        )}
       </Stack>
+
+      <AvisoCarga error={fallo} que="las inspecciones" hayDatos={rows.length > 0} onReintentar={fetchSummary} />
 
       <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
         <Table stickyHeader size="small" sx={{ minWidth: 900 }} aria-label="inspecciones">
@@ -221,7 +220,7 @@ const InspeccionFinalPage = () => {
                 <TableRow>
                     <TableCell colSpan={8} align="center">
                         <Typography color="text.secondary" sx={{ py: 3 }}>
-                            {tabValue === 0 
+                            {fallo && rows.length === 0 ? SIN_DATOS : tabValue === 0 
                                 ? "No hay inspecciones pendientes." 
                                 : "No hay inspecciones completadas."}
                         </Typography>

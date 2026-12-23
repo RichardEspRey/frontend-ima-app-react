@@ -48,7 +48,7 @@ export function ModalColumnas({
         sx={{ fontWeight: 650, display: "flex", justifyContent: "space-between", alignItems: "center" }}
       >
         Mostrar columnas
-        <IconButton onClick={onCerrar} size="small" sx={{ color: "text.secondary" }}>
+        <IconButton aria-label="Cerrar" onClick={onCerrar} size="small" sx={{ color: "text.secondary" }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>

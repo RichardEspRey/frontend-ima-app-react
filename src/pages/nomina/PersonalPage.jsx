@@ -113,10 +113,10 @@ export default function PersonalAdmin() {
             id: 'acciones', label: 'Acciones', align: 'center',
             render: (e) => (
                 <>
-                    <IconButton onClick={() => openModal(e)} size="small" sx={{ ...ICON_BTN_SX, borderRadius: 2, mr: 1 }} title="Editar">
+                    <IconButton aria-label="Editar" onClick={() => openModal(e)} size="small" sx={{ ...ICON_BTN_SX, borderRadius: 2, mr: 1 }} title="Editar">
                         <EditOutlinedIcon sx={{ fontSize: 18 }} />
                     </IconButton>
-                    <IconButton onClick={() => handleDelete(e.id)} size="small" sx={BORRAR_BTN_SX} title="Eliminar">
+                    <IconButton aria-label="Eliminar" onClick={() => handleDelete(e.id)} size="small" sx={BORRAR_BTN_SX} title="Eliminar">
                         <DeleteOutlineIcon sx={{ fontSize: 18 }} />
                     </IconButton>
                 </>

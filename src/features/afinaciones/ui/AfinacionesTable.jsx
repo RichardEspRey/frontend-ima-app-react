@@ -68,7 +68,7 @@ const progreso = (value) => {
  */
 export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
     return (
-        <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+        <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
             <style>
                 {`
                 @keyframes pulse-ring {
@@ -78,15 +78,13 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                 }
                 `}
             </style>
-            <Table size="small" sx={{ minWidth: 1000 }}>
+            <Table size="small" sx={{ minWidth: 820 }}>
                 <TableHead>
                     <TableRow sx={HEADER_ROW_SX}>
                         <TableCell sx={HEADER_CELL_SX}>Camión</TableCell>
                         <TableCell sx={{ ...HEADER_CELL_SX, width: '35%' }}>Millas vs límite</TableCell>
                         <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Captura del operador</TableCell>
-                        <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Historial</TableCell>
-                        <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Reiniciar</TableCell>
-                        <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Ajuste</TableCell>
+                        <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Acciones</TableCell>
                     </TableRow>
                 </TableHead>
                 <TableBody>
@@ -99,7 +97,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                         const color = progreso(progress);
 
                         return (
-                            <TableRow key={truck.truck_id} hover sx={{ bgcolor: alarmaActiva ? 'var(--red-50)' : 'inherit' }}>
+                            <TableRow key={truck.truck_id} hover sx={alarmaActiva ? { bgcolor: 'var(--red-50)', '--fila': 'var(--red-50)' } : undefined}>
                                 <TableCell>
                                     <Stack direction="row" alignItems="center" spacing={1}>
                                         <Typography variant="body1" sx={{ ...CELL_STRONG_SX, fontWeight: 600 }}>{truck.unidad}</Typography>
@@ -112,7 +110,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                                 </TableCell>
 
                                 <TableCell>
-                                    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.75 }}>
+                                    <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mb: 0.75 }}>
                                         <Typography variant="body2" fontWeight={600} color="var(--fg)" sx={NUMERO_SX}>
                                             {numberFmt(millas)} <Typography component="span" variant="body2" color="var(--fg-subtle)">/ {numberFmt(limite)} mi</Typography>
                                         </Typography>
@@ -148,7 +146,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                                         <Stack direction="row" spacing={1} mt={0.75} justifyContent="center">
                                             <Tooltip title="Ver foto del tablero">
                                                 <span>
-                                                    <IconButton size="small" onClick={() => onOpenModal('photo', truck.ticket_url)} disabled={!truck.ticket_url} sx={ICONO_SX}>
+                                                    <IconButton aria-label="Ver foto del tablero" size="small" onClick={() => onOpenModal('photo', truck.ticket_url)} disabled={!truck.ticket_url} sx={ICONO_SX}>
                                                         <Badge color="error" variant="dot" invisible={!alarmaActiva}>
                                                             <PhotoCameraOutlinedIcon sx={{ fontSize: 16 }} />
                                                         </Badge>
@@ -164,19 +162,14 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                                     </Box>
                                 </TableCell>
 
-                                <TableCell align="center">
+                                <TableCell align="right">
+                                    <Stack direction="row" spacing={1} justifyContent="flex-end" alignItems="center">
                                     <Button variant="outlined" size="small" startIcon={<FormatListBulletedIcon sx={{ fontSize: 16 }} />} onClick={() => onOpenModal('history', truck)} sx={BOTON_FILA_SX}>
-                                        Ver 15
+                                        Historial
                                     </Button>
-                                </TableCell>
-
-                                <TableCell align="center">
                                     <Button variant="contained" size="small" startIcon={<RefreshIcon sx={{ fontSize: 16 }} />} onClick={() => onOpenModal('reset', truck)} sx={isCritical ? REINICIAR_CRITICO_SX : REINICIAR_SX}>
                                         Reiniciar
                                     </Button>
-                                </TableCell>
-
-                                <TableCell align="center">
                                     <Tooltip title="Ajuste manual de millas">
                                         <IconButton size="small" onClick={() => onOpenModal('manual', truck)} sx={{ ...ICONO_SX, ...(alarmaActiva ? { color: 'var(--red-700)', borderColor: 'var(--red-200)' } : {}) }}>
                                             <Badge color="error" variant="dot" invisible={!alarmaActiva}>
@@ -184,13 +177,14 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                                             </Badge>
                                         </IconButton>
                                     </Tooltip>
+                                    </Stack>
                                 </TableCell>
                             </TableRow>
                         );
                     })}
                     {trucksStatus.length === 0 && (
                         <TableRow>
-                            <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+                            <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
                                 <Typography variant="body2" color="var(--fg-subtle)">No hay camiones activos.</Typography>
                             </TableCell>
                         </TableRow>

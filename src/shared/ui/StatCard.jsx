@@ -24,7 +24,7 @@ import { COLOR } from "./tokens"
  * <StatCard
  *   etiqueta="Nómina total (MXN)"
  *   valor="$18,800.00"
- *   pie="Pagado a 7 empleado(s)"
+ *   pie="Pagado a 7 empleados"
  *   acento={COLOR.EXITO}
  * />
  */

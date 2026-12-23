@@ -155,7 +155,7 @@ export function ModalProgramacion({
             {editando ? "Editar viaje programado" : "Programar viaje"}
           </Typography>
         </Box>
-        <IconButton size="small" onClick={onCerrar} sx={{ mt: 0.5 }}>
+        <IconButton aria-label="Cerrar" size="small" onClick={onCerrar} sx={{ mt: 0.5 }}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>

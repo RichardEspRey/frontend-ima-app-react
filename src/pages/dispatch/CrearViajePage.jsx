@@ -163,7 +163,7 @@ export default function CrearViajePage() {
           severity="info"
           sx={{ mb: 3 }}
           action={
-            <IconButton size="small" onClick={() => setProgramacion(null)}>
+            <IconButton aria-label="Cerrar" size="small" onClick={() => setProgramacion(null)}>
               <CloseIcon fontSize="small" />
             </IconButton>
           }

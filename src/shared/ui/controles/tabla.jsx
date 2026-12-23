@@ -1,4 +1,5 @@
 import { cn } from '../clases';
+import { useDesborde } from '../useDesborde';
 
 /**
  * La tabla de las pantallas de trabajo, con su marco y su pie.
@@ -6,17 +7,21 @@ import { cn } from '../clases';
  * @param {object} props Propiedades de la pieza.
  * @param {string} [props.className] Clases adicionales.
  * @param {object} [props.pie] Contenido bajo la tabla.
+ * @param {boolean} [props.fijarUltima] Si la última columna, la de acciones, se queda a la vista al desplazar.
  * @param {object} props.children Contenido.
  * @returns {object} La pieza.
  */
-export const Tabla = ({ className, pie, children, ...props }) => (
-  <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-1">
-    <div className="overflow-x-auto">
-      <table data-slot="table" className={cn('w-full text-sm text-fg-2', className)} {...props}>{children}</table>
+export const Tabla = ({ className, pie, fijarUltima = false, children, ...props }) => {
+  const caja = useDesborde();
+  return (
+    <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-1">
+      <div ref={caja} className={cn('overflow-x-auto', fijarUltima && 'ultima-fija')}>
+        <table data-slot="table" className={cn('w-full text-sm text-fg-2', className)} {...props}>{children}</table>
+      </div>
+      {pie && <div className="border-t border-line bg-surface">{pie}</div>}
     </div>
-    {pie && <div className="border-t border-line bg-surface">{pie}</div>}
-  </div>
-);
+  );
+};
 
 /**
  * La fila de títulos de Tabla.

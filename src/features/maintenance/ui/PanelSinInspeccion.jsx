@@ -28,6 +28,7 @@ import {
 } from "../../../shared/ui"
 import { usePanelSinInspeccion } from "../model/usePanelSinInspeccion"
 import { BarraFiltros } from "./BarraFiltros"
+import { contar } from "../../../shared/lib/plural"
 
 const COLUMNAS = 6
 
@@ -89,7 +90,7 @@ export function PanelSinInspeccion() {
       <BarraFiltros
         hayFiltros={panel.hayFiltros}
         onLimpiar={panel.limpiarFiltros}
-        resumen={`${panel.filtradas.length} viaje(s) sin inspección`}
+        resumen={`${contar(panel.filtradas.length, "viaje")} sin inspección`}
       >
         <TextField
           size="small"

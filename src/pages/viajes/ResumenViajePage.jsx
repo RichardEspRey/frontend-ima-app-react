@@ -292,7 +292,7 @@ export default function ResumenViajePage() {
           }}
         >
           <Box>
-            <Typography variant="h5" fontWeight={650} color={COLOR.TINTA} sx={{ lineHeight: 1.2 }}>
+            <Typography variant="h5" component="h1" fontWeight={650} color={COLOR.TINTA} sx={{ lineHeight: 1.2 }}>
               {viaje.trip_number || "—"}
             </Typography>
             <Typography variant="body2" color={COLOR.APAGADO}>

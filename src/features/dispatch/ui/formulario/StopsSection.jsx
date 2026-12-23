@@ -33,7 +33,7 @@ const StopsSection = ({ stops, stageIndex, updateStop, removeStop, openDocModal 
                             <DocButton label="BL parada" doc={stop.bl_firmado_doc} onClick={() => openDocModal(stageIndex, 'bl_firmado_doc', si)} />
                         </Grid>
                         <Grid size={{ xs: 1 }}>
-                            <IconButton size="small" color="error" onClick={() => removeStop(stageIndex, si)}>
+                            <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => removeStop(stageIndex, si)}>
                                 <DeleteIcon />
                             </IconButton>
                         </Grid>

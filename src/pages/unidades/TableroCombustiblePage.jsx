@@ -25,7 +25,7 @@ import {
   obtenerTablero,
   useGuardarTanque,
 } from "../../entities/tracking"
-import { PageHeader, notify, TarjetasEsqueleto } from "../../shared/ui"
+import { AvisoCarga, PageHeader, SIN_DATOS, notify, TarjetasEsqueleto } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
 
 /**
@@ -40,7 +40,7 @@ export default function TableroCombustiblePage() {
   const [estatus, setEstatus] = useState(ESTATUS_TODOS)
   const [enConfiguracion, setEnConfiguracion] = useState(null)
 
-  const { data: unidades = [], isLoading } = useQuery({
+  const { data: unidades = [], isLoading, error, refetch } = useQuery({
     queryKey: ["tracking", "tablero"],
     queryFn: ({ signal }) => obtenerTablero({ signal }),
   })
@@ -106,6 +106,8 @@ export default function TableroCombustiblePage() {
         </Alert>
       )}
 
+      <AvisoCarga error={error} que="las unidades" hayDatos={unidades.length > 0} onReintentar={refetch} />
+
       {isLoading ? (
         <TarjetasEsqueleto cantidad={8} alto={150} />
       ) : (
@@ -120,7 +122,11 @@ export default function TableroCombustiblePage() {
             <Grid size={{ xs: 12 }}>
               <Paper sx={{ p: 4, textAlign: "center", bgcolor: COLOR.LIENZO }}>
                 <Typography color="text.secondary">
-                  No hay unidades con el estatus &quot;{estatus}&quot;
+                  {error && unidades.length === 0
+                    ? SIN_DATOS
+                    : estatus === ESTATUS_TODOS
+                      ? "No hay unidades."
+                      : `No hay unidades con el estatus «${estatus}».`}
                 </Typography>
               </Paper>
             </Grid>

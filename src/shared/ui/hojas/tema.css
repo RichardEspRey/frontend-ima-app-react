@@ -762,6 +762,11 @@ div.swal2-popup.swal2-toast {
   color: var(--fg);
 }
 
+.leaflet-container {
+  background: var(--surface-3) !important;
+  font-family: inherit !important;
+}
+
 [data-theme="dark"] .leaflet-tile-pane {
   filter: brightness(0.72) contrast(1.08) saturate(0.7);
 }

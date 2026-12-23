@@ -57,6 +57,7 @@ import {
   usePaginacion,
 } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
+import { contar } from "../../shared/lib/plural"
 
 const PESTANA = { PENDIENTES: "pendientes", RESPONDIDAS: "respondidas", OPERADORES: "operadores" }
 
@@ -94,23 +95,23 @@ function Pendientes({ catalogo }) {
 
   return (
     <>
-      <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2, flexWrap: "wrap", rowGap: 1.5 }}>
+      <Stack direction="row" spacing={2} alignItems="flex-end" sx={{ mb: 2, flexWrap: "wrap", rowGap: 1.5 }}>
         <Autocomplete
           size="small"
           options={catalogo.filter(generaPendientes)}
           getOptionLabel={(e) => e.nombre}
           value={filtroEncuesta}
           onChange={(_e, v) => setFiltroEncuesta(v)}
-          renderInput={(params) => <TextField {...params} label="Encuesta" />}
+          renderInput={(params) => <TextField {...params} label="Encuesta" placeholder="Todas" />}
           sx={{ width: 240 }}
         />
         <BotonActualizar onActualizar={() => pendientes.refetch()} actualizando={pendientes.isFetching} />
-        <Typography variant="body2" color={COLOR.APAGADO}>
-          {visibles.length} pendiente(s)
+        <Typography variant="body2" color={COLOR.APAGADO} sx={{ lineHeight: "36px" }}>
+          {contar(visibles.length, "pendiente")}
         </Typography>
       </Stack>
 
-      <TableContainer sx={CONTENEDOR_SX}>
+      <TableContainer fijarUltima sx={CONTENEDOR_SX}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -189,7 +190,7 @@ function FilaRespondida({ fila }) {
     <Fragment>
       <TableRow hover>
         <TableCell padding="checkbox">
-          <IconButton size="small" onClick={() => setAbierta((a) => !a)}>
+          <IconButton aria-label={abierta ? "Ocultar detalle" : "Ver detalle"} aria-expanded={Boolean(abierta)} size="small" onClick={() => setAbierta((a) => !a)}>
             {abierta ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
           </IconButton>
         </TableCell>
@@ -289,7 +290,7 @@ function Respondidas({ catalogo, operadores }) {
             setFiltroEncuesta(v)
             setPagina(0)
           }}
-          renderInput={(params) => <TextField {...params} label="Encuesta" />}
+          renderInput={(params) => <TextField {...params} label="Encuesta" placeholder="Todas" />}
           sx={{ width: 240 }}
         />
         <Autocomplete
@@ -307,7 +308,7 @@ function Respondidas({ catalogo, operadores }) {
         />
       </Stack>
 
-      <TableContainer sx={CONTENEDOR_SX}>
+      <TableContainer fijarUltima sx={CONTENEDOR_SX}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -362,7 +363,7 @@ function Operadores({ operadores, cargando }) {
 
   return (
     <>
-      <TableContainer sx={CONTENEDOR_SX}>
+      <TableContainer fijarUltima sx={CONTENEDOR_SX}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>

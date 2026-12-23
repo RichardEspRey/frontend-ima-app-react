@@ -183,7 +183,7 @@ export function EquiposDialog({ abierto, onCerrar }) {
               key={equipo.id}
               secondaryAction={
                 <>
-                  <IconButton
+                  <IconButton aria-label="Editar"
                     size="small"
                     title="Editar"
                     onClick={() => {
@@ -193,7 +193,7 @@ export function EquiposDialog({ abierto, onCerrar }) {
                   >
                     <EditIcon fontSize="small" />
                   </IconButton>
-                  <IconButton
+                  <IconButton aria-label="Eliminar"
                     size="small"
                     title="Eliminar"
                     sx={{ color: COLOR.PELIGRO }}

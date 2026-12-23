@@ -112,7 +112,7 @@ export function EstadoError({ error, onReintentar, onInicio, titulo, mensaje, re
           )
         }
       >
-        {info.mensaje}
+        {mensaje ?? info.mensaje}
       </Alert>
     )
   }

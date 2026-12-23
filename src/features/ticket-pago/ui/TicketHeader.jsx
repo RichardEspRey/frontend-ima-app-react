@@ -18,7 +18,7 @@ import {
 const TicketHeader = ({ onBack, onPrint, onAuthorize, autorizando = false }) => {
   return (
     <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-      <Button startIcon={<ArrowBackIcon />} onClick={onBack} sx={{ color: 'text.secondary' }}>
+      <Button variant="outlined" color="inherit" startIcon={<ArrowBackIcon />} onClick={onBack}>
           Volver a pagos
       </Button>
       <Stack direction="row" spacing={2}>

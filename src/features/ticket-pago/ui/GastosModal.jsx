@@ -68,7 +68,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
             Gastos del viaje
           </Typography>
 
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Cerrar" onClick={onClose}>
             <CloseIcon />
           </IconButton>
         </Box>

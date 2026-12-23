@@ -62,7 +62,7 @@ export function HistorialCotizaciones({
                 disablePadding
                 divider
                 secondaryAction={
-                  <IconButton edge="end" size="small" onClick={() => onEliminar(cotizacion.id)}>
+                  <IconButton aria-label="Eliminar" edge="end" size="small" onClick={() => onEliminar(cotizacion.id)}>
                     <DeleteOutlineIcon fontSize="small" sx={{ color: "error.light" }} />
                   </IconButton>
                 }

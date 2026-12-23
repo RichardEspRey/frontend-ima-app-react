@@ -31,6 +31,7 @@ import { ConstructorOrden } from "./ConstructorOrden"
 import { FilaUnidadPendiente } from "./FilaUnidadPendiente"
 import { ModalPendienteManual } from "./ModalPendienteManual"
 import { ModalDatosPendiente } from "./ModalDatosPendiente"
+import { contar } from "../../../shared/lib/plural"
 
 const LADOS = [
   { id: UNIDAD.CAMION, etiqueta: "Camiones", columna: "Camión" },
@@ -71,7 +72,7 @@ export function PanelPendientes() {
       <BarraFiltros
         hayFiltros={panel.hayFiltros}
         onLimpiar={panel.limpiarFiltros}
-        resumen={`${panel.totalFiltrado} reparación(es) en ${panel.totalUnidades} unidad(es)`}
+        resumen={`${contar(panel.totalFiltrado, "reparación", "reparaciones")} en ${contar(panel.totalUnidades, "unidad", "unidades")}`}
       >
         <TextField
           size="small"

@@ -53,7 +53,7 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
                     </Typography>
                     <Chip label={truck.Placa_MEX} size="small" variant="outlined" sx={{ mt: 0.5, height: 20, fontSize: "0.72rem", fontWeight: 600 }} />
                 </Box>
-                <IconButton size="small" onClick={() => onConfig(truck)}>
+                <IconButton aria-label="Configurar" size="small" onClick={() => onConfig(truck)}>
                     <SettingsIcon fontSize="small" />
                 </IconButton>
             </Box>

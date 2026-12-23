@@ -284,6 +284,10 @@ Reglas que quedan:
 - Un guardado que no pasa por un botón con `isPending` usa `useGuardadoUnico`.
 - Un filtro de texto que consulta al servidor usa `useValorRetrasado`.
 - Una fecha de la API se lee con `leerFecha`, nunca con `new Date("AAAA-MM-DD")`.
+- Una tabla cuya carga falló lo dice con `AvisoCarga` y usa `SIN_DATOS`; nunca «No hay…».
+- `describirError` devuelve un objeto: en JSX va `mensajeDeError`.
+- Una pantalla con cambios que se guardan aparte usa `useAvisoSinGuardar`.
+- Una tabla con acciones al final lleva `fijarUltima`; una cantidad con nombre, `contar`.
 
 Sin resolver, porque piden una decisión o tocan el servidor: 23 de 27 operadores no reciben
 el aviso de pago (no tienen `push_token`) y la app no lo dice; dos personas que editan el

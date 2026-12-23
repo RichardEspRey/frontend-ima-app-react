@@ -48,7 +48,7 @@ import {
 import { useAuthStore } from "../../entities/session"
 import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from "../../entities/audit"
 import { HistorialDialog } from "../../features/historial"
-import { notify, BotonActualizar, EstadoError, PageHeader } from "../../shared/ui"
+import { AvisoCarga, notify, BotonActualizar, PageHeader } from "../../shared/ui"
 import { Boton } from "../../shared/ui/controles/boton"
 import { PestanasLinea } from "../../shared/ui/controles/pestanasLinea"
 import { useActualizarPantalla } from "../../shared/api"
@@ -504,6 +504,12 @@ export default function AdminViajesPage() {
             </Boton>
           </div>
 
+          <AvisoCarga
+            error={programaciones.error}
+            que="los viajes programados"
+            hayDatos={Boolean(programaciones.data?.length)}
+            onReintentar={programaciones.refetch}
+          />
           <TablaProgramaciones
             programaciones={programaciones.data}
             cargando={programaciones.isLoading}
@@ -538,16 +544,13 @@ export default function AdminViajesPage() {
             puedeVerCi={puedeFacturar}
           />
 
-          {error && (
-            <div className="mb-4">
-              <EstadoError error={error} onReintentar={refetch} compacto />
-            </div>
-          )}
+          <AvisoCarga error={error} que="los viajes" hayDatos={Boolean(data?.viajes?.length)} onReintentar={refetch} />
 
           <TablaViajes
             viajes={data?.viajes}
             total={data?.total ?? 0}
             cargando={isFetching}
+            fallo={Boolean(error) && !data?.viajes?.length}
             vista={{
               conDocumentos: pestana === PESTANA_PROXIMOS || pestana === 1,
               proximos: pestana === PESTANA_PROXIMOS,

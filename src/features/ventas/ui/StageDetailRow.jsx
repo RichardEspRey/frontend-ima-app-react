@@ -99,19 +99,21 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
     }
 
     return (
-        <TableRow hover selected={!!stage._dirty} sx={{ bgcolor: stage._dirty ? COLOR.AVISO_FONDO : 'transparent' }}> 
-            <TableCell sx={{ fontWeight: 500 }}>
-                {stage.invoice_number ? stage.invoice_number : <em>-</em>}
+        <TableRow hover selected={!!stage._dirty} sx={stage._dirty ? { bgcolor: COLOR.AVISO_FONDO } : undefined}>
+            <TableCell>
+                <div className="font-medium text-fg">{stage.company_name || '-'}</div>
+                <div className="text-fg-subtle">{stage.invoice_number || 'Sin invoice'}</div>
             </TableCell>
-            <TableCell>{stage.company_name || <em>-</em>}</TableCell>
-            <TableCell>{stage.origin || <em>-</em>}</TableCell>
-            <TableCell>{stage.destination || <em>-</em>}</TableCell>
+            <TableCell sx={{ minWidth: 140 }}>
+                <div>{stage.origin || '-'}</div>
+                <div className="text-fg-subtle">{stage.destination || '-'}</div>
+            </TableCell>
             
             <TableCell sx={{ fontWeight: 600, color: 'var(--marca-texto)' }}>
                 {stage.rate_tarifa != null ? money(stage.rate_tarifa) : <em>-</em>}
             </TableCell>
 
-            <TableCell sx={{ minWidth: 180 }}>
+            <TableCell sx={{ width: 125 }}>
                 <Select
                     size="small"
                     value={stage.payment_method}
@@ -127,7 +129,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
                 </Select>
             </TableCell>
 
-            <TableCell sx={{ minWidth: 160 }}>
+            <TableCell sx={{ width: 110, minWidth: 100 }}>
                 <TextField
                     size="small"
                     value={stage.paid_rate}
@@ -168,7 +170,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
             </TableCell>
             
 
-            <TableCell sx={{ minWidth: 220 }}>
+            <TableCell sx={{ width: 200, minWidth: 190 }}>
                 <Select
                     size="small"
                     value={stage.status}

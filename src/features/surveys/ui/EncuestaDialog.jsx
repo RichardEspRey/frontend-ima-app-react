@@ -146,7 +146,7 @@ function Contenido({ encuestas, contextoId, titulo, textoConfirmar, onCancelar, 
 
       <DialogActions sx={DIALOG_ACTIONS_SX}>
         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mr: "auto" }}>
-          {porContestar > 0 ? `Faltan ${porContestar} respuesta(s)` : "Listo para guardar"}
+          {porContestar > 0 ? `Por contestar: ${porContestar}` : "Listo para guardar"}
         </Typography>
         <Button onClick={onCancelar} disabled={guardar.isPending} color="inherit">
           Cancelar

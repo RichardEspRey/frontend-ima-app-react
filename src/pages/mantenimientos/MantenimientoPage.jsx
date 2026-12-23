@@ -42,6 +42,7 @@ const MantenimientoPage = () => {
     <Box sx={PAGE_SHELL_SX}>
       <Typography
         variant="h4"
+        component="h1"
         fontWeight={650}
         color={COLOR.TINTA}
         sx={PAGE_TITLE_SX}

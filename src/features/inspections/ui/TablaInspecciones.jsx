@@ -28,8 +28,7 @@ import {
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../../../shared/ui/estilos';
 import { COLOR } from '../../../shared/ui/tokens';
-import { FilasEsqueleto, usePaginacion, Paginacion } from '../../../shared/ui';
-import { avisarFallo } from '../../../shared/ui'
+import { AvisoCarga, SIN_DATOS, FilasEsqueleto, usePaginacion, Paginacion } from '../../../shared/ui';
 import { obtenerInspecciones } from '../../../entities/inspection';
 
 const formatMoney = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val || 0);
@@ -46,6 +45,7 @@ const formatMoney = (val) => new Intl.NumberFormat('en-US', { style: 'currency',
 const TablaInspecciones = () => {
     const [inspections, setInspections] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedInspection, setSelectedInspection] = useState(null);
 
@@ -53,7 +53,8 @@ const TablaInspecciones = () => {
         setLoading(true);
         try {
             setInspections(await obtenerInspecciones());
-        } catch (error) { avisarFallo('No se pudieron cargar las inspecciones', error) } finally {
+            setFallo(null);
+        } catch (error) { console.error('No se pudieron cargar las inspecciones:', error); setFallo(error) } finally {
             setLoading(false);
         }
     };
@@ -82,7 +83,9 @@ const TablaInspecciones = () => {
     return (
         <>
 
-            <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+            <AvisoCarga error={fallo} que="las inspecciones" hayDatos={inspections.length > 0} onReintentar={fetchInspections} />
+
+            <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small">
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
@@ -106,7 +109,7 @@ const TablaInspecciones = () => {
                             <TableRow>
                                 <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600}>
-                                        No hay inspecciones registradas.
+                                        {fallo ? SIN_DATOS : 'No hay inspecciones registradas.'}
                                     </Typography>
                                 </TableCell>
                             </TableRow>
@@ -165,7 +168,7 @@ const TablaInspecciones = () => {
                                         )}
                                     </TableCell>
                                     <TableCell align="center">
-                                        <IconButton size="small" onClick={() => handleOpenModal(row)} sx={ICON_BTN_SX}>
+                                        <IconButton aria-label="Editar" size="small" onClick={() => handleOpenModal(row)} sx={ICON_BTN_SX}>
                                             <EditIcon fontSize="small" />
                                         </IconButton>
                                     </TableCell>

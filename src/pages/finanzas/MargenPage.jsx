@@ -28,11 +28,10 @@ import {
 
 import { MargenRow } from '../../features/margen/ui/MargenRow'; 
 import { COLOR } from '../../shared/ui/tokens';
-import { PantallaEsqueleto, Pestanas, Paginacion, usePaginacion, notify } from '../../shared/ui';
+import { AvisoCarga, SIN_DATOS, PantallaEsqueleto, Pestanas, Paginacion, usePaginacion, } from '../../shared/ui';
 import {
   useViajesFinanzas, obtenerCostosDeViajes, datosGoingUp, millasPracticasTotales, ordenarViajes, siguienteOrden, opcionesUnicas,
 } from '../../entities/finance';
-import { mensajeDeError } from '../../shared/api';
 import { GraficasMargen } from '../../features/margen';
 
 const SIN_ORDEN = { campo: null, dir: 'desc' };
@@ -45,6 +44,7 @@ const SIN_ORDEN = { campo: null, dir: 'desc' };
 const MargenPage = () => {
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(null);
   const [search, setSearch] = useState('');
   
   const [tabValue, setTabValue] = useState(0); 
@@ -61,10 +61,6 @@ const MargenPage = () => {
     () => new Map((ventas.data ?? []).map(v => [Number(v.trip_id), v])),
     [ventas.data]
   );
-
-  useEffect(() => {
-    if (ventas.isError) notify.error('No se pudo cargar el Total Rate de Ventas.', 'No se pudo consultar la información');
-  }, [ventas.isError]);
 
   const calculatedTrips = useMemo(() => {
     return trips.map(t => {
@@ -109,10 +105,10 @@ const MargenPage = () => {
     setLoading(true);
     try {
         setTrips(await obtenerCostosDeViajes());
+        setFallo(null);
     } catch (error) {
         console.error('Error cargando datos de margen:', error);
-        notify.error(mensajeDeError(error), 'No se pudieron cargar los datos financieros');
-        setTrips([]);
+        setFallo(error);
     } finally {
         setLoading(false);
     }
@@ -157,9 +153,7 @@ const MargenPage = () => {
   
   if (loading || ventas.isLoading) {
       return (
-          <Box sx={{ p: 3 }}>
-              <PantallaEsqueleto columnas={9} />
-          </Box>
+          <PantallaEsqueleto columnas={9} />
       );
   }
 
@@ -178,7 +172,7 @@ const MargenPage = () => {
   );
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
       <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 1 }}>
         Margen de utilidad
       </Typography>
@@ -194,7 +188,8 @@ const MargenPage = () => {
       <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: 'wrap', rowGap: 2 }} alignItems="center">
         <TextField
           size="small"
-          label="Buscar Trip number"
+          label="Trip Number"
+          placeholder="Ej. 1041"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(0); }}
           sx={{ width: 240 }}
@@ -250,6 +245,9 @@ const MargenPage = () => {
         </Paper>
       </Collapse>
 
+      <AvisoCarga error={fallo} que="los costos de los viajes" hayDatos={trips.length > 0} onReintentar={fetchMarginData} />
+      <AvisoCarga error={ventas.error} que="las tarifas de Ventas, así que el margen no es confiable" onReintentar={ventas.refetch} />
+
       <Paper elevation={1}>
         <TableContainer component={Paper} variant="outlined" sx={{ overflowX: 'auto' }}>
           <Table stickyHeader size="small" sx={{ minWidth: 1100 }}>
@@ -279,7 +277,7 @@ const MargenPage = () => {
                   <TableRow>
                     <TableCell colSpan={9} align="center"> 
                       <Typography color="text.secondary" sx={{ py: 3 }}>
-                        No hay viajes en esta pestaña.
+                        {fallo && trips.length === 0 ? SIN_DATOS : 'No hay viajes en esta pestaña.'}
                       </Typography>
                     </TableCell>
                   </TableRow>

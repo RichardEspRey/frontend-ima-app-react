@@ -10,14 +10,10 @@ import {
   TextField,
   Box,
   Typography,
-  CircularProgress,
   Button,
-  Badge,
-  Tooltip,
   Stack,
   MenuItem,
   Grid,
-  Divider,
   Autocomplete,
   TableFooter,
 } from '../../shared/ui/piezas';
@@ -51,12 +47,18 @@ import {
 } from '../../entities/finance';
 import { DialogoFechaDePago } from '../../features/fecha-de-pago';
 import { COLOR } from '../../shared/ui/tokens';
-import { Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, Paginacion, usePaginacion, notify } from '../../shared/ui';
+import { AvisoCarga, SIN_DATOS, FilasEsqueleto, Pestanas, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, Paginacion, useAvisoSinGuardar, usePaginacion, notify } from '../../shared/ui';
 import { coincideViaje } from '../../entities/trip';
 import { avisarFallo } from '../../shared/ui'
 import { mensajeDeError } from '../../shared/api'
+import { contar } from '../../shared/lib/plural'
 
 const STATUS_PAID = 3;
+
+const BARRA_SX = {
+  position: 'sticky', top: { xs: -20, lg: -24 }, zIndex: 20, mx: -1, px: 1, py: 1.5,
+  bgcolor: 'var(--bg)', borderBottom: '1px solid transparent',
+};
 
 /**
  * Cobranza de viajes: qué se facturó, qué se cobró y qué falta.
@@ -65,6 +67,7 @@ const STATUS_PAID = 3;
  */
 const FinanzasPage = () => {
   const [trips, setTrips] = useState([]);
+  const [fallo, setFallo] = useState(null);
   const [loading, setLoading] = useState(true);
   
   const [search, setSearch] = useState('');
@@ -126,9 +129,10 @@ const FinanzasPage = () => {
             };
         });
         setTrips(norm);
+        setFallo(null);
     } catch (e) {
-      avisarFallo('No se pudieron cargar las ventas', e);
-      setTrips([]);
+      console.error('No se pudieron cargar las ventas:', e);
+      setFallo(e);
     } finally {
       setLoading(false);
     }
@@ -178,6 +182,8 @@ const FinanzasPage = () => {
   const hayFiltros = Boolean(search.trim() || invoiceSearch.trim() || (companySearch || '').trim() || fechaDesde || fechaHasta || statusFilter !== 'All');
   const totales = useMemo(() => totalesDeVentas(filteredAndSorted), [filteredAndSorted]);
   const dirtyCount = useMemo(() => collectDirtyStages(trips).length, [trips]);
+
+  useAvisoSinGuardar(dirtyCount);
 
   const globalAlertCounts = useMemo(() => {
       const totals = { 0: { count: 0, totalAmount: 0 }, 1: { count: 0, totalAmount: 0 }, 2: { count: 0, totalAmount: 0 } };
@@ -232,7 +238,7 @@ const FinanzasPage = () => {
 
     const confirmado = await notify.confirmar({
       titulo: 'Confirmar guardado',
-      mensaje: `Se guardarán ${dirty.length} cambio(s).`,
+      mensaje: `Por guardar: ${contar(dirty.length, 'cambio')}.`,
       confirmar: 'Guardar',
       peligroso: false,
     });
@@ -243,7 +249,11 @@ const FinanzasPage = () => {
 
     try {
       await registrarCobrosEtapas(dirty.map(({ stage }) => buildPayloadItem(stage)));
-      notify.exito(`Se actualizaron ${dirty.length} registros`);
+      notify.exito(`Se guardaron ${contar(dirty.length, 'cambio')}`);
+      setTrips((prev) => prev.map((t) => ({
+        ...t,
+        stages: t.stages.map((s) => (s._dirty ? { ...s, _dirty: false, status_original: Number(s.status) } : s)),
+      })));
       await fetchFinanzas();
     } catch (e) {
       notify.error(mensajeDeError(e, 'No se pudo conectar con el servidor'));
@@ -253,10 +263,19 @@ const FinanzasPage = () => {
   };
 
   return (
-    <Box sx={PAGE_SHELL_SX}>
-      <PageHeader
-        titulo="Administrador de finanzas"
-      />
+    <Box>
+      <Stack
+        direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}
+        sx={{ ...BARRA_SX, ...(dirtyCount > 0 && { borderBottomColor: 'var(--line)' }) }}
+      >
+        <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg">Administrador de finanzas</h1>
+        <Stack direction="row" alignItems="center" spacing={1.5}>
+          {dirtyCount > 0 && <Typography variant="body2" color="var(--fg-muted)">{contar(dirtyCount, 'cambio')} sin guardar</Typography>}
+          <Button variant="contained" startIcon={<SaveIcon />} disabled={saving || !dirtyCount} onClick={saveAll}>
+            {saving ? 'Guardando…' : 'Guardar'}
+          </Button>
+        </Stack>
+      </Stack>
 
       <Pestanas
         valor={tabValue}
@@ -268,7 +287,9 @@ const FinanzasPage = () => {
         sx={{ mb: 4 }}
       />
 
-      {!loading && tabValue === 0 && (
+      <AvisoCarga error={fallo} que="las ventas" hayDatos={trips.length > 0} onReintentar={fetchFinanzas} />
+
+      {!loading && tabValue === 0 && !(fallo && trips.length === 0) && (
         <Box sx={{ mb: 4 }}>
              <Typography variant="subtitle2" textTransform="uppercase" fontWeight={600} color="text.secondary" mb={2}>
                 Resumen de pendientes
@@ -280,7 +301,7 @@ const FinanzasPage = () => {
       <Paper elevation={0} sx={{ p: 2, mb: 3, bgcolor: COLOR.LIENZO, borderRadius: 2, border: `1px solid ${COLOR.BORDE}` }}>
         <Grid container spacing={2} alignItems="center">
             
-            <Grid size={{ xs: 12, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField 
                     fullWidth
                     size="small" 
@@ -295,7 +316,7 @@ const FinanzasPage = () => {
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 3 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField 
                     fullWidth
                     size="small" 
@@ -310,7 +331,7 @@ const FinanzasPage = () => {
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <Autocomplete
                     fullWidth
                     options={companiesList}
@@ -341,7 +362,7 @@ const FinanzasPage = () => {
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 3 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField
                     select
                     fullWidth
@@ -366,7 +387,7 @@ const FinanzasPage = () => {
                 </TextField>
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField
                     fullWidth
                     size="small"
@@ -379,7 +400,7 @@ const FinanzasPage = () => {
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField
                     fullWidth
                     size="small"
@@ -393,7 +414,7 @@ const FinanzasPage = () => {
             </Grid>
 
             {fechaDesde || fechaHasta ? (
-                <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                     <Button
                         size="small"
                         onClick={() => { setFechaDesde(''); setFechaHasta(''); setPage(0); }}
@@ -403,25 +424,6 @@ const FinanzasPage = () => {
                     </Button>
                 </Grid>
             ) : null}
-
-            <Grid size={{ xs: 12 }} display="flex" justifyContent="flex-end">
-                <Tooltip title={dirtyCount ? `Guardar ${dirtyCount} cambios` : 'No hay cambios pendientes'}>
-                    <span>
-                        <Badge badgeContent={dirtyCount} color="error" overlap="circular">
-                        <Button 
-                            variant="contained" 
-                            startIcon={<SaveIcon />} 
-                            disabled={saving || !dirtyCount} 
-                            onClick={saveAll}
-                            size="large"
-                            sx={{ px: 4, fontWeight: 600, boxShadow: 2 }}
-                        >
-                            Guardar
-                        </Button>
-                        </Badge>
-                    </span>
-                </Tooltip>
-            </Grid>
         </Grid>
       </Paper>
 
@@ -432,7 +434,7 @@ const FinanzasPage = () => {
               <TableCell width={50} sx={HEADER_CELL_SX} />
               <TableCell sx={HEADER_CELL_SX}>Trip #</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Etapas</TableCell>
-              <TableCell align="right" sx={HEADER_CELL_SX}>Total Tarifa</TableCell>
+              <TableCell align="right" sx={HEADER_CELL_SX}>Tarifa total</TableCell>
               <TableCell align="right" sx={HEADER_CELL_SX}>Total pagado</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Finalización</TableCell>
               <TableCell sx={HEADER_CELL_SX}>Estatus general</TableCell>
@@ -441,12 +443,12 @@ const FinanzasPage = () => {
           </TableHead>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={8} align="center" sx={{ py: 10 }}><CircularProgress /></TableCell></TableRow>
+              <FilasEsqueleto columnas={8} />
             ) : pageTrips.length === 0 ? (
               <TableRow>
                   <TableCell colSpan={8} align="center" sx={{ py: 5 }}>
                     <Typography color="text.secondary" variant="body1">
-                        {tabValue === 0 
+                        {fallo && trips.length === 0 ? SIN_DATOS : tabValue === 0 
                             ? "No hay viajes pendientes de cobrar." 
                             : "No se encontraron viajes en el histórico."}
                     </Typography>
@@ -473,7 +475,7 @@ const FinanzasPage = () => {
                     Total filtrado
                   </Typography>
                   <Typography variant="body2" color={COLOR.APAGADO}>
-                    {totales.viajes} viaje{totales.viajes === 1 ? '' : 's'} · {totales.etapas} etapa{totales.etapas === 1 ? '' : 's'}
+                    {contar(totales.viajes, 'viaje')} · {contar(totales.etapas, 'etapa')}
                   </Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>

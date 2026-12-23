@@ -232,6 +232,7 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .ImaTable-root.encabezado-fijo { border-collapse: separate; }
 .ImaTableHead-root { background-color: var(--surface-2); }
 .ImaTableCell-root { padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--fg-2); font-size: 0.8125rem; font-weight: 400; line-height: 1.45; text-align: left; vertical-align: middle; }
+.ImaTableCell-root.alinea-right { font-variant-numeric: tabular-nums; }
 .ImaTableCell-root.compacta { padding: 8px 12px; }
 .ImaTableCell-head { padding-block: 8px; color: var(--fg-subtle); font-size: 0.75rem; font-weight: 600; line-height: 1.35; }
 .encabezado-fijo .ImaTableCell-head { position: sticky; top: 0; z-index: 2; background-color: var(--surface-2); }
@@ -243,6 +244,12 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .ImaTableRow-root { transition: background-color 0.12s; }
 .ImaTableRow-root.pulsable { cursor: pointer; }
 .ImaTableRow-hover:hover { background-color: var(--surface-2); }
+
+.ultima-fija > table > * > tr > :is(th, td):last-child:not([colspan]) { position: sticky; right: 0; z-index: 1; background-color: var(--fila, var(--surface)); transition: background-color 0.12s, box-shadow 0.15s; }
+.ultima-fija > table > thead > tr > :is(th, td):last-child:not([colspan]) { z-index: 3; background-color: var(--surface-2); }
+.ultima-fija > table > tbody > tr:is(.ImaTableRow-hover, .hover\:bg-surface-2):hover > td:last-child:not([colspan]) { background-color: var(--fila, var(--surface-2)); }
+.ultima-fija > table > tbody > tr[data-activa="true"] > td:last-child:not([colspan]) { background-color: var(--accion-suave); }
+.ultima-fija[data-hay-mas] > table > * > tr > :is(th, td):last-child:not([colspan]) { box-shadow: inset 1px 0 0 var(--line), -10px 0 12px -10px rgba(16, 25, 43, 0.22); }
 .ImaTableRow-root.Ima-selected { background-color: var(--accion-suave); }
 .ImaTableSortLabel-root { display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; color: inherit; font-weight: inherit; white-space: nowrap; cursor: pointer; }
 .ImaTableSortLabel-root:hover { color: var(--fg); }
@@ -305,7 +312,7 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .ImaDrawer-paper { position: absolute; top: 0; bottom: 0; max-width: 100%; overflow-y: auto; background-color: var(--surface); box-shadow: var(--sombra-3); animation: ima-entrar-lado 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
 .ImaDrawer-paper.lado-right { right: 0; border-left: 1px solid var(--line); }
 .ImaDrawer-paper.lado-left { left: 0; border-right: 1px solid var(--line); }
-.ImaSnackbar-root { position: fixed; bottom: 24px; left: 24px; z-index: 1500; max-width: 420px; border-radius: 8px; box-shadow: var(--sombra-3); animation: ima-subir 0.18s; }
+.ImaSnackbar-root { position: fixed; right: 24px; bottom: 24px; z-index: 1500; max-width: 420px; border-radius: 8px; box-shadow: var(--sombra-3); animation: ima-subir 0.18s; }
 .ImaCollapse-root { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
 .ImaCollapse-root.extendido { grid-template-rows: 1fr; }
 .ImaCollapse-dentro { min-width: 0; min-height: 0; overflow: hidden; }
@@ -344,3 +351,5 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .ImaSkeleton-circular {
   border-radius: 50%;
 }
+
+.al-inicio.ImaDialog-container { align-items: flex-start; padding-top: 12vh; }

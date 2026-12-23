@@ -74,7 +74,7 @@ function Concepto({ concepto, categorias, onCambiar, onEliminar }) {
         value={concepto.cantidad}
         onChange={(evento) => onCambiar({ cantidad: evento.target.value })}
       />
-      <IconButton size="small" color="error" onClick={onEliminar}>
+      <IconButton aria-label="Eliminar" size="small" color="error" onClick={onEliminar}>
         <DeleteOutlineIcon fontSize="small" />
       </IconButton>
     </Stack>
@@ -130,7 +130,7 @@ export function GastoServicio({
         <Typography variant="overline" sx={SECTION_LABEL_SX}>
           Gasto {indice + 1}
         </Typography>
-        <IconButton size="small" color="error" onClick={onEliminar}>
+        <IconButton aria-label="Eliminar" size="small" color="error" onClick={onEliminar}>
           <DeleteOutlineIcon fontSize="small" />
         </IconButton>
       </Stack>

@@ -253,7 +253,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                             Nuevo gasto
                         </Typography>
                     </Box>
-                    <IconButton onClick={onClose} sx={{ color: COLOR.APAGADO }} disabled={saving}>
+                    <IconButton aria-label="Cerrar" onClick={onClose} sx={{ color: COLOR.APAGADO }} disabled={saving}>
                         <CloseIcon />
                     </IconButton>
                 </Stack>
@@ -525,7 +525,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                     {files.facturasPdf.map((f, i) => (
                                         <Paper key={`${f.name}-${f.lastModified}-${i}`} elevation={0} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: COLOR.CABECERA, border: `1px solid ${COLOR.BORDE}`, borderRadius: 2 }}>
                                             <Typography variant="caption" fontWeight={600} color={COLOR.TEXTO} noWrap sx={{ maxWidth: 180 }} title={f.name}>{f.name}</Typography>
-                                            <IconButton size="small" onClick={() => handleRemoveFactura(i)} sx={{ color: COLOR.PELIGRO }}><DeleteOutlineIcon fontSize="small"/></IconButton>
+                                            <IconButton aria-label="Eliminar" size="small" onClick={() => handleRemoveFactura(i)} sx={{ color: COLOR.PELIGRO }}><DeleteOutlineIcon fontSize="small"/></IconButton>
                                         </Paper>
                                     ))}
                                     <Button variant="outlined" component="label" fullWidth startIcon={<AttachFileIcon/>} sx={GHOST_BTN_SX}>
@@ -537,7 +537,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                 {files.ticketJpg ? (
                                     <Paper elevation={0} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: COLOR.CABECERA, border: `1px solid ${COLOR.BORDE}`, borderRadius: 2 }}>
                                         <Typography variant="caption" fontWeight={600} color={COLOR.TEXTO} noWrap sx={{ maxWidth: 180 }}>{files.ticketJpg.name}</Typography>
-                                        <IconButton size="small" onClick={() => handleRemoveFile('ticketJpg')} sx={{ color: COLOR.PELIGRO }}><DeleteOutlineIcon fontSize="small"/></IconButton>
+                                        <IconButton aria-label="Eliminar" size="small" onClick={() => handleRemoveFile('ticketJpg')} sx={{ color: COLOR.PELIGRO }}><DeleteOutlineIcon fontSize="small"/></IconButton>
                                     </Paper>
                                 ) : (
                                     <Button variant="outlined" fullWidth startIcon={<AttachFileIcon/>} onClick={() => setModalState({ isOpen: true, fileType: 'ticketJpg' })} sx={GHOST_BTN_SX}>

@@ -6,6 +6,7 @@ import { ESTADO_DOCUMENTO } from "../../../entities/unit"
 import { API_BASE } from "../../../shared/config/env"
 import { urlSegura } from "../../../shared/security"
 import { COLOR } from "../../../shared/ui"
+import { contar } from "../../../shared/lib/plural"
 
 const ASPECTO = {
   [ESTADO_DOCUMENTO.FALTANTE]: {
@@ -37,7 +38,7 @@ const ASPECTO = {
 const explicar = (estado, fecha, dias) => {
   if (estado === ESTADO_DOCUMENTO.FALTANTE) return "Esta caja no tiene fianza registrada"
   if (estado === ESTADO_DOCUMENTO.VENCIDO) return `Venció el ${fecha}`
-  if (estado === ESTADO_DOCUMENTO.POR_VENCER) return `Vence el ${fecha}, en ${dias} día(s)`
+  if (estado === ESTADO_DOCUMENTO.POR_VENCER) return `Vence el ${fecha}, en ${contar(dias, "día")}`
   return `Vigente hasta ${fecha}`
 }
 

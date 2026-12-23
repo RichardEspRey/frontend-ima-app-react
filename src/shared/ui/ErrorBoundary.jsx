@@ -4,6 +4,8 @@ import { RELLENO_PANTALLA } from "./tokens"
 import { EstadoError } from "./EstadoError"
 import { crearReporte } from "../lib/reporte"
 
+const FALTA_ARCHIVO = /dynamically imported module|importing a module script|unable to preload/i
+
 /**
  * Aísla el fallo de una pantalla para que no tumbe la aplicación entera.
  *
@@ -17,6 +19,9 @@ import { crearReporte } from "../lib/reporte"
  * Hay otros dos usos. Con `general` envuelve la app entera, para lo que falle fuera
  * de una pantalla (el menú, un proveedor); ahí la salida es recargar. Con `oculto`
  * envuelve algo accesorio, como la campana: si falla, desaparece y lo demás sigue.
+ *
+ * Si lo que falló fue bajar el archivo de la pantalla, el botón recarga la aplicación:
+ * el navegador recuerda ese fallo y volver a montar la pantalla daría el mismo error.
  *
  * @example
  * <ErrorBoundary clave={location.pathname}>
@@ -96,6 +101,8 @@ export class ErrorBoundary extends Component {
     if (!error) return children
     if (oculto) return null
 
+    const recarga = general || FALTA_ARCHIVO.test(error?.message ?? "")
+
     const reporte = crearReporte({
       error,
       componentes,
@@ -123,8 +130,8 @@ export class ErrorBoundary extends Component {
                 : "Si tenías cambios sin guardar en esta pantalla, vuelve a capturarlos. Lo ya guardado no se afectó."
             }
             reporte={reporte}
-            textoReintentar={general ? "Recargar la aplicación" : "Reintentar"}
-            onReintentar={() => (general ? window.location.reload() : this.reintentar())}
+            textoReintentar={recarga ? "Recargar la aplicación" : "Reintentar"}
+            onReintentar={() => (recarga ? window.location.reload() : this.reintentar())}
             onInicio={() => {
               window.location.hash = "#/home"
               if (general) window.location.reload()

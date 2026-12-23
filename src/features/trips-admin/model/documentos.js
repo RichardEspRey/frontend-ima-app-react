@@ -43,20 +43,3 @@ export function urlDocumento(rutaServidor, apiBase) {
   const archivo = rutaServidor.split(/[\\/]/).pop()
   return `${apiBase}/Uploads/Trips/${encodeURIComponent(archivo)}`
 }
-
-/**
- * Cuántas columnas tiene la tabla en la pestaña actual.
- *
- * Hace falta para que la fila de "no hay registros" ocupe todo el ancho. Las
- * columnas cambian por pestaña y por permiso.
- *
- * @param {object} contexto En qué pestaña y con qué permisos se está.
- * @param {boolean} contexto.conDocumentos Si se muestra la columna de faltantes.
- * @param {boolean} contexto.enRuta Si es la pestaña En Ruta, que añade "copiar".
- * @param {boolean} contexto.conAdmin Si se muestra la columna de administración.
- * @returns {number} Cuántas columnas hay.
- */
-export function columnasDeTabla({ conDocumentos, enRuta, conAdmin }) {
-  const base = conDocumentos ? 8 : 9
-  return base + (enRuta ? 1 : 0) + (!conDocumentos && conAdmin ? 1 : 0)
-}

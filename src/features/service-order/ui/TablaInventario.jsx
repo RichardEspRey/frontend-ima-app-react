@@ -25,8 +25,7 @@ import {
     PAGINATION_BOX_SX, GHOST_BTN_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX,
 } from '../../../shared/ui/estilos';
 import { COLOR, TINTE } from '../../../shared/ui/tokens';
-import { FilasEsqueleto, Paginacion, usePaginacion } from '../../../shared/ui';
-import { notify } from '../../../shared/ui/notify';
+import { AvisoCarga, SIN_DATOS, FilasEsqueleto, Paginacion, usePaginacion } from '../../../shared/ui';
 import { obtenerInventario } from '../../../entities/inventory';
 
 const CATEGORIES = ['Todas', 'Consumibles', 'Refacciones', 'Herramientas'];
@@ -63,6 +62,7 @@ const TablaInventario = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('Todas');
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(null);
 
 
     const fetchInventory = useCallback(async () => {
@@ -70,9 +70,10 @@ const TablaInventario = () => {
 
         try {
             setInventoryList(await obtenerInventario());
+            setFallo(null);
         } catch (error) {
             console.error("Error al cargar el inventario:", error);
-            notify.error("No se pudo cargar el inventario.");
+            setFallo(error);
         } finally {
             setLoading(false);
         }
@@ -157,6 +158,8 @@ const TablaInventario = () => {
                 </Stack>
             </Paper>
 
+            <AvisoCarga error={fallo} que="los artículos" hayDatos={inventoryList.length > 0} onReintentar={fetchInventory} />
+
             <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small">
                     <TableHead>
@@ -216,7 +219,7 @@ const TablaInventario = () => {
                             <TableRow>
                                 <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600}>
-                                        No se encontraron artículos.
+                                        {fallo && inventoryList.length === 0 ? SIN_DATOS : 'No se encontraron artículos.'}
                                     </Typography>
                                     <Typography variant="caption" color={COLOR.TENUE}>
                                         Ajusta la búsqueda o el filtro de categoría.

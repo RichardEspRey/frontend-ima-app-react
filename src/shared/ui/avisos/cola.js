@@ -113,6 +113,36 @@ export function anunciar(aviso, duracion = DURACION_FLOTANTE_MS) {
 }
 
 /**
+ * Cuántos avisos flotantes se ven a la vez.
+ *
+ * @readonly
+ * @type {number}
+ */
+export const MAXIMO_FLOTANTES = 3
+
+/**
+ * Elige qué avisos flotantes se pintan cuando llegan muchos juntos.
+ *
+ * Sin tope, una tanda de notificaciones tapaba media pantalla. Los fallos van
+ * primero, porque los demás se pueden volver a leer en la campana; del resto se
+ * ven los más recientes.
+ *
+ * @param {Array.<object>} flotantes Todos los que siguen vigentes.
+ * @returns {{visibles: Array.<object>, ocultos: number}} Los que se pintan y cuántos quedan fuera.
+ */
+export function elegirFlotantes(flotantes) {
+  if (flotantes.length <= MAXIMO_FLOTANTES) return { visibles: flotantes, ocultos: 0 }
+  const esFallo = (aviso) => aviso.icono === "error" || aviso.icono === "warning"
+  const elegidos = new Set(
+    [...flotantes.filter((a) => !esFallo(a)), ...flotantes.filter(esFallo)].slice(-MAXIMO_FLOTANTES),
+  )
+  return {
+    visibles: flotantes.filter((aviso) => elegidos.has(aviso)),
+    ocultos: flotantes.length - elegidos.size,
+  }
+}
+
+/**
  * Retira un aviso flotante.
  *
  * @param {number} id Identificador del aviso.

@@ -39,7 +39,8 @@ import {
     recortarPorReparacion, reparacionesDeOrdenes, useEliminarOrden,
 } from '../../../entities/service-order';
 import { useSesion } from '../../../shared/auth';
-import { FilasEsqueleto, Paginacion, usePaginacion, CampoFecha, notify } from '../../../shared/ui';
+import { AvisoCarga, SIN_DATOS, FilasEsqueleto, Paginacion, usePaginacion, CampoFecha, notify } from '../../../shared/ui';
+import { contar } from "../../../shared/lib/plural"
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -60,6 +61,7 @@ const TablaOrdenes = () => {
     
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(null);
 
     const [filterId, setFilterId] = useState('');
     const [filterTruck, setFilterTruck] = useState('');
@@ -83,9 +85,10 @@ const TablaOrdenes = () => {
                 }),
             ]);
             setOrders(conOrigenes(filas, origenes));
+            setFallo(null);
         } catch (error) {
             console.error('Error al cargar las órdenes de servicio:', error);
-            setOrders([]);
+            setFallo(error);
         } finally {
             setLoading(false);
         }
@@ -98,7 +101,7 @@ const TablaOrdenes = () => {
     const handleDeleteOrder = async (order) => {
         const confirmado = await notify.confirmar({
             titulo: `¿Eliminar la orden #${order.id_orden}?`,
-            mensaje: `Se eliminará la orden de ${etiquetaUnidad(order) || 'sin unidad'} con ${order.servicios_totales ?? (order.servicios || []).length} servicio(s).`,
+            mensaje: `Se eliminará la orden de ${etiquetaUnidad(order) || 'sin unidad'} con ${contar(order.servicios_totales ?? (order.servicios || []).length, 'servicio')}.`,
             detalle: {
                 lista: [
                     'Sus reparaciones regresan a pendientes.',
@@ -284,7 +287,9 @@ const TablaOrdenes = () => {
                 </Grid>
             </Paper>
 
-            <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+            <AvisoCarga error={fallo} que="las órdenes" hayDatos={orders.length > 0} onReintentar={fetchOrders} />
+
+            <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small" sx={{ minWidth: 1300 }}>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
@@ -310,7 +315,7 @@ const TablaOrdenes = () => {
                             <TableRow>
                                 <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600}>
-                                        No se encontraron órdenes.
+                                        {fallo && orders.length === 0 ? SIN_DATOS : 'No se encontraron órdenes.'}
                                     </Typography>
                                     <Typography variant="caption" color={COLOR.TENUE}>
                                         Ajusta los filtros o crea una orden.

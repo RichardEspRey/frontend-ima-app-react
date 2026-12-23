@@ -38,6 +38,8 @@ import {
   CHIP_DANGER_SX,
   CHIP_SX,
   CHIP_WARN_SX,
+  AvisoCarga,
+  SIN_DATOS,
   GHOST_BTN_SX,
   HEADER_CELL_SX,
   HEADER_ROW_SX,
@@ -47,7 +49,6 @@ import {
   Paginacion,
   PantallaEsqueleto,
   Pestanas,
-  SECTION_LABEL_SX,
   Selector,
   TABLE_CONTAINER_SX,
 } from "../../../shared/ui"
@@ -106,7 +107,7 @@ function Celda({ columna, fila }) {
 
   if (columna.tipo === "galones") return <>{decimales(valor)} gal</>
 
-  if (columna.tipo === "periodos") return <>{textoDePeriodos(fila)}</>
+  if (columna.tipo === "periodos") return <span className="whitespace-nowrap">{textoDePeriodos(fila)}</span>
 
   if (columna.tipo === "pendiente") {
     const cuantos = Number(valor ?? 0)
@@ -119,7 +120,7 @@ function Celda({ columna, fila }) {
     }
     return (
       <Tooltip title={`${cuantos} ${columna.aviso}`}>
-        <Chip label={cuantos} size="small" sx={{ ...estiloDeContador(columna), minWidth: 32 }} />
+        <Chip label={cuantos} size="small" sx={{ ...estiloDeContador(columna), minWidth: 32, justifyContent: "center" }} />
       </Tooltip>
     )
   }
@@ -147,7 +148,7 @@ export function ResumenPorViaje({ descriptor }) {
   const [pagina, setPagina] = useState(0)
   const [porPagina, setPorPagina] = useState(50)
 
-  const { data: filas = [], isLoading, isFetching } = useResumen(descriptor.clave)
+  const { data: filas = [], isLoading, isFetching, error, refetch } = useResumen(descriptor.clave)
   const { actualizar, actualizando } = useActualizarPantalla()
 
   const visibles = useMemo(() => {
@@ -201,13 +202,12 @@ export function ResumenPorViaje({ descriptor }) {
       </Stack>
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de búsqueda</Typography>
-        <Grid container spacing={2} alignItems="center" sx={{ mt: 0.5 }}>
+        <Grid container spacing={2} alignItems="center">
           <Grid size={{ xs: 12, sm: 8, md: 4 }}>
             <TextField
               fullWidth
               size="small"
-              placeholder="Buscar por Trip# o Driver"
+              placeholder="Buscar por Trip # o driver"
               value={busqueda}
               onChange={(e) => {
                 setBusqueda(e.target.value)
@@ -241,22 +241,24 @@ export function ResumenPorViaje({ descriptor }) {
         </Grid>
       </Paper>
 
-      <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
-        <Table size="small">
+      <AvisoCarga error={error} que="los registros" hayDatos={filas.length > 0} onReintentar={refetch} />
+
+      <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+        <Table size="small" aria-label={descriptor.etiquetas.titulo} sx={{ "& .ImaTableCell-root": { px: 1 } }}>
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: "nowrap" }}>Trip #</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: "nowrap" }}>Last Update</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: "nowrap" }}>Actualizado</TableCell>
               {descriptor.columnasResumen.map((columna) => (
                 <TableCell
                   key={columna.clave}
-                  sx={{ ...HEADER_CELL_SX, whiteSpace: "nowrap", textAlign: columna.alineacion }}
+                  sx={{ ...HEADER_CELL_SX, whiteSpace: columna.angosta ? "normal" : "nowrap", width: columna.angosta, textAlign: columna.alineacion }}
                 >
                   {columna.etiqueta}
                 </TableCell>
               ))}
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: "nowrap", textAlign: "center", width: 120 }}>
-                Actions
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: "nowrap", textAlign: "center" }}>
+                Acciones
               </TableCell>
             </TableRow>
           </TableHead>
@@ -266,7 +268,7 @@ export function ResumenPorViaje({ descriptor }) {
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
                   <Typography color={COLOR.APAGADO} variant="body2">
-                    {descriptor.etiquetas.vacioResumen}
+                    {error && filas.length === 0 ? SIN_DATOS : descriptor.etiquetas.vacioResumen}
                   </Typography>
                 </TableCell>
               </TableRow>
@@ -276,7 +278,7 @@ export function ResumenPorViaje({ descriptor }) {
                   <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: "nowrap" }}>{identificadorViaje(fila)}</TableCell>
                   <TableCell sx={{ ...CELL_MUTED_SX, ...NUMERO_SX, whiteSpace: "nowrap" }}>{fila.fecha}</TableCell>
                   {descriptor.columnasResumen.map((columna) => (
-                    <TableCell key={columna.clave} align={columna.alineacion} sx={{ ...CELL_SX, ...NUMERO_SX }}>
+                    <TableCell key={columna.clave} align={columna.alineacion} sx={{ ...CELL_SX, ...NUMERO_SX, ...(columna.tipo === "galones" && { whiteSpace: "nowrap" }) }}>
                       <Celda columna={columna} fila={fila} />
                     </TableCell>
                   ))}
@@ -288,7 +290,7 @@ export function ResumenPorViaje({ descriptor }) {
                       onClick={() => navigate(descriptor.rutas.detalle(fila.trip_id))}
                       sx={VER_BTN_SX}
                     >
-                      View
+                      Ver
                     </Button>
                   </TableCell>
                 </TableRow>

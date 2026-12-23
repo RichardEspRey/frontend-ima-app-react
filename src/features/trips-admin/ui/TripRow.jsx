@@ -23,7 +23,7 @@ import { TripExpandedDetails } from './TripExpandedDetails';
 import { StatusIndicator } from './TripStatusIndicator';
 import { Insignia } from '../../../shared/ui/controles/insignia';
 import { Boton } from '../../../shared/ui/controles/boton';
-import { Menu, MenuContenido, MenuDisparador, MenuOpcion } from '../../../shared/ui/controles/menu';
+import { Menu, MenuContenido, MenuDisparador, MenuOpcion, MenuSeparador } from '../../../shared/ui/controles/menu';
 import { Td, Tr } from '../../../shared/ui/controles/tabla';
 import { Tooltip } from '../../../shared/ui/controles/tooltip';
 import { cn } from '../../../shared/ui/clases';
@@ -106,8 +106,8 @@ export const TripRow = ({
       }
   }
 
-  const returnDateForDisplay = trip.return_date ? dayjs(trip.return_date).format('dddd D, YYYY') : '- ';
-  const returnDateTitle = trip.return_date ? `Fecha de Regreso: ${dayjs(trip.return_date).format('dddd D [de] MMMM [de] YYYY')}` : 'Fecha de regreso no asignada';
+  const returnDateForDisplay = trip.return_date ? dayjs(trip.return_date).format('DD/MM/YY') : '-';
+  const returnDateTitle = trip.return_date ? `Fecha de regreso: ${dayjs(trip.return_date).format('dddd D [de] MMMM [de] YYYY')}` : 'Fecha de regreso no asignada';
 
   const fichaConductor = isEnRutaTab && (
     <div className="flex flex-col gap-2">
@@ -174,7 +174,7 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
       `.trim();
 
       navigator.clipboard.writeText(textToCopy).then(() => {
-          notify.discreto('Información copiada al portapapeles');
+          notify.discreto('Información copiada al portapapeles', 'success');
       }).catch(err => {
           console.error('Error copiando al portapapeles:', err);
       });
@@ -183,7 +183,7 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
   const canShowEditButton = !!onEdit && !isCompletedTab && !isDespachoTab;
   const showViewButtonCompleted = !!onEdit && isCompletedTab;
   const canSalida = isDespachoTab && documentosFaltantes === 0;
-  const collapseColSpan = typeof colSpanOverride === 'number' ? colSpanOverride : 11;
+  const collapseColSpan = typeof colSpanOverride === 'number' ? colSpanOverride : 9;
   const idDetalle = `etapas-${trip.trip_id}`;
   const verMenuAdmin = isAdmin && (isCompletedTab || isEnRutaTab);
 
@@ -235,10 +235,6 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
 
         {!showDocsColumn && <Td className="whitespace-nowrap" title={departureDateTitle}>{departureDateToShow}</Td>}
 
-        <Td><StatusIndicator status={trip.status} /></Td>
-
-        {!showDocsColumn && <Td className="whitespace-nowrap" title={returnDateTitle}>{returnDateForDisplay}</Td>}
-
         {showDocsColumn && (
           <Td>
             {documentosFaltantes > 0 ? (
@@ -255,21 +251,22 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           </Td>
         )}
 
-        {isEnRutaTab && (
-          <Td className="text-center">
-            <Tooltip texto="Copiar información de ruta">
-              <Boton variant="discreto" size="icono-sm" aria-label="Copiar información de ruta" onClick={handleCopyToClipboard}><CopyIcon /></Boton>
-            </Tooltip>
-          </Td>
-        )}
+        <Td><StatusIndicator status={trip.status} /></Td>
+
+        {!showDocsColumn && <Td className="whitespace-nowrap" title={returnDateTitle}>{returnDateForDisplay}</Td>}
 
         <Td>
-          <div className="flex items-center justify-end gap-1.5">
+          <div className="flex items-center justify-end gap-1">
+            {isEnRutaTab && (
+              <Tooltip texto="Copiar información de ruta">
+                <Boton variant="discreto" size="icono-sm" aria-label="Copiar información de ruta" onClick={handleCopyToClipboard}><CopyIcon /></Boton>
+              </Tooltip>
+            )}
             {showViewButtonCompleted && <Boton size="sm" variant="contorno" onClick={() => onEdit(trip.trip_id)}>Ver</Boton>}
             {canShowEditButton && <Boton size="sm" variant="contorno" onClick={() => onEdit(trip.trip_id)}>Editar</Boton>}
             {isUpcomingTab && <Boton size="sm" variant="peligro" onClick={() => onDelete(trip.trip_id, trip.trip_number)}>Eliminar</Boton>}
             {isDespachoTab && (
-              <Tooltip texto={canSalida ? 'Listo para salida' : `No puedes dar salida: faltan ${documentosFaltantes} documento(s)`}>
+              <Tooltip texto={canSalida ? 'Listo para salida' : `No puedes dar salida. Documentos faltantes: ${documentosFaltantes}`}>
                 <span>
                   <Boton size="sm" disabled={!canSalida} onClick={() => onSalida && onSalida(trip.trip_id, trip.trip_number)}>SALIDA</Boton>
                 </span>
@@ -284,29 +281,22 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
                 <MenuOpcion icono={WrenchIcon} onSelect={() => onOpenRoadRepair && onOpenRoadRepair(trip)}>Reparación en ruta</MenuOpcion>
                 <MenuOpcion icono={ClipboardTextIcon} onSelect={() => onOpenInspection && onOpenInspection(trip)}>Inspección operativa</MenuOpcion>
                 {onHistorial && <MenuOpcion icono={ClockCounterClockwiseIcon} onSelect={() => onHistorial(trip)}>Historial</MenuOpcion>}
+                {verMenuAdmin && (
+                  <>
+                    <MenuSeparador />
+                    <MenuOpcion icono={ArrowCounterClockwiseIcon} onSelect={() => onReactivate(trip.trip_id, trip.trip_number)}>Reactivar</MenuOpcion>
+                    {canSpecialEdit && (
+                      <MenuOpcion icono={PencilSimpleIcon} onSelect={() => onSpecialEdit && onSpecialEdit(trip.trip_id, trip.trip_number)}>Editar</MenuOpcion>
+                    )}
+                    {isCompletedTab && canManageInvoice && (
+                      <MenuOpcion icono={FileTextIcon} onSelect={() => onSummary && onSummary(trip.trip_id)}>Resumen</MenuOpcion>
+                    )}
+                  </>
+                )}
               </MenuContenido>
             </Menu>
           </div>
         </Td>
-
-        {verMenuAdmin && (
-          <Td className="text-center">
-            <Menu>
-              <MenuDisparador>
-                <Boton variant="discreto" size="icono-sm" aria-label={`Acciones de administrador del viaje ${trip.trip_number}`}><DotsThreeVerticalIcon weight="bold" /></Boton>
-              </MenuDisparador>
-              <MenuContenido>
-                <MenuOpcion icono={ArrowCounterClockwiseIcon} onSelect={() => onReactivate(trip.trip_id, trip.trip_number)}>Reactivar</MenuOpcion>
-                {canSpecialEdit && (
-                  <MenuOpcion icono={PencilSimpleIcon} onSelect={() => onSpecialEdit && onSpecialEdit(trip.trip_id, trip.trip_number)}>Editar</MenuOpcion>
-                )}
-                {isCompletedTab && canManageInvoice && (
-                  <MenuOpcion icono={FileTextIcon} onSelect={() => onSummary && onSummary(trip.trip_id)}>Resumen</MenuOpcion>
-                )}
-              </MenuContenido>
-            </Menu>
-          </Td>
-        )}
       </Tr>
       {open && (
         <tr id={idDetalle}>

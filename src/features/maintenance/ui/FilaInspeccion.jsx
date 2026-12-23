@@ -97,7 +97,7 @@ export function FilaInspeccion({ fila, panel }) {
     <>
       <TableRow hover>
         <TableCell>
-          <IconButton size="small" onClick={() => panel.abrir(fila)}>
+          <IconButton aria-label={abierta ? "Ocultar detalle" : "Ver detalle"} aria-expanded={Boolean(abierta)} size="small" onClick={() => panel.abrir(fila)}>
             {abierta ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
           </IconButton>
         </TableCell>

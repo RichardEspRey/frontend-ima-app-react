@@ -33,7 +33,7 @@ import {
 
 import { useNavigate } from 'react-router-dom';
 import { COLOR } from '../../shared/ui/tokens';
-import { BotonActualizar, FilasEsqueleto, Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, GHOST_BTN_SX, Paginacion, usePaginacion, notify, describirError } from '../../shared/ui';
+import { AvisoCarga, SIN_DATOS, BotonActualizar, FilasEsqueleto, Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, GHOST_BTN_SX, Paginacion, usePaginacion, notify } from '../../shared/ui';
 import {
   PAIS,
   clavePago,
@@ -103,6 +103,7 @@ const PagosConductoresPage = () => {
   const navigate = useNavigate();
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(null);
   const [search, setSearch] = useState("");
   
   const [tabValue, setTabValue] = useState(0);
@@ -147,10 +148,10 @@ const PagosConductoresPage = () => {
         const uniqueNorm = Array.from(uniqueTripsMap.values());
 
         setTrips(uniqueNorm);
+        setFallo(null);
     } catch (err) {
       console.error("Error cargando pagos:", err);
-      notify.error("No se pudo cargar la información.");
-      setTrips([]);
+      setFallo(err);
     } finally {
       setLoading(false);
     }
@@ -345,13 +346,15 @@ const PagosConductoresPage = () => {
       />
       </Stack>
 
+      <AvisoCarga error={fallo} que="los pagos" hayDatos={trips.length > 0} onReintentar={fetchPayments} />
+
       {datosConsulta.isError || trayectosConsulta.isError ? (
         <Alert
           severity="warning"
           sx={{ mb: 2 }}
           action={<Button onClick={() => { datosConsulta.refetch(); trayectosConsulta.refetch(); }}>Reintentar</Button>}
         >
-          No se pudo cargar la separación US / MX ni los trayectos: {describirError(datosConsulta.error || trayectosConsulta.error)}
+          No se pudo cargar la separación US / MX ni los trayectos: {mensajeDeError(datosConsulta.error || trayectosConsulta.error)}
         </Alert>
       ) : null}
 
@@ -361,7 +364,7 @@ const PagosConductoresPage = () => {
         </Alert>
       ) : null}
 
-      <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+      <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
         <Table stickyHeader size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -390,7 +393,7 @@ const PagosConductoresPage = () => {
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
                   <Typography color="text.secondary" variant="body1">
-                      {tabValue === 0 
+                      {fallo && trips.length === 0 ? SIN_DATOS : tabValue === 0 
                         ? "No hay pagos pendientes." 
                         : "No se encontraron pagos en el historial."}
                   </Typography>
@@ -505,7 +508,7 @@ const PagosConductoresPage = () => {
                         {!esMx ? (
                         <Tooltip title="Ver ticket">
                           <span>
-                              <IconButton
+                              <IconButton aria-label="Ver ticket"
                                   size="small"
                                   color="primary"
                                   onClick={() => navigate(`/ticketPayment/${t.trip_id}`, { state: { driver_id: t.driver_id } })}

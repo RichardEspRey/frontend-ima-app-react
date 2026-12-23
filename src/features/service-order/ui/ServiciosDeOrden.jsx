@@ -112,7 +112,7 @@ export function ConceptosDeServicio({ detalles, onQuitar }) {
               {moneda(importe(detalle))}
             </Typography>
             {onQuitar ? (
-              <IconButton size="small" color="error" onClick={() => onQuitar(detalle.uid)}>
+              <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => onQuitar(detalle.uid)}>
                 <DeleteOutlineIcon fontSize="small" />
               </IconButton>
             ) : null}
@@ -168,7 +168,7 @@ export function ServiciosDeOrden({ servicios, onCambiar, onQuitar }) {
             ) : null}
             <ChipEstatusOrden estatus={servicio.estatus} />
           </Stack>
-          <IconButton size="small" color="error" onClick={() => onQuitar(servicio.id_local)}>
+          <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => onQuitar(servicio.id_local)}>
             <DeleteOutlineIcon fontSize="small" />
           </IconButton>
         </Stack>

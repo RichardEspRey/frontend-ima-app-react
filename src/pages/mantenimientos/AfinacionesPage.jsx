@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Box, Button, CircularProgress } from "../../shared/ui/piezas";
+import { Box, Button } from "../../shared/ui/piezas";
 import { History as HistoryIcon } from "../../shared/ui/iconos";
 import { useNavigate } from "react-router-dom"; 
 
@@ -8,8 +8,7 @@ import {
     ResetModal, ManualUpdateModal, LimitModal, 
     CorrectOdometerModal, HistoryModal, PhotoModal 
 } from "../../features/afinaciones/ui/AfinacionesModals";
-import { GHOST_BTN_SX, PAGE_SHELL_SX, PageHeader, notify } from "../../shared/ui";
-import { avisarFallo } from '../../shared/ui'
+import { AvisoCarga, GHOST_BTN_SX, PAGE_SHELL_SX, PageHeader, PantallaEsqueleto, notify } from "../../shared/ui";
 import { mensajeDeError } from '../../shared/api'
 import {
   actualizarLimite, corregirMillas, corregirOdometro, obtenerAfinaciones, registrarAfinacion,
@@ -28,6 +27,7 @@ export default function AfinacionesPage() {
   const navigate = useNavigate(); 
   const [trucksStatus, setTrucksStatus] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(null);
   const [saving, setSaving] = useState(false);
   
   const [modalConfig, setModalConfig] = useState({ type: null, truck: null });
@@ -39,7 +39,8 @@ export default function AfinacionesPage() {
     setLoading(true);
     try {
       setTrucksStatus(await obtenerAfinaciones());
-    } catch (err) { avisarFallo('No se pudieron cargar las afinaciones', err) } finally { setLoading(false); }
+      setFallo(null);
+    } catch (err) { console.error('No se pudieron cargar las afinaciones:', err); setFallo(err) } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -79,13 +80,7 @@ export default function AfinacionesPage() {
       guardar(() => corregirOdometro({ dieselId: modalConfig.truck.id_diesel, odometro: correctMiles }), 'Odómetro corregido.');
   };
 
-  if (loading && trucksStatus.length === 0) {
-    return (
-      <Box sx={{ ...PAGE_SHELL_SX, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <CircularProgress size={28} />
-      </Box>
-    );
-  }
+  if (loading && trucksStatus.length === 0) return <PantallaEsqueleto />;
 
   return (
     <Box sx={PAGE_SHELL_SX}>
@@ -98,7 +93,9 @@ export default function AfinacionesPage() {
         }
       />
 
-      <AfinacionesTable trucksStatus={trucksStatus} onOpenModal={openModal} />
+      <AvisoCarga error={fallo} que="las afinaciones" hayDatos={trucksStatus.length > 0} onReintentar={fetchData} />
+
+      {!(fallo && trucksStatus.length === 0) && <AfinacionesTable trucksStatus={trucksStatus} onOpenModal={openModal} />}
 
       <ResetModal open={modalConfig.type === 'reset'} onClose={closeModal} onConfirm={onConfirmReset} saving={saving} truck={modalConfig.truck} />
 

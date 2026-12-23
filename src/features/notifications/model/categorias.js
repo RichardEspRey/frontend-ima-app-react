@@ -247,7 +247,8 @@ export function unirPersonas(listas = []) {
  * los tres: suscritos más disponibles de BL, de inspecciones y de uno de los
  * avisos nuevos, que comparten población entre sí.
  *
- * @returns {{personas: Array.<object>, cargando: boolean}} Las personas y si falta alguna lista.
+ * @returns {{personas: Array.<object>, cargando: boolean, error: *, reintentar: Function}} Las
+ *   personas, si falta alguna lista, y qué falló y cómo volver a pedirlo.
  */
 export function usePersonasDeAvisos() {
   const consultas = [
@@ -262,6 +263,8 @@ export function usePersonasDeAvisos() {
   return {
     personas: unirPersonas(consultas.map((consulta) => consulta.data)),
     cargando: consultas.some((consulta) => consulta.isLoading),
+    error: consultas.find((consulta) => consulta.error)?.error ?? null,
+    reintentar: () => consultas.filter((consulta) => consulta.error).forEach((consulta) => consulta.refetch()),
   }
 }
 

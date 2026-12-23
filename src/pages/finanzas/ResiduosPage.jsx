@@ -13,7 +13,7 @@ import {
   Button,
 } from '../../shared/ui/piezas';
 import { obtenerCostosDeViajes } from '../../entities/finance';
-import { avisarFallo, FilasEsqueleto, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, usePaginacion, Paginacion } from '../../shared/ui';
+import { AvisoCarga, SIN_DATOS, FilasEsqueleto, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, usePaginacion, Paginacion } from '../../shared/ui';
 
 /**
  * Formatea una cantidad como `$#,###.##`, sin el prefijo MX.
@@ -32,6 +32,7 @@ const money = (v) =>
 const ResiduosPage = () => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(null);
   const [search, setSearch] = useState('');
 
   const fetchResiduoTrips = async () => {
@@ -54,9 +55,10 @@ const ResiduosPage = () => {
           };
         });
         setRows(norm);
+        setFallo(null);
     } catch (e) {
-      avisarFallo('No se pudieron cargar los residuos', e);
-      setRows([]);
+      console.error('No se pudieron cargar los residuos:', e);
+      setFallo(e);
     } finally {
       setLoading(false);
     }
@@ -88,8 +90,7 @@ const ResiduosPage = () => {
           </>
         }
       />
-      <Box>
-      </Box>
+      <AvisoCarga error={fallo} que="los residuos" hayDatos={rows.length > 0} onReintentar={fetchResiduoTrips} />
 
       <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
         <Table stickyHeader size="small">
@@ -112,7 +113,7 @@ const ResiduosPage = () => {
             ) : visibles.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} align="center">
-                  <Typography color="text.secondary" sx={{ py: 3 }}>Sin registros.</Typography>
+                  <Typography color="text.secondary" sx={{ py: 3 }}>{fallo && rows.length === 0 ? SIN_DATOS : 'Sin registros.'}</Typography>
                 </TableCell>
               </TableRow>
             ) : (

@@ -29,6 +29,7 @@ import {
 } from "../../../shared/ui"
 import { useConstructorOrden } from "../model/useConstructorOrden"
 import { ServicioOrden } from "./ServicioOrden"
+import { contar } from "../../../shared/lib/plural"
 
 /**
  * Lo que la unidad ya traía pendiente, para que no se quede fuera de la orden.
@@ -54,8 +55,8 @@ function PendientesPrevios({ orden }) {
   return (
     <Alert severity="warning" sx={{ mb: 2 }}>
       <Typography fontWeight={600} sx={{ mb: 1 }}>
-        {orden.lado === UNIDAD.CAJA ? "Esta caja" : "Este camión"} trae {deLaUnidad.length}{" "}
-        reparación(es) pendiente(s). Selecciona las que se incluirán en la orden.
+        {orden.lado === UNIDAD.CAJA ? "Esta caja" : "Este camión"} trae{" "}
+        {contar(deLaUnidad.length, "reparación pendiente", "reparaciones pendientes")}. Selecciona las que se incluirán en la orden.
       </Typography>
       {deLaUnidad.map((pendiente) => (
         <FormControlLabel
@@ -117,7 +118,7 @@ function ResumenOrden({ orden }) {
             </Typography>
             <Chip
               size="small"
-              label={servicio.gastos.length ? `${servicio.gastos.length} gasto(s)` : "MO"}
+              label={servicio.gastos.length ? contar(servicio.gastos.length, "gasto") : "MO"}
               sx={{ height: 18, fontSize: "0.72rem" }}
             />
           </Stack>

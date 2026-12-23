@@ -174,34 +174,34 @@ export default function ReportsPage() {
     return [
       {
         etiqueta: `Facturado${fac.ultimo ? ` · ${fac.ultimo.etiqueta}` : ""}`,
-        valor: dinero(fac.ultimo?.facturado),
+        valor: finanzas.data ? dinero(fac.ultimo?.facturado) : "—",
         cambio: variacion(fac.ultimo?.facturado, fac.anterior?.facturado),
         detalle: fac.anterior ? `vs ${fac.anterior.etiqueta}` : "",
         subirEsBueno: true,
       },
       {
         etiqueta: `Por cobrar · ${meses} meses`,
-        valor: dinero(porCobrar),
+        valor: finanzas.data ? dinero(porCobrar) : "—",
         cambio: null,
         detalle: facturadoRango > 0 ? `${((porCobrar / facturadoRango) * 100).toFixed(1)}% de lo facturado` : "",
         subirEsBueno: false,
       },
       {
         etiqueta: `Mantenimiento${man.ultimo ? ` · ${man.ultimo.etiqueta}` : ""}`,
-        valor: dinero(man.ultimo?.total),
+        valor: mantenimiento.data ? dinero(man.ultimo?.total) : "—",
         cambio: variacion(man.ultimo?.total, man.anterior?.total),
         detalle: man.anterior ? `vs ${man.anterior.etiqueta}` : "",
         subirEsBueno: false,
       },
       {
         etiqueta: `Diesel por galón${die.ultimo ? ` · ${die.ultimo.etiqueta}` : ""}`,
-        valor: dinero(die.ultimo?.precio, 2),
+        valor: diesel.data ? dinero(die.ultimo?.precio, 2) : "—",
         cambio: variacion(die.ultimo?.precio, die.anterior?.precio),
         detalle: die.anterior ? `vs ${die.anterior.etiqueta}` : "",
         subirEsBueno: false,
       },
     ]
-  }, [finanzasGlobal, mttoTodos, dieselTodos, meses])
+  }, [finanzasGlobal, mttoTodos, dieselTodos, meses, finanzas.data, mantenimiento.data, diesel.data])
 
   const promedioMtto = promedio(mtto.map((m) => m.total))
   const totalGalones = suma(dieselMeses, "galones")

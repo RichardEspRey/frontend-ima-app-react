@@ -163,7 +163,7 @@ const StageCard = ({
                             Parada
                         </Button>
                     )}
-                    <IconButton size="small" color="error" onClick={() => eliminarEtapa(index)} disabled={isFormDisabled}>
+                    <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => eliminarEtapa(index)} disabled={isFormDisabled}>
                         <DeleteIcon />
                     </IconButton>
                 </Box>
@@ -350,7 +350,7 @@ const StageCard = ({
                                 <Typography variant="subtitle2" gutterBottom color="warning.dark">Paradas en ruta ({etapa.stops_in_transit.length})</Typography>
                                 {etapa.stops_in_transit.map((stop, stopIndex) => (
                                     <Paper key={stop.stop_id || `stop-${stopIndex}`} sx={{ p: 2, mb: 1, position: 'relative' }}>
-                                        <IconButton size="small" sx={{ position: 'absolute', top: 5, right: 5 }} onClick={() => eliminarParadaEnRuta(index, stopIndex)} disabled={isFormDisabled}>
+                                        <IconButton aria-label="Eliminar" size="small" sx={{ position: 'absolute', top: 5, right: 5 }} onClick={() => eliminarParadaEnRuta(index, stopIndex)} disabled={isFormDisabled}>
                                             <DeleteIcon fontSize="small" />
                                         </IconButton>
                                         <Grid container spacing={2}>

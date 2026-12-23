@@ -44,6 +44,7 @@ const CAMION = {
   etiquetas: {
     singular: "Camión",
     plural: "Camiones",
+    conArticulo: "los camiones",
     titulo: "Administrador de camiones",
     alta: "Nuevo camión",
     tituloAlta: "Nuevo camión",
@@ -69,7 +70,7 @@ const CAMION = {
   ],
   busquedas: [
     { clave: "unidad", etiqueta: "Buscar por unidad", campos: ["unidad"] },
-    { clave: "placa", etiqueta: "Buscar por placa (MX/USA)", campos: ["placa_mex", "placa_eua"] },
+    { clave: "placa", etiqueta: "Placa MEX o USA", campos: ["placa_mex", "placa_eua"] },
   ],
 }
 
@@ -83,6 +84,7 @@ const CAJA = {
   etiquetas: {
     singular: "Caja",
     plural: "Cajas",
+    conArticulo: "las cajas",
     titulo: "Administrador de cajas",
     alta: "Nueva caja",
     tituloAlta: "Nueva caja",
@@ -120,6 +122,7 @@ const CONDUCTOR = {
   etiquetas: {
     singular: "Conductor",
     plural: "Conductores",
+    conArticulo: "los conductores",
     titulo: "Administrador de conductores",
     alta: "Nuevo conductor",
     tituloAlta: "Nuevo conductor",

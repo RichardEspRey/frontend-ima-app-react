@@ -25,9 +25,9 @@ import { ESTADO_CONDUCTOR, estadoConductor } from "../../../entities/unit"
 import { ChipCalificacion } from "../../../shared/ui"
 import { EstadoDocumento } from "./EstadoDocumento"
 import { COLOR } from "../../../shared/ui/tokens"
-import { Paginacion } from "../../../shared/ui"
+import { Paginacion, SIN_DATOS } from "../../../shared/ui"
 
-const LARGO_MAXIMO_ENCABEZADO = 12
+const LARGO_MAXIMO_ENCABEZADO = 22
 
 /**
  * El menú de acciones de un conductor.
@@ -48,7 +48,7 @@ function AccionesConductor({ unidad, onEditar, onDarDeBaja, onHistorial }) {
 
   return (
     <>
-      <IconButton size="small" onClick={(evento) => setAncla(evento.currentTarget)}>
+      <IconButton aria-label="Más acciones" size="small" onClick={(evento) => setAncla(evento.currentTarget)}>
         <MoreVertIcon />
       </IconButton>
       <Menu anchorEl={ancla} open={Boolean(ancla)} onClose={cerrar}>
@@ -147,11 +147,13 @@ function CeldaFija({ columna, unidad, calificacion, onVerCalificacion }) {
  * @param {Function} [props.onDarDeBaja] Da de baja; solo conductores.
  * @param {Function} [props.onHistorial] Abre el historial de un conductor.
  * @param {Map.<number, object>} [props.calificaciones] Calificación de encuestas por id, para la columna `calificacion`.
+ * @param {boolean} [props.fallo=false] Si la lista está vacía porque la carga falló.
  * @param {Function} [props.onVerCalificacion] Recibe la unidad cuyo chip de calificación se tocó.
  * @returns {object} La tabla renderizada.
  */
 export function TablaUnidades({
   descriptor,
+  fallo = false,
   unidades = [],
   requisitos = [],
   onEditar,
@@ -172,7 +174,7 @@ export function TablaUnidades({
 
   return (
     <Paper elevation={0} sx={{ border: `1px solid ${COLOR.BORDE}`, borderRadius: 3, overflow: "hidden" }}>
-      <TableContainer sx={{ overflowX: "auto" }}>
+      <TableContainer fijarUltima sx={{ overflowX: "auto" }}>
         <Table size="small">
           <TableHead sx={{ bgcolor: COLOR.RELLENO }}>
             <TableRow>
@@ -193,7 +195,7 @@ export function TablaUnidades({
                   <Tooltip title={requisito.label}>
                     <span>
                       {requisito.label.length > LARGO_MAXIMO_ENCABEZADO
-                        ? `${requisito.label.substring(0, LARGO_MAXIMO_ENCABEZADO)}...`
+                        ? `${requisito.label.slice(0, LARGO_MAXIMO_ENCABEZADO - 1)}…`
                         : requisito.label}
                     </span>
                   </Tooltip>
@@ -238,10 +240,10 @@ export function TablaUnidades({
                     />
                   ) : (
                     <>
-                      <IconButton size="small" color="primary" onClick={() => onEditar(unidad)}>
+                      <IconButton aria-label="Editar" size="small" color="primary" onClick={() => onEditar(unidad)}>
                         <EditOutlinedIcon />
                       </IconButton>
-                      <IconButton
+                      <IconButton aria-label="Eliminar"
                         size="small"
                         color="error"
                         onClick={() => onEliminar(unidad[descriptor.campoId])}
@@ -257,7 +259,7 @@ export function TablaUnidades({
             {unidades.length === 0 && (
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 4 }}>
-                  <Typography color="text.secondary">{descriptor.etiquetas.vacio}</Typography>
+                  <Typography color="text.secondary">{fallo ? SIN_DATOS : descriptor.etiquetas.vacio}</Typography>
                 </TableCell>
               </TableRow>
             )}

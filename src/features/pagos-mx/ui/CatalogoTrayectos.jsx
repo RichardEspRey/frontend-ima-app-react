@@ -26,7 +26,8 @@ import {
   Close as CloseIcon,
 } from "../../../shared/ui/iconos"
 import { pesos, useGuardarTrayecto } from "../../../entities/finance"
-import { CHIP_OK_SX, CHIP_SX, CHIP_WARN_SX, COLOR, describirError } from "../../../shared/ui"
+import { CHIP_OK_SX, CHIP_SX, CHIP_WARN_SX, COLOR } from "../../../shared/ui"
+import { mensajeDeError } from "../../../shared/api"
 
 const VACIO = { id: "", nombre: "", monto: "", activo: true }
 
@@ -74,10 +75,10 @@ function FilaEdicion({ edicion, onCambio, onGuardar, onCancelar, guardando }) {
         <Switch checked={edicion.activo} onChange={(evento) => onCambio("activo", evento.target.checked)} />
       </TableCell>
       <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-        <IconButton color="success" disabled={!valida || guardando} onClick={onGuardar}>
+        <IconButton aria-label="Guardar" color="success" disabled={!valida || guardando} onClick={onGuardar}>
           <CheckIcon />
         </IconButton>
-        <IconButton disabled={guardando} onClick={onCancelar}>
+        <IconButton aria-label="Cerrar" disabled={guardando} onClick={onCancelar}>
           <CloseIcon />
         </IconButton>
       </TableCell>
@@ -139,7 +140,7 @@ export function CatalogoTrayectos({ open, onClose, trayectos }) {
       <DialogContent dividers>
         {guardar.isError ? (
           <Alert severity="error" sx={{ mb: 2 }}>
-            {describirError(guardar.error)}
+            {mensajeDeError(guardar.error)}
           </Alert>
         ) : null}
 

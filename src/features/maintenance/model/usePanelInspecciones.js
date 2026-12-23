@@ -17,6 +17,7 @@ import {
   filtrarInspecciones,
   hayFiltros as tieneFiltros,
 } from "./filtros"
+import { contar } from "../../../shared/lib/plural"
 
 /**
  * El estado y las acciones de la lista de inspecciones.
@@ -131,7 +132,7 @@ export function usePanelInspecciones() {
 
   const descartar = async () => {
     const confirmado = await notify.confirmar({
-      titulo: `¿Descartar ${elegidos.length} punto(s)?`,
+      titulo: `¿Descartar ${contar(elegidos.length, "punto")}?`,
       mensaje: "Quedarán como descartados y no podrán agregarse a una orden.",
       confirmar: "Descartar",
     })

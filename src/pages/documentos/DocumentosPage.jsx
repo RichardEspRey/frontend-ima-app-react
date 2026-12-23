@@ -5,7 +5,7 @@ import {
   Button,
   Grid,
   Stack,
-  CircularProgress,
+ 
   Chip,
   Divider,
   Zoom,
@@ -19,7 +19,7 @@ import {
   HelpOutline as HelpOutlineIcon,
 } from '../../shared/ui/iconos';
 
-import { notify, EstadoError, aTextoFecha } from '../../shared/ui';
+import { PantallaEsqueleto, notify, EstadoError, aTextoFecha } from '../../shared/ui';
 
 import DocumentCard from '../../features/documentos/ui/DocumentCard';
 import ConfigRequirementModal from '../../features/documentos/ui/ConfigRequirementModal';
@@ -147,12 +147,7 @@ const DocumentosPage = () => {
     };
   };
 
-  if (isLoading) return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '80vh', bgcolor: COLOR.LIENZO }}> 
-          <CircularProgress size={40} thickness={4} sx={{ color: COLOR.INFO, mb: 2 }} /> 
-          <Typography variant="h6" color="text.secondary" fontWeight={500}>Cargando…</Typography> 
-      </Box>
-  );
+  if (isLoading) return <PantallaEsqueleto />;
 
   if (isError) return (
       <Box sx={{ p: 4 }}>
@@ -166,7 +161,7 @@ const DocumentosPage = () => {
     <Box>
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} spacing={2} sx={{ mb: 5 }}>
           <Box>
-            <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">Centro de documentos</Typography>
+            <Typography variant="h4" component="h1" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">Centro de documentos</Typography>
           </Box>
           <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => setOpenConfigModal(true)} sx={{ bgcolor: COLOR.ACCION, '&:hover': { bgcolor: COLOR.ACCION_HOVER }, borderRadius: 2, fontWeight: 600, px: 3, py: 1 }}>
             Nuevo requisito

@@ -29,7 +29,7 @@ import {
   useOrden,
 } from "../../entities/service-order";
 import { moneda } from "../../shared/lib/formato";
-import {
+import { PantallaEsqueleto,
     CARD_SX, COLOR, DARK_BTN_SX, EstadoError, GHOST_BTN_SX, PAGE_SHELL_SX,
     PAGE_TITLE_SX, SECTION_LABEL_SX, SelectorBusqueda, notify,
 } from "../../shared/ui";
@@ -235,13 +235,7 @@ export default function EditarOrdenPage() {
         );
     }
 
-    if (!cargada) {
-        return (
-            <Box sx={{ ...PAGE_SHELL_SX, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pt: 10 }}>
-                <CircularProgress size={28} />
-            </Box>
-        );
-    }
+    if (!cargada) return <PantallaEsqueleto />;
 
     const unidad = ordenDeCaja || (selectedTruck ? `Camión ${selectedTruck.label}` : 'Sin unidad');
 
@@ -250,7 +244,7 @@ export default function EditarOrdenPage() {
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
                 <Box>
                     <Stack direction="row" spacing={1.5} alignItems="center" sx={PAGE_TITLE_SX}>
-                        <Typography variant="h4" fontWeight={650} color={COLOR.TINTA}>
+                        <Typography variant="h4" component="h1" fontWeight={650} color={COLOR.TINTA}>
                             Orden de servicio #{orderId}
                         </Typography>
                         <ChipEstatusOrden estatus={estatusOrden} />

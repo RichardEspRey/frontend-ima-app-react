@@ -4,7 +4,7 @@ El Administrador de viajes: la tabla de viajes por pestaña con sus filtros, la 
 
 ## Contenido
 
-- `model/documentos.js` — `documentosFaltantesDeViaje`, `urlDocumento`, `columnasDeTabla`
+- `model/documentos.js` — `documentosFaltantesDeViaje`, `urlDocumento`
 - `ui/FiltrosViajes.jsx` — `FiltrosViajes`
 - `ui/MapaRutaCamion.jsx` — `MapaRutaCamion`
 - `ui/ModalFinalizarViaje.jsx` — `ModalFinalizarViaje`

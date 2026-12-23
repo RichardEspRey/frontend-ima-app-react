@@ -10,7 +10,7 @@ import {
   TableHead,
   TableRow,
   Button,
-  CircularProgress,
+ 
   Stack,
   TextField,
   Chip,
@@ -28,8 +28,8 @@ import { useNavigate } from "react-router-dom";
 import dayjs from 'dayjs';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
-import {
-  Paginacion, usePaginacion, CampoFecha, notify, PageHeader, PAGE_SHELL_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX,
+import { AvisoCarga, SIN_DATOS, FilasEsqueleto,
+  Paginacion, usePaginacion, CampoFecha, PageHeader, PAGE_SHELL_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX,
   HEADER_CELL_SX, TABLE_CONTAINER_SX, CELL_STRONG_SX, CELL_MUTED_SX, GHOST_BTN_SX, ICON_BTN_SX,
   CHIP_SX, CHIP_DANGER_SX,
 } from '../../shared/ui';
@@ -55,6 +55,7 @@ export default function AfinacionesHistorialPage() {
 
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(null);
   
   const [truckFilter, setTruckFilter] = useState('');
   const [startDate, setStartDate] = useState(null);
@@ -65,9 +66,10 @@ export default function AfinacionesHistorialPage() {
     setLoading(true);
     try {
       setHistory(await obtenerHistorial());
+      setFallo(null);
     } catch (err) {
       console.error("Error cargando historial:", err);
-      notify.error('No se pudo cargar el historial');
+      setFallo(err);
     } finally {
       setLoading(false);
     }
@@ -149,6 +151,8 @@ export default function AfinacionesHistorialPage() {
         </Grid>
       </Paper>
 
+      <AvisoCarga error={fallo} que="los registros" hayDatos={history.length > 0} onReintentar={fetchHistory} />
+
       <Box>
         <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
             <Table size="small">
@@ -162,11 +166,11 @@ export default function AfinacionesHistorialPage() {
                 </TableHead>
                 <TableBody>
                     {loading ? (
-                        <TableRow><TableCell colSpan={4} align="center" sx={{ py: 6 }}><CircularProgress size={24} /></TableCell></TableRow>
+                        <FilasEsqueleto columnas={4} />
                     ) : filteredData.length === 0 ? (
                         <TableRow>
                             <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                                <Typography variant="body2" color="text.secondary">No se encontraron registros con estos filtros.</Typography>
+                                <Typography variant="body2" color="text.secondary">{fallo && history.length === 0 ? SIN_DATOS : 'No se encontraron registros con estos filtros.'}</Typography>
                             </TableCell>
                         </TableRow>
                     ) : (

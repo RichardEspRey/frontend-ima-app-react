@@ -32,6 +32,7 @@ import {
 } from "../../../shared/ui"
 import { usePanelSinFallas } from "../model/usePanelSinFallas"
 import { BarraFiltros } from "./BarraFiltros"
+import { contar } from "../../../shared/lib/plural"
 
 const COLUMNAS = 6
 
@@ -57,7 +58,7 @@ function FilaSinFallas({ fila, abierta, onAbrir }) {
     <>
       <TableRow hover>
         <TableCell>
-          <IconButton size="small" onClick={onAbrir}>
+          <IconButton aria-label={abierta ? "Ocultar detalle" : "Ver detalle"} aria-expanded={Boolean(abierta)} size="small" onClick={onAbrir}>
             {abierta ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
           </IconButton>
         </TableCell>
@@ -143,7 +144,7 @@ export function PanelSinFallas() {
       <BarraFiltros
         hayFiltros={panel.hayFiltros}
         onLimpiar={panel.limpiarFiltros}
-        resumen={`${panel.filtradas.length} inspección(es) sin fallas`}
+        resumen={`${contar(panel.filtradas.length, "inspección", "inspecciones")} sin fallas`}
       >
         <TextField
           size="small"

@@ -8,6 +8,7 @@ import { useAuthStore } from '../../entities/session';
 import { iniciales, nombreDeRol } from '../../entities/user';
 import { CampanaNotificaciones } from '../../features/notifications';
 import { ErrorBoundary } from '../../shared/ui/ErrorBoundary';
+import BuscadorPantallas from './BuscadorPantallas';
 import { migasDe } from './migas';
 import { SelectorTema } from '../../shared/ui';
 import { cn } from '../../shared/ui/clases';
@@ -79,6 +80,7 @@ const Header = () => {
       <Migas />
 
       <div className="flex shrink-0 items-center gap-1">
+        <BuscadorPantallas />
         <SelectorTema />
         <ErrorBoundary oculto>
           <CampanaNotificaciones />

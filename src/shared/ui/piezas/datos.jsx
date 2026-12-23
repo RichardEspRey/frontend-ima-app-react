@@ -5,6 +5,7 @@ import { CaretLeftIcon } from '@phosphor-icons/react/dist/csr/CaretLeft';
 import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
 import { cn } from '../clases';
 import { IconButton } from './acciones';
+import { useDesborde } from '../useDesborde';
 import { Pieza } from './base';
 import { SeccionTabla, TablaContexto } from './contextos';
 
@@ -13,10 +14,14 @@ import { SeccionTabla, TablaContexto } from './contextos';
  *
  * @param {object} props Propiedades de la pieza.
  * @param {string} [props.component] Etiqueta HTML o componente que se pinta.
+ * @param {boolean} [props.fijarUltima] Si la última columna, la de acciones, se queda a la vista al desplazar.
  * @param {string} [props.className] Clases adicionales.
  * @returns {object} La pieza.
  */
-export const TableContainer = ({ component = 'div', className, ...props }) => <Pieza como={component} base="ImaTableContainer-root" className={className} {...props} />;
+export const TableContainer = ({ component = 'div', fijarUltima = false, className, ...props }) => {
+  const caja = useDesborde();
+  return <Pieza como={component} ref={caja} base={cn('ImaTableContainer-root', fijarUltima && 'ultima-fija')} className={className} {...props} />;
+};
 
 /**
  * Una tabla.

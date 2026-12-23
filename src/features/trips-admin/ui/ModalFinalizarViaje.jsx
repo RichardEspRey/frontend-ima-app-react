@@ -79,7 +79,7 @@ export function ModalFinalizarViaje({
           </Typography>
         </Box>
 
-        <IconButton onClick={onCancelar} disabled={guardando} sx={{ color: COLOR.APAGADO }}>
+        <IconButton aria-label="Cerrar" onClick={onCancelar} disabled={guardando} sx={{ color: COLOR.APAGADO }}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>

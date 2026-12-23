@@ -20,7 +20,8 @@ import {
 } from "../iconos"
 import { BORDE, COLOR, RADIO, SOMBRA } from "../tokens"
 import { DIALOG_ACTIONS_SX, DIALOG_PAPER_SX } from "../estilos"
-import { responder, retirar, usarCola } from "./cola"
+import { contar } from "../../lib/plural"
+import { elegirFlotantes, responder, retirar, usarCola } from "./cola"
 
 const ICONOS = {
   success: { Icono: CheckCircleRounded, color: COLOR.EXITO, fondo: COLOR.EXITO_FONDO },
@@ -217,17 +218,14 @@ export function AnfitrionAvisos() {
   const primero = usarCola((estado) => estado.cola[0] ?? null)
   const cargando = usarCola((estado) => estado.cargando)
   const flotantes = usarCola((estado) => estado.flotantes)
+  const { visibles, ocultos } = elegirFlotantes(flotantes)
 
   return (
     <>
       {primero && <DialogoAviso key={primero.id} peticion={primero} />}
       {!primero && cargando && <DialogoCargando titulo={cargando.titulo} />}
 
-      <Snackbar
-        open={flotantes.length > 0}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
-        sx={{ top: { xs: 72, sm: 80 } }}
-      >
+      <Snackbar open={flotantes.length > 0}>
         <Box
           sx={{
             display: "flex",
@@ -236,7 +234,23 @@ export function AnfitrionAvisos() {
             width: { xs: "88vw", sm: 380 },
           }}
         >
-          {flotantes.map((aviso) => (
+          {ocultos > 0 && (
+            <Typography
+              variant="caption"
+              sx={{
+                alignSelf: "flex-end",
+                px: 1.25,
+                py: 0.5,
+                borderRadius: `${RADIO.NORMAL}px`,
+                bgcolor: "var(--surface)",
+                border: "1px solid var(--line-strong)",
+                color: "var(--fg-muted)",
+              }}
+            >
+              {contar(ocultos, "aviso")} más
+            </Typography>
+          )}
+          {visibles.map((aviso) => (
             <Alert
               key={aviso.id}
               severity={aviso.icono === "question" ? "info" : aviso.icono}

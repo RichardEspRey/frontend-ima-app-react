@@ -149,7 +149,7 @@ export default function NuevaOrdenPage() {
         <Container maxWidth="xl" disableGutters>
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
-                    <Typography variant="h4" fontWeight={600} color="text.primary">Nueva orden de servicio</Typography>
+                    <Typography variant="h4" component="h1" fontWeight={600} color="text.primary">Nueva orden de servicio</Typography>
                 </Box>
                 <Button variant="outlined" color="inherit" onClick={() => navigate('/admin-service-order')}>
                     Cancelar
@@ -293,7 +293,7 @@ export default function NuevaOrdenPage() {
                                                         <TableCell align="right">{it.cantidad}</TableCell>
                                                         <TableCell align="right">{money(it.subtotal)}</TableCell>
                                                         <TableCell align="center">
-                                                            <IconButton size="small" color="error" onClick={() => setPendItems(p => p.filter(x => x.uid !== it.uid))}>
+                                                            <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => setPendItems(p => p.filter(x => x.uid !== it.uid))}>
                                                                 <DeleteIcon fontSize="small" />
                                                             </IconButton>
                                                         </TableCell>
@@ -334,7 +334,7 @@ export default function NuevaOrdenPage() {
                                 <Stack spacing={2}>
                                     {services.map((s, idx) => (
                                         <Paper key={s.id} variant="outlined" sx={{ p: 2, position: 'relative', bgcolor: COLOR.LIENZO }}>
-                                            <IconButton 
+                                            <IconButton aria-label="Eliminar" 
                                                 size="small" 
                                                 color="error" 
                                                 sx={{ position: 'absolute', top: 5, right: 5 }} 

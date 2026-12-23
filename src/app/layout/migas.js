@@ -20,6 +20,7 @@ const DETALLES = [
 ];
 
 const SUELTAS = {
+  '/ResiduoTrip': 'Residuos de viajes',
   '/perfil': 'Mi perfil',
   '/access-manager': 'Gestor de accesos',
   '/notifications-manager': 'Notificaciones',

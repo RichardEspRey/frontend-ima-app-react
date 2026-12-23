@@ -34,7 +34,7 @@ import {
 
 import { CATEGORIA_AVISO } from "../../../entities/notification"
 import { useSesion } from "../../../shared/auth"
-import { BloqueEsqueleto, COLOR, INPUT_SX, SECTION_LABEL_SX, Selector, TINTE, notify } from "../../../shared/ui"
+import { AvisoCarga, BloqueEsqueleto, COLOR, INPUT_SX, SECTION_LABEL_SX, SIN_DATOS, Selector, TINTE, notify } from "../../../shared/ui"
 import {
   MODULO_TODOS,
   buscarPersonas,
@@ -180,17 +180,18 @@ function Celda({ categoria, persona, primera }) {
  * @returns {object} El buscador y la tabla.
  */
 export function SuscriptoresDeAvisos() {
-  const { personas, cargando } = usePersonasDeAvisos()
+  const { personas, cargando, error, reintentar } = usePersonasDeAvisos()
   const [busqueda, setBusqueda] = useState("")
   const visibles = buscarPersonas(personas, busqueda)
   const [modulo, setModulo] = useState(MODULO_TODOS)
   const secciones = seccionesDeModulo(modulo)
   const columnas = secciones.reduce((suma, seccion) => suma + seccion.categorias.length, 0)
 
-  if (cargando && personas.length === 0) return <BloqueEsqueleto alto={320} />
+  if (cargando && !error && personas.length === 0) return <BloqueEsqueleto alto={320} />
 
   return (
     <Stack spacing={2}>
+      <AvisoCarga error={error} que="las listas de personas" hayDatos={personas.length > 0} onReintentar={reintentar} />
       <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}>
         <Selector valor={modulo} onChange={setModulo} opciones={opcionesDeModulo()} />
       <TextField
@@ -263,10 +264,11 @@ export function SuscriptoresDeAvisos() {
               <TableRow>
                 <TableCell
                   colSpan={columnas + 1}
-                  align="center"
                   sx={{ py: 5, color: COLOR.APAGADO }}
                 >
-                  Sin resultados.
+                  <Box component="span" sx={{ position: "sticky", left: 16 }}>
+                    {busqueda ? `Nadie coincide con «${busqueda}».` : error ? SIN_DATOS : "No hay personas para mostrar."}
+                  </Box>
                 </TableCell>
               </TableRow>
             ) : null}

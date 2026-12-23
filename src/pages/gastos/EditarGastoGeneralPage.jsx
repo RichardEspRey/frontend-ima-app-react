@@ -35,7 +35,7 @@ import {
 } from '../../features/expense-manager/estilos';
 import { archivoDelEvento, archivosDelEvento, GRUPOS_ARCHIVO } from '../../shared/security';
 import { COLOR, TINTE } from '../../shared/ui/tokens';
-import { SelectorBusqueda, CampoFecha, aTextoFecha, confirmarFechaFutura, notify } from '../../shared/ui';
+import { PantallaEsqueleto, SelectorBusqueda, CampoFecha, aTextoFecha, confirmarFechaFutura, notify } from '../../shared/ui';
 import { mensajeDeError } from '../../shared/api'
 import {
   actualizarGasto, obtenerGasto, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
@@ -252,13 +252,7 @@ const ExpenseEdit = () => {
       }
   };
 
-  if (loading) {
-    return (
-      <Box sx={{ minHeight: 320, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pt: 12 }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
+  if (loading) return <PantallaEsqueleto />;
 
   return (
     <Box>
@@ -270,7 +264,7 @@ const ExpenseEdit = () => {
             Gastos · Edición
           </Typography>
           <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mt: 0.25 }}>
-            <Typography variant="h4" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">
+            <Typography variant="h4" component="h1" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">
               Gasto #{id_gasto}
             </Typography>
             <Chip

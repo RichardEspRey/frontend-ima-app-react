@@ -17,17 +17,17 @@ import {
   HEADER_ROW_SX,
 } from "../estilos"
 import { COLOR } from "../../../shared/ui/tokens"
-import { FilasEsqueleto, Paginacion } from "../../../shared/ui"
+import { SIN_DATOS, FilasEsqueleto, Paginacion } from "../../../shared/ui"
 
 const COLUMNAS = [
-  { campo: "id_gasto", etiqueta: "Expense #" },
-  { campo: "tipo", etiqueta: "Expense Type" },
-  { campo: "fecha_gasto", etiqueta: "Date" },
-  { campo: "pais", etiqueta: "Country" },
+  { campo: "id_gasto", etiqueta: "Gasto #" },
+  { campo: "tipo", etiqueta: "Tipo de gasto" },
+  { campo: "fecha_gasto", etiqueta: "Fecha" },
+  { campo: "pais", etiqueta: "País" },
   { campo: "usd", etiqueta: "Total (USD)", align: "right" },
-  { campo: "mxn", etiqueta: "Total (MX)", align: "right" },
-  { campo: "created_name", etiqueta: "Created By" },
-  { campo: "updated_name", etiqueta: "Updated By" },
+  { campo: "mxn", etiqueta: "Total (MXN)", align: "right" },
+  { campo: "created_name", etiqueta: "Creado por" },
+  { campo: "updated_name", etiqueta: "Editado por" },
 ]
 
 const SIGUIENTE = { asc: "Ordenar descendente", desc: "Quitar orden" }
@@ -87,6 +87,7 @@ function CeldaOrdenable({ campo, etiqueta, orden, onOrdenar, align = "left" }) {
  * @param {Array} props.gastos Los gastos de la página actual.
  * @param {number} props.total Cuántos hay tras filtrar.
  * @param {boolean} props.cargando Si se están pidiendo.
+ * @param {boolean} [props.fallo=false] Si la lista está vacía porque la carga falló.
  * @param {object} props.orden El orden actual.
  * @param {Function} props.onOrdenar Recibe la columna que se tocó.
  * @param {object} props.paginacion Página, tamaño y sus manejadores.
@@ -102,6 +103,7 @@ export function TablaGastos({
   gastos = [],
   total,
   cargando,
+  fallo = false,
   orden,
   onOrdenar,
   paginacion,
@@ -116,7 +118,7 @@ export function TablaGastos({
 
   return (
     <Paper elevation={0} sx={{ border: `1px solid ${COLOR.BORDE}`, borderRadius: 2, overflow: "hidden" }}>
-      <TableContainer>
+      <TableContainer fijarUltima>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -142,11 +144,13 @@ export function TablaGastos({
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
                   <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600}>
-                    No se encontraron gastos.
+                    {fallo ? SIN_DATOS : "No se encontraron gastos."}
                   </Typography>
-                  <Typography variant="caption" color={COLOR.TENUE}>
-                    Ajusta los filtros o registra un nuevo gasto.
-                  </Typography>
+                  {!fallo && (
+                    <Typography variant="caption" color={COLOR.TENUE}>
+                      Ajusta los filtros o registra un nuevo gasto.
+                    </Typography>
+                  )}
                 </TableCell>
               </TableRow>
             ) : (

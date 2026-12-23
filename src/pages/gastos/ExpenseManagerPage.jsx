@@ -32,7 +32,7 @@ import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from "../../entities/audit"
 import { HistorialDialog } from "../../features/historial"
 import { useAuthStore } from "../../entities/session"
 import { COLOR } from "../../shared/ui/tokens"
-import { BotonActualizar, PageHeader, Pestanas, Selector } from "../../shared/ui"
+import { AvisoCarga, BotonActualizar, PageHeader, Pestanas, Selector } from "../../shared/ui"
 import { cn } from "../../shared/ui/clases"
 import { Boton } from "../../shared/ui/controles/boton"
 import { useActualizarPantalla } from "../../shared/api"
@@ -129,7 +129,7 @@ export default function ExpenseManagerPage() {
     ],
   )
 
-  const { data: gastos = [], isLoading, refetch } = useGastos()
+  const { data: gastos = [], isLoading, error, refetch } = useGastos()
   const { data: tipos = [] } = useCatalogoGastos(CATALOGO_GASTOS.TIPOS)
   const { data: categorias = [] } = useCatalogoGastos(CATALOGO_GASTOS.CATEGORIAS)
   const { data: subcategorias = [] } = useCatalogoGastos(CATALOGO_GASTOS.SUBCATEGORIAS)
@@ -261,7 +261,7 @@ export default function ExpenseManagerPage() {
                 Gastos por tipo (acumulativo mensual)
               </Typography>
               <Typography variant="body2" color={COLOR.APAGADO}>
-                Últimos 12 meses · Total por mes dividido por Expense Type, en{" "}
+                Últimos 12 meses · Total por mes dividido por tipo de gasto, en{" "}
                 {paisGrafica === "MX" ? "pesos mexicanos" : "dólares"}
               </Typography>
             </Box>
@@ -286,7 +286,10 @@ export default function ExpenseManagerPage() {
         totales={isLoading ? null : totales}
       />
 
+      <AvisoCarga error={error} que="los gastos" hayDatos={gastos.length > 0} onReintentar={refetch} />
+
       <TablaGastos
+        fallo={Boolean(error) && gastos.length === 0}
         gastos={enPantalla}
         total={ordenados.length}
         cargando={isLoading}

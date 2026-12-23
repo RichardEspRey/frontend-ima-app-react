@@ -324,7 +324,7 @@ export function SolicitudesEliminacion({ idUsuario }) {
         }))}
       />
 
-      <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+      <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>

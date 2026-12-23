@@ -130,7 +130,7 @@ export const notify = {
    * promesa rechazada— ese diálogo es peor que el fallo: tapa la pantalla y
    * obliga a descartarlo para poder seguir trabajando con lo que sí cargó.
    *
-   * Aparece arriba a la derecha y se va solo.
+   * Aparece abajo a la derecha y se va solo.
    *
    * @param {(string|Error)} problema Mensaje, o el error capturado.
    * @param {string} [icono='error'] Severidad del aviso: `error`, `warning`, `info`, `success`.

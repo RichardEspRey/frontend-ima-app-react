@@ -2,6 +2,8 @@ import React, { Suspense, useCallback, useEffect, useRef } from 'react';
 import { Box } from '../../shared/ui/piezas';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import { migasDe } from './migas';
+import { precargarPantallas } from '../navigation/precarga';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../../entities/session';
@@ -33,6 +35,13 @@ const DashboardLayout = () => {
   const { pathname } = useLocation();
 
   useAvisoDeNotificaciones(user?.id);
+
+  useEffect(() => { precargarPantallas(); }, []);
+
+  useEffect(() => {
+    const nombre = migasDe(pathname).at(-1)?.nombre;
+    document.title = nombre ? `${nombre} · IMA Express` : 'IMA Express';
+  }, [pathname]);
 
   const ultimaConsultaPermisos = useRef(0);
   const refrescarPermisos = useCallback(() => {

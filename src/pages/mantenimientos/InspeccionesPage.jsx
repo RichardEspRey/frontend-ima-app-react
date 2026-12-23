@@ -17,6 +17,7 @@ const InspeccionesPage = () => (
     <Box sx={{ mb: 4 }}>
       <Typography
         variant="h4"
+        component="h1"
         fontWeight={650}
         color={COLOR.TINTA}
         letterSpacing="-0.02em"

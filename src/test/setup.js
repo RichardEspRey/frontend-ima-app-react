@@ -27,6 +27,17 @@ global.Audio = class {
   pause() {}
 };
 
+/**
+ * El `AbortSignal` de jsdom no es el de Node, y el `Request` de Node solo acepta el
+ * suyo: sin esto, cada navegación del enrutador deja un rechazo sin atender.
+ */
+const RequestDeNode = global.Request;
+global.Request = class extends RequestDeNode {
+  constructor(direccion, opciones) {
+    super(direccion, { ...opciones, signal: undefined });
+  }
+};
+
 window.scrollTo = () => {};
 Element.prototype.scrollIntoView = () => {};
 global.URL.createObjectURL = () => "blob:mock";

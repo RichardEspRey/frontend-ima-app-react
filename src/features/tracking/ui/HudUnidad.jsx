@@ -146,7 +146,7 @@ export function HudUnidad({
 
         <Stack direction="row" spacing={0.5}>
           {unidad.truck_id && (
-            <IconButton
+            <IconButton aria-label="Configurar"
               size="small"
               onClick={onConfigurar}
               sx={{ color: "white", bgcolor: "rgba(0,0,0,0.2)", "&:hover": { bgcolor: "rgba(0,0,0,0.4)" } }}
@@ -154,14 +154,14 @@ export function HudUnidad({
               <SettingsIcon fontSize="small" />
             </IconButton>
           )}
-          <IconButton
+          <IconButton aria-label="Minimizar panel"
             size="small"
             onClick={onPlegar}
             sx={{ color: "white", bgcolor: "rgba(0,0,0,0.2)", "&:hover": { bgcolor: "rgba(0,0,0,0.4)" } }}
           >
             <KeyboardArrowDownIcon fontSize="small" />
           </IconButton>
-          <IconButton
+          <IconButton aria-label="Cerrar"
             size="small"
             onClick={onCerrar}
             sx={{ color: "white", bgcolor: "rgba(0,0,0,0.2)", "&:hover": { bgcolor: "rgba(0,0,0,0.4)" } }}

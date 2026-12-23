@@ -24,7 +24,7 @@ import {
   AttachMoney as AttachMoneyIcon,
 } from "../../shared/ui/iconos";
 import { COLOR } from '../../shared/ui/tokens';
-import { PantallaEsqueleto, notify } from '../../shared/ui';
+import { AvisoCarga, SIN_DATOS, PantallaEsqueleto, notify } from '../../shared/ui';
 import { mensajeDeError } from '../../shared/api';
 import { guardarTarifasConductor, obtenerTarifasConductor } from '../../entities/finance';
 
@@ -36,6 +36,7 @@ import { guardarTarifasConductor, obtenerTarifasConductor } from '../../entities
 const TarifasConductorPage = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(null);
   const [rates, setRates] = useState([]);
   const [search, setSearch] = useState("");
 
@@ -47,9 +48,10 @@ const TarifasConductorPage = () => {
         name: d.nombre,
         rate: d.valor_milla ?? ""
       })));
+      setFallo(null);
     } catch (err) {
       console.error("Error cargando millas:", err);
-      notify.error("No se pudo cargar la lista de conductores");
+      setFallo(err);
     } finally {
       setLoading(false);
     }
@@ -106,7 +108,7 @@ const TarifasConductorPage = () => {
         <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems="center" spacing={2}>
           
           <Box>
-            <Typography variant="h5" fontWeight={600} color="primary">
+            <Typography variant="h5" component="h1" fontWeight={600} color="text.primary">
               Tarifas por conductor
             </Typography>
           </Box>
@@ -124,6 +126,7 @@ const TarifasConductorPage = () => {
                 color="primary" 
                 startIcon={<SaveIcon />} 
                 onClick={handleSave}
+                disabled={rates.length === 0}
             >
               Guardar cambios
             </Button>
@@ -150,6 +153,8 @@ const TarifasConductorPage = () => {
         </Box>
       </Paper>
 
+      <AvisoCarga error={fallo} que="las tarifas" hayDatos={rates.length > 0} onReintentar={fetchMillas} />
+
       <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
         <Table>
           <TableHead sx={{ bgcolor: COLOR.LIENZO }}>
@@ -166,7 +171,7 @@ const TarifasConductorPage = () => {
             {filteredRates.length === 0 ? (
                 <TableRow>
                     <TableCell colSpan={3} align="center" sx={{ py: 4 }}>
-                        <Typography color="text.secondary">No se encontraron conductores.</Typography>
+                        <Typography color="text.secondary">{fallo && rates.length === 0 ? SIN_DATOS : 'No se encontraron conductores.'}</Typography>
                     </TableCell>
                 </TableRow>
             ) : (

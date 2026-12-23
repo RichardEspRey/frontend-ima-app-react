@@ -17,6 +17,7 @@ import {
 } from "../../entities/payroll"
 import { COLOR, TINTE } from "../../shared/ui/tokens"
 import { mensajeDeError } from '../../shared/api'
+import { contar } from "../../shared/lib/plural"
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
 
@@ -135,7 +136,7 @@ export default function DetallePagoPage() {
           <StatCard
             etiqueta="Nómina total (MXN)"
             valor={dinero(periodo.total_mx, "es-MX")}
-            pie={`Pagado a ${periodo.emps_mx} empleado(s)`}
+            pie={`Pagado a ${contar(periodo.emps_mx, "empleado")}`}
             acento={COLOR.EXITO}
             icono={<MonetizationOnIcon fontSize="small" />}
           />
@@ -144,7 +145,7 @@ export default function DetallePagoPage() {
           <StatCard
             etiqueta="Nómina total (USD)"
             valor={dinero(periodo.total_us, "en-US")}
-            pie={`Pagado a ${periodo.emps_us} empleado(s)`}
+            pie={`Pagado a ${contar(periodo.emps_us, "empleado")}`}
             acento={COLOR.INFO}
             icono={<MonetizationOnIcon fontSize="small" />}
           />

@@ -12,6 +12,7 @@ import {
 import { useSesion } from "../../../shared/auth"
 import { notify, usePaginacion } from "../../../shared/ui"
 import { SIN_FILTROS_PENDIENTE, filtrarPendientes, hayFiltros as tieneFiltros } from "./filtros"
+import { contar } from "../../../shared/lib/plural"
 
 /**
  * El estado y las acciones de las reparaciones pendientes.
@@ -78,7 +79,7 @@ export function usePanelPendientes() {
     const seleccion = elegidosDe(unidad)
 
     const confirmado = await notify.confirmar({
-      titulo: `¿Descartar ${seleccion.length} reparación(es)?`,
+      titulo: `¿Descartar ${contar(seleccion.length, "reparación", "reparaciones")}?`,
       mensaje: "Quedarán como descartadas y no podrán agregarse a una orden.",
       confirmar: "Descartar",
     })

@@ -28,10 +28,11 @@ import {
   accionDe, hoyLocal, horaLocal, leerDatos, moduloDe, nombreDeUsuario, rangoEnUtc, restarDias, textoDeApp,
   useBitacora, useDetalleBitacora, useFiltrosBitacora,
 } from "../../entities/audit"
+import { mensajeDeError } from "../../shared/api"
 import {
-  BloqueEsqueleto, BotonActualizar, CARD_SX, CELL_MUTED_SX, CELL_STRONG_SX, CELL_SX, CHIP_DANGER_SX, CHIP_OK_SX,
+  AvisoCarga, BloqueEsqueleto, BotonActualizar, CARD_SX, CELL_MUTED_SX, CELL_STRONG_SX, CELL_SX, CHIP_DANGER_SX, CHIP_OK_SX,
   CHIP_SX, COLOR, DIALOG_PAPER_SX, FilasEsqueleto, HEADER_CELL_SX, HEADER_ROW_SX, PAGE_SHELL_SX, PageHeader,
-  Paginacion, SECTION_LABEL_SX, TABLE_CONTAINER_SX, describirError,
+  Paginacion, SECTION_LABEL_SX, SIN_DATOS, TABLE_CONTAINER_SX,
 } from "../../shared/ui"
 import { useAuthStore } from "../../entities/session"
 
@@ -99,7 +100,7 @@ function Detalle({ id, onCerrar }) {
       </DialogTitle>
       <DialogContent sx={{ bgcolor: COLOR.LIENZO, p: 3 }}>
         {consulta.isLoading ? <BloqueEsqueleto alto={220} conTitulo={false} /> : null}
-        {consulta.isError ? <Alert severity="error" sx={{ mt: 2 }}>{describirError(consulta.error)}</Alert> : null}
+        {consulta.isError ? <Alert severity="error" sx={{ mt: 2 }}>{mensajeDeError(consulta.error)}</Alert> : null}
         {fila ? (
           <Stack spacing={3} sx={{ mt: 2 }}>
             <Paper elevation={0} sx={CARD_SX}>
@@ -313,12 +314,7 @@ export default function BitacoraPage() {
         </Grid>
       </Paper>
 
-      {lista.isError ? (
-        <Alert severity="error" sx={{ mb: 2 }}
-          action={<Button color="inherit" size="small" onClick={() => lista.refetch()}>Reintentar</Button>}>
-          {describirError(lista.error)}
-        </Alert>
-      ) : null}
+      <AvisoCarga error={lista.error} que="los registros" hayDatos={filas.length > 0} onReintentar={() => lista.refetch()} />
 
       <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
         <Table size="small">
@@ -337,7 +333,7 @@ export default function BitacoraPage() {
             ) : filas.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
-                  <Typography color={COLOR.APAGADO} variant="body2">No hay registros con estos filtros.</Typography>
+                  <Typography color={COLOR.APAGADO} variant="body2">{lista.isError ? SIN_DATOS : "No hay registros con estos filtros."}</Typography>
                 </TableCell>
               </TableRow>
             ) : (
