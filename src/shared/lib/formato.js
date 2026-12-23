@@ -1,3 +1,7 @@
+import { leerFecha } from "./fechas"
+
+const SIN_HORA = /^\s*\d{4}-\d{2}-\d{2}\s*$/
+
 /**
  * Con qué convenciones se formatean los números y las fechas.
  *
@@ -42,14 +46,16 @@ export function moneda(valor, codigo = MONEDA, locale = LOCALE) {
 /**
  * Formatea una fecha con su hora.
  *
+ * Si la API mandó solo el día, no se inventa una hora: sale el día.
+ *
  * @param {*} valor La fecha, como la manda la API.
  * @param {string} [locale='es-MX'] Convención de formato.
  * @returns {string} La fecha y hora, o una raya si no hay fecha válida.
  */
 export function fechaHora(valor, locale = LOCALE) {
-  if (!valor) return GUION
-  const fecha = new Date(valor)
-  return Number.isNaN(fecha.getTime()) ? GUION : fecha.toLocaleString(locale)
+  const fecha = leerFecha(valor)
+  if (!fecha) return GUION
+  return SIN_HORA.test(String(valor)) ? fecha.toLocaleDateString(locale) : fecha.toLocaleString(locale)
 }
 
 /**
@@ -60,9 +66,7 @@ export function fechaHora(valor, locale = LOCALE) {
  * @returns {string} La fecha, o una raya si no hay fecha válida.
  */
 export function soloFecha(valor, locale = LOCALE) {
-  if (!valor) return GUION
-  const fecha = new Date(valor)
-  return Number.isNaN(fecha.getTime()) ? GUION : fecha.toLocaleDateString(locale)
+  return leerFecha(valor)?.toLocaleDateString(locale) ?? GUION
 }
 
 /**

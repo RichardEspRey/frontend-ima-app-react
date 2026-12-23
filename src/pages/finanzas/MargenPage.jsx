@@ -28,7 +28,7 @@ import {
 
 import { MargenRow } from '../../features/margen/ui/MargenRow'; 
 import { COLOR } from '../../shared/ui/tokens';
-import { PantallaEsqueleto, Pestanas, Paginacion, notify } from '../../shared/ui';
+import { PantallaEsqueleto, Pestanas, Paginacion, usePaginacion, notify } from '../../shared/ui';
 import {
   useViajesFinanzas, obtenerCostosDeViajes, datosGoingUp, millasPracticasTotales, ordenarViajes, siguienteOrden, opcionesUnicas,
 } from '../../entities/finance';
@@ -46,8 +46,6 @@ const MargenPage = () => {
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25); 
   
   const [tabValue, setTabValue] = useState(0); 
   const [graficasAbiertas, setGraficasAbiertas] = useState(false);
@@ -155,7 +153,7 @@ const MargenPage = () => {
 
   const cambiarOrden = (campo) => { setOrden(o => siguienteOrden(o, campo)); setPage(0); };
 
-  const pageTrips = filtered.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+  const { visibles: pageTrips, irAPagina: setPage, props: propsPaginacion } = usePaginacion(filtered, { porPagina: 25 });
   
   if (loading || ventas.isLoading) {
       return (
@@ -290,14 +288,7 @@ const MargenPage = () => {
           </Table>
         </TableContainer>
 
-        <Paginacion
-          pagina={page}
-          porPagina={rowsPerPage}
-          total={filtered.length}
-          onPagina={setPage}
-          onPorPagina={(cuantas) => { setRowsPerPage(cuantas); setPage(0); }}
-          tamanos={[10, 25, 50]}
-        />
+        <Paginacion {...propsPaginacion} tamanos={[10, 25, 50]} />
       </Paper>
     </Box>
   );

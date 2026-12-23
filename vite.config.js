@@ -58,6 +58,8 @@ export default defineConfig({
   base: "./", // ✅ ¡Esto es clave en Electron!
   test: {
     environment: "jsdom",
+    // La oficina está en Monterrey. En UTC los errores de «un día antes» no se ven.
+    env: { TZ: "America/Monterrey" },
     globals: true,
     setupFiles: "./src/test/setup.js",
     // Los .jsx de test importan pantallas que arrastran medio árbol de piezas;

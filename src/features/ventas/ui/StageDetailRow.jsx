@@ -14,6 +14,7 @@ import { PAYMENT_METHODS, STATUS_OPTIONS } from '../../../entities/finance';
 import { useAuthStore } from '../../../entities/session';
 import { AccessTime as AccessTimeIcon } from '../../../shared/ui/iconos';
 import { COLOR } from '../../../shared/ui/tokens';
+import { leerFecha } from '../../../shared/lib/fechas';
 
 const money = (v) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, currencyDisplay: 'symbol' })
@@ -54,21 +55,19 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
     let daysColor = 'default';
 
     if (statusVal !== 0 && stage.fecha_inicio_cobro) {
-        const startDateStr = String(stage.fecha_inicio_cobro).replace(' ', 'T');
-        const start = new Date(startDateStr);
+        const start = leerFecha(String(stage.fecha_inicio_cobro).replace(' ', 'T'));
         
         let end;
         if (isPagada && stage.fecha_pago_final) {
-            const endDateStr = String(stage.fecha_pago_final).replace(' ', 'T');
-            end = new Date(endDateStr);
+            end = leerFecha(String(stage.fecha_pago_final).replace(' ', 'T'));
         } else {
             end = new Date(); 
         }
 
         const diffTime = Math.abs(end - start);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+        const diffDays = start && end ? Math.ceil(diffTime / (1000 * 60 * 60 * 24)) : null;
         
-        daysCounter = `${diffDays} días`;
+        daysCounter = diffDays === null ? '-' : `${diffDays} días`;
 
         if (isPagada) {
             daysColor = 'success';

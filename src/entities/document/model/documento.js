@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { diasHasta } from "../../../shared/lib/fechas"
 
 /**
  * Regiones a las que pertenece un requisito documental.
@@ -94,14 +95,7 @@ export const ESTADO_DOCUMENTO = {
  * @returns {(number|null)} Los días restantes, o `null` si no hay fecha válida.
  */
 export function diasRestantes(fecha, hoy = new Date()) {
-  if (!fecha) return null
-  const objetivo = new Date(`${String(fecha).slice(0, 10)}T00:00:00`)
-  if (Number.isNaN(objetivo.getTime())) return null
-
-  const referencia = new Date(hoy)
-  referencia.setHours(0, 0, 0, 0)
-
-  return Math.round((objetivo - referencia) / 86400000)
+  return fecha ? diasHasta(String(fecha).slice(0, 10), hoy) : null
 }
 
 /**

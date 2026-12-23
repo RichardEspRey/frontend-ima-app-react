@@ -35,6 +35,11 @@ describe("fechas", () => {
     }
   })
 
+  it("una fecha sin hora se ve en su propio día, no en el anterior", () => {
+    expect(soloFecha("2026-12-22")).toBe("22/12/2026")
+    expect(fechaHora("2026-12-22")).toBe("22/12/2026")
+  })
+
   it("recorta la hora a HH:MM", () => {
     expect(soloHora("09:00:00")).toBe("09:00")
     expect(soloHora(null)).toBeNull()

@@ -39,7 +39,7 @@ import {
     recortarPorReparacion, reparacionesDeOrdenes, useEliminarOrden,
 } from '../../../entities/service-order';
 import { useSesion } from '../../../shared/auth';
-import { FilasEsqueleto, Paginacion, CampoFecha, notify } from '../../../shared/ui';
+import { FilasEsqueleto, Paginacion, usePaginacion, CampoFecha, notify } from '../../../shared/ui';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -69,8 +69,6 @@ const TablaOrdenes = () => {
     const [startDate, setStartDate] = useState(null);
     const [endDate, setEndDate] = useState(null);
 
-    const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(10);
 
     const reparaciones = useMemo(() => reparacionesDeOrdenes(orders), [orders]);
 
@@ -160,6 +158,8 @@ const TablaOrdenes = () => {
         if (!orderId) return;
         navigate(`/editar-orden/${orderId}`);
     };
+
+    const { visibles, porPagina: rowsPerPage, irAPagina: setPage, props: propsPaginacion } = usePaginacion(filteredOrders, { porPagina: 10 });
 
     const clearFilters = () => {
         setFilterId('');
@@ -318,8 +318,7 @@ const TablaOrdenes = () => {
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            filteredOrders
-                                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                            visibles
                                 .map((order) => (
                                     <FilaOrden
                                         key={order.id_orden}
@@ -334,14 +333,7 @@ const TablaOrdenes = () => {
             </TableContainer>
 
             <Box sx={PAGINATION_BOX_SX}>
-                <Paginacion
-                    pagina={page}
-                    porPagina={rowsPerPage}
-                    total={filteredOrders.length}
-                    onPagina={setPage}
-                    onPorPagina={(cuantas) => { setRowsPerPage(cuantas); setPage(0); }}
-                    tamanos={[10, 25, 50]}
-                />
+                <Paginacion {...propsPaginacion} tamanos={[10, 25, 50]} />
             </Box>
         </Box>
     );

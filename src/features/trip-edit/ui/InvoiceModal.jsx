@@ -21,8 +21,7 @@ import {
 } from '../../../shared/ui/iconos';
 import InvoicePreview from './InvoicePreview';
 import { COLOR } from '../../../shared/ui/tokens';
-import { notify } from '../../../shared/ui';
-import { avisarFallo } from '../../../shared/ui'
+import { aTextoFecha, avisarFallo, notify } from '../../../shared/ui'
 import { mensajeDeError } from '../../../shared/api'
 import { guardarDatosDeFactura, obtenerCompanias } from '../../../entities/company'
 import { generarInvoiceDeEtapa } from '../../../entities/trip'
@@ -82,15 +81,6 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
     useEffect(() => {
         if (isOpen && stageData && tripData) {
             setViewMode('form');
-            const formatDateForInput = (dateValue) => {
-                if (!dateValue) return '';
-                const d = new Date(dateValue);
-                if (isNaN(d.getTime())) return '';
-                const year = d.getFullYear();
-                const month = String(d.getMonth() + 1).padStart(2, '0');
-                const day = String(d.getDate()).padStart(2, '0');
-                return `${year}-${month}-${day}`;
-            };
             setInvoiceForm({
                 stage_id: stageData.trip_stage_id || '',
                 pdf_number: stageData.invoice_number || '',
@@ -102,8 +92,8 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                 driver_name: tripData.driver_nombre || '',
                 ci_number: stageData.ci_number || '',
                 trip_number: tripData.trip_number || '',
-                pickup_date: formatDateForInput(stageData.loading_date),
-                delivery_date: formatDateForInput(stageData.delivery_date),
+                pickup_date: aTextoFecha(stageData.loading_date),
+                delivery_date: aTextoFecha(stageData.delivery_date),
                 description: buildRouteDescription(stageData),
                 rate: stageData.rate_tarifa || ''
             });

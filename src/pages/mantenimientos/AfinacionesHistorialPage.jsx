@@ -29,7 +29,7 @@ import dayjs from 'dayjs';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import {
-  Paginacion, CampoFecha, notify, PageHeader, PAGE_SHELL_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX,
+  Paginacion, usePaginacion, CampoFecha, notify, PageHeader, PAGE_SHELL_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX,
   HEADER_CELL_SX, TABLE_CONTAINER_SX, CELL_STRONG_SX, CELL_MUTED_SX, GHOST_BTN_SX, ICON_BTN_SX,
   CHIP_SX, CHIP_DANGER_SX,
 } from '../../shared/ui';
@@ -60,8 +60,6 @@ export default function AfinacionesHistorialPage() {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
 
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const fetchHistory = useCallback(async () => {
     setLoading(true);
@@ -93,6 +91,8 @@ export default function AfinacionesHistorialPage() {
         return matchTruck && matchDate;
     });
   }, [history, truckFilter, startDate, endDate]);
+
+  const { visibles, irAPagina: setPage, props: propsPaginacion } = usePaginacion(filteredData, { porPagina: 25 });
 
   const handleClearFilters = () => {
       setTruckFilter('');
@@ -170,8 +170,7 @@ export default function AfinacionesHistorialPage() {
                             </TableCell>
                         </TableRow>
                     ) : (
-                        filteredData
-                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                        visibles
                             .map((reg) => (
                                 <TableRow key={reg.id_afinacion} hover>
                                     <TableCell sx={{ ...CELL_MUTED_SX, ...NUMERO_SX }}>
@@ -195,13 +194,7 @@ export default function AfinacionesHistorialPage() {
                 </TableBody>
             </Table>
         </TableContainer>
-        <Paginacion
-            pagina={page}
-            porPagina={rowsPerPage}
-            total={filteredData.length}
-            onPagina={setPage}
-            onPorPagina={(cuantas) => { setRowsPerPage(cuantas); setPage(0); }}
-        />
+        <Paginacion {...propsPaginacion} />
       </Box>
 
     </Box>

@@ -97,7 +97,7 @@ describe("fechas de vencimiento", () => {
   })
 
   it("cuenta los días que faltan", () => {
-    expect(diasPara("2026-09-11", HOY)).toBe(9)
+    expect(diasPara("2026-09-11", HOY)).toBe(10)
     expect(diasPara("2026-08-01", HOY)).toBeLessThan(0)
   })
 
@@ -105,6 +105,17 @@ describe("fechas de vencimiento", () => {
     expect(diasPara("0000-00-00", HOY)).toBeNull()
     expect(diasPara("no es fecha", HOY)).toBeNull()
     expect(diasPara(null, HOY)).toBeNull()
+  })
+})
+
+describe("lo que vence hoy", () => {
+  it("sigue siendo válido todo el día y vence al siguiente", () => {
+    const requisito = { tipo: "file", tiene_vencimiento: 1 }
+    const documento = { url_pdf: "x.pdf", fecha_vencimiento: "2026-09-01" }
+    for (const hora of ["00:01", "12:00", "23:59"]) {
+      expect(estadoDocumento(requisito, documento, new Date(`2026-09-01T${hora}:00`)).estado).toBe(ESTADO_DOCUMENTO.POR_VENCER)
+    }
+    expect(estadoDocumento(requisito, documento, new Date("2026-09-02T00:01:00")).estado).toBe(ESTADO_DOCUMENTO.VENCIDO)
   })
 })
 

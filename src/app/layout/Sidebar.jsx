@@ -34,6 +34,7 @@ import {
     SIDEBAR_WIDTH_COLLAPSED,
 } from './useSidebarStore';
 import { cn } from '../../shared/ui/clases';
+import { sondear } from '../../shared/lib/sondeo';
 import { Tooltip } from '../../shared/ui/controles/tooltip';
 
 const iconMap = {
@@ -205,13 +206,7 @@ const Sidebar = () => {
   }, [porAtender.camion, porAtender.caja]);
 
   useEffect(() => {
-    fetchdocs(); 
-    
-    const interval = setInterval(() => {
-        fetchdocs();
-    }, 300000); 
-    
-    return () => clearInterval(interval);
+    return sondear(fetchdocs, { visibleMs: 300000 });
   }, [fetchdocs]);
 
   const toggleMenu = (name) => setOpenMenus(prev => ({ ...prev, [name]: !prev[name] }));

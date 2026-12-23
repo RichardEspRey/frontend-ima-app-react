@@ -33,7 +33,7 @@ import {
 
 import { useNavigate } from 'react-router-dom';
 import { COLOR } from '../../shared/ui/tokens';
-import { BotonActualizar, FilasEsqueleto, Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, GHOST_BTN_SX, Paginacion, notify, describirError } from '../../shared/ui';
+import { BotonActualizar, FilasEsqueleto, Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, GHOST_BTN_SX, Paginacion, usePaginacion, notify, describirError } from '../../shared/ui';
 import {
   PAIS,
   clavePago,
@@ -104,8 +104,6 @@ const PagosConductoresPage = () => {
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
   
   const [tabValue, setTabValue] = useState(0);
 
@@ -275,7 +273,7 @@ const PagosConductoresPage = () => {
     return result;
   }, [conPais, pais, search, tabValue]);
 
-  const pageTrips = filtered.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+  const { visibles: pageTrips, porPagina: rowsPerPage, irAPagina: setPage, props: propsPaginacion } = usePaginacion(filtered, { porPagina: 25 });
 
   if (!pais) {
     return (
@@ -546,13 +544,7 @@ const PagosConductoresPage = () => {
         </Table>
       </TableContainer>
 
-      <Paginacion
-        pagina={page}
-        porPagina={rowsPerPage}
-        total={filtered.length}
-        onPagina={setPage}
-        onPorPagina={(cuantas) => { setRowsPerPage(cuantas); setPage(0); }}
-      />
+      <Paginacion {...propsPaginacion} />
 
       <CatalogoTrayectos open={catalogoAbierto} onClose={() => setCatalogoAbierto(false)} trayectos={trayectos} />
     </Box>

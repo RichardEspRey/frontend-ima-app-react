@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { diasHasta } from "../../../shared/lib/fechas"
 import { numeroPhp, nullable } from "../../../shared/api/zodPhp"
 
 /**
@@ -95,7 +96,7 @@ export function fechaVencimiento(documento) {
 }
 
 /**
- * Cuántos días faltan para una fecha.
+ * Cuántos días faltan para una fecha. Lo que vence hoy da 0: sigue siendo válido.
  *
  * @param {string} fecha La fecha de vencimiento.
  * @param {Date} [hoy] Con qué día comparar; por omisión, hoy.
@@ -103,9 +104,7 @@ export function fechaVencimiento(documento) {
  */
 export function diasPara(fecha, hoy = new Date()) {
   if (!fecha || esFechaCero(fecha)) return null
-  const objetivo = new Date(fecha)
-  if (Number.isNaN(objetivo.getTime())) return null
-  return Math.floor((objetivo - hoy) / (1000 * 60 * 60 * 24))
+  return diasHasta(fecha, hoy)
 }
 
 /**

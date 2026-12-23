@@ -51,6 +51,9 @@ const llevaArchivos = (payload) => Object.values(payload ?? {}).some((valor) => 
  * valor o a un `ApiError`. La API contesta HTTP 200 aunque falle —el fallo va
  * en `{status:'error'}`— así que aquí es donde eso se convierte en excepción.
  *
+ * El tiempo límite cubre también la descarga del cuerpo: un servidor que contesta
+ * el encabezado y se queda a medias dejaba la pantalla cargando para siempre.
+ *
  * @param {string} endpoint Valor de `ENDPOINTS`, por ejemplo `ENDPOINTS.personalAdmin`.
  * @param {string} op Operación, por ejemplo `getAll`.
  * @param {object} [payload] Campos del POST.
@@ -72,22 +75,23 @@ export async function post(endpoint, op, payload = {}, opciones = {}) {
   const { signal, timeoutMs = llevaArchivos(payload) ? TIMEOUT_ENVIO_MS : TIMEOUT_PETICION_MS } = opciones
   const control = new AbortController()
   const temporizador = setTimeout(() => control.abort(), timeoutMs)
+  const cancelar = () => control.abort()
 
-  if (signal) {
-    if (signal.aborted) control.abort()
-    else signal.addEventListener("abort", () => control.abort(), { once: true })
-  }
+  if (signal?.aborted) cancelar()
+  else signal?.addEventListener("abort", cancelar, { once: true })
 
   const fallar = (mensaje, causa, detalle) =>
     new ApiError({ mensaje, causa, endpoint, op, detalle })
 
   let respuesta
+  let texto
   try {
     respuesta = await fetch(`${API_BASE}/${endpoint}`, {
       method: "POST",
       body: construirFormData(op, payload),
       signal: control.signal,
     })
+    if (respuesta.ok) texto = await respuesta.text()
   } catch (error) {
     if (signal?.aborted) {
       throw fallar("La operación se canceló.", CAUSA_ERROR.CANCELADA, error)
@@ -106,6 +110,7 @@ export async function post(endpoint, op, payload = {}, opciones = {}) {
     )
   } finally {
     clearTimeout(temporizador)
+    signal?.removeEventListener("abort", cancelar)
   }
 
   if (!respuesta.ok) {
@@ -116,7 +121,6 @@ export async function post(endpoint, op, payload = {}, opciones = {}) {
     )
   }
 
-  const texto = await respuesta.text()
   let cuerpo
   try {
     cuerpo = JSON.parse(texto)

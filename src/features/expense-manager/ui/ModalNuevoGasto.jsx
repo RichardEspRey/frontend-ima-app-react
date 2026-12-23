@@ -36,7 +36,7 @@ import {
 } from '../estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { archivosDelEvento, GRUPOS_ARCHIVO } from '../../../shared/security';
-import { SelectorBusqueda, CampoFecha, aTextoFecha, notify } from '../../../shared/ui';
+import { SelectorBusqueda, CampoFecha, aTextoFecha, confirmarFechaFutura, notify } from '../../../shared/ui';
 import {
     capturarGasto, faltaSubcategoria, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
 } from '../../../entities/expense';
@@ -189,6 +189,12 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         if (expenseDetails.some(faltaSubcategoria)) {
             return notify.aviso('Los conceptos de Mantenimiento requieren una subcategoría.', 'Falta la subcategoría');
         }
+
+        const fechaRevisada = await confirmarFechaFutura([
+            { etiqueta: 'Fecha de ticket', fecha: ticketDate },
+            { etiqueta: 'Fecha contable', fecha: expenseDate },
+        ]);
+        if (!fechaRevisada) return;
 
         setSaving(true);
         

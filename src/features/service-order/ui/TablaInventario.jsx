@@ -25,7 +25,7 @@ import {
     PAGINATION_BOX_SX, GHOST_BTN_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX,
 } from '../../../shared/ui/estilos';
 import { COLOR, TINTE } from '../../../shared/ui/tokens';
-import { FilasEsqueleto, Paginacion } from '../../../shared/ui';
+import { FilasEsqueleto, Paginacion, usePaginacion } from '../../../shared/ui';
 import { notify } from '../../../shared/ui/notify';
 import { obtenerInventario } from '../../../entities/inventory';
 
@@ -64,8 +64,6 @@ const TablaInventario = () => {
     const [categoryFilter, setCategoryFilter] = useState('Todas');
     const [loading, setLoading] = useState(true);
 
-    const [page, setPage] = useState(0); 
-    const [rowsPerPage, setRowsPerPage] = useState(20); 
 
     const fetchInventory = useCallback(async () => {
         setLoading(true);
@@ -106,12 +104,8 @@ const TablaInventario = () => {
         [filteredInventory]
     );
 
-    const emptyRows = rowsPerPage - Math.min(rowsPerPage, filteredInventory.length - page * rowsPerPage);
-
-    const paginatedInventory = filteredInventory.slice(
-        page * rowsPerPage,
-        page * rowsPerPage + rowsPerPage
-    );
+    const { visibles: paginatedInventory, porPagina: rowsPerPage, irAPagina: setPage, props: propsPaginacion } = usePaginacion(filteredInventory, { porPagina: 25 });
+    const emptyRows = rowsPerPage - paginatedInventory.length;
 
     return (
         <Box>
@@ -263,14 +257,7 @@ const TablaInventario = () => {
             </TableContainer>
 
             <Box sx={PAGINATION_BOX_SX}>
-                <Paginacion
-                    pagina={page}
-                    porPagina={rowsPerPage}
-                    total={filteredInventory.length}
-                    onPagina={setPage}
-                    onPorPagina={(cuantas) => { setRowsPerPage(cuantas); setPage(0); }}
-                    tamanos={[10, 25, 50]}
-                />
+                <Paginacion {...propsPaginacion} tamanos={[10, 25, 50]} />
             </Box>
         </Box>
     );

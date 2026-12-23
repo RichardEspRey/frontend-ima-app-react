@@ -4,6 +4,13 @@ import { MENSAJE_CUENTA_DADA_DE_BAJA, sesionDadaDeBaja } from "../../user";
 import { notify } from "../../../shared/ui";
 import { obtenerPermisosDeSesion } from "../api/permisos";
 
+/**
+ * La sesión: quién entró y qué permisos tiene.
+ *
+ * `loading` no se guarda en disco. Si la app se cerraba mientras pedía los permisos,
+ * quedaba guardado en `true` y la siguiente vez abría en blanco, sin nadie que lo
+ * regresara a `false`; por eso al leer lo guardado también se ignora.
+ */
 export const useAuthStore = create(
   persist(
     (set, get) => ({
@@ -51,6 +58,8 @@ export const useAuthStore = create(
     {
       name: "auth-storage",
       storage: createJSONStorage(() => localStorage),
+      partialize: ({ user, userPermissions }) => ({ user, userPermissions }),
+      merge: (guardado, actual) => ({ ...actual, ...guardado, loading: false }),
     },
   ),
 );

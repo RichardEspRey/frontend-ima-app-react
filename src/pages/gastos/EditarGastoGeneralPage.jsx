@@ -35,7 +35,7 @@ import {
 } from '../../features/expense-manager/estilos';
 import { archivoDelEvento, archivosDelEvento, GRUPOS_ARCHIVO } from '../../shared/security';
 import { COLOR, TINTE } from '../../shared/ui/tokens';
-import { SelectorBusqueda, CampoFecha, aTextoFecha, notify } from '../../shared/ui';
+import { SelectorBusqueda, CampoFecha, aTextoFecha, confirmarFechaFutura, notify } from '../../shared/ui';
 import { mensajeDeError } from '../../shared/api'
 import {
   actualizarGasto, obtenerGasto, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
@@ -212,6 +212,7 @@ const ExpenseEdit = () => {
           'Falta el tipo de cambio',
         );
       }
+      if (!(await confirmarFechaFutura([{ etiqueta: 'Fecha del gasto', fecha: expenseDate }]))) return;
       setSaving(true);
       try {
         const detailsToSend = expenseDetails.map(d => ({

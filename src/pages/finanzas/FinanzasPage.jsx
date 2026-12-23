@@ -51,7 +51,7 @@ import {
 } from '../../entities/finance';
 import { DialogoFechaDePago } from '../../features/fecha-de-pago';
 import { COLOR } from '../../shared/ui/tokens';
-import { Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, Paginacion, notify } from '../../shared/ui';
+import { Pestanas, PageHeader, PAGE_SHELL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, Paginacion, usePaginacion, notify } from '../../shared/ui';
 import { coincideViaje } from '../../entities/trip';
 import { avisarFallo } from '../../shared/ui'
 import { mensajeDeError } from '../../shared/api'
@@ -75,8 +75,6 @@ const FinanzasPage = () => {
   const [fechaHasta, setFechaHasta] = useState('');
   const [companiesList, setCompaniesList] = useState([]);
   
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [openMap, setOpenMap] = useState({});
   const [saving, setSaving] = useState(false);
   const [porPagar, setPorPagar] = useState(null);
@@ -176,7 +174,7 @@ const FinanzasPage = () => {
     return result;
   }, [trips, search, invoiceSearch, companySearch, fechaDesde, fechaHasta, statusFilter, tabValue]);
 
-  const pageTrips = filteredAndSorted.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+  const { visibles: pageTrips, irAPagina: setPage, props: propsPaginacion } = usePaginacion(filteredAndSorted, { porPagina: 10 });
   const hayFiltros = Boolean(search.trim() || invoiceSearch.trim() || (companySearch || '').trim() || fechaDesde || fechaHasta || statusFilter !== 'All');
   const totales = useMemo(() => totalesDeVentas(filteredAndSorted), [filteredAndSorted]);
   const dirtyCount = useMemo(() => collectDirtyStages(trips).length, [trips]);
@@ -491,14 +489,7 @@ const FinanzasPage = () => {
         </Table>
       </TableContainer>
 
-      <Paginacion
-        pagina={page}
-        porPagina={rowsPerPage}
-        total={filteredAndSorted.length}
-        onPagina={setPage}
-        onPorPagina={(cuantas) => { setRowsPerPage(cuantas); setPage(0); }}
-        tamanos={[10, 25, 50]}
-      />
+      <Paginacion {...propsPaginacion} tamanos={[10, 25, 50]} />
       <DialogoFechaDePago etapa={porPagar?.etapa ?? null} onConfirmar={confirmarFechaDePago} onCancelar={() => setPorPagar(null)} />
     </Box>
   );

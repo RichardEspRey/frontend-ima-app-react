@@ -11,3 +11,43 @@ export const fechaCorta = (valor) => {
     if (!anio || !mes || !dia) return String(valor);
     return `${Number(dia)}/${Number(mes)}/${anio}`;
 };
+
+const SOLO_DIA = /^(\d{4})-(\d{2})-(\d{2})$/
+
+/**
+ * Lee una fecha de la API como un instante **local**.
+ *
+ * `new Date("2026-12-22")` es medianoche en UTC, que en Monterrey son las 6 p. m.
+ * del 21: la fecha se veía un día antes. Un texto con hora ya se lee en local y no
+ * cambia.
+ *
+ * @param {*} valor Una `Date` o el texto de la API, con o sin hora.
+ * @returns {(Date|null)} La fecha, o `null` si no hay una válida.
+ */
+export function leerFecha(valor) {
+    if (!valor) return null;
+    const dia = typeof valor === 'string' ? SOLO_DIA.exec(valor.trim()) : null;
+    if (dia) {
+        const [anio, mes, numero] = dia.slice(1).map(Number);
+        const local = new Date(anio, mes - 1, numero);
+        return local.getFullYear() === anio && local.getMonth() === mes - 1 && local.getDate() === numero ? local : null;
+    }
+    const fecha = new Date(valor);
+    return Number.isNaN(fecha.getTime()) ? null : fecha;
+}
+
+/**
+ * Días de calendario que faltan para una fecha.
+ *
+ * Compara a medianoche: lo que vence hoy da 0 durante todo el día, no un negativo.
+ *
+ * @param {*} valor La fecha, con o sin hora.
+ * @param {Date} [hoy] Con qué día comparar; por omisión, hoy.
+ * @returns {(number|null)} Los días, negativo si ya pasó, o `null` si no hay fecha válida.
+ */
+export function diasHasta(valor, hoy = new Date()) {
+    const fecha = leerFecha(valor);
+    if (!fecha) return null;
+    const medianoche = (dia) => Date.UTC(dia.getFullYear(), dia.getMonth(), dia.getDate());
+    return Math.round((medianoche(fecha) - medianoche(hoy)) / 86400000);
+}

@@ -113,6 +113,21 @@ describe("post", () => {
     expect(error.esReintentable).toBe(true)
   })
 
+  it("el tiempo límite también cubre un cuerpo que no termina de llegar", async () => {
+    global.fetch = vi.fn((_url, { signal }) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        text: () =>
+          new Promise((_resolver, rechazar) => {
+            signal.addEventListener("abort", () => rechazar(new DOMException("Aborted", "AbortError")))
+          }),
+      }),
+    )
+    const error = await post(ENDPOINTS.personalAdmin, "getAll", {}, { timeoutMs: 10 }).catch((e) => e)
+    expect(error.causa).toBe(CAUSA_ERROR.TIEMPO_AGOTADO)
+  })
+
   it("una cancelación desde fuera no se cuenta como servidor lento", async () => {
     global.fetch = vi.fn((_url, { signal }) =>
       new Promise((_resolver, rechazar) => {
