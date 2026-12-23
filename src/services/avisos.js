@@ -56,6 +56,24 @@ export const obtenerMisCategorias = async (usuarioId) => {
   return Array.isArray(data.categorias) ? data.categorias : [];
 };
 
+export const obtenerMisAvisos = async (usuarioId, firma) => {
+  const data = await pedirAvisos('getMisAvisos', { user_id: usuarioId, firma });
+  if (!data.sin_cambios && ![data.categorias, data.al_dia, data.avisos].every(Array.isArray)) {
+    throw new Error('Los avisos llegaron incompletos');
+  }
+  return data;
+};
+
+const llaveDeDocumentos = (usuarioId) => `avisos_documentos_${usuarioId}`;
+
+export const olvidarDocumentosVistos = (usuarioId) => {
+  try {
+    localStorage.removeItem(llaveDeDocumentos(usuarioId));
+  } catch {
+    return;
+  }
+};
+
 export const suscriptoresDe = (categoria) => ({
   obtenerSuscriptores: async () => (await pedirAvisos('getSuscriptores', { categoria })).users || [],
   obtenerDisponibles: async () => (await pedirAvisos('getDisponibles', { categoria })).users || [],
@@ -125,7 +143,7 @@ export const consultarAvisosDeProgramacion = async (usuarioId) => {
 };
 
 export const consultarAvisosDeDespacho = async (usuario) => {
-  const llave = `avisos_documentos_${usuario.id}`;
+  const llave = llaveDeDocumentos(usuario.id);
   const data = await pedir('new_tripsv2.php', {
     op: 'getPaginated',
     page: 0,

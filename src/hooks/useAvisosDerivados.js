@@ -13,9 +13,12 @@ import {
   crearConsultaDeDiesel,
   crearConsultaDeDocumentos,
   crearConsultaDeSafety,
+  obtenerMisAvisos,
   obtenerMisCategorias,
+  olvidarDocumentosVistos,
 } from '../services/avisos';
 import { CATEGORIA, categoriasPorDefecto } from '../utils/avisos';
+import { SIN_RESPUESTA, conFallo, conRespuesta, textosDeAnuncio } from '../utils/avisosServidor';
 import notiSound from '../assets/sounds/update.mp3';
 
 const DIARIO_MS = 60 * 1000;
@@ -23,10 +26,50 @@ const MANTENIMIENTO_MS = 5 * 60 * 1000;
 const VIAJES_MS = 2 * 60 * 1000;
 const VIAJES_OCULTA_MS = 5 * 60 * 1000;
 const CATEGORIAS_MS = 5 * 60 * 1000;
+const SERVIDOR_MS = 60 * 1000;
+const SERVIDOR_OCULTA_MS = 5 * 60 * 1000;
 
 const SIN_CATEGORIAS = new Set();
 
-const useFuente = ({ activa, consultar, permitidas, visibleMs, ocultoMs }) => {
+const anunciar = (avisos) => {
+  if (avisos.length === 0) return;
+  textosDeAnuncio(avisos).forEach((texto) => toast.info(texto, { position: 'bottom-right' }));
+  new Audio(notiSound).play().catch(() => {});
+};
+
+const useAvisosDelServidor = (usuarioId) => {
+  const [estado, setEstado] = useState(SIN_RESPUESTA);
+  const firma = useRef('');
+
+  useEffect(() => {
+    setEstado(SIN_RESPUESTA);
+    firma.current = '';
+    if (!usuarioId) return undefined;
+    let vigente = true;
+    const detener = sondear(
+      async () => {
+        try {
+          const data = await obtenerMisAvisos(usuarioId, firma.current);
+          if (!vigente) return;
+          firma.current = data.firma;
+          setEstado((previo) => conRespuesta(previo, data));
+        } catch {
+          if (vigente) setEstado(conFallo);
+        }
+      },
+      { visibleMs: SERVIDOR_MS, ocultoMs: SERVIDOR_OCULTA_MS }
+    );
+    return () => {
+      vigente = false;
+      detener();
+    };
+  }, [usuarioId]);
+
+  return estado;
+};
+
+const useFuente = ({ activa: suscrito, delServidor, consultar, permitidas, visibleMs, ocultoMs }) => {
+  const activa = suscrito && !delServidor;
   const [avisos, setAvisos] = useState([]);
   const conocidas = useRef(null);
 
@@ -43,13 +86,7 @@ const useFuente = ({ activa, consultar, permitidas, visibleMs, ocultoMs }) => {
         const respuesta = await consultar();
         if (!vigente) return;
         const lista = respuesta.filter((a) => permitidas.has(a.categoria));
-        if (conocidas.current) {
-          const nuevas = lista.filter((a) => !conocidas.current.has(a.id));
-          nuevas.forEach((a) =>
-            toast.info([a.titulo, a.subtitulo].filter(Boolean).join(' · '), { position: 'bottom-right' })
-          );
-          if (nuevas.length > 0) new Audio(notiSound).play().catch(() => {});
-        }
+        if (conocidas.current) anunciar(lista.filter((a) => !conocidas.current.has(a.id)));
         conocidas.current = new Set([...(conocidas.current ?? []), ...lista.map((a) => a.id)]);
         setAvisos(lista);
       },
@@ -61,7 +98,13 @@ const useFuente = ({ activa, consultar, permitidas, visibleMs, ocultoMs }) => {
     };
   }, [activa, consultar, permitidas, visibleMs, ocultoMs]);
 
-  return avisos;
+  useEffect(() => {
+    if (!delServidor) return;
+    if (conocidas.current) anunciar(delServidor.filter((a) => !conocidas.current.has(a.id)));
+    conocidas.current = new Set([...(conocidas.current ?? []), ...delServidor.map((a) => a.id)]);
+  }, [delServidor]);
+
+  return delServidor ?? avisos;
 };
 
 const useCategorias = (usuarioId, porDefecto) => {
@@ -109,7 +152,16 @@ export function useAvisosDerivados({ recibeInspecciones }) {
       }),
     [usuarioId, esAdmin, permisos, recibeInspecciones]
   );
-  const categorias = useCategorias(usuarioId, porDefecto);
+  const servidor = useAvisosDelServidor(usuarioId);
+  const sinServidor = servidor.listo && !servidor.categorias;
+  const consultadas = useCategorias(sinServidor ? usuarioId : null, porDefecto);
+  const categorias = servidor.categorias ?? consultadas;
+  const documentosEnServidor = Boolean(servidor.fuentes.despacho);
+
+  useEffect(() => {
+    if (usuarioId && documentosEnServidor) olvidarDocumentosVistos(usuarioId);
+  }, [usuarioId, documentosEnServidor]);
+
   const recibe = (...lista) => lista.some((categoria) => categorias.has(categoria));
 
   const consultarDiesel = useMemo(() => (usuarioId ? crearConsultaDeDiesel() : null), [usuarioId]);
@@ -123,6 +175,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
   );
 
   const diesel = useFuente({
+    delServidor: servidor.fuentes.diesel,
     activa: recibe(CATEGORIA.DIESEL_STATE, CATEGORIA.DIESEL_FLEETONE),
     consultar: consultarDiesel,
     permitidas: categorias,
@@ -130,6 +183,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
     ocultoMs: DIARIO_MS,
   });
   const safety = useFuente({
+    delServidor: servidor.fuentes.safety,
     activa: recibe(CATEGORIA.SAFETY_LIBRO, CATEGORIA.SAFETY_DIESEL, CATEGORIA.SAFETY_PCMILLER),
     consultar: consultarSafety,
     permitidas: categorias,
@@ -137,6 +191,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
     ocultoMs: DIARIO_MS,
   });
   const documentos = useFuente({
+    delServidor: servidor.fuentes.documentos,
     activa: recibe(CATEGORIA.DOC_POR_VENCER, CATEGORIA.DOC_VENCIDO, CATEGORIA.DOC_SEMANAL),
     consultar: consultarDocumentos,
     permitidas: categorias,
@@ -144,6 +199,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
     ocultoMs: DIARIO_MS,
   });
   const mantenimiento = useFuente({
+    delServidor: servidor.fuentes.mantenimiento,
     activa: recibe(CATEGORIA.SIN_FALLAS, CATEGORIA.SIN_INSPECCION),
     consultar: consultarAvisosDeMantenimiento,
     permitidas: categorias,
@@ -151,6 +207,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
     ocultoMs: MANTENIMIENTO_MS,
   });
   const programacion = useFuente({
+    delServidor: servidor.fuentes.programacion,
     activa: recibe(CATEGORIA.VIAJE_PROGRAMADO),
     consultar: consultarProgramacion,
     permitidas: categorias,
@@ -158,6 +215,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
     ocultoMs: VIAJES_OCULTA_MS,
   });
   const despacho = useFuente({
+    delServidor: servidor.fuentes.despacho,
     activa: recibe(CATEGORIA.VIAJE_DESPACHO, CATEGORIA.VIAJE_DOCUMENTOS),
     consultar: consultarDespacho,
     permitidas: categorias,
@@ -166,6 +224,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
   });
 
   const comentarios = useFuente({
+    delServidor: servidor.fuentes.comentarios,
     activa: recibe(CATEGORIA.VIAJE_COMENTARIO),
     consultar: consultarComentarios,
     permitidas: categorias,
@@ -174,6 +233,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
   });
 
   const sinDiesel = useFuente({
+    delServidor: servidor.fuentes['sin-diesel'],
     activa: recibe(CATEGORIA.VIAJE_SIN_DIESEL),
     consultar: consultarAvisosSinDiesel,
     permitidas: categorias,
@@ -183,6 +243,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
 
   const consultarSolicitudesGastos = useCallback(() => consultarAvisosDeSolicitudesGastos(usuarioId), [usuarioId]);
   const solicitudesGastos = useFuente({
+    delServidor: servidor.fuentes['solicitudes-gastos'],
     activa: recibe(CATEGORIA.GASTO_ELIMINACION),
     consultar: consultarSolicitudesGastos,
     permitidas: categorias,
@@ -190,6 +251,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
     ocultoMs: VIAJES_OCULTA_MS,
   });
   const misSolicitudesGastos = useFuente({
+    delServidor: servidor.fuentes['mis-solicitudes-gastos'],
     activa: recibe(CATEGORIA.GASTO_ELIMINACION_RESUELTA),
     consultar: consultarAvisosDeMisSolicitudesGastos,
     permitidas: categorias,
