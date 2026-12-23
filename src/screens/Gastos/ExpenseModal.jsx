@@ -288,7 +288,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
     return (
         <Dialog
             open={open}
-            onClose={!saving ? cerrar : undefined}
+            onClose={(_evento, motivo) => { if (!saving && !(conOrden && motivo === 'backdropClick')) cerrar(); }}
             maxWidth="lg"
             fullWidth
             scroll="paper"

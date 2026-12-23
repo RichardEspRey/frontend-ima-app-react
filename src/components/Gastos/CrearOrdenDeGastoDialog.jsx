@@ -39,7 +39,7 @@ const CrearOrdenDeGastoDialog = ({ gasto, ordenes = [], onClose, onCreada }) => 
     };
 
     return (
-        <Dialog open onClose={guardando ? undefined : onClose} maxWidth="md" fullWidth>
+        <Dialog open onClose={(_evento, motivo) => { if (!guardando && motivo !== 'backdropClick') onClose(); }} maxWidth="md" fullWidth>
             <DialogTitle>
                 <Typography variant="h6" fontWeight={650} color="var(--fg)">Orden de servicio del gasto #{gasto.id_gasto}</Typography>
                 <Typography variant="body2" color="var(--fg-subtle)">El gasto no se modifica ni se vuelve a capturar.</Typography>
