@@ -78,6 +78,7 @@ const Rutas = () => {
           <Route path="/autonomia" element={<Pantalla.Autonomia />} />
           <Route path="/afinaciones" element={<Pantalla.Afinaciones />} />
           <Route path="/registros-afinaciones" element={<Pantalla.AfinacionesHistory />} />
+          <Route path="/llantas" element={<Pantalla.Llantas />} />
           <Route path="/estatus-unidades" element={<Pantalla.EstatusUnidades />} />
           <Route path="/CrearViaje" element={<Pantalla.CrearViaje />} />
           <Route path="/nomina" element={<Pantalla.Nomina />} />
