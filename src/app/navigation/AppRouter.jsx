@@ -1,71 +1,85 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
 import { useAuthStore } from '../../entities/session'; 
-
+import { AnuncioCarga } from '../../shared/ui';
+import { CircularProgress } from '../../shared/ui/piezas';
 import LoginPage from '../../pages/login/LoginPage.jsx';
 import DashboardLayout from '../layout/DashboardLayout';
-import ConductoresPage from '../../pages/unidades/ConductoresPage.jsx';
-import AdminViajesPage from '../../pages/viajes/AdminViajesPage.jsx';
-import CamionesPage from '../../pages/unidades/CamionesPage.jsx';
-import CajasPage from '../../pages/unidades/CajasPage.jsx';
-import EditarViajePage from '../../pages/viajes/EditarViajePage.jsx';
-import EstatusCajasPage from '../../pages/viajes/EstatusCajasPage.jsx';
-import EditarViajeCompletoPage from '../../pages/viajes/EditarViajeCompletoPage.jsx';
-import EditarViajeProximoPage from '../../pages/dispatch/EditarViajeProximoPage.jsx';
-import DieselPage from '../../pages/gastos/DieselPage.jsx';
-import DieselDeViajePage from '../../pages/gastos/DieselDeViajePage.jsx';
-import EditarDieselPage from '../../pages/gastos/EditarDieselPage.jsx';
-import GastosViajePage from '../../pages/gastos/GastosViajePage.jsx';
-import GastosDeViajePage from '../../pages/gastos/GastosDeViajePage.jsx';
-import EditarGastoPage from '../../pages/gastos/EditarGastoPage.jsx';
-import ExpenseManagerPage from '../../pages/gastos/ExpenseManagerPage.jsx';
-import InspeccionFinalPage from '../../pages/mantenimientos/InspeccionFinalPage.jsx';
-import MantenimientoPage from '../../pages/mantenimientos/MantenimientoPage.jsx';
-import EditarGastoGeneralPage from '../../pages/gastos/EditarGastoGeneralPage.jsx';
-import NuevaOrdenPage from '../../pages/mantenimientos/NuevaOrdenPage.jsx';
-import EditarOrdenPage from '../../pages/mantenimientos/EditarOrdenPage.jsx';
-import OrdenesServicioPage from '../../pages/mantenimientos/OrdenesServicioPage.jsx';
-import FinanzasPage from '../../pages/finanzas/FinanzasPage.jsx';
-import ResumenViajePage from '../../pages/viajes/ResumenViajePage.jsx';
-import ResiduosPage from '../../pages/finanzas/ResiduosPage.jsx';
-import AccesosPage from '../../pages/accesos/AccesosPage.jsx';
-import ReportsPage from '../../pages/reports/ReportsPage.jsx';
-import TrackingPage from '../../pages/tracking/TrackingPage.jsx';
-import { InicioPage } from '../../pages/inicio/InicioPage.jsx';
-import MargenPage from '../../pages/finanzas/MargenPage.jsx';
-import PagosConductoresPage from '../../pages/finanzas/PagosConductoresPage.jsx';
-import TarifasConductorPage from '../../pages/finanzas/TarifasConductorPage.jsx';
-import TicketPagoPage from '../../pages/finanzas/TicketPagoPage.jsx';
-import AutonomiaPage from '../../pages/mantenimientos/AutonomiaPage.jsx';
-import TableroCombustiblePage from '../../pages/unidades/TableroCombustiblePage.jsx';
-import AfinacionesPage from '../../pages/mantenimientos/AfinacionesPage.jsx';
-import AfinacionesHistorialPage from '../../pages/mantenimientos/AfinacionesHistorialPage.jsx';
-import CrearViajePage from '../../pages/dispatch/CrearViajePage.jsx';
-import SafetyPage from '../../pages/safety/SafetyPage.jsx';
-import IftaPage from '../../pages/safety/IftaPage.jsx';
-import NominaPage from '../../pages/nomina/NominaPage.jsx';
-import NotificacionesManagerPage from '../../pages/notificaciones/NotificacionesManagerPage.jsx';
-import BitacoraPage from '../../pages/bitacora/BitacoraPage.jsx';
-import EncuestasPage from '../../pages/encuestas/EncuestasPage.jsx';
-import KpisPage from '../../pages/kpis/KpisPage.jsx';
-import PerfilPage from '../../pages/perfil/PerfilPage.jsx';
-import PersonalPage from '../../pages/nomina/PersonalPage.jsx';
-import DetallePagoPage from '../../pages/nomina/DetallePagoPage.jsx';
-import ReparacionesRutaPage from '../../pages/mantenimientos/ReparacionesRutaPage.jsx';
-import CotizadorPage from '../../pages/viajes/CotizadorPage.jsx';
-import DocumentosPage from '../../pages/documentos/DocumentosPage.jsx';
-import InspeccionesPage from '../../pages/mantenimientos/InspeccionesPage.jsx';
+
+const InicioPage = lazy(() => import('../../pages/inicio/InicioPage.jsx').then((modulo) => ({ default: modulo.InicioPage })));
+const ConductoresPage = lazy(() => import('../../pages/unidades/ConductoresPage.jsx'));
+const AdminViajesPage = lazy(() => import('../../pages/viajes/AdminViajesPage.jsx'));
+const CamionesPage = lazy(() => import('../../pages/unidades/CamionesPage.jsx'));
+const CajasPage = lazy(() => import('../../pages/unidades/CajasPage.jsx'));
+const EditarViajePage = lazy(() => import('../../pages/viajes/EditarViajePage.jsx'));
+const EstatusCajasPage = lazy(() => import('../../pages/viajes/EstatusCajasPage.jsx'));
+const EditarViajeCompletoPage = lazy(() => import('../../pages/viajes/EditarViajeCompletoPage.jsx'));
+const EditarViajeProximoPage = lazy(() => import('../../pages/dispatch/EditarViajeProximoPage.jsx'));
+const DieselPage = lazy(() => import('../../pages/gastos/DieselPage.jsx'));
+const DieselDeViajePage = lazy(() => import('../../pages/gastos/DieselDeViajePage.jsx'));
+const EditarDieselPage = lazy(() => import('../../pages/gastos/EditarDieselPage.jsx'));
+const GastosViajePage = lazy(() => import('../../pages/gastos/GastosViajePage.jsx'));
+const GastosDeViajePage = lazy(() => import('../../pages/gastos/GastosDeViajePage.jsx'));
+const EditarGastoPage = lazy(() => import('../../pages/gastos/EditarGastoPage.jsx'));
+const ExpenseManagerPage = lazy(() => import('../../pages/gastos/ExpenseManagerPage.jsx'));
+const InspeccionFinalPage = lazy(() => import('../../pages/mantenimientos/InspeccionFinalPage.jsx'));
+const MantenimientoPage = lazy(() => import('../../pages/mantenimientos/MantenimientoPage.jsx'));
+const EditarGastoGeneralPage = lazy(() => import('../../pages/gastos/EditarGastoGeneralPage.jsx'));
+const NuevaOrdenPage = lazy(() => import('../../pages/mantenimientos/NuevaOrdenPage.jsx'));
+const EditarOrdenPage = lazy(() => import('../../pages/mantenimientos/EditarOrdenPage.jsx'));
+const OrdenesServicioPage = lazy(() => import('../../pages/mantenimientos/OrdenesServicioPage.jsx'));
+const FinanzasPage = lazy(() => import('../../pages/finanzas/FinanzasPage.jsx'));
+const ResumenViajePage = lazy(() => import('../../pages/viajes/ResumenViajePage.jsx'));
+const ResiduosPage = lazy(() => import('../../pages/finanzas/ResiduosPage.jsx'));
+const AccesosPage = lazy(() => import('../../pages/accesos/AccesosPage.jsx'));
+const ReportsPage = lazy(() => import('../../pages/reports/ReportsPage.jsx'));
+const TrackingPage = lazy(() => import('../../pages/tracking/TrackingPage.jsx'));
+const MargenPage = lazy(() => import('../../pages/finanzas/MargenPage.jsx'));
+const PagosConductoresPage = lazy(() => import('../../pages/finanzas/PagosConductoresPage.jsx'));
+const TarifasConductorPage = lazy(() => import('../../pages/finanzas/TarifasConductorPage.jsx'));
+const TicketPagoPage = lazy(() => import('../../pages/finanzas/TicketPagoPage.jsx'));
+const AutonomiaPage = lazy(() => import('../../pages/mantenimientos/AutonomiaPage.jsx'));
+const TableroCombustiblePage = lazy(() => import('../../pages/unidades/TableroCombustiblePage.jsx'));
+const AfinacionesPage = lazy(() => import('../../pages/mantenimientos/AfinacionesPage.jsx'));
+const AfinacionesHistorialPage = lazy(() => import('../../pages/mantenimientos/AfinacionesHistorialPage.jsx'));
+const CrearViajePage = lazy(() => import('../../pages/dispatch/CrearViajePage.jsx'));
+const SafetyPage = lazy(() => import('../../pages/safety/SafetyPage.jsx'));
+const IftaPage = lazy(() => import('../../pages/safety/IftaPage.jsx'));
+const NominaPage = lazy(() => import('../../pages/nomina/NominaPage.jsx'));
+const NotificacionesManagerPage = lazy(() => import('../../pages/notificaciones/NotificacionesManagerPage.jsx'));
+const BitacoraPage = lazy(() => import('../../pages/bitacora/BitacoraPage.jsx'));
+const EncuestasPage = lazy(() => import('../../pages/encuestas/EncuestasPage.jsx'));
+const KpisPage = lazy(() => import('../../pages/kpis/KpisPage.jsx'));
+const PerfilPage = lazy(() => import('../../pages/perfil/PerfilPage.jsx'));
+const PersonalPage = lazy(() => import('../../pages/nomina/PersonalPage.jsx'));
+const DetallePagoPage = lazy(() => import('../../pages/nomina/DetallePagoPage.jsx'));
+const ReparacionesRutaPage = lazy(() => import('../../pages/mantenimientos/ReparacionesRutaPage.jsx'));
+const CotizadorPage = lazy(() => import('../../pages/viajes/CotizadorPage.jsx'));
+const DocumentosPage = lazy(() => import('../../pages/documentos/DocumentosPage.jsx'));
+const InspeccionesPage = lazy(() => import('../../pages/mantenimientos/InspeccionesPage.jsx'));
 
 /**
  * Las rutas de la aplicación y quién puede entrar a cada una.
+ *
+ * Cada pantalla se carga la primera vez que se abre: juntas pesan 3 MB y traerlas
+ * todas al arrancar hacía esperar a quien solo iba a ver Inicio. La de acceso sí va
+ * incluida, porque es la primera que se ve. Mientras llega una, `DashboardLayout`
+ * pinta el hueco y el menú sigue respondiendo.
  *
  * @returns {object} El componente renderizado.
  */
 const AppRouter = () => {
   const { user, loading } = useAuthStore();
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-bg">
+        <AnuncioCarga>Preparando tu sesión…</AnuncioCarga>
+        <CircularProgress />
+      </div>
+    );
+  }
 
   return (
     <Router>

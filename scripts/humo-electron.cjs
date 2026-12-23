@@ -8,11 +8,13 @@
 //   · que el puente del preload esté expuesto
 //   · que Node NO llegue al renderer, o sea que el aislamiento funcione
 //   · que la CSP no esté bloqueando nada
+//   · que carguen los archivos de cada pantalla, que se piden al abrirla
 //
 // Correr después de tocar Electron, el preload, la CSP o el build:
 //   npm run build && npm run humo:electron
 //
 const { app, BrowserWindow, shell } = require("electron")
+const fs = require("fs")
 const path = require("path")
 
 const RAIZ = path.join(__dirname, "..")
@@ -72,6 +74,12 @@ app.whenReady().then(async () => {
     await win.loadFile(path.join(RAIZ, "dist", "index.html"))
     const r = await win.webContents.executeJavaScript(sonda)
 
+    const trozos = fs.readdirSync(path.join(RAIZ, "dist", "assets")).filter((archivo) => /Page-.*\.js$/.test(archivo))
+    const rotos = await win.webContents.executeJavaScript(`Promise.all(
+      ${JSON.stringify(trozos)}.map((archivo) =>
+        import(new URL("assets/" + archivo, document.baseURI).href).then(() => null, (error) => archivo + ": " + error.message)),
+    ).then((resultados) => resultados.filter(Boolean))`)
+
     const bloqueos = problemas.filter((p) => /refused to|content security policy/i.test(p))
     const comprobaciones = [
       ["existe #root", r.raiz],
@@ -80,12 +88,14 @@ app.whenReady().then(async () => {
       ["el preload expone window.electron", r.puente],
       ["Node NO llega al renderer", r.nodeFuera],
       ["la CSP no bloquea nada", bloqueos.length === 0],
+      [`cargan las ${trozos.length} pantallas`, trozos.length > 0 && rotos.length === 0],
     ]
 
     for (const [que, ok] of comprobaciones) {
       console.log(`  ${ok ? "✓" : "✗"} ${que}`)
     }
     console.log(`\n  en pantalla: ${JSON.stringify(r.texto)}`)
+    if (rotos.length) console.log(`  pantallas que no cargan:\n    ${rotos.join("\n    ")}`)
     if (bloqueos.length) console.log(`  bloqueos de CSP:\n    ${bloqueos.join("\n    ")}`)
     else if (problemas.length) console.log(`  avisos: ${problemas.length}`)
 

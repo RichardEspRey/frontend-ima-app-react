@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { LockIcon } from "@phosphor-icons/react/dist/csr/Lock"
 import { UserIcon } from "@phosphor-icons/react/dist/csr/User"
 
-import fondo from "../../assets/images/hero.jpg"
+import fondo from "../../assets/images/hero.webp"
 import logo from "../../assets/images/logo.png"
 import logoBlanco from "../../assets/images/logo_white.png"
 import { iniciarSesion, validarCredenciales, useAuthStore } from "../../entities/session"

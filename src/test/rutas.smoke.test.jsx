@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, act } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import App from "../app/App";
 import { useAuthStore } from "../entities/session";
 
@@ -58,6 +58,13 @@ const RUTAS = [
 async function montarRuta(ruta) {
   window.location.hash = "#" + ruta;
   const resultado = render(<App />);
+  await waitFor(
+    () => {
+      expect(document.querySelector("main")).toBeInTheDocument();
+      expect(document.querySelector("[data-cargando-pantalla]")).toBeNull();
+    },
+    { timeout: 12000 },
+  );
   await act(async () => {
     await new Promise((listo) => setTimeout(listo, 0));
   });
@@ -75,6 +82,7 @@ describe("humo: todas las rutas montan", () => {
 
   it.each(RUTAS)("%s monta sin reventar", async (ruta) => {
     await montarRuta(ruta);
-    expect(document.body).toBeInTheDocument();
+    expect(document.querySelector("main").childElementCount).toBeGreaterThan(0);
+    expect(screen.queryByText("No se pudo mostrar esta pantalla")).toBeNull();
   });
 });

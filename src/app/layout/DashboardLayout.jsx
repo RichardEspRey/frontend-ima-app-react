@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef } from 'react';
 import { Box } from '../../shared/ui/piezas';
 import Sidebar from './Sidebar';
 import Header from './Header';
@@ -6,11 +6,16 @@ import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../../entities/session';
 import { useAvisoDeNotificaciones } from '../../features/notifications';
-import { AvisoSinConexion, ENTRADA_PANTALLA_SX, ErrorBoundary } from '../../shared/ui';
+import { AvisoSinConexion, ENTRADA_PANTALLA_SX, ErrorBoundary, PantallaEsqueleto, useCargaVisible } from '../../shared/ui';
 import { sondear } from '../../shared/lib/sondeo';
 
 const PERMISOS_MS = 15 * 1000;
 const PERMISOS_MINIMO_MS = 3 * 1000;
+
+const CargandoPantalla = () => {
+  const visible = useCargaVisible(true);
+  return <div data-cargando-pantalla>{visible && <PantallaEsqueleto />}</div>;
+};
 
 /**
  * El marco de las pantallas con sesión: menú lateral, encabezado y contenido.
@@ -72,7 +77,9 @@ const DashboardLayout = () => {
           sx={ENTRADA_PANTALLA_SX}
         >
           <ErrorBoundary clave={pathname} usuario={user?.id}>
-            <Outlet />
+            <Suspense fallback={<CargandoPantalla />}>
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </Box>
       </div>
