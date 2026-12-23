@@ -1,9 +1,14 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { Alert, Button, Container, Paper, Stack, Typography } from "../../shared/ui/piezas"
 import { useNavigate, useParams } from "react-router-dom"
-import { format, parseISO } from "date-fns"
+import { format } from "date-fns"
 import { ArrowBack as ArrowBackIcon } from "../../shared/ui/iconos"
 
+import { useCompanias } from "../../entities/company"
+import { useConductoresActivos } from "../../entities/driver"
+import { useCajasActivas, useCajasExternasActivas } from "../../entities/trailer"
+import { useCamionesActivos } from "../../entities/truck"
+import { useBodegas } from "../../entities/warehouse"
 import {
   PAIS,
   anioDosDigitos,
@@ -13,12 +18,13 @@ import {
   valorViajeTransnacional,
 } from "../../entities/dispatch"
 import {
-  etapasDesdeApi,
+  crearNombrador,
   guardarInvoices,
+  resumenConservados,
   useGuardarViajeUpcoming,
+  useRevisarChoques,
   useViajeUpcoming,
-  NORMAL_TRIP_DOCS_BY_COUNTRY,
-  initialBorderCrossingDocs,
+  viajeAFormulario,
 } from "../../entities/trip"
 import { FormulariosViaje, PanelConfiguracionViaje } from "../../features/dispatch"
 import { GastoDtopsPendiente, useGastoDtopsPendiente } from "../../features/gasto-dtops"
@@ -45,19 +51,6 @@ const DATOS_VIAJE_VACIOS = {
 }
 
 const CAMPOS_CON_FORMATO_PROPIO = ["status", "trip_number", "return_date"]
-
-/**
- * Los tipos de documento que admite una etapa según su tipo y el país.
- *
- * @param {string} tipoEtapa `borderCrossing` o `normalTrip`.
- * @param {string} pais País del viaje.
- * @returns {object} La plantilla de documentos, vacía si el tipo no la define.
- */
-function plantillaDocumentos(tipoEtapa, pais) {
-  if (tipoEtapa === "borderCrossing") return { ...initialBorderCrossingDocs }
-  if (tipoEtapa === "normalTrip") return { ...(NORMAL_TRIP_DOCS_BY_COUNTRY[pais] || {}) }
-  return {}
-}
 
 /**
  * Una fecha en el formato que espera la API, o `null` si no hay fecha.
@@ -103,7 +96,27 @@ export default function EditarViajeProximoPage() {
     anioApi,
   )
   const guardarViaje = useGuardarViajeUpcoming()
+
+  const conductores = useConductoresActivos()
+  const camiones = useCamionesActivos()
+  const cajas = useCajasActivas()
+  const cajasExternas = useCajasExternasActivas()
+  const companias = useCompanias()
+  const bodegas = useBodegas()
+  const opciones = useMemo(
+    () => ({
+      drivers: (conductores.data ?? []).map((d) => ({ value: d.driver_id, label: d.nombre })),
+      trucks: (camiones.data ?? []).map((t) => ({ value: t.truck_id, label: t.unidad })),
+      trailers: (cajas.data ?? []).map((c) => ({ value: c.caja_id, label: c.no_caja })),
+      externalTrailers: (cajasExternas.data ?? []).map((c) => ({ value: c.caja_externa_id, label: c.no_caja })),
+      companies: (companias.data ?? []).map((c) => ({ value: c.company_id, label: c.nombre_compania })),
+      warehouses: (bodegas.data ?? []).map((w) => ({ value: w.warehouse_id, label: w.nombre_almacen })),
+    }),
+    [conductores.data, camiones.data, cajas.data, cajasExternas.data, companias.data, bodegas.data],
+  )
+
   const { guardando, conCandado } = useGuardadoUnico()
+  const { revisar, dialogo } = useRevisarChoques()
 
   useEffect(() => {
     if (!viaje?.trip) return
@@ -118,31 +131,10 @@ export default function EditarViajeProximoPage() {
     setMovimiento(trip.movement_number || "")
     if ((trip.country_code || "") === PAIS.MEXICO) setPestana(0)
 
-    setDatosViaje({
-      ...DATOS_VIAJE_VACIOS,
-      trip_number: trip.trip_number || "",
-      driver_id: trip.driver_id || "",
-      driver_id_second: trip.driver_id_second || "",
-      driver_nombre: trip.driver_nombre || "",
-      driver_second_nombre: trip.driver_second_nombre || "",
-      truck_id: trip.truck_id || "",
-      truck_unidad: trip.truck_unidad || "",
-      caja_id: trip.caja_id || "",
-      caja_no_caja: trip.caja_no_caja || "",
-      caja_externa_id: trip.caja_externa_id || "",
-      caja_externa_no_caja: trip.caja_externa_no_caja || "",
-      return_date: trip.return_date ? parseISO(trip.return_date) : null,
-      status: trip.status || "In Transit",
-      country_code: trip.country_code || "",
-    })
+    const formulario = viajeAFormulario(viaje)
+    setDatosViaje(formulario.datos)
 
-    setEtapas(
-      etapasDesdeApi(viaje.etapas, {
-        plantillaDocumentos,
-        parsearFecha: parseISO,
-        pais: trip.country_code,
-      }),
-    )
+    setEtapas(formulario.etapas)
   }, [viaje])
 
   useEffect(() => {
@@ -154,35 +146,46 @@ export default function EditarViajeProximoPage() {
   }, [pais])
 
   const guardarCambios = useCallback(async () => {
-    const escalares = Object.fromEntries(
-      Object.entries(datosViaje)
-        .filter(([campo]) => !CAMPOS_CON_FORMATO_PROPIO.includes(campo))
-        .map(([campo, valor]) => [campo, valor ?? ""]),
-    )
-
     try {
+      const revision = await revisar({
+        tripId,
+        base: viaje,
+        datos: datosViaje,
+        etapas,
+        nombrar: crearNombrador(opciones),
+        estadoImpide: (ahora, antes) => ahora !== antes,
+      })
+      if (!revision) return
+      const { datos, etapas: etapasFinales, eliminadas, conservados } = revision
+
+      const escalares = Object.fromEntries(
+        Object.entries(datos)
+          .filter(([campo]) => !CAMPOS_CON_FORMATO_PROPIO.includes(campo))
+          .map(([campo, valor]) => [campo, valor ?? ""]),
+      )
+
       const respuesta = await guardarViaje.mutateAsync({
         tripId,
         datosViaje: {
           ...escalares,
-          trip_number: datosViaje.trip_number || "",
-          return_date: datosViaje.return_date ? format(datosViaje.return_date, "yyyy-MM-dd") : "",
+          trip_number: datos.trip_number || "",
+          return_date: datos.return_date ? format(datos.return_date, "yyyy-MM-dd") : "",
         },
-        etapas,
-        etapasIniciales: viaje?.etapas,
+        etapas: etapasFinales,
+        eliminadas,
         formatearFecha: fechaApi,
       })
 
       let invoicesGuardados = true
       try {
-        await guardarInvoices({ tripId, etapas })
+        await guardarInvoices({ tripId, etapas: etapasFinales })
       } catch (fallo) {
         invoicesGuardados = false
         console.warn("No se pudieron guardar las facturas:", fallo)
       }
 
       if (invoicesGuardados) {
-        await notify.exito(respuesta?.message || "Cambios guardados")
+        await notify.exito(resumenConservados(conservados) || respuesta?.message || "Cambios guardados")
       } else {
         await notify.aviso(
           "El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.",
@@ -193,7 +196,7 @@ export default function EditarViajeProximoPage() {
     } catch (fallo) {
       notify.error(fallo)
     }
-  }, [datosViaje, etapas, guardarViaje, navigate, tripId, viaje])
+  }, [datosViaje, etapas, guardarViaje, navigate, opciones, revisar, tripId, viaje])
 
   const alCambiarTransnacional = (activo) => {
     setEsTransnacional(activo)
@@ -292,6 +295,8 @@ export default function EditarViajeProximoPage() {
       />
 
       <GastoDtopsPendiente gasto={gastoDtops} />
+
+      {dialogo}
     </Container>
   )
 }

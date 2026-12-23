@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { CONSULTA_DE_EDITOR, ENDPOINTS, post } from "../../../shared/api"
-import { archivosNuevos, etapaParaGuardar, etapasEliminadas } from "../model/edicion"
+import { archivosNuevos, etapaParaGuardar } from "../model/edicion"
 
 /**
  * Llave de caché del detalle de un viaje próximo.
@@ -17,11 +17,12 @@ export const llaveViajeUpcoming = (tripId) => ["dispatch", "upcoming", tripId]
  * @param {object} parametros Datos de la consulta.
  * @param {string} parametros.tripId Viaje a consultar.
  * @param {AbortSignal} [parametros.signal] Señal de cancelación.
+ * @param {boolean} [parametros.reciente=false] Si no sirve una copia guardada sin conexión.
  * @returns {Promise.<object>} La respuesta completa, con `trip` y `etapas`.
  * @throws {ApiError} Si la API falla o el viaje no existe.
  */
-export async function obtenerViajePorId({ tripId, signal }) {
-  const cuerpo = await post(ENDPOINTS.nuevosViajes, "getById", { trip_id: tripId }, { signal })
+export async function obtenerViajePorId({ tripId, signal, reciente = false }) {
+  const cuerpo = await post(ENDPOINTS.nuevosViajes, "getById", { trip_id: tripId }, { signal, sinCopia: reciente })
   if (!cuerpo?.trip) throw new Error("El viaje no existe o ya no está disponible.")
   return cuerpo
 }
@@ -53,7 +54,7 @@ export const OP_GUARDADO = {
  * @param {string} [parametros.op] Un valor de `OP_GUARDADO`; por omisión, el de próximos.
  * @param {object} parametros.datosViaje Campos del viaje.
  * @param {Array} parametros.etapas Las etapas en pantalla.
- * @param {Array} [parametros.etapasIniciales] Las etapas como llegaron, para detectar las borradas.
+ * @param {Array} [parametros.eliminadas] Los ids de las etapas a borrar, de `etapasPorEliminar`.
  * @param {Function} parametros.formatearFecha Convierte una fecha al formato de la API.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza el guardado.
@@ -63,11 +64,9 @@ export function guardarViajeUpcoming({
   op = OP_GUARDADO.PROXIMO,
   datosViaje,
   etapas,
-  etapasIniciales = [],
+  eliminadas = [],
   formatearFecha,
 }) {
-  const eliminadas = etapasEliminadas(etapasIniciales, etapas)
-
   return post(ENDPOINTS.nuevosViajes, op, {
     trip_id: tripId,
     ...datosViaje,

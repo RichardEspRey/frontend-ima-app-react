@@ -59,6 +59,7 @@ const llevaArchivos = (payload) => Object.values(payload ?? {}).some((valor) => 
  * @param {object} [payload] Campos del POST.
  * @param {object} [opciones] Ajustes de la petición.
  * @param {AbortSignal} [opciones.signal] Señal externa; se combina con el timeout.
+ * @param {boolean} [opciones.sinCopia] Si no sirve la copia guardada cuando no hay conexión.
  * @param {number} [opciones.timeoutMs] Sobrescribe el timeout por omisión, que es
  *   más largo cuando el envío lleva archivos.
  * @returns {Promise.<object>} El cuerpo de la respuesta ya parseado.
@@ -72,7 +73,7 @@ const llevaArchivos = (payload) => Object.values(payload ?? {}).some((valor) => 
  * const respuesta = await post(ENDPOINTS.personalAdmin, 'getAll')
  */
 export async function post(endpoint, op, payload = {}, opciones = {}) {
-  const { signal, timeoutMs = llevaArchivos(payload) ? TIMEOUT_ENVIO_MS : TIMEOUT_PETICION_MS } = opciones
+  const { signal, sinCopia = false, timeoutMs = llevaArchivos(payload) ? TIMEOUT_ENVIO_MS : TIMEOUT_PETICION_MS } = opciones
   const control = new AbortController()
   const temporizador = setTimeout(() => control.abort(), timeoutMs)
   const cancelar = () => control.abort()
@@ -90,6 +91,7 @@ export async function post(endpoint, op, payload = {}, opciones = {}) {
       method: "POST",
       body: construirFormData(op, payload),
       signal: control.signal,
+      ...(sinCopia ? { sinCopia } : {}),
     })
     if (respuesta.ok) texto = await respuesta.text()
   } catch (error) {
