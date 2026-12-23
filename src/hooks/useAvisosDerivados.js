@@ -24,6 +24,8 @@ const VIAJES_MS = 2 * 60 * 1000;
 const VIAJES_OCULTA_MS = 5 * 60 * 1000;
 const CATEGORIAS_MS = 5 * 60 * 1000;
 
+const SIN_CATEGORIAS = new Set();
+
 const useFuente = ({ activa, consultar, permitidas, visibleMs, ocultoMs }) => {
   const [avisos, setAvisos] = useState([]);
   const conocidas = useRef(null);
@@ -35,9 +37,12 @@ const useFuente = ({ activa, consultar, permitidas, visibleMs, ocultoMs }) => {
       return undefined;
     }
 
-    return sondear(
+    let vigente = true;
+    const detener = sondear(
       async () => {
-        const lista = (await consultar()).filter((a) => permitidas.has(a.categoria));
+        const respuesta = await consultar();
+        if (!vigente) return;
+        const lista = respuesta.filter((a) => permitidas.has(a.categoria));
         if (conocidas.current) {
           const nuevas = lista.filter((a) => !conocidas.current.has(a.id));
           nuevas.forEach((a) =>
@@ -45,11 +50,15 @@ const useFuente = ({ activa, consultar, permitidas, visibleMs, ocultoMs }) => {
           );
           if (nuevas.length > 0) new Audio(notiSound).play().catch(() => {});
         }
-        conocidas.current = new Set(lista.map((a) => a.id));
+        conocidas.current = new Set([...(conocidas.current ?? []), ...lista.map((a) => a.id)]);
         setAvisos(lista);
       },
       { visibleMs, ocultoMs }
     );
+    return () => {
+      vigente = false;
+      detener();
+    };
   }, [activa, consultar, permitidas, visibleMs, ocultoMs]);
 
   return avisos;
@@ -57,24 +66,32 @@ const useFuente = ({ activa, consultar, permitidas, visibleMs, ocultoMs }) => {
 
 const useCategorias = (usuarioId, porDefecto) => {
   const [guardadas, setGuardadas] = useState(null);
+  const [fallo, setFallo] = useState(false);
   const delServidor = useMemo(() => (guardadas === null ? null : new Set(guardadas.split(',').filter(Boolean))), [guardadas]);
 
   useEffect(() => {
     setGuardadas(null);
+    setFallo(false);
     if (!usuarioId) return undefined;
-    return sondear(
+    let vigente = true;
+    const detener = sondear(
       async () => {
         try {
-          setGuardadas((await obtenerMisCategorias(usuarioId)).slice().sort().join(','));
+          const categorias = await obtenerMisCategorias(usuarioId);
+          if (vigente) setGuardadas(categorias.slice().sort().join(','));
         } catch {
-          setGuardadas(null);
+          if (vigente) setFallo(true);
         }
       },
       { visibleMs: CATEGORIAS_MS, ocultoMs: null }
     );
+    return () => {
+      vigente = false;
+      detener();
+    };
   }, [usuarioId]);
 
-  return delServidor || porDefecto;
+  return delServidor ?? (fallo ? porDefecto : SIN_CATEGORIAS);
 };
 
 export function useAvisosDerivados({ recibeInspecciones }) {

@@ -6,6 +6,11 @@ import { MENSAJE_CUENTA_DADA_DE_BAJA, sesionDadaDeBaja } from "../utils/bajaUsua
 const apiHost = import.meta.env.VITE_API_HOST;
 const ADMIN_TYPES = new Set(["admin"]);
 
+export const mismosPermisos = (a, b) => {
+  const claves = Object.keys(b ?? {});
+  return claves.length === Object.keys(a ?? {}).length && claves.every((clave) => a[clave] === b[clave]);
+};
+
 export const useAuthStore = create(
   persist(
     (set, get) => ({
@@ -56,12 +61,12 @@ export const useAuthStore = create(
                 f.enabled === 1 || f.enabled === "1",
               ]),
             );
-            set({ userPermissions: permissions });
+            if (!mismosPermisos(get().userPermissions, permissions)) set({ userPermissions: permissions });
           }
         } catch (error) {
           console.error("Error fetching permissions:", error);
         } finally {
-          set({ loading: false });
+          if (get().loading) set({ loading: false });
         }
       },
 

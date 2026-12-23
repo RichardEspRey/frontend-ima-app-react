@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Flashy from '@pablotheblink/flashyjs';
 import { useAuthStore } from '../store/useAuthStore';
 import { GESTOR_ACCESOS_DRIVERS, menuItemsConfig } from '../config/menuConfig';
@@ -45,6 +45,8 @@ const ProfileAccessManager = () => {
     const [featuresDesktop, setFeaturesDesktop] = useState([]);
     const [featuresMobile, setFeaturesMobile] = useState([]);
     const [featuresLoading, setFeaturesLoading] = useState(false);
+    const guardandoPermisos = useRef(new Set());
+    const usuarioAbierto = useRef(null);
 
     const [teamsModalOpen, setTeamsModalOpen] = useState(false);
     const [teamsList, setTeamsList] = useState([]);
@@ -78,6 +80,7 @@ const ProfileAccessManager = () => {
 
     const handleOpenDrawer = async (userToEdit) => {
         if (soloDrivers && !isDriver(userToEdit.type)) return;
+        usuarioAbierto.current = userToEdit.id;
         setSelectedUser(userToEdit);
         setIsDrawerOpen(true);
         setFeaturesDesktop([]);
@@ -90,6 +93,7 @@ const ProfileAccessManager = () => {
             formData.append('user_id', userToEdit.id);
             const res = await fetch(`${apiHost}/features.php`, { method: 'POST', body: formData });
             const data = await res.json();
+            if (String(usuarioAbierto.current) !== String(userToEdit.id)) return;
             const allFeatures = data.status === 'success' ? data.features : [];
 
             setFeaturesDesktop(allFeatures.filter(f => f.plataform === 'Desktop'));
@@ -99,6 +103,7 @@ const ProfileAccessManager = () => {
     };
 
     const handleCloseDrawer = () => {
+        usuarioAbierto.current = null;
         setIsDrawerOpen(false);
         setSelectedUser(null);
         setFeaturesDesktop([]);
@@ -112,9 +117,16 @@ const ProfileAccessManager = () => {
                 ? 'Los operadores solo pueden tener los permisos Mis viajes y Mis pagos.'
                 : 'Los permisos Mis viajes y Mis pagos son exclusivos de operadores.');
         }
-        const updater = (features) => features.map(f => f.feature_id === featureId ? { ...f, enabled: enabled ? 1 : 0 } : f);
-        if (plataform === 'Desktop') setFeaturesDesktop(prev => updater(prev));
-        else setFeaturesMobile(prev => updater(prev));
+        const llave = `${userId}:${featureId}`;
+        if (guardandoPermisos.current.has(llave)) return;
+        guardandoPermisos.current.add(llave);
+        const poner = (valor) => {
+            if (String(usuarioAbierto.current) !== String(userId)) return;
+            const actualizar = (features) => features.map(f => f.feature_id === featureId ? { ...f, enabled: valor ? 1 : 0 } : f);
+            if (plataform === 'Desktop') setFeaturesDesktop(actualizar);
+            else setFeaturesMobile(actualizar);
+        };
+        poner(enabled);
 
         try {
             const formData = new FormData();
@@ -130,13 +142,14 @@ const ProfileAccessManager = () => {
                 Flashy.success(enabled ? 'Permiso otorgado.' : 'Permiso revocado.');
                 if (String(userId) === String(user?.id)) await fetchPermissions(userId);
             } else {
-                const reverter = (features) => features.map(f => f.feature_id === featureId ? { ...f, enabled: enabled ? 0 : 1 } : f);
-                if (plataform === 'Desktop') setFeaturesDesktop(prev => reverter(prev));
-                else setFeaturesMobile(prev => reverter(prev));
+                poner(!enabled);
                 setSnackbar({ open: true, message: data.message || 'No se pudo actualizar.', severity: 'error' });
             }
         } catch {
-            setSnackbar({ open: true, message: 'No se pudo conectar con el servidor.', severity: 'error' });
+            poner(!enabled);
+            setSnackbar({ open: true, message: 'No se pudo conectar con el servidor. El permiso no cambió.', severity: 'error' });
+        } finally {
+            guardandoPermisos.current.delete(llave);
         }
     };
 

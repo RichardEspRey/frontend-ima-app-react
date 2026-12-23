@@ -17,6 +17,7 @@ import {
 } from '../utils/avisos';
 import { obtenerInspeccionesSinFallas, obtenerViajesSinInspeccion } from './mantenimiento';
 
+import { pedirCatalogo, VIGENCIA_UNIDADES_MS } from '../utils/catalogos';
 import { listarSolicitudes, misSolicitudes } from './solicitudesGastos';
 import { avisosDeMisSolicitudes, avisosDeSolicitudesPendientes } from '../utils/solicitudesGastos';
 
@@ -97,12 +98,22 @@ export const crearConsultaDeDocumentos = crearConsultaDiaria(async (corte) => {
   ];
 });
 
+const nombresDeOperadoresActivos = async () => {
+  try {
+    const data = await pedirCatalogo('drivers.php', 'getDriversActivosComplete', { vigenciaMs: VIGENCIA_UNIDADES_MS });
+    return (data.drivers ?? []).map((d) => d.nombre);
+  } catch {
+    return null;
+  }
+};
+
 export const consultarAvisosDeMantenimiento = async () => {
-  const [sinFallas, sinInspeccion] = await Promise.all([
+  const [sinFallas, sinInspeccion, activos] = await Promise.all([
     obtenerInspeccionesSinFallas(),
     obtenerViajesSinInspeccion(),
+    nombresDeOperadoresActivos(),
   ]);
-  return [...avisosSinFallas(sinFallas, new Date()), ...avisosSinInspeccion(sinInspeccion)];
+  return [...avisosSinFallas(sinFallas, new Date()), ...avisosSinInspeccion(sinInspeccion, activos)];
 };
 
 export const consultarAvisosDeProgramacion = async (usuarioId) => {

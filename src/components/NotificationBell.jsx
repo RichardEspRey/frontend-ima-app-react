@@ -23,6 +23,7 @@ import { guardarNomenclaturas, leerNomenclaturas } from "../utils/nomenclaturasG
 import { useViajesFiltrosStore } from "../store/useViajesFiltrosStore";
 import { useAvisosStore } from "../store/useAvisosStore";
 import { useEstadoAvisos } from "../hooks/useEstadoAvisos";
+import { avisosDeBL } from "../utils/avisos";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Pestanas } from "./ui/pestanas";
@@ -108,7 +109,7 @@ const NotificationBell = () => {
       const res = await fetch(`${apiHost}/Notifications.php`, { method: "POST", body: formData });
       const data = await res.json();
       if (data.status === "success" && Array.isArray(data.notifications)) {
-        setNotifications(data.notifications);
+        setNotifications(avisosDeBL(data.notifications));
       }
     } catch (err) {
       console.error("[NotificationBell] Error al obtener notificaciones:", err);
@@ -149,9 +150,11 @@ const NotificationBell = () => {
       return;
     }
 
+    let vigente = true;
     const consultar = async () => {
       try {
         const avisos = await obtenerAvisosDeInspecciones();
+        if (!vigente) return;
         if (conocidas.current) {
           const nuevas = avisos.filter((a) => !conocidas.current.has(a.id));
           nuevas.forEach((a) => toast.info(`Nueva inspección ${a.nomenclatura} · ${a.operador}`, { position: "bottom-right" }));
@@ -164,7 +167,11 @@ const NotificationBell = () => {
       }
     };
 
-    return sondear(consultar, { visibleMs: INSPECCIONES_MS, ocultoMs: INSPECCIONES_OCULTA_MS });
+    const detener = sondear(consultar, { visibleMs: INSPECCIONES_MS, ocultoMs: INSPECCIONES_OCULTA_MS });
+    return () => {
+      vigente = false;
+      detener();
+    };
   }, [user?.id, recibeInspecciones]);
 
   const derivados = useAvisosDerivados({ recibeInspecciones });
@@ -192,7 +199,7 @@ const NotificationBell = () => {
     return {
       aspecto: ASPECTO.bl,
       titulo: "BL firmado",
-      subtitulo: nomenclaturas[String(n.trip_id)] || "Viaje",
+      subtitulo: [nomenclaturas[String(n.trip_id)] || "Viaje", n.documentos > 1 ? `${n.documentos} documentos` : ""].filter(Boolean).join(" · "),
       destino: { ruta: `/edit-trip/${n.trip_id}` },
     };
   };

@@ -19,10 +19,14 @@ import {
 } from "../styles/estilosTabla";
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { puedeVerRuta } from '../utils/accesoRutas';
+import { esAdmin } from '../utils/bajaUsuarios';
+import { useAuthStore } from '../store/useAuthStore';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 const RUTA_ORDENES = '/mantenimiento?pestana=ordenes';
+const RUTA_GASTOS = '/admin-gastos-generales';
 
 const money = (v) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(v || 0));
 
@@ -70,6 +74,9 @@ const Conceptos = ({ detalles, onQuitar }) => (
 
 export default function ServiceOrderScreenEdit() {
     const navigate = useNavigate();
+    const { user, userPermissions } = useAuthStore();
+    const veReparaciones = puedeVerRuta('/mantenimiento', { esAdmin: esAdmin(user), permisos: userPermissions });
+    const rutaDeRegreso = veReparaciones ? RUTA_ORDENES : RUTA_GASTOS;
     const { orderId } = useParams();
 
     const { inventoryItems, loading: itemsLoading } = useFetchInventoryItems();
@@ -271,7 +278,7 @@ export default function ServiceOrderScreenEdit() {
             const json = await res.json();
             if (json.status === 'success') {
                 Swal.fire("Actualizado", "Orden actualizada", "success");
-                navigate(RUTA_ORDENES);
+                navigate(rutaDeRegreso);
             } else {
                 throw new Error(json.message);
             }
@@ -303,8 +310,8 @@ export default function ServiceOrderScreenEdit() {
                         Agrega un servicio por cada reparación.
                     </Typography>
                 </Box>
-                <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(RUTA_ORDENES)} sx={GHOST_BTN_SX}>
-                    Volver a órdenes
+                <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(rutaDeRegreso)} sx={GHOST_BTN_SX}>
+                    {veReparaciones ? 'Volver a órdenes' : 'Volver a gastos'}
                 </Button>
             </Stack>
 
@@ -574,7 +581,7 @@ export default function ServiceOrderScreenEdit() {
                     >
                         {saving ? "Guardando…" : "Guardar cambios"}
                     </Button>
-                    <Button fullWidth color="inherit" onClick={() => navigate(RUTA_ORDENES)} disabled={saving} sx={{ mt: 1, textTransform: 'none' }}>
+                    <Button fullWidth color="inherit" onClick={() => navigate(rutaDeRegreso)} disabled={saving} sx={{ mt: 1, textTransform: 'none' }}>
                         Cancelar
                     </Button>
                 </Paper>
