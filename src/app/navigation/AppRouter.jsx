@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import { createHashRouter, Navigate, Route, RouterProvider, Routes, useRouteError } from 'react-router-dom';
 
 import { useAuthStore } from '../../entities/session'; 
-import { AnuncioCarga } from '../../shared/ui';
-import { CircularProgress } from '../../shared/ui/piezas';
 import LoginPage from '../../pages/login/LoginPage.jsx';
 import DashboardLayout from '../layout/DashboardLayout';
 import { pantalla } from './precarga';
@@ -160,17 +158,7 @@ const Relanzar = () => {
  * @returns {object} El componente renderizado.
  */
 const AppRouter = () => {
-  const { loading } = useAuthStore();
   const [enrutador] = useState(() => createHashRouter([{ path: '*', element: <Rutas />, errorElement: <Relanzar /> }]));
-
-  if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-bg">
-        <AnuncioCarga>Preparando tu sesión…</AnuncioCarga>
-        <CircularProgress />
-      </div>
-    );
-  }
 
   return <RouterProvider router={enrutador} />;
 };

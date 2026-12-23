@@ -1,4 +1,5 @@
 import { DropdownMenu } from 'radix-ui';
+import { conservarFoco } from '../../lib/foco';
 import { cn } from '../clases';
 
 /**
@@ -29,11 +30,12 @@ export const MenuContenido = ({ className, align = 'end', ...props }) => (
   <DropdownMenu.Portal>
     <DropdownMenu.Content
       data-slot="menu"
+      onCloseAutoFocus={conservarFoco}
       align={align}
       sideOffset={6}
       className={cn(
         'z-[1300] min-w-52 origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border bg-surface p-1 text-sm text-fg-2 shadow-2 outline-none',
-        'animate-[aparecer-panel_.16s_var(--ease-salida)]',
+        'panel-suave',
         className
       )}
       {...props}

@@ -19,12 +19,12 @@ export function sesionDePrueba(overrides = {}) {
     username: "prueba",
     ...overrides,
   };
-  useAuthStore.setState({ user, userPermissions: {}, loading: false });
+  useAuthStore.setState({ user, userPermissions: {} });
   return user;
 }
 
 export function sinSesion() {
-  useAuthStore.setState({ user: null, userPermissions: {}, loading: false });
+  useAuthStore.setState({ user: null, userPermissions: {} });
 }
 
 /**

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { conTransicion } from "../../../shared/lib/transicion";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { MENSAJE_CUENTA_DADA_DE_BAJA, sesionDadaDeBaja } from "../../user";
 import { notify } from "../../../shared/ui";
@@ -20,25 +21,23 @@ const mismosPermisos = (a, b) => {
 /**
  * La sesión: quién entró y qué permisos tiene.
  *
- * `loading` no se guarda en disco. Si la app se cerraba mientras pedía los permisos,
- * quedaba guardado en `true` y la siguiente vez abría en blanco, sin nadie que lo
- * regresara a `false`; por eso al leer lo guardado también se ignora.
+ * `login` pide los permisos antes de anotar a la persona: la pantalla de inicio de sesión
+ * se queda a la vista («Entrando…») y la app aparece completa, con un fundido.
  */
 export const useAuthStore = create(
   persist(
     (set, get) => ({
       user: null,
       userPermissions: {},
-      loading: false,
 
       login: async (id, name, type, username) => {
         const userData = { id, name, tipo_usuario: type, username };
-        set({ user: userData, loading: true });
         await get().fetchPermissions(id);
+        await conTransicion(() => set({ user: userData }));
       },
 
       logout: () => {
-        set({ user: null, userPermissions: {}, loading: false });
+        conTransicion(() => set({ user: null, userPermissions: {} }));
       },
 
       fetchPermissions: async (userId) => {
@@ -63,8 +62,6 @@ export const useAuthStore = create(
           }
         } catch (error) {
           console.error("Error fetching permissions:", error);
-        } finally {
-          if (get().loading) set({ loading: false });
         }
       },
     }),
@@ -72,7 +69,6 @@ export const useAuthStore = create(
       name: "auth-storage",
       storage: createJSONStorage(() => localStorage),
       partialize: ({ user, userPermissions }) => ({ user, userPermissions }),
-      merge: (guardado, actual) => ({ ...actual, ...guardado, loading: false }),
     },
   ),
 );

@@ -76,7 +76,6 @@ describe("humo: todas las rutas montan", () => {
     useAuthStore.setState({
       user: { id: 1, name: "Prueba", tipo_usuario: "admin", username: "prueba" },
       userPermissions: {},
-      loading: false,
     });
   });
 

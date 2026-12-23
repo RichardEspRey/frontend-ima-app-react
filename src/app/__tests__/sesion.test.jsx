@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { act, render } from "@testing-library/react"
 import { useQueryClient } from "@tanstack/react-query"
 
@@ -7,21 +7,35 @@ import { QueryProvider } from "../providers/QueryProvider"
 
 const persona = (id) => ({ id, name: `Persona ${id}`, tipo_usuario: "admin", username: `p${id}` })
 
-describe("la sesión guardada", () => {
-  it("no revive un inicio de sesión a medias", async () => {
-    localStorage.setItem(
-      "auth-storage",
-      JSON.stringify({ state: { user: persona(1), userPermissions: { a: true }, loading: true }, version: 0 }),
-    )
-    await useAuthStore.persist.rehydrate()
+describe("entrar y salir", () => {
+  it("no muestra la app hasta tener los permisos", async () => {
+    let responder
+    vi.stubGlobal("fetch", () => new Promise((resolver) => { responder = resolver }))
+    useAuthStore.setState({ user: null, userPermissions: {} })
 
-    expect(useAuthStore.getState()).toMatchObject({ loading: false, userPermissions: { a: true } })
-    expect(useAuthStore.getState().user.id).toBe(1)
+    const entrada = useAuthStore.getState().login(1, "Persona 1", "admin", "p1")
+    await vi.waitFor(() => expect(responder).toBeTypeOf("function"))
+    expect(useAuthStore.getState().user).toBeNull()
+
+    const cuerpo = { status: "success", active: 1, features: [{ feature_key: "a", enabled: "1" }] }
+    responder(new Response(JSON.stringify(cuerpo)))
+    await entrada
+    expect(useAuthStore.getState()).toMatchObject({ user: { id: 1 }, userPermissions: { a: true } })
+    vi.unstubAllGlobals()
   })
 
-  it("no guarda en disco que estaba cargando", () => {
-    useAuthStore.setState({ user: persona(1), loading: true })
-    expect(JSON.parse(localStorage.getItem("auth-storage")).state).not.toHaveProperty("loading")
+  it("entra y sale con el fundido del navegador cuando existe", async () => {
+    const listo = Promise.resolve()
+    document.startViewTransition = vi.fn((cambio) => {
+      cambio()
+      return { ready: listo, finished: listo, updateCallbackDone: listo }
+    })
+    useAuthStore.setState({ user: persona(1), userPermissions: { a: true } })
+
+    useAuthStore.getState().logout()
+    expect(document.startViewTransition).toHaveBeenCalledOnce()
+    expect(useAuthStore.getState()).toMatchObject({ user: null, userPermissions: {} })
+    delete document.startViewTransition
   })
 })
 
@@ -32,7 +46,7 @@ describe("la caché al cambiar de persona", () => {
       cliente = useQueryClient()
       return null
     }
-    useAuthStore.setState({ user: persona(1), userPermissions: {}, loading: false })
+    useAuthStore.setState({ user: persona(1), userPermissions: {} })
     render(<QueryProvider><Espia /></QueryProvider>)
 
     cliente.setQueryData(["usuarios", "mi-perfil"], { nombre: "Persona 1" })

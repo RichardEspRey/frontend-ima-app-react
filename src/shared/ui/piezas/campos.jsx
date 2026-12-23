@@ -364,6 +364,9 @@ export const Autocomplete = ({
   }, [options, texto, escribio, filterOptions]);
 
   const mostrar = abierto && !disabled && (visibles.length > 0 || (!freeSolo) || loading);
+  const enPantalla = useRef(visibles);
+  if (mostrar) enPantalla.current = visibles;
+  const lista = enPantalla.current;
   const elegida = (o) => actual !== null && actual !== undefined && actual !== '' && isOptionEqualToValue(o, actual);
 
   useEffect(() => {
@@ -469,14 +472,14 @@ export const Autocomplete = ({
           sideOffset={4}
           collisionPadding={8}
           align="start"
-          className="ImaMenu-paper ancho-del-campo"
+          className="ImaMenu-paper ancho-del-campo panel-suave"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => e.stopPropagation()}
         >
-          {visibles.length === 0 && <div className="ImaAutocomplete-noOptions">{loading ? loadingText : noOptionsText}</div>}
-          {visibles.map((o, i) => {
+          {lista.length === 0 && <div className="ImaAutocomplete-noOptions">{loading ? loadingText : noOptionsText}</div>}
+          {lista.map((o, i) => {
             const propsOpcion = {
               id: `${baseId}-op-${i}`,
               role: 'option',

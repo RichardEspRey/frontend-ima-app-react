@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Popover } from 'radix-ui';
+import { conservarFoco } from '../../lib/foco';
 import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
 import { cn } from '../clases';
 import { Pieza } from './base';
@@ -315,7 +316,8 @@ export const PanelOpciones = ({ rol = 'listbox', className, onKeyDown, children,
       sideOffset={4}
       collisionPadding={8}
       align="start"
-      className={cn('ImaMenu-paper', className)}
+      className={cn('ImaMenu-paper panel-suave', className)}
+      onCloseAutoFocus={conservarFoco}
       onOpenAutoFocus={(e) => {
         e.preventDefault();
         const nodo = e.currentTarget;
@@ -383,12 +385,15 @@ export const MenuItem = ({ value, disabled = false, selected, onClick, className
  */
 export const Menu = ({ anchorEl, open, onClose, children }) => {
   const ancla = useRef(null);
-  ancla.current = anchorEl;
+  const contenido = useRef(children);
+  const abierto = Boolean(open && anchorEl);
+  if (anchorEl) ancla.current = anchorEl;
+  if (abierto) contenido.current = children;
   return (
-    <Popover.Root open={Boolean(open && anchorEl)} onOpenChange={(v) => { if (!v) onClose?.({}, 'backdropClick'); }}>
+    <Popover.Root open={abierto} onOpenChange={(v) => { if (!v) onClose?.({}, 'backdropClick'); }}>
       <Popover.Anchor virtualRef={ancla} />
       <PanelOpciones rol="menu">
-        <ListaOpciones.Provider value={null}>{children}</ListaOpciones.Provider>
+        <ListaOpciones.Provider value={null}>{contenido.current}</ListaOpciones.Provider>
       </PanelOpciones>
     </Popover.Root>
   );

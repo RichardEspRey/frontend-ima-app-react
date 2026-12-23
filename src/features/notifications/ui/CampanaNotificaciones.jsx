@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Popover } from "radix-ui"
+import { conservarFoco } from "../../../shared/lib/foco"
 import { BellIcon } from "@phosphor-icons/react/dist/csr/Bell"
 import { BroomIcon } from "@phosphor-icons/react/dist/csr/Broom"
 import { ChecksIcon } from "@phosphor-icons/react/dist/csr/Checks"
@@ -229,11 +230,12 @@ export function CampanaNotificaciones() {
 
       <Popover.Portal>
         <Popover.Content
+          onCloseAutoFocus={conservarFoco}
           align="end"
           sideOffset={6}
           collisionPadding={12}
           aria-label="Notificaciones"
-          className="z-[1400] flex max-h-[min(600px,var(--radix-popover-content-available-height))] w-[420px] animate-[aparecer-panel_.16s_var(--ease-salida)] flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-3 outline-none"
+          className="z-[1400] flex max-h-[min(600px,var(--radix-popover-content-available-height))] w-[420px] origin-(--radix-popover-content-transform-origin) panel-suave flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-3 outline-none"
         >
           <div className="flex h-12 shrink-0 items-center justify-between pr-2 pl-4">
             <h2 className="text-base font-semibold text-fg">Notificaciones</h2>
