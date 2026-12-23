@@ -12,7 +12,7 @@ import {
   TableBody,
 } from "../../../shared/ui/piezas";
 import { Close as CloseIcon } from "../../../shared/ui/iconos";
-import { BloqueEsqueleto, notify } from "../../../shared/ui";
+import { AvisoCarga, BloqueEsqueleto } from "../../../shared/ui";
 import { TIPO_REGISTRO, obtenerRegistros } from "../../../entities/expense";
 
 const modalStyle = {
@@ -41,15 +41,18 @@ const modalStyle = {
 const GastosModal = ({ open, onClose, tripId }) => {
   const [loading, setLoading] = useState(true);
   const [gastos, setGastos] = useState([]);
+  const [fallo, setFallo] = useState(null);
 
   const fetchGastos = useCallback(async () => {
     try {
       setLoading(true);
 
       setGastos(await obtenerRegistros({ tipo: TIPO_REGISTRO.GASTO, tripId }));
+      setFallo(null);
 
-    } catch {
-      notify.error("No se pudo cargar la información.");
+    } catch (error) {
+      setGastos([]);
+      setFallo(error);
     } finally {
       setLoading(false);
     }
@@ -75,6 +78,8 @@ const GastosModal = ({ open, onClose, tripId }) => {
 
         {loading ? (
           <BloqueEsqueleto alto={200} conTitulo={false} />
+        ) : fallo ? (
+          <AvisoCarga error={fallo} que="los gastos" hayDatos={false} onReintentar={fetchGastos} />
         ) : gastos.length === 0 ? (
           <Typography>No hay registros de gastos.</Typography>
         ) : (

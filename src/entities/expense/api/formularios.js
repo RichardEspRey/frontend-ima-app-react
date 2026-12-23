@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { CONSULTA_DE_EDITOR, post } from "../../../shared/api"
+import { CONSULTA_DE_EDITOR, esRechazoDeApi, post } from "../../../shared/api"
 import { CAMPO_RESPUESTA, descriptorDe } from "../model/tipos"
 
 /**
@@ -56,6 +56,9 @@ export async function obtenerResumen({ tipo, signal }) {
 /**
  * Los registros de un viaje.
  *
+ * Para un viaje sin registros la API responde `status: 'error'`, igual que si algo
+ * hubiera fallado. Aquí eso es una lista vacía; los fallos de red o de servidor sí se lanzan.
+ *
  * @endpoint POST formularios.php · op=get_registers_gasto | get_registers_diesel
  * @param {object} parametros Datos de la consulta.
  * @param {string} parametros.tipo Un valor de `TIPO_REGISTRO`.
@@ -66,8 +69,13 @@ export async function obtenerResumen({ tipo, signal }) {
  */
 export async function obtenerRegistros({ tipo, tripId, signal }) {
   const { endpoint, ops } = descriptorDe(tipo)
-  const cuerpo = await post(endpoint, ops.registros, { trip_id: tripId }, { signal })
-  return listaDe(cuerpo, CAMPO_RESPUESTA.LISTA)
+  try {
+    const cuerpo = await post(endpoint, ops.registros, { trip_id: tripId }, { signal })
+    return listaDe(cuerpo, CAMPO_RESPUESTA.LISTA)
+  } catch (error) {
+    if (esRechazoDeApi(error)) return []
+    throw error
+  }
 }
 
 /**
@@ -111,7 +119,7 @@ export async function obtenerRegistro({ tipo, id, tripId, signal }) {
  */
 export async function obtenerTickets({ tipo, id, tripId, signal }) {
   const { endpoint } = descriptorDe(tipo)
-  const cuerpo = await post(endpoint, "getTickets", { id, trip_id: tripId, tipo }, { signal })
+  const cuerpo = await post(endpoint, "getTickets", { id, trip_id: tripId, opcion: tipo }, { signal })
   return listaDe(cuerpo, CAMPO_RESPUESTA.TICKETS)
 }
 
