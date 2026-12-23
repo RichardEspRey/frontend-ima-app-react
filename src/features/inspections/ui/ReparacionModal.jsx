@@ -37,6 +37,7 @@ import { COLOR } from '../../../shared/ui/tokens';
 import { notify } from '../../../shared/ui';
 import { avisarFallo } from '../../../shared/ui'
 import { mensajeDeError } from '../../../shared/api'
+import { useGuardadoUnico } from '../../../shared/lib/candado';
 import { buscarViajes, eliminarDocumento, guardarReparacion, obtenerCamiones } from '../../../entities/roadside-repair';
 
 /**
@@ -67,6 +68,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
     const [tripOptions, setTripOptions] = useState([]);
     const [loadingTrips, setLoadingTrips] = useState(false);
+    const { guardando, conCandado } = useGuardadoUnico();
     const [editingTrip, setEditingTrip] = useState(false);
 
     useEffect(() => {
@@ -179,7 +181,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
     const inputProps = { size: "small", InputProps: { sx: INPUT_SX } };
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth scroll="paper" PaperProps={{ sx: DIALOG_PAPER_SX }}>
+        <Dialog open={open} onClose={guardando ? undefined : onClose} maxWidth="lg" fullWidth scroll="paper" PaperProps={{ sx: DIALOG_PAPER_SX }}>
             <DialogTitle sx={DIALOG_TITLE_SX}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1.5 }}>
                     <Box>
@@ -441,9 +443,9 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             </DialogContent>
             
             <DialogActions sx={DIALOG_ACTIONS_SX}>
-                <Button variant="outlined" onClick={onClose} sx={GHOST_BTN_SX}>Cancelar</Button>
-                <Button onClick={handleSubmit} variant="contained" sx={DARK_BTN_SX}>
-                    Guardar registro
+                <Button variant="outlined" onClick={onClose} disabled={guardando} sx={GHOST_BTN_SX}>Cancelar</Button>
+                <Button onClick={() => conCandado(handleSubmit)} disabled={guardando} variant="contained" sx={DARK_BTN_SX}>
+                    {guardando ? 'Guardando…' : 'Guardar registro'}
                 </Button>
             </DialogActions>
         </Dialog>

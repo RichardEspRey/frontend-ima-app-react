@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { post } from "../../../shared/api"
+import { CONSULTA_DE_EDITOR, post } from "../../../shared/api"
 import { CAMPO_RESPUESTA, descriptorDe } from "../model/tipos"
 
 /**
@@ -303,6 +303,7 @@ export function useRegistro(tipo, id, tripId) {
     queryKey: llaveRegistro(tipo, id),
     enabled: Boolean(id),
     queryFn: ({ signal }) => obtenerRegistro({ tipo, id, tripId, signal }),
+    ...CONSULTA_DE_EDITOR,
   })
 }
 

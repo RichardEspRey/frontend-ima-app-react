@@ -49,8 +49,9 @@ Quedaron paginadas `InspeccionFinalPage`, `TablaInspecciones` y `TablaReparacion
 otras dos de la lista —`InspeccionesPage` y `ReparacionesRutaPage`— resultaron ser solo
 contenedores que montan esas tablas, así que eran tres sitios y no cinco.
 
-**Pendiente menor:** las once pantallas que ya paginaban siguen con su copia a mano. No
-están rotas, así que se migran a `usePaginacion` según se toque cada una.
+**2026-12-23:** Finanzas, Pago a Operadores, Margen, Órdenes, Inventario e Historial de
+afinaciones pasaron a `usePaginacion`; podían quedarse en una página sin filas. Siguen con
+su copia, ya acotada, `ResumenPorViaje`, `TablaUnidades` y `ExpenseManagerPage`.
 
 ---
 
@@ -219,7 +220,7 @@ permisos efectivos. Si alguien gana entradas que no debía ver, el problema est�
 | 39 archivos de más de 250 líneas | Encabeza `EditarGastoGeneralPage` (724) | Extraer el controlador a la feature; ninguno pasa de 1 000 |
 | 99 colores escritos a mano | Casi todos paletas categóricas de mapas y gráficas | Revisar los que no sean categóricos; los categóricos se quedan |
 | Features sin `index.js` | `access-manager`, `documentos`, `inspections`, `service-order` | Crear el índice y que las páginas importen de él |
-| Sin `React.lazy` por ruta | `navigation/AppRouter.jsx` importa las 48 páginas | Cargar por ruta; mejora el arranque, no la corrección |
+| `ResumenViajePage`, `IftaPage` y `TicketPagoPage` cargan jsPDF al abrirse | Los tres importan la librería arriba | Pedirla al imprimir: 390 KB menos en esas pantallas |
 
 ---
 
@@ -266,6 +267,27 @@ es lo de abajo.
 - Toca el login, todos los PHP y la app móvil, que consume la misma API.
 - No existe ninguna infraestructura de sesión en la base (ver «Bloqueantes» en
   `00-ESTADO.md` y `03-AUTH-ROLES.md`).
+
+---
+
+## 10 · Revisión del 2026-12-23
+
+Hecho: carga por pantalla (3.0 MB → 1.2 MB al abrir), fechas sin hora un día antes,
+documentos que vencen hoy, sesión que podía abrir en blanco, caché compartida entre
+personas, tiempo límite en la descarga, guardados dobles (ticket de pago, reparación en
+ruta, documentos), filtros de viajes que consultaban por letra y editores que abrían con
+datos viejos.
+
+Reglas que quedan:
+
+- La consulta que llena un formulario usa `CONSULTA_DE_EDITOR` (`shared/api`).
+- Un guardado que no pasa por un botón con `isPending` usa `useGuardadoUnico`.
+- Un filtro de texto que consulta al servidor usa `useValorRetrasado`.
+- Una fecha de la API se lee con `leerFecha`, nunca con `new Date("AAAA-MM-DD")`.
+
+Sin resolver, porque piden una decisión o tocan el servidor: 23 de 27 operadores no reciben
+el aviso de pago (no tienen `push_token`) y la app no lo dice; dos personas que editan el
+mismo viaje **a la vez** todavía se pisan (hace falta que el servidor compare versiones).
 
 ---
 

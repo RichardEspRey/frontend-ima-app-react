@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ENDPOINTS, post } from "../../../shared/api"
+import { CONSULTA_DE_EDITOR, ENDPOINTS, post } from "../../../shared/api"
 import { archivosNuevos, etapaParaGuardar, etapasEliminadas } from "../model/edicion"
 
 /**
@@ -111,6 +111,7 @@ export function useViajeUpcoming(tripId) {
     queryKey: llaveViajeUpcoming(tripId),
     enabled: Boolean(tripId),
     queryFn: ({ signal }) => obtenerViajePorId({ tripId, signal }),
+    ...CONSULTA_DE_EDITOR,
   })
 }
 

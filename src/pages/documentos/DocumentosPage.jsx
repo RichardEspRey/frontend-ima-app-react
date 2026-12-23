@@ -24,6 +24,7 @@ import { notify, EstadoError, aTextoFecha } from '../../shared/ui';
 import DocumentCard from '../../features/documentos/ui/DocumentCard';
 import ConfigRequirementModal from '../../features/documentos/ui/ConfigRequirementModal';
 import EditValueModal from '../../features/documentos/ui/EditValueModal';
+import { useGuardadoUnico } from '../../shared/lib/candado';
 import {
   ESTADO_DOCUMENTO,
   REGION,
@@ -63,6 +64,7 @@ const DocumentosPage = () => {
   const guardar = useGuardarDocumento();
   const crear = useCrearRequisito();
   const eliminar = useEliminarRequisito();
+  const { guardando, conCandado } = useGuardadoUnico();
 
   const [openConfigModal, setOpenConfigModal] = useState(false);
   const [newField, setNewField] = useState({ label: '', region: 'USA', tipo: 'file', tiene_vencimiento: true });
@@ -209,13 +211,13 @@ const DocumentosPage = () => {
 
       <ConfigRequirementModal 
           open={openConfigModal} onClose={() => setOpenConfigModal(false)}
-          newField={newField} setNewField={setNewField} onSave={handleCreateNewField}
+          newField={newField} setNewField={setNewField} onSave={() => conCandado(handleCreateNewField)} guardando={guardando}
       />
 
       <EditValueModal 
           open={openEditModal} onClose={() => setOpenEditModal(false)}
           editItem={editItem} editData={editData} setEditData={setEditData}
-          onSave={handleSaveValue} onDelete={() => { setOpenEditModal(false); handleDeleteField(editItem?.key_name, editItem?.label); }}
+          onSave={() => conCandado(handleSaveValue)} guardando={guardando} onDelete={() => { setOpenEditModal(false); handleDeleteField(editItem?.key_name, editItem?.label); }}
       />
     </Box>
   );

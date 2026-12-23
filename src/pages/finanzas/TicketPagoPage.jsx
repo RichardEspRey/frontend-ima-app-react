@@ -15,6 +15,7 @@ import GastosModal from "../../features/ticket-pago/ui/GastosModal";
 import { TIPO_REGISTRO, obtenerRegistros } from "../../entities/expense";
 import { autorizarTicketPago, obtenerTicketPago } from "../../entities/finance";
 import { mensajeDeError } from "../../shared/api";
+import { useGuardadoUnico } from "../../shared/lib/candado";
 import { COLOR } from "../../shared/ui/tokens";
 import { EstadoError, avisarFallo, notify } from "../../shared/ui";
 
@@ -38,6 +39,7 @@ const TicketPagoPage = () => {
   const [ajustes, setAjustes] = useState({});
   const [openGastosModal, setOpenGastosModal] = useState(false);
   const [customRate, setCustomRate] = useState(0);
+  const { guardando, conCandado } = useGuardadoUnico();
 
   const [comentarios, setComentarios] = useState("");
   const [comentariosOperador, setComentariosOperador] = useState("");
@@ -116,7 +118,7 @@ const TicketPagoPage = () => {
   }, 0).toFixed(2));
 
   const totalAvances = Number((Number(avances.a1 || 0) + Number(avances.a2 || 0) + Number(avances.a3 || 0)).toFixed(2));
-  const totalPagar = Number((Number(customRate) * totalMillasAjustadas).toFixed(2)) - totalAvances + Number(gastos || 0);
+  const totalPagar = Number((Number((Number(customRate) * totalMillasAjustadas).toFixed(2)) - totalAvances + Number(gastos || 0)).toFixed(2));
 
   const AutorizarPago = async () => {
     notify.confirmar({
@@ -132,8 +134,9 @@ const TicketPagoPage = () => {
         },
         confirmar: 'Guardar y autorizar',
         peligroso: false,
-    }).then(async (confirmado) => {
-        if(confirmado) {
+    }).then((confirmado) => {
+        if (!confirmado) return undefined;
+        return conCandado(async () => {
             try {
                 await autorizarTicketPago({
                   trip_id,
@@ -151,7 +154,7 @@ const TicketPagoPage = () => {
                 notify.exito("Pago autorizado");
                 navigate(`/paymentDrivers`);
               } catch (err) { notify.error(mensajeDeError(err, "No se pudo autorizar el pago.")); }
-        }
+        });
     });
   };
 
@@ -292,7 +295,8 @@ const TicketPagoPage = () => {
       <TicketHeader 
         onBack={() => navigate(`/paymentDrivers`)} 
         onPrint={handlePrint} 
-        onAuthorize={AutorizarPago} 
+        onAuthorize={AutorizarPago}
+        autorizando={guardando}
       />
 
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>

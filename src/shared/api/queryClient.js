@@ -81,3 +81,21 @@ export function crearQueryClient({ alFallar } = {}) {
  * @type {number}
  */
 export const FRESCURA_CATALOGO_MS = 30 * 60 * 1000
+
+/**
+ * Ajustes para la consulta que llena un formulario de edición.
+ *
+ * Siempre se pide al abrir y no se repite sola mientras se edita. Con la caché normal
+ * el formulario podía abrirse con una copia de hace minutos —y guardar encima de lo
+ * que otra persona acababa de cambiar— o recargarse al volver la conexión y perder lo
+ * escrito.
+ *
+ * @readonly
+ * @type {object}
+ */
+export const CONSULTA_DE_EDITOR = Object.freeze({
+  gcTime: 0,
+  staleTime: Infinity,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+})

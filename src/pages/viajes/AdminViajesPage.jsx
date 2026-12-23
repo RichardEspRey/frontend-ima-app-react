@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { PackageIcon } from "@phosphor-icons/react/dist/csr/Package"
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus"
 import { Alert } from "../../shared/ui/piezas"
+import { useValorRetrasado } from "../../shared/lib/useValorRetrasado"
 import { useNavigate } from "react-router-dom"
 
 import { ModalCajaExterna, useCrearCajaExterna } from "../../entities/trailer"
@@ -153,9 +154,10 @@ export default function AdminViajesPage() {
   const [cargandoRuta, setCargandoRuta] = useState(false)
   const [errorRuta, setErrorRuta] = useState("")
 
+  const filtrosPedidos = useValorRetrasado(filtros)
   const consulta = useMemo(
-    () => ({ pestana, pagina, porPagina, filtros, usuario }),
-    [pestana, pagina, porPagina, filtros, usuario],
+    () => ({ pestana, pagina, porPagina, filtros: filtrosPedidos, usuario }),
+    [pestana, pagina, porPagina, filtrosPedidos, usuario],
   )
 
   const { data, isFetching, error, refetch } = useViajes(consulta, { habilitada: !enProgramacion })

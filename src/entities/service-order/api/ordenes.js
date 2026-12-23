@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ENDPOINTS, post, postExito, postLista } from "../../../shared/api"
+import { CONSULTA_DE_EDITOR, ENDPOINTS, post, postExito, postLista } from "../../../shared/api"
 import { TIMEOUT_ENVIO_MS } from "../../../shared/config/env"
 import { LLAVE_MANTENIMIENTO } from "../../maintenance-point"
 import { esquemaOrdenCompleta, normalizarOrdenes } from "../model/orden"
@@ -164,8 +164,7 @@ export function useOrden(ordenId) {
     queryKey: [...LLAVE_ORDENES, String(ordenId)],
     queryFn: ({ signal }) => obtenerOrden({ ordenId, signal }),
     enabled: Boolean(ordenId),
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
+    ...CONSULTA_DE_EDITOR,
   })
 }
 

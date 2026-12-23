@@ -36,10 +36,11 @@ import { CampoFecha } from '../../../shared/ui';
  * @param {object} props.editData Los valores en el formulario.
  * @param {Function} props.setEditData Recibe los valores con el cambio aplicado.
  * @param {Function} props.onSave Guarda el valor.
+ * @param {boolean} [props.guardando] Si el guardado está en curso.
  * @param {Function} props.onDelete Borra el documento.
  * @returns {object} El modal renderizado.
  */
-const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave, onDelete }) => {
+const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave, onDelete, guardando = false }) => {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3, p: 1 } }}>
             <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -86,7 +87,7 @@ const EditValueModal = ({ open, onClose, editItem, editData, setEditData, onSave
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
                 <Button onClick={onClose} sx={{ color: COLOR.APAGADO, fontWeight: 600 }}>Cancelar</Button>
-                <Button variant="contained" disableElevation onClick={onSave} sx={{ bgcolor: COLOR.INFO_SOLIDO, borderRadius: 2, px: 4 }}>Guardar</Button>
+                <Button variant="contained" disableElevation onClick={onSave} disabled={guardando} sx={{ bgcolor: COLOR.INFO_SOLIDO, borderRadius: 2, px: 4 }}>{guardando ? 'Guardando…' : 'Guardar'}</Button>
             </DialogActions>
         </Dialog>
     );

@@ -12,9 +12,10 @@ import {
  * @param {Function} props.onBack Regresa a pagos.
  * @param {Function} props.onPrint Genera el PDF.
  * @param {Function} props.onAuthorize Autoriza el pago.
+ * @param {boolean} [props.autorizando] Si la autorización está en curso.
  * @returns {object} El componente renderizado.
  */
-const TicketHeader = ({ onBack, onPrint, onAuthorize }) => {
+const TicketHeader = ({ onBack, onPrint, onAuthorize, autorizando = false }) => {
   return (
     <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
       <Button startIcon={<ArrowBackIcon />} onClick={onBack} sx={{ color: 'text.secondary' }}>
@@ -24,8 +25,8 @@ const TicketHeader = ({ onBack, onPrint, onAuthorize }) => {
           <Button variant="outlined" startIcon={<PrintIcon />} onClick={onPrint}>
               Imprimir PDF
           </Button>
-          <Button variant="contained" color="success" startIcon={<CheckCircleIcon />} onClick={onAuthorize}>
-              Autorizar pago
+          <Button variant="contained" color="success" startIcon={<CheckCircleIcon />} onClick={onAuthorize} disabled={autorizando}>
+              {autorizando ? 'Autorizando…' : 'Autorizar pago'}
           </Button>
       </Stack>
     </Stack>

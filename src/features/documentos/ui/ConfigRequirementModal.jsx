@@ -25,9 +25,10 @@ import { COLOR } from '../../../shared/ui/tokens';
  * @param {object} props.newField El requisito que se está creando.
  * @param {Function} props.setNewField Recibe el requisito con el cambio aplicado.
  * @param {Function} props.onSave Da de alta el requisito.
+ * @param {boolean} [props.guardando] Si el alta está en curso.
  * @returns {object} El modal renderizado.
  */
-const ConfigRequirementModal = ({ open, onClose, newField, setNewField, onSave }) => {
+const ConfigRequirementModal = ({ open, onClose, newField, setNewField, onSave, guardando = false }) => {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3, p: 1 } }}>
             <DialogTitle sx={{ fontWeight: 650, color: COLOR.TINTA, pb: 1 }}>Agregar requisito</DialogTitle>
@@ -58,7 +59,7 @@ const ConfigRequirementModal = ({ open, onClose, newField, setNewField, onSave }
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
                 <Button onClick={onClose} sx={{ color: COLOR.APAGADO, fontWeight: 600 }}>Cancelar</Button>
-                <Button variant="contained" disableElevation onClick={onSave} sx={{ bgcolor: COLOR.ACCION, borderRadius: 2, px: 3 }}>Crear requisito</Button>
+                <Button variant="contained" disableElevation onClick={onSave} disabled={guardando} sx={{ bgcolor: COLOR.ACCION, borderRadius: 2, px: 3 }}>{guardando ? 'Guardando…' : 'Crear requisito'}</Button>
             </DialogActions>
         </Dialog>
     );

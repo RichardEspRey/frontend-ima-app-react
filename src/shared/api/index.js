@@ -3,6 +3,6 @@ export { ApiError, CAUSA_ERROR, mensajeDeError, esCancelacion, esRechazoDeApi } 
 export { instalarVigilancia, escucharConexion, sinConexion } from "./conexion"
 export { ENDPOINTS } from "./endpoints"
 export { idPhp, numeroPhp, booleanoPhp, nullable, fechaDia } from "./zodPhp"
-export { crearQueryClient, debeReintentar, FRESCURA_CATALOGO_MS } from "./queryClient"
+export { crearQueryClient, debeReintentar, CONSULTA_DE_EDITOR, FRESCURA_CATALOGO_MS } from "./queryClient"
 export { useActualizarPantalla } from "./actualizar"
 export { conIdentidad, instalarIdentidad } from "./identidad"
