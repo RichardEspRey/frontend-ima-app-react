@@ -17,6 +17,7 @@ export {
   etiquetaNivel,
   ejesParaRadar,
   encuestaParaPendiente,
+  operadoresParaFiltro,
 } from "./model/encuestas"
 
 export {

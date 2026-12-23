@@ -243,3 +243,22 @@ export function encuestaParaPendiente(catalogo = [], pendiente) {
     sujetos: [{ id: pendiente.sujeto_id, nombre: pendiente.sujeto }],
   }
 }
+
+/**
+ * Opciones del filtro de operador: primero los activos y al final las bajas.
+ *
+ * Sale de la lista de conductores y no de las calificaciones, porque estas solo
+ * traen a quien ya tiene un viaje con ambas encuestas contestadas.
+ *
+ * @param {Array.<object>} conductores Los conductores de `drivers_v2.php` · getInitData.
+ * @returns {Array.<{sujeto_id: number, sujeto: string, baja: boolean}>} Las opciones ordenadas.
+ */
+export function operadoresParaFiltro(conductores = []) {
+  return conductores
+    .map((c) => {
+      const nombre = String(c.nombre ?? "").trim() || `#${c.driver_id}`
+      const baja = (c.estado || "Activo") === "Baja"
+      return { sujeto_id: Number(c.driver_id), sujeto: baja ? `${nombre} (baja)` : nombre, baja }
+    })
+    .sort((a, b) => Number(a.baja) - Number(b.baja) || a.sujeto.localeCompare(b.sujeto, "es"))
+}

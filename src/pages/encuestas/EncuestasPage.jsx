@@ -28,12 +28,14 @@ import {
   encuestaParaPendiente,
   fechaUtcLocal,
   generaPendientes,
+  operadoresParaFiltro,
   useCalificaciones,
   useCatalogoEncuestas,
   useDetalleEncuesta,
   usePendientesEncuestas,
   useRespondidasEncuestas,
 } from "../../entities/survey"
+import { TIPO_UNIDAD, useUnidades } from "../../entities/unit"
 import { DialogoCalificacion, EncuestaDialog } from "../../features/surveys"
 import { formatoCalificacion } from "../../shared/lib/calificacion"
 import {
@@ -261,7 +263,9 @@ function FilaRespondida({ fila }) {
   )
 }
 
-function Respondidas({ catalogo, operadores }) {
+function Respondidas({ catalogo }) {
+  const conductores = useUnidades(TIPO_UNIDAD.CONDUCTOR)
+  const operadores = useMemo(() => operadoresParaFiltro(conductores.data?.unidades), [conductores.data])
   const [filtroEncuesta, setFiltroEncuesta] = useState(null)
   const [filtroOperador, setFiltroOperador] = useState(null)
   const [pagina, setPagina] = useState(0)
@@ -303,10 +307,12 @@ function Respondidas({ catalogo, operadores }) {
             setFiltroOperador(v)
             setPagina(0)
           }}
-          renderInput={(params) => <TextField {...params} label="Operador" />}
+          renderInput={(params) => <TextField {...params} label="Operador" placeholder="Todos" />}
           sx={{ width: 280 }}
         />
       </Stack>
+
+      {conductores.error && <EstadoError error={conductores.error} onReintentar={conductores.refetch} />}
 
       <TableContainer fijarUltima sx={CONTENEDOR_SX}>
         <Table size="small">
@@ -444,7 +450,7 @@ export default function EncuestasPage() {
 
       {pestana === PESTANA.PENDIENTES && <Pendientes catalogo={catalogo.data ?? []} />}
       {pestana === PESTANA.RESPONDIDAS && (
-        <Respondidas catalogo={catalogo.data ?? []} operadores={calificaciones.data ?? []} />
+        <Respondidas catalogo={catalogo.data ?? []} />
       )}
       {pestana === PESTANA.OPERADORES && (
         <Operadores operadores={calificaciones.data ?? []} cargando={calificaciones.isLoading} />
