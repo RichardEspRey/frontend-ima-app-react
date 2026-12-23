@@ -35,6 +35,7 @@ import {
   obtenerViajesSinDiesel,
   recortarAvisos,
   resumenSemanalDeDocumentos,
+  useAvisosDelServidor,
   useMisCategorias,
 } from "../../../entities/notification"
 import { LLAVE_SAFETY, obtenerViajesSafety } from "../../../entities/safety"
@@ -226,7 +227,10 @@ function useCorteDiario() {
 }
 
 /**
- * Los avisos que se calculan en el front con datos que la API ya devuelve.
+ * Los avisos de la campana, por fuente.
+ *
+ * Los calcula el servidor (`getMisAvisos`). La fuente que no tenga al día se calcula aquí
+ * con datos que la API ya devuelve, con las mismas reglas y los mismos identificadores.
  *
  * Son seis fuentes y trece avisos; cada aviso tiene su lista de personas en
  * Notificaciones manager (`Notifications.php`), y una fuente solo se consulta si la
@@ -259,7 +263,12 @@ export function useAvisosDerivados() {
   const conSesion = Boolean(idUsuario)
 
   const suscritoAInspecciones = useRecibeAvisoInspeccion(idUsuario)
-  const { data: delServidor, isError: sinListas } = useMisCategorias(idUsuario)
+  const servidor = useAvisosDelServidor(idUsuario)
+  const { data: consultadas, isError: sinListas } = useMisCategorias(
+    servidor.listo && !servidor.categorias ? idUsuario : undefined,
+  )
+  const delServidor = servidor.categorias ?? consultadas
+  const enServidor = servidor.fuentes
   const categorias = useMemo(
     () =>
       delServidor || !sinListas
@@ -283,20 +292,25 @@ export function useAvisosDerivados() {
   )
   const recibe = (...lista) => conSesion && lista.some((categoria) => categorias.has(categoria))
 
-  const veDiesel = recibe(CATEGORIA_AVISO.DIESEL_STATE, CATEGORIA_AVISO.DIESEL_FLEETONE)
-  const recibeInspecciones = recibe(CATEGORIA_AVISO.SIN_FALLAS, CATEGORIA_AVISO.SIN_INSPECCION)
-  const veProgramacion = recibe(CATEGORIA_AVISO.VIAJE_PROGRAMADO)
-  const veDespacho = recibe(CATEGORIA_AVISO.VIAJE_DESPACHO, CATEGORIA_AVISO.VIAJE_DOCUMENTOS)
-  const veComentarios = recibe(CATEGORIA_AVISO.VIAJE_COMENTARIO)
-  const veSinDiesel = recibe(CATEGORIA_AVISO.VIAJE_SIN_DIESEL)
-  const veSolicitudesGastos = recibe(CATEGORIA_AVISO.GASTO_ELIMINACION)
-  const veMisSolicitudesGastos = recibe(CATEGORIA_AVISO.GASTO_ELIMINACION_RESUELTA)
-  const veSafety = recibe(
+  const veDiesel = !enServidor.diesel && recibe(CATEGORIA_AVISO.DIESEL_STATE, CATEGORIA_AVISO.DIESEL_FLEETONE)
+  const recibeInspecciones = !enServidor.mantenimiento && recibe(CATEGORIA_AVISO.SIN_FALLAS, CATEGORIA_AVISO.SIN_INSPECCION)
+  const veProgramacion = !enServidor.programacion && recibe(CATEGORIA_AVISO.VIAJE_PROGRAMADO)
+  const veDespacho = !enServidor.despacho && recibe(CATEGORIA_AVISO.VIAJE_DESPACHO, CATEGORIA_AVISO.VIAJE_DOCUMENTOS)
+  const veComentarios = !enServidor.comentarios && recibe(CATEGORIA_AVISO.VIAJE_COMENTARIO)
+  const veSinDiesel = !enServidor["sin-diesel"] && recibe(CATEGORIA_AVISO.VIAJE_SIN_DIESEL)
+  const veSolicitudesGastos = !enServidor["solicitudes-gastos"] && recibe(CATEGORIA_AVISO.GASTO_ELIMINACION)
+  const veMisSolicitudesGastos = !enServidor["mis-solicitudes-gastos"] && recibe(CATEGORIA_AVISO.GASTO_ELIMINACION_RESUELTA)
+  const veSafety = !enServidor.safety && recibe(
     CATEGORIA_AVISO.SAFETY_LIBRO,
     CATEGORIA_AVISO.SAFETY_DIESEL,
     CATEGORIA_AVISO.SAFETY_PCMILLER,
   )
-  const veDocumentos = recibe(CATEGORIA_AVISO.DOC_POR_VENCER, CATEGORIA_AVISO.DOC_VENCIDO, CATEGORIA_AVISO.DOC_SEMANAL)
+  const veDocumentos = !enServidor.documentos && recibe(CATEGORIA_AVISO.DOC_POR_VENCER, CATEGORIA_AVISO.DOC_VENCIDO, CATEGORIA_AVISO.DOC_SEMANAL)
+
+  const documentosEnServidor = Boolean(enServidor.despacho)
+  useEffect(() => {
+    if (idUsuario && documentosEnServidor) guardar(llaveDocumentosVistos(idUsuario), null)
+  }, [idUsuario, documentosEnServidor])
 
   const corte = useCorteDiario()
   const diesel = useQuery({
@@ -463,13 +477,14 @@ export function useAvisosDerivados() {
         avisos: veMisSolicitudesGastos ? (misSolicitudesGastos.data ?? []) : [],
         cargados: veMisSolicitudesGastos && misSolicitudesGastos.isSuccess,
       },
-    ].map((fuente) => ({
+    ].map((fuente) => (enServidor[fuente.id] ? { id: fuente.id, avisos: enServidor[fuente.id], cargados: true } : fuente)).map((fuente) => ({
       ...fuente,
       avisos: fuente.avisos.filter((aviso) => categorias.has(aviso.categoria)),
     }))
     return { fuentes, avisos: fuentes.flatMap((fuente) => fuente.avisos) }
   }, [
     categorias,
+    enServidor,
     veDiesel,
     diesel.data,
     diesel.isSuccess,

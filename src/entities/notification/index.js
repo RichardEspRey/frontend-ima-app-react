@@ -50,6 +50,10 @@ export {
   recortarAvisos,
 } from "./model/avisos"
 
+export { MAXIMO_DE_ANUNCIOS, SIN_RESPUESTA, textosDeAnuncio } from "./model/avisosServidor"
+
+export { useAvisosDelServidor } from "./api/avisosServidor"
+
 export {
   LLAVE_AVISOS,
   INTERVALO_MIS_CATEGORIAS_MS,

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAvisosDeInspecciones, useRecibeAvisoInspeccion } from "../../../entities/maintenance-point"
-import { anunciosDeBL, llaveNotificaciones, sinAnunciar, useNotificacionesNuevas } from "../../../entities/notification"
+import { anunciosDeBL, llaveNotificaciones, sinAnunciar, textosDeAnuncio, useNotificacionesNuevas } from "../../../entities/notification"
 import { intervaloSegunVentana } from "../../../shared/lib/sondeo"
 import { notify } from "../../../shared/ui"
 import sonidoNotificacion from "../../../assets/sounds/update.mp3"
@@ -125,9 +125,7 @@ export function useAvisoDeNotificaciones(idUsuario) {
       const conocidos = derivadosConocidos.current.get(fuente.id)
       if (conocidos) {
         const nuevos = sinAnunciar(fuente.avisos, conocidos)
-        for (const uno of nuevos) {
-          notify.discreto([uno.titulo, uno.subtitulo].filter(Boolean).join(" · "), "info")
-        }
+        for (const texto of textosDeAnuncio(nuevos)) notify.discreto(texto, "info")
         hayNuevos = hayNuevos || nuevos.length > 0
       }
 

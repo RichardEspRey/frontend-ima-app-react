@@ -21,10 +21,11 @@ include_once 'conexion.php';
 // getViajesSinDiesel  · viajes de EE. UU. que pasaron a Almost Over sin cargas de diesel (2026-12-18)
 // getEstadoAvisos     · lo que una persona ya leyó y lo que quitó de la campana (2026-12-22)
 // read_guardar_avisos · guarda lo que leyó, quitó o regresó (2026-12-22)
+// getMisAvisos        · los avisos que le tocan a una persona, ya calculados (2026-12-23)
 //
 // Solo leen y escriben `notif_suscriptores` (SQL 010). No usan procedimientos ni
-// tocan las tablas de los BL. Los avisos en sí no se guardan en el servidor: los
-// arma la app con datos que ya existen.
+// tocan las tablas de los BL. Los avisos los deja en `avisos` la tarea programada
+// `avisos_generar.php` (SQL 040); si no corre, la app los arma como antes.
 
 $CATEGORIAS_DE_AVISO = [
     'diesel_state',
@@ -146,6 +147,13 @@ function cambiosDeEstado() {
     }
     return $cambios;
 }
+
+// ── Avisos calculados en el servidor (2026-12-23) ────────────────────────────
+// `al_dia` son las fuentes generadas hace poco: solo de esas usa la app lo que llega de
+// aquí, y las demás las calcula ella. Con `firma` igual a la anterior no se repite la lista.
+
+define('MINUTOS_AL_DIA', 20);
+define('MAXIMO_DE_MIS_AVISOS', 300);
 
 $option = $_REQUEST['op'];
 
@@ -397,6 +405,69 @@ switch ($option) {
             echo json_encode([
                 "status" => "error",
                 "message" => "Error al obtener los avisos del usuario: " . $e->getMessage()
+            ]);
+        }
+
+        exit();
+    break;
+
+    // Campana: los avisos vigentes de las categorías a las que está suscrita la persona.
+    case 'getMisAvisos':
+        header("Content-Type: application/json; charset=utf-8");
+
+        try {
+            $user_id = personaDeEstado();
+
+            $database = new Conexion();
+            $db = $database->getConnection();
+            $db->exec("SET NAMES utf8mb4");
+
+            $stmt = $db->prepare("SELECT categoria FROM notif_suscriptores WHERE user_id = ? ORDER BY categoria");
+            $stmt->execute([$user_id]);
+            $categorias = array_values(array_intersect($stmt->fetchAll(PDO::FETCH_COLUMN), $CATEGORIAS_DE_AVISO));
+
+            $stmt = $db->prepare("SELECT fuente FROM avisos_fuentes WHERE ok_en >= ? ORDER BY fuente");
+            $stmt->execute([gmdate('Y-m-d H:i:s', time() - MINUTOS_AL_DIA * 60)]);
+            $al_dia = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+            $avisos = [];
+            if ($categorias && $al_dia) {
+                $marcas = implode(',', array_fill(0, count($categorias), '?'));
+                $stmt = $db->prepare("
+                    SELECT clave, fuente, categoria, tipo, titulo, subtitulo, detalle, destino, fecha
+                      FROM avisos
+                     WHERE vigente = 1 AND categoria IN ($marcas)
+                       AND (solo_usuario IS NULL OR solo_usuario = ?)
+                       AND (excepto_usuario IS NULL OR excepto_usuario <> ?)
+                  ORDER BY fecha DESC, clave
+                     LIMIT " . MAXIMO_DE_MIS_AVISOS);
+                $stmt->execute(array_merge($categorias, [$user_id, $user_id]));
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $a) {
+                    if (!in_array($a['fuente'], $al_dia, true)) continue;
+                    $avisos[] = [
+                        'id'         => $a['clave'],
+                        'fuente'     => $a['fuente'],
+                        'categoria'  => $a['categoria'],
+                        'tipo'       => $a['tipo'],
+                        'titulo'     => $a['titulo'],
+                        'subtitulo'  => $a['subtitulo'],
+                        'detalle'    => $a['detalle'],
+                        'created_at' => $a['fecha'],
+                        'destino'    => json_decode((string)$a['destino'], true),
+                    ];
+                }
+            }
+
+            $datos = ['categorias' => $categorias, 'al_dia' => $al_dia, 'avisos' => $avisos];
+            $firma = md5(json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+            $respuesta = ($_POST['firma'] ?? '') === $firma
+                ? ["status" => "success", "firma" => $firma, "sin_cambios" => true]
+                : ["status" => "success", "firma" => $firma] + $datos;
+            echo json_encode($respuesta, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        } catch (Exception $e) {
+            echo json_encode([
+                "status" => "error",
+                "message" => "Error al obtener los avisos: " . $e->getMessage()
             ]);
         }
 
