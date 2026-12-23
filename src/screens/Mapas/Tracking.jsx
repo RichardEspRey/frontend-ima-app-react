@@ -510,7 +510,7 @@ export default function Tracking() {
                       sx={{ bgcolor: 'var(--surface)', borderRadius: 1 }}
                     />
                     {ping2SearchResults.length > 0 && (
-                      <Paper elevation={6} sx={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 20, maxHeight: 200, overflowY: 'auto', mt: 0.5, borderRadius: 1 }}>
+                      <Paper className="panel-suave" elevation={6} sx={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 20, maxHeight: 200, overflowY: 'auto', mt: 0.5, borderRadius: 1 }}>
                         {ping2SearchResults.map((result, i) => (
                           <Box
                             key={i}

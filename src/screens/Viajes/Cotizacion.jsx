@@ -177,6 +177,7 @@ function LocationAutocomplete({ label, placeholder, value, onChange, startIcon }
 
       {open && (
         <Paper
+          className="panel-suave"
           elevation={6}
           sx={{
             position: "absolute",

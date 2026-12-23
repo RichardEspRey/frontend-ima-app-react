@@ -1,5 +1,5 @@
 import React from 'react';
-import { createHashRouter, RouterProvider, Routes, Route, Navigate, useRouteError } from 'react-router-dom';
+import { createHashRouter, RouterProvider, Routes, Route, Navigate, useLocation, useRouteError } from 'react-router-dom';
 
 import { useAuthStore } from '../store/useAuthStore'; 
 
@@ -13,15 +13,19 @@ import * as Pantalla from './pantallas';
 
 const Rutas = () => {
   const user = useAuthStore((estado) => estado.user);
+  const { pathname } = useLocation();
+
+  if (!user) {
+    return (
+      <>
+        {pathname !== '/login' && <Navigate to="/login" replace />}
+        <LoginScreen />
+      </>
+    );
+  }
 
   return (
     <Routes>
-      {!user ? (
-        <>
-          <Route path="*" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<LoginScreen />} />
-        </>
-      ) : (
         <Route path="/" element={<DashboardLayout />}> 
           <Route index element={<Navigate to="/home" replace />} /> 
           <Route path="/home" element={<Welcome/>} />
@@ -89,7 +93,6 @@ const Rutas = () => {
           <Route path="/ima-manager" element={<Pantalla.ImaManager />} />
           <Route path="/inspecciones" element={<Pantalla.InspectionsAdmin />} />
         </Route>
-      )}
     </Routes>
   );
 };

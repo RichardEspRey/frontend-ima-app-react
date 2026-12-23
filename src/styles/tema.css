@@ -541,7 +541,8 @@
   animation: cerrar-panel 0.13s ease-in forwards;
 }
 
-[class^="css-"][class$="-menu"] {
+[class^="css-"][class$="-menu"],
+.react-datepicker-popper .react-datepicker {
   animation: aparecer-panel 0.2s var(--ease-salida);
 }
 

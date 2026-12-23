@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Dialog } from '@/components/ui/piezas';
+import { Collapse, Dialog } from '@/components/ui/piezas';
 import { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import { ArrowRightIcon } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { BellIcon } from '@phosphor-icons/react/dist/csr/Bell';
@@ -118,7 +118,7 @@ const SeccionAvisos = ({ grupo, abierta, onAlternar, abrir }) => {
         </span>
         <CaretDownIcon className={cn('size-3.5 shrink-0 text-fg-subtle transition-transform duration-200 ease-salida', abierta && 'rotate-180')} />
       </button>
-      {abierta && <ListaAvisos avisos={grupo.avisos} abrir={abrir} />}
+      <Collapse in={abierta} unmountOnExit><ListaAvisos avisos={grupo.avisos} abrir={abrir} /></Collapse>
     </li>
   );
 };

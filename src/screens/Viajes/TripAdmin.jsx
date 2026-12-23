@@ -3,7 +3,7 @@ import {
     Button as BotonMui, Paper, TextField, Box, Typography, CircularProgress, Alert,
     Grid, Stack, FormControl, InputLabel, Select, MenuItem, TablePagination,
     Dialog, DialogTitle, DialogContent, DialogActions, IconButton,
-    InputAdornment, Divider, ToggleButtonGroup, ToggleButton
+    InputAdornment, Divider, ToggleButtonGroup, ToggleButton, Collapse
 } from '@/components/ui/piezas';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -912,7 +912,7 @@ const TripAdmin = () => {
                         {activeFilterCount > 0 && <Button variant="discreto" onClick={() => limpiarFiltros()}>Limpiar filtros</Button>}
                     </div>
 
-                    {showFilters && (
+                    <Collapse in={showFilters} unmountOnExit>
                         <div id="filtros-viajes" className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-4 gap-y-3.5 rounded-lg border border-line bg-surface p-4 shadow-1">
                             {filtrosVisibles.map(({ campo, etiqueta, icono }) => campo === 'filterDirection' ? (
                                 <CampoOpciones
@@ -926,7 +926,7 @@ const TripAdmin = () => {
                                 />
                             ))}
                         </div>
-                    )}
+                    </Collapse>
 
                     {error && <CargaFallida que="los viajes" cargando={loading} onReintentar={fetchTrips} />}
 
