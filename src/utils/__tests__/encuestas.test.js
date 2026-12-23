@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   RESULTADO_ENCUESTA, encuestasQuePuedeResponder, resultadoSinDialogo, generaPendientes,
   elegirValor, valorElegido, cambiarComentario, comentarioDe, faltantes, armarEnvios,
-  formatoCalificacion, nivelCalificacion, fechaUtcLocal, indicePorSujeto, encuestaParaPendiente,
+  formatoCalificacion, nivelCalificacion, fechaUtcLocal, indicePorSujeto, encuestaParaPendiente, operadoresParaFiltro,
   etiquetaRadar, verticeRadar, radioDeValor, puntosRadar,
 } from '../encuestas';
 
@@ -128,5 +128,24 @@ describe('geometría del radar', () => {
     const puntos = puntosRadar([{ promedio: 5 }, { promedio: 5 }, { promedio: 5 }, { promedio: 5 }, { promedio: 5 }], 10, 0);
     expect(puntos).toHaveLength(5);
     puntos.forEach(p => expect(Math.hypot(p.x, p.y)).toBeCloseTo(10));
+  });
+});
+
+describe('operadores del filtro de respondidas', () => {
+  it('pone primero a los activos por nombre y marca las bajas al final', () => {
+    expect(operadoresParaFiltro([
+      { driver_id: '5', nombre: 'Ana', estado: 'Baja' },
+      { driver_id: '31', nombre: 'Cesar ', estado: 'Activo' },
+      { driver_id: 8, nombre: 'Alberto', estado: null },
+    ])).toEqual([
+      { sujeto_id: 8, sujeto: 'Alberto', baja: false },
+      { sujeto_id: 31, sujeto: 'Cesar', baja: false },
+      { sujeto_id: 5, sujeto: 'Ana (baja)', baja: true },
+    ]);
+  });
+
+  it('no falla sin lista ni sin nombre', () => {
+    expect(operadoresParaFiltro()).toEqual([]);
+    expect(operadoresParaFiltro([{ driver_id: 4 }])[0].sujeto).toBe('#4');
   });
 });
