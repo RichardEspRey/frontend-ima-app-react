@@ -6,7 +6,7 @@ import {
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon, Edit as EditIcon,
   DeleteOutline as DeleteOutlineIcon, DeleteSweepOutlined as DeleteSweepOutlinedIcon,
-  HourglassTop as HourglassTopIcon, History as HistoryIcon,
+  HourglassTop as HourglassTopIcon, History as HistoryIcon, Build as BuildIcon,
   InsertDriveFileOutlined as InsertDriveFileOutlinedIcon,
 } from './ui/iconos';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
@@ -30,7 +30,7 @@ const MICRO_LABEL_SX = {
   color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem',
 };
 
-const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado, puedeSolicitar = false, solicitudPendiente = false, onSolicitar, onHistorial }) => {
+const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado, puedeSolicitar = false, solicitudPendiente = false, onSolicitar, onHistorial, ordenes = [], onCrearOrden }) => {
   const [open, setOpen] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const { user } = useAuthStore();
@@ -54,7 +54,8 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
   const eliminarGasto = async () => {
     const confirmacion = await Swal.fire({
       title: `¿Eliminar el gasto #${gasto.id_gasto}?`,
-      html: 'El gasto dejará de aparecer en la lista y se revertirá el stock que haya sumado al inventario.',
+      html: 'El gasto dejará de aparecer en la lista y se revertirá el stock que haya sumado al inventario.'
+        + (ordenes.length > 0 ? `<br/>${ordenes.length === 1 ? 'La orden' : 'Las órdenes'} ${ordenes.map((id) => `#${id}`).join(', ')} no se ${ordenes.length === 1 ? 'elimina' : 'eliminan'}.` : ''),
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Eliminar',
@@ -93,6 +94,16 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
           {detalles.length > 1 && (
             <Typography variant="caption" color="var(--fg-subtle)">{detalles.length} conceptos</Typography>
           )}
+          {ordenes.map((idOrden) => (
+            <Chip
+              key={idOrden}
+              size="small"
+              clickable
+              label={`Orden #${idOrden}`}
+              onClick={() => navigate(`/editar-orden/${idOrden}`)}
+              sx={{ display: 'flex', width: 'fit-content', mt: 0.5, height: 20, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' }}
+            />
+          ))}
         </TableCell>
 
         <TableCell>
@@ -167,6 +178,14 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
               <EditIcon fontSize="small" />
             </IconButton>
           </Tooltip>
+
+          {onCrearOrden && (
+            <Tooltip title="Crear orden de servicio">
+              <IconButton size="small" onClick={() => onCrearOrden(gasto)} aria-label="Crear orden de servicio">
+                <BuildIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
 
           {onHistorial && (
             <Tooltip title="Historial">

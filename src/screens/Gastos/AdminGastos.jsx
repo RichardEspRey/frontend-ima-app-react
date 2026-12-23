@@ -33,6 +33,9 @@ import { SECTION_LABEL_SX, HEADER_ROW_SX, HEADER_CELL_SX, DARK_BTN_SX, money, mo
 import BotonActualizar from '../../components/BotonActualizar';
 import SolicitarEliminacionDialog from '../../components/Gastos/SolicitarEliminacionDialog';
 import SolicitudesEliminacion from '../../components/Gastos/SolicitudesEliminacion';
+import CrearOrdenDeGastoDialog from '../../components/Gastos/CrearOrdenDeGastoDialog';
+import { obtenerOrdenesDeGastos } from '../../services/mantenimiento';
+import { esGastoDeMantenimiento } from '../../utils/ordenDesdeGasto';
 import { obtenerIdsConSolicitud } from '../../services/solicitudesGastos';
 import { PESTANA_SOLICITUDES, puedeEliminarGastos } from '../../utils/solicitudesGastos';
 import { TABS_WRAPPER_SX, TAB_SX } from '../../styles/estilosTabla';
@@ -86,6 +89,8 @@ const AdminGastos = () => {
   const [idsConSolicitud, setIdsConSolicitud] = useState(() => new Set());
   const [gastoASolicitar, setGastoASolicitar] = useState(null);
   const [historialGasto, setHistorialGasto] = useState(null);
+  const [ligas, setLigas] = useState({ disponible: false, ordenes: new Map() });
+  const [gastoParaOrden, setGastoParaOrden] = useState(null);
   const veHistorial = userPermissions?.[PERMISO_HISTORIAL] === true;
 
   const cargarSolicitudes = async () => {
@@ -95,6 +100,8 @@ const AdminGastos = () => {
       setIdsConSolicitud(new Set());
     }
   };
+
+  const cargarLigas = async () => setLigas(await obtenerOrdenesDeGastos());
 
   useEffect(() => {
     if (location.state?.pestana === PESTANA_SOLICITUDES) setPestana(PESTANA_SOLICITUDES);
@@ -174,12 +181,13 @@ const AdminGastos = () => {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchGastos(); cargarSolicitudes(); }, []);
+  useEffect(() => { fetchGastos(); cargarSolicitudes(); cargarLigas(); }, []);
 
   const actualizarPantalla = async () => {
     await Promise.all([
       fetchGastos(),
       cargarSolicitudes(),
+      cargarLigas(),
       fetchMxnRate(),
       refetchTipos(),
       refetchCategorias(),
@@ -300,6 +308,7 @@ const AdminGastos = () => {
   const handleSuccess = () => {
       setIsModalOpen(false);
       fetchGastos();
+      cargarLigas();
   };
 
   return (
@@ -491,6 +500,8 @@ const AdminGastos = () => {
                   puedeSolicitar
                   solicitudPendiente={idsConSolicitud.has(String(g.id_gasto))}
                   onSolicitar={setGastoASolicitar}
+                  ordenes={ligas.ordenes.get(String(g.id_gasto))}
+                  onCrearOrden={ligas.disponible && esGastoDeMantenimiento(g) ? setGastoParaOrden : undefined}
                   onHistorial={veHistorial ? setHistorialGasto : undefined}
                 />
               ))
@@ -528,7 +539,17 @@ const AdminGastos = () => {
           open={isModalOpen} 
           onClose={() => setIsModalOpen(false)} 
           onSuccess={handleSuccess} 
+          puedeSeguirPendiente={ligas.disponible}
       />
+
+      {gastoParaOrden && (
+        <CrearOrdenDeGastoDialog
+          gasto={gastoParaOrden}
+          ordenes={ligas.ordenes.get(String(gastoParaOrden.id_gasto))}
+          onClose={() => setGastoParaOrden(null)}
+          onCreada={() => { setGastoParaOrden(null); cargarLigas(); }}
+        />
+      )}
 
     </Box>
   );

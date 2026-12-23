@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { conCache, crearCompletador } from '../utils/conCache';
+import { mapaDeOrdenes, serviciosDeOrden } from '../utils/ordenDesdeGasto';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -242,6 +243,27 @@ export const crearOrden = ({ unidadTipo, unidadId, fecha, tipoCambio, servicios,
         servicios: JSON.stringify(servicios),
         id_usuario: usuarioId,
     });
+
+export const crearOrdenDeGasto = ({ orden, conceptos, idGasto, usuarioId }) =>
+    pedirMtto('crearOrden', {
+        unidad_tipo: orden.unidadTipo,
+        unidad_id: orden.unidadId,
+        fecha: orden.fecha,
+        tipo_cambio: '',
+        servicios: JSON.stringify(serviciosDeOrden(orden, conceptos, idGasto)),
+        id_gasto_origen: idGasto,
+        clave_envio: orden.clave,
+        id_usuario: usuarioId,
+    });
+
+export const obtenerOrdenesDeGastos = async () => {
+    try {
+        const result = await pedirMtto('getOrdenesDeGastos');
+        return { disponible: Array.isArray(result.ligas), ordenes: mapaDeOrdenes(result.ligas) };
+    } catch {
+        return { disponible: false, ordenes: new Map() };
+    }
+};
 
 export const ligarGastos = (ligas) => pedirMtto('ligarGasto', { ligas: JSON.stringify(ligas) });
 
