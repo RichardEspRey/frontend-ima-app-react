@@ -258,7 +258,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                         </Button>
                     </Box>
 
-                    <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', width: { xs: '100%', md: 320 }, flexShrink: 0, position: { md: 'sticky' }, top: 16 }}>
+                    <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', width: { xs: '100%', md: 320 }, flexShrink: 0, position: { md: 'sticky' }, top: 0 }}>
                         <Typography variant="overline" sx={SECTION_LABEL_SX}>Detalle de orden</Typography>
 
                         <Stack spacing={1} sx={{ mt: 1.5, mb: 2 }}>

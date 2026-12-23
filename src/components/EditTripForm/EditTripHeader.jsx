@@ -1,52 +1,34 @@
-import { Box, Typography, Stack, Button, Paper } from '@/components/ui/piezas';
-import { ArrowBack as ArrowBackIcon } from '../ui/iconos';
+import { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft';
+import { FloppyDiskIcon } from '@phosphor-icons/react/dist/csr/FloppyDisk';
+import { Button } from '@/components/ui/button';
+import { StatusIndicator } from '../TripStatusIndicator';
 
 const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardando = false }) => {
+    const caja = formData.caja_no_caja || formData.caja_externa_no_caja;
+    const datos = [
+        formData.driver_nombre || 'Sin conductor asignado',
+        formData.truck_unidad && `Unidad ${formData.truck_unidad}`,
+        caja && `Caja ${caja}`,
+    ].filter(Boolean);
+
     return (
-        <Paper sx={{ p: 2, mb: 3, position: 'sticky', top: { xs: -20, lg: -24 }, zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid var(--line)', boxShadow: 'var(--sombra-2)' }}>
-            <Box>
-                <Typography variant="h5" component="h1" fontWeight={650}>Editar viaje #{formData.trip_number || tripId}</Typography>
-                
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
-                    <Typography variant="body1" fontWeight={600} color="primary.main">
-                        {formData.driver_nombre || 'Sin conductor asignado'}
-                    </Typography>
-                    
-                    {formData.truck_unidad && (
-                        <>
-                            <Typography variant="body2" color="text.disabled">•</Typography>
-                            <Typography variant="body1" fontWeight={500} color="text.secondary">
-                                Unidad {formData.truck_unidad}
-                            </Typography>
-                        </>
-                    )}
-
-                    {(formData.caja_no_caja || formData.caja_externa_no_caja) && (
-                        <>
-                            <Typography variant="body2" color="text.disabled">•</Typography>
-                            <Typography variant="body1" fontWeight={500} color="text.secondary">
-                                Caja {formData.caja_no_caja || formData.caja_externa_no_caja}
-                            </Typography>
-                        </>
-                    )}
-                </Stack>
-
-                <Typography variant="caption" color="textSecondary">Estado: {formData.status}</Typography>
-            </Box>
-            <Stack direction="row" spacing={2}>
-                <Button 
-                    variant="outlined"
-                    color="inherit"
-                    startIcon={<ArrowBackIcon />} 
-                    onClick={() => navigate(-1)}
-                >
-                    Cancelar
+        <header className="sticky -top-5 z-[100] -mx-4 -mt-5 mb-5 flex items-center justify-between gap-6 border-b border-line bg-surface px-4 py-3 lg:-top-6 lg:-mx-7 lg:-mt-6 lg:mb-6 lg:px-7">
+            <div className="min-w-0">
+                <div className="flex items-center gap-2.5">
+                    <h1 className="m-0 truncate text-lg leading-6 font-semibold text-fg">Viaje {formData.trip_number || tripId}</h1>
+                    {formData.status && <StatusIndicator status={formData.status} />}
+                </div>
+                <p className="m-0 mt-0.5 truncate text-[13px] leading-5 text-fg-muted">{datos.join(' · ')}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+                <Button variant="discreto" onClick={() => navigate(-1)}>
+                    <ArrowLeftIcon />Cancelar
                 </Button>
-                <Button variant="contained" onClick={handleSaveChanges} disabled={guardando || formData.status === 'Completed'}>
-                    {guardando ? 'Guardando…' : 'Guardar'}
+                <Button onClick={handleSaveChanges} disabled={guardando || formData.status === 'Completed'}>
+                    <FloppyDiskIcon />{guardando ? 'Guardando…' : 'Guardar'}
                 </Button>
-            </Stack>
-        </Paper>
+            </div>
+        </header>
     );
 };
 
