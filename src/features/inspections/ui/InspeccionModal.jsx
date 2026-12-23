@@ -228,7 +228,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 documentos: (prev.documentos || []).filter(d => String(d.id_doc) !== String(doc.id_doc))
             }));
             onDocumentsChanged?.();
-            notify.discreto('Documento eliminado');
+            notify.discreto('Documento eliminado', 'success');
         } catch (error) {
             notify.error(mensajeDeError(error, 'No se pudo conectar con el servidor.'));
         } finally {
@@ -260,7 +260,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
         try {
             await guardarInspeccion({ inspeccion: formData, reportes: finalReportesList, archivos: files });
-            notify.discreto('Cambios guardados');
+            notify.discreto('Cambios guardados', 'success');
             onSuccess();
         } catch (error) {
             notify.error(mensajeDeError(error));

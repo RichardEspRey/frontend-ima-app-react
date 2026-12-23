@@ -155,7 +155,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 documentos: (prev.documentos || []).filter(d => String(d.id_doc) !== String(doc.id_doc))
             }));
             onDocumentsChanged?.();
-            notify.discreto('Documento eliminado');
+            notify.discreto('Documento eliminado', 'success');
         } catch (err) {
             notify.error(mensajeDeError(err, 'No se pudo conectar con el servidor.'));
         } finally {

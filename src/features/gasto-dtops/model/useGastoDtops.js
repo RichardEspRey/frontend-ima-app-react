@@ -79,7 +79,7 @@ export function useGastoDtops({ archivo, viaje, onListo }) {
           clasificacion,
         }),
       )
-      notify.discreto(`Gasto del DTOPS registrado por ${moneda(monto)}`)
+      notify.discreto(`Gasto del DTOPS registrado por ${moneda(monto)}`, "success")
       onListo()
     } catch (error) {
       notify.error(error)
