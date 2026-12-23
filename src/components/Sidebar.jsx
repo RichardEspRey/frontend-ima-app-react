@@ -25,6 +25,8 @@ import logo from '../assets/images/logo_white.png';
 import { UpdateContext } from '../App';
 import { COLOR_INSPECCION, UNIDAD, obtenerInspeccionesPorAtender } from '../services/mantenimiento';
 import { menuPara, rutaDeMenu } from '../utils/menuPermitido';
+import { Collapse } from './ui/piezas';
+import { pintarOnda } from './ui/onda';
 import { useDesborde } from './ui/useDesborde';
 import { useAuthStore } from '../store/useAuthStore';
 import {
@@ -54,7 +56,7 @@ const iconMap = {
 const ADMIN_TYPES = new Set(["admin"]);
 
 const FOCO = 'focus-visible:ring-2 focus-visible:ring-sidebar-marca focus-visible:ring-inset';
-const FILA = `flex w-full items-center rounded-md text-sm font-medium transition-colors duration-150 ${FOCO}`;
+const FILA = `relative flex w-full items-center overflow-hidden rounded-md text-sm font-medium transition-colors duration-150 ${FOCO}`;
 
 const insigniasVisibles = (counts) =>
     (counts?.insignias ?? [
@@ -146,9 +148,14 @@ const Sidebar = () => {
     setActualCerrada(false);
   }, [currentPath]);
 
+  const mostrarActual = useCallback(() => {
+    const actual = lista.current?.querySelector('[aria-current="page"]');
+    if (actual && !actual.closest('[inert]')) actual.scrollIntoView?.({ block: 'nearest' });
+  }, [lista]);
+
   useEffect(() => {
-    lista.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
-  }, [rutaActual, seccionActual, seccionAbierta, isVisuallyExpanded]);
+    mostrarActual();
+  }, [mostrarActual, rutaActual, seccionActual, seccionAbierta, isVisuallyExpanded]);
 
   const fetchdocs = useCallback(async () => {
     try {
@@ -222,6 +229,7 @@ const Sidebar = () => {
   return (
     <div className="relative h-screen shrink-0 transition-[width] duration-200 ease-salida" style={{ width: railWidth }}>
       <aside
+        onPointerDown={pintarOnda}
         onMouseEnter={() => !isPinnedExpanded && setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         className={cn(
@@ -293,31 +301,37 @@ const Sidebar = () => {
                 <li key={item.name}>
                   {isVisuallyExpanded ? boton : <Tooltip texto={item.name} lado="right">{boton}</Tooltip>}
 
-                  {hasSubs && isVisuallyExpanded && isOpen && (
-                    <ul className="mt-0.5 mb-1.5 ml-[19px] flex list-none flex-col gap-px border-l border-sidebar-line pl-3">
-                      {item.subItems.map((subItem) => {
-                        const isSubActive = rutaActual === subItem.route;
-                        return (
-                          <li key={subItem.name}>
-                            <button
-                              type="button"
-                              data-slot="menu-lateral"
-                              onClick={() => subItem.route && navigate(subItem.route)}
-                              aria-current={isSubActive ? 'page' : undefined}
-                              className={cn(
-                                FILA, 'h-8 gap-2 px-2.5 text-left',
-                                isSubActive
-                                  ? 'bg-sidebar-3 text-sidebar-fg-fuerte'
-                                  : 'hover:bg-sidebar-2 hover:text-sidebar-fg-fuerte'
-                              )}
-                            >
-                              <span className="truncate">{subItem.name}</span>
-                              <Insignias counts={subnotificaciones[subItem.name]} />
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                  {hasSubs && isVisuallyExpanded && (
+                    <Collapse
+                      in={isOpen}
+                      onTransitionEnd={(e) => { if (isOpen && contieneActual && e.target === e.currentTarget) mostrarActual(); }}
+                      className="duration-[240ms]! ease-[cubic-bezier(0.4,0,0.2,1)]! [&>*]:overflow-clip!"
+                    >
+                      <ul className="mt-0.5 mb-1.5 ml-[19px] flex list-none flex-col gap-px border-l border-sidebar-line pl-3">
+                        {item.subItems.map((subItem) => {
+                          const isSubActive = rutaActual === subItem.route;
+                          return (
+                            <li key={subItem.name}>
+                              <button
+                                type="button"
+                                data-slot="menu-lateral"
+                                onClick={() => subItem.route && navigate(subItem.route)}
+                                aria-current={isSubActive ? 'page' : undefined}
+                                className={cn(
+                                  FILA, 'h-8 gap-2 px-2.5 text-left',
+                                  isSubActive
+                                    ? 'bg-sidebar-3 text-sidebar-fg-fuerte'
+                                    : 'hover:bg-sidebar-2 hover:text-sidebar-fg-fuerte'
+                                )}
+                              >
+                                <span className="truncate">{subItem.name}</span>
+                                <Insignias counts={subnotificaciones[subItem.name]} />
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </Collapse>
                   )}
                 </li>
               );
