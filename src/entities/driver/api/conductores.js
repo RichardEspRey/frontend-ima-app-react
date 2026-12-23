@@ -27,12 +27,15 @@ export function obtenerConductoresActivos(opciones = {}) {
  * todas las pantallas que lo pidan, así que varias a la vez hacen una sola
  * petición en lugar de una cada una.
  *
+ * @param {object} [opciones] Ajustes de la consulta.
+ * @param {boolean} [opciones.enabled] Si se consulta.
  * @returns {object} El resultado de `useQuery`: `{data, isLoading, isError, error}`.
  */
-export function useConductoresActivos() {
+export function useConductoresActivos({ enabled = true } = {}) {
   return useQuery({
     queryKey: ["conductores-activos"],
     queryFn: ({ signal }) => obtenerConductoresActivos({ signal }),
+    enabled,
     staleTime: FRESCURA_CATALOGO_MS,
   })
 }

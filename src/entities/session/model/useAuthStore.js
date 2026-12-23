@@ -5,6 +5,19 @@ import { notify } from "../../../shared/ui";
 import { obtenerPermisosDeSesion } from "../api/permisos";
 
 /**
+ * Si dos mapas de permisos dicen lo mismo. Se piden cada 15 segundos; sin esta comparación
+ * cada respuesta idéntica volvía a pintar la app.
+ *
+ * @param {object} a Los permisos guardados.
+ * @param {object} b Los que llegaron.
+ * @returns {boolean} Si no cambió nada.
+ */
+const mismosPermisos = (a, b) => {
+  const claves = Object.keys(b ?? {});
+  return claves.length === Object.keys(a ?? {}).length && claves.every((clave) => a[clave] === b[clave]);
+};
+
+/**
  * La sesión: quién entró y qué permisos tiene.
  *
  * `loading` no se guarda en disco. Si la app se cerraba mientras pedía los permisos,
@@ -46,12 +59,12 @@ export const useAuthStore = create(
                 f.enabled === 1 || f.enabled === "1",
               ]),
             );
-            set({ userPermissions: permissions });
+            if (!mismosPermisos(get().userPermissions, permissions)) set({ userPermissions: permissions });
           }
         } catch (error) {
           console.error("Error fetching permissions:", error);
         } finally {
-          set({ loading: false });
+          if (get().loading) set({ loading: false });
         }
       },
     }),

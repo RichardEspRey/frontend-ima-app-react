@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useQueries, useQuery } from "@tanstack/react-query"
 
 import { obtenerDocumentos } from "../../../entities/document"
+import { useConductoresActivos } from "../../../entities/driver"
 import { LLAVE_SOLICITUDES, TIPO_REGISTRO, listarSolicitudes, llaveResumen, misSolicitudes, obtenerResumen } from "../../../entities/expense"
 import {
   LLAVE_MANTENIMIENTO,
@@ -242,7 +243,8 @@ function useCorteDiario() {
  * - **Programación**: cada viaje programado.
  * - **Despacho**: cada viaje que entra y cada tanda de documentos que se le agrega.
  *
- * Si `Notifications.php` no responde se reparte como antes de que existieran las
+ * Mientras llega esa lista no se consulta nada: con una provisional, las fuentes se pedían
+ * dos veces y avisos viejos sonaban como nuevos. Si `Notifications.php` no responde se reparte como antes de que existieran las
  * listas: por permiso de pantalla y por la suscripción a Inspecciones.
  *
  * Lo usan el aviso emergente y la campana; comparten caché, así que montarlo dos
@@ -257,11 +259,11 @@ export function useAvisosDerivados() {
   const conSesion = Boolean(idUsuario)
 
   const suscritoAInspecciones = useRecibeAvisoInspeccion(idUsuario)
-  const { data: delServidor } = useMisCategorias(idUsuario)
+  const { data: delServidor, isError: sinListas } = useMisCategorias(idUsuario)
   const categorias = useMemo(
     () =>
-      delServidor
-        ? new Set(delServidor)
+      delServidor || !sinListas
+        ? new Set(delServidor ?? [])
         : categoriasPorDefecto({
             veDiesel: conSesion && can(PERMISOS.GASTOS_DIESEL),
             recibeInspecciones: suscritoAInspecciones,
@@ -277,7 +279,7 @@ export function useAvisosDerivados() {
                 (permiso) => can(permiso),
               ),
           }),
-    [delServidor, conSesion, can, suscritoAInspecciones],
+    [delServidor, sinListas, conSesion, can, suscritoAInspecciones],
   )
   const recibe = (...lista) => conSesion && lista.some((categoria) => categorias.has(categoria))
 
@@ -410,14 +412,16 @@ export function useAvisosDerivados() {
     meta: { silencioso: true },
   })
 
+  const { data: conductores, isLoading: cargandoConductores } = useConductoresActivos({ enabled: recibeInspecciones })
+
   const deMantenimiento = useMemo(() => {
     if (!recibeInspecciones) return []
     const conNomenclatura = (sinFallas.data ?? []).map((fila) => ({
       ...fila,
       nomenclatura: nomenclaturas?.get(String(fila.viaje_id)) ?? "",
     }))
-    return [...avisosSinFallas(conNomenclatura, new Date()), ...avisosSinInspeccion(sinInspeccion.data ?? [])]
-  }, [recibeInspecciones, sinFallas.data, sinInspeccion.data, nomenclaturas])
+    return [...avisosSinFallas(conNomenclatura, new Date()), ...avisosSinInspeccion(sinInspeccion.data ?? [], conductores?.map((uno) => uno.nombre))]
+  }, [recibeInspecciones, sinFallas.data, sinInspeccion.data, nomenclaturas, conductores])
 
   return useMemo(() => {
     const fuentes = [
@@ -431,7 +435,7 @@ export function useAvisosDerivados() {
       {
         id: "mantenimiento",
         avisos: deMantenimiento,
-        cargados: recibeInspecciones && sinFallas.isSuccess && sinInspeccion.isSuccess,
+        cargados: recibeInspecciones && !cargandoConductores && sinFallas.isSuccess && sinInspeccion.isSuccess,
       },
       {
         id: "programacion",
@@ -477,6 +481,7 @@ export function useAvisosDerivados() {
     documentos.isSuccess,
     deMantenimiento,
     recibeInspecciones,
+    cargandoConductores,
     sinFallas.isSuccess,
     sinInspeccion.isSuccess,
     veProgramacion,

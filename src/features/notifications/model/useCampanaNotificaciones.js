@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { agruparPorDia, llaveNotificaciones, useNotificaciones } from "../../../entities/notification"
+import { agruparPorDia, avisosDeBL, llaveNotificaciones, useNotificaciones } from "../../../entities/notification"
 import { useAvisosDeInspecciones, useRecibeAvisoInspeccion } from "../../../entities/maintenance-point"
 import { useNomenclaturasDeViajes } from "../../../entities/trip"
 import { useSesion } from "../../../shared/auth"
@@ -85,7 +85,7 @@ export function useCampanaNotificaciones() {
   const { avisos: derivados } = useAvisosDerivados()
   const notificaciones = useMemo(
     () =>
-      sinOcultas([...delServidor, ...inspecciones, ...derivados], ocultas).sort((a, b) =>
+      sinOcultas([...avisosDeBL(delServidor), ...inspecciones, ...derivados], ocultas).sort((a, b) =>
         String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")),
       ),
     [delServidor, inspecciones, derivados, ocultas],
@@ -137,7 +137,8 @@ export function useCampanaNotificaciones() {
   const viajeDe = useCallback(
     (notificacion) => {
       if (!notificacion.trip_id) return notificacion.mensaje
-      return nomenclaturas.get(String(notificacion.trip_id)) || "Viaje"
+      const viaje = nomenclaturas.get(String(notificacion.trip_id)) || "Viaje"
+      return notificacion.documentos > 1 ? `${viaje} · ${notificacion.documentos} documentos` : viaje
     },
     [nomenclaturas],
   )

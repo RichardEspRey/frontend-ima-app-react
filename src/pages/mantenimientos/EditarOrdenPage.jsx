@@ -28,6 +28,7 @@ import {
   useCamionesDeOrden,
   useOrden,
 } from "../../entities/service-order";
+import { PERMISOS, usePermisos } from "../../shared/auth";
 import { moneda } from "../../shared/lib/formato";
 import { PantallaEsqueleto,
     CARD_SX, COLOR, DARK_BTN_SX, EstadoError, GHOST_BTN_SX, PAGE_SHELL_SX,
@@ -36,6 +37,7 @@ import { PantallaEsqueleto,
 import { ChipEstatusOrden, ConceptosDeServicio, ServiciosDeOrden } from "../../features/service-order";
 
 const RUTA_ORDENES = "/mantenimiento?pestana=ordenes";
+const RUTA_GASTOS = "/admin-gastos-generales";
 
 const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 
@@ -52,6 +54,10 @@ const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
  */
 export default function EditarOrdenPage() {
     const navigate = useNavigate();
+    const { can } = usePermisos();
+    const veReparaciones = can(PERMISOS.MANT_INSPECCION_FINAL);
+    const rutaDeRegreso = veReparaciones ? RUTA_ORDENES : RUTA_GASTOS;
+    const textoDeRegreso = veReparaciones ? "Volver a órdenes" : "Volver a gastos";
     const { orderId } = useParams();
 
     const { inventoryItems, loading: itemsLoading } = useFetchInventoryItems();
@@ -218,7 +224,7 @@ export default function EditarOrdenPage() {
                 servicios: serviciosPayload,
             });
             notify.exito("Orden actualizada", "Actualizado");
-            navigate(RUTA_ORDENES);
+            navigate(rutaDeRegreso);
         } catch (e) {
             notify.error(e);
         } finally {
@@ -230,7 +236,7 @@ export default function EditarOrdenPage() {
         return (
             <Container maxWidth="md" disableGutters>
                 <EstadoError error={consultaOrden.error} onReintentar={consultaOrden.refetch} />
-                <Button variant="outlined" sx={{ ...GHOST_BTN_SX, mt: 2 }} onClick={() => navigate(RUTA_ORDENES)}>Volver a órdenes</Button>
+                <Button variant="outlined" sx={{ ...GHOST_BTN_SX, mt: 2 }} onClick={() => navigate(rutaDeRegreso)}>{textoDeRegreso}</Button>
             </Container>
         );
     }
@@ -253,8 +259,8 @@ export default function EditarOrdenPage() {
                         <Box component="strong" sx={{ color: COLOR.TINTA, fontWeight: 600 }}>{unidad}</Box> · Agrega un servicio por cada reparación.
                     </Typography>
                 </Box>
-                <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(RUTA_ORDENES)} sx={GHOST_BTN_SX}>
-                    Volver a órdenes
+                <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(rutaDeRegreso)} sx={GHOST_BTN_SX}>
+                    {textoDeRegreso}
                 </Button>
             </Stack>
 
@@ -423,7 +429,7 @@ export default function EditarOrdenPage() {
                     >
                         {saving ? "Guardando…" : "Guardar cambios"}
                     </Button>
-                    <Button fullWidth color="inherit" onClick={() => navigate(RUTA_ORDENES)} disabled={saving} sx={{ mt: 1, textTransform: 'none' }}>
+                    <Button fullWidth color="inherit" onClick={() => navigate(rutaDeRegreso)} disabled={saving} sx={{ mt: 1, textTransform: 'none' }}>
                         Cancelar
                     </Button>
                 </Paper>

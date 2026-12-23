@@ -3,6 +3,8 @@ import { Box } from '../../shared/ui/piezas';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import { migasDe } from './migas';
+import { SinPermiso } from './SinPermiso';
+import { puedeVerRuta } from '../navigation/accesoRutas';
 import { precargarPantallas } from '../navigation/precarga';
 import { Outlet, useLocation } from 'react-router-dom';
 
@@ -30,11 +32,18 @@ const CargandoPantalla = () => {
  * Gestor de accesos se aplica en segundos, aunque la persona se quede en la misma
  * pantalla, sin tener que salir y volver a entrar.
  *
+ * Cada pantalla comprueba aquí su permiso ({@link puedeVerRuta}): esconderla del menú no
+ * basta, porque también se llega por un aviso o un enlace.
+ *
  * @returns {object} El marco renderizado.
  */
 const DashboardLayout = () => {
-  const { user, fetchPermissions } = useAuthStore();
+  const { user, fetchPermissions, userPermissions } = useAuthStore();
   const { pathname } = useLocation();
+  const permitida = puedeVerRuta(pathname, {
+    esAdmin: String(user?.tipo_usuario ?? '').trim().toLowerCase() === 'admin',
+    permisos: userPermissions,
+  });
 
   useAvisoDeNotificaciones(user?.id);
 
@@ -91,7 +100,7 @@ const DashboardLayout = () => {
         >
           <ErrorBoundary clave={pathname} usuario={user?.id}>
             <Suspense fallback={<CargandoPantalla />}>
-              <Outlet />
+              {permitida ? <Outlet /> : <SinPermiso />}
             </Suspense>
           </ErrorBoundary>
         </Box>

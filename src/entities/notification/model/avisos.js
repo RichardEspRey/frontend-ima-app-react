@@ -569,19 +569,22 @@ const llaveDeOperador = (nombre) =>
 /**
  * Un aviso por operador que acumula más de un viaje sin inspección.
  *
- * El identificador lleva la cuenta de viajes: cuando se suma otro, es un aviso
- * nuevo y vuelve a sonar.
+ * El identificador lleva el viaje más reciente: cuando se suma otro, es un aviso nuevo
+ * y vuelve a sonar; si la cuenta baja porque se inspeccionó uno anterior, no.
  *
  * @param {Array.<object>} viajes Los viajes terminados sin inspección.
+ * @param {?Array.<string>} [operadoresActivos] Nombres de los operadores activos. Sin la lista no se filtra.
  * @returns {Array.<object>} Un aviso por operador con dos viajes o más.
  */
-export function avisosSinInspeccion(viajes) {
+export function avisosSinInspeccion(viajes, operadoresActivos = null) {
+  const activos = operadoresActivos?.length ? new Set(operadoresActivos.map((uno) => llaveDeOperador(String(uno)))) : null
   const porOperador = new Map()
 
   for (const viaje of viajes) {
     const operador = String(viaje.operador || "").trim()
     if (!operador) continue
     const llave = llaveDeOperador(operador)
+    if (activos && !activos.has(llave)) continue
     const grupo = porOperador.get(llave) ?? { operador, viajes: [] }
     grupo.viajes.push(viaje)
     porOperador.set(llave, grupo)
@@ -590,15 +593,17 @@ export function avisosSinInspeccion(viajes) {
   return [...porOperador]
     .filter(([, grupo]) => grupo.viajes.length > 1)
     .map(([llave, grupo]) => {
-      const fechas = grupo.viajes.map((viaje) => String(viaje.creation_date || "")).sort()
+      const ultimo = grupo.viajes.reduce((a, b) =>
+        String(b.creation_date || "") > String(a.creation_date || "") ? b : a,
+      )
       return {
-        id: `sin-inspeccion-${llave}-${grupo.viajes.length}`,
+        id: `sin-inspeccion-${llave}-v${ultimo.viaje_id ?? ultimo.nomenclatura ?? ""}`,
         categoria: CATEGORIA_AVISO.SIN_INSPECCION,
         tipo: TIPO_AVISO.MANTENIMIENTO,
         titulo: "Viajes sin inspección",
         subtitulo: `${grupo.operador} · ${grupo.viajes.length} viajes`,
         detalle: resumirLista(grupo.viajes.map((viaje) => viaje.nomenclatura).filter(Boolean)),
-        created_at: fechas[fechas.length - 1],
+        created_at: ultimo.creation_date,
         destino: { ruta: "/mantenimiento?pestana=inspecciones&sub=sin-inspeccion" },
       }
     })
@@ -795,6 +800,67 @@ export function fechaUtcALocal(fechaUtc, zona = ZONA_AVISOS) {
   if (!m) return ""
   const r = relojEnZona(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])), zona)
   return `${r.anio}-${dosDigitos(r.mes)}-${dosDigitos(r.dia)} ${dosDigitos(r.hora)}:${dosDigitos(r.minuto)}:${dosDigitos(r.segundo)}`
+}
+
+/**
+ * Horas de diferencia entre MySQL y UTC: el servidor corre en hora de Arizona, sin
+ * horario de verano.
+ *
+ * @type {number}
+ */
+export const HORAS_DEL_SERVIDOR = -7
+
+/**
+ * Pasa una fecha que puso MySQL (`NOW()`) a la hora de la oficina.
+ *
+ * @param {string} fecha `AAAA-MM-DD HH:mm:ss` en hora del servidor.
+ * @param {string} [zona] Zona horaria.
+ * @returns {string} La fecha en esa zona, o la misma si no se entiende.
+ *
+ * @example
+ * fechaServidorALocal("2026-12-14 08:11:42") // "2026-12-14 09:11:42"
+ */
+export function fechaServidorALocal(fecha, zona = ZONA_AVISOS) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(String(fecha || ""))
+  if (!m) return String(fecha || "")
+  const utc = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - HORAS_DEL_SERVIDOR, +m[5], +m[6]))
+  return fechaUtcALocal(utc.toISOString().slice(0, 19), zona)
+}
+
+const agruparPorViaje = (notificaciones) => {
+  const grupos = new Map()
+  for (const una of notificaciones) {
+    const llave = una.trip_id ? `viaje-${una.trip_id}` : `aviso-${una.id}`
+    grupos.set(llave, [...(grupos.get(llave) ?? []), una])
+  }
+  return [...grupos.values()]
+}
+
+/**
+ * Junta los BL firmados de un mismo viaje en un aviso: el servidor crea uno por archivo.
+ *
+ * Conserva el identificador del más nuevo, así que otro archivo vuelve a contar como sin leer.
+ *
+ * @param {Array.<object>} notificaciones Las de `Notifications.php` · getAll.
+ * @returns {Array.<object>} Una por viaje, con `documentos` y la hora de la oficina.
+ */
+export function avisosDeBL(notificaciones) {
+  return agruparPorViaje(notificaciones).map((grupo) => {
+    const ultimo = grupo.reduce((a, b) => (Number(b.id) > Number(a.id) ? b : a))
+    return { ...ultimo, documentos: grupo.length, created_at: fechaServidorALocal(ultimo.created_at) }
+  })
+}
+
+/**
+ * Los textos para anunciar los BL recién llegados, uno por viaje.
+ *
+ * @param {Array.<object>} notificaciones Las de `Notifications.php` · getNew.
+ * @returns {Array.<string>} Los textos.
+ */
+export function anunciosDeBL(notificaciones) {
+  return agruparPorViaje(notificaciones).map((grupo) =>
+    grupo.length === 1 ? grupo[0].mensaje : `${grupo[0].mensaje} (${grupo.length} archivos)`,
+  )
 }
 
 const recortar = (texto, largo) => {

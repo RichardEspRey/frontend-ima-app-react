@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAvisosDeInspecciones, useRecibeAvisoInspeccion } from "../../../entities/maintenance-point"
-import { llaveNotificaciones, sinAnunciar, useNotificacionesNuevas } from "../../../entities/notification"
+import { anunciosDeBL, llaveNotificaciones, sinAnunciar, useNotificacionesNuevas } from "../../../entities/notification"
 import { intervaloSegunVentana } from "../../../shared/lib/sondeo"
 import { notify } from "../../../shared/ui"
 import sonidoNotificacion from "../../../assets/sounds/update.mp3"
@@ -82,9 +82,7 @@ export function useAvisoDeNotificaciones(idUsuario) {
   useEffect(() => {
     if (!notificaciones?.length) return
 
-    for (const una of notificaciones) {
-      notify.discreto(una.mensaje, "info")
-    }
+    for (const texto of anunciosDeBL(notificaciones)) notify.discreto(texto, "info")
 
     sonar()
   }, [notificaciones])
@@ -133,7 +131,7 @@ export function useAvisoDeNotificaciones(idUsuario) {
         hayNuevos = hayNuevos || nuevos.length > 0
       }
 
-      derivadosConocidos.current.set(fuente.id, new Set(fuente.avisos.map((uno) => uno.id)))
+      derivadosConocidos.current.set(fuente.id, new Set([...(conocidos ?? []), ...fuente.avisos.map((uno) => uno.id)]))
     }
 
     if (hayNuevos) sonar()
