@@ -24,6 +24,7 @@ import { StatusIndicator } from '../../../entities/trip';
 import { Insignia } from '../../../shared/ui/controles/insignia';
 import { Boton } from '../../../shared/ui/controles/boton';
 import { Menu, MenuContenido, MenuDisparador, MenuOpcion, MenuSeparador } from '../../../shared/ui/controles/menu';
+import { Collapse } from '../../../shared/ui/piezas';
 import { Td, Tr } from '../../../shared/ui/controles/tabla';
 import { Tooltip } from '../../../shared/ui/controles/tooltip';
 import { cn } from '../../../shared/ui/clases';
@@ -297,19 +298,21 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           </div>
         </Td>
       </Tr>
-      {open && (
-        <tr id={idDetalle}>
-          <td colSpan={collapseColSpan} className="border-b border-line bg-surface-2">
-            <TripExpandedDetails
-              trip={trip}
-              isUpcomingTab={isUpcomingTab}
-              isDespachoTab={isDespachoTab}
-              onAlmostOver={onAlmostOver}
-              onFinalize={onFinalize}
-            />
-          </td>
-        </tr>
-      )}
+      <tr id={idDetalle}>
+        <td colSpan={collapseColSpan} className="p-0">
+          <Collapse in={open} unmountOnExit>
+            <div className="border-b border-line bg-surface-2">
+              <TripExpandedDetails
+                trip={trip}
+                isUpcomingTab={isUpcomingTab}
+                isDespachoTab={isDespachoTab}
+                onAlmostOver={onAlmostOver}
+                onFinalize={onFinalize}
+              />
+            </div>
+          </Collapse>
+        </td>
+      </tr>
     </>
   );
 };

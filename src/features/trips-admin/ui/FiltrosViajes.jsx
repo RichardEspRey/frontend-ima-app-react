@@ -1,3 +1,4 @@
+import { Collapse } from "../../../shared/ui/piezas"
 import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/csr/ArrowsLeftRight"
 import { BuildingsIcon } from "@phosphor-icons/react/dist/csr/Buildings"
 import { FunnelSimpleIcon } from "@phosphor-icons/react/dist/csr/FunnelSimple"
@@ -92,7 +93,7 @@ export function FiltrosViajes({
         {activos > 0 && <Boton variant="discreto" onClick={onLimpiar}>Limpiar filtros</Boton>}
       </div>
 
-      {abiertos && (
+      <Collapse in={abiertos} unmountOnExit>
         <div
           id="filtros-viajes"
           className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-4 gap-y-3.5 rounded-lg border border-line bg-surface p-4 shadow-1"
@@ -111,7 +112,7 @@ export function FiltrosViajes({
             )
           })}
         </div>
-      )}
+      </Collapse>
     </>
   )
 }

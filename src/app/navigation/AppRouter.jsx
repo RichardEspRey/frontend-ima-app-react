@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { createHashRouter, Navigate, Route, RouterProvider, Routes, useRouteError } from 'react-router-dom';
+import { createHashRouter, Navigate, Route, RouterProvider, Routes, useLocation, useRouteError } from 'react-router-dom';
 
 import { useAuthStore } from '../../entities/session'; 
 import LoginPage from '../../pages/login/LoginPage.jsx';
@@ -66,19 +66,28 @@ const InspeccionesPage = pantalla(() => import('../../pages/mantenimientos/Inspe
  * incluida, porque es la primera que se ve. Mientras llega una, `DashboardLayout`
  * pinta el hueco y el menú sigue respondiendo.
  *
+ * Sin sesión se pinta la de acceso directamente, además de corregir la dirección: el
+ * fundido al salir retrata la pantalla en ese momento y, si solo se redirigiera, saldría
+ * en blanco.
+ *
  * @returns {object} Las rutas.
  */
 const Rutas = () => {
   const { user } = useAuthStore();
 
+  const { pathname } = useLocation();
+
+  if (!user) {
+    return (
+      <>
+        {pathname !== '/login' && <Navigate to="/login" replace />}
+        <LoginPage />
+      </>
+    );
+  }
+
   return (
     <Routes>
-      {!user ? (
-        <>
-          <Route path="*" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<LoginPage />} />
-        </>
-      ) : (
         <Route path="/" element={<DashboardLayout />}> 
           <Route index element={<Navigate to="/home" replace />} /> 
           <Route path="/home" element={<InicioPage />} />
@@ -136,7 +145,6 @@ const Rutas = () => {
           <Route path="/ima-manager" element={<DocumentosPage />} />
           <Route path="/inspecciones" element={<InspeccionesPage />} />
         </Route>
-      )}
     </Routes>
   );
 };

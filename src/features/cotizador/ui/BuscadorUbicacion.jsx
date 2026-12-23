@@ -104,6 +104,7 @@ export function BuscadorUbicacion({ etiqueta, placeholder, valor, onChange, icon
 
       {abierto && (
         <Paper
+          className="panel-suave"
           elevation={6}
           sx={{
             position: "absolute",

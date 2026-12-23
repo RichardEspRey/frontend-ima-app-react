@@ -12,7 +12,7 @@ import { cn } from '../../shared/ui/clases';
 import { Boton } from '../../shared/ui/controles/boton';
 import { Insignia } from '../../shared/ui/controles/insignia';
 import { PestanasLinea } from '../../shared/ui/controles/pestanasLinea';
-import { Dialog } from '../../shared/ui/piezas';
+import { Collapse, Dialog } from '../../shared/ui/piezas';
 import { TEXTOS } from './textosInicio';
 
 const AVISOS_POR_TARJETA = 4;
@@ -114,7 +114,7 @@ const SeccionAvisos = ({ grupo, abierta, onAlternar, abrir }) => {
         </span>
         <CaretDownIcon className={cn('size-3.5 shrink-0 text-fg-subtle transition-transform duration-200 ease-salida', abierta && 'rotate-180')} />
       </button>
-      {abierta && <ListaAvisos avisos={grupo.avisos} abrir={abrir} />}
+      <Collapse in={abierta} unmountOnExit><ListaAvisos avisos={grupo.avisos} abrir={abrir} /></Collapse>
     </li>
   );
 };
