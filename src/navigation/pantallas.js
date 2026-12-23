@@ -42,7 +42,6 @@ export const Safety = pantalla(() => import('../screens/Safety/Safety.jsx'));
 export const Ifta = pantalla(() => import('../screens/Safety/IFTA.jsx'));
 export const Afinaciones = pantalla(() => import('../screens/Afinaciones.jsx'));
 export const AfinacionesHistory = pantalla(() => import('../screens/AfinacionesHistory.jsx'));
-export const Llantas = pantalla(() => import('../screens/Mantenimientos/Llantas.jsx'));
 export const Autonomia = pantalla(() => import('../screens/Autonomia.jsx'));
 export const ResumenTrip = pantalla(() => import('../screens/ResumenTrip.jsx'));
 export const Reports = pantalla(() => import('../screens/Reports.jsx'));

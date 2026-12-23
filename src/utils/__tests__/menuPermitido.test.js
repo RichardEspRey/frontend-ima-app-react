@@ -32,9 +32,9 @@ describe('menuPara', () => {
 });
 
 describe('llantas', () => {
-  it('se ve con su permiso y se encuentra también como neumáticos', () => {
-    expect(nombres(menuPara({ permisos: { mant_llantas: true } })[0].subItems)).toEqual(['Llantas']);
-    expect(nombres(buscarPantallas(pantallasPara({ esAdmin: true, permisos: {} }), 'neumáticos'))).toEqual(['Llantas']);
+  it('no sale en el menú ni en el buscador mientras no tenga servidor', () => {
+    expect(menuPara({ permisos: { mant_llantas: true } })).toEqual([]);
+    expect(buscarPantallas(pantallasPara({ esAdmin: true, permisos: {} }), 'neumáticos')).toEqual([]);
   });
 });
 

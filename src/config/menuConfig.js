@@ -138,12 +138,6 @@ export const menuItemsConfig = [
         route: "/afinaciones",
         rolesPermitidos: ["admin", "dev", "Angeles", "Candy"],
       },
-      {
-        name: "Llantas",
-        featureKey: "mant_llantas",
-        route: "/llantas",
-        rolesPermitidos: ["admin", "dev", "Angeles", "Candy"],
-      },
     ],
   },
 
