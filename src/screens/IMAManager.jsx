@@ -14,13 +14,14 @@ import Swal from '@/components/ui/dialogo';
 import DocumentCard from '../components/ImaManager/DocumentCard';
 import ConfigRequirementModal from '../components/ImaManager/ConfigRequirementModal';
 import EditValueModal from '../components/ImaManager/EditValueModal';
-import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 const ImaManager = () => {
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [requisitos, setRequisitos] = useState([]);
   const [valores, setValores] = useState({});
 
@@ -41,8 +42,9 @@ const ImaManager = () => {
       if (data.status === 'success') {
         setRequisitos(data.requisitos);
         setValores(data.valores);
-      }
-    } catch (error) { avisarFallo('No se pudieron cargar los documentos', error); }
+        setFallo(false);
+      } else setFallo(true);
+    } catch (error) { console.error('Error al cargar los documentos:', error); setFallo(true); }
     finally { setLoading(false); }
   }, [apiHost]);
 
@@ -137,6 +139,8 @@ const ImaManager = () => {
           </Button>
       </Stack>
       
+      {fallo && <CargaFallida que="los documentos" hayDatos={requisitos.length > 0} cargando={loading} onReintentar={fetchData} />}
+
       <Stack spacing={5}>
           <Box>
               <Typography variant="h6" fontWeight={600} color="var(--fg)" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -150,7 +154,7 @@ const ImaManager = () => {
                           </Grid>
                       </Zoom>
                   ))}
-                  {usaReqs.length === 0 && <Typography color="text.secondary" sx={{ ml: 3, fontStyle: 'italic' }}>No hay requisitos configurados.</Typography>}
+                  {usaReqs.length === 0 && <Typography color="text.secondary" sx={{ ml: 3, fontStyle: 'italic' }}>{fallo && requisitos.length === 0 ? 'Sin datos por mostrar.' : 'No hay requisitos configurados.'}</Typography>}
               </Grid>
           </Box>
 
@@ -168,7 +172,7 @@ const ImaManager = () => {
                           </Grid>
                       </Zoom>
                   ))}
-                  {mexReqs.length === 0 && <Typography color="text.secondary" sx={{ ml: 3, fontStyle: 'italic' }}>No hay requisitos configurados.</Typography>}
+                  {mexReqs.length === 0 && <Typography color="text.secondary" sx={{ ml: 3, fontStyle: 'italic' }}>{fallo && requisitos.length === 0 ? 'Sin datos por mostrar.' : 'No hay requisitos configurados.'}</Typography>}
               </Grid>
           </Box>
       </Stack>

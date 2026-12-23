@@ -28,6 +28,7 @@ import {
 } from '../../services/pagosMx';
 import { avisarFallo } from '../../utils/avisarFallo';
 import { mensajeDeError } from '../../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -69,6 +70,7 @@ const PaymentDrivers = () => {
   const navigate = useNavigate();
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -117,6 +119,7 @@ const PaymentDrivers = () => {
       const json = await res.json();
 
       if (json.status === "success" && Array.isArray(json.data)) {
+        setFallo(false);
         const rawData = json.data.map((t) => ({
           trip_id: Number(t.trip_id),
           trip_number: t.trip_number,
@@ -144,12 +147,11 @@ const PaymentDrivers = () => {
         setTrips(uniqueNorm);
 
       } else {
-        setTrips([]);
+        setFallo(true);
       }
     } catch (err) {
       console.error("Error cargando pagos:", err);
-      Swal.fire('No se pudo cargar la información', '', "error");
-      setTrips([]);
+            setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -381,6 +383,8 @@ const PaymentDrivers = () => {
         </Box>
       </Paper>
 
+      {fallo && <CargaFallida que="los pagos" hayDatos={trips.length > 0} cargando={loading} onReintentar={fetchPayments} />}
+
       {errorTrayectos && (
         <Alert severity="warning" sx={{ mb: 2 }} action={<Button onClick={cargarTrayectos}>Reintentar</Button>}>
           No se pudo cargar la separación US / MX ni los trayectos: {errorTrayectos}
@@ -423,7 +427,7 @@ const PaymentDrivers = () => {
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
                   <Typography color="var(--fg-subtle)" variant="body2">
-                      {tabValue === 0 
+                      {fallo && trips.length === 0 ? 'Sin datos por mostrar.' : tabValue === 0 
                         ? "No hay pagos pendientes." 
                         : "No se encontraron pagos en el historial."}
                   </Typography>

@@ -16,9 +16,9 @@ import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from '../utils/historial';
 import { obtenerCalificaciones } from '../services/encuestas';
 import DialogoCalificacion from '../components/Encuestas/DialogoCalificacion';
 import { indicePorSujeto } from '../utils/encuestas';
-import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
 import { CampoBusqueda } from '@/components/ui/campoBusqueda';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'drivers_v2.php';
@@ -26,6 +26,7 @@ const API_ENDPOINT = 'drivers_v2.php';
 const DriverAdmin = () => {
   // Estados Globales
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [drivers, setDrivers] = useState([]);
   const [configFields, setConfigFields] = useState([]);
   const [calificaciones, setCalificaciones] = useState(() => new Map());
@@ -72,8 +73,9 @@ const DriverAdmin = () => {
         if (data.status === 'success') {
             setConfigFields(data.requisitos);
             setDrivers(data.drivers);
-        }
-    } catch (error) { avisarFallo('No se pudieron cargar los conductores', error); }
+            setFallo(false);
+        } else setFallo(true);
+    } catch (error) { console.error('Error al cargar los conductores:', error); setFallo(true); }
     finally { setLoading(false); }
   }, []);
 
@@ -273,8 +275,10 @@ const DriverAdmin = () => {
           </Box>
       </Paper>
 
-      {/* Actualiza la etiqueta <DriverTable /> */}
-      <DriverTable 
+            {fallo && <CargaFallida que="los conductores" hayDatos={drivers.length > 0} cargando={loading} onReintentar={fetchData} />}
+
+      <DriverTable
+        fallo={fallo && drivers.length === 0}
           filteredDrivers={filteredDrivers} visibleConfigFields={visibleConfigFields} 
           page={page} setPage={setPage} rowsPerPage={rowsPerPage} setRowsPerPage={setRowsPerPage} 
           openDriverEditor={openDriverEditor} handleOpenBaja={handleOpenBaja}

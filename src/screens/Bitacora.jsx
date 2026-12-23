@@ -296,7 +296,7 @@ const Bitacora = () => {
             ) : datos.filas.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
-                  <Typography color="var(--fg-subtle)" variant="body2">No hay registros con estos filtros.</Typography>
+                  <Typography color="var(--fg-subtle)" variant="body2">{error ? 'Sin datos por mostrar.' : 'No hay registros con estos filtros.'}</Typography>
                 </TableCell>
               </TableRow>
             ) : (

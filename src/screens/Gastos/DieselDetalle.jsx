@@ -28,8 +28,8 @@ import Swal from '@/components/ui/dialogo';
 import dayjs from 'dayjs';
 
 import { useAuthStore } from '../../store/useAuthStore';
-import { avisarFallo } from '../../utils/avisarFallo';
 import { mensajeDeError } from '../../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -56,6 +56,7 @@ const DieselDetalle = () => {
 
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(true); 
+  const [fallo, setFallo] = useState(false);
 
   const [openAddModal, setOpenAddModal] = useState(false);
   const [manualFiles, setManualFiles] = useState([]);
@@ -76,6 +77,7 @@ const DieselDetalle = () => {
       const response = await fetch(`${apiHost}/formularios.php`, { method: 'POST', body: formDataToSend });
       const data = await response.json();
       
+      setFallo(false);      
       if (data.status === 'success') {
         const formatted = data.id.map(t => ({
           trip_number: t.trip_number,
@@ -97,7 +99,7 @@ const DieselDetalle = () => {
 
         setRegistros(formatted);
       }
-    } catch (error) { avisarFallo('No se pudieron cargar las cargas de diesel', error); } finally { setLoading(false); }
+    } catch (error) { console.error('Error al cargar los registros:', error); setFallo(true); } finally { setLoading(false); }
   }, [apiHost, tripId]);
 
   useEffect(() => { fetchDiesel(); }, [fetchDiesel]);
@@ -220,14 +222,16 @@ const DieselDetalle = () => {
               </Stack>
           </Stack>
 
-          <ResumenRegistro
+          {fallo && <CargaFallida que="las cargas de diesel" hayDatos={registros.length > 0} cargando={loading} onReintentar={fetchDiesel} />}
+
+          {!(fallo && registros.length === 0) && <ResumenRegistro
             datos={[
               { etiqueta: 'Viaje', valor: registros[0]?.trip_number || tripId },
               { etiqueta: 'Registros', valor: String(registros.length) },
               { etiqueta: 'Galones', valor: `${totalGalones.toFixed(2)} gal` },
               { etiqueta: 'Total', valor: money(totalMonto), destacado: true },
             ]}
-          />
+          />}
 
           <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
             <Table sx={{ '& .ImaTableCell-root': { px: 1 } }} aria-label="Cargas de diesel del viaje" size="small">
@@ -250,7 +254,7 @@ const DieselDetalle = () => {
                 {registros.length === 0 ? (
                     <TableRow>
                         <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
-                            <Typography color="var(--fg-subtle)" variant="body2">No hay registros para este viaje.</Typography>
+                            <Typography color="var(--fg-subtle)" variant="body2">{fallo ? 'Sin datos por mostrar.' : 'No hay registros para este viaje.'}</Typography>
                         </TableCell>
                     </TableRow>
                 ) : (

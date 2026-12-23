@@ -35,6 +35,7 @@ import CreatableSelect from 'react-select/creatable';
 import dayjs from 'dayjs';
 import '../css/TripAdmin.css';
 import { useNavigate } from 'react-router-dom';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 import Swal from '@/components/ui/dialogo';
 
 import { TripRow } from '../../components/TripRow';
@@ -179,6 +180,7 @@ const TripAdmin = () => {
     const [programacionData, setProgramacionData] = useState({ trucks: [], drivers: [], cajas: [], cajasExternas: [] });
     const [loadingProgramacion, setLoadingProgramacion] = useState(false);
     const [loadingScheduled, setLoadingScheduled] = useState(false);
+    const [falloProgramacion, setFalloProgramacion] = useState(false);
     const [scheduleTrailerType, setScheduleTrailerType] = useState('interna');
     const [isModalCajaExternaOpen, setIsModalCajaExternaOpen] = useState(false);
     const [repairModalTrip, setRepairModalTrip] = useState(null);
@@ -255,7 +257,6 @@ const TripAdmin = () => {
             }
         } catch (err) {
             setError(mensajeDeError(err));
-            Swal.fire('No se pudieron cargar los viajes', mensajeDeError(err), 'error');
             setTrips([]);
         } finally {
             setLoading(false);
@@ -297,11 +298,13 @@ const TripAdmin = () => {
             const result = await response.json();
             if (response.ok && result.status === 'success') {
                 setScheduledTrips(result.data || []);
+                setFalloProgramacion(false);
             } else {
                 throw new Error(result.message || 'No se pudieron cargar las programaciones.');
             }
         } catch (err) {
-            Swal.fire('No se pudieron cargar las programaciones', mensajeDeError(err), 'error');
+            console.error('Error al cargar las programaciones:', err);
+            setFalloProgramacion(true);
         } finally {
             setLoadingScheduled(false);
         }
@@ -754,10 +757,12 @@ const TripAdmin = () => {
                 <div>
                     <div className="mb-3 flex items-center justify-between gap-4">
                         <p className="text-sm text-fg-muted">
-                            {loadingScheduled ? 'Cargando programaciones…' : `${programados} viaje${programados === 1 ? '' : 's'} programado${programados === 1 ? '' : 's'}`}
+                            {loadingScheduled ? 'Cargando programaciones…' : falloProgramacion && programados === 0 ? '' : `${programados} viaje${programados === 1 ? '' : 's'} programado${programados === 1 ? '' : 's'}`}
                         </p>
                         <Button onClick={() => handleOpenScheduleModal()}><PlusIcon weight="bold" />Programar viaje</Button>
                     </div>
+
+                    {falloProgramacion && <CargaFallida que="las programaciones" hayDatos={programados > 0} cargando={loadingScheduled} onReintentar={fetchScheduledTrips} />}
 
                     <Tabla>
                         <Encabezado>
@@ -778,8 +783,8 @@ const TripAdmin = () => {
                                 <FilaVacia
                                     columnas={9}
                                     icono={CalendarBlankIcon}
-                                    titulo="No hay viajes programados"
-                                    texto="Usa «Programar viaje» para reservar operador, camión y caja."
+                                    titulo={falloProgramacion ? 'Sin datos por mostrar' : 'No hay viajes programados'}
+                                    texto={falloProgramacion ? undefined : 'Usa «Programar viaje» para reservar operador, camión y caja.'}
                                 />
                             ) : (
                                 scheduledTrips.map(trip => (
@@ -928,7 +933,7 @@ const TripAdmin = () => {
                         </div>
                     )}
 
-                    {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+                    {error && <CargaFallida que="los viajes" cargando={loading} onReintentar={fetchTrips} />}
 
                     <Tabla
                         fijarUltima
@@ -960,9 +965,9 @@ const TripAdmin = () => {
                                 <FilaVacia
                                     columnas={currentTableColSpan}
                                     icono={TruckIcon}
-                                    titulo="No hay viajes en esta pestaña"
-                                    texto={activeFilterCount > 0 ? 'Ningún viaje coincide con los filtros.' : undefined}
-                                    accion={activeFilterCount > 0 && <Button size="sm" variant="contorno" onClick={() => limpiarFiltros()}>Limpiar filtros</Button>}
+                                    titulo={error ? 'Sin datos por mostrar' : 'No hay viajes en esta pestaña'}
+                                    texto={!error && activeFilterCount > 0 ? 'Ningún viaje coincide con los filtros.' : undefined}
+                                    accion={!error && activeFilterCount > 0 && <Button size="sm" variant="contorno" onClick={() => limpiarFiltros()}>Limpiar filtros</Button>}
                                 />
                             ) : (
                                     trips.map((trip) => {

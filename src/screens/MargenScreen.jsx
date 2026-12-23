@@ -16,6 +16,7 @@ import { MargenCharts } from '../components/Margen/MargenCharts';
 import {
   datosGoingUp, millasPracticasTotales, ordenarViajes, siguienteOrden, opcionesUnicas,
 } from '../utils/margenColumnas';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -24,6 +25,7 @@ const SIN_ORDEN = { campo: null, dir: 'desc' };
 const MargenScreen = () => {
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -87,20 +89,19 @@ const MargenScreen = () => {
         ]);
 
         if (json.status === 'success' && Array.isArray(json.data) && jsonVentas.status === 'success' && Array.isArray(jsonVentas.data)) {
-            const ventasPorViaje = new Map(jsonVentas.data.map(v => [Number(v.trip_id), v]));
+            setFallo(false);
+      const ventasPorViaje = new Map(jsonVentas.data.map(v => [Number(v.trip_id), v]));
             setTrips(json.data.map(t => {
                 const venta = ventasPorViaje.get(Number(t.trip_id));
                 return { ...t, total_rate: venta?.total_tarifa, etapas: venta?.stages || [] };
             }));
         } else {
-             setTrips([]);
-             Swal.fire('No se pudo consultar la información', 'No se pudieron cargar los datos financieros.', 'error');
+             setFallo(true);
         }
 
     } catch (error) {
         console.error('Error cargando datos de margen:', error);
-        Swal.fire('No se pudo conectar con el servidor', 'No se pudo conectar con el servidor.', 'error');
-        setTrips([]);
+        setFallo(true);
     } finally {
         setLoading(false);
     }
@@ -234,7 +235,9 @@ const MargenScreen = () => {
         </Button>
       </Stack>
 
-      <Collapse in={showCharts}>
+      {fallo && <CargaFallida que="los márgenes" hayDatos={trips.length > 0} cargando={loading} onReintentar={fetchMarginData} />}
+
+      <Collapse in={showCharts && !(fallo && trips.length === 0)}>
         <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid var(--line)', mb: 3 }} elevation={0}>
           <MargenCharts trips={calculatedTrips} loading={loading} />
         </Paper>
@@ -269,7 +272,7 @@ const MargenScreen = () => {
                   <TableRow>
                     <TableCell colSpan={9} align="center">
                       <Typography color="text.secondary" sx={{ py: 3 }}>
-                        No hay viajes en esta pestaña.
+                        {fallo && trips.length === 0 ? 'Sin datos por mostrar.' : 'No hay viajes en esta pestaña.'}
                       </Typography>
                     </TableCell>
                   </TableRow>

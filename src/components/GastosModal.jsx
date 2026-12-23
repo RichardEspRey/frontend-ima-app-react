@@ -13,7 +13,7 @@ import {
   CircularProgress,
 } from "@/components/ui/piezas";
 import { Close as CloseIcon } from './ui/iconos';
-import Swal from '@/components/ui/dialogo';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -33,6 +33,7 @@ const modalStyle = {
 
 const GastosModal = ({ open, onClose, tripId }) => {
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [gastos, setGastos] = useState([]);
 
   const fetchGastos = useCallback(async () => {
@@ -49,6 +50,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
       });
 
       const json = await res.json();
+      setFallo(false);
 
       if (json.status === "success") {
         setGastos(json.id);
@@ -57,7 +59,8 @@ const GastosModal = ({ open, onClose, tripId }) => {
       }
 
     } catch (err) {
-      Swal.fire('No se pudo cargar la información', '', "error");
+      setGastos([]);
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -87,6 +90,8 @@ const GastosModal = ({ open, onClose, tripId }) => {
           <Box sx={{ textAlign: "center", py: 3 }}>
             <CircularProgress />
           </Box>
+        ) : fallo ? (
+          <CargaFallida que="los gastos" onReintentar={fetchGastos} />
         ) : gastos.length === 0 ? (
           <Typography>No hay registros de gastos.</Typography>
         ) : (

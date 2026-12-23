@@ -34,7 +34,7 @@ const progreso = (value) => {
     return { barra: '#22c55e', acento: 'var(--fg-faint)' };
 };
 
-export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
+export const AfinacionesTable = ({ trucksStatus, onOpenModal, fallo = false }) => {
     return (
         <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
             <style>
@@ -153,7 +153,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                     {trucksStatus.length === 0 && (
                         <TableRow>
                             <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                                <Typography variant="body2" color="var(--fg-subtle)">No hay camiones activos.</Typography>
+                                <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay camiones activos.'}</Typography>
                             </TableCell>
                         </TableRow>
                     )}

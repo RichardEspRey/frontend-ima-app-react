@@ -23,6 +23,7 @@ import {
 } from '../styles/estilosTabla';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const ADMIN_TYPES = new Set(["admin"]);
 
@@ -225,18 +226,21 @@ const ProfileAccessManager = () => {
         loadTeamsAndUsers();
     };
 
-    const loadTeamsAndUsers = async () => {
+    const [falloEquipos, setFalloEquipos] = useState(false);
+
+  const loadTeamsAndUsers = async () => {
         try {
             const fd1 = new FormData(); fd1.append('op', 'get_teams');
             const res1 = await fetch(`${apiHost}/teams.php`, { method: 'POST', body: fd1 });
             const data1 = await res1.json();
             if(data1.status === 'success') setTeamsList(data1.data);
+            setFalloEquipos(data1.status !== 'success');
 
             const fd2 = new FormData(); fd2.append('op', 'get_users');
             const res2 = await fetch(`${apiHost}/teams.php`, { method: 'POST', body: fd2 });
             const data2 = await res2.json();
             if(data2.status === 'success') setAllUsersList(data2.data);
-        } catch (e) { avisarFallo('No se pudieron cargar los equipos', e); }
+        } catch (e) { console.error('Error al cargar los equipos:', e); setFalloEquipos(true); }
     };
 
     const handleCreateTeam = async () => {
@@ -384,8 +388,8 @@ const ProfileAccessManager = () => {
                 </Alert>
             )}
 
-            {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
-            <TableUser users={users} onEditUser={handleOpenDrawer} soloDrivers={soloDrivers} />
+            {error && <CargaFallida que="los usuarios" hayDatos={users.length > 0} cargando={loading} onReintentar={fetchUsers} />}
+            <TableUser fallo={Boolean(error) && users.length === 0} users={users} onEditUser={handleOpenDrawer} soloDrivers={soloDrivers} />
 
             <AccessDrawer
                 open={isDrawerOpen}
@@ -470,9 +474,11 @@ const ProfileAccessManager = () => {
 
                             <Divider sx={{ mb: 2 }} />
                             <Typography variant="subtitle2" fontWeight={650} color="text.secondary" mb={1}>Equipos existentes</Typography>
+
+                {falloEquipos && <CargaFallida que="los equipos" hayDatos={teamsList.length > 0} onReintentar={loadTeamsAndUsers} />}
                             
                             <List dense sx={{ border: '1px solid var(--line)', borderRadius: 1, maxHeight: 250, overflow: 'auto', bgcolor: 'var(--surface-2)' }}>
-                                {teamsList.length === 0 && <Typography variant="caption" sx={{ p: 2, display: 'block', textAlign: 'center', color: 'text.secondary' }}>No hay equipos creados</Typography>}
+                                {teamsList.length === 0 && <Typography variant="caption" sx={{ p: 2, display: 'block', textAlign: 'center', color: 'text.secondary' }}>{falloEquipos ? 'Sin datos por mostrar.' : 'No hay equipos creados'}</Typography>}
                                 {teamsList.map(t => (
                                     <ListItem 
                                         key={t.team_id} 

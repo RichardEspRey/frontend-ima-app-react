@@ -184,28 +184,28 @@ export default function Reports() {
     return [
       {
         etiqueta: `Facturado${fac.ultimo ? ` · ${fac.ultimo.etiqueta}` : ''}`,
-        valor: dinero(fac.ultimo?.facturado),
+        valor: fac.ultimo ? dinero(fac.ultimo.facturado) : '—',
         cambio: variacion(fac.ultimo?.facturado, fac.anterior?.facturado),
         detalle: fac.anterior ? `vs ${fac.anterior.etiqueta}` : '',
         subirEsBueno: true,
       },
       {
         etiqueta: `Por cobrar · ${meses} meses`,
-        valor: dinero(porCobrar),
+        valor: enRango.length > 0 ? dinero(porCobrar) : '—',
         cambio: null,
         detalle: facturadoRango > 0 ? `${((porCobrar / facturadoRango) * 100).toFixed(1)}% de lo facturado` : '',
         subirEsBueno: false,
       },
       {
         etiqueta: `Mantenimiento${man.ultimo ? ` · ${man.ultimo.etiqueta}` : ''}`,
-        valor: dinero(man.ultimo?.total),
+        valor: man.ultimo ? dinero(man.ultimo.total) : '—',
         cambio: variacion(man.ultimo?.total, man.anterior?.total),
         detalle: man.anterior ? `vs ${man.anterior.etiqueta}` : '',
         subirEsBueno: false,
       },
       {
         etiqueta: `Diesel por galón${die.ultimo ? ` · ${die.ultimo.etiqueta}` : ''}`,
-        valor: dinero(die.ultimo?.precio, 2),
+        valor: die.ultimo ? dinero(die.ultimo.precio, 2) : '—',
         cambio: variacion(die.ultimo?.precio, die.anterior?.precio),
         detalle: die.anterior ? `vs ${die.anterior.etiqueta}` : '',
         subirEsBueno: false,

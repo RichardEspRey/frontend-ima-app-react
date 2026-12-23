@@ -62,7 +62,7 @@ const GastosAdmin = () => {
         }));
         setRegistros(formatted);
         setFallo(false);
-      }
+      } else setFallo(true);
     } catch (error) {
       console.error('Error al obtener gastos de viaje:', error);
       setFallo(true);

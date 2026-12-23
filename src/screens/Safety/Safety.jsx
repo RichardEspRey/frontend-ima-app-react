@@ -19,6 +19,7 @@ import {
 } from "../../styles/estilosTabla";
 import RoadRepairsAdmin from "../RoadRepairsAdmin.jsx";
 import InspectionsAdmin from "../InspectionsAdmin.jsx";
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -31,6 +32,7 @@ const DOC_NAMES = {
 export default function Safety() {
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [tabValue, setTabValue] = useState(0);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
@@ -52,10 +54,11 @@ export default function Safety() {
       const json = await res.json();
       if (json.status === "success") {
         setTrips(json.data);
-      }
+        setFallo(false);
+      } else setFallo(true);
     } catch (err) {
       console.error(err);
-      Swal.fire('No se pudo cargar la información de Safety', '', "error");
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -220,6 +223,8 @@ export default function Safety() {
             </Box>
           </Paper>
 
+          {fallo && <CargaFallida que="los viajes" hayDatos={trips.length > 0} cargando={loading} onReintentar={fetchSafetyTrips} />}
+
           <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
             <Table size="small">
                 <TableHead>
@@ -253,11 +258,9 @@ export default function Safety() {
                     <TableRow>
                       <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
                         <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
-                          No se encontraron viajes.
+                          {fallo && trips.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron viajes.'}
                         </Typography>
-                        <Typography variant="caption" color="var(--fg-subtle)">
-                          Ajusta la búsqueda o revisa otra pestaña.
-                        </Typography>
+                        {!(fallo && trips.length === 0) && <Typography variant="caption" color="var(--fg-subtle)">Ajusta la búsqueda o revisa otra pestaña.</Typography>}
                       </TableCell>
                     </TableRow>
                   ) : (

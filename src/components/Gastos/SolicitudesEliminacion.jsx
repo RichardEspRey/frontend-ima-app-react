@@ -15,6 +15,7 @@ import {
   HEADER_CELL_SX, HEADER_ROW_SX, TABLE_CONTAINER_SX, TABS_WRAPPER_SX, TAB_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const ESTADO = {
   pendiente: { label: 'Pendiente', sx: CHIP_WARN_SX },
@@ -120,7 +121,6 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
       setListas({ pendiente, resueltas });
     } catch (err) {
       setError(mensajeDeError(err));
-      setListas({ pendiente: [], resueltas: [] });
     }
   }, []);
 
@@ -152,9 +152,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
         </Tabs>
       </Box>
 
-      {error && (
-        <Typography color="var(--red-700)" variant="body2" sx={{ mb: 2 }}>{error}</Typography>
-      )}
+      {error && <CargaFallida que="las solicitudes" hayDatos={lista !== null} onReintentar={cargar} />}
 
       <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
         <Table size="small">
@@ -170,12 +168,12 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {lista === null ? (
+            {lista === null && !error ? (
               <FilasCargando columnas={columnas} />
-            ) : lista.length === 0 ? (
+            ) : !lista?.length ? (
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
-                  <Typography color="var(--fg-subtle)" variant="body2">{PESTANAS.find((p) => p.id === pestana).vacio}</Typography>
+                  <Typography color="var(--fg-subtle)" variant="body2">{lista === null ? 'Sin datos por mostrar.' : PESTANAS.find((p) => p.id === pestana).vacio}</Typography>
                 </TableCell>
               </TableRow>
             ) : (

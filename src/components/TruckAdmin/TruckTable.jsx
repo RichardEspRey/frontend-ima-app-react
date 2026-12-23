@@ -31,7 +31,7 @@ const renderDocIcon = (req, val) => {
     );
 };
 
-const TruckTable = ({ filteredTrucks, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openTruckEditor, deleteTruck }) => {
+const TruckTable = ({ filteredTrucks, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openTruckEditor, deleteTruck, fallo = false }) => {
     const handleChangePage = (event, newPage) => setPage(newPage);
     const handleChangeRowsPerPage = (event) => {
         setRowsPerPage(parseInt(event.target.value, 10));
@@ -77,7 +77,7 @@ const TruckTable = ({ filteredTrucks, visibleConfigFields, page, setPage, rowsPe
                         {filteredTrucks.length === 0 && (
                             <TableRow>
                                 <TableCell colSpan={visibleConfigFields.length + 4} align="center" sx={{ py: 4 }}>
-                                    <Typography color="text.secondary">No se encontraron camiones.</Typography>
+                                    <Typography color="text.secondary">{fallo ? 'Sin datos por mostrar.' : 'No se encontraron camiones.'}</Typography>
                                 </TableCell>
                             </TableRow>
                         )}

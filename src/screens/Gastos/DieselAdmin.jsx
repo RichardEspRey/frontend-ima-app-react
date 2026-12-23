@@ -91,7 +91,7 @@ const DieselAdmin = () => {
         setTrips(formattedData);
         setFallo(false);
       } else {
-          setTrips([]);
+          setFallo(true);
       }
     } catch (error) {
       console.error('Error al obtener diesel:', error);

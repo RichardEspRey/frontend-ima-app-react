@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from '@/components/ui/dialogo';
 
 import { InspeccionRow } from '../../components/InspeccionRow'; 
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 
 const OPS = {
@@ -221,10 +222,9 @@ const Inspeccion_final = () => {
             <CircularProgress size={20} /> <Typography variant="body2">Cargando…</Typography>
             </Box>
         )}
-        {!!errorSummary && (
-            <Typography color="error" sx={{ ml: 1 }}>Error: {errorSummary}</Typography>
-        )}
       </Stack>
+
+      {errorSummary && <CargaFallida que="las inspecciones" hayDatos={rows.length > 0} cargando={loadingSummary} onReintentar={fetchSummary} />}
 
       <TableContainer component={Paper}>
         <Table stickyHeader size="small" sx={{ minWidth: 900 }} aria-label="inspecciones">
@@ -266,7 +266,7 @@ const Inspeccion_final = () => {
                 <TableRow>
                     <TableCell colSpan={8} align="center">
                         <Typography color="text.secondary" sx={{ py: 3 }}>
-                            {tabValue === 0 
+                            {errorSummary && rows.length === 0 ? 'Sin datos por mostrar.' : tabValue === 0
                                 ? "No hay inspecciones pendientes." 
                                 : "No hay inspecciones completadas."}
                         </Typography>

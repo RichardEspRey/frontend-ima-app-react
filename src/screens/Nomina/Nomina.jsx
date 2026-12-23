@@ -15,6 +15,7 @@ import {
     CELL_STRONG_SX, CELL_MUTED_SX, DARK_BTN_SX, GHOST_BTN_SX, CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_INFO_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -33,6 +34,7 @@ const dolares = (v) => `$${Number(v || 0).toLocaleString('en-US', { minimumFract
 export default function PagosAdministrativos() {
     const [weeks, setWeeks] = useState([]);
     const [cargando, setCargando] = useState(true);
+    const [fallo, setFallo] = useState(false);
     const navigate = useNavigate();
 
     const fetchWeeks = async () => {
@@ -40,7 +42,13 @@ export default function PagosAdministrativos() {
             const fd = new FormData(); fd.append('op', 'get_weeks');
             const res = await fetch(`${apiHost}/pagos_admin.php`, { method: 'POST', body: fd });
             const json = await res.json();
-            if (json.status === 'success') setWeeks(json.data);
+            if (json.status === 'success') {
+                setWeeks(json.data);
+                setFallo(false);
+            } else setFallo(true);
+        } catch (error) {
+            console.error('Error al cargar las semanas:', error);
+            setFallo(true);
         } finally {
             setCargando(false);
         }
@@ -90,6 +98,8 @@ export default function PagosAdministrativos() {
                     Administrar personal
                 </Button>
             </Stack>
+
+            {fallo && <CargaFallida que="las semanas" hayDatos={weeks.length > 0} cargando={cargando} onReintentar={fetchWeeks} />}
 
             <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small" sx={{ minWidth: 900 }}>
@@ -155,7 +165,7 @@ export default function PagosAdministrativos() {
                                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                                     {cargando
                                         ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="var(--fg-subtle)">No hay semanas registradas.</Typography>}
+                                        : <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay semanas registradas.'}</Typography>}
                                 </TableCell>
                             </TableRow>
                         )}

@@ -57,7 +57,7 @@ const Persona = ({ user }) => (
     </Stack>
 );
 
-const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
+const TableUser = ({ users, onEditUser, soloDrivers = false, fallo = false }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [pestana, setPestana] = useState(soloDrivers ? 'drivers' : 'administradores');
     const [page, setPage] = useState(0);
@@ -205,9 +205,9 @@ const TableUser = ({ users, onEditUser, soloDrivers = false }) => {
                             <TableRow>
                                 <TableCell colSpan={verBajas ? 5 : 4} align="center" sx={{ py: 8, borderBottom: 'none' }}>
                                     <Typography variant="body2" fontWeight={600} color="var(--fg-2)">
-                                        {searchTerm ? 'Sin resultados' : verBajas ? 'No hay usuarios dados de baja' : 'No hay usuarios'}
+                                        {fallo ? 'Sin datos por mostrar' : searchTerm ? 'Sin resultados' : verBajas ? 'No hay usuarios dados de baja' : 'No hay usuarios'}
                                     </Typography>
-                                    {verBajas && !searchTerm && (
+                                    {verBajas && !searchTerm && !fallo && (
                                         <Typography variant="caption" color="var(--fg-subtle)">
                                             Las bajas se realizan desde «Gestionar».
                                         </Typography>

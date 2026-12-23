@@ -113,7 +113,7 @@ const Finanzas = () => {
         setTrips(norm);
         setFallo(false);
       } else {
-        setTrips([]);
+        setFallo(true);
       }
     } catch (e) {
       console.error('Error cargando finanzas:', e);

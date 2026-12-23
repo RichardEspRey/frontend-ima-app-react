@@ -12,7 +12,7 @@ import {
     TABLE_CONTAINER_SX, DARK_BTN_SX, CHIP_SX, CHIP_DANGER_SX, ICON_BTN_SX,
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../styles/estilosTabla';
-import { avisarFallo } from '../utils/avisarFallo';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -21,6 +21,7 @@ const formatMoney = (val) => new Intl.NumberFormat('en-US', { style: 'currency',
 const InspectionsAdmin = ({ embedded = false }) => {
     const [inspections, setInspections] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedInspection, setSelectedInspection] = useState(null);
 
@@ -33,8 +34,9 @@ const InspectionsAdmin = ({ embedded = false }) => {
             const data = await res.json();
             if (data.status === 'success') {
                 setInspections(data.data);
-            }
-        } catch (error) { avisarFallo('No se pudieron cargar las inspecciones', error); } finally {
+                setFallo(false);
+            } else setFallo(true);
+        } catch (error) { console.error('Error al cargar las inspecciones:', error); setFallo(true); } finally {
             setLoading(false);
         }
     };
@@ -78,6 +80,8 @@ const InspectionsAdmin = ({ embedded = false }) => {
                 </Button>
             </Stack>
 
+            {fallo && <CargaFallida que="las inspecciones" hayDatos={inspections.length > 0} cargando={loading} onReintentar={fetchInspections} />}
+
             <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small">
                     <TableHead>
@@ -102,7 +106,7 @@ const InspectionsAdmin = ({ embedded = false }) => {
                             <TableRow>
                                 <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
-                                        No hay inspecciones registradas.
+                                        {fallo ? 'Sin datos por mostrar.' : 'No hay inspecciones registradas.'}
                                     </Typography>
                                 </TableCell>
                             </TableRow>

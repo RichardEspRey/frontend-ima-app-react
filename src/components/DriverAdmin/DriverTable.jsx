@@ -61,7 +61,7 @@ const RowActions = ({ driver, openDriverEditor, handleOpenBaja, onHistorial }) =
     );
 };
 
-const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openDriverEditor, handleOpenBaja, calificaciones = new Map(), onVerCalificacion, onHistorial }) => {
+const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openDriverEditor, handleOpenBaja, calificaciones = new Map(), onVerCalificacion, onHistorial, fallo = false }) => {
     const handleChangePage = (event, newPage) => setPage(newPage);
     const handleChangeRowsPerPage = (event) => {
         setRowsPerPage(parseInt(event.target.value, 10));
@@ -127,7 +127,7 @@ const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rows
                         {filteredDrivers.length === 0 && (
                             <TableRow>
                                 <TableCell colSpan={visibleConfigFields.length + 5} align="center" sx={{ py: 3 }}>
-                                    <Typography color="text.secondary">No se encontraron conductores.</Typography>
+                                    <Typography color="text.secondary">{fallo ? 'Sin datos por mostrar.' : 'No se encontraron conductores.'}</Typography>
                                 </TableCell>
                             </TableRow>
                         )}

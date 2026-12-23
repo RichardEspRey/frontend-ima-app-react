@@ -31,7 +31,7 @@ const renderDocIcon = (req, val) => {
     );
 };
 
-const TrailerTable = ({ filteredCajas, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openTrailerEditor, deleteTrailer }) => {
+const TrailerTable = ({ filteredCajas, visibleConfigFields, page, setPage, rowsPerPage, setRowsPerPage, openTrailerEditor, deleteTrailer, fallo = false }) => {
     const handleChangePage = (event, newPage) => setPage(newPage);
     const handleChangeRowsPerPage = (event) => {
         setRowsPerPage(parseInt(event.target.value, 10));
@@ -77,7 +77,7 @@ const TrailerTable = ({ filteredCajas, visibleConfigFields, page, setPage, rowsP
                         {filteredCajas.length === 0 && (
                             <TableRow>
                                 <TableCell colSpan={visibleConfigFields.length + 4} align="center" sx={{ py: 4 }}>
-                                    <Typography color="text.secondary">No se encontraron cajas registradas.</Typography>
+                                    <Typography color="text.secondary">{fallo ? 'Sin datos por mostrar.' : 'No se encontraron cajas registradas.'}</Typography>
                                 </TableCell>
                             </TableRow>
                         )}

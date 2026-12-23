@@ -282,7 +282,7 @@ const KpisManager = () => {
             />
           ) : (
             <Paper elevation={0} sx={{ border: '1px dashed var(--line-strong)', borderRadius: '8px', py: 8, textAlign: 'center' }}>
-              <Typography color="var(--fg-subtle)">No hay indicadores.</Typography>
+              <Typography color="var(--fg-subtle)">{error ? 'Sin datos por mostrar.' : 'No hay indicadores.'}</Typography>
             </Paper>
           )}
         </Box>

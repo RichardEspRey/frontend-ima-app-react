@@ -23,6 +23,7 @@ import {
 } from '../styles/estilosTabla';
 import { mensajeDeError } from '../utils/errores';
 import { contar } from '@/utils/plural';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const PESTANAS = { PENDIENTES: 0, RESPONDIDAS: 1, CONDUCTORES: 2 };
 
@@ -39,6 +40,7 @@ const Vacio = ({ colSpan, texto }) => (
 const Pendientes = ({ catalogo, onRespondida }) => {
   const [filas, setFilas] = useState([]);
   const [cargando, setCargando] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [filtroEncuesta, setFiltroEncuesta] = useState(null);
   const [respondiendo, setRespondiendo] = useState(null);
   const [page, setPage] = useState(0);
@@ -46,8 +48,8 @@ const Pendientes = ({ catalogo, onRespondida }) => {
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    try { setFilas(await obtenerPendientes()); }
-    catch (err) { Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error'); setFilas([]); }
+    try { setFilas(await obtenerPendientes()); setFallo(false); }
+    catch (err) { console.error('Error al cargar las encuestas pendientes:', err); setFallo(true); }
     finally { setCargando(false); }
   }, []);
 
@@ -76,6 +78,8 @@ const Pendientes = ({ catalogo, onRespondida }) => {
         <Typography variant="body2" color="var(--fg-subtle)" sx={{ lineHeight: '36px' }}>{contar(visibles.length, 'pendiente')}</Typography>
       </Stack>
 
+      {fallo && <CargaFallida que="las encuestas pendientes" hayDatos={filas.length > 0} cargando={cargando} onReintentar={cargar} />}
+
       <TableContainer fijarUltima sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small">
           <TableHead>
@@ -92,7 +96,7 @@ const Pendientes = ({ catalogo, onRespondida }) => {
             {cargando ? (
               <Vacio colSpan={6} texto={<CircularProgress size={24} />} />
             ) : visibles.length === 0 ? (
-              <Vacio colSpan={6} texto="No hay encuestas pendientes." />
+              <Vacio colSpan={6} texto={fallo && filas.length === 0 ? 'Sin datos por mostrar.' : 'No hay encuestas pendientes.'} />
             ) : visibles.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map(f => (
               <TableRow key={`${f.encuesta_id}:${f.contexto_id}:${f.sujeto_id}`} hover>
                 <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{f.contexto}</TableCell>
@@ -206,20 +210,23 @@ const Respondidas = ({ catalogo, conductores, version }) => {
   const [filas, setFilas] = useState([]);
   const [total, setTotal] = useState(0);
   const [cargando, setCargando] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [filtroEncuesta, setFiltroEncuesta] = useState(null);
   const [filtroConductor, setFiltroConductor] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
 
+  const [intento, setIntento] = useState(0);
+
   useEffect(() => {
     let vigente = true;
     setCargando(true);
     obtenerRespondidas({ pagina: page, porPagina: rowsPerPage, encuestaId: filtroEncuesta?.id, sujetoId: filtroConductor?.sujeto_id })
-      .then(r => { if (vigente) { setFilas(r.respuestas); setTotal(r.total); } })
-      .catch(err => { if (vigente) { setFilas([]); setTotal(0); Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error'); } })
+      .then(r => { if (vigente) { setFilas(r.respuestas); setTotal(r.total); setFallo(false); } })
+      .catch(err => { if (vigente) { console.error('Error al cargar las encuestas respondidas:', err); setFilas([]); setTotal(0); setFallo(true); } })
       .finally(() => { if (vigente) setCargando(false); });
     return () => { vigente = false; };
-  }, [page, rowsPerPage, filtroEncuesta, filtroConductor, version]);
+  }, [page, rowsPerPage, filtroEncuesta, filtroConductor, version, intento]);
 
   return (
     <>
@@ -237,6 +244,8 @@ const Respondidas = ({ catalogo, conductores, version }) => {
         />
       </Stack>
 
+      {fallo && <CargaFallida que="las encuestas respondidas" cargando={cargando} onReintentar={() => setIntento((n) => n + 1)} />}
+
       <TableContainer fijarUltima sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small">
           <TableHead>
@@ -252,7 +261,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
           </TableHead>
           <TableBody>
             {cargando ? <Vacio colSpan={7} texto={<CircularProgress size={24} />} />
-              : filas.length === 0 ? <Vacio colSpan={7} texto="No hay encuestas respondidas." />
+              : filas.length === 0 ? <Vacio colSpan={7} texto={fallo ? 'Sin datos por mostrar.' : 'No hay encuestas respondidas.'} />
               : filas.map(f => <FilaRespondida key={f.id} fila={f} />)}
           </TableBody>
         </Table>
@@ -269,7 +278,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
   );
 };
 
-const Conductores = ({ conductores, cargando }) => {
+const Conductores = ({ conductores, cargando, fallo, onReintentar }) => {
   const [calificando, setCalificando] = useState(null);
   const ejes = useMemo(() => {
     const vistos = new Map();
@@ -280,6 +289,8 @@ const Conductores = ({ conductores, cargando }) => {
 
   return (
     <>
+      {fallo && <CargaFallida que="las calificaciones" hayDatos={conductores.length > 0} cargando={cargando} onReintentar={onReintentar} />}
+
       <TableContainer fijarUltima sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)' }}>
         <Table size="small">
           <TableHead>
@@ -291,7 +302,7 @@ const Conductores = ({ conductores, cargando }) => {
           </TableHead>
           <TableBody>
             {cargando ? <Vacio colSpan={2 + ejes.length} texto={<CircularProgress size={24} />} />
-              : ordenados.length === 0 ? <Vacio colSpan={2 + ejes.length} texto="No hay operadores calificados." />
+              : ordenados.length === 0 ? <Vacio colSpan={2 + ejes.length} texto={fallo ? 'Sin datos por mostrar.' : 'No hay operadores calificados.'} />
               : ordenados.map(c => (
                 <TableRow key={c.sujeto_id} hover sx={{ cursor: 'pointer' }} onClick={() => setCalificando(c)}>
                   <TableCell sx={CELL_STRONG_SX}>{c.sujeto || `#${c.sujeto_id}`}</TableCell>
@@ -316,20 +327,26 @@ const Encuestas = () => {
   const [catalogo, setCatalogo] = useState([]);
   const [conductores, setConductores] = useState([]);
   const [cargandoConductores, setCargandoConductores] = useState(true);
+  const [falloConductores, setFalloConductores] = useState(false);
   const [error, setError] = useState(null);
   const [version, setVersion] = useState(0);
 
+  const cargarCatalogo = useCallback(async () => {
+    try { setCatalogo(await obtenerCatalogo()); setError(null); }
+    catch (err) { setError(mensajeDeError(err)); }
+  }, []);
+
   const cargarConductores = useCallback(async () => {
     setCargandoConductores(true);
-    try { setConductores(await obtenerCalificaciones('conductor')); }
-    catch { setConductores([]); }
+    try { setConductores(await obtenerCalificaciones('conductor')); setFalloConductores(false); }
+    catch { setFalloConductores(true); }
     finally { setCargandoConductores(false); }
   }, []);
 
   useEffect(() => {
-    obtenerCatalogo().then(setCatalogo).catch(err => setError(mensajeDeError(err)));
+    cargarCatalogo();
     cargarConductores();
-  }, [cargarConductores]);
+  }, [cargarCatalogo, cargarConductores]);
 
   const alResponder = () => { setVersion(v => v + 1); cargarConductores(); };
 
@@ -340,7 +357,7 @@ const Encuestas = () => {
         <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Encuestas</Typography>
       </Box>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {error && <CargaFallida que="los tipos de encuesta" hayDatos={catalogo.length > 0} onReintentar={cargarCatalogo} />}
 
       <Box sx={TABS_WRAPPER_SX}>
         <Tabs value={pestana} onChange={(e, v) => setPestana(v)} TabIndicatorProps={{ sx: { display: 'none' } }} sx={{ minHeight: 36 }}>
@@ -352,7 +369,7 @@ const Encuestas = () => {
 
       {pestana === PESTANAS.PENDIENTES && <Pendientes catalogo={catalogo} onRespondida={alResponder} />}
       {pestana === PESTANAS.RESPONDIDAS && <Respondidas catalogo={catalogo} conductores={conductores} version={version} />}
-      {pestana === PESTANAS.CONDUCTORES && <Conductores conductores={conductores} cargando={cargandoConductores} />}
+      {pestana === PESTANAS.CONDUCTORES && <Conductores conductores={conductores} cargando={cargandoConductores} fallo={falloConductores} onReintentar={cargarConductores} />}
     </Box>
   );
 };

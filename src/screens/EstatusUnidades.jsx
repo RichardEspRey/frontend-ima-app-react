@@ -7,13 +7,14 @@ import Swal from '@/components/ui/dialogo';
 
 import UnitCard from "../components/UnitCard";
 import TankConfigModal from "../components/TankConfigModal";
-import { avisarFallo } from '../utils/avisarFallo';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 export default function EstatusUnidades() {
     const [units, setUnits] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(false);
     const [statusFilter, setStatusFilter] = useState('All'); 
 
     const [openModal, setOpenModal] = useState(false);
@@ -28,10 +29,12 @@ export default function EstatusUnidades() {
             const json = await res.json();
             if (json.status === 'success') {
                 setUnits(json.data);
+                setFallo(false);
             } else {
                 console.error("Error data:", json);
+                setFallo(true);
             }
-        } catch (e) { avisarFallo('No se pudo cargar el tablero de combustible', e); } finally {
+        } catch (e) { console.error('Error al cargar el tablero de combustible:', e); setFallo(true); } finally {
             setLoading(false);
         }
     }, []);
@@ -120,6 +123,8 @@ export default function EstatusUnidades() {
                 </Box>
             </Stack>
 
+            {fallo && <CargaFallida que="las unidades" hayDatos={units.length > 0} cargando={loading} onReintentar={fetchDashboard} />}
+
             {loading ? (
                 <Box display="flex" justifyContent="center" mt={5}>
                     <CircularProgress />
@@ -141,7 +146,7 @@ export default function EstatusUnidades() {
                         <Grid size={{ xs: 12 }}>
                             <Paper sx={{ p: 4, textAlign: 'center', bgcolor: 'var(--surface-3)' }}>
                                 <Typography color="text.secondary">
-                                    {statusFilter === 'All' ? 'No hay unidades con viaje activo.' : `No hay unidades con el estatus "${statusFilter}".`}
+                                    {fallo && units.length === 0 ? 'Sin datos por mostrar.' : statusFilter === 'All' ? 'No hay unidades con viaje activo.' : `No hay unidades con el estatus "${statusFilter}".`}
                                 </Typography>
                             </Paper>
                         </Grid>

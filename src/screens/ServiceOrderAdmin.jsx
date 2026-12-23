@@ -27,6 +27,7 @@ import {
 } from '../styles/estilosTabla';
 import { mensajeDeError } from '../utils/errores';
 import { contar } from '@/utils/plural';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -40,6 +41,7 @@ const ServiceOrderAdmin = () => {
     // --- ESTADOS DE DATOS ---
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(false);
 
     // --- ESTADOS DE FILTROS ---
     const [filterId, setFilterId] = useState(''); // <--- NUEVO
@@ -72,12 +74,13 @@ const ServiceOrderAdmin = () => {
             const result = await response.json();
             if (result.status === 'success' && Array.isArray(result.data)) {
                 setOrders(conOrigenes(result.data, origenes));
+                setFallo(false);
             } else {
-                setOrders([]);
+                setFallo(true);
             }
         } catch (error) {
             console.error('Error al cargar las órdenes de servicio:', error);
-            setOrders([]);
+            setFallo(true);
         } finally {
             setLoading(false);
         }
@@ -283,6 +286,8 @@ const ServiceOrderAdmin = () => {
                 </Grid>
             </Paper>
 
+            {fallo && <CargaFallida que="las órdenes de servicio" hayDatos={orders.length > 0} cargando={loading} onReintentar={fetchOrders} />}
+
             <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small" sx={{ minWidth: 1300 }}>
                     <TableHead>
@@ -309,11 +314,9 @@ const ServiceOrderAdmin = () => {
                             <TableRow>
                                 <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
-                                        No se encontraron órdenes.
+                                        {fallo && orders.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron órdenes.'}
                                     </Typography>
-                                    <Typography variant="caption" color="var(--fg-subtle)">
-                                        Ajusta los filtros o crea una orden.
-                                    </Typography>
+                                    {!(fallo && orders.length === 0) && <Typography variant="caption" color="var(--fg-subtle)">Ajusta los filtros o crea una orden.</Typography>}
                                 </TableCell>
                             </TableRow>
                         ) : (

@@ -11,8 +11,8 @@ import {
     ResetModal, ManualUpdateModal, LimitModal, 
     CorrectOdometerModal, HistoryModal, PhotoModal 
 } from "../components/Afinaciones/AfinacionesModals";
-import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -20,6 +20,7 @@ export default function Afinaciones() {
   const navigate = useNavigate(); 
   const [trucksStatus, setTrucksStatus] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [saving, setSaving] = useState(false);
   
   const [modalConfig, setModalConfig] = useState({ type: null, truck: null });
@@ -34,8 +35,11 @@ export default function Afinaciones() {
       fdStatus.append('op', 'get_maintenance_status');
       const resStatus = await fetch(`${apiHost}/afinaciones.php`, { method: 'POST', body: fdStatus });
       const jsonStatus = await resStatus.json();
-      if (jsonStatus.status === 'success') setTrucksStatus(jsonStatus.data);
-    } catch (err) { avisarFallo('No se pudieron cargar las afinaciones', err); } finally { setLoading(false); }
+      if (jsonStatus.status === 'success') {
+        setTrucksStatus(jsonStatus.data);
+        setFallo(false);
+      } else setFallo(true);
+    } catch (err) { console.error('Error al cargar las afinaciones:', err); setFallo(true); } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);
@@ -102,7 +106,9 @@ export default function Afinaciones() {
         </Button>
       </Stack>
 
-      <AfinacionesTable trucksStatus={trucksStatus} onOpenModal={openModal} />
+      {fallo && <CargaFallida que="las afinaciones" hayDatos={trucksStatus.length > 0} cargando={loading} onReintentar={fetchData} />}
+
+      <AfinacionesTable trucksStatus={trucksStatus} fallo={fallo} onOpenModal={openModal} />
 
       <ResetModal open={modalConfig.type === 'reset'} onClose={closeModal} onConfirm={onConfirmReset} saving={saving} truck={modalConfig.truck} />
 

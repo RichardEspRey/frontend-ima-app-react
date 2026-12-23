@@ -14,6 +14,7 @@ import TruckMasterFormModal from '../components/TruckAdmin/TruckMasterFormModal'
 import { useAuthStore } from '../store/useAuthStore';
 import { mensajeDeError } from '../utils/errores';
 import { CampoBusqueda } from '@/components/ui/campoBusqueda';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'trucks_v2.php';
@@ -21,6 +22,7 @@ const API_ENDPOINT = 'trucks_v2.php';
 const TruckAdmin = () => {
   // Estados Globales
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [trucks, setTrucks] = useState([]);
   const [configFields, setConfigFields] = useState([]);
   
@@ -55,8 +57,9 @@ const TruckAdmin = () => {
         if (data.status === 'success') {
             setConfigFields(data.requisitos || []);
             setTrucks(data.trucks || []);
-        }
-    } catch (error) { console.warn('Esperando backend trucks_v2.php...'); setConfigFields([]); setTrucks([]); }
+            setFallo(false);
+        } else setFallo(true);
+    } catch (error) { console.error('Error al cargar los camiones:', error); setFallo(true); }
     finally { setLoading(false); }
   }, []);
 
@@ -199,7 +202,10 @@ const TruckAdmin = () => {
           </Stack>
       </Paper>
 
-      <TruckTable 
+      {fallo && <CargaFallida que="los camiones" hayDatos={trucks.length > 0} cargando={loading} onReintentar={fetchData} />}
+
+      <TruckTable
+        fallo={fallo && trucks.length === 0}
           filteredTrucks={filteredTrucks} visibleConfigFields={visibleConfigFields} 
           page={page} setPage={setPage} rowsPerPage={rowsPerPage} setRowsPerPage={setRowsPerPage} 
           openTruckEditor={openTruckEditor} deleteTruck={deleteTruck} 

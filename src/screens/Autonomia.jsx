@@ -8,7 +8,7 @@ import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
   CELL_STRONG_SX, CHIP_OK_SX, CHIP_WARN_SX, CHIP_DANGER_SX, CHIP_NEUTRO_SX,
 } from '../styles/estilosTabla';
-import { avisarFallo } from '../utils/avisarFallo';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -31,6 +31,7 @@ const rendimientoDe = (mpg) => {
 export default function Autonomia() {
   const [trucks, setTrucks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
 
   const fetchAutonomia = useCallback(async () => {
     setLoading(true);
@@ -43,11 +44,12 @@ export default function Autonomia() {
 
       if (json.status === 'success' && Array.isArray(json.data)) {
         setTrucks(json.data);
+        setFallo(false);
       } else {
-        setTrucks([]);
+        setFallo(true);
         console.warn("No data or error:", json);
       }
-    } catch (err) { avisarFallo('No se pudo cargar la autonomía', err); } finally {
+    } catch (err) { console.error('Error al cargar la autonomía:', err); setFallo(true); } finally {
       setLoading(false);
     }
   }, []);
@@ -81,6 +83,8 @@ export default function Autonomia() {
         </Stack>
       </Stack>
 
+      {fallo && <CargaFallida que="los datos de autonomía" hayDatos={trucks.length > 0} cargando={loading} onReintentar={fetchAutonomia} />}
+
       <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
         <Table size="small" sx={{ minWidth: 900 }}>
           <TableHead>
@@ -108,7 +112,7 @@ export default function Autonomia() {
               <TableRow>
                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                   <Typography variant="body2" color="var(--fg-subtle)">
-                    No hay suficientes cargas de más de 100 galones para calcular la autonomía.
+                    {fallo ? 'Sin datos por mostrar.' : 'No hay suficientes cargas de más de 100 galones para calcular la autonomía.'}
                   </Typography>
                 </TableCell>
               </TableRow>

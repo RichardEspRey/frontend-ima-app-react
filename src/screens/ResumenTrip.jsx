@@ -12,6 +12,7 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getStatusTonos } from '../components/TripStatusIndicator';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -45,6 +46,7 @@ export default function ResumenTrip() {
   const { tripId } = useParams();
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const printRef = useRef();
 
   const fetchSummary = async (id) => {
@@ -60,13 +62,16 @@ export default function ResumenTrip() {
 
       if (json.status === 'success' && json.data) {
         setSummary(json.data);
+        setFallo(false);
       } else {
         console.error(json.message || 'Respuesta no exitosa.');
         setSummary(null);
+        setFallo(true);
       }
     } catch (e) {
       console.error('Error cargando trip_summary:', e);
       setSummary(null);
+        setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -117,6 +122,15 @@ export default function ResumenTrip() {
 
   elementsToHide.forEach(el => el.style.display = '');
 };
+
+  if (fallo && !loading) {
+    return (
+      <Box sx={{ p: 3 }}>
+        <CargaFallida que="los datos del viaje" onReintentar={() => fetchSummary(tripId)} />
+        <Button variant="outlined" onClick={() => navigate(-1)}>Volver</Button>
+      </Box>
+    );
+  }
 
   if (loading || !summary) return <FormularioCargando />;
 

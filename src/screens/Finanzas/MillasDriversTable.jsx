@@ -11,12 +11,14 @@ import {
   Save as SaveIcon, ArrowBack as ArrowBackIcon, Search as SearchIcon, Person as PersonIcon,
   AttachMoney as AttachMoneyIcon,
 } from '../../components/ui/iconos';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const MillasDriversTable = () => {
   const navigate = useNavigate();
   const apiHost = import.meta.env.VITE_API_HOST;
 
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [rates, setRates] = useState([]);
   const [search, setSearch] = useState("");
 
@@ -36,10 +38,11 @@ const MillasDriversTable = () => {
           rate: d.valor_milla ?? ""
         }));
         setRates(formatted);
-      }
+        setFallo(false);
+      } else setFallo(true);
     } catch (err) {
       console.error("Error cargando millas:", err);
-      Swal.fire('No se pudo cargar la lista de conductores', '', "error");
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -121,6 +124,7 @@ const MillasDriversTable = () => {
                 color="primary" 
                 startIcon={<SaveIcon />} 
                 onClick={handleSave}
+                disabled={rates.length === 0}
             >
               Guardar cambios
             </Button>
@@ -147,6 +151,8 @@ const MillasDriversTable = () => {
         </Box>
       </Paper>
 
+      {fallo && <CargaFallida que="las tarifas" hayDatos={rates.length > 0} onReintentar={fetchMillas} />}
+
       <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
         <Table>
           <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
@@ -163,7 +169,7 @@ const MillasDriversTable = () => {
             {filteredRates.length === 0 ? (
                 <TableRow>
                     <TableCell colSpan={3} align="center" sx={{ py: 4 }}>
-                        <Typography color="text.secondary">No se encontraron conductores.</Typography>
+                        <Typography color="text.secondary">{fallo && rates.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron conductores.'}</Typography>
                     </TableCell>
                 </TableRow>
             ) : (
@@ -212,6 +218,7 @@ const MillasDriversTable = () => {
             color="primary" 
             startIcon={<SaveIcon />} 
             onClick={handleSave}
+            disabled={rates.length === 0}
             sx={{ px: 4, borderRadius: '8px' }}
         >
             Guardar todo

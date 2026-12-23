@@ -503,7 +503,7 @@ const NotificationsManager = () => {
                 <TableRow>
                   <TableCell colSpan={columnas + 1} sx={{ py: 5, color: "var(--fg-subtle)" }}>
                     <Box component="span" sx={{ position: "sticky", left: 16 }}>
-                      {busqueda ? `Nadie coincide con «${busqueda}».` : "No hay personas para mostrar."}
+                      {busqueda ? `Nadie coincide con «${busqueda}».` : fallidas.length > 0 ? "Sin datos por mostrar." : "No hay personas para mostrar."}
                     </Box>
                   </TableCell>
                 </TableRow>

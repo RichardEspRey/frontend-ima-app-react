@@ -27,6 +27,7 @@ import {
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CARD_SX, SECTION_LABEL_SX,
     PAGINATION_BOX_SX, PAGINATION_SX, GHOST_BTN_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX,
 } from '../styles/estilosTabla';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 // **Definición de las categorías para el filtro**
 const CATEGORIES = ['Todas', 'Consumibles', 'Refacciones', 'Herramientas'];
@@ -55,6 +56,7 @@ const StockAdmin = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('Todas');
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(false);
 
     // **Estados de Paginación**
     const [page, setPage] = useState(0); 
@@ -74,10 +76,11 @@ const StockAdmin = () => {
             
             if (result.status === 'success') {
                 setInventoryList(result.data);
-            }
+                setFallo(false);
+            } else setFallo(true);
         } catch (error) {
             console.error("Error al cargar el inventario:", error);
-            Swal.fire('No se pudo cargar el inventario', '', 'error');
+            setFallo(true);
         } finally {
             setLoading(false);
         }
@@ -176,6 +179,8 @@ const StockAdmin = () => {
                 </Stack>
             </Paper>
 
+            {fallo && <CargaFallida que="los artículos" hayDatos={inventoryList.length > 0} cargando={loading} onReintentar={fetchInventory} />}
+
             <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small">
                     <TableHead>
@@ -235,11 +240,9 @@ const StockAdmin = () => {
                             <TableRow>
                                 <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
-                                        No se encontraron artículos.
+                                        {fallo && inventoryList.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron artículos.'}
                                     </Typography>
-                                    <Typography variant="caption" color="var(--fg-subtle)">
-                                        Ajusta la búsqueda o el filtro de categoría.
-                                    </Typography>
+                                    {inventoryList.length > 0 && <Typography variant="caption" color="var(--fg-subtle)">Ajusta la búsqueda o el filtro de categoría.</Typography>}
                                 </TableCell>
                             </TableRow>
                         )}

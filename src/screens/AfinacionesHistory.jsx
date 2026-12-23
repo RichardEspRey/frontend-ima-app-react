@@ -19,6 +19,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import dayjs from 'dayjs';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -34,6 +35,7 @@ export default function AfinacionesHistory() {
 
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
 
   const [truckFilter, setTruckFilter] = useState('');
   const [startDate, setStartDate] = useState(null);
@@ -52,12 +54,13 @@ export default function AfinacionesHistory() {
 
       if (json.status === 'success') {
         setHistory(json.data);
+        setFallo(false);
       } else {
-        setHistory([]);
+        setFallo(true);
       }
     } catch (err) {
       console.error("Error cargando historial:", err);
-      Swal.fire('No se pudo cargar el historial', '', 'error');
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -143,6 +146,8 @@ export default function AfinacionesHistory() {
         </Grid>
       </Paper>
 
+      {fallo && <CargaFallida que="los registros del historial" hayDatos={history.length > 0} cargando={loading} onReintentar={fetchHistory} />}
+
       <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
             <Table size="small">
                 <TableHead>
@@ -159,7 +164,7 @@ export default function AfinacionesHistory() {
                     ) : filteredData.length === 0 ? (
                         <TableRow>
                             <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                                <Typography variant="body2" color="var(--fg-subtle)">No se encontraron registros con estos filtros.</Typography>
+                                <Typography variant="body2" color="var(--fg-subtle)">{fallo && history.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron registros con estos filtros.'}</Typography>
                             </TableCell>
                         </TableRow>
                     ) : (

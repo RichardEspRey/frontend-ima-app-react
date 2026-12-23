@@ -18,6 +18,7 @@ import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, SECTION_TITLE_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -39,6 +40,7 @@ export default function PersonalAdmin() {
     const navigate = useNavigate();
     const [personal, setPersonal] = useState([]);
     const [cargando, setCargando] = useState(true);
+    const [fallo, setFallo] = useState(false);
     const [open, setOpen] = useState(false);
     const [form, setForm] = useState(FORM_VACIO);
 
@@ -47,7 +49,13 @@ export default function PersonalAdmin() {
             const fd = new FormData(); fd.append('op', 'getAll');
             const res = await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd });
             const json = await res.json();
-            if (json.status === 'success') setPersonal(json.data);
+            if (json.status === 'success') {
+                setPersonal(json.data);
+                setFallo(false);
+            } else setFallo(true);
+        } catch (error) {
+            console.error('Error al cargar los empleados:', error);
+            setFallo(true);
         } finally {
             setCargando(false);
         }
@@ -107,6 +115,8 @@ export default function PersonalAdmin() {
                 </Stack>
             </Stack>
 
+            {fallo && <CargaFallida que="los empleados" hayDatos={personal.length > 0} cargando={cargando} onReintentar={fetchPersonal} />}
+
             <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small" sx={{ minWidth: 760 }}>
                     <TableHead>
@@ -155,7 +165,7 @@ export default function PersonalAdmin() {
                                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                                     {cargando
                                         ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="var(--fg-subtle)">No hay personal registrado activo.</Typography>}
+                                        : <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay personal registrado activo.'}</Typography>}
                                 </TableCell>
                             </TableRow>
                         )}

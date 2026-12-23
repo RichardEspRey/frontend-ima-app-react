@@ -11,7 +11,7 @@ import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
     CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, GHOST_BTN_SX,
 } from '../../styles/estilosTabla';
-import { avisarFallo } from '../../utils/avisarFallo';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const EDITAR_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 
@@ -30,6 +30,7 @@ const GastosDetalle = () => {
   const { tripId } = useParams();
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
 
   const fetchGasto = useCallback(async () => {
     setLoading(true);
@@ -44,6 +45,7 @@ const GastosDetalle = () => {
         });
         const data = await response.json();
 
+        setFallo(false);
         if (data.status === 'success') {
             const formatted = data.id.map(t => ({
                 trip_number: t.trip_number,
@@ -56,7 +58,7 @@ const GastosDetalle = () => {
             }));
             setRegistros(formatted);
         }
-    } catch (error) { avisarFallo('No se pudieron cargar los gastos', error); } finally {
+    } catch (error) { console.error('Error al cargar los registros:', error); setFallo(true); } finally {
         setLoading(false);
     }
   }, [tripId]);
@@ -94,13 +96,15 @@ const GastosDetalle = () => {
           </Button>
       </Stack>
 
-      <ResumenRegistro
+      {fallo && <CargaFallida que="los gastos" hayDatos={registros.length > 0} cargando={loading} onReintentar={fetchGasto} />}
+
+      {!(fallo && registros.length === 0) && <ResumenRegistro
         datos={[
           { etiqueta: 'Viaje', valor: registros[0]?.trip_number || tripId },
           { etiqueta: 'Registros', valor: String(registros.length) },
           { etiqueta: 'Total', valor: money(total), destacado: true },
         ]}
-      />
+      />}
 
       <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
         <Table sx={{ minWidth: 800 }} aria-label="expenses detail table" size="small">
@@ -119,7 +123,7 @@ const GastosDetalle = () => {
             {registros.length === 0 ? (
                 <TableRow>
                     <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                        <Typography color="var(--fg-subtle)" variant="body2">No hay registros de gastos para este viaje.</Typography>
+                        <Typography color="var(--fg-subtle)" variant="body2">{fallo ? 'Sin datos por mostrar.' : 'No hay registros de gastos para este viaje.'}</Typography>
                     </TableCell>
                 </TableRow>
             ) : (

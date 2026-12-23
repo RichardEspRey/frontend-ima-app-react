@@ -12,7 +12,7 @@ import {
     TABLE_CONTAINER_SX, DARK_BTN_SX, CHIP_SX, CHIP_DANGER_SX, ICON_BTN_SX,
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../styles/estilosTabla';
-import { avisarFallo } from '../utils/avisarFallo';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -21,6 +21,7 @@ const money = (val) => new Intl.NumberFormat('en-US', { style: 'currency', curre
 const RoadRepairsAdmin = ({ embedded = false }) => {
     const [repairs, setRepairs] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedRepair, setSelectedRepair] = useState(null);
 
@@ -33,8 +34,9 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
             const data = await res.json();
             if (data.status === 'success') {
                 setRepairs(data.data);
-            }
-        } catch (error) { avisarFallo('No se pudieron cargar las reparaciones', error); } finally {
+                setFallo(false);
+            } else setFallo(true);
+        } catch (error) { console.error('Error al cargar las reparaciones:', error); setFallo(true); } finally {
             setLoading(false);
         }
     };
@@ -78,6 +80,8 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                 </Button>
             </Stack>
 
+            {fallo && <CargaFallida que="las reparaciones" hayDatos={repairs.length > 0} cargando={loading} onReintentar={fetchRepairs} />}
+
             <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small">
                     <TableHead>
@@ -100,7 +104,7 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                             <TableRow>
                                 <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
                                     <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
-                                        No hay reparaciones registradas.
+                                        {fallo ? 'Sin datos por mostrar.' : 'No hay reparaciones registradas.'}
                                     </Typography>
                                 </TableCell>
                             </TableRow>

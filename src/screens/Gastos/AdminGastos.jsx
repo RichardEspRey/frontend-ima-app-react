@@ -38,6 +38,7 @@ import { PESTANA_SOLICITUDES, puedeEliminarGastos } from '../../utils/solicitude
 import { TABS_WRAPPER_SX, TAB_SX } from '../../styles/estilosTabla';
 import HistorialDialog from '../../components/HistorialDialog';
 import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from '../../utils/historial';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -100,6 +101,7 @@ const AdminGastos = () => {
   }, [location.state]);
   const [gastos, setGastos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showChart, setShowChart] = useState(false);
 
@@ -163,9 +165,12 @@ const AdminGastos = () => {
       fd.append('op', 'getAllGastos');
       const res = await fetch(`${apiHost}/save_expense.php`, { method: 'POST', body: fd });
       const json = await res.json();
-      if (json.status === 'success' && Array.isArray(json.data)) setGastos(json.data);
-      else setGastos([]);
-    } catch (e) { console.error(e); setGastos([]); } 
+      if (json.status === 'success' && Array.isArray(json.data)) {
+        setGastos(json.data);
+        setFallo(false);
+      }
+      else setFallo(true);
+    } catch (e) { console.error(e); setFallo(true); } 
     finally { setLoading(false); }
   };
 
@@ -346,7 +351,7 @@ const AdminGastos = () => {
         <SolicitudesEliminacion usuarioId={user?.id} onCambio={() => { fetchGastos(); cargarSolicitudes(); }} />
       ) : (
       <>
-      <Collapse in={showChart}>
+      <Collapse in={showChart && !(fallo && gastos.length === 0)}>
         <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid var(--line)', mb: 3 }} elevation={0}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} sx={{ mb: 1 }}>
             <Box>
@@ -383,7 +388,7 @@ const AdminGastos = () => {
         </Button>
         {activeFilterCount > 0 && <Button onClick={clearFilters}>Limpiar filtros</Button>}
 
-        {!loading && (
+        {!loading && !(fallo && gastos.length === 0) && (
           <Stack direction="row" alignItems="baseline" flexWrap="wrap" gap={2.5} sx={{ ml: 'auto', color: 'var(--fg-muted)' }}>
             <Typography variant="body2">
               {totales.cuantos} gasto{totales.cuantos === 1 ? '' : 's'}
@@ -446,6 +451,8 @@ const AdminGastos = () => {
         </Paper>
       </Collapse>
 
+      {fallo && <CargaFallida que="los gastos" hayDatos={gastos.length > 0} cargando={loading} onReintentar={fetchGastos} />}
+
       <TableContainer fijarUltima component={Paper} elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 2, overflowX: 'auto' }}>
         <Table size="small">
           <TableHead>
@@ -468,10 +475,8 @@ const AdminGastos = () => {
             ) : slice.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={10} align="center" sx={{ py: 6 }}>
-                  <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>No se encontraron gastos.</Typography>
-                  <Typography variant="caption" color="var(--fg-subtle)">
-                    Ajusta los filtros o registra un nuevo gasto.
-                  </Typography>
+                  <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>{fallo && gastos.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron gastos.'}</Typography>
+                  {!(fallo && gastos.length === 0) && <Typography variant="caption" color="var(--fg-subtle)">Ajusta los filtros o registra un nuevo gasto.</Typography>}
                 </TableCell>
               </TableRow>
             ) : (
