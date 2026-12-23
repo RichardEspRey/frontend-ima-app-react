@@ -296,7 +296,7 @@ export default function Tracking() {
       const json = await res.json();
 
       if (json.status === 'success') {
-        Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Telemetría actualizada' });
+        Swal.fire({ toast: true, position: 'bottom-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Telemetría actualizada' });
         setFuelDirty(false);
         fetchData();
       }

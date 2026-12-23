@@ -175,7 +175,7 @@ const EstatusCajas = () => {
         try {
             await subirFianzaCaja({ cajaId: caja.caja_id, archivo: datos.file, vencimiento: datos.vencimiento });
             Swal.fire({
-                toast: true, position: 'top-end', icon: 'success',
+                toast: true, position: 'bottom-end', icon: 'success',
                 title: `Fianza actualizada para la caja ${caja.no_caja}`,
                 showConfirmButton: false, timer: 2500
             });

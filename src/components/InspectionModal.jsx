@@ -230,7 +230,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 documentos: (prev.documentos || []).filter(d => String(d.id_doc) !== String(doc.id_doc))
             }));
             onDocumentsChanged?.();
-            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Documento eliminado', showConfirmButton: false, timer: 2000 });
+            Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Documento eliminado', showConfirmButton: false, timer: 2000 });
         } catch (error) {
             Swal.fire('No se pudo completar la operación', mensajeDeError(error, 'No se pudo conectar con el servidor.'), 'error');
         } finally {
@@ -285,7 +285,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             const result = await res.json();
 
             if (result.status === 'success') {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Cambios guardados', showConfirmButton: false, timer: 2000 });
+                Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Cambios guardados', showConfirmButton: false, timer: 2000 });
                 onSuccess();
             } else {
                 throw new Error(result.message);

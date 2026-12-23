@@ -208,7 +208,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             const result = await res.json();
             
             if (result.status === 'success') {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Gasto guardado', showConfirmButton: false, timer: 2000 });
+                Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Gasto guardado', showConfirmButton: false, timer: 2000 });
                 onSuccess(); // 🚨 Cierra el modal y refresca la tabla
             } else {
                 throw new Error(result.message);

@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLineLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLineLeft';
 import { ArrowLineRightIcon } from '@phosphor-icons/react/dist/csr/ArrowLineRight';
@@ -25,6 +25,7 @@ import logo from '../assets/images/logo_white.png';
 import { UpdateContext } from '../App';
 import { COLOR_INSPECCION, UNIDAD, obtenerInspeccionesPorAtender } from '../services/mantenimiento';
 import { menuPara, rutaDeMenu } from '../utils/menuPermitido';
+import { useDesborde } from './ui/useDesborde';
 import { useAuthStore } from '../store/useAuthStore';
 import {
     useSidebarStore,
@@ -120,7 +121,7 @@ const Sidebar = () => {
   
   const [seccionAbierta, setSeccionAbierta] = useState(null);
   const [actualCerrada, setActualCerrada] = useState(false);
-  const lista = useRef(null);
+  const lista = useDesborde({ vertical: true });
   const [notificaciones, setNotificaciones] = useState({});
   const [subnotificaciones, setSubnotificaciones] = useState({});
 
@@ -236,7 +237,7 @@ const Sidebar = () => {
         <nav
           ref={lista}
           aria-label="Menú principal"
-          className="flex-1 scroll-py-8 overflow-x-hidden overflow-y-auto px-2.5 pt-1 [mask-image:linear-gradient(to_bottom,#000_calc(100%-24px),transparent)] [scrollbar-width:none]"
+          className="flex-1 scroll-py-8 overflow-x-hidden overflow-y-auto px-2.5 pt-1 data-hay-mas:[mask-image:linear-gradient(to_bottom,#000_calc(100%-14px),transparent)] [scrollbar-width:none]"
         >
           <ul className="flex list-none flex-col gap-0.5 pb-6">
             {menuFiltrado.map((item) => {

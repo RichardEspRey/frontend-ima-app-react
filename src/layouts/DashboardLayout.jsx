@@ -81,7 +81,7 @@ const DashboardLayout = () => {
         if (data.status !== 'success' || !Array.isArray(data.notifications) || data.notifications.length === 0) return;
 
         data.notifications.forEach((n) => {
-          toast.info(n.Mensaje, { position: 'top-right' });
+          toast.info(n.Mensaje, { position: 'bottom-right' });
         });
 
         new Audio(notiSound).play().catch(() => {});

@@ -98,7 +98,7 @@ const TruckAdmin = () => {
           setOpenConfigModal(false);
           setNewField({ label: '', categoria: 'USA', tipo: 'file', tiene_vencimiento: true });
           fetchData();
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito creado', showConfirmButton: false, timer: 2000 });
+          Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Requisito creado', showConfirmButton: false, timer: 2000 });
       } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
   };
 

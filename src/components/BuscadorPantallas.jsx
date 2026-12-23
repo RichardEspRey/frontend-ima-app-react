@@ -97,7 +97,7 @@ const BuscadorPantallas = () => {
   useEffect(() => {
     const alTeclear = (e) => {
       if (e.key.toLowerCase() !== 'k' || !(ES_MAC ? e.metaKey : e.ctrlKey) || e.shiftKey || e.altKey) return;
-      const otroDialogo = document.querySelector('.ImaDialog-root, .swal2-container:not(.swal2-top-end)');
+      const otroDialogo = document.querySelector('.ImaCapa, [role="menu"], [role="listbox"], [role="dialog"], .swal2-popup:not(.swal2-toast)');
       e.preventDefault();
       setAbierto((v) => (v ? false : !otroDialogo));
     };

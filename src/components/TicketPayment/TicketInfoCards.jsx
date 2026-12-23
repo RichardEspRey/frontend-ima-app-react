@@ -34,6 +34,7 @@ const TicketInfoCards = ({ driverName, unidad, customRate, setCustomRate }) => {
                   <Box mt={1}>
                       <TextField 
                           value={customRate}
+                          inputProps={{ 'aria-label': 'Tarifa por milla' }}
                           onChange={(e) => setCustomRate(e.target.value)}
                           type="number"
                           fullWidth

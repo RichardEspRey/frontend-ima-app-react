@@ -553,10 +553,6 @@ div.swal2-popup.swal2-toast {
   box-shadow: var(--sombra-2);
 }
 
-body.swal2-toast-shown div.swal2-container:is(.swal2-top-end, .swal2-top-right) {
-  top: 56px;
-}
-
 .swal2-popup .swal2-title {
   padding: 8px 0 0;
   color: var(--fg);
@@ -635,7 +631,6 @@ body.swal2-toast-shown div.swal2-container:is(.swal2-top-end, .swal2-top-right) 
 }
 
 .Toastify__toast-container {
-  --toastify-toast-offset: 68px;
   --toastify-color-light: var(--surface);
   --toastify-color-dark: var(--surface);
   --toastify-text-color-light: var(--fg-2);

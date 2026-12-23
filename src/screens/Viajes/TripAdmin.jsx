@@ -716,7 +716,7 @@ const TripAdmin = () => {
     const isProgramacionTab = tabValue === 4;
     const showDocsColumn = isUpcomingTab || isDespachoTab;
 
-    const currentTableColSpan = (showDocsColumn ? 8 : 9) + (isEnRutaTab ? 1 : 0);
+    const currentTableColSpan = showDocsColumn ? 8 : 9;
 
     const valoresFiltro = { filterTrip, filterDriver, filterTruck, filterTrailer, filterOrigin, filterDestination, filterDirection, filterCompany, filterCI };
     const filtrosVisibles = FILTROS.filter(f => f.campo !== 'filterCI' || canManageInvoice);
@@ -947,11 +947,10 @@ const TripAdmin = () => {
                             <Th>Driver(s)</Th>
                             <Th>Truck</Th>
                             <Th>Trailer</Th>
-                            {!showDocsColumn && <Th>Fecha inicial</Th>}
+                            {!showDocsColumn && <Th>Salida</Th>}
+                            {showDocsColumn && <Th>Docs. faltantes</Th>}
                             <Th>Estatus</Th>
-                            {!showDocsColumn && <Th>Fecha de regreso</Th>}
-                            {showDocsColumn && <Th>Documentos faltantes</Th>}
-                            {isEnRutaTab && <Th className="text-center">Copiar info</Th>}
+                            {!showDocsColumn && <Th>Regreso</Th>}
                             <Th className="text-right">Acciones</Th>
                         </Encabezado>
                         <tbody>

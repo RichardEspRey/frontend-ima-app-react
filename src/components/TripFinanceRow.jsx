@@ -78,18 +78,16 @@ export const TripFinanceRow = ({ trip, isOpen, onToggle, onStageChange }) => {
       <TableRow>
         <TableCell colSpan={8} sx={{ p: 0, borderBottom: isOpen ? '1px solid var(--line)' : 0 }}>
           <Collapse in={isOpen} timeout="auto" unmountOnExit>
-            <Box sx={{ p: 2 }}>
+            <Box sx={{ py: 2, px: 1 }}>
               <Typography variant="h6" fontWeight={600} gutterBottom>Etapas</Typography>
               <Divider sx={{ mb: 1 }} />
-              <TableContainer fijarUltima>
-              <Table size="small">
+              <TableContainer>
+              <Table size="small" sx={{ '& .ImaTableCell-root': { px: 1 } }}>
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 600 }}>Invoice</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Compañía</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Origen</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Destino</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Tarifa (rate)</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>Compañía e invoice</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>Origen y destino</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>Tarifa</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Método de pago</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Tarifa pagada</TableCell>
                     <TableCell sx={{ fontWeight: 600, textAlign: 'center' }}>Días crédito</TableCell>

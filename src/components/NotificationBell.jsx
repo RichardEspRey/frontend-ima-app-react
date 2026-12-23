@@ -154,7 +154,7 @@ const NotificationBell = () => {
         const avisos = await obtenerAvisosDeInspecciones();
         if (conocidas.current) {
           const nuevas = avisos.filter((a) => !conocidas.current.has(a.id));
-          nuevas.forEach((a) => toast.info(`Nueva inspección ${a.nomenclatura} · ${a.operador}`, { position: "top-right" }));
+          nuevas.forEach((a) => toast.info(`Nueva inspección ${a.nomenclatura} · ${a.operador}`, { position: "bottom-right" }));
           if (nuevas.length > 0) new Audio(notiSound).play().catch(() => {});
         }
         conocidas.current = new Set(avisos.map((a) => a.id));

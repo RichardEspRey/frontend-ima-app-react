@@ -11,13 +11,13 @@ const ENFOCABLES = 'a[href],button:not([disabled]),input:not([disabled]):not([ta
 const Capa = ({ onClose, disableEscapeKeyDown = false, className, children, ...props }) => {
   const raiz = useRef(null);
   const abajo = useRef(false);
+  const [previo] = useState(() => document.activeElement);
 
   useEffect(() => {
-    const previo = document.activeElement;
     const nodo = raiz.current;
     if (nodo && !nodo.contains(document.activeElement)) nodo.focus({ preventScroll: true });
     return () => { if (previo?.isConnected) previo.focus?.({ preventScroll: true }); };
-  }, []);
+  }, [previo]);
 
   const alTeclear = (e) => {
     if (e.key === 'Escape' && !e.defaultPrevented) {

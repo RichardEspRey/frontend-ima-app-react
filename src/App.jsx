@@ -27,7 +27,7 @@ const App = () => {
           `Nueva versión${datos?.version ? ` ${datos.version}` : ''} disponible. Haz clic aquí para actualizar.`,
           {
             toastId: 'actualizacion-disponible',
-            position: 'top-right',
+            position: 'bottom-right',
             autoClose: false,
             closeOnClick: true,
             onClick: () => window.electron?.descargarUpdate?.(),
@@ -45,7 +45,7 @@ const App = () => {
     <ProveedorTooltip>
     <UpdateContext.Provider value={{ updateDisponible }}>
         <AppRouter />
-        <ToastContainer position="top-right"
+        <ToastContainer position="bottom-right"
           autoClose={5000}
           hideProgressBar={false}
           newestOnTop={false}

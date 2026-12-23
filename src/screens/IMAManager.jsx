@@ -62,7 +62,7 @@ const ImaManager = () => {
       setOpenConfigModal(false);
       setNewField({ label: '', region: 'USA', tipo: 'file', tiene_vencimiento: true });
       fetchData();
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito creado', showConfirmButton: false, timer: 2000 });
+      Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Requisito creado', showConfirmButton: false, timer: 2000 });
     } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
   };
 
@@ -105,7 +105,7 @@ const ImaManager = () => {
       await comprobarGuardado(await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd }));
       setOpenEditModal(false);
       fetchData();
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Cambios guardados', showConfirmButton: false, timer: 2000 });
+      Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Cambios guardados', showConfirmButton: false, timer: 2000 });
     } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
   };
 

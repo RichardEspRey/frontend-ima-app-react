@@ -6,6 +6,7 @@ import {
 import { PantallaCargando } from '@/components/ui/cargando';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Visibility as VisibilityIcon, Search as SearchIcon } from '../../components/ui/iconos';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 import BotonActualizar from '../../components/BotonActualizar';
 import { PERIODO_VACIO, textoDePeriodos, tienePeriodo } from '../../utils/periodos';
 import {
@@ -44,6 +45,7 @@ const DieselAdmin = () => {
   const apiHost = import.meta.env.VITE_API_HOST;
 
   const [trips, setTrips] = useState([]);
+  const [fallo, setFallo] = useState(false);
   const [loading, setLoading] = useState(true);
   
   // Inicialización de estados con persistencia
@@ -87,12 +89,13 @@ const DieselAdmin = () => {
         }));
 
         setTrips(formattedData);
+        setFallo(false);
       } else {
           setTrips([]);
       }
     } catch (error) {
       console.error('Error al obtener diesel:', error);
-      setTrips([]);
+      setFallo(true);
     } finally {
         setLoading(false);
     }
@@ -220,8 +223,10 @@ const DieselAdmin = () => {
         </Grid>
       </Paper>
 
+      {fallo && <CargaFallida que="los registros de diesel" hayDatos={trips.length > 0} cargando={loading} onReintentar={fetchDiesel} />}
+
       <TableContainer fijarUltima component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
-        <Table size="small" aria-label="Diesel records table">
+        <Table size="small" aria-label="Registros de diesel" sx={{ '& .ImaTableCell-root': { px: 1 } }}>
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Trip #</TableCell>
@@ -229,10 +234,10 @@ const DieselAdmin = () => {
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'right' }}>Galones</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'right' }}>Costo total</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Driver</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center', width: 130 }}>State Pending</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center', width: 150 }}>Fleet One Pending</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center', width: 100 }}>Manuales</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center', width: 150 }}>Periodo</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center', width: 76 }}>State Pending</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center', width: 84 }}>Fleet One Pending</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center' }}>Manuales</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center' }}>Periodo</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center' }}>Acciones</TableCell>
             </TableRow>
           </TableHead>
@@ -241,7 +246,7 @@ const DieselAdmin = () => {
               <TableRow>
                 <TableCell colSpan={10} align="center" sx={{ py: 6 }}>
                   <Typography color="var(--fg-subtle)" variant="body2">
-                    {tabValue === 0
+                    {fallo && trips.length === 0 ? 'Sin datos por mostrar.' : tabValue === 0
                       ? "No hay registros con Fleet One pendientes."
                       : "No hay registros completados."}
                   </Typography>

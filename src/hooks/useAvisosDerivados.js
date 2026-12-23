@@ -41,7 +41,7 @@ const useFuente = ({ activa, consultar, permitidas, visibleMs, ocultoMs }) => {
         if (conocidas.current) {
           const nuevas = lista.filter((a) => !conocidas.current.has(a.id));
           nuevas.forEach((a) =>
-            toast.info([a.titulo, a.subtitulo].filter(Boolean).join(' · '), { position: 'top-right' })
+            toast.info([a.titulo, a.subtitulo].filter(Boolean).join(' · '), { position: 'bottom-right' })
           );
           if (nuevas.length > 0) new Audio(notiSound).play().catch(() => {});
         }

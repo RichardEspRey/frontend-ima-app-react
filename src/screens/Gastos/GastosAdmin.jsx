@@ -7,13 +7,13 @@ import { PantallaCargando } from '@/components/ui/cargando';
 import { useNavigate } from 'react-router-dom';
 import Swal from '@/components/ui/dialogo';
 import { Visibility as VisibilityIcon, Search as SearchIcon } from '../../components/ui/iconos';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 import BotonActualizar from '../../components/BotonActualizar';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, TABS_WRAPPER_SX, TAB_SX, CARD_SX, SECTION_LABEL_SX,
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CHIP_NEUTRO_SX, CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX,
     GHOST_BTN_SX, INPUT_SX,
 } from '../../styles/estilosTabla';
-import { avisarFallo } from '../../utils/avisarFallo';
 
 const PILDORAS_SX = { minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } };
 const VER_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
@@ -37,6 +37,7 @@ const GastosAdmin = () => {
 
   const [countryFilter, setCountryFilter] = useState('All');
   const [search, setSearch] = useState('');
+  const [fallo, setFallo] = useState(false);
 
   // ** LÓGICA DE FETCH **
   const fetchGastos = useCallback(async () => {
@@ -60,8 +61,12 @@ const GastosAdmin = () => {
           nombre: t.nombre
         }));
         setRegistros(formatted);
+        setFallo(false);
       }
-    } catch (error) { avisarFallo('No se pudieron cargar los gastos de viaje', error); } finally {
+    } catch (error) {
+      console.error('Error al obtener gastos de viaje:', error);
+      setFallo(true);
+    } finally {
         setLoading(false);
     }
   }, [apiHost]);
@@ -138,6 +143,8 @@ const GastosAdmin = () => {
         </Grid>
       </Paper>
 
+      {fallo && <CargaFallida que="los gastos de viaje" hayDatos={registros.length > 0} cargando={loading} onReintentar={fetchGastos} />}
+
       <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
         <Table size="small" aria-label="Gastos de viajes">
           <TableHead>
@@ -154,7 +161,7 @@ const GastosAdmin = () => {
             {filteredRegistros.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
-                  <Typography color="var(--fg-subtle)" variant="body2">No se encontraron registros de gastos de viaje.</Typography>
+                  <Typography color="var(--fg-subtle)" variant="body2">{fallo && registros.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron registros de gastos de viaje.'}</Typography>
                 </TableCell>
               </TableRow>
             ) : (

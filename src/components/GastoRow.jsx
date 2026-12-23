@@ -68,7 +68,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
     setEliminando(true);
     try {
       await eliminarGastoEnServidor(gasto.id_gasto, user?.id);
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Gasto eliminado', showConfirmButton: false, timer: 2000 });
+      Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Gasto eliminado', showConfirmButton: false, timer: 2000 });
       onEliminado?.();
     } catch (err) {
       Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');

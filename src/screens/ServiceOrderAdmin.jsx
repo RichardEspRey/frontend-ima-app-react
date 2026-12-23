@@ -103,7 +103,7 @@ const ServiceOrderAdmin = () => {
 
         try {
             await eliminarOrden({ idOrden: order.id_orden, usuarioId: usuario?.id });
-            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Orden #${order.id_orden} eliminada`, showConfirmButton: false, timer: 2000 });
+            Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: `Orden #${order.id_orden} eliminada`, showConfirmButton: false, timer: 2000 });
             fetchOrders();
         } catch (error) {
             Swal.fire('No se pudo completar la operación', mensajeDeError(error), 'error');

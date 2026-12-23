@@ -49,7 +49,7 @@ const useFetchExchangeRate = () => {
       console.error("Error al obtener el tipo de cambio:", error.message);
       Swal.fire({
         toast: true,
-        position: "top-end",
+        position: "bottom-end",
         icon: "error",
         title: "No se pudo obtener el tipo de cambio. Captúralo manualmente.",
         showConfirmButton: false,

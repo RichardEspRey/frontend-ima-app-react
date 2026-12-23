@@ -13,7 +13,7 @@ export const TripExpandedDetails = ({
   const etapas = Array.isArray(trip.etapas) ? trip.etapas : [];
 
   return (
-    <section aria-label={`Etapas del viaje ${trip.trip_number}`} className="px-4 pt-3 pb-5 lg:pl-12">
+    <section aria-label={`Etapas del viaje ${trip.trip_number}`} className="sticky left-0 w-(--ancho-visible) px-4 pt-3 pb-5 lg:pl-12">
       <div className="mb-3 flex min-h-[30px] flex-wrap items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-fg">Detalles de etapas y logística</h3>
         {!antesDeSalir && (

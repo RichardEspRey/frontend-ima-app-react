@@ -22,18 +22,21 @@ import { DialogoFechaDePago } from '../components/DialogoFechaDePago';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
 import { contar } from '@/utils/plural';
+import { CargaFallida } from '@/components/ui/cargaFallida';
+import { useAvisoSinGuardar } from '../hooks/useAvisoSinGuardar';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 const STATUS_PAID = 3;
 
-const BARRA_CON_CAMBIOS_SX = {
+const BARRA_SX = {
   position: 'sticky', top: { xs: -20, lg: -24 }, zIndex: 20, mx: -1, px: 1, py: 1.5,
-  bgcolor: 'var(--bg)', borderBottom: '1px solid var(--line)',
+  bgcolor: 'var(--bg)', borderBottom: '1px solid transparent',
 };
 
 const Finanzas = () => {
   const [trips, setTrips] = useState([]);
+  const [fallo, setFallo] = useState(false);
   const [loading, setLoading] = useState(true);
   
   const [search, setSearch] = useState('');
@@ -108,12 +111,13 @@ const Finanzas = () => {
             };
         });
         setTrips(norm);
+        setFallo(false);
       } else {
         setTrips([]);
       }
     } catch (e) {
       console.error('Error cargando finanzas:', e);
-      setTrips([]);
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -165,6 +169,8 @@ const Finanzas = () => {
   const hayFiltros = Boolean(search.trim() || invoiceSearch.trim() || (companySearch || '').trim() || fechaDesde || fechaHasta || statusFilter !== 'All');
   const totales = useMemo(() => totalesDeVentas(filteredAndSorted), [filteredAndSorted]);
   const dirtyCount = useMemo(() => collectDirtyStages(trips).length, [trips]);
+
+  useAvisoSinGuardar(dirtyCount);
 
   const globalAlertCounts = useMemo(() => {
       const totals = { 0: { count: 0, totalAmount: 0 }, 1: { count: 0, totalAmount: 0 }, 2: { count: 0, totalAmount: 0 } };
@@ -240,6 +246,7 @@ const Finanzas = () => {
       
       if (json.status === 'success') {
         Swal.fire(`Se actualizaron ${dirty.length} registros`, '', 'success');
+        setTrips(prev => prev.map(t => ({ ...t, stages: t.stages.map(s => (s._dirty ? { ...s, _dirty: false, status_original: Number(s.status) } : s)) })));
         await fetchFinanzas();
       } else {
         throw new Error(json.message);
@@ -256,7 +263,7 @@ const Finanzas = () => {
       
       <Stack
         direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}
-        sx={{ mb: 2, ...(dirtyCount > 0 && BARRA_CON_CAMBIOS_SX) }}
+        sx={{ ...BARRA_SX, ...(dirtyCount > 0 && { borderBottomColor: 'var(--line)' }) }}
       >
         <Typography variant="h4" component="h1" fontWeight={650} color="text.primary">Administrador de finanzas</Typography>
         <Stack direction="row" alignItems="center" spacing={1.5}>
@@ -274,7 +281,9 @@ const Finanzas = () => {
         </Tabs>
       </Box>
 
-      {!loading && tabValue === 0 && (
+      {fallo && <CargaFallida que="las ventas" hayDatos={trips.length > 0} cargando={loading} onReintentar={fetchFinanzas} />}
+
+      {!loading && tabValue === 0 && !(fallo && trips.length === 0) && (
         <Box sx={{ mb: 4 }}>
              <Typography variant="subtitle1" fontWeight={600} color="text.primary" mb={1.5}>
                 Resumen de pendientes
@@ -433,7 +442,7 @@ const Finanzas = () => {
               <TableRow>
                   <TableCell colSpan={8} align="center" sx={{ py: 5 }}>
                     <Typography color="text.secondary" variant="body1">
-                        {tabValue === 0 
+                        {fallo && trips.length === 0 ? 'Sin datos por mostrar.' : tabValue === 0 
                             ? "No hay viajes pendientes de cobrar." 
                             : "No se encontraron viajes en el histórico."}
                     </Typography>

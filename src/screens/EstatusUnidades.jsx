@@ -56,7 +56,7 @@ export default function EstatusUnidades() {
                     u.truck_id === truckId ? { ...u, current_fuel: Number(currentFuel), tank_capacity: Number(capacity) } : u
                 ));
                 const Toast = Swal.mixin({
-                    toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, timerProgressBar: true
+                    toast: true, position: 'bottom-end', showConfirmButton: false, timer: 1500, timerProgressBar: true
                 });
                 Toast.fire({ icon: 'success', title: 'Actualizado' });
                 return true; // Éxito

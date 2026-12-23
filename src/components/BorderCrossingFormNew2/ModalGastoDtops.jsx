@@ -59,7 +59,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                 clasificacion,
             });
             Swal.fire({
-                toast: true, position: 'top-end', icon: 'success',
+                toast: true, position: 'bottom-end', icon: 'success',
                 title: `Gasto del DTOPS registrado (${formatearMontoDtops(monto)})`,
                 showConfirmButton: false, timer: 2500
             });

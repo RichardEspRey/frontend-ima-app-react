@@ -245,12 +245,11 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .ImaTableRow-root.pulsable { cursor: pointer; }
 .ImaTableRow-hover:hover { background-color: var(--surface-2); }
 
-.ultima-fija tr > :is(th, td):last-child:not([colspan]) { position: sticky; right: 0; z-index: 1; background-color: var(--fila, var(--surface)); transition: background-color 0.12s, box-shadow 0.15s; }
-.ultima-fija thead tr > :is(th, td):last-child:not([colspan]) { z-index: 3; background-color: var(--surface-2); }
-.ultima-fija tr:is(.ImaTableRow-hover, .hover\:bg-surface-2):hover > td:last-child:not([colspan]) { background-color: var(--fila, var(--surface-2)); }
-.ultima-fija tr[data-activa="true"] > td:last-child:not([colspan]) { background-color: var(--accion-suave); }
-.ultima-fija table table tr > :is(th, td):last-child { position: static; background-color: transparent; box-shadow: none; }
-.ultima-fija[data-hay-mas] tr > :is(th, td):last-child:not([colspan]) { box-shadow: inset 1px 0 0 var(--line), -10px 0 12px -10px rgba(16, 25, 43, 0.22); }
+.ultima-fija > table > * > tr > :is(th, td):last-child:not([colspan]) { position: sticky; right: 0; z-index: 1; background-color: var(--fila, var(--surface)); transition: background-color 0.12s, box-shadow 0.15s; }
+.ultima-fija > table > thead > tr > :is(th, td):last-child:not([colspan]) { z-index: 3; background-color: var(--surface-2); }
+.ultima-fija > table > tbody > tr:is(.ImaTableRow-hover, .hover\:bg-surface-2):hover > td:last-child:not([colspan]) { background-color: var(--fila, var(--surface-2)); }
+.ultima-fija > table > tbody > tr[data-activa="true"] > td:last-child:not([colspan]) { background-color: var(--accion-suave); }
+.ultima-fija[data-hay-mas] > table > * > tr > :is(th, td):last-child:not([colspan]) { box-shadow: inset 1px 0 0 var(--line), -10px 0 12px -10px rgba(16, 25, 43, 0.22); }
 .ImaTableRow-root.Ima-selected { background-color: var(--accion-suave); }
 .ImaTableSortLabel-root { display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; color: inherit; font-weight: inherit; white-space: nowrap; cursor: pointer; }
 .ImaTableSortLabel-root:hover { color: var(--fg); }

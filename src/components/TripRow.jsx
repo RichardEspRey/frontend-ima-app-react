@@ -76,8 +76,8 @@ export const TripRow = ({
       }
   }
 
-  const returnDateForDisplay = trip.return_date ? dayjs(trip.return_date).format('dddd D, YYYY') : '- ';
-  const returnDateTitle = trip.return_date ? `Fecha de Regreso: ${dayjs(trip.return_date).format('dddd D [de] MMMM [de] YYYY')}` : 'Fecha de regreso no asignada';
+  const returnDateForDisplay = trip.return_date ? dayjs(trip.return_date).format('DD/MM/YY') : '-';
+  const returnDateTitle = trip.return_date ? `Fecha de regreso: ${dayjs(trip.return_date).format('dddd D [de] MMMM [de] YYYY')}` : 'Fecha de regreso no asignada';
 
   const fichaConductor = isEnRutaTab && (
     <div className="flex flex-col gap-2">
@@ -144,7 +144,7 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
       `.trim();
 
       navigator.clipboard.writeText(textToCopy).then(() => {
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Información copiada al portapapeles', showConfirmButton: false, timer: 2000 });
+          Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Información copiada al portapapeles', showConfirmButton: false, timer: 2000 });
       }).catch(err => {
           console.error('Error copiando al portapapeles:', err);
       });
@@ -205,10 +205,6 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
 
         {!showDocsColumn && <Td className="whitespace-nowrap" title={departureDateTitle}>{departureDateToShow}</Td>}
 
-        <Td><StatusIndicator status={trip.status} /></Td>
-
-        {!showDocsColumn && <Td className="whitespace-nowrap" title={returnDateTitle}>{returnDateForDisplay}</Td>}
-
         {showDocsColumn && (
           <Td>
             {documentosFaltantes > 0 ? (
@@ -225,16 +221,17 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           </Td>
         )}
 
-        {isEnRutaTab && (
-          <Td className="text-center">
-            <Tooltip texto="Copiar información de ruta">
-              <Button variant="discreto" size="icono-sm" aria-label="Copiar información de ruta" onClick={handleCopyToClipboard}><CopyIcon /></Button>
-            </Tooltip>
-          </Td>
-        )}
+        <Td><StatusIndicator status={trip.status} /></Td>
+
+        {!showDocsColumn && <Td className="whitespace-nowrap" title={returnDateTitle}>{returnDateForDisplay}</Td>}
 
         <Td>
-          <div className="flex items-center justify-end gap-1.5">
+          <div className="flex items-center justify-end gap-1">
+            {isEnRutaTab && (
+              <Tooltip texto="Copiar información de ruta">
+                <Button variant="discreto" size="icono-sm" aria-label="Copiar información de ruta" onClick={handleCopyToClipboard}><CopyIcon /></Button>
+              </Tooltip>
+            )}
             {showViewButtonCompleted && <Button size="sm" variant="contorno" onClick={() => onEdit(trip.trip_id)}>Ver</Button>}
             {canShowEditButton && <Button size="sm" variant="contorno" onClick={() => onEdit(trip.trip_id)}>Editar</Button>}
             {isUpcomingTab && <Button size="sm" variant="peligro" onClick={() => onDelete(trip.trip_id, trip.trip_number)}>Eliminar</Button>}

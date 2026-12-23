@@ -183,7 +183,7 @@ const DieselDetalle = () => {
           Swal.close();
 
           if (result.status === 'success') {
-              Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Registro manual añadido', showConfirmButton: false, timer: 2000 });
+              Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Registro manual añadido', showConfirmButton: false, timer: 2000 });
               fetchDiesel();
           } else {
               throw new Error(result.message);
@@ -230,12 +230,11 @@ const DieselDetalle = () => {
           />
 
           <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
-            <Table sx={{ minWidth: 900 }} aria-label="diesel detail table" size="small">
+            <Table sx={{ '& .ImaTableCell-root': { px: 1 } }} aria-label="Cargas de diesel del viaje" size="small">
               <TableHead>
                 <TableRow sx={HEADER_ROW_SX}>
                   <TableCell sx={HEADER_CELL_SX}>No.</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>Origen</TableCell>
-                  <TableCell sx={HEADER_CELL_SX}>Trip</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>Actualizado</TableCell>
                   <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Odómetro</TableCell>
                   <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Gal.</TableCell>
@@ -250,7 +249,7 @@ const DieselDetalle = () => {
               <TableBody>
                 {registros.length === 0 ? (
                     <TableRow>
-                        <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
+                        <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
                             <Typography color="var(--fg-subtle)" variant="body2">No hay registros para este viaje.</Typography>
                         </TableCell>
                     </TableRow>
@@ -265,10 +264,9 @@ const DieselDetalle = () => {
                                 <Chip size="small" icon={<PersonIcon sx={{ fontSize: 14 }} />} label="App móvil" sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
                             )}
                         </TableCell>
-                        <TableCell sx={CELL_STRONG_SX}>{row.trip_number}</TableCell>
                         <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.odometro} mi</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.galones} gal</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.odometro}{'\u00a0'}mi</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.galones}{'\u00a0'}gal</TableCell>
                         <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>
                             {money(row.monto)}
                         </TableCell>
@@ -287,6 +285,7 @@ const DieselDetalle = () => {
                                         checked={row.usar_fleetone}
                                         disabled={!!guardandoFuente[row.id]}
                                         onChange={() => handleToggleFuente(row)}
+                                        slotProps={{ input: { 'aria-label': `Usar Fleet One en Margen, registro ${idx + 1}` } }}
                                     />
                                     <Typography variant="body2" sx={{ ...CELL_SX, minWidth: 60, textAlign: 'left' }}>
                                         {row.usar_fleetone ? 'Fleet One' : 'Total'}
