@@ -1,10 +1,11 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import {
-  Box, Paper, Typography, Stack, Chip, CircularProgress,
+  Box, Paper, Typography, Stack, Chip,
   Grid, Card, CardContent,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Button
 } from '@/components/ui/piezas';
+import { FormularioCargando } from '@/components/ui/cargando';
 import { ArrowBack as ArrowBackIcon, Download as DownloadIcon } from '../components/ui/iconos';
 
 import html2canvas from 'html2canvas';
@@ -117,14 +118,7 @@ export default function ResumenTrip() {
   elementsToHide.forEach(el => el.style.display = '');
 };
 
-  if (loading || !summary) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
-        <CircularProgress />
-        <Typography ml={2}>Cargando resumen del viaje…</Typography>
-      </Box>
-    );
-  }
+  if (loading || !summary) return <FormularioCargando />;
 
   const header = summary.trip || {};
   const stages = Array.isArray(summary.stages) ? summary.stages : [];
@@ -153,7 +147,7 @@ export default function ResumenTrip() {
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 1
         }}>
           <Box>
-            <Typography variant="h5" fontWeight={650} color="var(--fg)" sx={{ lineHeight: 1.2 }}>
+            <Typography variant="h5" component="h1" fontWeight={650} color="var(--fg)" sx={{ lineHeight: 1.2 }}>
               {header.trip_number || '—'}
             </Typography>
             <Typography variant="body2" color="var(--fg-subtle)">{header.nombre || 'Sin nombre de viaje'}</Typography>

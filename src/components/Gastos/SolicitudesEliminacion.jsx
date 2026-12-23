@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
+  Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
   Paper, Stack, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Tooltip, Typography,
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import { CheckCircleOutline as CheckCircleOutlineIcon, DoNotDisturbOnOutlined as DoNotDisturbOnOutlinedIcon } from '../ui/iconos';
 import { toast } from 'react-toastify';
 import { aprobarSolicitud, listarSolicitudes, resolverSolicitud } from '../../services/solicitudesGastos';
@@ -155,7 +156,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
         <Typography color="var(--red-700)" variant="body2" sx={{ mb: 2 }}>{error}</Typography>
       )}
 
-      <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+      <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -170,9 +171,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
           </TableHead>
           <TableBody>
             {lista === null ? (
-              <TableRow>
-                <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}><CircularProgress size={28} /></TableCell>
-              </TableRow>
+              <FilasCargando columnas={columnas} />
             ) : lista.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>

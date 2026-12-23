@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper, Tabs, Tab, Dialog, DialogTitle, DialogContent, DialogActions, Alert } from '@/components/ui/piezas';
+import { Box, Typography, TextField, Button, Stack, Paper, Tabs, Tab, Dialog, DialogTitle, DialogContent, DialogActions, Alert } from '@/components/ui/piezas';
+import { PantallaCargando } from '@/components/ui/cargando';
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
 import { comprobarGuardado } from '../utils/comprobarGuardado';
 import Swal from '@/components/ui/dialogo';
@@ -17,6 +18,7 @@ import DialogoCalificacion from '../components/Encuestas/DialogoCalificacion';
 import { indicePorSujeto } from '../utils/encuestas';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { CampoBusqueda } from '@/components/ui/campoBusqueda';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'drivers_v2.php';
@@ -232,7 +234,7 @@ const DriverAdmin = () => {
   const visibleConfigFields = configFields.filter(req => !Number(req.oculto_en_tabla));
   const categories = [...new Set(configFields.map(f => f.categoria))];
 
-  if (loading && drivers.length === 0) return <Box p={5} display="flex" justifyContent="center"><CircularProgress /></Box>;
+  if (loading && drivers.length === 0) return <PantallaCargando />;
 
   return (
     <Box sx={{ p: 0 }}>
@@ -241,7 +243,7 @@ const DriverAdmin = () => {
       {/* HEADER Y BOTONERA */}
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} spacing={2}>
         <Box>
-            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de conductores</Typography>
+            <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de conductores</Typography>
         </Box>
         <Stack direction="row" spacing={2}>
             {isAdmin && (
@@ -267,7 +269,7 @@ const DriverAdmin = () => {
               </Tabs>
           </Box>
           <Box sx={{ p: 2 }}>
-              <TextField label="Buscar por nombre…" size="small" variant="outlined" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} sx={{ width: 300 }} />
+              <CampoBusqueda etiqueta="Buscar por nombre" valor={search} onCambio={(texto) => { setSearch(texto); setPage(0); }} />
           </Box>
       </Paper>
 

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    Alert, Box, Button, Checkbox, Chip, CircularProgress, FormControlLabel, MenuItem, Paper,
+    Alert, Box, Button, Checkbox, Chip, FormControlLabel, MenuItem, Paper,
     Stack, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow,
     IconButton, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import dayjs from 'dayjs';
 import {
   Add as AddIcon, BuildOutlined as BuildOutlinedIcon, BlockOutlined as BlockOutlinedIcon,
@@ -24,6 +25,7 @@ import {
     PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { contar } from '@/utils/plural';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camiones', columna: 'Camión' },
@@ -148,7 +150,7 @@ const PanelPendientes = () => {
     const descartar = async (unidad) => {
         const seleccion = elegidosDe(unidad);
         const confirmacion = await Swal.fire({
-            title: `¿Descartar ${seleccion.length} reparación(es)?`,
+            title: `¿Descartar ${contar(seleccion.length, 'reparación', 'reparaciones')}?`,
             text: 'Quedarán como descartadas y no podrán agregarse a una orden.',
             icon: 'warning',
             showCancelButton: true,
@@ -248,7 +250,7 @@ const PanelPendientes = () => {
 
                     <TableBody>
                         {cargando && (
-                            <TableRow><TableCell colSpan={3} align="center" sx={{ py: 6 }}><CircularProgress size={28} /></TableCell></TableRow>
+                            <FilasCargando columnas={3} />
                         )}
 
                         {!cargando && unidades.length === 0 && !error && (

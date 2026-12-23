@@ -60,7 +60,7 @@ const UserTable = ({ users, onEditUser }) => {
                 />
             </Box>
 
-            <TableContainer>
+            <TableContainer fijarUltima>
                 <Table>
                     <TableHead>
                         <TableRow sx={{ backgroundColor: 'action.hover' }}>

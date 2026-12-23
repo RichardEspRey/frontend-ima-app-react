@@ -9,7 +9,7 @@ const TruckMasterFormModal = ({ open, onClose, truckData, setTruckData, truckDoc
         <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: { borderRadius: '8px', height: '90vh' } }}>
             <DialogTitle sx={{ bgcolor: 'var(--surface)', color: 'var(--fg)', borderBottom: '1px solid var(--line)', fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 {truckData.truck_id ? `Editando camión: ${truckData.unidad}` : 'Nuevo camión'}
-                <IconButton onClick={onClose} size="small" sx={{ color: 'var(--fg-subtle)' }}><CloseIcon /></IconButton>
+                <IconButton aria-label="Cerrar" onClick={onClose} size="small" sx={{ color: 'var(--fg-subtle)' }}><CloseIcon /></IconButton>
             </DialogTitle>
             <DialogContent sx={{ p: 0, bgcolor: 'var(--surface-2)' }}>
                 <Box sx={{ p: 3 }}>

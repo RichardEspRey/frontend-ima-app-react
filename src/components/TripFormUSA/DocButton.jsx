@@ -12,7 +12,7 @@ const DocButton = ({ label, doc, onClick }) => {
                     {doc ? (doc.fileName || doc.name) : 'Sin archivo'}
                 </Typography>
             </Box>
-            <IconButton size="small" color={doc ? "success" : "primary"} onClick={onClick}>
+            <IconButton aria-label="Subir documento" size="small" color={doc ? "success" : "primary"} onClick={onClick}>
                 <UploadFileIcon fontSize="small" />
             </IconButton>
         </Paper>

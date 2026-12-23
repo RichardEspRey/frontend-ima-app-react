@@ -19,7 +19,7 @@ const TripStageItem = (props) => {
                 </Stack>
                 <Box>
                     {!isEmpty && <Button size="small" startIcon={<AddCircleOutlineIcon />} onClick={() => addStop(index)} sx={{ mr: 1 }}>Parada</Button>}
-                    <IconButton size="small" color="error" onClick={() => removeStage(index)}>
+                    <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => removeStage(index)}>
                         <DeleteIcon />
                     </IconButton>
                 </Box>

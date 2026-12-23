@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper } from '@/components/ui/piezas';
+import { Box, Typography, TextField, Button, Stack, Paper } from '@/components/ui/piezas';
+import { PantallaCargando } from '@/components/ui/cargando';
 
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
 import { comprobarGuardado } from '../utils/comprobarGuardado';
@@ -13,6 +14,7 @@ import TrailerMasterFormModal from '../components/TrailerAdmin/TrailerMasterForm
 import { useAuthStore } from '../store/useAuthStore';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { CampoBusqueda } from '@/components/ui/campoBusqueda';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'cajas_v2.php';
@@ -145,7 +147,7 @@ const TrailerAdmin = () => {
   const categories = [...new Set(configFields.map(f => f.categoria))];
   const visibleConfigFields = configFields.filter(req => !hiddenColumns.includes(req.key_name));
 
-  if (loading && cajas.length === 0) return <Box p={5} display="flex" justifyContent="center"><CircularProgress /></Box>;
+  if (loading && cajas.length === 0) return <PantallaCargando />;
 
   return (
     <Box sx={{ p: 0 }}>
@@ -154,7 +156,7 @@ const TrailerAdmin = () => {
       {/* HEADER */}
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} spacing={2}>
         <Box>
-            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de cajas</Typography>
+            <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de cajas</Typography>
         </Box>
         <Stack direction="row" spacing={2}>
             {isAdmin && (
@@ -174,8 +176,8 @@ const TrailerAdmin = () => {
       {/* FILTROS BÚSQUEDA */}
       <Paper elevation={0} sx={{ p: 2, mb: 3, border: '1px solid var(--line)', borderRadius: '8px' }}>
           <Stack direction="row" spacing={2}>
-              <TextField label="Buscar por No. caja" size="small" variant="outlined" value={searchCaja} onChange={(e) => { setSearchCaja(e.target.value); setPage(0); }} sx={{ width: 250 }} />
-              <TextField label="Buscar por placa" size="small" variant="outlined" value={searchPlaca} onChange={(e) => { setSearchPlaca(e.target.value); setPage(0); }} sx={{ width: 250 }} />
+              <CampoBusqueda etiqueta="Buscar por no. de caja" valor={searchCaja} onCambio={(texto) => { setSearchCaja(texto); setPage(0); }} />
+              <CampoBusqueda etiqueta="Buscar por placa" valor={searchPlaca} onCambio={(texto) => { setSearchPlaca(texto); setPage(0); }} />
           </Stack>
       </Paper>
 

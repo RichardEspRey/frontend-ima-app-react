@@ -22,6 +22,7 @@ import {
   CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, CHIP_NEUTRO_SX, CHIP_INFO_SX, CHIP_WARN_SX, GHOST_BTN_SX,
 } from '../styles/estilosTabla';
 import { mensajeDeError } from '../utils/errores';
+import { contar } from '@/utils/plural';
 
 const PESTANAS = { PENDIENTES: 0, RESPONDIDAS: 1, CONDUCTORES: 2 };
 
@@ -61,21 +62,21 @@ const Pendientes = ({ catalogo, onRespondida }) => {
 
   return (
     <>
-      <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1.5 }}>
+      <Stack direction="row" spacing={2} alignItems="flex-end" sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1.5 }}>
         <Autocomplete
           size="small"
           options={catalogo.filter(generaPendientes)}
           getOptionLabel={(e) => e.nombre}
           value={filtroEncuesta}
           onChange={(e, v) => { setFiltroEncuesta(v); setPage(0); }}
-          renderInput={(params) => <TextField {...params} label="Encuesta" />}
+          renderInput={(params) => <TextField {...params} label="Encuesta" placeholder="Todas" />}
           sx={{ width: 240 }}
         />
         <Button variant="outlined" startIcon={<RefreshIcon />} onClick={cargar} sx={GHOST_BTN_SX}>Actualizar</Button>
-        <Typography variant="body2" color="var(--fg-subtle)">{visibles.length} pendiente(s)</Typography>
+        <Typography variant="body2" color="var(--fg-subtle)" sx={{ lineHeight: '36px' }}>{contar(visibles.length, 'pendiente')}</Typography>
       </Stack>
 
-      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+      <TableContainer fijarUltima sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -156,7 +157,7 @@ const FilaRespondida = ({ fila }) => {
     <Fragment>
       <TableRow hover>
         <TableCell padding="checkbox">
-          <IconButton size="small" onClick={alternar}>{abierta ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}</IconButton>
+          <IconButton aria-label={abierta ? 'Ocultar detalle' : 'Ver detalle'} aria-expanded={Boolean(abierta)} size="small" onClick={alternar}>{abierta ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}</IconButton>
         </TableCell>
         <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{fila.contexto ?? `#${fila.contexto_id}`}</TableCell>
         <TableCell sx={CELL_SX}>{fila.sujeto ?? `#${fila.sujeto_id}`}</TableCell>
@@ -226,7 +227,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
         <Autocomplete
           size="small" options={catalogo} getOptionLabel={(e) => e.nombre} value={filtroEncuesta}
           onChange={(e, v) => { setFiltroEncuesta(v); setPage(0); }}
-          renderInput={(params) => <TextField {...params} label="Encuesta" />} sx={{ width: 240 }}
+          renderInput={(params) => <TextField {...params} label="Encuesta" placeholder="Todas" />} sx={{ width: 240 }}
         />
         <Autocomplete
           size="small" options={conductores} getOptionLabel={(c) => c.sujeto || `#${c.sujeto_id}`} value={filtroConductor}
@@ -236,7 +237,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
         />
       </Stack>
 
-      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+      <TableContainer fijarUltima sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -279,7 +280,7 @@ const Conductores = ({ conductores, cargando }) => {
 
   return (
     <>
-      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)' }}>
+      <TableContainer fijarUltima sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)' }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -336,7 +337,7 @@ const Encuestas = () => {
     <Box sx={PAGE_SHELL_SX}>
       <Box sx={{ mb: 3 }}>
         <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Viajes · Encuestas</Typography>
-        <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Encuestas</Typography>
+        <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Encuestas</Typography>
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

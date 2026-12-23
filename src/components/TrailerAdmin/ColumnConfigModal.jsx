@@ -7,7 +7,7 @@ const ColumnConfigModal = ({ open, onClose, configFields, hiddenColumns, toggleC
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle sx={{ fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 Mostrar columnas
-                <IconButton onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
+                <IconButton aria-label="Cerrar" onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
                     <CloseIcon />
                 </IconButton>
             </DialogTitle>

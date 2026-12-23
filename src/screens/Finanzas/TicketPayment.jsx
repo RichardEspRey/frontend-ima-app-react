@@ -307,7 +307,7 @@ const TicketPayment = () => {
   }
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, margin: '0 auto' }}>
+    <Box sx={{ maxWidth: 1200, margin: '0 auto' }}>
       
       <TicketHeader 
         onBack={() => navigate(`/paymentDrivers`)} 
@@ -315,17 +315,17 @@ const TicketPayment = () => {
         onAuthorize={AutorizarPago} 
       />
 
-      <Paper variant="outlined" sx={{ p: 4 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2.5, lg: 4 } }}>
         
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3} pb={2} borderBottom="1px solid var(--line)">
             <Box>
-                <Typography variant="h4" fontWeight={650} color="text.primary">Ticket de pago</Typography>
+                <Typography variant="h4" component="h1" fontWeight={650} color="text.primary">Ticket de pago</Typography>
                 <Typography variant="body2" color="text.secondary">ID transacción: {trip_id}</Typography>
             </Box>
-            <Box textAlign="right">
-                <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 650, fontSize: '1rem', px: 1 }} />
-                <Chip label={`Caja: ${info.caja || 'N/A'}`} color="default" sx={{ fontWeight: 650, fontSize: '0.9rem' }} />
-            </Box>
+            <Stack direction="row" spacing={1} flexWrap="wrap" justifyContent="flex-end">
+                <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 650, fontSize: '0.8125rem' }} />
+                <Chip label={`Caja: ${info.caja || 'N/A'}`} color="default" sx={{ fontWeight: 650, fontSize: '0.8125rem' }} />
+            </Stack>
         </Stack>
 
         <TicketInfoCards 
@@ -359,56 +359,33 @@ const TicketPayment = () => {
             </Grid>
 
             <Grid size={{ xs: 12, md: 6 }}>
-                <Grid container spacing={3}> 
-
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                        <TicketSummary 
-                            totalMillasAjustadas={totalMillasAjustadas}
-                            customRate={customRate}
-                            gastos={gastos}
-                            totalAvances={totalAvances}
-                            totalPagar={totalPagar}
-                        />
-                    </Grid>
-                    
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                        <Stack spacing={2} sx={{ height: '100%' }}>
-                            <Paper elevation={0} sx={{ p: 2, bgcolor: 'var(--surface-2)', border: '1px dashed var(--line-strong)', borderRadius: 2 }}>
-                                <Typography variant="caption" fontWeight={600} color="text.secondary" gutterBottom sx={{ mb: 1.5, display: 'block' }}>
-                                    Notas internas
-                                </Typography>
-                                <TextField
-                                    fullWidth
-                                    multiline
-                                    minRows={3} 
-                                    placeholder="Comentarios para administración…"
-                                    value={comentarios}
-                                    onChange={(e) => setComentarios(e.target.value)}
-                                    variant="outlined"
-                                    sx={{ bgcolor: 'var(--surface)' }}
-                                />
-                            </Paper>
-
-                            {/* Caja de Comentarios para el Operador (PDF) */}
-                            <Paper elevation={0} sx={{ p: 2, bgcolor: 'var(--c-e3f2fd)', border: '1px solid var(--c-90caf9)', borderRadius: 2 }}>
-                                <Typography variant="caption" fontWeight={650} color="info.main" gutterBottom sx={{ mb: 1.5, display: 'block' }}>
-                                    Comentarios
-                                </Typography>
-                                <TextField
-                                    fullWidth
-                                    multiline
-                                    minRows={3} 
-                                    placeholder="Notas visibles para el operador en su ticket"
-                                    value={comentariosOperador}
-                                    onChange={(e) => setComentariosOperador(e.target.value)}
-                                    variant="outlined"
-                                    sx={{ bgcolor: 'var(--surface)' }}
-                                />
-                            </Paper>
-                        </Stack>
-                    </Grid>
-                    
-                </Grid>
+                <Stack spacing={2}>
+                    <TicketSummary
+                        totalMillasAjustadas={totalMillasAjustadas}
+                        customRate={customRate}
+                        gastos={gastos}
+                        totalAvances={totalAvances}
+                        totalPagar={totalPagar}
+                    />
+                    <TextField
+                        fullWidth
+                        multiline
+                        minRows={3}
+                        label="Notas internas"
+                        placeholder="Comentarios para administración"
+                        value={comentarios}
+                        onChange={(e) => setComentarios(e.target.value)}
+                    />
+                    <TextField
+                        fullWidth
+                        multiline
+                        minRows={3}
+                        label="Comentarios para el operador"
+                        placeholder="Aparecen en su ticket"
+                        value={comentariosOperador}
+                        onChange={(e) => setComentariosOperador(e.target.value)}
+                    />
+                </Stack>
             </Grid>
         </Grid>
       </Paper>

@@ -35,7 +35,7 @@ const GastoServicio = ({ gasto, indice, categorias, onCambiar, onEliminar }) => 
         <Paper elevation={0} sx={{ p: 2, borderRadius: 2, border: '1px dashed var(--line-strong)', bgcolor: 'var(--surface-2)', mb: 1.5 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
                 <Typography variant="overline" sx={SECTION_LABEL_SX}>Gasto {indice + 1}</Typography>
-                <IconButton size="small" color="error" onClick={onEliminar}>
+                <IconButton aria-label="Eliminar" size="small" color="error" onClick={onEliminar}>
                     <DeleteOutlineIcon fontSize="small" />
                 </IconButton>
             </Stack>
@@ -118,7 +118,7 @@ const GastoServicio = ({ gasto, indice, categorias, onCambiar, onEliminar }) => 
                         value={concepto.cantidad}
                         onChange={(evento) => cambiarConcepto(i, { cantidad: evento.target.value })}
                     />
-                    <IconButton
+                    <IconButton aria-label="Eliminar"
                         size="small" color="error"
                         onClick={() => onCambiar({ ...gasto, conceptos: gasto.conceptos.filter((_, j) => j !== i) })}
                     >

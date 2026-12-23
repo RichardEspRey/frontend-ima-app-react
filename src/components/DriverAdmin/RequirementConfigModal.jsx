@@ -7,7 +7,7 @@ const RequirementConfigModal = ({ open, onClose, configFields, newField, setNewF
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle sx={{ fontWeight: 650, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 Configurar requisitos
-                <IconButton onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
+                <IconButton aria-label="Cerrar" onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
                     <CloseIcon />
                 </IconButton>
             </DialogTitle>

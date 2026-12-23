@@ -16,12 +16,12 @@ import {
     TableRow,
     Paper,
     TablePagination, 
-    CircularProgress,
     Stack,
     Button,
     Chip,
     TableFooter
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 
 import {
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CARD_SX, SECTION_LABEL_SX,
@@ -189,11 +189,7 @@ const StockAdmin = () => {
 
                     <TableBody>
                         {loading ? (
-                            <TableRow>
-                                <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                                    <CircularProgress size={24} />
-                                </TableCell>
-                            </TableRow>
+                            <FilasCargando columnas={4} />
                         ) : paginatedInventory.length > 0 ? (
                             paginatedInventory.map(item => (
                                 <TableRow key={item.id_articulo} hover>

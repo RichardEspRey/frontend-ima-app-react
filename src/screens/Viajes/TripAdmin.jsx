@@ -716,20 +716,11 @@ const TripAdmin = () => {
     const isProgramacionTab = tabValue === 4;
     const showDocsColumn = isUpcomingTab || isDespachoTab;
 
-    const currentTableColSpan = useMemo(() => {
-        let cols = 8;
-        if (showDocsColumn) cols = 8;
-        else if (tabValue === 3) cols = veColumnaAdmin ? 10 : 9;
-        else cols = veColumnaAdmin ? 10 : 9;
-
-        if (isEnRutaTab) cols += 1;
-        return cols;
-    }, [showDocsColumn, tabValue, veColumnaAdmin, isEnRutaTab]);
+    const currentTableColSpan = (showDocsColumn ? 8 : 9) + (isEnRutaTab ? 1 : 0);
 
     const valoresFiltro = { filterTrip, filterDriver, filterTruck, filterTrailer, filterOrigin, filterDestination, filterDirection, filterCompany, filterCI };
     const filtrosVisibles = FILTROS.filter(f => f.campo !== 'filterCI' || canManageInvoice);
     const filtrosActivos = FILTROS.filter(f => valoresFiltro[f.campo] && valoresFiltro[f.campo] !== 'All');
-    const veMenuAdmin = veColumnaAdmin && (tabValue === 3 || tabValue === 2);
     const programados = scheduledTrips.length;
 
     if (allowedTabs.length === 0) {
@@ -940,6 +931,7 @@ const TripAdmin = () => {
                     {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
                     <Tabla
+                        fijarUltima
                         aria-busy={loading}
                         pie={
                             <TablePagination
@@ -955,13 +947,12 @@ const TripAdmin = () => {
                             <Th>Driver(s)</Th>
                             <Th>Truck</Th>
                             <Th>Trailer</Th>
-                            {!showDocsColumn && <Th>Initial Date</Th>}
-                            <Th>Status</Th>
-                            {!showDocsColumn && <Th>Return Date</Th>}
+                            {!showDocsColumn && <Th>Fecha inicial</Th>}
+                            <Th>Estatus</Th>
+                            {!showDocsColumn && <Th>Fecha de regreso</Th>}
                             {showDocsColumn && <Th>Documentos faltantes</Th>}
                             {isEnRutaTab && <Th className="text-center">Copiar info</Th>}
-                            <Th className="text-right">Actions</Th>
-                            {veMenuAdmin && <Th className="text-center">Admin</Th>}
+                            <Th className="text-right">Acciones</Th>
                         </Encabezado>
                         <tbody>
                             {loading ? (
@@ -1023,7 +1014,7 @@ const TripAdmin = () => {
                             {editingScheduleId !== null ? 'Editar viaje programado' : 'Programar viaje'}
                         </Typography>
                     </Box>
-                    <IconButton size="small" onClick={handleCloseScheduleModal} sx={{ mt: 0.5 }}>
+                    <IconButton aria-label="Cerrar" size="small" onClick={handleCloseScheduleModal} sx={{ mt: 0.5 }}>
                         <CloseIcon fontSize="small" />
                     </IconButton>
                 </DialogTitle>

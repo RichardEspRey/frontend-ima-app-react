@@ -8,13 +8,14 @@ import AccessDrawer from '../components/AccessDrawer';
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
 import { darDeBaja, reactivarUsuario } from '../services/usuarios';
 import {
-    Typography, Box, CircularProgress,
+    Typography, Box,
     Alert, Snackbar, Button, Dialog, DialogTitle,
     DialogContent, DialogActions, TextField,
     FormControl, InputLabel, Select, MenuItem, Stack,
     List, ListItem, ListItemText, Checkbox, Divider, IconButton,
     Autocomplete,
 } from '@/components/ui/piezas';
+import { PantallaCargando } from '@/components/ui/cargando';
 import { PersonAdd as PersonAddIcon, Group as GroupIcon, Delete as DeleteIcon, Edit as EditIcon, Search as SearchIcon } from '../components/ui/iconos';
 import { InputAdornment, Chip } from '@/components/ui/piezas';
 import {
@@ -350,14 +351,14 @@ const ProfileAccessManager = () => {
         );
     }
 
-    if (loading) return <Box display="flex" justifyContent="center" alignItems="center" height="80vh"><CircularProgress /></Box>;
+    if (loading) return <PantallaCargando />;
 
     return (
         <Box sx={PAGE_SHELL_SX}>
             <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'flex-end' }} gap={2} sx={{ mb: 4 }}>
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Administración</Typography>
-                    <Typography variant="h4" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
                         Gestor de accesos
                     </Typography>
                     {soloDrivers && (
@@ -483,10 +484,10 @@ const ProfileAccessManager = () => {
                                         }}
                                         secondaryAction={
                                             <Stack direction="row" spacing={0.5}>
-                                                <IconButton edge="end" size="small" onClick={(e) => { e.stopPropagation(); handleEditClick(t); }}>
+                                                <IconButton aria-label="Editar" edge="end" size="small" onClick={(e) => { e.stopPropagation(); handleEditClick(t); }}>
                                                     <EditIcon fontSize="small" sx={{ color: selectedTeamId === t.team_id ? '#fff' : 'action.active' }} />
                                                 </IconButton>
-                                                <IconButton edge="end" size="small" onClick={(e) => { e.stopPropagation(); setTeamToDelete(t.team_id); }}>
+                                                <IconButton aria-label="Eliminar" edge="end" size="small" onClick={(e) => { e.stopPropagation(); setTeamToDelete(t.team_id); }}>
                                                     <DeleteIcon fontSize="small" sx={{ color: selectedTeamId === t.team_id ? 'var(--c-ffcdd2)' : 'error.main' }} />
                                                 </IconButton>
                                             </Stack>

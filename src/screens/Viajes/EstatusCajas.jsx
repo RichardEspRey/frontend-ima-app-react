@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    Alert, Box, Button, Chip, CircularProgress, IconButton, MenuItem, Paper, Select, Stack,
+    Alert, Box, Button, Chip, IconButton, MenuItem, Paper, Select, Stack,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Tooltip, Typography
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import {
   ArrowBack as ArrowBackIcon, Refresh as RefreshIcon, UploadFile as UploadFileIcon,
   OpenInNew as OpenInNewIcon,
@@ -193,7 +194,7 @@ const EstatusCajas = () => {
         <Box sx={{ p: 0 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={2} sx={{ mb: 4 }}>
                 <Box>
-                    <Typography variant="h4" fontWeight={650} color="var(--fg)">Estatus de cajas</Typography>
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)">Estatus de cajas</Typography>
                     <Typography variant="body1" color="text.secondary">
                         Ubicación y viaje asignado de cada caja. {resumen.cargadas} cargadas · {resumen.vacias} vacías.
                     </Typography>
@@ -229,11 +230,7 @@ const EstatusCajas = () => {
 
                     <TableBody>
                         {loading && (
-                            <TableRow>
-                                <TableCell colSpan={COLUMNAS.length} align="center" sx={{ py: 6 }}>
-                                    <CircularProgress size={28} />
-                                </TableCell>
-                            </TableRow>
+                            <FilasCargando columnas={COLUMNAS.length} />
                         )}
 
                         {!loading && cajas.length === 0 && !error && (

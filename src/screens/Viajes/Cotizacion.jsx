@@ -545,7 +545,7 @@ export default function Cotizacion() {
                     startIcon={<PlaceIcon sx={{ mr: 1, color: "var(--amber-500)", fontSize: 18 }} />}
                   />
                 </Box>
-                <IconButton
+                <IconButton aria-label="Eliminar"
                   size="small"
                   onClick={() => removeStop(i)}
                   sx={{ color: "error.light", mt: 0.5, flexShrink: 0 }}
@@ -784,7 +784,7 @@ export default function Cotizacion() {
                 Guardada el {new Date(previewQuote.savedAt).toLocaleString("es-MX")}
               </Typography>
             </Box>
-            <IconButton size="small" onClick={() => {
+            <IconButton aria-label="Cerrar" size="small" onClick={() => {
               setPreviewQuote(null);
               setPreviewRouteCoords(null);
               setPreviewEmptyCoords(null);
@@ -1008,7 +1008,7 @@ export default function Cotizacion() {
                   key={q.id}
                   disablePadding
                   secondaryAction={
-                    <IconButton edge="end" size="small" onClick={() => deleteQuote(q.id)}>
+                    <IconButton aria-label="Eliminar" edge="end" size="small" onClick={() => deleteQuote(q.id)}>
                       <DeleteOutlineIcon fontSize="small" sx={{ color: "error.light" }} />
                     </IconButton>
                   }

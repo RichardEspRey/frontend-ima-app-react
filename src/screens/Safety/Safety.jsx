@@ -2,8 +2,9 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
   Box, Paper, Typography, Stack,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Chip, CircularProgress, Tabs, Tab, TextField, InputAdornment, TablePagination
+  Chip, Tabs, Tab, TextField, InputAdornment, TablePagination
 } from "@/components/ui/piezas";
+import { FilasCargando } from '@/components/ui/cargando';
 
 import Swal from '@/components/ui/dialogo';
 import { Search as SearchIcon } from '../../components/ui/iconos';
@@ -173,7 +174,7 @@ export default function Safety() {
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
             Safety · Cumplimiento
           </Typography>
-          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Safety
           </Typography>
         </Box>
@@ -247,11 +248,7 @@ export default function Safety() {
 
                 <TableBody>
                   {loading ? (
-                    <TableRow>
-                      <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                        <CircularProgress size={24} />
-                      </TableCell>
-                    </TableRow>
+                    <FilasCargando columnas={4} />
                   ) : pageData.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={4} align="center" sx={{ py: 6 }}>

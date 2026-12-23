@@ -5,6 +5,7 @@ import {
     Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Tabs,
     TextField, ToggleButton, ToggleButtonGroup, Typography
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
   BuildOutlined as BuildOutlinedIcon, ScheduleOutlined as ScheduleOutlinedIcon,
@@ -27,6 +28,7 @@ import {
     PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { contar } from '@/utils/plural';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camión' },
@@ -200,7 +202,7 @@ const PanelInspecciones = () => {
 
     const descartar = async () => {
         const confirmacion = await Swal.fire({
-            title: `¿Descartar ${elegidos.length} punto(s)?`,
+            title: `¿Descartar ${contar(elegidos.length, 'punto')}?`,
             text: 'Quedarán como descartados y no podrán agregarse a una orden.',
             icon: 'warning',
             showCancelButton: true,
@@ -252,7 +254,7 @@ const PanelInspecciones = () => {
                 </ToggleButtonGroup>
                 )}
 
-                <Box sx={TABS_WRAPPER_SX}>
+                <Box sx={{ ...TABS_WRAPPER_SX, mb: 0 }}>
                     <Tabs
                         value={pestana}
                         onChange={(_evento, valor) => { setPestana(valor); setPagina(0); setAbierta(null); }}
@@ -276,30 +278,30 @@ const PanelInspecciones = () => {
             <BarraFiltros
                 hayFiltros={hayFiltros}
                 onLimpiar={limpiarFiltros}
-                resumen={`${filtradas.length} inspección(es)`}
+                resumen={contar(filtradas.length, 'inspección', 'inspecciones')}
             >
                 <TextField
                     size="small" label="Viaje" placeholder="221 o 221-US"
-                    sx={{ width: 170 }} value={filtros.viaje}
+                    sx={{ width: 140 }} value={filtros.viaje}
                     onChange={(evento) => cambiarFiltro('viaje', evento.target.value)}
                 />
                 <TextField
-                    size="small" label="Operador" sx={{ width: 200 }} value={filtros.operador}
+                    size="small" label="Operador" placeholder="Nombre" sx={{ width: 180 }} value={filtros.operador}
                     onChange={(evento) => cambiarFiltro('operador', evento.target.value)}
                 />
                 <TextField
                     size="small" label={lado === UNIDAD.CAJA ? 'Caja (exacto)' : 'Camión (exacto)'}
-                    sx={{ width: 150 }} value={filtros.unidad}
+                    placeholder="Ej. 101" sx={{ width: 140 }} value={filtros.unidad}
                     onChange={(evento) => cambiarFiltro('unidad', evento.target.value)}
                 />
                 <TextField
                     size="small" type="date" label="Desde" InputLabelProps={{ shrink: true }}
-                    sx={{ width: 160 }} value={filtros.desde}
+                    sx={{ width: 155 }} value={filtros.desde}
                     onChange={(evento) => cambiarFiltro('desde', evento.target.value)}
                 />
                 <TextField
                     size="small" type="date" label="Hasta" InputLabelProps={{ shrink: true }}
-                    sx={{ width: 160 }} value={filtros.hasta}
+                    sx={{ width: 155 }} value={filtros.hasta}
                     onChange={(evento) => cambiarFiltro('hasta', evento.target.value)}
                 />
             </BarraFiltros>
@@ -319,7 +321,7 @@ const PanelInspecciones = () => {
 
                     <TableBody>
                         {cargando && (
-                            <TableRow><TableCell colSpan={6} align="center" sx={{ py: 6 }}><CircularProgress size={28} /></TableCell></TableRow>
+                            <FilasCargando columnas={6} />
                         )}
 
                         {!cargando && visibles.length === 0 && !error && (

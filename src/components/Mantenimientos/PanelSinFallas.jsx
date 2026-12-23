@@ -1,8 +1,9 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    Alert, Box, Button, Chip, CircularProgress, Collapse, IconButton, Paper, Stack, Table,
+    Alert, Box, Button, Chip, Collapse, IconButton, Paper, Stack, Table,
     TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import { KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon, CheckCircleOutline as CheckCircleOutlineIcon } from '../ui/iconos';
 
 import BarraFiltros from './BarraFiltros';
@@ -11,6 +12,7 @@ import {
     TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { contar } from '@/utils/plural';
 
 const SIN_FILTROS = { viaje: '', operador: '', camion: '', caja: '', desde: '', hasta: '' };
 
@@ -85,7 +87,7 @@ const PanelSinFallas = () => {
             <BarraFiltros
                 hayFiltros={hayFiltros}
                 onLimpiar={() => { setFiltros(SIN_FILTROS); setPagina(0); setAbierta(null); }}
-                resumen={`${filtradas.length} inspección(es) sin fallas`}
+                resumen={`${contar(filtradas.length, 'inspección', 'inspecciones')} sin fallas`}
             >
                 <TextField
                     size="small" label="Viaje" placeholder="221 o 221-US"
@@ -131,7 +133,7 @@ const PanelSinFallas = () => {
 
                     <TableBody>
                         {cargando && (
-                            <TableRow><TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6 }}><CircularProgress size={28} /></TableCell></TableRow>
+                            <FilasCargando columnas={COLUMNAS} />
                         )}
 
                         {!cargando && visibles.length === 0 && !error && (
@@ -150,7 +152,7 @@ const PanelSinFallas = () => {
                                 <Fragment key={fila.cl_final_id}>
                                     <TableRow hover>
                                         <TableCell>
-                                            <IconButton size="small" onClick={() => setAbierta(estaAbierta ? null : fila.cl_final_id)}>
+                                            <IconButton aria-label={estaAbierta ? 'Ocultar detalle' : 'Ver detalle'} aria-expanded={Boolean(estaAbierta)} size="small" onClick={() => setAbierta(estaAbierta ? null : fila.cl_final_id)}>
                                                 {estaAbierta ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                                             </IconButton>
                                         </TableCell>

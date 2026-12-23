@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
     Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-    TextField, Button, Stack, CircularProgress, Tooltip, Chip, TablePagination, Tabs, Tab, MenuItem, InputAdornment, Grid
+    TextField, Button, Stack, Tooltip, Chip, TablePagination, Tabs, Tab, MenuItem, InputAdornment, Grid
 } from '@/components/ui/piezas'; 
+import { PantallaCargando } from '@/components/ui/cargando';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Visibility as VisibilityIcon, Search as SearchIcon } from '../../components/ui/iconos';
 import BotonActualizar from '../../components/BotonActualizar';
@@ -20,7 +21,7 @@ const VER_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 const Contador = ({ valor, titulo, sx }) => (
     valor > 0 ? (
         <Tooltip title={titulo}>
-            <Chip label={valor} size="small" sx={{ ...sx, minWidth: 32 }} />
+            <Chip label={valor} size="small" sx={{ ...sx, minWidth: 32, justifyContent: 'center' }} />
         </Tooltip>
     ) : (
         <Typography variant="caption" color="var(--fg-subtle)">—</Typography>
@@ -145,21 +146,15 @@ const DieselAdmin = () => {
 
   const slice = filteredTrips.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
 
-  if (loading) {
-      return (
-          <Box sx={{ ...PAGE_SHELL_SX, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <CircularProgress size={28} />
-          </Box>
-      );
-  }
+  if (loading && trips.length === 0) return <PantallaCargando />;
 
   return (
     <Box sx={PAGE_SHELL_SX}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Gastos · Diesel</Typography>
-          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-            Diesel Management System
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+            Gastos de diesel
           </Typography>
         </Box>
         <BotonActualizar onActualizar={fetchDiesel} />
@@ -182,12 +177,12 @@ const DieselAdmin = () => {
       </Stack>
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Grid container spacing={2} sx={{ mt: 0.5 }}>
+        <Grid container spacing={2} alignItems="flex-end">
           <Grid size={{ xs: 12, sm: 8, md: 4 }}>
             <TextField
               fullWidth
               size="small"
-              placeholder="Buscar por Trip# o Driver"
+              placeholder="Buscar por Trip # o driver"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(0); }}
               sx={{ bgcolor: 'var(--surface)' }}
@@ -225,20 +220,20 @@ const DieselAdmin = () => {
         </Grid>
       </Paper>
 
-      <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+      <TableContainer fijarUltima component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small" aria-label="Diesel records table">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Trip #</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Last Update</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'right' }}>Total Gal.</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'right' }}>Total Cost</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Actualizado</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'right' }}>Galones</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'right' }}>Costo total</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Driver</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center', width: 130 }}>State Pending</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center', width: 150 }}>Fleet One Pending</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center', width: 100 }}>Manuales</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center', width: 150 }}>Periodo</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center' }}>Actions</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center' }}>Acciones</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -256,9 +251,9 @@ const DieselAdmin = () => {
               slice.map((row) => (
                 <TableRow key={row.trip_id} hover>
                   <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{row.nomenclatura || row.trip_number}</TableCell>
-                  <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
-                  <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.total_galones.toFixed(2)} gal</TableCell>
-                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>{money(row.total_monto)}</TableCell>
+                  <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
+                  <TableCell align="right" sx={{ ...CELL_SX, whiteSpace: 'nowrap' }}>{row.total_galones.toFixed(2)} gal</TableCell>
+                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{money(row.total_monto)}</TableCell>
                   <TableCell sx={CELL_SX}>{row.nombre}</TableCell>
                   <TableCell align="center">
                     <Contador valor={row.state_pending_count} titulo={`Faltan ${row.state_pending_count} estados`} sx={CHIP_DANGER_SX} />
@@ -272,7 +267,7 @@ const DieselAdmin = () => {
                   <TableCell align="center" sx={{ ...CELL_SX, whiteSpace: 'nowrap' }}>{textoDePeriodos(row.periodo)}</TableCell>
                   <TableCell align="center">
                     <Button variant="outlined" size="small" startIcon={<VisibilityIcon sx={{ fontSize: 16 }} />} onClick={() => handleVer(row.trip_id)} sx={VER_BTN_SX}>
-                      View
+                      Ver
                     </Button>
                   </TableCell>
                 </TableRow>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef } from 'react';
 import { Box } from '@/components/ui/piezas';
 import { toast } from 'react-toastify';
 import Sidebar from '../components/Sidebar';
@@ -11,6 +11,9 @@ import { useAuthStore } from '../store/useAuthStore';
 import notiSound from '../assets/sounds/update.mp3';
 import { sondear, EVENTO_NOTIFICACIONES_NUEVAS } from '../utils/sondeo';
 import { ENTRADA_PANTALLA_SX } from '../styles/transiciones';
+import { PantallaCargando } from '../components/ui/cargando';
+import { precargarPantallas } from '../navigation/pantallas';
+import { migasDe } from '../utils/migas';
 
 const PERMISOS_MS = 15 * 1000;
 const PERMISOS_MINIMO_MS = 3 * 1000;
@@ -20,6 +23,13 @@ const NOTIFICACIONES_OCULTA_MS = 60 * 1000;
 const DashboardLayout = () => {
   const { user, fetchPermissions } = useAuthStore();
   const { pathname } = useLocation();
+
+  useEffect(() => { precargarPantallas(); }, []);
+
+  useEffect(() => {
+    const nombre = migasDe(pathname).at(-1)?.nombre;
+    document.title = nombre ? `${nombre} · IMA Express` : 'IMA Express';
+  }, [pathname]);
 
   const ultimaConsultaPermisos = useRef(0);
   const refrescarPermisos = useCallback(() => {
@@ -100,7 +110,9 @@ const DashboardLayout = () => {
           sx={ENTRADA_PANTALLA_SX}
         >
           <ErrorBoundary clave={pathname}>
-            <Outlet />
+            <Suspense fallback={<PantallaCargando />}>
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </Box>
       </div>

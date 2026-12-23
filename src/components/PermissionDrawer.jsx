@@ -74,7 +74,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
                             </Box>
                         </Box>
                     </Stack>
-                    <IconButton onClick={handleClose} sx={{ color: 'white' }}>
+                    <IconButton aria-label="Cerrar" onClick={handleClose} sx={{ color: 'white' }}>
                         <CloseIcon />
                     </IconButton>
                 </Stack>
@@ -136,6 +136,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
 
                                     {hasSubItems && (
                                         <IconButton
+                                            aria-label={`Mostrar u ocultar ${section.name}`}
                                             onClick={() => toggleSection(section.name)}
                                             size="small"
                                             sx={{ ml: 1 }}

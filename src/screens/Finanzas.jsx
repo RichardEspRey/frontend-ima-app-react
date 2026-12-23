@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-  TablePagination, TextField, Box, Typography, CircularProgress, Button, Badge, 
+  TablePagination, TextField, Box, Typography, Button, Badge, 
   Tooltip, Stack, MenuItem, Tabs, Tab, Grid, Divider,
   Autocomplete, TableFooter
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import {
   Save as SaveIcon, FilterList as FilterListIcon, AccessTime as AccessTimeIcon,
   CheckCircle as CheckCircleIcon, Search as SearchIcon, Receipt as ReceiptIcon, Business as BusinessIcon,
@@ -20,10 +21,16 @@ import { recortarViaje, totalesDeVentas, pideFechaDePago, fechaPagoFinalLocal, t
 import { DialogoFechaDePago } from '../components/DialogoFechaDePago';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { contar } from '@/utils/plural';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 const STATUS_PAID = 3;
+
+const BARRA_CON_CAMBIOS_SX = {
+  position: 'sticky', top: { xs: -20, lg: -24 }, zIndex: 20, mx: -1, px: 1, py: 1.5,
+  bgcolor: 'var(--bg)', borderBottom: '1px solid var(--line)',
+};
 
 const Finanzas = () => {
   const [trips, setTrips] = useState([]);
@@ -213,7 +220,7 @@ const Finanzas = () => {
     const confirm = await Swal.fire({
       icon: 'question',
       title: 'Confirmar guardado',
-      text: `Se guardarán ${dirty.length} cambio(s).`,
+      text: `Por guardar: ${contar(dirty.length, 'cambio')}.`,
       showCancelButton: true,
       confirmButtonText: 'Guardar',
       cancelButtonText: 'Cancelar',
@@ -247,9 +254,18 @@ const Finanzas = () => {
   return (
     <Box>
       
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" fontWeight={650} color="text.primary">Administrador de finanzas</Typography>
-      </Box>
+      <Stack
+        direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}
+        sx={{ mb: 2, ...(dirtyCount > 0 && BARRA_CON_CAMBIOS_SX) }}
+      >
+        <Typography variant="h4" component="h1" fontWeight={650} color="text.primary">Administrador de finanzas</Typography>
+        <Stack direction="row" alignItems="center" spacing={1.5}>
+          {dirtyCount > 0 && <Typography variant="body2" color="var(--fg-muted)">{contar(dirtyCount, 'cambio')} sin guardar</Typography>}
+          <Button variant="contained" startIcon={<SaveIcon />} disabled={saving || !dirtyCount} onClick={saveAll}>
+            {saving ? 'Guardando…' : 'Guardar'}
+          </Button>
+        </Stack>
+      </Stack>
 
       <Box sx={{ mb: 3, borderBottom: '1px solid var(--line)' }}>
         <Tabs value={tabValue} onChange={handleTabChange}>
@@ -270,7 +286,7 @@ const Finanzas = () => {
       <Paper elevation={0} sx={{ p: 2, mb: 3, bgcolor: 'var(--surface)', borderRadius: 2, border: '1px solid var(--line)' }}>
         <Grid container spacing={2} alignItems="center">
             
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField 
                     fullWidth
                     size="small" 
@@ -285,7 +301,7 @@ const Finanzas = () => {
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField 
                     fullWidth
                     size="small" 
@@ -300,7 +316,7 @@ const Finanzas = () => {
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <Autocomplete
                     fullWidth
                     options={companiesList}
@@ -331,7 +347,7 @@ const Finanzas = () => {
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField
                     select
                     fullWidth
@@ -356,27 +372,7 @@ const Finanzas = () => {
                 </TextField>
             </Grid>
 
-            {/* Botón Guardar */}
-            <Grid size={{ xs: 12, md: 2 }} display="flex" justifyContent="flex-end">
-                <Tooltip title={dirtyCount ? `Guardar ${dirtyCount} cambios` : 'No hay cambios pendientes'}>
-                    <span>
-                        <Badge badgeContent={dirtyCount} color="error" overlap="circular">
-                        <Button 
-                            variant="contained" 
-                            startIcon={<SaveIcon />} 
-                            disabled={saving || !dirtyCount} 
-                            onClick={saveAll}
-                            size="large"
-                            sx={{ px: 4, fontWeight: 600, boxShadow: 2 }}
-                        >
-                            Guardar
-                        </Button>
-                        </Badge>
-                    </span>
-                </Tooltip>
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField
                     fullWidth
                     size="small"
@@ -389,7 +385,7 @@ const Finanzas = () => {
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField
                     fullWidth
                     size="small"
@@ -403,7 +399,7 @@ const Finanzas = () => {
             </Grid>
 
             {(fechaDesde || fechaHasta) && (
-                <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                     <Button
                         size="small"
                         onClick={() => { setFechaDesde(''); setFechaHasta(''); setPage(0); }}
@@ -420,19 +416,19 @@ const Finanzas = () => {
         <Table stickyHeader size="small">
           <TableHead>
             <TableRow>
-              <TableCell width={50} sx={{ bgcolor: 'var(--surface)' }} />
-              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)' }}>Trip Number</TableCell>
-              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)' }}>Stages</TableCell>
-              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', textAlign: 'right' }}>Total Rate</TableCell>
-              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', textAlign: 'right' }}>Total pagado</TableCell>
-              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', whiteSpace: 'nowrap' }}>Finalización</TableCell>
-              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)' }}>Estatus general</TableCell>
-              <TableCell sx={{ fontWeight: 600, fontSize: '0.9rem', bgcolor: 'var(--surface)', textAlign: 'center' }}>Alertas</TableCell>
+              <TableCell width={50} />
+              <TableCell>Trip Number</TableCell>
+              <TableCell>Etapas</TableCell>
+              <TableCell align="right">Tarifa total</TableCell>
+              <TableCell align="right">Total pagado</TableCell>
+              <TableCell>Finalización</TableCell>
+              <TableCell>Estatus general</TableCell>
+              <TableCell align="center">Alertas</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={8} align="center" sx={{ py: 10 }}><CircularProgress /></TableCell></TableRow>
+              <FilasCargando columnas={8} />
             ) : pageTrips.length === 0 ? (
               <TableRow>
                   <TableCell colSpan={8} align="center" sx={{ py: 5 }}>
@@ -488,8 +484,7 @@ const Finanzas = () => {
         page={page}
         onPageChange={(e, p) => setPage(p)}
         onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); }}
-        labelRowsPerPage="Filas:"
-      />
+              />
       <DialogoFechaDePago etapa={porPagar?.etapa ?? null} onConfirmar={confirmarFechaDePago} onCancelar={() => setPorPagar(null)} />
     </Box>
   );

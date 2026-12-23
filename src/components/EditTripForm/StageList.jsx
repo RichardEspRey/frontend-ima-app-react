@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Typography, Stack, Button } from '@/components/ui/piezas';
 import StageCard from '../trip-form/StageCard'; 
+import { Add as AddIcon } from '../ui/iconos';
 import { avisarFallo } from '../../utils/avisarFallo';
 
 const StageList = ({
@@ -44,9 +45,9 @@ const StageList = ({
             ))}
 
             <Stack direction="row" spacing={2} justifyContent="center" sx={{ mt: 4 }}>
-                <Button variant="contained" color="warning" onClick={() => agregarNuevaEtapa('borderCrossing')}>+ Cruce fronterizo</Button>
-                <Button variant="contained" color="primary" onClick={() => agregarNuevaEtapa('normalTrip')}>+ Viaje normal</Button>
-                <Button variant="contained" color="secondary" onClick={() => agregarNuevaEtapa('emptyMileage')}>+ Etapa vacía</Button>
+                <Button variant="outlined" startIcon={<AddIcon />} onClick={() => agregarNuevaEtapa('borderCrossing')}>Cruce fronterizo</Button>
+                <Button variant="outlined" startIcon={<AddIcon />} onClick={() => agregarNuevaEtapa('normalTrip')}>Viaje normal</Button>
+                <Button variant="outlined" startIcon={<AddIcon />} onClick={() => agregarNuevaEtapa('emptyMileage')}>Etapa vacía</Button>
             </Stack>
         </>
     );

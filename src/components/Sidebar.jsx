@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLineLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLineLeft';
 import { ArrowLineRightIcon } from '@phosphor-icons/react/dist/csr/ArrowLineRight';
@@ -24,7 +24,7 @@ import logo from '../assets/images/logo_white.png';
 
 import { UpdateContext } from '../App';
 import { COLOR_INSPECCION, UNIDAD, obtenerInspeccionesPorAtender } from '../services/mantenimiento';
-import { GESTOR_ACCESOS_DRIVERS, SOLO_CON_PERMISO, menuItemsConfig } from '../config/menuConfig';
+import { menuPara, rutaDeMenu } from '../utils/menuPermitido';
 import { useAuthStore } from '../store/useAuthStore';
 import {
     useSidebarStore,
@@ -51,8 +51,6 @@ const iconMap = {
 };
 
 const ADMIN_TYPES = new Set(["admin"]);
-const MANAGEMENT_ITEM = { name: 'Gestor de accesos', route: '/access-manager' };
-const menuItems = [ ...menuItemsConfig, MANAGEMENT_ITEM ];
 
 const FOCO = 'focus-visible:ring-2 focus-visible:ring-sidebar-marca focus-visible:ring-inset';
 const FILA = `flex w-full items-center rounded-md text-sm font-medium transition-colors duration-150 ${FOCO}`;
@@ -80,6 +78,22 @@ const Insignias = ({ counts }) => {
     );
 };
 
+const InsigniaResumida = ({ counts }) => {
+    const insignias = insigniasVisibles(counts);
+    if (insignias.length < 2) return <Insignias counts={counts} />;
+    const total = insignias.reduce((suma, insignia) => suma + insignia.valor, 0);
+    return (
+        <Tooltip texto={insignias.map((insignia) => `${insignia.titulo}: ${insignia.valor}`).join(' · ')} lado="right">
+            <span className="ml-auto flex h-5 shrink-0 items-center gap-1 rounded-[5px] bg-sidebar-3 px-1.5 text-2xs font-semibold text-sidebar-fg-fuerte">
+                <span className="flex gap-0.5">
+                    {insignias.map((insignia) => <span key={insignia.titulo} className="size-1.5 rounded-full" style={{ backgroundColor: insignia.color }} />)}
+                </span>
+                {total}
+            </span>
+        </Tooltip>
+    );
+};
+
 const PuntoAviso = ({ counts }) => {
     const insignias = insigniasVisibles(counts);
     if (insignias.length === 0) return null;
@@ -96,6 +110,7 @@ const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
+  const rutaActual = rutaDeMenu(currentPath);
 
   const { user, logout, userPermissions } = useAuthStore();
   const { mode, setMode } = useSidebarStore();
@@ -103,7 +118,9 @@ const Sidebar = () => {
   const [progress, setProgress] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   
-  const [openMenus, setOpenMenus] = useState({});
+  const [seccionAbierta, setSeccionAbierta] = useState(null);
+  const [actualCerrada, setActualCerrada] = useState(false);
+  const lista = useRef(null);
   const [notificaciones, setNotificaciones] = useState({});
   const [subnotificaciones, setSubnotificaciones] = useState({});
 
@@ -119,42 +136,18 @@ const Sidebar = () => {
     return typeof baja === 'function' ? baja : undefined;
   }, []);
 
+  const isAdmin = ADMIN_TYPES.has(tipoUsuario);
+  const menuFiltrado = useMemo(() => menuPara({ esAdmin: isAdmin, permisos: userPermissions }), [isAdmin, userPermissions]);
+  const seccionActual = menuFiltrado.find((item) => item.subItems?.some((sub) => sub.route === rutaActual))?.name ?? null;
+
   useEffect(() => {
-      menuItems.forEach(item => {
-          if (item.subItems?.some(sub => sub.route === currentPath)) {
-              setOpenMenus(prev => ({ ...prev, [item.name]: true }));
-          }
-      });
+    setSeccionAbierta(null);
+    setActualCerrada(false);
   }, [currentPath]);
 
-  const isAdmin = ADMIN_TYPES.has(tipoUsuario);
-
-  const isSectionAllowed = useCallback((item, visibleSubs = true) => {
-      if (item.name === MANAGEMENT_ITEM.name) return isAdmin || userPermissions[GESTOR_ACCESOS_DRIVERS.featureKey] === true;
-      if (SOLO_CON_PERMISO.has(item.featureKey)) return userPermissions[item.featureKey] === true;
-      if (isAdmin) return true;
-      const dynamicPermission = userPermissions[item.featureKey ?? item.name];
-      if (dynamicPermission !== undefined) return dynamicPermission;
-      if (item.subItems && item.subItems.length > 0) return visibleSubs;
-      return false;
-  }, [isAdmin, userPermissions]);
-
-  const menuFiltrado = useMemo(() => {
-      return menuItems.reduce((acc, item) => {
-          if (item.hideInSidebar) return acc;
-          if (Array.isArray(item.subItems) && item.subItems.length > 0) {
-              const visibleSubs = item.subItems.filter((subItem) => {
-                  if (subItem.hideInSidebar) return false;
-                  if (isAdmin) return true;
-                  return userPermissions[subItem.featureKey ?? subItem.name] === true;
-              });
-              if (visibleSubs.length > 0 && isSectionAllowed(item, true)) acc.push({ ...item, subItems: visibleSubs });
-              return acc;
-          }
-          if (isSectionAllowed(item)) acc.push(item);
-          return acc;
-      }, []);
-  }, [isAdmin, isSectionAllowed, userPermissions]);
+  useEffect(() => {
+    lista.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+  }, [rutaActual, seccionActual, seccionAbierta, isVisuallyExpanded]);
 
   const fetchdocs = useCallback(async () => {
     try {
@@ -206,7 +199,12 @@ const Sidebar = () => {
     return () => clearInterval(interval);
   }, [fetchdocs, fetchInspecciones]);
 
-  const toggleMenu = (name) => setOpenMenus(prev => ({ ...prev, [name]: !prev[name] }));
+  const estaAbierta = (nombre) => (nombre === seccionActual ? !actualCerrada : nombre === seccionAbierta);
+
+  const toggleMenu = (nombre) => {
+    if (nombre === seccionActual) setActualCerrada((cerrada) => !cerrada);
+    else setSeccionAbierta((abierta) => (abierta === nombre ? null : nombre));
+  };
 
   const handleMenuClick = (item, hasSubs) => {
     if (hasSubs) {
@@ -235,14 +233,18 @@ const Sidebar = () => {
           <img src={logo} alt="IMA Express" className={cn('object-contain', isVisuallyExpanded ? 'h-10' : 'w-10')} />
         </div>
 
-        <nav aria-label="Menú principal" className="flex-1 overflow-x-hidden overflow-y-auto px-2.5 py-1 [scrollbar-width:none]">
-          <ul className="flex list-none flex-col gap-0.5">
+        <nav
+          ref={lista}
+          aria-label="Menú principal"
+          className="flex-1 scroll-py-8 overflow-x-hidden overflow-y-auto px-2.5 pt-1 [mask-image:linear-gradient(to_bottom,#000_calc(100%-24px),transparent)] [scrollbar-width:none]"
+        >
+          <ul className="flex list-none flex-col gap-0.5 pb-6">
             {menuFiltrado.map((item) => {
               const hasSubs = !!(item.subItems && item.subItems.length > 0);
-              const isOpen = !!openMenus[item.name];
+              const isOpen = estaAbierta(item.name);
               const Icono = iconMap[item.name] || ListIcon;
-              const contieneActual = hasSubs && item.subItems.some((sub) => sub.route === currentPath);
-              const isActive = currentPath === item.route;
+              const contieneActual = hasSubs && item.name === seccionActual;
+              const isActive = rutaActual === item.route;
               const resaltado = isActive || (contieneActual && !(isOpen && isVisuallyExpanded));
 
               const boton = (
@@ -254,7 +256,7 @@ const Sidebar = () => {
                   aria-expanded={hasSubs ? isOpen && isVisuallyExpanded : undefined}
                   aria-label={isVisuallyExpanded ? undefined : item.name}
                   className={cn(
-                    FILA, 'relative h-9 gap-3',
+                    FILA, 'relative h-9 gap-2',
                     isVisuallyExpanded ? 'px-2.5' : 'justify-center',
                     resaltado
                       ? 'bg-sidebar-3 text-sidebar-fg-fuerte'
@@ -264,17 +266,17 @@ const Sidebar = () => {
                 >
                   <Icono
                     weight={isActive || contieneActual ? 'fill' : 'regular'}
-                    className={cn('size-[19px] shrink-0', (isActive || contieneActual) && 'text-sidebar-marca')}
+                    className={cn('size-[19px] shrink-0', isVisuallyExpanded && 'mr-1', (isActive || contieneActual) && 'text-sidebar-marca')}
                   />
                   {isVisuallyExpanded ? (
                     <>
                       <span className="truncate">{item.name}</span>
-                      <Insignias counts={notificaciones[item.name]} />
+                      {!(hasSubs && isOpen) && <InsigniaResumida counts={notificaciones[item.name]} />}
                       {hasSubs && (
                         <CaretDownIcon
                           className={cn(
                             'size-3 shrink-0 text-sidebar-fg-tenue transition-transform duration-200 ease-salida',
-                            insigniasVisibles(notificaciones[item.name]).length === 0 && 'ml-auto',
+                            (isOpen || insigniasVisibles(notificaciones[item.name]).length === 0) && 'ml-auto',
                             isOpen && 'rotate-180'
                           )}
                         />
@@ -293,7 +295,7 @@ const Sidebar = () => {
                   {hasSubs && isVisuallyExpanded && isOpen && (
                     <ul className="mt-0.5 mb-1.5 ml-[19px] flex list-none flex-col gap-px border-l border-sidebar-line pl-3">
                       {item.subItems.map((subItem) => {
-                        const isSubActive = currentPath === subItem.route;
+                        const isSubActive = rutaActual === subItem.route;
                         return (
                           <li key={subItem.name}>
                             <button

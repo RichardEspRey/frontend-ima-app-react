@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Swal from '@/components/ui/dialogo';
-import { Box, Typography, CircularProgress, Alert, Container } from '@/components/ui/piezas';
+import { Box, Typography, Alert, Container } from '@/components/ui/piezas';
+import { FormularioCargando } from '@/components/ui/cargando';
 import { format, parseISO } from 'date-fns';
 
 import useFetchActiveDrivers from '../hooks/Edit_Trips_complete/useFetchActiveDrivers';
@@ -408,7 +409,7 @@ const EditTripComplete = () => {
         warehouses: useMemo(() => activeWarehouses.map(w => ({ value: w.warehouse_id, label: w.nombre_almacen })), [activeWarehouses])
     };
 
-    if (loading) return <Box display="flex" justifyContent="center" mt={10}><CircularProgress /></Box>;
+    if (loading) return <FormularioCargando />;
     if (error) return <Alert severity="error">{error}</Alert>;
 
     return (

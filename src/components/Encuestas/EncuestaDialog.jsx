@@ -118,7 +118,7 @@ const EncuestaDialog = ({ open, encuestas = [], contextoId, titulo, textoConfirm
 
       <DialogActions sx={DIALOG_ACTIONS_SX}>
         <Typography variant="body2" color="var(--fg-subtle)" sx={{ mr: 'auto' }}>
-          {porContestar > 0 ? `Faltan ${porContestar} respuesta(s)` : 'Listo para guardar'}
+          {porContestar > 0 ? `Por contestar: ${porContestar}` : 'Listo para guardar'}
         </Typography>
         <Button onClick={onCancel} disabled={guardando} color="inherit">Cancelar</Button>
         <Button

@@ -66,10 +66,10 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                 />
             </TableCell>
             <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                <IconButton color="success" disabled={!valida || guardando} onClick={() => guardar(edicion)}>
+                <IconButton aria-label="Guardar" color="success" disabled={!valida || guardando} onClick={() => guardar(edicion)}>
                     <CheckIcon />
                 </IconButton>
-                <IconButton disabled={guardando} onClick={() => setEdicion(null)}>
+                <IconButton aria-label="Cerrar" disabled={guardando} onClick={() => setEdicion(null)}>
                     <CloseIcon />
                 </IconButton>
             </TableCell>
@@ -121,7 +121,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                                 <TableCell align="right">
                                     <Tooltip title="Editar">
                                         <span>
-                                            <IconButton size="small" disabled={Boolean(edicion)} onClick={() => empezar(trayecto)}>
+                                            <IconButton aria-label="Editar" size="small" disabled={Boolean(edicion)} onClick={() => empezar(trayecto)}>
                                                 <EditOutlinedIcon fontSize="small" />
                                             </IconButton>
                                         </span>

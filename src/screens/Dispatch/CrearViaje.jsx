@@ -217,7 +217,7 @@ const CrearViaje = () => {
           severity="info"
           sx={{ mb: 3 }}
           action={
-            <IconButton size="small" onClick={() => setPresetTrip(null)}>
+            <IconButton aria-label="Cerrar" size="small" onClick={() => setPresetTrip(null)}>
               <CloseIcon fontSize="small" />
             </IconButton>
           }

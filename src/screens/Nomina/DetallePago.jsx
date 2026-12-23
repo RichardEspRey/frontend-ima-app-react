@@ -11,6 +11,7 @@ import {
     CELL_STRONG_SX, CELL_MUTED_SX, GHOST_BTN_SX, SECTION_LABEL_SX,
     CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_INFO_SX, CHIP_WARN_SX,
 } from '../../styles/estilosTabla';
+import { contar } from '@/utils/plural';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -73,7 +74,7 @@ export default function DetallePago() {
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Nómina</Typography>
                     <Stack direction="row" alignItems="center" spacing={1.5} sx={PAGE_TITLE_SX}>
-                        <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
+                        <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
                             Semana {weekData.semana} · {weekData.anio}
                         </Typography>
                         <Chip size="small" label={weekData.estado} sx={autorizado ? CHIP_NEUTRO_SX : CHIP_WARN_SX} />
@@ -88,9 +89,9 @@ export default function DetallePago() {
             <ResumenRegistro
                 datos={[
                     { etiqueta: 'Nómina MXN', valor: pesos(weekData.total_mx), destacado: true },
-                    { etiqueta: 'Personal MX', valor: `${weekData.emps_mx} empleado(s)` },
+                    { etiqueta: 'Personal MX', valor: contar(weekData.emps_mx, 'empleado') },
                     { etiqueta: 'Nómina USD', valor: dolares(weekData.total_us), destacado: true },
-                    { etiqueta: 'Personal US', valor: `${weekData.emps_us} empleado(s)` },
+                    { etiqueta: 'Personal US', valor: contar(weekData.emps_us, 'empleado') },
                     { etiqueta: 'Plantilla total', valor: `${Number(weekData.emps_mx) + Number(weekData.emps_us)} empleados` },
                 ]}
             />

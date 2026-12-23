@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper } from '@/components/ui/piezas';
+import { Box, Typography, TextField, Button, Stack, Paper } from '@/components/ui/piezas';
+import { PantallaCargando } from '@/components/ui/cargando';
 
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
 import { comprobarGuardado } from '../utils/comprobarGuardado';
@@ -12,6 +13,7 @@ import TruckMasterFormModal from '../components/TruckAdmin/TruckMasterFormModal'
 
 import { useAuthStore } from '../store/useAuthStore';
 import { mensajeDeError } from '../utils/errores';
+import { CampoBusqueda } from '@/components/ui/campoBusqueda';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'trucks_v2.php';
@@ -163,7 +165,7 @@ const TruckAdmin = () => {
   const categories = [...new Set(configFields.map(f => f.categoria))];
   const visibleConfigFields = configFields.filter(req => !Number(req.oculto_en_tabla));
 
-  if (loading && trucks.length === 0) return <Box p={5} display="flex" justifyContent="center"><CircularProgress /></Box>;
+  if (loading && trucks.length === 0) return <PantallaCargando />;
 
   return (
     <Box sx={{ p: 0 }}>
@@ -172,7 +174,7 @@ const TruckAdmin = () => {
       {/* HEADER */}
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} spacing={2}>
         <Box>
-            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de camiones</Typography>
+            <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de camiones</Typography>
         </Box>
         <Stack direction="row" spacing={2}>
             {isAdmin && (
@@ -192,8 +194,8 @@ const TruckAdmin = () => {
       {/* FILTROS BÚSQUEDA */}
       <Paper elevation={0} sx={{ p: 2, mb: 3, border: '1px solid var(--line)', borderRadius: '8px' }}>
           <Stack direction="row" spacing={2}>
-              <TextField label="Buscar por unidad" size="small" variant="outlined" value={searchUnidad} onChange={(e) => { setSearchUnidad(e.target.value); setPage(0); }} sx={{ width: 250 }} />
-              <TextField label="Buscar por placa (MX/USA)" size="small" variant="outlined" value={searchPlaca} onChange={(e) => { setSearchPlaca(e.target.value); setPage(0); }} sx={{ width: 250 }} />
+              <CampoBusqueda etiqueta="Buscar por unidad" valor={searchUnidad} onCambio={(texto) => { setSearchUnidad(texto); setPage(0); }} />
+              <CampoBusqueda etiqueta="Placa MEX o USA" valor={searchPlaca} onCambio={(texto) => { setSearchPlaca(texto); setPage(0); }} />
           </Stack>
       </Paper>
 

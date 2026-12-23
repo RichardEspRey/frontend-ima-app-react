@@ -223,7 +223,7 @@ export default function Reports() {
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'flex-end' }} gap={2} sx={{ mb: 3 }}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Reportes</Typography>
-          <Typography variant="h4" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>Reportes financieros</Typography>
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>Reportes financieros</Typography>
         </Box>
         <Stack direction="row" spacing={1.5} alignItems="center">
           <Segmentado valor={meses} opciones={RANGOS_HISTORIAL} onChange={setMeses} />

@@ -251,7 +251,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                 />
 
                 {hasSubItems && (
-                    <IconButton size="small" sx={{ ml: 1 }}>
+                    <IconButton aria-label={isExpanded ? 'Ocultar detalle' : 'Ver detalle'} aria-expanded={Boolean(isExpanded)} size="small" sx={{ ml: 1 }}>
                         {isExpanded ? <ExpandLess /> : <ExpandMore />}
                     </IconButton>
                 )}
@@ -391,7 +391,7 @@ const AccessDrawer = ({
                             </Stack>
                         </Box>
                     </Stack>
-                    <IconButton onClick={handleClose} sx={{ color: 'var(--fg-subtle)' }}>
+                    <IconButton aria-label="Cerrar" onClick={handleClose} sx={{ color: 'var(--fg-subtle)' }}>
                         <CloseIcon />
                     </IconButton>
                 </Stack>
@@ -424,7 +424,7 @@ const AccessDrawer = ({
                             )}
                             <TextField
                                 label="Contraseña" type={showPass ? 'text' : 'password'} value={form.pass} onChange={handleFormChange('pass')} fullWidth size="small" placeholder="Sin cambios" helperText="Deja el campo vacío para conservar la contraseña actual"
-                                InputProps={{ endAdornment: (<InputAdornment position="end"><IconButton onClick={() => setShowPass(prev => !prev)} edge="end" size="small">{showPass ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}</IconButton></InputAdornment>) }}
+                                InputProps={{ endAdornment: (<InputAdornment position="end"><IconButton aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick={() => setShowPass(prev => !prev)} edge="end" size="small">{showPass ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}</IconButton></InputAdornment>) }}
                             />
                             <FormControl fullWidth size="small">
                                 <InputLabel>Tipo</InputLabel>

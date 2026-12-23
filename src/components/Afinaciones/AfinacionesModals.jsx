@@ -158,7 +158,7 @@ export const HistoryModal = ({ open, onClose, truck, onOpenPhoto, onOpenCorrect 
                                 <TableCell align="center">
                                     <Tooltip title={rec.ticket_url ? 'Ver foto' : 'Sin foto'}>
                                         <span>
-                                            <IconButton size="small" onClick={() => onOpenPhoto(rec.ticket_url)} disabled={!rec.ticket_url} sx={{ ...ICON_BTN_SX, borderRadius: 2 }}>
+                                            <IconButton aria-label={rec.ticket_url ? 'Ver foto' : 'Sin foto'} size="small" onClick={() => onOpenPhoto(rec.ticket_url)} disabled={!rec.ticket_url} sx={{ ...ICON_BTN_SX, borderRadius: 2 }}>
                                                 <PhotoCameraOutlinedIcon sx={{ fontSize: 18 }} />
                                             </IconButton>
                                         </span>

@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Paper, Table, TableHead, TableRow, TableCell, TableBody,
-  TextField, Box, Typography, Button, InputAdornment, Stack,
-  CircularProgress, Container
+  TextField, Box, Typography, Button, InputAdornment, Stack, Container
 } from "@/components/ui/piezas";
+import { PantallaCargando } from '@/components/ui/cargando';
 import Swal from '@/components/ui/dialogo';
 import { useNavigate } from 'react-router-dom';
 
@@ -94,13 +94,7 @@ const MillasDriversTable = () => {
     return rates.filter(r => r.name.toLowerCase().includes(q));
   }, [rates, search]);
 
-  if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
+  if (loading) return <PantallaCargando />;
 
   return (
     <Container maxWidth={false} disableGutters sx={{ pb: 4 }}>
@@ -109,7 +103,7 @@ const MillasDriversTable = () => {
         <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems="center" spacing={2}>
           
           <Box>
-            <Typography variant="h5" fontWeight={600} color="text.primary">
+            <Typography variant="h5" component="h1" fontWeight={600} color="text.primary">
               Tarifas por conductor
             </Typography>
           </Box>

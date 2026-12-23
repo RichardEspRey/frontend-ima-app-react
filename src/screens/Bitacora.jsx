@@ -4,6 +4,7 @@ import {
   InputAdornment, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead,
   TablePagination, TableRow, TextField, Typography,
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import { Close as CloseIcon, Search as SearchIcon } from '../components/ui/iconos';
 import BotonActualizar from '../components/BotonActualizar';
 import { useAuthStore } from '../store/useAuthStore';
@@ -60,7 +61,7 @@ const Detalle = ({ id, onCerrar }) => {
         <Typography variant="h6" fontWeight={650} color="var(--fg)">
           {fila ? accionDe(fila.archivo, fila.op) : 'Detalle'}
         </Typography>
-        <IconButton size="small" onClick={onCerrar}><CloseIcon fontSize="small" /></IconButton>
+        <IconButton aria-label="Cerrar" size="small" onClick={onCerrar}><CloseIcon fontSize="small" /></IconButton>
       </DialogTitle>
       <DialogContent sx={{ bgcolor: 'var(--surface-2)', p: 3 }}>
         {cargando && <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress size={28} /></Box>}
@@ -217,7 +218,7 @@ const Bitacora = () => {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Configuración · Auditoría</Typography>
-          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Bitácora</Typography>
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Bitácora</Typography>
           <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
             Las horas corresponden a la zona horaria de Monterrey.
           </Typography>
@@ -291,7 +292,7 @@ const Bitacora = () => {
           </TableHead>
           <TableBody>
             {cargando && datos.filas.length === 0 ? (
-              <TableRow><TableCell colSpan={5} align="center" sx={{ py: 6 }}><CircularProgress size={28} /></TableCell></TableRow>
+              <FilasCargando columnas={5} />
             ) : datos.filas.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} align="center" sx={{ py: 6 }}>

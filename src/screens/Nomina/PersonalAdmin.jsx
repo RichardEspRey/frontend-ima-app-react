@@ -93,7 +93,7 @@ export default function PersonalAdmin() {
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Nómina</Typography>
-                    <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Catálogo de personal
                     </Typography>
                 </Box>
@@ -107,7 +107,7 @@ export default function PersonalAdmin() {
                 </Stack>
             </Stack>
 
-            <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+            <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small" sx={{ minWidth: 760 }}>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>

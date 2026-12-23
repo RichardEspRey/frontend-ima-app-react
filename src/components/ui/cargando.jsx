@@ -1,0 +1,64 @@
+import { cn } from '@/lib/utils';
+import { TableCell, TableRow } from './piezas';
+
+export const Barra = ({ className }) => (
+  <span aria-hidden="true" className={cn('block h-3 animate-[latido_1.4s_ease-in-out_infinite] rounded bg-surface-4', className)} />
+);
+
+const ANCHOS = ['w-3/5', 'w-4/5', 'w-2/5', 'w-1/2', 'w-3/4'];
+
+export const FilasCargando = ({ columnas, filas = 8 }) =>
+  Array.from({ length: filas }, (_, f) => (
+    <TableRow key={f}>
+      {Array.from({ length: columnas }, (_, c) => (
+        <TableCell key={c}>
+          {f === 0 && c === 0 && <span role="status" className="sr-only">Cargando</span>}
+          <Barra className={cn('my-1 min-w-4', ANCHOS[(f + c * 2) % ANCHOS.length])} />
+        </TableCell>
+      ))}
+    </TableRow>
+  ));
+
+export const PantallaCargando = ({ filas = 9 }) => (
+  <div role="status" className="aparece-despues">
+    <span className="sr-only">Cargando</span>
+    <div className="mb-8 flex items-center justify-between">
+      <Barra className="h-6 w-56" />
+      <Barra className="h-9 w-32 rounded-md" />
+    </div>
+    <div className="overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="h-9 border-b border-line bg-surface-2" />
+      {Array.from({ length: filas }, (_, f) => (
+        <div key={f} className="flex h-12 items-center gap-8 border-b border-line px-4 last:border-b-0">
+          <Barra className="w-24" />
+          <Barra className={cn('max-w-52', ANCHOS[f % ANCHOS.length])} />
+          <Barra className="ml-auto w-20" />
+          <Barra className="w-16" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+export const FormularioCargando = () => (
+  <div role="status" className="aparece-despues">
+    <span className="sr-only">Cargando</span>
+    <div className="mb-6 flex items-center justify-between">
+      <Barra className="h-6 w-64" />
+      <Barra className="h-9 w-40 rounded-md" />
+    </div>
+    {[6, 3].map((campos) => (
+      <div key={campos} className="mb-4 rounded-lg border border-line bg-surface p-5">
+        <Barra className="mb-5 h-4 w-40" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+          {Array.from({ length: campos }, (_, i) => (
+            <div key={i}>
+              <Barra className="mb-2 w-20" />
+              <Barra className="h-9 w-full rounded-md" />
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+);

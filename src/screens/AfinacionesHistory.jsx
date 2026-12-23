@@ -1,9 +1,10 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import {
   Box, Paper, Typography, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, Button, CircularProgress, 
+  TableContainer, TableHead, TableRow, Button,  
   Stack, TextField, TablePagination, Chip, IconButton, Grid, Tooltip
 } from "@/components/ui/piezas";
+import { FilasCargando } from '@/components/ui/cargando';
 import { ArrowBack as ArrowBackIcon, DeleteSweep as DeleteSweepIcon, Opacity as OpacityIcon } from '../components/ui/iconos';
 import { useNavigate } from "react-router-dom";
 import Swal from '@/components/ui/dialogo';
@@ -93,7 +94,7 @@ export default function AfinacionesHistory() {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Afinaciones</Typography>
-          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Historial de afinaciones
           </Typography>
         </Box>
@@ -154,7 +155,7 @@ export default function AfinacionesHistory() {
                 </TableHead>
                 <TableBody>
                     {loading ? (
-                        <TableRow><TableCell colSpan={4} align="center" sx={{ py: 6 }}><CircularProgress size={24} /></TableCell></TableRow>
+                        <FilasCargando columnas={4} />
                     ) : filteredData.length === 0 ? (
                         <TableRow>
                             <TableCell colSpan={4} align="center" sx={{ py: 6 }}>

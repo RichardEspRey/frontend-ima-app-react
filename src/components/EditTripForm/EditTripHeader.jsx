@@ -5,7 +5,7 @@ const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardan
     return (
         <Paper sx={{ p: 2, mb: 3, position: 'sticky', top: { xs: -20, lg: -24 }, zIndex: 100, display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid var(--line)', boxShadow: 'var(--sombra-2)' }}>
             <Box>
-                <Typography variant="h5" fontWeight={600}>Editar viaje #{formData.trip_number || tripId}</Typography>
+                <Typography variant="h5" component="h1" fontWeight={650}>Editar viaje #{formData.trip_number || tripId}</Typography>
                 
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
                     <Typography variant="body1" fontWeight={600} color="primary.main">
@@ -35,19 +35,10 @@ const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardan
             </Box>
             <Stack direction="row" spacing={2}>
                 <Button 
-                    variant="outlined" 
+                    variant="outlined"
+                    color="inherit"
                     startIcon={<ArrowBackIcon />} 
                     onClick={() => navigate(-1)}
-                    sx={{ 
-                        color: 'text.secondary', 
-                        borderColor: 'divider',
-                        fontWeight: 600, 
-                        textTransform: 'none',
-                        bgcolor: 'var(--surface)',
-                        px: 3,
-                        boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)',
-                        '&:hover': { bgcolor: 'var(--surface-3)', borderColor: 'var(--line-strong)' }
-                    }}
                 >
                     Cancelar
                 </Button>

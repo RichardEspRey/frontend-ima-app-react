@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
     Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer,
-    TableHead, TableRow, IconButton, CircularProgress, Chip, Stack
+    TableHead, TableRow, IconButton, Chip, Stack
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import { Add as AddIcon, Edit as EditIcon, PictureAsPdf as PictureAsPdfIcon } from '../components/ui/iconos';
 import { fechaCorta } from '../utils/fechas';
 import InspectionModal from '../components/InspectionModal';
@@ -68,7 +69,7 @@ const InspectionsAdmin = ({ embedded = false }) => {
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
                         Safety · Inspecciones
                     </Typography>
-                    <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Inspecciones
                     </Typography>
                 </Box>
@@ -96,11 +97,7 @@ const InspectionsAdmin = ({ embedded = false }) => {
                     </TableHead>
                     <TableBody>
                         {loading ? (
-                            <TableRow>
-                                <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
-                                    <CircularProgress size={24} />
-                                </TableCell>
-                            </TableRow>
+                            <FilasCargando columnas={11} />
                         ) : inspections.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
@@ -164,7 +161,7 @@ const InspectionsAdmin = ({ embedded = false }) => {
                                         )}
                                     </TableCell>
                                     <TableCell align="center">
-                                        <IconButton size="small" onClick={() => handleOpenModal(row)} sx={ICON_BTN_SX}>
+                                        <IconButton aria-label="Editar" size="small" onClick={() => handleOpenModal(row)} sx={ICON_BTN_SX}>
                                             <EditIcon fontSize="small" />
                                         </IconButton>
                                     </TableCell>

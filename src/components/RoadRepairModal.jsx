@@ -207,7 +207,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                 deleteIcon={initialTrip ? undefined : <EditIcon sx={{ fontSize: 15 }} />}
                             />
                         )}
-                        <IconButton onClick={onClose} sx={{ color: 'var(--fg-subtle)' }}>
+                        <IconButton aria-label="Cerrar" onClick={onClose} sx={{ color: 'var(--fg-subtle)' }}>
                             <CloseIcon />
                         </IconButton>
                     </Stack>
@@ -391,7 +391,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                     {doc.id_doc && (
                                                         <Tooltip title="Eliminar documento">
                                                             <span>
-                                                                <IconButton
+                                                                <IconButton aria-label="Eliminar documento"
                                                                     size="small"
                                                                     color="error"
                                                                     disabled={isDeleting}

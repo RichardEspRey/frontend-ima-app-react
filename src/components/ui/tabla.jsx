@@ -1,13 +1,17 @@
 import { cn } from '@/lib/utils';
+import { useDesborde } from './useDesborde';
 
-export const Tabla = ({ className, pie, children, ...props }) => (
-  <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-1">
-    <div className="overflow-x-auto">
-      <table data-slot="table" className={cn('w-full text-sm text-fg-2', className)} {...props}>{children}</table>
+export const Tabla = ({ className, pie, fijarUltima = false, children, ...props }) => {
+  const caja = useDesborde();
+  return (
+    <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-1">
+      <div ref={caja} className={cn('overflow-x-auto', fijarUltima && 'ultima-fija')}>
+        <table data-slot="table" className={cn('w-full text-sm text-fg-2', className)} {...props}>{children}</table>
+      </div>
+      {pie && <div className="border-t border-line bg-surface">{pie}</div>}
     </div>
-    {pie && <div className="border-t border-line bg-surface">{pie}</div>}
-  </div>
-);
+  );
+};
 
 export const Encabezado = ({ children }) => <thead className="bg-surface-2"><tr>{children}</tr></thead>;
 

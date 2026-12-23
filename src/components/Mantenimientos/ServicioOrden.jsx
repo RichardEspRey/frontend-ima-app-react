@@ -43,7 +43,7 @@ const ServicioOrden = ({ servicio, indice, categorias, onCambiar, onEliminar }) 
                     )}
                 </Stack>
 
-                <IconButton size="small" color="error" onClick={onEliminar}>
+                <IconButton aria-label="Eliminar" size="small" color="error" onClick={onEliminar}>
                     <DeleteOutlineIcon fontSize="small" />
                 </IconButton>
             </Stack>

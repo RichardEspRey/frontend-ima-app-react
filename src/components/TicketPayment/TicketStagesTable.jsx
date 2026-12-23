@@ -37,7 +37,7 @@ const TicketStagesTable = ({ stages, ajustes, handleAjuste, getDestino }) => {
                       sx={{ height: 20, fontSize: '0.7rem' }}
                   />
                 </TableCell>
-                <TableCell align="right" sx={{ fontFamily: 'monospace' }}>{Number(s.millas_pcmiller).toFixed(2)}</TableCell>
+                <TableCell align="right" >{Number(s.millas_pcmiller).toFixed(2)}</TableCell>
                 
                 <TableCell align="center">
                   <TextField

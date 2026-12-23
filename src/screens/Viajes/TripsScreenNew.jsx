@@ -109,7 +109,7 @@ const TripScreenNew = () => {
     // =========================
     return (
         <Box>
-            <Typography variant="h4" fontWeight={650} sx={{ mb: 2.5 }}>
+            <Typography variant="h4" component="h1" fontWeight={650} sx={{ mb: 2.5 }}>
                 Alta de viajes / etapas
             </Typography>
 

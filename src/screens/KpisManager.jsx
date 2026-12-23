@@ -181,7 +181,7 @@ const KpisManager = () => {
     <Box sx={PAGE_SHELL_SX}>
       <Box sx={{ mb: 3 }}>
         <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Configuración</Typography>
-        <Typography variant="h4" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
+        <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
           Gestor de KPIs
         </Typography>
         <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>

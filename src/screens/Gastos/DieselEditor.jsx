@@ -267,7 +267,7 @@ const DieselEditor = () => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   {...campo}
-                  label="State"
+                  label="Estado"
                   value={formData.estado}
                   onChange={(e) => handleInputChange('estado', e.target.value)}
                   placeholder="Ej. TX, NM"
@@ -286,7 +286,7 @@ const DieselEditor = () => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   {...campo}
-                  label="Odometer"
+                  label="Odómetro"
                   type="number"
                   value={formData.odometro}
                   onChange={(e) => handleInputChange('odometro', e.target.value)}
@@ -296,7 +296,7 @@ const DieselEditor = () => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   {...campo}
-                  label="Gallons"
+                  label="Galones"
                   type="number"
                   value={formData.galones}
                   onChange={(e) => handleInputChange('galones', e.target.value)}
@@ -306,7 +306,7 @@ const DieselEditor = () => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   {...campo}
-                  label="Total Cost"
+                  label="Costo total"
                   type="number"
                   value={formData.monto}
                   onChange={(e) => handleInputChange('monto', e.target.value)}

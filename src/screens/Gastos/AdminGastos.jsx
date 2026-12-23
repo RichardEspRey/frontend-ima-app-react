@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   Button, TablePagination, TextField, Stack, FormControl, InputLabel, Select, MenuItem,
-  Typography, CircularProgress, Box, Collapse, ToggleButton, ToggleButtonGroup,
+  Typography, Box, Collapse, ToggleButton, ToggleButtonGroup,
   Grid, Divider, InputAdornment, Tooltip, IconButton, TableSortLabel, TableFooter, Tabs, Tab
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Add as AddIcon, InsertChartOutlined as InsertChartOutlinedIcon, ExpandLess as ExpandLessIcon,
@@ -301,7 +302,7 @@ const AdminGastos = () => {
 
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
             Administrador de gastos
           </Typography>
         </Box>
@@ -445,25 +446,25 @@ const AdminGastos = () => {
         </Paper>
       </Collapse>
 
-      <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 2, overflowX: 'auto' }}>
+      <TableContainer fijarUltima component={Paper} elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: 2, overflowX: 'auto' }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
               <TableCell sx={HEADER_CELL_SX} />
-              <CeldaOrdenable campo="id_gasto"     label="Expense #"    orden={orden} onOrdenar={handleOrdenar} />
-              <CeldaOrdenable campo="tipo"         label="Expense Type" orden={orden} onOrdenar={handleOrdenar} />
-              <CeldaOrdenable campo="fecha_gasto"  label="Date"         orden={orden} onOrdenar={handleOrdenar} />
-              <CeldaOrdenable campo="pais"         label="Country"      orden={orden} onOrdenar={handleOrdenar} />
+              <CeldaOrdenable campo="id_gasto"     label="Gasto #"    orden={orden} onOrdenar={handleOrdenar} />
+              <CeldaOrdenable campo="tipo"         label="Tipo de gasto" orden={orden} onOrdenar={handleOrdenar} />
+              <CeldaOrdenable campo="fecha_gasto"  label="Fecha"         orden={orden} onOrdenar={handleOrdenar} />
+              <CeldaOrdenable campo="pais"         label="País"      orden={orden} onOrdenar={handleOrdenar} />
               <CeldaOrdenable campo="usd"          label="Total (USD)"  orden={orden} onOrdenar={handleOrdenar} align="right" />
-              <CeldaOrdenable campo="mxn"          label="Total (MX)"   orden={orden} onOrdenar={handleOrdenar} align="right" />
-              <CeldaOrdenable campo="created_name" label="Created By"   orden={orden} onOrdenar={handleOrdenar} />
-              <CeldaOrdenable campo="updated_name" label="Updated By"   orden={orden} onOrdenar={handleOrdenar} />
-              <TableCell align="right" sx={HEADER_CELL_SX}>Actions</TableCell>
+              <CeldaOrdenable campo="mxn"          label="Total (MXN)"   orden={orden} onOrdenar={handleOrdenar} align="right" />
+              <CeldaOrdenable campo="created_name" label="Creado por"   orden={orden} onOrdenar={handleOrdenar} />
+              <CeldaOrdenable campo="updated_name" label="Editado por"   orden={orden} onOrdenar={handleOrdenar} />
+              <TableCell align="right" sx={HEADER_CELL_SX}>Acciones</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={10} align="center" sx={{ py: 6 }}><CircularProgress size={24}/></TableCell></TableRow>
+              <FilasCargando columnas={10} />
             ) : slice.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={10} align="center" sx={{ py: 6 }}>

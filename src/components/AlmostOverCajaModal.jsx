@@ -35,7 +35,7 @@ const AlmostOverCajaModal = ({ open, tripNumber, countryCode, saving, onCancel, 
                         Viaje #{tripNumber}
                     </Typography>
                 </Box>
-                <IconButton onClick={onCancel} disabled={saving} sx={{ color: 'var(--fg-subtle)' }}>
+                <IconButton aria-label="Cerrar" onClick={onCancel} disabled={saving} sx={{ color: 'var(--fg-subtle)' }}>
                     <CloseIcon />
                 </IconButton>
             </DialogTitle>

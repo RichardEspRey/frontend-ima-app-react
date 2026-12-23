@@ -76,7 +76,7 @@ const PermissionModal = ({ open, handleClose, user, sectionsToManage, handlePerm
                                                                             color="secondary"
                                                                         />
                                                                     }
-                                                                    label={`${permissionName.substring(0, 15)}${permissionName.length > 15 ? '...' : ''}`}
+                                                                    label={`${permissionName.substring(0, 15)}${permissionName.length > 15 ? '…' : ''}`}
                                                                     sx={{ m: 0, justifyContent: 'space-between', width: '100%', mr: 0 }}
                                                                     labelPlacement="start"
                                                                 />

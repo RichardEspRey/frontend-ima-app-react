@@ -1,7 +1,7 @@
 import React from 'react';
 import { 
   TableRow, TableCell, IconButton, Chip, Stack, Typography, 
-  Collapse, Box, Divider, Table, TableHead, TableBody, Tooltip, Badge 
+  Collapse, Box, Divider, Table, TableContainer, TableHead, TableBody, Tooltip
 } from '@/components/ui/piezas';
 import { KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon } from './ui/iconos';
 import { STATUS_OPTIONS } from '../constants/finances';
@@ -10,6 +10,7 @@ import { money, countCriticalStages } from '../utils/financeHelpers';
 import { fechaCorta, finalizacionDeViaje } from '../utils/ventas';
 
 import { useAuthStore } from '../store/useAuthStore';
+import { contar } from '@/utils/plural';
 
 const StatusChip = ({ value }) => {
   const meta = STATUS_OPTIONS.find(o => o.value === Number(value));
@@ -18,7 +19,7 @@ const StatusChip = ({ value }) => {
     <Chip
       label={meta.label}
       size="small"
-      sx={{ bgcolor: meta.color, color: ['var(--c-fdd835)'].includes(meta.color) ? 'var(--fg)' : '#fff', fontWeight: 600 }}
+      sx={{ bgcolor: meta.solido, color: meta.texto, fontWeight: 600 }}
     />
   );
 };
@@ -28,12 +29,12 @@ const AlertBadge = ({ count, statusValue, tooltip }) => {
     const meta = STATUS_OPTIONS.find(o => o.value === statusValue);
     return (
         <Tooltip title={tooltip}>
-            <Badge
-                badgeContent={count}
-                sx={{ '& .ImaBadge-badge': { bgcolor: meta.color, color: statusValue === 2 ? 'black' : 'white' } }}
+            <span
+                className="inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1.5 text-xs font-semibold"
+                style={{ backgroundColor: meta.solido, color: meta.texto }}
             >
-                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: meta.color }} />
-            </Badge>
+                {count}
+            </span>
         </Tooltip>
     );
 };
@@ -53,41 +54,39 @@ export const TripFinanceRow = ({ trip, isOpen, onToggle, onStageChange }) => {
     <>
       <TableRow hover>
         <TableCell width={48}>
-          <IconButton size="small" onClick={() => onToggle(trip.trip_id)}>
+          <IconButton aria-label={isOpen ? 'Ocultar detalle' : 'Ver detalle'} aria-expanded={Boolean(isOpen)} size="small" onClick={() => onToggle(trip.trip_id)}>
             {isOpen ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
           </IconButton>
         </TableCell>
-        <TableCell sx={{ fontWeight: 500 }}>{trip.trip_number}</TableCell>
+        <TableCell sx={{ fontWeight: 600, color: 'var(--fg)' }}>{trip.trip_number}</TableCell>
         <TableCell>
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Chip size="small" label={trip.etapas_totales ? `${trip.stages_count} de ${trip.etapas_totales}` : `${trip.stages_count}`} sx={{ fontWeight: 600 }} />
-            <Typography variant="body2" color="text.secondary">etapas</Typography>
-          </Stack>
+          {trip.etapas_totales ? `${trip.stages_count} de ${trip.etapas_totales}` : trip.stages_count}
         </TableCell>
         <TableCell align="right">{money(trip.total_tarifa)}</TableCell>
         <TableCell align="right">{money(trip.total_pagada ?? 0)}</TableCell>
         <TableCell sx={{ whiteSpace: 'nowrap', color: finalizacion ? 'inherit' : 'text.disabled' }}>{fechaCorta(finalizacion) || '—'}</TableCell>
         <TableCell><StatusChip value={trip.status_trip} /></TableCell>
         <TableCell align="center" sx={{ whiteSpace: 'nowrap' }}>
-          <Stack direction="row" spacing={1} justifyContent="center">
-             <AlertBadge count={criticalCounts[0]} statusValue={0} tooltip={`${criticalCounts[0]} pendiente(s) de cobrar`} />
-             <AlertBadge count={criticalCounts[1]} statusValue={1} tooltip={`${criticalCounts[1]} pendiente(s) de pago`} />
+          <Stack direction="row" spacing={0.5} justifyContent="center">
+             <AlertBadge count={criticalCounts[0]} statusValue={0} tooltip={`${contar(criticalCounts[0], 'pendiente')} de cobrar`} />
+             <AlertBadge count={criticalCounts[1]} statusValue={1} tooltip={`${contar(criticalCounts[1], 'pendiente')} de pago`} />
              <AlertBadge count={criticalCounts[2]} statusValue={2} tooltip={`${criticalCounts[2]} RTS`} />
           </Stack>
         </TableCell>
       </TableRow>
 
       <TableRow>
-        <TableCell colSpan={8} sx={{ p: 0, borderBottom: isOpen ? '1px solid rgba(224,224,224,1)' : 0 }}>
+        <TableCell colSpan={8} sx={{ p: 0, borderBottom: isOpen ? '1px solid var(--line)' : 0 }}>
           <Collapse in={isOpen} timeout="auto" unmountOnExit>
             <Box sx={{ p: 2 }}>
-              <Typography variant="h6" fontWeight={600} gutterBottom>Stages</Typography>
+              <Typography variant="h6" fontWeight={600} gutterBottom>Etapas</Typography>
               <Divider sx={{ mb: 1 }} />
+              <TableContainer fijarUltima>
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 600 }}>Invoice Number</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Company</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>Invoice</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>Compañía</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Origen</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Destino</TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>Tarifa (rate)</TableCell>
@@ -95,7 +94,7 @@ export const TripFinanceRow = ({ trip, isOpen, onToggle, onStageChange }) => {
                     <TableCell sx={{ fontWeight: 600 }}>Tarifa pagada</TableCell>
                     <TableCell sx={{ fontWeight: 600, textAlign: 'center' }}>Días crédito</TableCell>
                     <TableCell sx={{ fontWeight: 600, color: 'var(--c-d32f2f)' }}>% Déficit</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>Estatus</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -109,6 +108,7 @@ export const TripFinanceRow = ({ trip, isOpen, onToggle, onStageChange }) => {
                   ))}
                 </TableBody>
               </Table>
+              </TableContainer>
             </Box>
           </Collapse>
         </TableCell>

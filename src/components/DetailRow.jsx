@@ -29,7 +29,7 @@ const DetailRow = ({
                 <Typography variant="subtitle1" fontWeight={600}>
                     Detalle de gasto {index + 1}
                 </Typography>
-                <IconButton color="error" onClick={() => handleRemoveDetail(detail.id)} title="Eliminar detalle">
+                <IconButton aria-label="Eliminar detalle" color="error" onClick={() => handleRemoveDetail(detail.id)} title="Eliminar detalle">
                     <DeleteIcon />
                 </IconButton>
             </Box>

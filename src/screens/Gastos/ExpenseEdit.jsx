@@ -4,6 +4,7 @@ import {
   Box, Grid, Paper, Typography, TextField, Button,
   Stack, Divider, IconButton, CircularProgress, Chip, Tooltip
 } from '@/components/ui/piezas';
+import { FormularioCargando } from '@/components/ui/cargando';
 import {
   DeleteOutline as DeleteOutlineIcon, Save as SaveIcon, AttachFile as AttachFileIcon,
   InsertDriveFileOutlined as InsertDriveFileOutlinedIcon, Add as AddIcon, ArrowBack as ArrowBackIcon,
@@ -256,13 +257,7 @@ const ExpenseEdit = () => {
       }
   };
 
-  if (loading) {
-    return (
-      <Box sx={{ p: 0, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pt: 12 }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
+  if (loading) return <FormularioCargando />;
 
   return (
     <Box sx={{ p: 0 }}>
@@ -274,7 +269,7 @@ const ExpenseEdit = () => {
             Gastos · Edición
           </Typography>
           <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mt: 0.25 }}>
-            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
+            <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
               Gasto #{id_gasto}
             </Typography>
             <Chip

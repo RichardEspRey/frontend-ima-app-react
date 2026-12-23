@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-    Button, TablePagination, TextField, Box, Typography, CircularProgress,
+    Button, TablePagination, TextField, Box, Typography, 
     Stack, Grid, FormControl, InputLabel, Select, MenuItem, IconButton, Autocomplete, Tooltip
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import { useNavigate } from 'react-router-dom';
 import Swal from '@/components/ui/dialogo';
 import { Refresh as RefreshIcon, DeleteSweep as DeleteSweepIcon } from '../components/ui/iconos';
@@ -25,6 +26,7 @@ import {
     SECTION_LABEL_SX, PAGINATION_BOX_SX, PAGINATION_SX, GHOST_BTN_SX, ICON_BTN_SX,
 } from '../styles/estilosTabla';
 import { mensajeDeError } from '../utils/errores';
+import { contar } from '@/utils/plural';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -89,7 +91,7 @@ const ServiceOrderAdmin = () => {
         const unidad = order.nombre_camion || (order.nombre_caja ? `caja ${order.nombre_caja}` : 'sin unidad');
         const confirmacion = await Swal.fire({
             title: `¿Eliminar la orden #${order.id_orden}?`,
-            html: `Se eliminará la orden de ${unidad} con ${order.servicios_totales ?? (order.servicios || []).length} servicio(s).<br/>`
+            html: `Se eliminará la orden de ${unidad} con ${contar(order.servicios_totales ?? (order.servicios || []).length, 'servicio')}.<br/>`
                 + 'Sus reparaciones regresan a pendientes. El gasto generado, si existe, se conserva.',
             icon: 'warning',
             showCancelButton: true,
@@ -281,7 +283,7 @@ const ServiceOrderAdmin = () => {
                 </Grid>
             </Paper>
 
-            <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+            <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small" sx={{ minWidth: 1300 }}>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
@@ -302,11 +304,7 @@ const ServiceOrderAdmin = () => {
 
                     <TableBody>
                         {loading ? (
-                            <TableRow>
-                                <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
-                                    <CircularProgress size={24} />
-                                </TableCell>
-                            </TableRow>
+                            <FilasCargando columnas={12} />
                         ) : filteredOrders.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={12} align="center" sx={{ py: 6 }}>

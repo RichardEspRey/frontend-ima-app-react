@@ -553,6 +553,10 @@ div.swal2-popup.swal2-toast {
   box-shadow: var(--sombra-2);
 }
 
+body.swal2-toast-shown div.swal2-container:is(.swal2-top-end, .swal2-top-right) {
+  top: 56px;
+}
+
 .swal2-popup .swal2-title {
   padding: 8px 0 0;
   color: var(--fg);
@@ -565,6 +569,24 @@ div.swal2-popup.swal2-toast {
   color: var(--fg-muted);
   font-size: 0.875rem;
   line-height: 1.5;
+}
+
+.swal2-popup.swal2-toast .swal2-title {
+  margin: 0 0 0 12px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.swal2-popup.swal2-toast .swal2-html-container {
+  margin: 2px 0 0 12px;
+  padding: 0;
+  font-size: 0.8125rem;
+}
+
+.swal2-popup.swal2-toast .swal2-icon {
+  zoom: 0.8;
 }
 
 .swal2-popup:not(.swal2-toast) .swal2-icon {
@@ -613,6 +635,7 @@ div.swal2-popup.swal2-toast {
 }
 
 .Toastify__toast-container {
+  --toastify-toast-offset: 68px;
   --toastify-color-light: var(--surface);
   --toastify-color-dark: var(--surface);
   --toastify-text-color-light: var(--fg-2);
@@ -726,6 +749,11 @@ div.swal2-popup.swal2-toast {
   border-radius: 6px;
   background: var(--surface);
   color: var(--fg);
+}
+
+.leaflet-container {
+  background: var(--surface-3) !important;
+  font-family: inherit !important;
 }
 
 [data-theme="dark"] .leaflet-tile-pane {

@@ -402,7 +402,7 @@ const NotificationsManager = () => {
       <Box sx={{ mb: 3, display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: 2 }}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Configuración</Typography>
-          <Typography variant="h4" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
             Notificaciones
           </Typography>
           <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
@@ -501,8 +501,10 @@ const NotificationsManager = () => {
             <TableBody>
               {visibles.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={columnas + 1} align="center" sx={{ py: 5, color: "var(--fg-subtle)" }}>
-                    Sin resultados.
+                  <TableCell colSpan={columnas + 1} sx={{ py: 5, color: "var(--fg-subtle)" }}>
+                    <Box component="span" sx={{ position: "sticky", left: 16 }}>
+                      {busqueda ? `Nadie coincide con «${busqueda}».` : "No hay personas para mostrar."}
+                    </Box>
                   </TableCell>
                 </TableRow>
               )}

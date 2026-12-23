@@ -83,7 +83,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
     <>
       <TableRow hover sx={{ '& > *': { borderBottom: open ? 'none' : undefined } }}>
         <TableCell padding="checkbox">
-          <IconButton size="small" onClick={() => setOpen((p) => !p)} sx={{ color: 'var(--fg-subtle)' }}>
+          <IconButton aria-label={open ? 'Ocultar detalle' : 'Ver detalle'} aria-expanded={Boolean(open)} size="small" onClick={() => setOpen((p) => !p)} sx={{ color: 'var(--fg-subtle)' }}>
             {open ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
           </IconButton>
         </TableCell>
@@ -226,12 +226,12 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
                 <Table size="small" sx={{ mb: 2.5, '& tbody tr:last-child td': { borderBottom: 'none' }, '& td:first-of-type, & th:first-of-type': { pl: 0 }, '& td:last-child, & th:last-child': { pr: 0 } }}>
                   <TableHead sx={{ bgcolor: 'transparent' }}>
                     <TableRow>
-                      <TableCell sx={SUB_HEADER_CELL_SX}>Expense Type</TableCell>
-                      <TableCell sx={SUB_HEADER_CELL_SX}>Category</TableCell>
-                      <TableCell sx={SUB_HEADER_CELL_SX}>Subcategory</TableCell>
-                      <TableCell sx={SUB_HEADER_CELL_SX}>Description</TableCell>
-                      <TableCell align="right" sx={SUB_HEADER_CELL_SX}>Qty</TableCell>
-                      <TableCell align="right" sx={SUB_HEADER_CELL_SX}>Unit Price</TableCell>
+                      <TableCell sx={SUB_HEADER_CELL_SX}>Tipo de gasto</TableCell>
+                      <TableCell sx={SUB_HEADER_CELL_SX}>Categoría</TableCell>
+                      <TableCell sx={SUB_HEADER_CELL_SX}>Subcategoría</TableCell>
+                      <TableCell sx={SUB_HEADER_CELL_SX}>Descripción</TableCell>
+                      <TableCell align="right" sx={SUB_HEADER_CELL_SX}>Cantidad</TableCell>
+                      <TableCell align="right" sx={SUB_HEADER_CELL_SX}>Precio unitario</TableCell>
                       <TableCell align="right" sx={SUB_HEADER_CELL_SX}>Subtotal</TableCell>
                     </TableRow>
                   </TableHead>

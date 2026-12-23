@@ -2,10 +2,11 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-    Button, Box, Typography, Stack, CircularProgress, Chip,
+    Button, Box, Typography, Stack, Chip,
     Dialog, DialogTitle, DialogContent, DialogActions, Grid, TextField, InputAdornment,
     Switch, Tooltip
 } from '@/components/ui/piezas';
+import { PantallaCargando } from '@/components/ui/cargando';
 
 // Íconos
 import {
@@ -192,13 +193,7 @@ const DieselDetalle = () => {
       }
   };
 
-  if (loading) {
-      return (
-          <Box sx={{ ...PAGE_SHELL_SX, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <CircularProgress size={28} />
-          </Box>
-      );
-  }
+  if (loading) return <PantallaCargando />;
 
   const totalMonto = registros.reduce((suma, row) => suma + Number(row.monto || 0), 0);
   const totalGalones = registros.reduce((suma, row) => suma + Number(row.galones || 0), 0);
@@ -208,8 +203,8 @@ const DieselDetalle = () => {
           <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
               <Box>
                 <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Gastos · Diesel</Typography>
-                <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-                    Diesel Detail
+                <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    Cargas de diesel
                 </Typography>
                 <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                     Cargas de combustible del viaje #{registros[0]?.trip_number || tripId}.
@@ -217,7 +212,7 @@ const DieselDetalle = () => {
               </Box>
               <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
                   <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={cancelar} sx={GHOST_BTN_SX}>
-                    Return
+                    Volver
                   </Button>
                   <Button variant="contained" startIcon={<AddCircleIcon />} onClick={() => setOpenAddModal(true)} sx={DARK_BTN_SX}>
                     Añadir registro manual
@@ -234,22 +229,22 @@ const DieselDetalle = () => {
             ]}
           />
 
-          <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+          <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
             <Table sx={{ minWidth: 900 }} aria-label="diesel detail table" size="small">
               <TableHead>
                 <TableRow sx={HEADER_ROW_SX}>
                   <TableCell sx={HEADER_CELL_SX}>No.</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>Origen</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>Trip</TableCell>
-                  <TableCell sx={HEADER_CELL_SX}>Last update</TableCell>
-                  <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Odometer</TableCell>
+                  <TableCell sx={HEADER_CELL_SX}>Actualizado</TableCell>
+                  <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Odómetro</TableCell>
                   <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Gal.</TableCell>
                   <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Total ($)</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>Registrado por</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>State</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>Fleet One</TableCell>
                   <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Margen usa</TableCell>
-                  <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Actions</TableCell>
+                  <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Acciones</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -301,7 +296,7 @@ const DieselDetalle = () => {
                         </TableCell>
                         <TableCell align="center">
                             <Button variant="outlined" size="small" startIcon={<EditOutlinedIcon sx={{ fontSize: 16 }} />} onClick={() => handleVer(row.id, row.trip_id)} sx={EDITAR_BTN_SX}>
-                                Edit
+                                Editar
                             </Button>
                         </TableCell>
                     </TableRow>

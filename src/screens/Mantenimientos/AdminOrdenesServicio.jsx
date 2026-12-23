@@ -53,7 +53,7 @@ const AdminOrdenesServicio = () => {
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
                         Mantenimientos · Administración
                     </Typography>
-                    <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Administrador de órdenes de servicio
                     </Typography>
                 </Box>

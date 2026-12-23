@@ -1,35 +1,26 @@
-import { Paper, Stack, Typography, Divider } from "@/components/ui/piezas";
+import { cn } from '@/lib/utils';
+import { money } from '../../utils/financeHelpers';
 
-const TicketSummary = ({ totalMillasAjustadas, customRate, gastos, totalAvances, totalPagar }) => {
-  return (
-    <Paper elevation={0} sx={{ bgcolor: 'var(--accion-hover)', color: '#fff', p: 3, borderRadius: 2, textAlign: 'right' }}>
-        <Stack spacing={1}>
-            <Stack direction="row" justifyContent="space-between">
-                <Typography variant="body2" color="rgba(255,255,255,0.7)">Millas totales (ajustadas):</Typography>
-                <Typography variant="body1" fontWeight={600}>{totalMillasAjustadas.toFixed(2)} mi</Typography>
-            </Stack>
-            <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body2" color="rgba(255,255,255,0.7)">Subtotal ({Number(customRate).toFixed(2)}/mi):</Typography>
-                  <Typography variant="body1">${(Number(customRate) * totalMillasAjustadas).toFixed(2)}</Typography>
-            </Stack>
-            <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body2" color="rgba(255,255,255,0.7)">Otros gastos:</Typography>
-                  <Typography variant="body1">${Number(gastos).toFixed(2)}</Typography>
-            </Stack>
-            <Stack direction="row" justifyContent="space-between">
-                  <Typography variant="body2" color="rgba(255,255,255,0.7)">Total anticipos:</Typography>
-                  <Typography variant="body1" color="error.light">-${totalAvances.toFixed(2)}</Typography>
-            </Stack>
-            
-            <Divider sx={{ borderColor: 'rgba(255,255,255,0.2)', my: 1 }} />
-            
-            <Stack direction="row" justifyContent="space-between" alignItems="center">
-                <Typography variant="h6" fontWeight={400}>Total a pagar:</Typography>
-                <Typography variant="h3" fontWeight={600}>${isNaN(totalPagar) ? "0.00" : totalPagar.toFixed(2)}</Typography>
-            </Stack>
-        </Stack>
-    </Paper>
-  );
-};
+const Renglon = ({ etiqueta, valor, className }) => (
+  <div className="flex items-baseline justify-between gap-4 text-sm">
+    <dt className="text-fg-muted">{etiqueta}</dt>
+    <dd className={cn('font-medium whitespace-nowrap text-fg tabular-nums', className)}>{valor}</dd>
+  </div>
+);
+
+const TicketSummary = ({ totalMillasAjustadas, customRate, gastos, totalAvances, totalPagar }) => (
+  <section aria-label="Total a pagar" className="rounded-lg border border-line-strong bg-surface-2 p-5">
+    <dl className="m-0 flex flex-col gap-2.5">
+      <Renglon etiqueta="Millas ajustadas" valor={`${totalMillasAjustadas.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mi`} />
+      <Renglon etiqueta={`Subtotal (${money(customRate)} por milla)`} valor={money(Number(customRate) * totalMillasAjustadas)} />
+      <Renglon etiqueta="Otros gastos" valor={money(gastos)} />
+      <Renglon etiqueta="Total anticipos" valor={`−${money(totalAvances)}`} className={totalAvances > 0 ? 'text-(--red-700)' : undefined} />
+      <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-line-strong pt-4">
+        <dt className="text-base font-semibold text-fg">Total a pagar</dt>
+        <dd className="text-2xl font-semibold tracking-[-0.015em] whitespace-nowrap text-fg tabular-nums">{money(Number.isNaN(totalPagar) ? 0 : totalPagar)}</dd>
+      </div>
+    </dl>
+  </section>
+);
 
 export default TicketSummary;

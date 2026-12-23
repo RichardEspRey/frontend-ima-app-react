@@ -152,7 +152,7 @@ const ProfileAccessManager = () => {
         <Box sx={{ p: 0 }}>
             <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} spacing={2}>
                 <Box>
-                    <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         <SecurityIcon sx={{ color: 'var(--blue-500)', fontSize: 32 }} />
                         Gestor de accesos
                     </Typography>

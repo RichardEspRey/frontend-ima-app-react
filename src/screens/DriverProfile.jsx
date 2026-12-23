@@ -154,7 +154,7 @@ const DriverProfile = () => {
   return (
     <Box sx={{ p: 0 }}>
         <Stack direction="row" justifyContent="space-between" mb={3}>
-            <Typography variant="h4" fontWeight={650}>{isEditing ? `Editar Chofer: ${baseData.nombre}` : 'Nuevo Chofer'}</Typography>
+            <Typography variant="h4" component="h1" fontWeight={650}>{isEditing ? `Editar Chofer: ${baseData.nombre}` : 'Nuevo Chofer'}</Typography>
             <Stack direction="row" spacing={2}>
                 <Button variant="outlined" onClick={() => navigate(-1)}>Cancelar</Button>
                 <Button variant="contained" disableElevation sx={{ bgcolor: 'var(--accion)' }} onClick={handleSave}>Guardar expediente</Button>

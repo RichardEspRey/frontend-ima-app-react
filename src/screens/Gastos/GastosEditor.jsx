@@ -245,7 +245,7 @@ const GastoEditor = () => {
               <Grid size={12}>
                 <TextField
                   {...campo}
-                  label="Expense Type"
+                  label="Tipo de gasto"
                   value={formData.tipo_gasto}
                   onChange={(e) => handleInputChange('tipo_gasto', e.target.value)}
                   placeholder="Ej. Comida, Peaje"
@@ -254,7 +254,7 @@ const GastoEditor = () => {
               <Grid size={12}>
                 <TextField
                   {...campo}
-                  label="Total Cost"
+                  label="Costo total"
                   type="number"
                   value={formData.monto}
                   onChange={(e) => handleInputChange('monto', e.target.value)}

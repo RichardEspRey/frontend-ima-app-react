@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import { Box, Typography, Container, Alert, Paper, Stack, CircularProgress, Button } from "@/components/ui/piezas";
+import { Box, Typography, Container, Alert, Paper, Stack, Button } from "@/components/ui/piezas";
+import { FormularioCargando } from '@/components/ui/cargando';
 import { useParams, useNavigate } from "react-router-dom";
 import useGuardadoUnico from '../../hooks/useGuardadoUnico';
 import { comprobarGuardado } from '../../utils/comprobarGuardado';
@@ -246,18 +247,14 @@ const EditUpComing = () => {
         formData, setFormData, onSaveOverride: () => conCandado(handleSaveChanges), guardando
     };
 
-    if (loading) {
-        return (
-            <Container maxWidth={false} disableGutters sx={{ pb: 4 }}><Paper sx={{ p: 4, borderRadius: '8px' }}><Stack direction="row" spacing={2} alignItems="center"><CircularProgress /><Typography>Cargando viaje…</Typography></Stack></Paper></Container>
-        );
-    }
+    if (loading) return <FormularioCargando />;
 
     return (
         <Container maxWidth={false} disableGutters sx={{ pb: 4 }}>
             {/* Header */}
             <Box sx={{ mb: 4, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2 }}>
                 <Box>
-                    <Typography variant="h4" fontWeight={650} color="text.primary" gutterBottom>Editar Viaje (Up Coming)</Typography>
+                    <Typography variant="h4" component="h1" fontWeight={650} color="text.primary" gutterBottom>Editar Viaje (Up Coming)</Typography>
                     {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
                 </Box>
 

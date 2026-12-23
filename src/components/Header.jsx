@@ -8,6 +8,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import { iniciales, nombreDeRol } from '../utils/perfil';
 import { migasDe } from '../utils/migas';
 import { cn } from '@/lib/utils';
+import BuscadorPantallas from './BuscadorPantallas';
 import NotificationBell from './NotificationBell';
 import ErrorBoundary from './ErrorBoundary';
 import SelectorTema from './SelectorTema';
@@ -60,6 +61,7 @@ const Header = () => {
       <Migas />
 
       <div className="flex shrink-0 items-center gap-1">
+        <BuscadorPantallas />
         <SelectorTema />
         <ErrorBoundary oculto>
           <NotificationBell />

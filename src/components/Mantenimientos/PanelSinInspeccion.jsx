@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    Alert, Box, Button, Chip, CircularProgress, Paper, Stack, Table, TableBody, TableCell,
+    Alert, Box, Button, Chip, Paper, Stack, Table, TableBody, TableCell,
     TableContainer, TableHead, TablePagination, TableRow, TextField, Typography
 } from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import { ReportProblemOutlined as ReportProblemOutlinedIcon } from '../ui/iconos';
 
 import BarraFiltros from './BarraFiltros';
@@ -12,6 +13,7 @@ import {
     PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { contar } from '@/utils/plural';
 
 const SIN_FILTROS = { viaje: '', operador: '', camion: '', desde: '', hasta: '' };
 
@@ -89,7 +91,7 @@ const PanelSinInspeccion = () => {
             <BarraFiltros
                 hayFiltros={hayFiltros}
                 onLimpiar={() => { setFiltros(SIN_FILTROS); setPagina(0); }}
-                resumen={`${filtradas.length} viaje(s) sin inspección`}
+                resumen={`${contar(filtradas.length, 'viaje')} sin inspección`}
             >
                 <TextField
                     size="small" label="Viaje" placeholder="221 o 221-US"
@@ -158,7 +160,7 @@ const PanelSinInspeccion = () => {
 
                     <TableBody>
                         {cargando && (
-                            <TableRow><TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6 }}><CircularProgress size={28} /></TableCell></TableRow>
+                            <FilasCargando columnas={COLUMNAS} />
                         )}
 
                         {!cargando && visibles.length === 0 && !error && (

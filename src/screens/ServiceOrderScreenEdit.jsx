@@ -3,6 +3,7 @@ import {
     Autocomplete, Box, Button, Chip, CircularProgress, Collapse, Divider, FormControlLabel,
     IconButton, MenuItem, Paper, Stack, Switch, TextField, Typography
 } from "@/components/ui/piezas";
+import { FormularioCargando } from '@/components/ui/cargando';
 import {
   DeleteOutline as DeleteOutlineIcon, Save as SaveIcon, Add as AddIcon, ArrowBack as ArrowBackIcon,
 } from '../components/ui/iconos';
@@ -57,7 +58,7 @@ const Conceptos = ({ detalles, onQuitar }) => (
                 <Stack direction="row" spacing={0.5} alignItems="center">
                     <Typography variant="body2" fontWeight={600} color="var(--fg)" sx={NUMERO_SX}>{money(subtotal(d))}</Typography>
                     {onQuitar && (
-                        <IconButton size="small" color="error" onClick={() => onQuitar(d.uid)}>
+                        <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => onQuitar(d.uid)}>
                             <DeleteOutlineIcon fontSize="small" />
                         </IconButton>
                     )}
@@ -281,13 +282,7 @@ export default function ServiceOrderScreenEdit() {
         }
     };
 
-    if (loadingData) {
-        return (
-            <Box sx={{ ...PAGE_SHELL_SX, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', pt: 10 }}>
-                <CircularProgress size={28} />
-            </Box>
-        );
-    }
+    if (loadingData) return <FormularioCargando />;
 
     const unidad = ordenDeCaja || (selectedTruck ? `Camión ${selectedTruck.label}` : 'Sin unidad');
 
@@ -299,7 +294,7 @@ export default function ServiceOrderScreenEdit() {
                         {unidad}
                     </Typography>
                     <Stack direction="row" spacing={1.5} alignItems="center" sx={PAGE_TITLE_SX}>
-                        <Typography variant="h4" fontWeight={650} color="var(--fg)">
+                        <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)">
                             Orden de servicio #{orderId}
                         </Typography>
                         {estatusOrden && <Chip size="small" label={estatusOrden} sx={chipEstatus(estatusOrden)} />}
@@ -368,7 +363,7 @@ export default function ServiceOrderScreenEdit() {
                                         ))}
                                         {s.estatus && <Chip size="small" label={s.estatus} sx={chipEstatus(s.estatus)} />}
                                     </Stack>
-                                    <IconButton size="small" color="error" onClick={() => quitarServicio(s.id_local)}>
+                                    <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => quitarServicio(s.id_local)}>
                                         <DeleteOutlineIcon fontSize="small" />
                                     </IconButton>
                                 </Stack>

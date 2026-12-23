@@ -4,6 +4,7 @@ import {
   TablePagination, TextField, Box, Typography, CircularProgress, Chip, Button,
   Stack, Tooltip, IconButton, InputAdornment, Tabs, Tab, Alert, MenuItem
 } from "@/components/ui/piezas";
+import { FilasCargando } from '@/components/ui/cargando';
 
 import {
   Visibility as VisibilityIcon, Paid as PaidIcon, AssignmentInd as AssignmentIndIcon, Search as SearchIcon,
@@ -315,7 +316,7 @@ const PaymentDrivers = () => {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Pagos</Typography>
-          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Pago a operadores
           </Typography>
         </Box>
@@ -393,7 +394,7 @@ const PaymentDrivers = () => {
       )}
 
       {/* Tabla de Resultados */}
-      <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+      <TableContainer fijarUltima component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -417,11 +418,7 @@ const PaymentDrivers = () => {
 
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
-                  <CircularProgress size={28} />
-                </TableCell>
-              </TableRow>
+              <FilasCargando columnas={columnas} />
             ) : pageTrips.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
@@ -546,7 +543,7 @@ const PaymentDrivers = () => {
                         {!esMx && (
                         <Tooltip title="Ver ticket">
                           <span>
-                              <IconButton
+                              <IconButton aria-label="Ver ticket"
                                   size="small"
                                   onClick={() => navigate(`/ticketPayment/${t.trip_id}`, { state: { driver_id: t.driver_id } })}
                                   sx={ICON_BTN_SX}

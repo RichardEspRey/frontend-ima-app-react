@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Box, Typography, Button, CircularProgress, Stack } from "@/components/ui/piezas";
+import { Box, Typography, Button, Stack } from "@/components/ui/piezas";
+import { PantallaCargando } from '@/components/ui/cargando';
 import { History as HistoryIcon } from '../components/ui/iconos';
 import Swal from '@/components/ui/dialogo';
 import { useNavigate } from "react-router-dom"; 
@@ -85,20 +86,14 @@ export default function Afinaciones() {
       handleApiRequest('correct_odometer', { diesel_id: modalConfig.truck.id_diesel, nuevo_odometro: correctMiles }, 'Odómetro corregido.');
   };
 
-  if (loading && trucksStatus.length === 0) {
-    return (
-      <Box sx={{ ...PAGE_SHELL_SX, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <CircularProgress size={28} />
-      </Box>
-    );
-  }
+  if (loading && trucksStatus.length === 0) return <PantallaCargando />;
 
   return (
     <Box sx={PAGE_SHELL_SX}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Afinaciones</Typography>
-          <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Control de afinaciones
           </Typography>
         </Box>

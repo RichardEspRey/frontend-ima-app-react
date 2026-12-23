@@ -5,10 +5,14 @@ import { CaretLeftIcon } from '@phosphor-icons/react/dist/csr/CaretLeft';
 import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
 import { cn } from '@/lib/utils';
 import { IconButton } from './acciones';
+import { useDesborde } from '../useDesborde';
 import { Pieza } from './base';
 import { SeccionTabla, TablaContexto } from './contextos';
 
-export const TableContainer = ({ component = 'div', className, ...props }) => <Pieza como={component} base="ImaTableContainer-root" className={className} {...props} />;
+export const TableContainer = ({ component = 'div', fijarUltima = false, className, ...props }) => {
+  const caja = useDesborde();
+  return <Pieza como={component} ref={caja} base={cn('ImaTableContainer-root', fijarUltima && 'ultima-fija')} className={className} {...props} />;
+};
 
 export const Table = ({ size = 'medium', stickyHeader = false, className, ...props }) => (
   <TablaContexto.Provider value={{ size, stickyHeader }}>

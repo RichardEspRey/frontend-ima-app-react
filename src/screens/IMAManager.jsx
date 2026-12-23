@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Typography, Button, Grid, Stack, CircularProgress, Chip, Divider, Zoom } from '@/components/ui/piezas'; 
+import { Box, Typography, Button, Grid, Stack, Chip, Divider, Zoom } from '@/components/ui/piezas'; 
+import { PantallaCargando } from '@/components/ui/cargando';
 
 import {
   Add as AddIcon, CheckCircle as CheckCircleIcon, ErrorOutline as ErrorOutlineIcon,
@@ -120,12 +121,7 @@ const ImaManager = () => {
     return { status: 'Completado', color: 'var(--blue-500)', bg: 'var(--blue-50)', border: 'var(--blue-300)', icon: <CheckCircleIcon sx={{ color: 'var(--blue-500)' }} /> };
   };
 
-  if (loading) return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '80vh', bgcolor: 'var(--surface-2)' }}> 
-          <CircularProgress size={40} thickness={4} sx={{ color: 'var(--blue-500)', mb: 2 }} /> 
-          <Typography variant="h6" color="text.secondary" fontWeight={500}>Cargando…</Typography> 
-      </Box>
-  );
+  if (loading) return <PantallaCargando />;
 
   const usaReqs = requisitos.filter(r => r.region === 'USA');
   const mexReqs = requisitos.filter(r => r.region === 'MEX');
@@ -134,7 +130,7 @@ const ImaManager = () => {
     <Box sx={{ p: 0 }}>
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} spacing={2} sx={{ mb: 5 }}>
           <Box>
-            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Centro de documentos</Typography>
+            <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Centro de documentos</Typography>
           </Box>
           <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => setOpenConfigModal(true)} sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' }, borderRadius: 2, fontWeight: 600, px: 3, py: 1 }}>
             Nuevo requisito

@@ -711,8 +711,8 @@ const TripFormNew = ({
             </Box>
 
             <Box sx={{ display: 'flex', gap: 2, mt: 3, pb: 2 }}>
-                <Button type="button" variant="outlined" size="small" onClick={() => agregarNuevaEtapa('borderCrossing')}>+ Añadir etapa cruce</Button>
-                <Button type="button" variant="outlined" size="small" onClick={() => agregarNuevaEtapa('normalTrip')}>+ Añadir etapa normal</Button>
+                <Button type="button" variant="outlined" size="small" onClick={() => agregarNuevaEtapa('borderCrossing')}>Añadir etapa cruce</Button>
+                <Button type="button" variant="outlined" size="small" onClick={() => agregarNuevaEtapa('normalTrip')}>Añadir etapa normal</Button>
             </Box>
 
 

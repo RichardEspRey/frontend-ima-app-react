@@ -23,7 +23,7 @@ import { TripExpandedDetails } from './TripRow/TripExpandedDetails';
 import { StatusIndicator } from './TripStatusIndicator';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
-import { Menu, MenuContenido, MenuDisparador, MenuOpcion } from './ui/menu';
+import { Menu, MenuContenido, MenuDisparador, MenuOpcion, MenuSeparador } from './ui/menu';
 import { Td, Tr } from './ui/tabla';
 import { Tooltip } from './ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -239,7 +239,7 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
             {canShowEditButton && <Button size="sm" variant="contorno" onClick={() => onEdit(trip.trip_id)}>Editar</Button>}
             {isUpcomingTab && <Button size="sm" variant="peligro" onClick={() => onDelete(trip.trip_id, trip.trip_number)}>Eliminar</Button>}
             {isDespachoTab && (
-              <Tooltip texto={canSalida ? 'Listo para salida' : `No puedes dar salida: faltan ${documentosFaltantes} documento(s)`}>
+              <Tooltip texto={canSalida ? 'Listo para salida' : `No puedes dar salida. Documentos faltantes: ${documentosFaltantes}`}>
                 <span>
                   <Button size="sm" disabled={!canSalida} onClick={() => onSalida && onSalida(trip.trip_id, trip.trip_number)}>SALIDA</Button>
                 </span>
@@ -254,29 +254,22 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
                 <MenuOpcion icono={WrenchIcon} onSelect={() => onOpenRoadRepair && onOpenRoadRepair(trip)}>Reparación en ruta</MenuOpcion>
                 <MenuOpcion icono={ClipboardTextIcon} onSelect={() => onOpenInspection && onOpenInspection(trip)}>Inspección operativa</MenuOpcion>
                 {onHistorial && <MenuOpcion icono={ClockCounterClockwiseIcon} onSelect={() => onHistorial(trip)}>Historial</MenuOpcion>}
+                {verMenuAdmin && (
+                  <>
+                    <MenuSeparador />
+                    <MenuOpcion icono={ArrowCounterClockwiseIcon} onSelect={() => onReactivate(trip.trip_id, trip.trip_number)}>Reactivar</MenuOpcion>
+                    {canSpecialEdit && (
+                      <MenuOpcion icono={PencilSimpleIcon} onSelect={() => onSpecialEdit && onSpecialEdit(trip.trip_id, trip.trip_number)}>Editar</MenuOpcion>
+                    )}
+                    {isCompletedTab && canManageInvoice && (
+                      <MenuOpcion icono={FileTextIcon} onSelect={() => onSummary && onSummary(trip.trip_id)}>Resumen</MenuOpcion>
+                    )}
+                  </>
+                )}
               </MenuContenido>
             </Menu>
           </div>
         </Td>
-
-        {verMenuAdmin && (
-          <Td className="text-center">
-            <Menu>
-              <MenuDisparador>
-                <Button variant="discreto" size="icono-sm" aria-label={`Acciones de administrador del viaje ${trip.trip_number}`}><DotsThreeVerticalIcon weight="bold" /></Button>
-              </MenuDisparador>
-              <MenuContenido>
-                <MenuOpcion icono={ArrowCounterClockwiseIcon} onSelect={() => onReactivate(trip.trip_id, trip.trip_number)}>Reactivar</MenuOpcion>
-                {canSpecialEdit && (
-                  <MenuOpcion icono={PencilSimpleIcon} onSelect={() => onSpecialEdit && onSpecialEdit(trip.trip_id, trip.trip_number)}>Editar</MenuOpcion>
-                )}
-                {isCompletedTab && canManageInvoice && (
-                  <MenuOpcion icono={FileTextIcon} onSelect={() => onSummary && onSummary(trip.trip_id)}>Resumen</MenuOpcion>
-                )}
-              </MenuContenido>
-            </Menu>
-          </Td>
-        )}
       </Tr>
       {open && (
         <tr id={idDetalle}>

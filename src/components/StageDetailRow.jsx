@@ -81,7 +81,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
     }
 
     return (
-        <TableRow hover selected={!!stage._dirty} sx={{ bgcolor: stage._dirty ? 'var(--c-fff3e0)' : 'transparent' }}> 
+        <TableRow hover selected={!!stage._dirty} sx={stage._dirty ? { bgcolor: 'var(--c-fff3e0)', '--fila': 'var(--c-fff3e0)' } : undefined}> 
             <TableCell sx={{ fontWeight: 500 }}>
                 {stage.invoice_number ? stage.invoice_number : <em>-</em>}
             </TableCell>
@@ -93,7 +93,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
                 {stage.rate_tarifa != null ? money(stage.rate_tarifa) : <em>-</em>}
             </TableCell>
 
-            <TableCell sx={{ minWidth: 180 }}>
+            <TableCell sx={{ minWidth: 140 }}>
                 <Select
                     size="small"
                     value={stage.payment_method}
@@ -109,7 +109,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
                 </Select>
             </TableCell>
 
-            <TableCell sx={{ minWidth: 160 }}>
+            <TableCell sx={{ minWidth: 120 }}>
                 <TextField
                     size="small"
                     value={stage.paid_rate}
@@ -151,7 +151,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
             </TableCell>
             
 
-            <TableCell sx={{ minWidth: 220 }}>
+            <TableCell sx={{ minWidth: 215 }}>
                 <Select
                     size="small"
                     value={stage.status}

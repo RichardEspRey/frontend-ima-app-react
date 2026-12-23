@@ -694,14 +694,14 @@ export default function Tracking() {
 
                 <Stack direction="row" spacing={0.5}>
                   {selected.truck_id && (
-                    <IconButton size="small" onClick={() => setOpenConfig(true)} sx={{ color: 'white', bgcolor: 'rgba(0,0,0,0.2)', '&:hover': { bgcolor: 'rgba(0,0,0,0.4)' } }}>
+                    <IconButton aria-label="Configurar" size="small" onClick={() => setOpenConfig(true)} sx={{ color: 'white', bgcolor: 'rgba(0,0,0,0.2)', '&:hover': { bgcolor: 'rgba(0,0,0,0.4)' } }}>
                       <SettingsIcon fontSize="small" />
                     </IconButton>
                   )}
-                  <IconButton size="small" onClick={() => setIsHudExpanded(false)} sx={{ color: 'white', bgcolor: 'rgba(0,0,0,0.2)', '&:hover': { bgcolor: 'rgba(0,0,0,0.4)' } }}>
+                  <IconButton aria-label="Minimizar panel" size="small" onClick={() => setIsHudExpanded(false)} sx={{ color: 'white', bgcolor: 'rgba(0,0,0,0.2)', '&:hover': { bgcolor: 'rgba(0,0,0,0.4)' } }}>
                     <KeyboardArrowDownIcon fontSize="small" />
                   </IconButton>
-                  <IconButton size="small" onClick={() => setSelected(null)} sx={{ color: 'white', bgcolor: 'rgba(0,0,0,0.2)', '&:hover': { bgcolor: 'rgba(0,0,0,0.4)' } }}>
+                  <IconButton aria-label="Cerrar" size="small" onClick={() => setSelected(null)} sx={{ color: 'white', bgcolor: 'rgba(0,0,0,0.2)', '&:hover': { bgcolor: 'rgba(0,0,0,0.4)' } }}>
                     <CloseIcon fontSize="small" />
                   </IconButton>
                 </Stack>

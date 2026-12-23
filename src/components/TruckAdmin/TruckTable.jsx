@@ -40,7 +40,7 @@ const TruckTable = ({ filteredTrucks, visibleConfigFields, page, setPage, rowsPe
 
     return (
         <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: '8px', overflow: 'hidden' }}>
-            <TableContainer sx={{ overflowX: 'auto' }}> 
+            <TableContainer fijarUltima sx={{ overflowX: 'auto' }}> 
                 <Table size="small">
                     <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
                         <TableRow>
@@ -50,7 +50,7 @@ const TruckTable = ({ filteredTrucks, visibleConfigFields, page, setPage, rowsPe
                             {visibleConfigFields.map(req => (
                                 <TableCell key={req.key_name} align="center" sx={{ fontWeight: 600, color: 'var(--fg-muted)', whiteSpace: 'nowrap' }}>
                                     <Tooltip title={req.label}>
-                                        <span>{req.label.length > 12 ? req.label.substring(0, 12) + '...' : req.label}</span>
+                                        <span>{req.label.length > 22 ? `${req.label.slice(0, 21)}…` : req.label}</span>
                                     </Tooltip>
                                 </TableCell>
                             ))}
@@ -69,8 +69,8 @@ const TruckTable = ({ filteredTrucks, visibleConfigFields, page, setPage, rowsPe
                                     </TableCell>
                                 ))}
                                 <TableCell align="center" sx={{ whiteSpace: 'nowrap' }}>
-                                    <IconButton size="small" color="primary" onClick={() => openTruckEditor(truck)}><EditOutlinedIcon /></IconButton>
-                                    <IconButton size="small" color="error" onClick={() => deleteTruck(truck.truck_id)}><DeleteOutlineIcon /></IconButton>
+                                    <IconButton aria-label="Editar" size="small" color="primary" onClick={() => openTruckEditor(truck)}><EditOutlinedIcon /></IconButton>
+                                    <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => deleteTruck(truck.truck_id)}><DeleteOutlineIcon /></IconButton>
                                 </TableCell>
                             </TableRow>
                         ))}

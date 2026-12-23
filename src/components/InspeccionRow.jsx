@@ -41,7 +41,7 @@ export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, h
             {/* Fila Resumen Principal */}
             <TableRow hover>
                 <TableCell>
-                    <IconButton size="small" onClick={() => toggleOpen(viajeId)}>
+                    <IconButton aria-label={abierto ? 'Ocultar detalle' : 'Ver detalle'} aria-expanded={Boolean(abierto)} size="small" onClick={() => toggleOpen(viajeId)}>
                         {abierto ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                     </IconButton>
                 </TableCell>

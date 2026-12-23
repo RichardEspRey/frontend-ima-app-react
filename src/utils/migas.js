@@ -20,6 +20,11 @@ const DETALLES = [
 ];
 
 const SUELTAS = {
+  '/trips': 'Alta de viaje',
+  '/trips-new': 'Alta de viaje',
+  '/ResiduoTrip': 'Residuos de viajes',
+  '/ImaAdmin': 'Documentos de IMA',
+  '/ImaScreen': 'Documentos de IMA',
   '/perfil': 'Mi perfil',
   '/access-manager': 'Gestor de accesos',
   '/notifications-manager': 'Notificaciones',

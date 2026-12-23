@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-  TablePagination, TextField, Box, Typography, CircularProgress, Stack, Button,
+  TablePagination, TextField, Box, Typography, Stack, Button,
   Tabs, Tab, Collapse, TableSortLabel, Autocomplete, Switch, FormControlLabel, Tooltip
 } from '@/components/ui/piezas';
+import { PantallaCargando } from '@/components/ui/cargando';
 import {
   InsertChartOutlined as InsertChartOutlinedIcon, ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon,
   FilterAltOffOutlined as FilterAltOffOutlinedIcon,
@@ -145,14 +146,7 @@ const MargenScreen = () => {
   const handlePageChange = (e, newPage) => setPage(newPage);
   const handleChangeRowsPerPage = (e) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); };
 
-  if (loading) {
-      return (
-          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', p: 3 }}>
-              <CircularProgress />
-              <Typography ml={2}>Calculando márgenes de viajes…</Typography>
-          </Box>
-      );
-  }
+  if (loading) return <PantallaCargando />;
 
   const sufijo = enMillas ? ' / mi' : '';
 
@@ -189,7 +183,8 @@ const MargenScreen = () => {
       <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: 'wrap', rowGap: 2 }} alignItems="flex-end">
         <TextField
           size="small"
-          label="Buscar Trip number"
+          label="Trip Number"
+          placeholder="Ej. 1041"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(0); }}
           sx={{ width: 240 }}

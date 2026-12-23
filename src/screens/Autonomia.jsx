@@ -62,7 +62,7 @@ export default function Autonomia() {
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Autonomías</Typography>
           <Stack direction="row" alignItems="center" spacing={1} sx={PAGE_TITLE_SX}>
-            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
+            <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
               Autonomía (MPG)
             </Typography>
             <Tooltip title="Cálculo basado en las últimas 5 cargas mayores a 100 galones. Autonomía = Distancia / Galones.">
