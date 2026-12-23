@@ -3,15 +3,24 @@ import { Box, Typography, Container, Alert, Paper, Stack, Button } from "@/compo
 import { FormularioCargando } from '@/components/ui/cargando';
 import { useParams, useNavigate } from "react-router-dom";
 import useGuardadoUnico from '../../hooks/useGuardadoUnico';
+import { useRevisarChoques } from '../../hooks/useRevisarChoques';
+import { obtenerViaje } from '../../services/viajes';
+import { crearNombrador, resumenConservados } from '../../utils/choquesViaje';
+import { viajeAFormulario } from '../../utils/viajeFormulario';
 import { comprobarGuardado } from '../../utils/comprobarGuardado';
+import useFetchActiveDrivers from '../../hooks/useFetchActiveDrivers';
+import useFetchActiveTrucks from '../../hooks/useFetchActiveTrucks';
+import useFetchActiveTrailers from '../../hooks/useFetchActiveTrailers';
+import useFetchActiveExternalTrailers from '../../hooks/useFetchActiveExternalTrailers';
+import useFetchCompanies from '../../hooks/useFetchCompanies';
+import useFetchWarehouses from '../../hooks/useFetchWarehouses';
 import Swal from '@/components/ui/dialogo';
-import { parseISO, format } from "date-fns";
+import { format } from "date-fns";
 import { ArrowBack as ArrowBackIcon } from '../../components/ui/iconos';
 
 import TripConfigPanel from "../../components/EditUpcoming/TripConfigPanel";
 import TripFormRenderer from "../../components/EditUpcoming/TripFormRenderer";
 
-import { initialBorderCrossingDocs, NORMAL_TRIP_DOCS_BY_COUNTRY, normalizeDocType } from "../../utils/tripFormConstants";
 import { mensajeDeError } from '../../utils/errores';
 
 const EditUpComing = () => {
@@ -34,6 +43,7 @@ const EditUpComing = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const { guardando, conCandado } = useGuardadoUnico();
+    const { revisar, dialogo } = useRevisarChoques();
     const [initialTripData, setInitialTripData] = useState(null);
 
     const [formData, setFormData] = useState({
@@ -45,18 +55,26 @@ const EditUpComing = () => {
 
     const [etapas, setEtapas] = useState([]);
 
+    const { activeDrivers } = useFetchActiveDrivers();
+    const { activeTrucks } = useFetchActiveTrucks();
+    const { activeTrailers } = useFetchActiveTrailers();
+    const { activeExternalTrailers } = useFetchActiveExternalTrailers();
+    const { activeCompanies } = useFetchCompanies();
+    const { activeWarehouses } = useFetchWarehouses();
+    const options = {
+        drivers: activeDrivers.map((d) => ({ value: d.driver_id, label: d.nombre })),
+        trucks: activeTrucks.map((t) => ({ value: t.truck_id, label: t.unidad })),
+        trailers: activeTrailers.map((c) => ({ value: c.caja_id, label: c.no_caja })),
+        externalTrailers: activeExternalTrailers.map((c) => ({ value: c.caja_externa_id, label: c.no_caja })),
+        companies: activeCompanies.map((c) => ({ value: c.company_id, label: c.nombre_compania })),
+        warehouses: activeWarehouses.map((w) => ({ value: w.warehouse_id, label: w.nombre_almacen }))
+    };
+
     // Helpers
     const tripYear2Digits = anio.toString().slice(-2);
     const oppositeCountry = pais === "MX" ? "US" : pais === "US" ? "MX" : "";
 
     useEffect(() => { if (pais === "MX") setActiveForm(0); }, [pais]);
-
-    const getDocsByStageAndCountry = (stageType, country) => {
-        if (stageType === 'borderCrossing') return { ...initialBorderCrossingDocs };
-        if (stageType === 'normalTrip') return { ...(NORMAL_TRIP_DOCS_BY_COUNTRY[country] || {}) };
-        return {};
-    };
-
 
     // FETCH DATA
     useEffect(() => {
@@ -65,74 +83,25 @@ const EditUpComing = () => {
             setLoading(true); setError(null);
 
             try {
-                const fd = new FormData(); fd.append("op", "getById"); fd.append("trip_id", tripId);
-                const res = await fetch(`${apiHost}/new_trips.php`, { method: "POST", body: fd });
-                const result = await res.json();
+                const result = await obtenerViaje(tripId);
+                setInitialTripData(result);
+                const trip = result.trip;
 
-                if (res.ok && result.status === "success" && result.trip) {
-                    setInitialTripData(result);
-                    const trip = result.trip;
+                setPais(trip.country_code || "");
+                const fullYear = trip.trip_year ? 2000 + Number(trip.trip_year) : currentYear;
+                setAnio(fullYear);
+                setTripNumber(trip.trip_number || "");
 
-                    setPais(trip.country_code || "");
-                    const fullYear = trip.trip_year ? 2000 + Number(trip.trip_year) : currentYear;
-                    setAnio(fullYear);
-                    setTripNumber(trip.trip_number || "");
+                setViajeTransnacional(String(trip.is_transnational) === "1");
+                setIsContinuation(!!trip.transnational_number);
+                setSelectedTransnational(trip.transnational_number || "");
+                setMovementNumber(trip.movement_number || "");
 
-                    setViajeTransnacional(String(trip.is_transnational) === "1");
-                    setIsContinuation(!!trip.transnational_number);
-                    setSelectedTransnational(trip.transnational_number || "");
-                    setMovementNumber(trip.movement_number || "");
+                const formulario = viajeAFormulario(result);
+                setFormData(formulario.datos);
 
-                    setFormData({
-                        trip_number: result.trip.trip_number || "",
-                        driver_id: trip.driver_id || "", driver_id_second: trip.driver_id_second || "",
-                        driver_nombre: trip.driver_nombre || "", driver_second_nombre: trip.driver_second_nombre || "",
-                        truck_id: trip.truck_id || "", truck_unidad: trip.truck_unidad || "",
-                        caja_id: trip.caja_id || "", caja_no_caja: trip.caja_no_caja || "",
-                        caja_externa_id: trip.caja_externa_id || "", caja_externa_no_caja: trip.caja_externa_no_caja || "",
-                        return_date: trip.return_date ? parseISO(trip.return_date) : null,
-                        status: trip.status || "In Transit", country_code: trip.country_code || ""
-                    });
-
-                    const processedEtapas = (result.etapas || []).map((etapa) => {
-                        const type = etapa.stageType || "normalTrip";
-                        let baseDocs = getDocsByStageAndCountry(type, trip.country_code);
-
-                        if (Array.isArray(etapa.documentos_adjuntos)) {
-                            etapa.documentos_adjuntos.forEach((doc) => {
-                                const tipo = normalizeDocType(doc.tipo_documento);
-                                if (Object.hasOwn(baseDocs, tipo)) {
-                                    baseDocs[tipo] = {
-                                        fileName: doc.nombre_archivo?.split(/[\\/]/).pop() || "Archivo existente",
-                                        vencimiento: doc.fecha_vencimiento || null, file: null, hasNewFile: false,
-                                        document_id: doc.document_id, serverPath: doc.path_servidor_real
-                                    };
-                                }
-                            });
-                        }
-
-                        const stops = Array.isArray(etapa.stops_in_transit)
-                            ? etapa.stops_in_transit.map((stop) => ({
-                                ...stop,
-                                bl_firmado_doc: stop.bl_firmado_doc ? {
-                                    fileName: stop.bl_firmado_doc.nombre_archivo?.split(/[\\/]/).pop() || "Archivo",
-                                    vencimiento: stop.bl_firmado_doc.fecha_vencimiento || null, file: null, hasNewFile: false,
-                                    document_id: stop.bl_firmado_doc.document_id, serverPath: stop.bl_firmado_doc.path_servidor_real
-                                } : null
-                            })) : [];
-
-                        return {
-                            ...etapa, stageType: type, invoice_number: etapa.invoice_number || "",
-                            loading_date: etapa.loading_date ? parseISO(etapa.loading_date) : null,
-                            delivery_date: etapa.delivery_date ? parseISO(etapa.delivery_date) : null,
-                            documentos: baseDocs, stops_in_transit: stops, comments: etapa.comments || "",
-                            time_of_delivery: etapa.time_of_delivery || ""
-                        };
-                    });
-
-                    setEtapas(processedEtapas);
-                    if ((trip.country_code || "") === "MX") setActiveForm(0);
-                } else throw new Error(result.message || "No se pudo cargar el viaje");
+                setEtapas(formulario.etapas);
+                if ((trip.country_code || "") === "MX") setActiveForm(0);
             } catch (err) { setError(mensajeDeError(err)); Swal.fire('No se pudo completar la operación', mensajeDeError(err), "error"); } 
             finally { setLoading(false); }
         };
@@ -179,14 +148,24 @@ const EditUpComing = () => {
 
     // SUBMIT (Se mantiene idéntico a tu lógica original para evitar fallos de guardado)
     const handleSaveChanges = async () => {
+        let revision;
+        try {
+            revision = await revisar({
+                tripId, base: initialTripData, datos: formData, etapas, nombrar: crearNombrador(options),
+                estadoImpide: (ahora, antes) => ahora !== antes
+            });
+        } catch (e) { Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error'); return; }
+        if (!revision) return;
+        const { datos, etapas: etapasFinales, eliminadas, conservados } = revision;
+
         const fd = new FormData();
         fd.append("op", "UpdateUpcoming"); fd.append("trip_id", tripId);
-        fd.append("trip_number", formData.trip_number || "");
-        fd.append("return_date", formData.return_date ? format(formData.return_date, "yyyy-MM-dd") : "");
+        fd.append("trip_number", datos.trip_number || "");
+        fd.append("return_date", datos.return_date ? format(datos.return_date, "yyyy-MM-dd") : "");
 
-        Object.entries(formData).forEach(([k, v]) => { if (!["status", "trip_number", "return_date"].includes(k)) fd.append(k, v || ""); });
+        Object.entries(datos).forEach(([k, v]) => { if (!["status", "trip_number", "return_date"].includes(k)) fd.append(k, v || ""); });
 
-        const etapasJson = etapas.map((etapa) => {
+        const etapasJson = etapasFinales.map((etapa) => {
             const docsMeta = Object.entries(etapa.documentos || {}).map(([tipo, data]) => ({
                 tipo_documento: tipo, document_id: data?.document_id, fileName: data?.fileName, vencimiento: data?.vencimiento, hasNewFile: data?.hasNewFile
             })).filter((d) => d.fileName);
@@ -200,6 +179,7 @@ const EditUpComing = () => {
                 trip_stage_id: String(etapa.trip_stage_id).startsWith("new") ? null : etapa.trip_stage_id, stage_number: etapa.stage_number, stageType: etapa.stageType,
                 origin: etapa.origin, destination: etapa.destination, zip_code_origin: etapa.zip_code_origin, zip_code_destination: etapa.zip_code_destination,
                 loading_date: etapa.loading_date ? format(etapa.loading_date, "yyyy-MM-dd") : null, delivery_date: etapa.delivery_date ? format(etapa.delivery_date, "yyyy-MM-dd") : null,
+                date_of_departure: etapa.date_of_departure ? format(etapa.date_of_departure, "yyyy-MM-dd") : null,
                 company_id: etapa.company_id, travel_direction: etapa.travel_direction, warehouse_origin_id: etapa.warehouse_origin_id, warehouse_destination_id: etapa.warehouse_destination_id,
                 ci_number: etapa.ci_number, rate_tarifa: etapa.rate_tarifa, millas_pcmiller: etapa.millas_pcmiller, millas_pcmiller_practicas: etapa.millas_pcmiller_practicas,
                 comments: etapa.comments, time_of_delivery: etapa.time_of_delivery, estatus: etapa.estatus, documentos: docsMeta, stops_in_transit: stopsJson
@@ -208,7 +188,7 @@ const EditUpComing = () => {
 
         fd.append("etapas", JSON.stringify(etapasJson));
 
-        etapas.forEach((etapa, idx) => {
+        etapasFinales.forEach((etapa, idx) => {
             Object.entries(etapa.documentos || {}).forEach(([type, data]) => {
                 if (data?.hasNewFile) { fd.append(`etapa_${idx}_doc_type_${type}_file`, data.file, data.fileName); if (data.document_id) fd.append(`etapa_${idx}_doc_type_${type}_replace_id`, data.document_id); }
             });
@@ -217,10 +197,7 @@ const EditUpComing = () => {
             });
         });
 
-        const initialIds = initialTripData?.etapas?.map((e) => e.trip_stage_id).filter((id) => id) || [];
-        const currentIds = etapas.map((e) => e.trip_stage_id).filter((id) => id);
-        const deletedIds = initialIds.filter((id) => !currentIds.includes(id));
-        if (deletedIds.length) fd.append("deleted_stage_ids", JSON.stringify(deletedIds));
+        if (eliminadas.length) fd.append('deleted_stage_ids', JSON.stringify(eliminadas));
 
         try {
             const res = await fetch(`${apiHost}/new_trips.php`, { method: "POST", body: fd });
@@ -228,11 +205,11 @@ const EditUpComing = () => {
             if (result.status === "success") {
                 let invoicesGuardados = true;
                 try {
-                    const invoicesPayload = etapas.map((e) => ({ stage_number: e.stage_number, invoice_number: e.invoice_number }));
+                    const invoicesPayload = etapasFinales.map((e) => ({ stage_number: e.stage_number, invoice_number: e.invoice_number }));
                     const fdInv = new FormData(); fdInv.append("op", "update_invoices"); fdInv.append("trip_id", tripId); fdInv.append("invoices", JSON.stringify(invoicesPayload));
                     await comprobarGuardado(await fetch(`${apiHost}/update_invoices.php`, { method: "POST", body: fdInv }));
                 } catch (invErr) { invoicesGuardados = false; console.warn("Error guardando invoices:", invErr); }
-                if (invoicesGuardados) Swal.fire('Cambios guardados', result.message, "success");
+                if (invoicesGuardados) Swal.fire('Cambios guardados', resumenConservados(conservados) || result.message, 'success');
                 else Swal.fire("Invoices sin guardar", "El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.", "warning");
                 navigate("/admin-trips");
             } else throw new Error(result.message);
@@ -297,6 +274,8 @@ const EditUpComing = () => {
                 handleTabChange={(e, val) => setActiveForm(val)} 
                 formProps={commonFormProps} 
             />
+
+            {dialogo}
         </Container>
     );
 };
