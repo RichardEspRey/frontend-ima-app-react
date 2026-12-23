@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Alert, Button, Container, Paper, Stack, Typography } from "../../shared/ui/piezas"
 import { useNavigate, useParams } from "react-router-dom"
-import { format } from "date-fns"
 import { ArrowBack as ArrowBackIcon } from "../../shared/ui/iconos"
 
 import { useCompanias } from "../../entities/company"
@@ -18,11 +17,9 @@ import {
   valorViajeTransnacional,
 } from "../../entities/dispatch"
 import {
+  OP_GUARDADO,
   crearNombrador,
-  guardarInvoices,
-  resumenConservados,
-  useGuardarViajeUpcoming,
-  useRevisarChoques,
+  useGuardarViaje,
   useViajeUpcoming,
   viajeAFormulario,
 } from "../../entities/trip"
@@ -49,16 +46,6 @@ const DATOS_VIAJE_VACIOS = {
   status: "",
   country_code: "",
 }
-
-const CAMPOS_CON_FORMATO_PROPIO = ["status", "trip_number", "return_date"]
-
-/**
- * Una fecha en el formato que espera la API, o `null` si no hay fecha.
- *
- * @param {(Date|null)} fecha La fecha a convertir.
- * @returns {(string|null)} La fecha como `yyyy-MM-dd`.
- */
-const fechaApi = (fecha) => (fecha ? format(fecha, "yyyy-MM-dd") : null)
 
 /**
  * Edición de un viaje ya creado que aún no sale (Up Coming).
@@ -95,7 +82,6 @@ export default function EditarViajeProximoPage() {
     esTransnacional && esContinuacion ? paisOpuesto : "",
     anioApi,
   )
-  const guardarViaje = useGuardarViajeUpcoming()
 
   const conductores = useConductoresActivos()
   const camiones = useCamionesActivos()
@@ -116,7 +102,7 @@ export default function EditarViajeProximoPage() {
   )
 
   const { guardando, conCandado } = useGuardadoUnico()
-  const { revisar, dialogo } = useRevisarChoques()
+  const { guardar, dialogo } = useGuardarViaje()
 
   useEffect(() => {
     if (!viaje?.trip) return
@@ -131,7 +117,7 @@ export default function EditarViajeProximoPage() {
     setMovimiento(trip.movement_number || "")
     if ((trip.country_code || "") === PAIS.MEXICO) setPestana(0)
 
-    const formulario = viajeAFormulario(viaje)
+    const formulario = viaje.enEspera ?? viajeAFormulario(viaje)
     setDatosViaje(formulario.datos)
 
     setEtapas(formulario.etapas)
@@ -145,58 +131,17 @@ export default function EditarViajeProximoPage() {
     if (pais === PAIS.MEXICO) setPestana(0)
   }, [pais])
 
-  const guardarCambios = useCallback(async () => {
-    try {
-      const revision = await revisar({
-        tripId,
-        base: viaje,
-        datos: datosViaje,
-        etapas,
-        nombrar: crearNombrador(opciones),
-        estadoImpide: (ahora, antes) => ahora !== antes,
-      })
-      if (!revision) return
-      const { datos, etapas: etapasFinales, eliminadas, conservados } = revision
-
-      const escalares = Object.fromEntries(
-        Object.entries(datos)
-          .filter(([campo]) => !CAMPOS_CON_FORMATO_PROPIO.includes(campo))
-          .map(([campo, valor]) => [campo, valor ?? ""]),
-      )
-
-      const respuesta = await guardarViaje.mutateAsync({
-        tripId,
-        datosViaje: {
-          ...escalares,
-          trip_number: datos.trip_number || "",
-          return_date: datos.return_date ? format(datos.return_date, "yyyy-MM-dd") : "",
-        },
-        etapas: etapasFinales,
-        eliminadas,
-        formatearFecha: fechaApi,
-      })
-
-      let invoicesGuardados = true
-      try {
-        await guardarInvoices({ tripId, etapas: etapasFinales })
-      } catch (fallo) {
-        invoicesGuardados = false
-        console.warn("No se pudieron guardar las facturas:", fallo)
-      }
-
-      if (invoicesGuardados) {
-        await notify.exito(resumenConservados(conservados) || respuesta?.message || "Cambios guardados")
-      } else {
-        await notify.aviso(
-          "El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.",
-          "Invoices sin guardar",
-        )
-      }
-      navigate("/admin-trips")
-    } catch (fallo) {
-      notify.error(fallo)
-    }
-  }, [datosViaje, etapas, guardarViaje, navigate, opciones, revisar, tripId, viaje])
+  const guardarCambios = async () => {
+    const terminado = await guardar({
+      op: OP_GUARDADO.PROXIMO,
+      tripId,
+      base: viaje,
+      datos: datosViaje,
+      etapas,
+      nombrar: crearNombrador(opciones),
+    })
+    if (terminado) navigate("/admin-trips")
+  }
 
   const alCambiarTransnacional = (activo) => {
     setEsTransnacional(activo)

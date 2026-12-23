@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Alert, Box, Container } from "../../../shared/ui/piezas"
 import { useNavigate, useParams } from "react-router-dom"
-import { format } from "date-fns"
 
 import EditTripHeader from "./EditTripHeader"
 import ModalsContainer from "./ModalsContainer"
@@ -16,10 +15,7 @@ import { useCajasActivas, useCajasActivasCompletas, useCajasExternasActivas, use
 import {
   documentoParaModal,
   crearNombrador,
-  guardarInvoices,
-  resumenConservados,
-  useGuardarViajeUpcoming,
-  useRevisarChoques,
+  useGuardarViaje,
   useViajeUpcoming,
   viajeAFormulario,
   plantillaDocumentos,
@@ -55,16 +51,6 @@ const TRANSNACIONAL_EN_BLANCO = {
   transnational_number: "",
   movement_number: "",
 }
-
-const CAMPOS_CON_FORMATO_PROPIO = ["status", "trip_number", "return_date"]
-
-/**
- * Una fecha en el formato de la API, o `null`.
- *
- * @param {(Date|null)} fecha La fecha.
- * @returns {(string|null)} La fecha como `yyyy-MM-dd`.
- */
-const fechaApi = (fecha) => (fecha ? format(fecha, "yyyy-MM-dd") : null)
 
 /**
  * Edición de un viaje ya en curso, con sus etapas, documentos y paradas.
@@ -107,9 +93,8 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
   const [etapaParaFactura, setEtapaParaFactura] = useState(null)
 
   const { data: viaje, isLoading, error, refetch: recargar } = useViajeUpcoming(tripId)
-  const guardarViaje = useGuardarViajeUpcoming()
   const { guardando, conCandado } = useGuardadoUnico()
-  const { revisar, dialogo } = useRevisarChoques()
+  const { guardar, dialogo } = useGuardarViaje()
 
   const conductores = useConductoresActivos()
   const camionesNormales = useCamionesActivos()
@@ -130,13 +115,11 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
 
   useEffect(() => {
     if (!viaje?.trip) return
-    const { trip } = viaje
-
-    const formulario = viajeAFormulario(viaje, { conTransnacional: ajustes.editaTransnacional })
+    const formulario = viaje.enEspera ?? viajeAFormulario(viaje, { conTransnacional: ajustes.editaTransnacional })
     setDatosViaje(formulario.datos)
 
-    setModoConductores(trip.driver_id_second ? "team" : "individual")
-    setTipoCaja(trip.caja_externa_id ? "externa" : "interna")
+    setModoConductores(formulario.datos.driver_id_second ? "team" : "individual")
+    setTipoCaja(formulario.datos.caja_externa_id ? "externa" : "interna")
 
     setEtapas(formulario.etapas)
   }, [viaje, ajustes.editaTransnacional])
@@ -367,57 +350,15 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
       return notify.aviso("Selecciona operador y camión.")
     }
 
-    try {
-      const revision = await revisar({
-        tripId,
-        base: viaje,
-        datos: datosViaje,
-        etapas,
-        nombrar: crearNombrador(opciones),
-        estadoImpide: (ahora) => ahora === "Completed",
-      })
-      if (!revision) return
-      const { datos, etapas: etapasFinales, eliminadas, conservados } = revision
-
-      const escalares = Object.fromEntries(
-        Object.entries(datos)
-          .filter(([campo]) => !CAMPOS_CON_FORMATO_PROPIO.includes(campo))
-          .map(([campo, valor]) => [campo, valor ?? ""]),
-      )
-
-      const respuesta = await guardarViaje.mutateAsync({
-        tripId,
-        op: ajustes.op,
-        datosViaje: {
-          ...escalares,
-          trip_number: datos.trip_number || "",
-          return_date: datos.return_date ? format(datos.return_date, "yyyy-MM-dd") : "",
-        },
-        etapas: etapasFinales,
-        eliminadas,
-        formatearFecha: fechaApi,
-      })
-
-      let invoicesGuardados = true
-      try {
-        await guardarInvoices({ tripId, etapas: etapasFinales })
-      } catch (fallo) {
-        invoicesGuardados = false
-        console.warn("No se pudieron guardar las facturas:", fallo)
-      }
-
-      if (invoicesGuardados) {
-        await notify.exito(resumenConservados(conservados) || respuesta?.message || "Cambios guardados")
-      } else {
-        await notify.aviso(
-          "El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.",
-          "Invoices sin guardar",
-        )
-      }
-      navigate("/admin-trips")
-    } catch (fallo) {
-      notify.error(fallo)
-    }
+    const terminado = await guardar({
+      op: ajustes.op,
+      tripId,
+      base: viaje,
+      datos: datosViaje,
+      etapas,
+      nombrar: crearNombrador(opciones),
+    })
+    if (terminado) navigate("/admin-trips")
   }
 
   const opciones = useMemo(

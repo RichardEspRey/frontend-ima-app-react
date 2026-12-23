@@ -12,7 +12,7 @@ gasto, un viaje o un empleado. Si un componente necesita saberlo, va en `feature
 | `StatCard` | Tarjeta de cifra: etiqueta, número grande y nota al pie. |
 | `ErrorBoundary` | Aísla el fallo de una pantalla para que no deje la app en blanco. Se monta **por página** en el layout; `general` envuelve la app entera en `main.jsx` y `oculto` envuelve lo accesorio (la campana). |
 | `avisarFallo` | Aviso discreto para lo que no cargó. Un `catch` nunca se queda solo en la consola. |
-| `AvisoSinConexion` | Franja mientras la API no responde. Se quita sola. |
+| `AvisoSinConexion` | Franja mientras la API no responde o la pantalla enseña información guardada. |
 | `notify` | Avisos y confirmaciones. Envuelve una sola librería. |
 | `estilos` | Los tokens del sistema de diseño: cabeceras, tarjetas, botones, chips. |
 | `movimiento` | La entrada de cada pantalla (`ENTRADA_PANTALLA_SX`) y la curva de las animaciones. Se aplica una vez en `DashboardLayout`. |

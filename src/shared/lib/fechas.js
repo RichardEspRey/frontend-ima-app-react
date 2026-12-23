@@ -51,3 +51,17 @@ export function diasHasta(valor, hoy = new Date()) {
     const medianoche = (dia) => Date.UTC(dia.getFullYear(), dia.getMonth(), dia.getDate());
     return Math.round((medianoche(fecha) - medianoche(hoy)) / 86400000);
 }
+
+/**
+ * Cuándo se guardó algo, dicho como se lee: «hoy a las 4:30 p.m.» o «el 22 de diciembre a las…».
+ *
+ * @param {number} marca El momento, en milisegundos.
+ * @param {Date} [ahora] El día de hoy.
+ * @returns {string} El texto.
+ */
+export function momentoDeCopia(marca, ahora = new Date()) {
+  const fecha = new Date(marca)
+  const hora = fecha.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" })
+  if (fecha.toDateString() === ahora.toDateString()) return `hoy a las ${hora}`
+  return `el ${fecha.toLocaleDateString("es-MX", { day: "numeric", month: "long" })} a las ${hora}`
+}

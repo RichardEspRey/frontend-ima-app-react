@@ -41,6 +41,10 @@ const EN_PRUEBAS = import.meta.env?.MODE === "test"
  * persona no pidió y que se arregla solo en cuanto vuelva la red. El fallo se
  * sigue registrando en la consola.
  *
+ * `networkMode: always` porque, por omisión, TanStack Query deja en pausa las consultas
+ * cuando el equipo dice no tener red, y entonces nunca se llegaría a usar la copia
+ * guardada de `conexion.js`.
+ *
  * @param {object} [opciones] Ajustes del cliente.
  * @param {Function} [opciones.alFallar] Qué hacer cuando una consulta falla y
  *   nadie más lo atrapó. Se inyecta para no acoplar la capa de API a la de UI, y
@@ -59,6 +63,7 @@ export function crearQueryClient({ alFallar } = {}) {
     }),
     defaultOptions: {
       queries: {
+        networkMode: "always",
         staleTime: EN_PRUEBAS ? 0 : 5 * 60 * 1000,
         gcTime: EN_PRUEBAS ? 0 : 10 * 60 * 1000,
         retry: EN_PRUEBAS ? false : debeReintentar,
@@ -67,6 +72,7 @@ export function crearQueryClient({ alFallar } = {}) {
         placeholderData: (anterior) => anterior,
       },
       mutations: {
+        networkMode: "always",
         retry: false,
       },
     },

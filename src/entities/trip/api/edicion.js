@@ -1,14 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { CONSULTA_DE_EDITOR, ENDPOINTS, post } from "../../../shared/api"
+import { ENDPOINTS, esFaltaDeConexion, post } from "../../../shared/api"
+import { format } from "date-fns"
 import { archivosNuevos, etapaParaGuardar } from "../model/edicion"
-
-/**
- * Llave de caché del detalle de un viaje próximo.
- *
- * @param {string} tripId Viaje a consultar.
- * @returns {Array} La llave para `useQuery`.
- */
-export const llaveViajeUpcoming = (tripId) => ["dispatch", "upcoming", tripId]
 
 /**
  * Trae un viaje con sus etapas, documentos y paradas.
@@ -99,32 +91,51 @@ export function guardarInvoices({ tripId, etapas }) {
   })
 }
 
-/**
- * Detalle de un viaje próximo. No consulta hasta tener un id.
- *
- * @param {string} tripId Viaje a consultar.
- * @returns {object} El resultado de `useQuery`.
- */
-export function useViajeUpcoming(tripId) {
-  return useQuery({
-    queryKey: llaveViajeUpcoming(tripId),
-    enabled: Boolean(tripId),
-    queryFn: ({ signal }) => obtenerViajePorId({ tripId, signal }),
-    ...CONSULTA_DE_EDITOR,
-  })
-}
+const CAMPOS_CON_FORMATO_PROPIO = ["status", "trip_number", "return_date"]
+
+const fechaApi = (fecha) => (fecha ? format(fecha, "yyyy-MM-dd") : null)
 
 /**
- * Guarda un viaje próximo e invalida su detalle.
+ * Guarda el viaje de un formulario de edición y después sus números de factura.
  *
- * @returns {object} El resultado de `useMutation`.
+ * Que fallen las facturas no invalida el viaje: se devuelven para reintentarlas solas.
+ *
+ * @param {object} parametros Datos del guardado.
+ * @param {string} parametros.op Un valor de `OP_GUARDADO`.
+ * @param {string} parametros.tripId Viaje a actualizar.
+ * @param {object} parametros.datos Los campos del viaje.
+ * @param {Array} parametros.etapas Sus etapas.
+ * @param {Array} [parametros.eliminadas] Los ids de las etapas a borrar.
+ * @returns {Promise.<{mensaje: string, invoicesPendientes: (Array|null), sinRed: boolean}>} Qué
+ *   contestó la API y, si faltaron, las facturas por guardar y si fue por la conexión.
+ * @throws {ApiError} Si no se guardó el viaje.
  */
-export function useGuardarViajeUpcoming() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: guardarViajeUpcoming,
-    onSuccess: (_datos, variables) => {
-      cliente.invalidateQueries({ queryKey: llaveViajeUpcoming(variables.tripId) })
+export async function guardarViajeEditado({ op, tripId, datos, etapas, eliminadas }) {
+  const escalares = Object.fromEntries(
+    Object.entries(datos)
+      .filter(([campo]) => !CAMPOS_CON_FORMATO_PROPIO.includes(campo))
+      .map(([campo, valor]) => [campo, valor ?? ""]),
+  )
+  const respuesta = await guardarViajeUpcoming({
+    tripId,
+    op,
+    datosViaje: {
+      ...escalares,
+      trip_number: datos.trip_number || "",
+      return_date: fechaApi(datos.return_date) ?? "",
     },
+    etapas,
+    eliminadas,
+    formatearFecha: fechaApi,
   })
+  const mensaje = respuesta?.message ?? ""
+
+  try {
+    await guardarInvoices({ tripId, etapas })
+    return { mensaje, invoicesPendientes: null, sinRed: false }
+  } catch (fallo) {
+    console.warn("No se pudieron guardar las facturas:", fallo)
+    const invoicesPendientes = etapas.map(({ stage_number, invoice_number }) => ({ stage_number, invoice_number }))
+    return { mensaje, invoicesPendientes, sinRed: esFaltaDeConexion(fallo) }
+  }
 }

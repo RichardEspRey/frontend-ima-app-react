@@ -115,3 +115,13 @@ export function mensajeDeError(error, general = MENSAJE_GENERAL) {
  * @returns {boolean} `true` si la API contestó que no se pudo.
  */
 export const esRechazoDeApi = (error) => error instanceof ApiError && error.causa === CAUSA_ERROR.NEGOCIO
+
+/**
+ * Indica si algo falló porque no se llegó al servidor, y no porque lo rechazara.
+ *
+ * Quien guarda lo usa para decidir si vale la pena dejarlo en espera.
+ *
+ * @param {*} error Lo que se atrapó.
+ * @returns {boolean} `true` si fue la red o el tiempo.
+ */
+export const esFaltaDeConexion = (error) => error instanceof ApiError && error.esReintentable

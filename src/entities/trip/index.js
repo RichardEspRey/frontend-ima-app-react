@@ -42,13 +42,13 @@ export {
 
 export {
   OP_GUARDADO,
-  llaveViajeUpcoming,
   obtenerViajePorId,
   guardarViajeUpcoming,
   guardarInvoices,
-  useViajeUpcoming,
-  useGuardarViajeUpcoming,
+  guardarViajeEditado,
 } from "./api/edicion"
+
+export { llaveViajeUpcoming, useViajeUpcoming } from "./api/espera"
 
 export {
   PESTANAS_VIAJES,
@@ -85,7 +85,8 @@ export { etapasParaAlta, archivosParaAlta, crearViaje, generarInvoiceDeEtapa } f
 export { default as EtapaVacia } from "./ui/EmptyStage"
 export { ListaDocumentos } from "./ui/ListaDocumentos"
 export { StatusIndicator } from "./ui/TripStatusIndicator"
-export { useRevisarChoques } from "./ui/useRevisarChoques"
+export { useGuardarViaje } from "./ui/useGuardarViaje"
+export { ViajesEnEspera } from "./ui/ViajesEnEspera"
 export { VisorDocumentos } from "./ui/VisorDocumentos"
 export {
   nombreDocumento,
@@ -103,6 +104,6 @@ export {
   normalizeDocType,
   getDocumentUrl,
 } from "./model/formulario"
-export { crearNombrador, resumenConservados } from "./model/choques"
+export { crearNombrador } from "./model/choques"
 export { plantillaDocumentos, viajeAFormulario } from "./model/viajeFormulario"
 export { useViajesFiltrosStore } from "./model/useViajesFiltrosStore"

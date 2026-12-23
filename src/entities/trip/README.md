@@ -5,7 +5,8 @@ Los viajes: la lista paginada con sus filtros, las acciones que cambian su estad
 ## Contenido
 
 - `api/alta.js` — `etapasParaAlta`, `archivosParaAlta`, `crearViaje`, `generarInvoiceDeEtapa`
-- `api/edicion.js` — `llaveViajeUpcoming`, `obtenerViajePorId`, `OP_GUARDADO`, `guardarViajeUpcoming`, `guardarInvoices`, `useViajeUpcoming`, `useGuardarViajeUpcoming`
+- `api/edicion.js` — `obtenerViajePorId`, `OP_GUARDADO`, `guardarViajeUpcoming`, `guardarInvoices`, `guardarViajeEditado`
+- `api/espera.js` — los viajes guardados sin conexión: `ponerEnEspera`, `viajesEnEspera`, `enviarPendientes`, `juntarConServidor`, `abrirViaje`, `useViajeUpcoming`…
 - `api/nomenclatura.js` — `llaveNomenclaturaViaje`, `useNomenclaturasDeViajes`
 - `api/origenes.js` — `obtenerOrigenes`, `useOrigenes`
 - `api/resumen.js` — `llaveResumenViaje`, `obtenerResumenViaje`, `useResumenViaje`
@@ -30,10 +31,12 @@ Los viajes: la lista paginada con sus filtros, las acciones que cambian su estad
 - `ui/IconoArchivo.jsx` — `IconoArchivo`
 - `ui/ListaDocumentos.jsx` — `ListaDocumentos`
 - `ui/TripStatusIndicator.jsx` — `getStatusColor`, `getStatusTonos`, `StatusIndicator`
+- `ui/ViajesEnEspera.jsx` — `ViajesEnEspera`
+- `ui/useGuardarViaje.jsx` — `useGuardarViaje`
 - `ui/useRevisarChoques.jsx` — `useRevisarChoques`
 - `ui/VisorDocumentos.jsx` — `VisorDocumentos`
 
-Pruebas: `busqueda.test.js`, `choques.test.js`, `documentos.test.js`, `edicion.test.js`, `finalizacion.test.js`, `nomenclatura.test.js`, `nomenclaturasGuardadas.test.js`, `pestanas.test.js`, `resumen.test.js`, `ruta.test.js`, `statusCaja.test.js`, `useViajesFiltrosStore.test.js`.
+Pruebas: `busqueda.test.js`, `choques.test.js`, `documentos.test.js`, `edicion.test.js`, `espera.test.js`, `finalizacion.test.js`, `nomenclatura.test.js`, `nomenclaturasGuardadas.test.js`, `pestanas.test.js`, `resumen.test.js`, `ruta.test.js`, `statusCaja.test.js`, `useViajesFiltrosStore.test.js`.
 
 ## Endpoints que consume
 
