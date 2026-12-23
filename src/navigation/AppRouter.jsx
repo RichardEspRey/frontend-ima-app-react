@@ -59,6 +59,7 @@ import TicketPayment from '../screens/Finanzas/TicketPayment.jsx';
 import Autonomia from '../screens/Autonomia.jsx';
 import EstatusUnidades from '../screens/EstatusUnidades.jsx';
 import Afinaciones from '../screens/Afinaciones.jsx';
+import Llantas from '../screens/Mantenimientos/Llantas.jsx';
 import AfinacionesHistory from '../screens/AfinacionesHistory.jsx';
 import CrearViaje from '../screens/Dispatch/CrearViaje.jsx';
 import Safety from '../screens/Safety/Safety.jsx';
@@ -139,6 +140,7 @@ const AppRouter = () => {
               <Route path='/ticketPayment/:trip_id' element ={<TicketPayment/>} />
               <Route path="/autonomia" element={<Autonomia />} />
               <Route path="/afinaciones" element={<Afinaciones />} />
+              <Route path="/llantas" element={<Llantas />} />
               <Route path="/registros-afinaciones" element={<AfinacionesHistory />} />
               <Route path="/estatus-unidades" element={<EstatusUnidades />} />
               <Route path="/CrearViaje" element={<CrearViaje />} />
