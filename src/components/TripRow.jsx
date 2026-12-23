@@ -51,7 +51,7 @@ const FichaTooltip = ({ titulo, datos }) => (
 const CON_FICHA = 'w-fit whitespace-nowrap cursor-help underline decoration-line-strong decoration-dotted underline-offset-4';
 
 export const TripRow = ({
-  trip, isCompletedTab, onEdit, onFinalize, onAlmostOver, onReactivate, onSpecialEdit, isAdmin, canSpecialEdit, canManageInvoice, getDocumentUrl,
+  trip, isCompletedTab, onEdit, onFinalize, onAlmostOver, onReactivate, onSpecialEdit, isAdmin, canSpecialEdit, canManageInvoice,
   showDocsColumn = false, isDespachoTab = false, documentosFaltantes = 0, documentosFaltantesLista = [],
   onSalida, colSpanOverride, isUpcomingTab = false, isEnRutaTab = false, onDelete, onSummary, onHistorial,
   onOpenRoadRepair, onOpenInspection,
@@ -277,7 +277,6 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
               isDespachoTab={isDespachoTab}
               onAlmostOver={onAlmostOver}
               onFinalize={onFinalize}
-              getDocumentUrl={getDocumentUrl}
             />
           </td>
         </tr>

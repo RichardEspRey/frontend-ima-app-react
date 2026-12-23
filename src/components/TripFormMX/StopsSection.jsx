@@ -1,7 +1,7 @@
 import React from 'react';
 import { Paper, Typography, Grid, TextField, IconButton } from '@/components/ui/piezas';
 import { Delete as DeleteIcon } from '../ui/iconos';
-import DocButton from './DocButton';
+import { ListaDocumentos } from '../documentos/ListaDocumentos';
 
 const StopsSection = ({ stops, stageIndex, updateStop, removeStop, openDocModal }) => {
     if (!stops || stops.length === 0) return null;
@@ -19,7 +19,10 @@ const StopsSection = ({ stops, stageIndex, updateStop, removeStop, openDocModal 
                             <TextField label="Hora" type="time" size="small" fullWidth InputLabelProps={{ shrink: true }} value={stop.time_of_delivery} onChange={e => updateStop(stageIndex, si, 'time_of_delivery', e.target.value)} />
                         </Grid>
                         <Grid size={{ xs: 3 }}>
-                            <DocButton label="BL parada" doc={stop.bl_firmado_doc} onClick={() => openDocModal(stageIndex, 'bl_firmado_doc', si)} />
+                            <ListaDocumentos
+                                documentos={[{ id: 'bl_firmado_doc', etiqueta: 'BL firmado', doc: stop.bl_firmado_doc }]}
+                                onSubir={(docKey) => openDocModal(stageIndex, docKey, si)}
+                            />
                         </Grid>
                         <Grid size={{ xs: 1 }}>
                             <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => removeStop(stageIndex, si)}>

@@ -708,11 +708,6 @@ const TripAdmin = () => {
         return { total: totalFaltantes, list: listaFaltantes };
     };
 
-    const getDocumentUrl = (serverPath) => {
-        if (!serverPath || typeof serverPath !== 'string') return '#';
-        return `${apiHost}/Uploads/Trips/${encodeURIComponent(serverPath.split(/[\\/]/).pop())}`;
-    };
-
     const isUpcomingTab = tabValue === 0;
     const isDespachoTab = tabValue === 1;
     const isEnRutaTab = tabValue === 2;
@@ -987,7 +982,6 @@ const TripAdmin = () => {
                                                 showDocsColumn={showDocsColumn}
                                                 documentosFaltantes={total}
                                                 documentosFaltantesLista={list}
-                                                getDocumentUrl={getDocumentUrl}
                                                 colSpanOverride={currentTableColSpan}
                                                 onDelete={handleDeleteTrip}
                                                 onAlmostOver={handleOpenAlmostOverModal}

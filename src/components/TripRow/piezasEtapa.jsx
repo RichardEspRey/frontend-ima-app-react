@@ -27,8 +27,8 @@ export const Direccion = ({ direccion }) => {
   return <Badge tono={sube ? 'exito' : 'aviso'}><Flecha weight="bold" />{direccion}</Badge>;
 };
 
-export const BlFirmado = ({ doc, getDocumentUrl }) => (
-  <Badge tono="marca" href={getDocumentUrl(doc.path_servidor_real || doc.nombre_archivo)}>
+export const BlFirmado = ({ documento, onVer }) => (
+  <Badge tono="marca" aria-label={`Ver ${documento.etiqueta}`} onClick={() => onVer(documento.id)}>
     <FileTextIcon />BL firmado
   </Badge>
 );
@@ -77,7 +77,7 @@ const Parada = ({ punto, ultima, lugar, etiqueta, fecha, hora, extra }) => (
   </li>
 );
 
-export const Recorrido = ({ etapa, etiquetaSalida, fechaSalida, fechaEntrega, getDocumentUrl }) => {
+export const Recorrido = ({ etapa, etiquetaSalida, fechaSalida, fechaEntrega, documentosDeParadas = [], onVer }) => {
   const paradas = Array.isArray(etapa.stops_in_transit) ? etapa.stops_in_transit : [];
   return (
     <ol className="flex list-none flex-col">
@@ -93,7 +93,7 @@ export const Recorrido = ({ etapa, etiquetaSalida, fechaSalida, fechaEntrega, ge
           punto={<span className={cn(PUNTO, 'border border-line-strong bg-surface text-2xs font-semibold text-fg-muted')}>{stop.stop_order || i + 1}</span>}
           lugar={stop.location}
           hora={formatTime(stop.time_of_delivery)}
-          extra={stop.bl_firmado_doc && <BlFirmado doc={stop.bl_firmado_doc} getDocumentUrl={getDocumentUrl} />}
+          extra={documentosDeParadas[i] && <BlFirmado documento={documentosDeParadas[i]} onVer={onVer} />}
         />
       ))}
       <Parada
@@ -115,11 +115,11 @@ export const Comentarios = ({ texto }) => (
   </div>
 );
 
-export const Documentos = ({ documentos, getDocumentUrl }) => (
+export const Documentos = ({ documentos, onVer }) => (
   <div className="flex flex-wrap gap-1.5">
-    {documentos.map((doc) => (
-      <Badge key={doc.document_id} tono="contorno" href={getDocumentUrl(doc.path_servidor_real || doc.nombre_archivo)}>
-        <FileTextIcon />{doc.tipo_documento.toUpperCase().replace(/_/g, ' ')}
+    {documentos.map((documento) => (
+      <Badge key={documento.id} tono="contorno" aria-label={`Ver ${documento.etiqueta}`} onClick={() => onVer(documento.id)}>
+        <FileTextIcon />{documento.etiqueta}
       </Badge>
     ))}
   </div>

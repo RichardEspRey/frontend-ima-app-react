@@ -4,7 +4,8 @@ import { Flag as FlagIcon, Place as PlaceIcon } from '../ui/iconos';
 import { format } from 'date-fns';
 import SelectWrapper from '../SelectWrapper'; 
 import StopsSection from './StopsSection';
-import DocButton from './DocButton';
+import { ListaDocumentos } from '../documentos/ListaDocumentos';
+import { nombreDocumento } from '../../utils/documentosViaje';
 
 const BorderCrossingStage = ({ 
     etapa, index, updateStage, handleEtapaChange, 
@@ -125,14 +126,11 @@ const BorderCrossingStage = ({
             <Grid size={{ xs: 12 }}><Divider /></Grid>
             
             <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle2" fontWeight={600}>Documentación aduanal</Typography>
-                <Grid container spacing={2} sx={{ mt: 1 }}>
-                    {['doda', 'entry', 'manifiesto', 'bl', 'orden_retiro', 'DTOPS', 'avc', 'qr_manifesto'].map(docKey => (
-                        <Grid size={{ xs: 6, sm: 4, md: 2 }} key={docKey}>
-                            <DocButton label={docKey.toUpperCase().replace(/_/g, ' ')} doc={etapa.documentos[docKey]} onClick={() => openDocModal(index, docKey)} />
-                        </Grid>
-                    ))}
-                </Grid>
+                <ListaDocumentos
+                    titulo="Documentación aduanal"
+                    documentos={['doda', 'entry', 'manifiesto', 'bl', 'orden_retiro', 'DTOPS', 'avc', 'qr_manifesto'].map((id) => ({ id, etiqueta: nombreDocumento(id), doc: etapa.documentos[id] }))}
+                    onSubir={(docKey) => openDocModal(index, docKey)}
+                />
             </Grid>
         </Grid>
     );

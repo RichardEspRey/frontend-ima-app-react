@@ -2,7 +2,9 @@ import { ReceiptIcon } from '@phosphor-icons/react/dist/csr/Receipt';
 import dayjs from 'dayjs';
 import { useAuthStore } from '../../store/useAuthStore';
 import { Badge } from '../ui/badge';
-import { BlFirmado, Comentarios, Documentos, Recorrido, TarjetaEtapa, separarDocumentos } from './piezasEtapa';
+import { VisorDocumentos } from '../documentos/VisorDocumentos';
+import { BlFirmado, Comentarios, Documentos, Recorrido, TarjetaEtapa } from './piezasEtapa';
+import { useDocumentosDeEtapa } from './useDocumentosDeEtapa';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -15,13 +17,13 @@ const estadoInvoice = (etapa) => {
   return completa ? { tono: 'aviso', texto: 'Listo para invoice' } : { tono: 'error', texto: 'Falta info invoice' };
 };
 
-export const StageNormalCard = ({ etapa, getDocumentUrl, isCompleted }) => {
+export const StageNormalCard = ({ etapa, isCompleted }) => {
   const user = useAuthStore((state) => state.user);
   const userPermissions = useAuthStore((state) => state.userPermissions);
   const isAdmin = String(user?.tipo_usuario || '').trim().toLowerCase() === 'admin';
   const canManageInvoice = isAdmin || userPermissions['viajes_invoice_fields'] === true;
 
-  const { firmados, otros } = separarDocumentos(etapa, canManageInvoice);
+  const { firmados, otros, deParadas, ver, visor } = useDocumentosDeEtapa(etapa, canManageInvoice);
   const invoice = estadoInvoice(etapa);
   const tieneArchivo = etapa.has_invoice_generado && etapa.invoice_file_path;
 
@@ -38,7 +40,7 @@ export const StageNormalCard = ({ etapa, getDocumentUrl, isCompleted }) => {
       insignias={hayInsignias && (
         <>
           {canManageInvoice && etapa.ci_number && <Badge>CI: {etapa.ci_number}</Badge>}
-          {firmados.map((doc) => <BlFirmado key={doc.document_id} doc={doc} getDocumentUrl={getDocumentUrl} />)}
+          {firmados.map((doc) => <BlFirmado key={doc.id} documento={doc} onVer={ver} />)}
           {canManageInvoice && (tieneArchivo ? (
             <Badge tono="exito" href={`${apiHost}/${etapa.invoice_file_path}`}><ReceiptIcon />Ver invoice</Badge>
           ) : (
@@ -52,10 +54,12 @@ export const StageNormalCard = ({ etapa, getDocumentUrl, isCompleted }) => {
         etiquetaSalida={Number(etapa.stage_number) === 1 ? 'Fecha salida' : 'Fecha carga'}
         fechaSalida={fecha(etapa.loading_date)}
         fechaEntrega={fecha(etapa.delivery_date)}
-        getDocumentUrl={getDocumentUrl}
+        documentosDeParadas={deParadas}
+        onVer={ver}
       />
       {etapa.comments && <Comentarios texto={etapa.comments} />}
-      {otros.length > 0 && <div className="mt-auto"><Documentos documentos={otros} getDocumentUrl={getDocumentUrl} /></div>}
+      {otros.length > 0 && <div className="mt-auto"><Documentos documentos={otros} onVer={ver} /></div>}
+      <VisorDocumentos {...visor} />
     </TarjetaEtapa>
   );
 };

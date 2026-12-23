@@ -4,7 +4,8 @@ import { Flag as FlagIcon, Place as PlaceIcon } from '../ui/iconos';
 import { format } from 'date-fns';
 import SelectWrapper from '../SelectWrapper'; 
 import StopsSection from './StopsSection';
-import DocButton from './DocButton';
+import { ListaDocumentos } from '../documentos/ListaDocumentos';
+import { nombreDocumento } from '../../utils/documentosViaje';
 
 const NormalStage = ({ 
     etapa, index, updateStage, handleEtapaChange, 
@@ -124,14 +125,11 @@ const NormalStage = ({
             <Grid size={{ xs: 12 }}><Divider /></Grid>
             
             <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle2" fontWeight={600}>Documentación</Typography>
-                <Grid container spacing={2} sx={{ mt: 1 }}>
-                    {['carta_porte', 'fianza', 'qr_manifesto'].map(docKey => (
-                        <Grid size={{ xs: 6, sm: 3 }} key={docKey}>
-                            <DocButton label={docKey.toUpperCase().replace('_', ' ')} doc={etapa.documentos[docKey]} onClick={() => openDocModal(index, docKey)} />
-                        </Grid>
-                    ))}
-                </Grid>
+                <ListaDocumentos
+                    titulo="Documentación"
+                    documentos={['carta_porte', 'fianza', 'qr_manifesto'].map((id) => ({ id, etiqueta: nombreDocumento(id), doc: etapa.documentos[id] }))}
+                    onSubir={(docKey) => openDocModal(index, docKey)}
+                />
             </Grid>
         </Grid>
     );
