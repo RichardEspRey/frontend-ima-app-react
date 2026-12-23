@@ -39,7 +39,6 @@ const RUTAS = [
   "/home",
   "/ima-manager",
   "/inspecciones",
-  "/llantas",
   "/margen",
   "/millasDriversTable",
   "/new-service-order",

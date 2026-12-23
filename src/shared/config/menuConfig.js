@@ -144,11 +144,6 @@ export const menuItemsConfig = [
         featureKey: "mant_afinaciones",
         route: "/afinaciones",
       },
-      {
-        name: "Llantas",
-        featureKey: "mant_llantas",
-        route: "/llantas",
-      },
     ],
   },
 

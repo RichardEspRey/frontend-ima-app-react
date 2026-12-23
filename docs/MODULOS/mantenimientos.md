@@ -96,7 +96,11 @@ partes (9a, 9b, 9c en `docs/refactor/05-INCREMENTOS.md`).
 - Las tres operaciones de escritura no aparecían al buscar `append('op', …)` en la
   pantalla: van por una función común que recibe el `op` como parámetro.
 
-## Llantas · datos de ejemplo
+## Llantas · datos de ejemplo, fuera del menú
+
+Sin ruta ni entrada en el menú desde el 2026-12-23, porque aún no hay servidor. Para
+reactivarla: la ruta en `AppRouter.jsx`, la entrada en `menuConfig.js` y la de
+`rutas.smoke.test.jsx`.
 
 | Ruta | Archivo |
 |---|---|
