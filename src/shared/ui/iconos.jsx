@@ -36,6 +36,7 @@ import { ColumnsIcon as PhColumns } from '@phosphor-icons/react/dist/csr/Columns
 import { CopyIcon as PhCopy } from '@phosphor-icons/react/dist/csr/Copy';
 import { CurrencyDollarIcon as PhCurrencyDollar } from '@phosphor-icons/react/dist/csr/CurrencyDollar';
 import { DesktopIcon as PhDesktop } from '@phosphor-icons/react/dist/csr/Desktop';
+import { FrameCornersIcon as PhFrameCorners } from '@phosphor-icons/react/dist/csr/FrameCorners';
 import { DeviceMobileIcon as PhDeviceMobile } from '@phosphor-icons/react/dist/csr/DeviceMobile';
 import { DotsThreeVerticalIcon as PhDotsThreeVertical } from '@phosphor-icons/react/dist/csr/DotsThreeVertical';
 import { DownloadSimpleIcon as PhDownloadSimple } from '@phosphor-icons/react/dist/csr/DownloadSimple';
@@ -258,6 +259,7 @@ export const DocumentScanner = crearIcono(PhScan);
 export const DoNotDisturbOnOutlined = crearIcono(PhMinusCircle);
 export const ConfirmationNumberOutlined = crearIcono(PhTicket);
 export const ComputerOutlined = crearIcono(PhDesktop);
+export const AspectRatio = crearIcono(PhFrameCorners);
 export const Computer = crearIcono(PhDesktop);
 export const ClearAll = crearIcono(PhBroom);
 export const Check = crearIcono(PhCheck);

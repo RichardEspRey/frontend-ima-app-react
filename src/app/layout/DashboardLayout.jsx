@@ -8,6 +8,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../../entities/session';
 import { useAvisoDeNotificaciones } from '../../features/notifications';
+import { AvisoNovedades } from '../../features/novedades';
 import { AvisoSinConexion, ENTRADA_PANTALLA_SX, ErrorBoundary, PantallaEsqueleto, useCargaVisible } from '../../shared/ui';
 import { sondear } from '../../shared/lib/sondeo';
 
@@ -76,6 +77,7 @@ const DashboardLayout = () => {
   return (
     <div className="flex h-screen overflow-hidden bg-bg">
       <Sidebar />
+      {user?.id && <AvisoNovedades key={user.id} usuarioId={user.id} />}
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
         <AvisoSinConexion />

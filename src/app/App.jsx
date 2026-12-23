@@ -7,6 +7,7 @@ import { instalarErroresGlobales } from './erroresGlobales';
 import { notify } from '../shared/ui';
 import { UpdateContext } from './layout/UpdateContext';
 import { SessionProvider } from './providers/SessionProvider';
+import { useAuthStore } from '../entities/session';
 
 const DURACION_AVISO_VERSION_MS = 60_000;
 
@@ -18,6 +19,9 @@ const DURACION_AVISO_VERSION_MS = 60_000;
 const App = () => {
   const [updateDisponible, setUpdateDisponible] = useState(false);
   const versionAvisada = useRef(null);
+  const usuarioId = useAuthStore((estado) => estado.user?.id);
+
+  useEffect(() => { window.electron?.zoomDeUsuario?.(usuarioId ?? null); }, [usuarioId]);
 
   useEffect(() => instalarErroresGlobales(), []);
 

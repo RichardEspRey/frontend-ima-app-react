@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld('electron', {
   onUpdateProgress: (callback) => escuchar('update_progress', callback),
   // Usado por la ventana de "Zoom personalizado" (electron.cjs)
   zoomPersonalizado: (percent) => ipcRenderer.send('zoom-personalizado', percent),
+  zoomActual: () => ipcRenderer.invoke('zoom-actual'),
+  zoomDeUsuario: (id) => ipcRenderer.send('zoom-usuario', id),
+  onZoomChange: (callback) => escuchar('zoom_changed', callback),
 });
 
 // Bloquea el zoom con Ctrl/Cmd + rueda del mouse (Chromium lo maneja a nivel de
