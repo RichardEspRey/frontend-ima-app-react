@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Box,
   Paper,
@@ -16,6 +16,7 @@ import {
   DialogActions,
   Chip,
   Tooltip,
+  Alert,
 } from '../../../shared/ui/piezas'; 
 import {
   DeleteOutline as DeleteOutlineIcon,
@@ -36,11 +37,23 @@ import {
 } from '../estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { archivosDelEvento, GRUPOS_ARCHIVO } from '../../../shared/security';
-import { SelectorBusqueda, CampoFecha, aTextoFecha, confirmarFechaFutura, notify } from '../../../shared/ui';
+import { Selector, SelectorBusqueda, CampoFecha, aTextoFecha, confirmarFechaFutura, notify } from '../../../shared/ui';
 import {
-    capturarGasto, faltaSubcategoria, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
+    TIPO_GASTO_MANTENIMIENTO, capturarGasto, faltaSubcategoria, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
 } from '../../../entities/expense';
+import {
+    FUERA_DE_ORDEN, REGISTRO, destinoDeConcepto, faltanteDeOrden, ordenVacia,
+} from '../../../entities/service-order';
+import { useCrearOrdenDeGasto } from '../model/useCrearOrdenDeGasto';
+import { OrdenDesdeGasto } from './OrdenDesdeGasto';
 import { mensajeDeError } from '../../../shared/api'
+
+const REGISTROS = [
+    { valor: REGISTRO.NORMAL, etiqueta: 'Gasto normal' },
+    { valor: REGISTRO.CON_ORDEN, etiqueta: 'Con orden de servicio' },
+];
+
+const esMantenimiento = (detalle) => String(detalle.expenseType) === String(TIPO_GASTO_MANTENIMIENTO);
 
 /**
  * Alta de un gasto general, con sus renglones y sus archivos.
@@ -50,13 +63,18 @@ import { mensajeDeError } from '../../../shared/api'
  * capturados en México se guardan en pesos y en su equivalente en dólares al
  * tipo de cambio del día.
  *
+ * Con conceptos de Mantenimiento se puede levantar también su orden de servicio. Va
+ * después del gasto: si la orden falla, el modal se queda abierto para reintentar solo
+ * la orden, sin duplicar el gasto.
+ *
  * @param {object} props Propiedades del componente.
  * @param {boolean} props.open Si el modal se muestra.
  * @param {Function} props.onClose Cierra el modal.
  * @param {Function} props.onSuccess Se llama al guardar, para refrescar la tabla.
+ * @param {boolean} [props.puedeSeguirPendiente] Si el servidor sabe dejar abierta una pendiente con otro texto.
  * @returns {object} El modal renderizado.
  */
-const ExpenseModal = ({ open, onClose, onSuccess }) => {
+const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }) => {
     const { user } = useAuthStore();
     const id = user?.id;
     const [country, setCountry] = useState(null);
@@ -75,6 +93,27 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
     const [modalState, setModalState] = useState({ isOpen: false, fileType: null });
     const [files, setFiles] = useState({ facturasPdf: [], ticketJpg: null });
     const [saving, setSaving] = useState(false);
+    const [registro, setRegistro] = useState(REGISTRO.NORMAL);
+    const [orden, setOrden] = useState(() => ordenVacia(aTextoFecha(new Date())));
+    const [gastoGuardado, setGastoGuardado] = useState(null);
+    const [errorOrden, setErrorOrden] = useState(null);
+    const avisoOrden = useRef(null);
+    const { mutateAsync: crearOrden } = useCrearOrdenDeGasto();
+    const esDeMantenimiento = expenseDetails.some(esMantenimiento);
+    const conOrden = esDeMantenimiento && registro === REGISTRO.CON_ORDEN;
+
+    useEffect(() => {
+        if (errorOrden) avisoOrden.current?.scrollIntoView({ block: 'nearest' });
+    }, [errorOrden]);
+
+    const conceptosOrden = useMemo(() => expenseDetails.map(d => ({
+        id: d.id,
+        descripcion: d.itemDescription,
+        cantidad: d.quantity,
+        precio: d.price,
+        categoria: maintenanceCategories.find(c => String(c.value) === String(d.category))?.label || null,
+        esMantenimiento: esMantenimiento(d),
+    })), [expenseDetails, maintenanceCategories]);
 
     const resetForm = useCallback(() => {
         setCountry(null); 
@@ -85,6 +124,10 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         setExchangeRate(''); 
         setExpenseDetails([]);
         setFiles({ facturasPdf: [], ticketJpg: null });
+        setRegistro(REGISTRO.NORMAL);
+        setOrden(ordenVacia(aTextoFecha(new Date())));
+        setGastoGuardado(null);
+        setErrorOrden(null);
     }, [setExchangeRate]); 
 
     useEffect(() => {
@@ -175,6 +218,34 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         setTotalAmount(newTotal.toFixed(2));
     }, [country, originalAmount, exchangeRate, expenseDetails, fetchExchangeRate]);
 
+    const cambiarFechaTicket = (fecha) => {
+        const anterior = aTextoFecha(ticketDate);
+        setTicketDate(fecha);
+        setOrden(prev => (prev.fecha === anterior ? { ...prev, fecha: aTextoFecha(fecha) || '' } : prev));
+    };
+
+    const guardarOrden = async (idGasto) => {
+        setErrorOrden(null);
+        try {
+            const { id_orden: idOrden } = await crearOrden({ orden, conceptos: conceptosOrden, idGasto, usuarioId: id });
+            notify.discreto(`Gasto #${idGasto} guardado con la orden #${idOrden}`, 'success');
+            onSuccess();
+        } catch (err) {
+            setGastoGuardado(idGasto);
+            setErrorOrden(mensajeDeError(err));
+        }
+    };
+
+    const reintentarOrden = async () => {
+        const falta = faltanteDeOrden(orden, conceptosOrden);
+        if (falta) { setErrorOrden(falta); return; }
+        setSaving(true);
+        await guardarOrden(gastoGuardado);
+        setSaving(false);
+    };
+
+    const cerrar = gastoGuardado ? onSuccess : onClose;
+
     const handleSaveExpense = async (e) => {
         e.preventDefault();
         
@@ -189,6 +260,9 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         if (expenseDetails.some(faltaSubcategoria)) {
             return notify.aviso('Los conceptos de Mantenimiento requieren una subcategoría.', 'Falta la subcategoría');
         }
+
+        const falta = conOrden ? faltanteDeOrden(orden, conceptosOrden) : null;
+        if (falta) return notify.aviso(falta, 'Orden de servicio incompleta');
 
         const fechaRevisada = await confirmarFechaFutura([
             { etiqueta: 'Fecha de ticket', fecha: ticketDate },
@@ -209,7 +283,8 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             tipo_cambio: isMX ? exchangeRate : '',
             id_usuario: id
         };
-        const renglones = expenseDetails.map(detail => ({
+        const vaEnOrden = conceptosOrden.map(c => conOrden && destinoDeConcepto(orden, c) !== FUERA_DE_ORDEN);
+        const renglones = expenseDetails.map((detail, i) => ({
             id_tipo_gasto: detail.expenseType,
             id_articulo: detail.itemId,
             descripcion_articulo: detail.itemDescription,
@@ -217,11 +292,19 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             precio_unitario: detail.price,
             id_categoria_mantenimiento: detail.category || null,
             id_subcategoria_mantenimiento: detail.subcategory || null,
+            ...(vaEnOrden[i] ? { omitir_inventario: 1 } : {}),
         }));
 
         try {
-            await capturarGasto({ generales, renglones, facturas: files.facturasPdf, ticket: files.ticketJpg });
-            notify.discreto('Gasto guardado');
+            const { id_gasto: idGasto } = await capturarGasto({
+                generales, renglones, facturas: files.facturasPdf, ticket: files.ticketJpg,
+                omitirInventario: conOrden && vaEnOrden.every(Boolean),
+            });
+            if (conOrden) {
+                await guardarOrden(idGasto);
+                return;
+            }
+            notify.discreto('Gasto guardado', 'success');
             onSuccess();
         } catch (err) {
             notify.error(mensajeDeError(err));
@@ -235,7 +318,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
     return (
         <Dialog
             open={open}
-            onClose={!saving ? onClose : undefined}
+            onClose={(_evento, motivo) => { if (!saving && !(conOrden && motivo === 'backdropClick')) cerrar(); }}
             maxWidth="lg"
             fullWidth
             scroll="paper"
@@ -253,13 +336,27 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                             Nuevo gasto
                         </Typography>
                     </Box>
-                    <IconButton aria-label="Cerrar" onClick={onClose} sx={{ color: COLOR.APAGADO }} disabled={saving}>
+                    <IconButton aria-label="Cerrar" onClick={cerrar} sx={{ color: COLOR.APAGADO }} disabled={saving}>
                         <CloseIcon />
                     </IconButton>
                 </Stack>
             </DialogTitle>
 
             <DialogContent sx={{ bgcolor: COLOR.LIENZO, p: { xs: 2, md: 4 } }}>
+                {gastoGuardado ? (
+                    <Stack spacing={2}>
+                        <Box ref={avisoOrden}>
+                            <Alert severity="warning" sx={{ mb: 2 }}>
+                                El gasto #{gastoGuardado} ya se guardó, pero la orden de servicio no. Corrige y reintenta; el gasto no se duplica.
+                            </Alert>
+                            {errorOrden && <Alert severity="error">{errorOrden}</Alert>}
+                        </Box>
+                        <OrdenDesdeGasto
+                            orden={orden} onCambiar={setOrden} conceptos={conceptosOrden} esMXN={country?.value === 'MX'}
+                            puedeSeguir={puedeSeguirPendiente} disabled={saving}
+                        />
+                    </Stack>
+                ) : (
                 <Grid container spacing={3}>
                     <Grid
                         size={{
@@ -288,7 +385,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                     }}>
                                     <FieldLabel>Fecha de ticket</FieldLabel>
                                     <CampoFecha
-                                        value={ticketDate} onChange={setTicketDate}
+                                        value={ticketDate} onChange={cambiarFechaTicket}
                                     />
                                 </Grid>
                                 <Grid
@@ -461,6 +558,24 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                 )}
                             </Stack>
                         </Paper>
+
+                        {esDeMantenimiento && (
+                            <Paper sx={{ ...CARD_SX, mt: 3 }} elevation={0}>
+                                <Typography variant="body2" fontWeight={600} color={COLOR.TEXTO} sx={{ mb: 1 }}>
+                                    ¿Este gasto lleva orden de servicio?
+                                </Typography>
+                                <Selector valor={registro} onChange={setRegistro} opciones={REGISTROS} deshabilitado={saving} />
+                            </Paper>
+                        )}
+
+                        {conOrden && (
+                            <Box sx={{ mt: 3 }}>
+                                <OrdenDesdeGasto
+                                    orden={orden} onCambiar={setOrden} conceptos={conceptosOrden} esMXN={country?.value === 'MX'}
+                                    puedeSeguir={puedeSeguirPendiente} disabled={saving}
+                                />
+                            </Box>
+                        )}
                     </Grid>
 
                     <Grid
@@ -548,6 +663,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                         </Paper>
                     </Grid>
                 </Grid>
+                )}
 
                 <ModalArchivo
                     isOpen={modalState.isOpen}
@@ -561,17 +677,17 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             </DialogContent>
 
             <DialogActions sx={{ px: { xs: 2, md: 4 }, py: 2.5, bgcolor: COLOR.BLANCO, borderTop: `1px solid ${COLOR.BORDE}`, gap: 1 }}>
-                <Button variant="outlined" onClick={onClose} disabled={saving} sx={GHOST_BTN_SX}>
-                    Cancelar
+                <Button variant="outlined" onClick={cerrar} disabled={saving} sx={GHOST_BTN_SX}>
+                    {gastoGuardado ? 'Cerrar sin orden' : 'Cancelar'}
                 </Button>
                 <Button
                     variant="contained"
-                    onClick={handleSaveExpense}
+                    onClick={gastoGuardado ? reintentarOrden : handleSaveExpense}
                     disabled={saving}
                     startIcon={saving ? <CircularProgress size={18} sx={{ color: COLOR.SOBRE_COLOR }}/> : <SaveIcon/>}
                     sx={DARK_BTN_SX}
                 >
-                    {saving ? 'Guardando…' : 'Guardar gasto'}
+                    {saving ? 'Guardando…' : gastoGuardado ? 'Reintentar orden' : conOrden ? 'Guardar gasto y orden' : 'Guardar gasto'}
                 </Button>
             </DialogActions>
         </Dialog>

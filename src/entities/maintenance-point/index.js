@@ -44,6 +44,8 @@ export {
   actualizarPendiente,
   completarLado,
   crearOrden,
+  obtenerOrdenesDeGastos,
+  useOrdenesDeGastos,
   crearPendiente,
   descartarPendientes,
   resolverPuntos,

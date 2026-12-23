@@ -50,3 +50,14 @@ lanza un error fatal. Comprobado contra producción:
 
 El constructor de órdenes ya pide la subcategoría como obligatoria, así que no volverá a
 mandarla nula. El cambio a `Throwable` es para la próxima vez que algo así pase.
+
+## 2026-12-23 — un renglón puede omitir el inventario
+
+Para los gastos que nacen con orden de servicio (SQL 039). La única línea que cambia es la
+condición que alimenta el inventario en `Alta`:
+
+```php
+if (!$omitirInventario && empty($detalle['omitir_inventario']) && in_array($detalle['id_categoria_mantenimiento'], $categoriasInventario)) {
+```
+
+Retrocompatible: quien no manda `omitir_inventario` en el renglón queda igual que antes.

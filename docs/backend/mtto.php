@@ -9,6 +9,7 @@
 // crearPendiente    · levanta una reparación a mano, sin inspección de por medio
 // completarLado     · cierra el lado de camión o de caja de una inspección
 // crearOrden        · levanta la orden de servicio con un servicio por punto
+// getOrdenesDeGastos · qué órdenes tiene cada gasto, para el Administrador de gastos
 // ligarGasto        · amarra un gasto ya creado con el concepto de la orden (reparación)
 // getOrden          · una orden completa: unidad, servicios, de dónde salió cada uno y sus conceptos
 // eliminarOrden     · borra una orden y regresa sus reparaciones a pendientes
@@ -92,6 +93,16 @@ function personaPublica($fila) {
         'user' => $fila['user'] ?? '',
         'subscribed_at' => $fila['subscribed_at'] ?? null,
     ];
+}
+
+// Si ya se corrió el SQL 039. Sin esa tabla todo lo demás funciona igual que antes.
+function hayTablaGastoOrden($db) {
+    try {
+        $db->query("SELECT 1 FROM mtto_gasto_orden LIMIT 1")->closeCursor();
+        return true;
+    } catch (Throwable $e) {
+        return false;
+    }
 }
 
 function rubrosDeLado($lado) {
@@ -610,8 +621,47 @@ try {
                 break;
             }
 
+            // Cuando la orden nace de un gasto llegan estos dos. La app anterior no los
+            // manda y para ella nada cambia.
+            $id_gasto_origen = $_POST['id_gasto_origen'] ?? '';
+            $id_gasto_origen = filter_var($id_gasto_origen, FILTER_VALIDATE_INT) ? (int)$id_gasto_origen : null;
+            $clave_envio = mb_substr(trim((string)($_POST['clave_envio'] ?? '')), 0, 64);
+            $guardaLiga = $id_gasto_origen !== null && hayTablaGastoOrden($db);
+
+            if ($guardaLiga && $clave_envio !== '') {
+                $stmt = $db->prepare("SELECT id_orden FROM mtto_gasto_orden WHERE clave_envio = ?");
+                $stmt->execute([$clave_envio]);
+                $yaCreada = $stmt->fetchColumn();
+                if ($yaCreada !== false) {
+                    echo json_encode(['status' => 'success', 'id_orden' => (int)$yaCreada, 'conceptos' => [], 'ya_existia' => true]);
+                    break;
+                }
+            }
+
             try {
                 $db->beginTransaction();
+
+                if ($id_gasto_origen !== null) {
+                    $stmt = $db->prepare("SELECT id_gasto FROM gastos WHERE id_gasto = ? AND deleted_at IS NULL");
+                    $stmt->execute([$id_gasto_origen]);
+                    if ($stmt->fetchColumn() === false) {
+                        throw new DomainException("El gasto #{$id_gasto_origen} no existe o ya se eliminó.");
+                    }
+
+                    // Otra persona pudo atender la misma reparación con la pantalla abierta.
+                    $stmt = $db->prepare("SELECT estatus FROM mtto_puntos WHERE id = ? FOR UPDATE");
+                    foreach ($servicios as $servicio) {
+                        $id_punto = $servicio['punto_id'] ?? ($servicio['pendiente_sigue']['id'] ?? null);
+                        if (empty($id_punto)) continue;
+                        $stmt->execute([(int)$id_punto]);
+                        $estatus = $stmt->fetchColumn();
+                        $stmt->closeCursor();
+                        if ($estatus !== 'en_pendientes') {
+                            $nombre = trim($servicio['tipo_reparacion'] ?? '');
+                            throw new DomainException("La reparación «{$nombre}» ya no está en pendientes. Quítala de la orden y vuelve a guardar.");
+                        }
+                    }
+                }
 
                 $stmt = $db->prepare("
                     INSERT INTO ordenes_servicio (fecha_orden, truck_id, caja_id, tipo_cambio)
@@ -655,6 +705,11 @@ try {
                        SET estatus = 'con_orden', id_orden = ?, id_servicio = ?,
                            descripcion = ?, actualizado_por = ?
                      WHERE id = ?
+                ");
+
+                $stmtSigue = $db->prepare("
+                    UPDATE mtto_puntos SET descripcion = ?, actualizado_por = ?
+                     WHERE id = ? AND estatus = 'en_pendientes'
                 ");
 
                 $detallesCreados = [];
@@ -703,6 +758,15 @@ try {
                         }
                     }
 
+                    // Se avanzó pero no quedó: la reparación sigue en pendientes con lo que falta.
+                    $sigue = $servicio['pendiente_sigue'] ?? null;
+                    $falta = is_array($sigue) ? trim($sigue['descripcion'] ?? '') : '';
+                    if ($falta !== '' && !empty($sigue['id'])) {
+                        $stmtSigue->execute([
+                            mb_substr($falta, 0, LARGO_DESCRIPCION), $id_usuario ?: null, (int)$sigue['id'],
+                        ]);
+                    }
+
                     if (!empty($servicio['punto_id'])) {
                         $stmtPuntoExistente->execute([
                             $id_orden, $id_servicio, mb_substr($tipo_reparacion, 0, LARGO_DESCRIPCION),
@@ -727,17 +791,51 @@ try {
                     }
                 }
 
+                if ($guardaLiga) {
+                    $db->prepare("
+                        INSERT INTO mtto_gasto_orden (id_orden, id_gasto, clave_envio, creado_por) VALUES (?, ?, ?, ?)
+                    ")->execute([
+                        $id_orden, $id_gasto_origen, $clave_envio !== '' ? $clave_envio : null, $id_usuario ?: null,
+                    ]);
+                }
+
                 $db->commit();
                 echo json_encode([
                     'status' => 'success',
                     'id_orden' => $id_orden,
                     'conceptos' => $detallesCreados,
                 ]);
+            } catch (DomainException $e) {
+                // Algo que la persona puede corregir: va sin error 500 para que lea el motivo.
+                if ($db->inTransaction()) $db->rollBack();
+                echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
             } catch (Exception $e) {
                 if ($db->inTransaction()) $db->rollBack();
                 http_response_code(500);
                 echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
             }
+            break;
+
+        case 'getOrdenesDeGastos':
+            // Las ligas por orden y, además, las que solo existen por concepto: las órdenes
+            // que crearon su propio gasto y las guardadas antes del SQL 039. Solo lee.
+            if (!hayTablaGastoOrden($db)) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => 'Falta la tabla mtto_gasto_orden (SQL 039).']);
+                break;
+            }
+
+            $stmt = $db->query("
+                SELECT id_gasto, id_orden FROM mtto_gasto_orden
+                 UNION
+                SELECT m.id_gasto, s.id_orden
+                  FROM mtto_concepto_detalle m
+                  JOIN orden_servicio_detalles d ON d.id_detalle = m.id_detalle
+                  JOIN servicios_orden s ON s.id_servicio = d.id_servicio
+                 WHERE m.id_gasto IS NOT NULL AND s.id_orden IS NOT NULL
+              ORDER BY id_gasto, id_orden
+            ");
+            echo json_encode(['status' => 'success', 'ligas' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
             break;
 
         case 'ligarGasto':

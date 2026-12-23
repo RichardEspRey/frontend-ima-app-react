@@ -29,6 +29,7 @@ Pruebas: `punto.test.js`.
 | `mtto.php` | `getSinFallas` | `obtenerInspeccionesSinFallas()` |
 | `mtto.php` | `getSinInspeccion` | `obtenerViajesSinInspeccion()` |
 | `mtto.php` | `actualizarPendiente` | `actualizarPendiente()` |
+| `mtto.php` | `getOrdenesDeGastos` | `obtenerOrdenesDeGastos()` |
 
 ## Reglas de negocio
 

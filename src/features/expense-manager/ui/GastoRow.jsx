@@ -24,6 +24,7 @@ import {
   DeleteSweepOutlined as DeleteSweepOutlinedIcon,
   HourglassTop as HourglassTopIcon,
   History as HistoryIcon,
+  Build as BuildIcon,
   InsertDriveFileOutlined as InsertDriveFileOutlinedIcon,
 } from '../../../shared/ui/iconos';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
@@ -57,9 +58,11 @@ const MICRO_LABEL_SX = {
  * @param {boolean} [props.solicitudPendiente] Si ya se pidió eliminarlo.
  * @param {Function} props.onSolicitar Pide que se elimine.
  * @param {Function} props.onHistorial Abre el historial de cambios.
+ * @param {Array.<number>} [props.ordenes] Las órdenes de servicio del gasto.
+ * @param {Function} [props.onCrearOrden] Levanta su orden; sin él no se ofrece.
  * @returns {object} El componente renderizado.
  */
-const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSolicitar = false, solicitudPendiente = false, onSolicitar, onHistorial }) => {
+const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSolicitar = false, solicitudPendiente = false, onSolicitar, onHistorial, ordenes = [], onCrearOrden }) => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [eliminando, setEliminando] = useState(false);
@@ -82,7 +85,8 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
   const eliminarGasto = async () => {
     const confirmado = await notify.confirmar({
       titulo: `¿Eliminar el gasto #${gasto.id_gasto}?`,
-      mensaje: 'El gasto dejará de aparecer en la lista y se revertirá el stock que haya sumado al inventario.',
+      mensaje: 'El gasto dejará de aparecer en la lista y se revertirá el stock que haya sumado al inventario.'
+        + (ordenes.length > 0 ? ` ${ordenes.length === 1 ? 'La orden' : 'Las órdenes'} ${ordenes.map((id) => `#${id}`).join(', ')} no se ${ordenes.length === 1 ? 'elimina' : 'eliminan'}.` : ''),
       confirmar: 'Eliminar',
     });
 
@@ -91,7 +95,7 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
     setEliminando(true);
     try {
       await borrarGasto({ idGasto: gasto.id_gasto, idUsuario: user?.id });
-      notify.discreto('Gasto eliminado');
+      notify.discreto('Gasto eliminado', 'success');
       onEliminado?.();
     } catch (err) {
       notify.error(mensajeDeError(err));
@@ -116,6 +120,16 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
           {detalles.length > 1 && (
             <Typography variant="caption" color="var(--fg-subtle)">{detalles.length} conceptos</Typography>
           )}
+          {ordenes.map((idOrden) => (
+            <Chip
+              key={idOrden}
+              size="small"
+              clickable
+              label={`Orden #${idOrden}`}
+              onClick={() => navigate(`/editar-orden/${idOrden}`)}
+              sx={{ display: 'flex', width: 'fit-content', mt: 0.5, height: 20, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' }}
+            />
+          ))}
         </TableCell>
 
         <TableCell>
@@ -190,6 +204,14 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
               <EditIcon fontSize="small" />
             </IconButton>
           </Tooltip>
+
+          {onCrearOrden && (
+            <Tooltip title="Crear orden de servicio">
+              <IconButton size="small" onClick={() => onCrearOrden(gasto)} aria-label="Crear orden de servicio">
+                <BuildIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
 
           {onHistorial && (
             <Tooltip title="Historial">

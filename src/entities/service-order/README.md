@@ -32,6 +32,8 @@ Pruebas: `filtrosOrdenes.test.js`, `orden.test.js`.
 - Para editar, la orden sale de `mtto.php · getOrden`, que trae el origen de cada servicio y la categoría y el gasto de cada concepto; `getOrderById` no los trae.
 - Eliminar una orden regresa sus reparaciones a pendientes; el gasto se queda y el inventario de órdenes viejas no se regresa. Por eso `useEliminarOrden` también invalida el flujo de Reparaciones.
 
+- La orden también puede nacer de un gasto de Mantenimiento (`model/desdeGasto.js`). Cada pendiente queda resuelta (`punto_id`) o sigue abierta con lo que falta (`pendiente_sigue`). Los importes van en la moneda del ticket y sin tipo de cambio.
+
 ## Quién lo usa
 
-`features/service-order`, `pages/mantenimientos`
+`features/expense-manager`, `features/service-order`, `pages/mantenimientos`

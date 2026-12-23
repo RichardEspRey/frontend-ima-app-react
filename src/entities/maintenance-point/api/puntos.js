@@ -329,10 +329,21 @@ export function completarLado({ clFinalId, viajeId, lado, usuarioId }) {
  * @param {string} [datos.tipoCambio] Tipo de cambio, si aplica.
  * @param {Array.<object>} datos.servicios Un servicio por punto, con sus gastos.
  * @param {string} [datos.usuarioId] Quién la levantó.
+ * @param {(string|number)} [datos.idGastoOrigen] El gasto del que nace, si ya existe.
+ * @param {string} [datos.claveEnvio] Identifica el intento, para que un reintento no la duplique.
  * @returns {Promise.<object>} La orden creada, con su `id_orden`.
  * @throws {ApiError} Si la API rechaza la operación.
  */
-export function crearOrden({ unidadTipo, unidadId, fecha, tipoCambio, servicios, usuarioId }) {
+export function crearOrden({
+  unidadTipo,
+  unidadId,
+  fecha,
+  tipoCambio,
+  servicios,
+  usuarioId,
+  idGastoOrigen,
+  claveEnvio,
+}) {
   return post(ENDPOINTS.mantenimiento, "crearOrden", {
     unidad_tipo: unidadTipo,
     unidad_id: unidadId,
@@ -340,6 +351,47 @@ export function crearOrden({ unidadTipo, unidadId, fecha, tipoCambio, servicios,
     tipo_cambio: tipoCambio,
     servicios,
     id_usuario: usuarioId,
+    id_gasto_origen: idGastoOrigen,
+    clave_envio: claveEnvio,
+  })
+}
+
+/**
+ * Qué órdenes de servicio tiene cada gasto.
+ *
+ * El servidor que todavía no tiene el SQL 039 rechaza la operación: no es un fallo de
+ * la pantalla, así que se entrega `disponible: false` y lo que depende de esto se esconde.
+ *
+ * @endpoint POST mtto.php · op=getOrdenesDeGastos
+ * @param {object} [opciones] Ajustes de la petición.
+ * @param {AbortSignal} [opciones.signal] Señal de cancelación.
+ * @returns {Promise.<{disponible: boolean, ordenes: Map.<string, Array.<number>>}>} Las órdenes por gasto.
+ */
+export async function obtenerOrdenesDeGastos(opciones = {}) {
+  const ordenes = new Map()
+  try {
+    const cuerpo = await post(ENDPOINTS.mantenimiento, "getOrdenesDeGastos", {}, opciones)
+    if (!Array.isArray(cuerpo?.ligas)) return { disponible: false, ordenes }
+    for (const { id_gasto: idGasto, id_orden: idOrden } of cuerpo.ligas) {
+      const llave = String(idGasto)
+      ordenes.set(llave, [...(ordenes.get(llave) ?? []), Number(idOrden)])
+    }
+    return { disponible: true, ordenes }
+  } catch (error) {
+    if (opciones.signal?.aborted) throw error
+    return { disponible: false, ordenes }
+  }
+}
+
+/**
+ * Las órdenes de cada gasto, cacheadas con el resto del flujo de mantenimiento.
+ *
+ * @returns {object} El resultado de `useQuery`.
+ */
+export function useOrdenesDeGastos() {
+  return useQuery({
+    queryKey: [...LLAVE_MANTENIMIENTO, "ordenes-de-gastos"],
+    queryFn: ({ signal }) => obtenerOrdenesDeGastos({ signal }),
   })
 }
 

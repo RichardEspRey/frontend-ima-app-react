@@ -26,7 +26,8 @@ import {
   useGastosFiltrosStore,
 } from "../../entities/expense"
 import { FiltrosGastos, TablaGastos } from "../../features/expense-manager"
-import { ModalNuevoGasto, SolicitarEliminacionDialog, SolicitudesEliminacion } from "../../features/expense-manager"
+import { useOrdenesDeGastos } from "../../entities/maintenance-point"
+import { CrearOrdenDeGastoDialog, ModalNuevoGasto, SolicitarEliminacionDialog, SolicitudesEliminacion } from "../../features/expense-manager"
 import { PERMISOS, useSesion } from "../../shared/auth"
 import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from "../../entities/audit"
 import { HistorialDialog } from "../../features/historial"
@@ -84,6 +85,8 @@ export default function ExpenseManagerPage() {
   const [pestana, setPestana] = useState(location.state?.pestana === PESTANA_SOLICITUDES ? PESTANA_SOLICITUDES : "gastos")
   const [gastoASolicitar, setGastoASolicitar] = useState(null)
   const [historialGasto, setHistorialGasto] = useState(null)
+  const [gastoParaOrden, setGastoParaOrden] = useState(null)
+  const { data: ligas } = useOrdenesDeGastos()
   const veHistorial = useAuthStore((estado) => estado.userPermissions)?.[PERMISO_HISTORIAL] === true
   const { data: idsConSolicitud = new Set(), refetch: refrescarSolicitudes } = useIdsConSolicitud()
 
@@ -310,6 +313,8 @@ export default function ExpenseManagerPage() {
         idsConSolicitud={idsConSolicitud}
         onSolicitar={setGastoASolicitar}
         onHistorial={veHistorial ? setHistorialGasto : undefined}
+        ordenesPorGasto={ligas?.ordenes}
+        onCrearOrden={ligas?.disponible ? setGastoParaOrden : undefined}
       />
 
         </>
@@ -324,8 +329,17 @@ export default function ExpenseManagerPage() {
         onClose={() => setHistorialGasto(null)}
       />
 
+      {gastoParaOrden && (
+        <CrearOrdenDeGastoDialog
+          gasto={gastoParaOrden}
+          ordenes={ligas?.ordenes.get(String(gastoParaOrden.id_gasto))}
+          onClose={() => setGastoParaOrden(null)}
+        />
+      )}
+
       <ModalNuevoGasto
         open={modalAbierto}
+        puedeSeguirPendiente={ligas?.disponible === true}
         onClose={() => setModalAbierto(false)}
         onSuccess={() => {
           setModalAbierto(false)

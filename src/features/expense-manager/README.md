@@ -27,6 +27,14 @@ Expense Manager: la tabla de gastos generales con sus filtros, su orden y el alt
 
 `pages/gastos`
 
+## Orden de servicio desde el gasto (2026-12-23)
+
+Solo para gastos con conceptos de Mantenimiento. Al capturar se elige «Gasto normal» o «Con
+orden de servicio» (`OrdenDesdeGasto`); uno ya capturado la levanta con la llave de su fila
+(`CrearOrdenDeGastoDialog`). El gasto se guarda primero y la orden después. Sin el SQL 039 y
+el `mtto.php` nuevo se puede capturar con orden, pero no hay etiquetas, ni llave, ni «Sigue
+pendiente» (`useOrdenesDeGastos` entrega `disponible: false`).
+
 ## Solicitudes de eliminación (2026-12-18)
 
 Quien no tiene `gastos_eliminar` (ni es Admin) ve en cada fila el botón ámbar para pedir que

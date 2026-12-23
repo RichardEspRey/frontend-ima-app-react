@@ -22,6 +22,24 @@ export {
 } from "./model/orden"
 
 export {
+  REGISTRO,
+  DESTINO_PENDIENTE,
+  FUERA_DE_ORDEN,
+  LARGO_REPARACION,
+  LARGO_PENDIENTE,
+  reparacionNueva,
+  reparacionDesdePendiente,
+  ordenVacia,
+  destinoDeConcepto,
+  totalDeOrden,
+  pendientesDeUnidad,
+  faltanteDeOrden,
+  serviciosDeOrden,
+  conceptosDeGasto,
+  esGastoDeMantenimiento,
+} from "./model/desdeGasto"
+
+export {
   LLAVE_ORDENES,
   obtenerOrdenes,
   obtenerOrden,

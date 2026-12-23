@@ -11,6 +11,7 @@ import {
   Typography,
 } from "../../../shared/ui/piezas"
 
+import { esGastoDeMantenimiento } from "../../../entities/service-order"
 import GastoRow from "./GastoRow"
 import {
   HEADER_CELL_SX,
@@ -97,6 +98,8 @@ function CeldaOrdenable({ campo, etiqueta, orden, onOrdenar, align = "left" }) {
  * @param {Set.<string>} [props.idsConSolicitud] Gastos con solicitud de eliminación pendiente.
  * @param {Function} [props.onSolicitar] Abre la solicitud de eliminación de un gasto.
  * @param {Function} [props.onHistorial] Abre el historial de un gasto; sin él no se ofrece.
+ * @param {Map.<string, Array.<number>>} [props.ordenesPorGasto] Las órdenes de servicio de cada gasto.
+ * @param {Function} [props.onCrearOrden] Levanta la orden de un gasto de Mantenimiento.
  * @returns {object} La tabla renderizada.
  */
 export function TablaGastos({
@@ -113,6 +116,8 @@ export function TablaGastos({
   idsConSolicitud,
   onSolicitar,
   onHistorial,
+  ordenesPorGasto,
+  onCrearOrden,
 }) {
   const columnas = COLUMNAS.length + 2
 
@@ -165,6 +170,8 @@ export function TablaGastos({
                   solicitudPendiente={idsConSolicitud?.has(String(gasto.id_gasto)) ?? false}
                   onSolicitar={onSolicitar}
                   onHistorial={onHistorial}
+                  ordenes={ordenesPorGasto?.get(String(gasto.id_gasto))}
+                  onCrearOrden={esGastoDeMantenimiento(gasto) ? onCrearOrden : undefined}
                 />
               ))
             )}
