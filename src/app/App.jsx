@@ -1,15 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import AppRouter from './navigation/AppRouter';
+import { ejecutarActualizacion, useActualizacion } from '../shared/lib/actualizacion';
 import notiSound from '../assets/sounds/Update2.mp3';
 import { QueryProvider } from './providers/QueryProvider';
 import { ThemeProvider } from './providers/ThemeProvider';
 import { instalarErroresGlobales } from './erroresGlobales';
 import { notify } from '../shared/ui';
-import { UpdateContext } from './layout/UpdateContext';
 import { SessionProvider } from './providers/SessionProvider';
 import { useAuthStore } from '../entities/session';
-
-const DURACION_AVISO_VERSION_MS = 60_000;
 
 /**
  * La aplicación: proveedores, avisos de versión nueva y rutas.
@@ -17,8 +15,10 @@ const DURACION_AVISO_VERSION_MS = 60_000;
  * @returns {object} El componente renderizado.
  */
 const App = () => {
-  const [updateDisponible, setUpdateDisponible] = useState(false);
+  const { fase, version } = useActualizacion();
+  const numero = /^\d/.test(version ?? '') ? ` ${version}` : '';
   const versionAvisada = useRef(null);
+  const quitarAviso = useRef(null);
   const usuarioId = useAuthStore((estado) => estado.user?.id);
 
   useEffect(() => { window.electron?.zoomDeUsuario?.(usuarioId ?? null); }, [usuarioId]);
@@ -26,29 +26,23 @@ const App = () => {
   useEffect(() => instalarErroresGlobales(), []);
 
   useEffect(() => {
-    if (!window?.electron?.onUpdateAvailable) return undefined;
+    if (fase !== 'disponible' || versionAvisada.current === version) return;
+    versionAvisada.current = version;
 
-    const baja = window.electron.onUpdateAvailable((datos) => {
-        const version = datos?.version || 'nueva';
-        setUpdateDisponible(true);
-        if (versionAvisada.current === version) return;
-        versionAvisada.current = version;
+    quitarAviso.current = notify.conAccion(
+      `Nueva versión${numero} disponible. Haz clic aquí para actualizar.`,
+      () => ejecutarActualizacion('descargar'),
+    );
 
-        notify.discreto(
-          `Nueva versión${datos?.version ? ` ${datos.version}` : ''} disponible. Usa el botón verde «Actualizar» de la barra lateral.`,
-          'info',
-          DURACION_AVISO_VERSION_MS,
-        );
+    const sonido = new Audio(notiSound);
+    sonido.play().catch(() => {});
+  }, [fase, version, numero]);
 
-        const sonido = new Audio(notiSound);
-        sonido.play().catch(() => {});
-    });
-
-    return typeof baja === 'function' ? baja : undefined;
-  }, []);
+  useEffect(() => {
+    if (fase === 'descargando') quitarAviso.current?.();
+  }, [fase]);
 
   return (
-    <UpdateContext.Provider value={{ updateDisponible }}>
       <ThemeProvider>
       <QueryProvider>
         <SessionProvider>
@@ -56,7 +50,6 @@ const App = () => {
         </SessionProvider>
       </QueryProvider>
       </ThemeProvider>
-    </UpdateContext.Provider>
   );
 };
 

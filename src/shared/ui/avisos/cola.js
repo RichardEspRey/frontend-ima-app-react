@@ -113,6 +113,20 @@ export function anunciar(aviso, duracion = DURACION_FLOTANTE_MS) {
 }
 
 /**
+ * Encola un aviso flotante que no se va solo.
+ *
+ * @param {object} aviso El aviso a mostrar.
+ * @returns {Function} La que lo retira.
+ */
+export function fijar(aviso) {
+  const id = siguienteId++
+  usarCola.setState((estado) => ({
+    flotantes: [...estado.flotantes, { ...aviso, id, resolver: () => {} }],
+  }))
+  return () => retirar(id)
+}
+
+/**
  * Cuántos avisos flotantes se ven a la vez.
  *
  * @readonly
@@ -123,8 +137,8 @@ export const MAXIMO_FLOTANTES = 3
 /**
  * Elige qué avisos flotantes se pintan cuando llegan muchos juntos.
  *
- * Sin tope, una tanda de notificaciones tapaba media pantalla. Los fallos van
- * primero, porque los demás se pueden volver a leer en la campana; del resto se
+ * Sin tope, una tanda de notificaciones tapaba media pantalla. Los fallos y los
+ * que esperan un clic van primero, porque los demás se pueden volver a leer en la campana; del resto se
  * ven los más recientes.
  *
  * @param {Array.<object>} flotantes Todos los que siguen vigentes.
@@ -132,9 +146,9 @@ export const MAXIMO_FLOTANTES = 3
  */
 export function elegirFlotantes(flotantes) {
   if (flotantes.length <= MAXIMO_FLOTANTES) return { visibles: flotantes, ocultos: 0 }
-  const esFallo = (aviso) => aviso.icono === "error" || aviso.icono === "warning"
+  const urgente = (aviso) => aviso.icono === "error" || aviso.icono === "warning" || Boolean(aviso.alHacerClic)
   const elegidos = new Set(
-    [...flotantes.filter((a) => !esFallo(a)), ...flotantes.filter(esFallo)].slice(-MAXIMO_FLOTANTES),
+    [...flotantes.filter((a) => !urgente(a)), ...flotantes.filter(urgente)].slice(-MAXIMO_FLOTANTES),
   )
   return {
     visibles: flotantes.filter((aviso) => elegidos.has(aviso)),

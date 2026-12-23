@@ -24,6 +24,7 @@ import { version } from "../../../package.json"
 import { antiguedad, fechaLarga, iniciales, nombreDeRol, useMiPerfil } from "../../entities/user"
 import { DialogoNovedades } from "../../features/novedades"
 import { API_BASE } from "../../shared/config/env"
+import { botonDeActualizacion, ejecutarActualizacion, puedeActualizar, useActualizacion } from "../../shared/lib/actualizacion"
 import { TAMANOS, puedeCambiarZoom, useZoomApp } from "../../shared/lib/useZoomApp"
 import {
   CARD_SX, CHIP_INFO_SX, CHIP_SX, COLOR, DARK_BTN_SX, GHOST_BTN_SX, CHIP_NEUTRO_SX, PAGE_SHELL_SX, SECTION_LABEL_SX, TINTE,
@@ -208,8 +209,9 @@ const Tamano = () => {
 
 const Aplicacion = () => {
   const [verNovedades, setVerNovedades] = useState(false)
-  const puedeBuscar = typeof window.electron?.checkForUpdates === "function"
-  const [buscando, setBuscando] = useState(false)
+  const actualizacion = useActualizacion()
+  const boton = botonDeActualizacion(actualizacion)
+  const destacar = boton.accion === 'descargar' || boton.accion === 'instalar'
 
   return (
     <Tarjeta
@@ -226,23 +228,19 @@ const Aplicacion = () => {
         <Button variant="outlined" size="small" onClick={() => setVerNovedades(true)} sx={BOTON_SECUNDARIO_SX}>
           Ver novedades
         </Button>
-        {puedeBuscar && (
+        {puedeActualizar() && (
           <Button
-            variant="outlined"
+            variant={destacar ? 'contained' : 'outlined'}
             size="small"
-            onClick={() => {
-              window.electron.checkForUpdates()
-              setBuscando(true)
-            }}
-            sx={BOTON_SECUNDARIO_SX}
+            disabled={!boton.accion}
+            onClick={() => ejecutarActualizacion(boton.accion)}
+            sx={destacar ? { ...DARK_BTN_SX, py: 0.6, px: 1.75 } : BOTON_SECUNDARIO_SX}
           >
-            Buscar actualizaciones
+            {boton.texto}
           </Button>
         )}
-        {buscando && (
-          <Typography variant="caption" color={COLOR.APAGADO}>Buscando actualizaciones…</Typography>
-        )}
       </Stack>
+      {boton.nota && <Typography variant="caption" color={COLOR.APAGADO} role="status">{boton.nota}</Typography>}
       <DialogoNovedades open={verNovedades} onClose={() => setVerNovedades(false)} />
     </Tarjeta>
   )

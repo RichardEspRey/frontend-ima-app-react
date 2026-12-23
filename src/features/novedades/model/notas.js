@@ -15,6 +15,7 @@ export const NOVEDADES = [
       { titulo: 'Buscar una pantalla', texto: 'Con Ctrl + K, o con la lupa de arriba, escribes el nombre de una pantalla y la abres.' },
       { titulo: 'Avisos de conexión', texto: 'Si algo no se pudo cargar, la pantalla lo dice y te deja reintentar.' },
       { titulo: 'Tamaño de la app', texto: 'En Mi perfil eliges qué tan grande se ve todo. Un tamaño menor muestra más información a la vez. Se guarda para ti en cada computadora.' },
+      { titulo: 'Actualizar la app', texto: 'Mi perfil te dice si ya tienes la última versión y te deja descargar e instalar la nueva desde ahí.' },
       { titulo: 'Mi perfil', texto: 'Tus datos y la versión de la app. Se abre desde tu nombre, arriba a la derecha.' },
       { titulo: 'Avisos e indicadores en Inicio', texto: 'Los avisos se agrupan por tema y cada sección muestra cuántos tienes sin leer. Los indicadores muestran los últimos meses.' },
       { titulo: 'Campana', texto: 'Marca todo como leído o limpia lo que ya leíste. Lo leído se respeta aunque entres desde otra computadora.' },

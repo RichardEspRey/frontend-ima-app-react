@@ -280,3 +280,17 @@ describe("la cola", () => {
     expect(await screen.findByText("segundo")).toBeInTheDocument()
   })
 })
+
+describe("notify · el aviso con clic", () => {
+  it("se queda en pantalla, y al pulsarlo hace lo suyo y se retira", async () => {
+    montar()
+    const accion = vi.fn()
+    lanzar(() => notify.conAccion("Nueva versión disponible", accion))
+    await new Promise((listo) => setTimeout(listo, 50))
+
+    await userEvent.click(screen.getByRole("button", { name: "Nueva versión disponible" }))
+
+    expect(accion).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.queryByText("Nueva versión disponible")).not.toBeInTheDocument())
+  })
+})

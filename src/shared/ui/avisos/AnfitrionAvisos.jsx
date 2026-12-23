@@ -258,7 +258,16 @@ export function AnfitrionAvisos() {
               onClose={() => retirar(aviso.id)}
               sx={{ width: "100%", borderRadius: `${RADIO.NORMAL}px`, boxShadow: SOMBRA.MENU, alignItems: "center" }}
             >
-              {aviso.mensaje}
+              {aviso.alHacerClic ? (
+                <Box
+                  component="button"
+                  type="button"
+                  onClick={() => { aviso.alHacerClic(); retirar(aviso.id) }}
+                  sx={{ p: 0, border: 0, bgcolor: "transparent", color: "inherit", font: "inherit", textAlign: "left", cursor: "pointer", "&:hover": { textDecoration: "underline" } }}
+                >
+                  {aviso.mensaje}
+                </Box>
+              ) : aviso.mensaje}
             </Alert>
           ))}
         </Box>

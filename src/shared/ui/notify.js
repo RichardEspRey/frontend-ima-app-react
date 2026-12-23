@@ -1,4 +1,4 @@
-import { abrirCargando, anunciar, cerrarAbierto, pedir } from "./avisos/cola"
+import { abrirCargando, anunciar, cerrarAbierto, fijar, pedir } from "./avisos/cola"
 
 const ACEPTAR = [{ texto: "Aceptar", valor: undefined, principal: true }]
 
@@ -140,6 +140,17 @@ export const notify = {
   discreto(problema, icono = "error", duracion) {
     const mensaje = problema instanceof Error ? problema.message : problema
     return anunciar({ icono, mensaje }, duracion)
+  },
+
+  /**
+   * Avisa de algo sobre lo que se puede hacer clic, y se queda hasta que se atiende o se cierra.
+   *
+   * @param {string} mensaje Qué pasó y qué hace el clic.
+   * @param {Function} alHacerClic Lo que hace al pulsarlo; el aviso se retira.
+   * @returns {Function} La que lo quita, por si ya no hace falta.
+   */
+  conAccion(mensaje, alHacerClic) {
+    return fijar({ icono: "info", mensaje, alHacerClic })
   },
 
   /**

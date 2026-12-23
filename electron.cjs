@@ -199,30 +199,48 @@ const INTERVALO_BUSQUEDA_MS = 15 * 60 * 1000;
 let versionDisponible = null;
 let descargando = false;
 let descargada = false;
+let faseActualizacion = "reposo";
+let porcentajeDescarga = 0;
 
 /**
- * Le avisa a la ventana que hay una version nueva, si ya se encontro una.
+ * En qué va la actualización, para que el aviso, el menú y Mi perfil digan lo mismo.
  *
- * Se llama al encontrarla y otra vez al terminar de cargar la ventana: el aviso
- * es un mensaje de un solo disparo y se perdia si llegaba antes de que React
- * registrara su escucha.
+ * @returns {{fase: string, version: (string|null), porcentaje: number}} El estado.
+ */
+const estadoActualizacion = () => ({
+  fase: faseActualizacion,
+  version: versionDisponible,
+  porcentaje: porcentajeDescarga,
+});
+
+/**
+ * Cambia la fase de la actualización y se lo manda a la ventana.
  *
+ * @param {string} fase `reposo`, `buscando`, `al-dia`, `sin-respuesta`, `disponible`, `descargando` o `lista`.
  * @returns {void}
  */
-function avisarActualizacion() {
-  if (win && !win.isDestroyed() && versionDisponible) {
-    win.webContents.send("update_available", { version: versionDisponible });
-  }
+function cambiarFase(fase) {
+  faseActualizacion = fase;
+  if (win && !win.isDestroyed()) win.webContents.send("update_state", estadoActualizacion());
 }
 
 /**
  * Busca una version nueva, salvo en desarrollo o si ya se esta bajando una.
  *
+ * Con una version ya encontrada no pasa por `buscando`: el boton de actualizar
+ * desapareceria un momento en cada busqueda periodica.
+ *
  * @returns {void}
  */
 function buscarActualizacion() {
   if (process.env.IS_DEV || descargando || descargada) return;
-  autoUpdater.checkForUpdates().catch(() => {});
+  if (!versionDisponible) cambiarFase("buscando");
+  autoUpdater
+    .checkForUpdates()
+    .then((resultado) => {
+      if (!resultado && faseActualizacion === "buscando") cambiarFase("reposo");
+    })
+    .catch(() => {});
 }
 
 // Protocolos que se pueden abrir en el navegador del sistema. Lista blanca a
@@ -298,7 +316,6 @@ function createWindow() {
   win.webContents.on("did-finish-load", () => {
     win.webContents.setZoomFactor(zoomPercent / 100);
     win.webContents.setVisualZoomLevelLimits(1, 1); // bloquea pinch-zoom del trackpad
-    avisarActualizacion();
   });
 
   win.webContents.on("did-navigate-in-page", () => {
@@ -325,16 +342,26 @@ function createWindow() {
 autoUpdater.autoDownload = false; // No descarga automáticamente
 autoUpdater.autoInstallOnAppQuit = true; // Instala al cerrar
 
-//  1) Enviar evento a React cuando hay nueva versión
+//  1) Avisar a React si hay nueva versión o si ya está al día
 autoUpdater.on("update-available", (info) => {
   versionDisponible = info?.version || versionDisponible || "nueva";
-  avisarActualizacion();
+  if (!descargando && !descargada) cambiarFase("disponible");
 });
+
+autoUpdater.on("update-not-available", () => {
+  if (descargando || descargada) return;
+  versionDisponible = null;
+  cambiarFase("al-dia");
+});
+
+ipcMain.handle("update-state", () => estadoActualizacion());
 
 //  2) Descargar cuando React lo solicite
 ipcMain.on("download-update", () => {
-  if (descargando || descargada) return;
+  if (descargando || descargada || !versionDisponible) return;
   descargando = true;
+  porcentajeDescarga = 0;
+  cambiarFase("descargando");
   autoUpdater.downloadUpdate().catch(() => {});
 });
 
@@ -342,6 +369,7 @@ ipcMain.on("download-update", () => {
 autoUpdater.on("update-downloaded", () => {
   descargando = false;
   descargada = true;
+  cambiarFase("lista");
   dialog
     .showMessageBox(win, {
       title: "Actualización lista para instalar",
@@ -355,9 +383,16 @@ autoUpdater.on("update-downloaded", () => {
       }
     });
 });
+
+ipcMain.on("install-update", () => {
+  if (descargada) autoUpdater.quitAndInstall(false, true);
+});
+
 //Estado de descarga
 autoUpdater.on("download-progress", (progress) => {
-  if (win && !win.isDestroyed()) win.webContents.send("update_progress", progress.percent);
+  if (!descargando) return;
+  porcentajeDescarga = progress.percent;
+  cambiarFase("descargando");
 });
 
 //  4) Mostrar errores si algo falla
@@ -365,14 +400,15 @@ autoUpdater.on("error", (error) => {
   // Buscar falla cada vez que no hay red; con la busqueda periodica eso abriria
   // un cuadro de error cada 15 minutos. El cuadro queda para cuando falla una
   // descarga que la persona pidio.
-  if (!descargando) {
-    console.error("[actualizacion]", error);
-    return;
-  }
+  console.error("[actualizacion]", error);
+  if (descargada) return;
+  const fallaDescarga = descargando;
   descargando = false;
+  cambiarFase(versionDisponible ? "disponible" : "sin-respuesta");
+  if (!fallaDescarga) return;
   dialog.showErrorBox(
-    "Error al actualizar",
-    error == null ? "Error desconocido" : (error.stack || error).toString(),
+    "No se pudo descargar la actualización",
+    `Revisa tu conexión e inténtalo de nuevo.\n\n${error?.message ?? "Error desconocido"}`,
   );
 });
 
