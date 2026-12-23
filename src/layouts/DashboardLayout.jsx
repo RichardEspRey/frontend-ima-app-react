@@ -5,6 +5,7 @@ import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import AvisoSinConexion from '../components/AvisoSinConexion';
 import ErrorBoundary from '../components/ErrorBoundary';
+import { AvisoNovedades } from '../components/DialogoNovedades';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../store/useAuthStore';
@@ -100,6 +101,7 @@ const DashboardLayout = () => {
   return (
     <div className="flex h-screen overflow-hidden bg-bg">
       <Sidebar />
+      {user?.id && <AvisoNovedades key={user.id} usuarioId={user.id} />}
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
         <AvisoSinConexion />

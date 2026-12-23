@@ -15,27 +15,52 @@ const ZOOM_MAX = 300;
 const ZOOM_PRESETS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200];
 const zoomFile = () => path.join(app.getPath("userData"), "zoom.json");
 
-function leerZoom() {
-  try {
-    const { percent } = JSON.parse(fs.readFileSync(zoomFile(), "utf8"));
-    if (percent >= ZOOM_MIN && percent <= ZOOM_MAX) return percent;
-  } catch {
-    // sin archivo o inválido: 100%
-  }
-  return 100;
-}
+const zoomValido = (percent) => Number.isFinite(percent) && percent >= ZOOM_MIN && percent <= ZOOM_MAX;
 
+let zooms = { percent: 100, usuarios: {}, ultimo: null };
+let usuarioZoom = null;
 let zoomPercent = 100;
 
-function aplicarZoom(percent) {
-  zoomPercent = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, percent)));
-  if (win && !win.isDestroyed()) win.webContents.setZoomFactor(zoomPercent / 100);
+function leerZooms() {
   try {
-    fs.writeFileSync(zoomFile(), JSON.stringify({ percent: zoomPercent }));
+    const guardado = JSON.parse(fs.readFileSync(zoomFile(), "utf8"));
+    return {
+      percent: zoomValido(guardado.percent) ? guardado.percent : 100,
+      usuarios: Object.fromEntries(
+        Object.entries(guardado.usuarios ?? {}).filter(([, percent]) => zoomValido(percent)),
+      ),
+      ultimo: guardado.ultimo ?? null,
+    };
+  } catch {
+    return { percent: 100, usuarios: {}, ultimo: null };
+  }
+}
+
+function guardarZooms() {
+  try {
+    fs.writeFileSync(zoomFile(), JSON.stringify(zooms));
   } catch (err) {
     console.error("[zoom]", err);
   }
-  construirMenu(); // refresca la opción marcada y el % actual
+}
+
+const zoomDe = (usuario) => zooms.usuarios[usuario] ?? zooms.percent;
+
+function mostrarZoom(percent) {
+  zoomPercent = percent;
+  if (win && !win.isDestroyed()) {
+    win.webContents.setZoomFactor(zoomPercent / 100);
+    win.webContents.send("zoom_changed", zoomPercent);
+  }
+  construirMenu();
+}
+
+function aplicarZoom(percent) {
+  const elegido = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, percent)));
+  if (usuarioZoom) zooms.usuarios[usuarioZoom] = elegido;
+  else zooms.percent = elegido;
+  guardarZooms();
+  mostrarZoom(elegido);
 }
 
 // Ventana pequeña para escribir un % (Electron no tiene un prompt nativo)
@@ -85,6 +110,17 @@ function pedirZoomPersonalizado() {
 
 ipcMain.on("zoom-personalizado", (_e, percent) => {
   if (Number.isFinite(percent) && percent > 0) aplicarZoom(percent);
+});
+
+ipcMain.handle("zoom-actual", () => zoomPercent);
+
+ipcMain.on("zoom-usuario", (_e, id) => {
+  const usuario = id == null ? null : String(id);
+  if (usuario === usuarioZoom) return;
+  usuarioZoom = usuario;
+  zooms.ultimo = usuario;
+  guardarZooms();
+  if (zoomDe(usuario) !== zoomPercent) mostrarZoom(zoomDe(usuario));
 });
 
 function construirMenu() {
@@ -160,6 +196,10 @@ function createWindow() {
     win.webContents.setZoomFactor(zoomPercent / 100);
     win.webContents.setVisualZoomLevelLimits(1, 1); // bloquea pinch-zoom del trackpad
     avisarActualizacion();
+  });
+
+  win.webContents.on("did-navigate-in-page", () => {
+    win.webContents.setZoomFactor(zoomPercent / 100);
   });
 
   // Si algo cambia el zoom por fuera del menú (Ctrl+rueda, atajos, etc.),
@@ -239,7 +279,8 @@ ipcMain.on("check-for-updates", () => {
 // CICLO DE VIDA DE LA APP
 // -------------------------------
 app.whenReady().then(() => {
-  zoomPercent = leerZoom();
+  zooms = leerZooms();
+  zoomPercent = zoomDe(zooms.ultimo);
   construirMenu();
   createWindow();
 

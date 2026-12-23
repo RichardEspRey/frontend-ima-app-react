@@ -5,15 +5,17 @@ import {
 import {
   BadgeOutlined as BadgeOutlinedIcon, VisibilityOutlined as VisibilityOutlinedIcon,
   VisibilityOffOutlined as VisibilityOffOutlinedIcon, ContentCopy as ContentCopyIcon, Logout as LogoutIcon,
-  ComputerOutlined as ComputerOutlinedIcon,
+  ComputerOutlined as ComputerOutlinedIcon, AspectRatio as AspectRatioIcon,
 } from '../components/ui/iconos';
 import { toast } from 'react-toastify';
 import { version } from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
 import { antiguedad, fechaLarga, iniciales, nombreDeRol } from '../utils/perfil';
 import { obtenerMiPerfil } from '../services/usuarios';
+import { TAMANOS, puedeCambiarZoom, useZoomApp } from '../utils/useZoomApp';
+import { DialogoNovedades } from '../components/DialogoNovedades';
 import {
-  CARD_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX,
+  CARD_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, DARK_BTN_SX, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX,
 } from '../styles/estilosTabla';
 
 const ICONO_SX = {
@@ -164,7 +166,45 @@ const DatosCuenta = ({ user, rol }) => {
   );
 };
 
+const Tamano = () => {
+  const [zoom, cambiarZoom] = useZoomApp();
+  const opciones = zoom === null || TAMANOS.includes(zoom) ? TAMANOS : [...TAMANOS, zoom].sort((a, b) => a - b);
+
+  return (
+    <Tarjeta
+      icono={<AspectRatioIcon fontSize="small" />}
+      tinte="var(--blue-50)"
+      color="var(--blue-700)"
+      titulo="Tamaño de la app"
+      subtitulo="Un tamaño menor muestra más información a la vez"
+    >
+      {puedeCambiarZoom() ? (
+        <>
+          <Box role="group" aria-label="Tamaño de la app" sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 1 }}>
+            {opciones.map((tamano) => (
+              <Button
+                key={tamano}
+                size="small"
+                variant={tamano === zoom ? 'contained' : 'outlined'}
+                aria-pressed={tamano === zoom}
+                onClick={() => cambiarZoom(tamano)}
+                sx={tamano === zoom ? { ...DARK_BTN_SX, py: 0.6, px: 0.5, minWidth: 0 } : { ...GHOST_BTN_SX, py: 0.6, px: 0.5, minWidth: 0 }}
+              >
+                {tamano}%
+              </Button>
+            ))}
+          </Box>
+          <Typography variant="caption" color="var(--fg-subtle)">Se guarda para tu usuario en esta computadora.</Typography>
+        </>
+      ) : (
+        <Typography variant="body2" color="var(--fg-subtle)">Se elige en la app instalada. En el navegador usa Ctrl y + o −.</Typography>
+      )}
+    </Tarjeta>
+  );
+};
+
 const Aplicacion = () => {
+  const [verNovedades, setVerNovedades] = useState(false);
   const puedeBuscar = typeof window !== 'undefined' && typeof window.electron?.checkForUpdates === 'function';
 
   return (
@@ -178,8 +218,11 @@ const Aplicacion = () => {
         <Dato etiqueta="Versión" valor={version} />
         <Dato etiqueta="Servidor" valor={servidor()} />
       </Stack>
-      {puedeBuscar && (
-        <Box>
+      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+        <Button variant="outlined" size="small" onClick={() => setVerNovedades(true)} sx={{ ...GHOST_BTN_SX, py: 0.6, px: 1.75 }}>
+          Ver novedades
+        </Button>
+        {puedeBuscar && (
           <Button
             variant="outlined"
             size="small"
@@ -191,8 +234,9 @@ const Aplicacion = () => {
           >
             Buscar actualizaciones
           </Button>
-        </Box>
-      )}
+        )}
+      </Stack>
+      <DialogoNovedades open={verNovedades} onClose={() => setVerNovedades(false)} />
     </Tarjeta>
   );
 };
@@ -241,7 +285,10 @@ const Perfil = () => {
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 2fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <DatosCuenta user={user} rol={rol} />
-        <Aplicacion />
+        <Stack spacing={3}>
+          <Tamano />
+          <Aplicacion />
+        </Stack>
       </Box>
     </Box>
   );
