@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import AvisoSinConexion from '../components/AvisoSinConexion';
+import ViajesEnEspera from '../components/ViajesEnEspera';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { AvisoNovedades } from '../components/DialogoNovedades';
 import { Outlet, useLocation } from 'react-router-dom';
@@ -105,6 +106,7 @@ const DashboardLayout = () => {
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
         <AvisoSinConexion />
+        {user?.id && <ViajesEnEspera key={user.id} usuarioId={user.id} />}
         <Box
           component="main"
           key={pathname}

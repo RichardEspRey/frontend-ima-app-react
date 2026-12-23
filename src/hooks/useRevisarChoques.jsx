@@ -1,8 +1,6 @@
 import { useCallback, useState } from 'react';
 import { DialogoChoques } from '../components/DialogoChoques';
-import { obtenerViaje } from '../services/viajes';
-import { etapasPorEliminar, fusionarViaje } from '../utils/choquesViaje';
-import { viajeAFormulario } from '../utils/viajeFormulario';
+import { juntarConServidor } from '../services/viajesEnEspera';
 
 export const useRevisarChoques = () => {
   const [pregunta, setPregunta] = useState(null);
@@ -13,24 +11,11 @@ export const useRevisarChoques = () => {
     setPregunta(null);
   };
 
-  const revisar = useCallback(async ({ tripId, base, datos, etapas, nombrar, estadoImpide }) => {
+  const revisar = useCallback(async ({ tripId, base, datos, etapas, nombrar, op }) => {
     let elecciones = {};
     for (;;) {
-      const actual = await obtenerViaje(tripId, { reciente: true });
-      if (estadoImpide(actual.trip.status, base.trip.status)) {
-        throw new Error(`El viaje cambió a ${actual.trip.status} mientras lo editabas y no se guardaron tus cambios. Ábrelo de nuevo para ver cómo quedó.`);
-      }
-      const opciones = { conTransnacional: 'is_transnational' in datos };
-      const fusion = fusionarViaje({
-        base: viajeAFormulario(base, opciones),
-        mio: { datos, etapas },
-        suyo: viajeAFormulario(actual, opciones),
-        elecciones,
-        nombrar,
-      });
-      if (fusion.choques.length === 0) {
-        return { ...fusion, eliminadas: etapasPorEliminar(actual.etapas, fusion.etapas) };
-      }
+      const fusion = await juntarConServidor({ op, tripId, base, datos, etapas, elecciones, nombrar });
+      if (fusion.choques.length === 0) return fusion;
       const respuesta = await preguntar(fusion.choques);
       if (!respuesta) return null;
       elecciones = { ...elecciones, ...respuesta };

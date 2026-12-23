@@ -13,9 +13,9 @@ const AvisoSinConexion = () => {
   if (!caida && copiaDesde === null) return null;
 
   const momento = copiaDesde === null ? '' : momentoDeCopia(copiaDesde).replace(/\.$/, '');
-  let mensaje = 'Sin conexión con el servidor. Los datos en pantalla pueden no estar al día y los cambios no se guardarán.';
+  let mensaje = 'Sin conexión con el servidor. Los datos en pantalla pueden no estar al día. Las ediciones de viajes quedan en espera; lo demás no se guardará.';
   if (volvio) mensaje = `Ya hay conexión. Esta pantalla muestra información guardada ${momento}. Si estabas capturando algo, guárdalo antes de actualizar.`;
-  else if (momento) mensaje = `Sin conexión. Estás viendo información guardada ${momento}. Los cambios no se guardarán hasta que vuelva la conexión.`;
+  else if (momento) mensaje = `Sin conexión. Estás viendo información guardada ${momento}. Las ediciones de viajes quedan en espera; lo demás no se guardará hasta que vuelva la conexión.`;
 
   return (
     <div role="status" className="flex items-center justify-between gap-4 border-b border-(--amber-200) bg-(--amber-50) px-4 py-2 text-sm text-(--amber-900) lg:px-7">
