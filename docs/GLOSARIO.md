@@ -70,6 +70,7 @@
 | **Reparación en ruta** | Una avería atendida durante el viaje (road service). `fecha_suceso` es cuándo pasó; `fecha_registro`, cuándo se capturó | `entities/roadside-repair` |
 | **Inspección operativa** | Una revisión hecha al camión en ruta, con sus violaciones y multas (de IMA y del conductor) | `entities/inspection` |
 | **Afinación** | Mantenimiento por millaje. Cada camión tiene un límite; al 80 % se marca próxima | `entities/tuning`, `UMBRAL_PROXIMA`, `ESTADO_AFINACION` |
+| **Llanta próxima / por cambiar** | Desde 60,000 y desde 90,000 millas del último cambio. La unidad toma el estado de su peor llanta. Hoy son datos de ejemplo | `entities/tire`, `UMBRAL_MILLAS`, `estadoUnidad` |
 | **Autonomía** | El rendimiento del camión en millas por galón | `entities/autonomy`, `promedioMpg` |
 | **Inventario** | Refacciones y consumibles del taller. El gasto que nace de una orden no lo alimenta | `entities/inventory`, `omitir_inventario` |
 

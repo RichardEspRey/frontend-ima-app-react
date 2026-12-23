@@ -107,6 +107,7 @@ INSERT INTO permisos (clave, modulo, nombre) VALUES
   ('mant_inventario',         'mantenimientos', 'Inventario'),
   ('mant_autonomias',         'mantenimientos', 'Autonomías'),
   ('mant_afinaciones',        'mantenimientos', 'Afinaciones'),
+  ('mant_llantas',            'mantenimientos', 'Llantas'),
   ('viajes',                  'viajes',         'Viajes'),
   ('viajes_cotizador',        'viajes',         'Cotizador'),
   ('viajes_crear',            'viajes',         'Crear viaje'),
@@ -234,6 +235,8 @@ FROM (
   SELECT 'mantenimiento' AS rol_clave, 'mant_autonomias' AS permiso_clave
   UNION ALL
   SELECT 'mantenimiento' AS rol_clave, 'mant_inspeccion_final' AS permiso_clave
+  UNION ALL
+  SELECT 'mantenimiento' AS rol_clave, 'mant_llantas' AS permiso_clave
   UNION ALL
   SELECT 'mantenimiento' AS rol_clave, 'mant_inventario' AS permiso_clave
   UNION ALL

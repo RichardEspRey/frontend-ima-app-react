@@ -96,6 +96,19 @@ partes (9a, 9b, 9c en `docs/refactor/05-INCREMENTOS.md`).
 - Las tres operaciones de escritura no aparecían al buscar `append('op', …)` en la
   pantalla: van por una función común que recibe el `op` como parámetro.
 
+## Llantas · datos de ejemplo
+
+| Ruta | Archivo |
+|---|---|
+| `/llantas` | `pages/mantenimientos/LlantasPage.jsx` |
+
+Permiso `mant_llantas`. La tabla, el esquema de ejes y el controlador viven en
+`features/llantas`; las reglas, en `entities/tire`.
+
+**Todavía no hay endpoint.** Las unidades, fechas y millas son inventadas y registrar un
+cambio no guarda nada; la pantalla lo avisa. Los pasos para conectarla están en
+`entities/tire/README.md`.
+
 ## 9c — Reparaciones en ruta e inspecciones · migrado
 
 | Ruta | Archivo |

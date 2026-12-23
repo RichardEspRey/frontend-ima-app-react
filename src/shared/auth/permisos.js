@@ -36,6 +36,7 @@ export const PERMISOS = {
   MANT_INVENTARIO: "mant_inventario",
   MANT_AUTONOMIAS: "mant_autonomias",
   MANT_AFINACIONES: "mant_afinaciones",
+  MANT_LLANTAS: "mant_llantas",
 
   VIAJES: "viajes",
   VIAJES_COTIZADOR: "viajes_cotizador",
@@ -93,6 +94,7 @@ export const MODULOS = {
     PERMISOS.MANT_INVENTARIO,
     PERMISOS.MANT_AUTONOMIAS,
     PERMISOS.MANT_AFINACIONES,
+    PERMISOS.MANT_LLANTAS,
   ],
   viajes: [
     PERMISOS.VIAJES,

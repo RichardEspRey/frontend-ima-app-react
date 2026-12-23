@@ -44,6 +44,7 @@ const AutonomiaPage = pantalla(() => import('../../pages/mantenimientos/Autonomi
 const TableroCombustiblePage = pantalla(() => import('../../pages/unidades/TableroCombustiblePage.jsx'));
 const AfinacionesPage = pantalla(() => import('../../pages/mantenimientos/AfinacionesPage.jsx'));
 const AfinacionesHistorialPage = pantalla(() => import('../../pages/mantenimientos/AfinacionesHistorialPage.jsx'));
+const LlantasPage = pantalla(() => import('../../pages/mantenimientos/LlantasPage.jsx'));
 const CrearViajePage = pantalla(() => import('../../pages/dispatch/CrearViajePage.jsx'));
 const SafetyPage = pantalla(() => import('../../pages/safety/SafetyPage.jsx'));
 const IftaPage = pantalla(() => import('../../pages/safety/IftaPage.jsx'));
@@ -126,6 +127,7 @@ const Rutas = () => {
           <Route path="/autonomia" element={<AutonomiaPage />} />
           <Route path="/afinaciones" element={<AfinacionesPage />} />
           <Route path="/registros-afinaciones" element={<AfinacionesHistorialPage />} />
+          <Route path="/llantas" element={<LlantasPage />} />
           <Route path="/estatus-unidades" element={<TableroCombustiblePage />} />
           <Route path="/CrearViaje" element={<CrearViajePage />} />
           <Route path="/nomina" element={<NominaPage />} />

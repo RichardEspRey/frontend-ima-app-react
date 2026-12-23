@@ -64,14 +64,14 @@ cambiar el paquete de un rol no le quita nada a quien ya lo tuviera concedido a 
 
 | Rol | Clave | Permisos de fábrica |
 |---|---|---:|
-| Administrador | `administrador` | 40 de 40 |
-| Operaciones | `operaciones` | 21 de 40 |
-| Finanzas | `finanzas` | 16 de 40 |
-| Mantenimiento | `mantenimiento` | 14 de 40 |
-| Safety | `safety` | 9 de 40 |
-| Administrativo | `administrativo` | 1 de 40 |
-| Consulta | `consulta` | 1 de 40 |
-| Operador | `operador` | 0 de 40 |
+| Administrador | `administrador` | 41 de 41 |
+| Operaciones | `operaciones` | 21 de 41 |
+| Finanzas | `finanzas` | 16 de 41 |
+| Mantenimiento | `mantenimiento` | 15 de 41 |
+| Safety | `safety` | 9 de 41 |
+| Administrativo | `administrativo` | 1 de 41 |
+| Consulta | `consulta` | 1 de 41 |
+| Operador | `operador` | 0 de 41 |
 
 `Administrativo` tiene el paquete mínimo **a propósito**: es el destino de transición del
 `Administrativo` actual mientras no se decida en qué área cae cada persona. Nadie pierde
@@ -113,6 +113,7 @@ se vuelve a generar — hay un test que impide que el SQL y el frontend discrepe
 | `mant_inventario` | ● | · | · | ● | · | · | · | · |
 | `mant_autonomias` | ● | · | · | ● | · | · | · | · |
 | `mant_afinaciones` | ● | · | · | ● | · | · | · | · |
+| `mant_llantas` | ● | · | · | ● | · | · | · | · |
 | **viajes** | | | | | | | | |
 | `viajes` | ● | ● | ● | · | · | · | · | · |
 | `viajes_cotizador` | ● | ● | · | · | · | · | · | · |
@@ -224,7 +225,7 @@ como está. `fetchPermissions` manda `app: "Desktop"`, lo que implica que existe
 
 | Archivo | Qué tiene |
 |---|---|
-| `src/shared/auth/permisos.js` | Los 39 permisos y su agrupación por módulo |
+| `src/shared/auth/permisos.js` | Los 41 permisos y su agrupación por módulo |
 | `src/shared/auth/roles.js` | Catálogo de roles, alias y `normalizarRol` |
 | `src/shared/auth/permisosEfectivos.js` | El cálculo `rol ∪/∖ ajustes` |
 | `src/shared/auth/SesionContext.jsx` | `SesionProvider`, `useSesion`, `usePermisos` |
