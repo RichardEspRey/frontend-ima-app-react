@@ -12,6 +12,7 @@ import { version } from '../../package.json';
 import { useAuthStore } from '../store/useAuthStore';
 import { antiguedad, fechaLarga, iniciales, nombreDeRol } from '../utils/perfil';
 import { obtenerMiPerfil } from '../services/usuarios';
+import { botonDeActualizacion, ejecutarActualizacion, puedeActualizar, useActualizacion } from '../utils/actualizacion';
 import { TAMANOS, puedeCambiarZoom, useZoomApp } from '../utils/useZoomApp';
 import { DialogoNovedades } from '../components/DialogoNovedades';
 import {
@@ -205,7 +206,9 @@ const Tamano = () => {
 
 const Aplicacion = () => {
   const [verNovedades, setVerNovedades] = useState(false);
-  const puedeBuscar = typeof window !== 'undefined' && typeof window.electron?.checkForUpdates === 'function';
+  const actualizacion = useActualizacion();
+  const boton = botonDeActualizacion(actualizacion);
+  const destacar = boton.accion === 'descargar' || boton.accion === 'instalar';
 
   return (
     <Tarjeta
@@ -222,20 +225,19 @@ const Aplicacion = () => {
         <Button variant="outlined" size="small" onClick={() => setVerNovedades(true)} sx={{ ...GHOST_BTN_SX, py: 0.6, px: 1.75 }}>
           Ver novedades
         </Button>
-        {puedeBuscar && (
+        {puedeActualizar() && (
           <Button
-            variant="outlined"
+            variant={destacar ? 'contained' : 'outlined'}
             size="small"
-            onClick={() => {
-              window.electron.checkForUpdates();
-              toast.info('Buscando actualizaciones…');
-            }}
-            sx={{ ...GHOST_BTN_SX, py: 0.6, px: 1.75 }}
+            disabled={!boton.accion}
+            onClick={() => ejecutarActualizacion(boton.accion)}
+            sx={destacar ? { ...DARK_BTN_SX, py: 0.6, px: 1.75 } : { ...GHOST_BTN_SX, py: 0.6, px: 1.75 }}
           >
-            Buscar actualizaciones
+            {boton.texto}
           </Button>
         )}
       </Stack>
+      {boton.nota && <Typography variant="caption" color="var(--fg-subtle)" role="status">{boton.nota}</Typography>}
       <DialogoNovedades open={verNovedades} onClose={() => setVerNovedades(false)} />
     </Tarjeta>
   );

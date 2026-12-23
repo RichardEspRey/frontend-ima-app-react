@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLineLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLineLeft';
 import { ArrowLineRightIcon } from '@phosphor-icons/react/dist/csr/ArrowLineRight';
@@ -22,7 +22,7 @@ import { WrenchIcon } from '@phosphor-icons/react/dist/csr/Wrench';
 
 import logo from '../assets/images/logo_white.png';
 
-import { UpdateContext } from '../App';
+import { botonDeActualizacion, ejecutarActualizacion, hayActualizacion, useActualizacion } from '../utils/actualizacion';
 import { COLOR_INSPECCION, UNIDAD, obtenerInspeccionesPorAtender } from '../services/mantenimiento';
 import { menuPara, rutaDeMenu } from '../utils/menuPermitido';
 import { Collapse } from './ui/piezas';
@@ -117,8 +117,10 @@ const Sidebar = () => {
 
   const { user, logout, userPermissions } = useAuthStore();
   const { mode, setMode } = useSidebarStore();
-  const { updateDisponible } = useContext(UpdateContext);
-  const [progress, setProgress] = useState(0);
+  const actualizacion = useActualizacion();
+  const descargando = actualizacion.fase === 'descargando';
+  const botonActualizar = botonDeActualizacion(actualizacion);
+  const textoActualizar = actualizacion.fase === 'disponible' ? 'Actualizar' : botonActualizar.texto;
   const [isHovered, setIsHovered] = useState(false);
   
   const [seccionAbierta, setSeccionAbierta] = useState(null);
@@ -132,12 +134,6 @@ const Sidebar = () => {
   const railWidth = isPinnedExpanded ? SIDEBAR_WIDTH_EXPANDED : SIDEBAR_WIDTH_COLLAPSED;
 
   const tipoUsuario = String(user?.tipo_usuario || user?.type || '').trim().toLowerCase();
-
-  useEffect(() => {
-    if (!window?.electron?.onUpdateProgress) return undefined;
-    const baja = window.electron.onUpdateProgress(setProgress);
-    return typeof baja === 'function' ? baja : undefined;
-  }, []);
 
   const isAdmin = ADMIN_TYPES.has(tipoUsuario);
   const menuFiltrado = useMemo(() => menuPara({ esAdmin: isAdmin, permisos: userPermissions }), [isAdmin, userPermissions]);
@@ -223,7 +219,6 @@ const Sidebar = () => {
     if (item.route) navigate(item.route);
   };
 
-  const descargando = progress > 0 && progress < 100;
   const flotante = !isPinnedExpanded && isHovered;
 
   return (
@@ -340,27 +335,27 @@ const Sidebar = () => {
         </nav>
 
         <div className="flex shrink-0 flex-col gap-0.5 border-t border-sidebar-line p-2.5">
-          {updateDisponible && (
-            <Tooltip texto={isVisuallyExpanded ? '' : 'Actualizar aplicación'} lado="right">
+          {hayActualizacion(actualizacion) && (
+            <Tooltip texto={isVisuallyExpanded ? '' : textoActualizar} lado="right">
               <button
                 type="button"
                 data-slot="menu-lateral"
-                onClick={() => window.electron?.descargarUpdate()}
+                onClick={() => ejecutarActualizacion(botonActualizar.accion)}
                 disabled={descargando}
-                aria-label="Actualizar aplicación"
+                aria-label={textoActualizar}
                 className={cn(
                   FILA, 'mb-1 h-9 gap-3 bg-[#16803c] font-semibold text-white hover:bg-[#12692f] disabled:cursor-progress disabled:bg-sidebar-3 disabled:text-sidebar-fg',
                   isVisuallyExpanded ? 'px-2.5' : 'justify-center'
                 )}
               >
                 <DownloadSimpleIcon className="size-[19px] shrink-0" />
-                {isVisuallyExpanded && (descargando ? `Descargando… ${Math.floor(progress)}%` : 'Actualizar')}
+                {isVisuallyExpanded && textoActualizar}
               </button>
             </Tooltip>
           )}
-          {updateDisponible && descargando && isVisuallyExpanded && (
+          {descargando && isVisuallyExpanded && (
             <div className="mb-1 h-1 overflow-hidden rounded-full bg-sidebar-3">
-              <div className="h-full rounded-full bg-[#22c55e] transition-[width]" style={{ width: `${progress}%` }} />
+              <div className="h-full rounded-full bg-[#22c55e] transition-[width]" style={{ width: `${actualizacion.porcentaje}%` }} />
             </div>
           )}
 
