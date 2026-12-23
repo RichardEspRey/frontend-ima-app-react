@@ -12,7 +12,7 @@ import { Flag as FlagIcon, Place as PlaceIcon } from '../../../../shared/ui/icon
 import { format } from 'date-fns';
 import SelectWrapper from '../../../../shared/ui/SelectWrapper'; 
 import StopsSection from './StopsSection';
-import DocButton from './DocButton';
+import { ListaDocumentos, nombreDocumento } from '../../../../entities/trip';
 import { COLOR } from '../../../../shared/ui/tokens';
 
 /**
@@ -149,14 +149,11 @@ const EtapaConCarga = ({
             <Grid size={{ xs: 12 }}><Divider /></Grid>
             
             <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle2" fontWeight={600}>{variante.textos.documentos}</Typography>
-                <Grid container spacing={2} sx={{ mt: 1 }}>
-                    {variante.documentos.map(docKey => (
-                        <Grid size={variante.esCruce ? { xs: 6, sm: 4, md: 2 } : { xs: 6, sm: 3 }} key={docKey}>
-                            <DocButton label={docKey.toUpperCase().replace(/_/g, ' ')} doc={etapa.documentos[docKey]} onClick={() => openDocModal(index, docKey)} />
-                        </Grid>
-                    ))}
-                </Grid>
+                <ListaDocumentos
+                    titulo={variante.textos.documentos}
+                    documentos={variante.documentos.map((id) => ({ id, etiqueta: nombreDocumento(id), doc: etapa.documentos[id] }))}
+                    onSubir={(docKey) => openDocModal(index, docKey)}
+                />
             </Grid>
         </Grid>
     );

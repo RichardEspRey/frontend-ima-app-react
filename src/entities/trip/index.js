@@ -83,6 +83,16 @@ export { leerNomenclaturas, guardarNomenclaturas } from "./model/nomenclaturasGu
 
 export { etapasParaAlta, archivosParaAlta, crearViaje, generarInvoiceDeEtapa } from "./api/alta"
 export { default as EtapaVacia } from "./ui/EmptyStage"
+export { ListaDocumentos } from "./ui/ListaDocumentos"
+export { VisorDocumentos } from "./ui/VisorDocumentos"
+export {
+  nombreDocumento,
+  nombreArchivo,
+  tieneArchivo,
+  documentosParaEditar,
+  documentoAdjunto,
+  vigenciaDocumento,
+} from "./model/documentos"
 export {
   initialBorderCrossingDocs,
   initialNormalTripDocs,

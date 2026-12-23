@@ -36,7 +36,7 @@ describe("formulario de viaje por tipo", () => {
     expect(screen.getByText("Documentación aduanal")).toBeTruthy()
     expect(screen.getByText("Arranca Con carga (cruce)")).toBeTruthy()
     expect(screen.getByText("Agregar cruce fronterizo")).toBeTruthy()
-    expect(screen.getByText(/orden retiro/i)).toBeTruthy()
+    expect(screen.getByText(/orden de retiro/i)).toBeTruthy()
   })
 
   it("Estados Unidos y México piden sus propios documentos", () => {

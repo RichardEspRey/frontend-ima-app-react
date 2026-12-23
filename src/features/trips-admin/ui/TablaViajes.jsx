@@ -1,11 +1,10 @@
 import { TruckIcon } from "@phosphor-icons/react/dist/csr/Truck"
 
 import { TripRow } from "./TripRow"
-import { API_BASE } from "../../../shared/config/env"
 import { AnuncioCarga, Paginacion, SIN_DATOS } from "../../../shared/ui"
 import { Boton } from "../../../shared/ui/controles/boton"
 import { Encabezado, FilaVacia, FilasCargando, Tabla, Th } from "../../../shared/ui/controles/tabla"
-import { documentosFaltantesDeViaje, urlDocumento } from "../model/documentos"
+import { documentosFaltantesDeViaje } from "../model/documentos"
 
 /**
  * La tabla de viajes, con las columnas que corresponden a la pestaña.
@@ -88,7 +87,6 @@ export function TablaViajes({ viajes = [], total, cargando, fallo = false, vista
                 showDocsColumn={conDocumentos}
                 documentosFaltantes={faltantes}
                 documentosFaltantesLista={lista}
-                getDocumentUrl={(ruta) => urlDocumento(ruta, API_BASE)}
                 colSpanOverride={columnas}
                 {...acciones}
               />

@@ -4,7 +4,8 @@ El Administrador de viajes: la tabla de viajes por pestaña con sus filtros, la 
 
 ## Contenido
 
-- `model/documentos.js` — `documentosFaltantesDeViaje`, `urlDocumento`
+- `model/documentos.js` — `documentosFaltantesDeViaje`, `separarDocumentos`
+- `model/useDocumentosDeEtapa.js` — `useDocumentosDeEtapa`
 - `ui/FiltrosViajes.jsx` — `FiltrosViajes`
 - `ui/MapaRutaCamion.jsx` — `MapaRutaCamion`
 - `ui/ModalFinalizarViaje.jsx` — `ModalFinalizarViaje`
@@ -18,7 +19,7 @@ El Administrador de viajes: la tabla de viajes por pestaña con sus filtros, la 
 - `ui/TripExpandedDetails.jsx` — `TripExpandedDetails`
 - `ui/TripRow.jsx` — `TripRow`
 - `ui/TripStatusIndicator.jsx` — `getStatusColor`, `getStatusTonos`, `StatusIndicator`
-- `ui/piezasEtapa.jsx` — `formatTime`, `separarDocumentos`, `Direccion`, `BlFirmado`, `TarjetaEtapa`, `Recorrido`, `Comentarios`, `Documentos`
+- `ui/piezasEtapa.jsx` — `formatTime`, `Direccion`, `BlFirmado`, `TarjetaEtapa`, `Recorrido`, `Comentarios`, `Documentos`
 
 ## Cómo funciona
 

@@ -29,17 +29,20 @@ export function documentosFaltantesDeViaje(viaje) {
 }
 
 /**
- * La URL con la que se abre un documento del viaje.
+ * Aparta los BL firmados del resto y oculta los de facturación a quien no puede verlos.
  *
- * Del camino que manda el servidor solo sirve el nombre del archivo; el resto
- * es la ruta interna de su disco.
- *
- * @param {string} rutaServidor El camino tal como vino de la API.
- * @param {string} apiBase La base de la API.
- * @returns {string} La URL, o `#` si no hay documento.
+ * @param {object} etapa La etapa.
+ * @param {boolean} canManageInvoice Si la persona ve lo de facturación.
+ * @returns {{firmados: Array, otros: Array}} Los documentos por grupo.
  */
-export function urlDocumento(rutaServidor, apiBase) {
-  if (!rutaServidor || typeof rutaServidor !== "string") return "#"
-  const archivo = rutaServidor.split(/[\\/]/).pop()
-  return `${apiBase}/Uploads/Trips/${encodeURIComponent(archivo)}`
-}
+export const separarDocumentos = (etapa, canManageInvoice) => {
+  const adjuntos = Array.isArray(etapa.documentos_adjuntos) ? etapa.documentos_adjuntos : [];
+  const tipoDe = (d) => d.tipo_documento.toLowerCase();
+  return {
+    firmados: adjuntos.filter((d) => tipoDe(d) === 'bl_firmado'),
+    otros: adjuntos.filter((d) => {
+      if (tipoDe(d) === 'bl_firmado') return false;
+      return canManageInvoice || (tipoDe(d) !== 'ci' && tipoDe(d) !== 'ima_invoice');
+    }),
+  };
+};

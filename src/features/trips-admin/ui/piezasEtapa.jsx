@@ -15,25 +15,6 @@ import { cn } from '../../../shared/ui/clases';
 export const formatTime = (timeStr) => (timeStr ? timeStr.substring(0, 5) : '');
 
 /**
- * Aparta los BL firmados del resto y oculta los de facturación a quien no puede verlos.
- *
- * @param {object} etapa La etapa.
- * @param {boolean} canManageInvoice Si la persona ve lo de facturación.
- * @returns {{firmados: Array, otros: Array}} Los documentos por grupo.
- */
-export const separarDocumentos = (etapa, canManageInvoice) => {
-  const adjuntos = Array.isArray(etapa.documentos_adjuntos) ? etapa.documentos_adjuntos : [];
-  const tipoDe = (d) => d.tipo_documento.toLowerCase();
-  return {
-    firmados: adjuntos.filter((d) => tipoDe(d) === 'bl_firmado'),
-    otros: adjuntos.filter((d) => {
-      if (tipoDe(d) === 'bl_firmado') return false;
-      return canManageInvoice || (tipoDe(d) !== 'ci' && tipoDe(d) !== 'ima_invoice');
-    }),
-  };
-};
-
-/**
  * La dirección del viaje: Going Up en verde, Going Down en ámbar.
  *
  * @param {object} props Propiedades del componente.
@@ -48,15 +29,15 @@ export const Direccion = ({ direccion }) => {
 };
 
 /**
- * El enlace a un BL firmado.
+ * La insignia de un BL firmado, que lo abre en el visor.
  *
  * @param {object} props Propiedades del componente.
- * @param {object} props.doc El documento.
- * @param {Function} props.getDocumentUrl Arma su dirección.
+ * @param {object} props.documento El documento, de `documentoAdjunto`.
+ * @param {Function} props.onVer Recibe su id.
  * @returns {object} La insignia.
  */
-export const BlFirmado = ({ doc, getDocumentUrl }) => (
-  <Insignia tono="marca" href={getDocumentUrl(doc.path_servidor_real || doc.nombre_archivo)}>
+export const BlFirmado = ({ documento, onVer }) => (
+  <Insignia tono="marca" aria-label={`Ver ${documento.etiqueta}`} onClick={() => onVer(documento.id)}>
     <FileTextIcon />BL firmado
   </Insignia>
 );
@@ -123,10 +104,11 @@ const Parada = ({ punto, ultima, lugar, etiqueta, fecha, hora, extra }) => (
  * @param {string} props.etiquetaSalida Qué fecha es la de salida.
  * @param {string} props.fechaSalida La fecha de salida.
  * @param {string} props.fechaEntrega La fecha de entrega.
- * @param {Function} props.getDocumentUrl Arma la dirección de un documento.
+ * @param {Array} [props.documentosDeParadas] El BL firmado de cada parada, en su posición.
+ * @param {Function} props.onVer Recibe el id del documento a ver.
  * @returns {object} El recorrido.
  */
-export const Recorrido = ({ etapa, etiquetaSalida, fechaSalida, fechaEntrega, getDocumentUrl }) => {
+export const Recorrido = ({ etapa, etiquetaSalida, fechaSalida, fechaEntrega, documentosDeParadas = [], onVer }) => {
   const paradas = Array.isArray(etapa.stops_in_transit) ? etapa.stops_in_transit : [];
   return (
     <ol className="flex list-none flex-col">
@@ -142,7 +124,7 @@ export const Recorrido = ({ etapa, etiquetaSalida, fechaSalida, fechaEntrega, ge
           punto={<span className={cn(PUNTO, 'border border-line-strong bg-surface text-2xs font-semibold text-fg-muted')}>{stop.stop_order || i + 1}</span>}
           lugar={stop.location}
           hora={formatTime(stop.time_of_delivery)}
-          extra={stop.bl_firmado_doc && <BlFirmado doc={stop.bl_firmado_doc} getDocumentUrl={getDocumentUrl} />}
+          extra={documentosDeParadas[i] && <BlFirmado documento={documentosDeParadas[i]} onVer={onVer} />}
         />
       ))}
       <Parada
@@ -172,18 +154,18 @@ export const Comentarios = ({ texto }) => (
 );
 
 /**
- * Los documentos de una etapa, cada uno con su enlace.
+ * Los documentos de una etapa, que se abren en el visor.
  *
  * @param {object} props Propiedades del componente.
  * @param {Array} props.documentos Los documentos.
- * @param {Function} props.getDocumentUrl Arma la dirección de cada uno.
+ * @param {Function} props.onVer Recibe el id del que se quiere ver.
  * @returns {object} Las insignias.
  */
-export const Documentos = ({ documentos, getDocumentUrl }) => (
+export const Documentos = ({ documentos, onVer }) => (
   <div className="flex flex-wrap gap-1.5">
-    {documentos.map((doc) => (
-      <Insignia key={doc.document_id} tono="contorno" href={getDocumentUrl(doc.path_servidor_real || doc.nombre_archivo)}>
-        <FileTextIcon />{doc.tipo_documento.toUpperCase().replace(/_/g, ' ')}
+    {documentos.map((documento) => (
+      <Insignia key={documento.id} tono="contorno" aria-label={`Ver ${documento.etiqueta}`} onClick={() => onVer(documento.id)}>
+        <FileTextIcon />{documento.etiqueta}
       </Insignia>
     ))}
   </div>

@@ -20,20 +20,23 @@ const estilosInsignia = cva(
 );
 
 /**
- * Una etiqueta pequeña de estado. Con `href` es un enlace, y pasa por `enlaceExterno`.
+ * Una etiqueta pequeña de estado. Con `href` es un enlace, y pasa por
+ * `enlaceExterno`; con `onClick`, un botón.
  *
  * @param {object} props Propiedades de la pieza.
  * @param {string} [props.className] Clases adicionales.
  * @param {string} [props.tono] Tono de la insignia.
  * @param {string} [props.href] Dirección, si navega.
+ * @param {Function} [props.onClick] Qué hace al pulsarse, si es un botón.
  * @returns {object} La pieza.
  */
-export const Insignia = ({ className, tono, href, ...props }) => {
+export const Insignia = ({ className, tono, href, onClick, ...props }) => {
   const clases = cn(
     estilosInsignia({ tono }),
-    href && 'transition-colors duration-150 hover:border-current focus-visible:ring-[3px] focus-visible:ring-anillo',
+    (href || onClick) && 'cursor-pointer transition-colors duration-150 hover:border-current focus-visible:ring-[3px] focus-visible:ring-anillo',
     className
   );
   if (href) return <a data-slot="badge" {...enlaceExterno(href)} className={clases} {...props} />;
+  if (onClick) return <button type="button" data-slot="badge" onClick={onClick} className={clases} {...props} />;
   return <span data-slot="badge" className={clases} {...props} />;
 };

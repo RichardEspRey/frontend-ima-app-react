@@ -64,7 +64,6 @@ const CON_FICHA = 'w-fit whitespace-nowrap cursor-help underline decoration-line
  * @param {boolean} props.isAdmin Si la persona es administradora.
  * @param {boolean} props.canSpecialEdit Si puede editar sin restricciones.
  * @param {boolean} props.canManageInvoice Si puede manejar invoices.
- * @param {Function} props.getDocumentUrl Da la dirección de un documento.
  * @param {boolean} [props.showDocsColumn] Si se muestra la columna de documentos.
  * @param {boolean} [props.isDespachoTab] Si está en la pestaña de despacho.
  * @param {number} [props.documentosFaltantes] Cuántos documentos faltan.
@@ -81,7 +80,7 @@ const CON_FICHA = 'w-fit whitespace-nowrap cursor-help underline decoration-line
  * @returns {object} El componente renderizado.
  */
 export const TripRow = ({
-  trip, isCompletedTab, onEdit, onFinalize, onAlmostOver, onReactivate, onSpecialEdit, isAdmin, canSpecialEdit, canManageInvoice, getDocumentUrl,
+  trip, isCompletedTab, onEdit, onFinalize, onAlmostOver, onReactivate, onSpecialEdit, isAdmin, canSpecialEdit, canManageInvoice,
   showDocsColumn = false, isDespachoTab = false, documentosFaltantes = 0, documentosFaltantesLista = [],
   onSalida, colSpanOverride, isUpcomingTab = false, isEnRutaTab = false, onDelete, onSummary, onHistorial,
   onOpenRoadRepair, onOpenInspection,
@@ -307,7 +306,6 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
               isDespachoTab={isDespachoTab}
               onAlmostOver={onAlmostOver}
               onFinalize={onFinalize}
-              getDocumentUrl={getDocumentUrl}
             />
           </td>
         </tr>

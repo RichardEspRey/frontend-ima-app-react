@@ -12,6 +12,7 @@ Los viajes: la lista paginada con sus filtros, las acciones que cambian su estad
 - `api/ruta.js` — `obtenerRutaViaje`, `useRutaViaje`
 - `api/viajes.js` — `llaveViajes`, `ACCION_VIAJE`, `obtenerViajes`, `ejecutarAccionViaje`, `useViajes`, `useAccionViaje`
 - `model/busqueda.js` — `DIGITOS_DE_VIAJE`, `numeroDeViaje`, `coincideViaje`
+- `model/documentos.js` — `nombreDocumento`, `nombreArchivo`, `tieneArchivo`, `documentosParaEditar`, `documentoAdjunto`, `vigenciaDocumento`
 - `model/edicion.js` — `PREFIJO_ID_NUEVO`, `esNuevo`, `idParaGuardar`, `normalizarTipoDocumento`, `nombreDeArchivo`, `documentoDesdeApi`, `urlDeDocumento`, `documentoParaModal`… (17)
 - `model/finalizacion.js` — `ahoraParaCampo`, `validarFechasFinalizacion`, `cuerpoFinalizacion`
 - `model/formulario.js` — `initialBorderCrossingDocs`, `initialNormalTripDocs`, `NORMAL_TRIP_DOCS_BY_COUNTRY`, `normalizeDocType`, `TIPOS_DOCUMENTO_VIAJE`, `getDocumentUrl`
@@ -23,8 +24,11 @@ Los viajes: la lista paginada con sus filtros, las acciones que cambian su estad
 - `model/useViajesFiltrosStore.js` — `useViajesFiltrosStore`
 - `model/viaje.js` — `ESTADO_VIAJE`, `ESTADO_POR_OMISION`, `COLOR_ESTADO_VIAJE`, `colorEstadoViaje`, `TIPO_ETAPA`, `etiquetaTipoEtapa`, `nomenclaturaViaje`
 - `ui/EmptyStage.jsx` — `EmptyStage`
+- `ui/IconoArchivo.jsx` — `IconoArchivo`
+- `ui/ListaDocumentos.jsx` — `ListaDocumentos`
+- `ui/VisorDocumentos.jsx` — `VisorDocumentos`
 
-Pruebas: `busqueda.test.js`, `edicion.test.js`, `finalizacion.test.js`, `nomenclatura.test.js`, `nomenclaturasGuardadas.test.js`, `pestanas.test.js`, `resumen.test.js`, `ruta.test.js`, `statusCaja.test.js`, `useViajesFiltrosStore.test.js`.
+Pruebas: `busqueda.test.js`, `documentos.test.js`, `edicion.test.js`, `finalizacion.test.js`, `nomenclatura.test.js`, `nomenclaturasGuardadas.test.js`, `pestanas.test.js`, `resumen.test.js`, `ruta.test.js`, `statusCaja.test.js`, `useViajesFiltrosStore.test.js`.
 
 ## Endpoints que consume
 

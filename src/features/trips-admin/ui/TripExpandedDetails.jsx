@@ -14,11 +14,10 @@ import { StageUpcomingCard } from './StageUpcomingCard';
  * @param {boolean} props.isDespachoTab Si se está en Despacho.
  * @param {Function} props.onAlmostOver Marca el viaje como casi finalizado.
  * @param {Function} props.onFinalize Finaliza el viaje.
- * @param {Function} props.getDocumentUrl Arma la dirección de un documento.
  * @returns {object} El detalle.
  */
 export const TripExpandedDetails = ({
-  trip, isUpcomingTab, isDespachoTab, onAlmostOver, onFinalize, getDocumentUrl,
+  trip, isUpcomingTab, isDespachoTab, onAlmostOver, onFinalize,
 }) => {
   const isCompleted = trip.status === 'Completed';
   const antesDeSalir = isUpcomingTab || isDespachoTab;
@@ -48,8 +47,8 @@ export const TripExpandedDetails = ({
           {etapas.map((etapa, i) => {
             const key = etapa.trip_stage_id || etapa.id || i;
             if (etapa.stageType === 'emptyMileage') return <StageEmptyCard key={key} etapa={etapa} />;
-            if (antesDeSalir) return <StageUpcomingCard key={key} etapa={etapa} getDocumentUrl={getDocumentUrl} />;
-            return <StageNormalCard key={key} etapa={etapa} getDocumentUrl={getDocumentUrl} isCompleted={isCompleted} />;
+            if (antesDeSalir) return <StageUpcomingCard key={key} etapa={etapa} />;
+            return <StageNormalCard key={key} etapa={etapa} isCompleted={isCompleted} />;
           })}
         </div>
       ) : (
