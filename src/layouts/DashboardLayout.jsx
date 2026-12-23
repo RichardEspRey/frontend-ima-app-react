@@ -5,6 +5,7 @@ import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import AvisoSinConexion from '../components/AvisoSinConexion';
 import ErrorBoundary from '../components/ErrorBoundary';
+import { AvisoNovedades } from '../components/DialogoNovedades';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../store/useAuthStore';
@@ -98,6 +99,7 @@ const DashboardLayout = () => {
       }}
     >
       <Sidebar />
+      {user?.id && <AvisoNovedades key={user.id} usuarioId={user.id} />}
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <Header />
         <AvisoSinConexion />

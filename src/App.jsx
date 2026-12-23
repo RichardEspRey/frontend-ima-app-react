@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useAuthStore } from './store/useAuthStore';
 import AppRouter from './navigation/AppRouter';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -10,6 +11,9 @@ export const UpdateContext = React.createContext();
 const App = () => {
   const [updateDisponible, setUpdateDisponible] = useState(false);
   const versionAvisada = useRef(null);
+  const usuarioId = useAuthStore((e) => e.user?.id);
+
+  useEffect(() => { window.electron?.zoomDeUsuario?.(usuarioId ?? null); }, [usuarioId]);
 
   useEffect(() => {
     if (!window?.electron?.onUpdateAvailable) return undefined;
