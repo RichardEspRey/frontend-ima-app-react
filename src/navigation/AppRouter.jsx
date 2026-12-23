@@ -12,7 +12,7 @@ import { Welcome } from '../screens/Welcome.jsx';
 import * as Pantalla from './pantallas';
 
 const Rutas = () => {
-  const { user } = useAuthStore();
+  const user = useAuthStore((estado) => estado.user);
 
   return (
     <Routes>
@@ -98,16 +98,10 @@ const Relanzar = () => { throw useRouteError(); };
 
 const enrutador = createHashRouter([{ path: '*', element: <Rutas />, errorElement: <Relanzar /> }]);
 
-const AppRouter = () => {
-  const { loading } = useAuthStore();
-
-  if (loading) return null;
-
-  return (
-    <Provider store={store}>
-      <RouterProvider router={enrutador} />
-    </Provider>
-  );
-};
+const AppRouter = () => (
+  <Provider store={store}>
+    <RouterProvider router={enrutador} />
+  </Provider>
+);
 
 export default AppRouter;

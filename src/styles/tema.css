@@ -521,8 +521,34 @@
 @keyframes aparecer-panel {
   from {
     opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@keyframes cerrar-panel {
+  to {
+    opacity: 0;
     transform: translateY(-4px) scale(0.985);
   }
+}
+
+.panel-suave {
+  animation: aparecer-panel 0.2s var(--ease-salida);
+}
+
+.panel-suave[data-state="closed"] {
+  pointer-events: none;
+  animation: cerrar-panel 0.13s ease-in forwards;
+}
+
+[class^="css-"][class$="-menu"] {
+  animation: aparecer-panel 0.2s var(--ease-salida);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-timing-function: ease-in-out;
 }
 
 @keyframes latido {

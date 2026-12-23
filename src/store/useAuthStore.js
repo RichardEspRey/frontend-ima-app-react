@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { conTransicion } from "../utils/transicion";
 import { persist, createJSONStorage } from "zustand/middleware";
 import Swal from '@/components/ui/dialogo';
 import { MENSAJE_CUENTA_DADA_DE_BAJA, sesionDadaDeBaja } from "../utils/bajaUsuarios";
@@ -16,16 +17,15 @@ export const useAuthStore = create(
     (set, get) => ({
       user: null,
       userPermissions: {},
-      loading: false,
 
       login: async (id, name, type, username) => {
         const userData = { id, name, tipo_usuario: type, username };
-        set({ user: userData, loading: true });
         await get().fetchPermissions(id);
+        await conTransicion(() => set({ user: userData }));
       },
 
       logout: () => {
-        set({ user: null, userPermissions: {}, loading: false });
+        conTransicion(() => set({ user: null, userPermissions: {} }));
       },
 
       fetchPermissions: async (userId) => {
@@ -65,8 +65,6 @@ export const useAuthStore = create(
           }
         } catch (error) {
           console.error("Error fetching permissions:", error);
-        } finally {
-          if (get().loading) set({ loading: false });
         }
       },
 
