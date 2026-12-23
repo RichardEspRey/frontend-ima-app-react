@@ -61,7 +61,7 @@ function PendientesPrevios({ orden }) {
       {deLaUnidad.map((pendiente) => (
         <FormControlLabel
           key={pendiente.id}
-          sx={{ display: "block", ml: 0 }}
+          sx={{ display: "flex", ml: 0 }}
           control={
             <Checkbox
               size="small"
@@ -97,7 +97,7 @@ function ResumenOrden({ orden }) {
         width: { xs: "100%", md: 320 },
         flexShrink: 0,
         position: { md: "sticky" },
-        top: 16,
+        top: 0,
       }}
     >
       <Typography variant="overline" sx={SECTION_LABEL_SX}>
@@ -163,7 +163,7 @@ export function ConstructorOrden({ apertura, onCerrar, onCreada }) {
       fullWidth
       PaperProps={{ sx: DIALOG_PAPER_SX }}
     >
-      <DialogTitle sx={DIALOG_TITLE_SX}>
+      <DialogTitle sx={{ ...DIALOG_TITLE_SX, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2 }}>
         <Box>
           <Typography variant="overline" sx={SECTION_LABEL_SX}>
             Mantenimiento · {esCaja ? "Caja" : "Camión"} {orden.etiquetaUnidad}

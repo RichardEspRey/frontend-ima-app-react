@@ -18,7 +18,6 @@ El Administrador de viajes: la tabla de viajes por pestaña con sus filtros, la 
 - `ui/TablaViajes.jsx` — `TablaViajes`
 - `ui/TripExpandedDetails.jsx` — `TripExpandedDetails`
 - `ui/TripRow.jsx` — `TripRow`
-- `ui/TripStatusIndicator.jsx` — `getStatusColor`, `getStatusTonos`, `StatusIndicator`
 - `ui/piezasEtapa.jsx` — `formatTime`, `Direccion`, `BlFirmado`, `TarjetaEtapa`, `Recorrido`, `Comentarios`, `Documentos`
 
 ## Cómo funciona

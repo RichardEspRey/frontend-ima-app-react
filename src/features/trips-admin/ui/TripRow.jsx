@@ -20,7 +20,7 @@ import localizedFormat from 'dayjs/plugin/localizedFormat';
 
 import { notify } from '../../../shared/ui';
 import { TripExpandedDetails } from './TripExpandedDetails';
-import { StatusIndicator } from './TripStatusIndicator';
+import { StatusIndicator } from '../../../entities/trip';
 import { Insignia } from '../../../shared/ui/controles/insignia';
 import { Boton } from '../../../shared/ui/controles/boton';
 import { Menu, MenuContenido, MenuDisparador, MenuOpcion, MenuSeparador } from '../../../shared/ui/controles/menu';

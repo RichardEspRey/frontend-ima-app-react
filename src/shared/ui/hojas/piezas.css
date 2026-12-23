@@ -305,7 +305,7 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .ImaDialogTitle-root { flex: 0 0 auto; margin: 0; padding: 18px 24px; font-size: 1rem; font-weight: 650; line-height: 1.4; }
 .ImaDialogTitle-root p, .ImaDialogTitle-root .ImaTypography-body2 { font-weight: 400; }
 .ImaDialogContent-root { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 20px 24px; font-size: 0.8125rem; }
-.ImaDialogTitle-root + .ImaDialogContent-root:not(.con-lineas) { padding-top: 2px; }
+:where(.ImaDialogTitle-root) + .ImaDialogContent-root:where(:not(.con-lineas)) { padding-top: 2px; }
 .ImaDialogContent-root.con-lineas { border-block: 1px solid var(--line); }
 .ImaDialogActions-root { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 24px; }
 .ImaDrawer-fondo { position: absolute; inset: 0; background-color: rgba(10, 16, 28, 0.52); animation: ima-aparecer 0.14s; }

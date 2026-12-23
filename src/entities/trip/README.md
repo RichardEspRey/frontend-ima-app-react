@@ -26,6 +26,7 @@ Los viajes: la lista paginada con sus filtros, las acciones que cambian su estad
 - `ui/EmptyStage.jsx` — `EmptyStage`
 - `ui/IconoArchivo.jsx` — `IconoArchivo`
 - `ui/ListaDocumentos.jsx` — `ListaDocumentos`
+- `ui/TripStatusIndicator.jsx` — `getStatusColor`, `getStatusTonos`, `StatusIndicator`
 - `ui/VisorDocumentos.jsx` — `VisorDocumentos`
 
 Pruebas: `busqueda.test.js`, `documentos.test.js`, `edicion.test.js`, `finalizacion.test.js`, `nomenclatura.test.js`, `nomenclaturasGuardadas.test.js`, `pestanas.test.js`, `resumen.test.js`, `ruta.test.js`, `statusCaja.test.js`, `useViajesFiltrosStore.test.js`.
