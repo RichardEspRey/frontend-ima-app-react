@@ -11,3 +11,10 @@ export const fechaISOLocal = (fecha = new Date()) => {
     const dos = (n) => String(n).padStart(2, '0');
     return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
 };
+
+export const momentoDeCopia = (marca, ahora = new Date()) => {
+    const fecha = new Date(marca);
+    const hora = fecha.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+    if (fechaISOLocal(fecha) === fechaISOLocal(ahora)) return `hoy a las ${hora}`;
+    return `el ${fecha.toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })} a las ${hora}`;
+};

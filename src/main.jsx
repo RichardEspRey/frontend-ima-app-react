@@ -6,6 +6,7 @@ import { version } from '../package.json';
 import { useAuthStore } from './store/useAuthStore';
 import { instalarIdentidad } from './utils/identidadPeticiones';
 import { instalarVigilancia } from './utils/conexion';
+import { borrarCopias, depurarCopias } from './utils/copias';
 import { instalarErroresGlobales } from './utils/avisarFallo';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -14,7 +15,11 @@ instalarIdentidad({
   app: `Desktop ${version}`,
   obtenerUsuario: () => useAuthStore.getState().user?.id,
 });
-instalarVigilancia(import.meta.env.VITE_API_HOST);
+instalarVigilancia(import.meta.env.VITE_API_HOST, { obtenerUsuario: () => useAuthStore.getState().user?.id });
+depurarCopias();
+useAuthStore.subscribe((actual, anterior) => {
+  if (anterior.user && !actual.user) borrarCopias();
+});
 instalarErroresGlobales();
 
 ReactDOM.createRoot(document.getElementById('root')).render(

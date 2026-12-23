@@ -1,13 +1,26 @@
-import React, { useSyncExternalStore } from 'react';
-import { escucharConexion, sinConexion } from '../utils/conexion';
+import React, { useEffect, useSyncExternalStore } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { escucharConexion, estadoConexion, olvidarCopiasVistas } from '../utils/conexion';
+import { momentoDeCopia } from '../utils/fechas';
 
 const AvisoSinConexion = () => {
-  const caida = useSyncExternalStore(escucharConexion, sinConexion);
-  if (!caida) return null;
+  const { caida, copiaDesde, volvio } = useSyncExternalStore(escucharConexion, estadoConexion);
+  const { pathname } = useLocation();
+
+  useEffect(() => { olvidarCopiasVistas(); }, [pathname]);
+
+  if (!caida && copiaDesde === null) return null;
+
+  const momento = copiaDesde === null ? '' : momentoDeCopia(copiaDesde).replace(/\.$/, '');
+  let mensaje = 'Sin conexión con el servidor. Los datos en pantalla pueden no estar al día y los cambios no se guardarán.';
+  if (volvio) mensaje = `Ya hay conexión. Esta pantalla muestra información guardada ${momento}. Si estabas capturando algo, guárdalo antes de actualizar.`;
+  else if (momento) mensaje = `Sin conexión. Estás viendo información guardada ${momento}. Los cambios no se guardarán hasta que vuelva la conexión.`;
 
   return (
-    <div role="status" className="border-b border-(--amber-200) bg-(--amber-50) px-4 py-2 text-sm text-(--amber-900) lg:px-7">
-      Sin conexión con el servidor. Los datos en pantalla pueden no estar al día y los cambios no se guardarán.
+    <div role="status" className="flex items-center justify-between gap-4 border-b border-(--amber-200) bg-(--amber-50) px-4 py-2 text-sm text-(--amber-900) lg:px-7">
+      <span>{mensaje}</span>
+      {volvio && <Button size="sm" variant="contorno" onClick={() => window.location.reload()}>Actualizar</Button>}
     </div>
   );
 };
