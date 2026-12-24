@@ -2,11 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { fireEvent, screen } from "@testing-library/react"
 
 import { FormulariosViaje } from "../ui/FormulariosViaje"
-import { VARIANTES_FORMULARIO, faltanteDeEtapas } from "../model/variantes"
 import { PAIS } from "../../../entities/dispatch"
 import { renderPantalla, sesionDePrueba } from "../../../test/utils"
 
-const { CRUCE, NORMAL_USA, NORMAL_MX } = VARIANTES_FORMULARIO
 const original = globalThis.fetch
 
 beforeEach(() => {
@@ -59,20 +57,31 @@ describe("formulario de viaje por tipo", () => {
   })
 })
 
-describe("faltanteDeEtapas", () => {
-  const llena = { stageType: "x", company_id: 1, destination: "TX", warehouse_destination_id: 2 }
-  const vacia = { stageType: "emptyMileage", origin: "", destination: "" }
+describe("guardar un viaje incompleto", () => {
+  const enviados = () => globalThis.fetch.mock.calls.filter(([, o]) => o?.body?.get?.("op") === "Alta")
 
-  it("exige compañía, destino y bodega en una etapa con carga", () => {
-    for (const v of [CRUCE, NORMAL_USA, NORMAL_MX]) {
-      expect(faltanteDeEtapas([llena], v)).toBeNull()
-      expect(faltanteDeEtapas([llena, { ...llena, company_id: null }], v)).toContain("2")
-    }
+  it("marca los campos que faltan y no manda nada", () => {
+    dibujar(PAIS.USA, 1)
+    expect(screen.queryByText("Elige la compañía.")).toBeNull()
+    fireEvent.click(screen.getByText("GUARDAR VIAJE"))
+    expect(screen.getByText("Elige la compañía.")).toBeTruthy()
+    expect(screen.getByText("Elige la bodega de destino.")).toBeTruthy()
+    expect(screen.getByText("Falta corregir 3 datos.")).toBeTruthy()
+    fireEvent.change(screen.getByLabelText("Ciudad"), { target: { value: "Laredo" } })
+    expect(screen.getByText("Falta corregir 2 datos.")).toBeTruthy()
+    expect(enviados()).toHaveLength(0)
   })
 
   it("solo el cruce exige la ruta de una etapa vacía", () => {
-    expect(faltanteDeEtapas([vacia], CRUCE)).toContain("vacío")
-    expect(faltanteDeEtapas([vacia], NORMAL_USA)).toBeNull()
-    expect(faltanteDeEtapas([vacia], NORMAL_MX)).toBeNull()
+    const { unmount } = dibujar(PAIS.USA, 0)
+    fireEvent.click(screen.getByText("Arranca vacío"))
+    fireEvent.click(screen.getByText("GUARDAR VIAJE"))
+    expect(screen.getByText("Escribe la ciudad de origen.")).toBeTruthy()
+    expect(enviados()).toHaveLength(0)
+    unmount()
+    dibujar(PAIS.MEXICO, 0)
+    fireEvent.click(screen.getByText("Arranca vacío"))
+    fireEvent.click(screen.getByText("GUARDAR VIAJE"))
+    expect(screen.queryByText("Escribe la ciudad de origen.")).toBeNull()
   })
 })

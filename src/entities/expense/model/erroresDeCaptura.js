@@ -38,3 +38,32 @@ export const erroresDeCaptura = ({ pais, fechaTicket, fechaContable, montoOrigin
   const total = [campos, ...Object.values(porRenglon)].flatMap(Object.values).filter(Boolean).length;
   return { campos, renglones: porRenglon, total };
 };
+
+/**
+ * Revisa un gasto que se está corrigiendo y dice qué está mal en cada campo.
+ *
+ * Pide menos que el alta: hay gastos viejos sin país o sin subcategoría que se tienen
+ * que poder corregir. En pesos el tipo de cambio sí es obligatorio siempre.
+ *
+ * @param {object} gasto Lo capturado.
+ * @param {(string|undefined)} gasto.pais `MX` o `US`.
+ * @param {*} gasto.fecha La fecha del gasto.
+ * @param {*} gasto.montoOriginal El monto en la moneda del país.
+ * @param {*} gasto.tipoCambio Pesos por dólar.
+ * @param {*} gasto.total El total en dólares.
+ * @param {Array.<object>} gasto.renglones Los conceptos.
+ * @param {Date} [hoy] Con qué día comparar la fecha.
+ * @returns {{campos: object, renglones: object, total: number}} El mensaje de cada campo, los de cada renglón por su id, y cuántos hay.
+ */
+export const erroresDeEdicion = ({ pais, fecha, montoOriginal, tipoCambio, total, renglones }, hoy = new Date()) => {
+  const enPesos = pais === 'MX';
+  const campos = {
+    fecha: problemaDeFechas([{ etiqueta: 'fecha del gasto', fecha }], hoy)?.texto ?? null,
+    montoOriginal: problemaDeNumero(montoOriginal),
+    tipoCambio: enPesos ? problemaDeNumero(tipoCambio) ?? (valorNumerico(tipoCambio) > 0 ? null : 'Escribe el tipo de cambio.') : null,
+    total: problemaDeNumero(total),
+  };
+  const porRenglon = Object.fromEntries(renglones.map((r) => [r.id, { precio: problemaDeNumero(r.price), cantidad: problemaDeNumero(r.quantity) }]));
+  const cuantos = [campos, ...Object.values(porRenglon)].flatMap(Object.values).filter(Boolean).length;
+  return { campos, renglones: porRenglon, total: cuantos };
+};

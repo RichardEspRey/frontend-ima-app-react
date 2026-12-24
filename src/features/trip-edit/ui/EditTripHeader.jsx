@@ -1,6 +1,7 @@
 import { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import { FloppyDiskIcon } from '@phosphor-icons/react/dist/csr/FloppyDisk';
 import { StatusIndicator } from '../../../entities/trip';
+import { AvisoFaltan } from '../../../shared/ui';
 import { Boton } from '../../../shared/ui/controles/boton';
 
 /**
@@ -15,9 +16,10 @@ import { Boton } from '../../../shared/ui/controles/boton';
  * @param {Function} props.handleSaveChanges Guarda los cambios.
  * @param {Function} props.navigate Navega a otra pantalla.
  * @param {boolean} [props.guardando] Si se está guardando.
+ * @param {number} [props.faltan] Cuántos datos faltan por corregir.
  * @returns {object} El componente renderizado.
  */
-const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardando = false }) => {
+const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardando = false, faltan = 0 }) => {
     const caja = formData.caja_no_caja || formData.caja_externa_no_caja;
     const datos = [
         formData.driver_nombre || 'Sin conductor asignado',
@@ -35,6 +37,7 @@ const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardan
                 <p className="m-0 mt-0.5 truncate text-[13px] leading-5 text-fg-muted">{datos.join(' · ')}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+                <AvisoFaltan total={faltan} />
                 <Boton variant="discreto" onClick={() => navigate(-1)}>
                     <ArrowLeftIcon />Cancelar
                 </Boton>

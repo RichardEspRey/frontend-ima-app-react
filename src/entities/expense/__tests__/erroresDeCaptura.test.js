@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { erroresDeCaptura } from '../model/erroresDeCaptura';
+import { erroresDeCaptura, erroresDeEdicion } from '../model/erroresDeCaptura';
 
 const hoy = new Date(2026, 11, 24);
 const renglon = { id: 1, expenseType: '1', category: null, subcategory: null, price: '10', quantity: '1' };
@@ -28,5 +28,25 @@ describe('errores al capturar un gasto', () => {
     expect(renglones[2].precio).toMatch(/coma/);
     expect(renglones[2].subcategoria).toBeTruthy();
     expect(total).toBe(2);
+  });
+});
+
+describe('erroresDeEdicion', () => {
+  const gasto = { pais: 'US', fecha: new Date(2026, 11, 20), montoOriginal: '', tipoCambio: '', total: '50.00', renglones: [{ id: 7, price: '50', quantity: '1' }] };
+  const hoy = new Date(2026, 11, 24);
+
+  it('acepta un gasto en dólares sin monto original', () => {
+    expect(erroresDeEdicion(gasto, hoy).total).toBe(0);
+  });
+
+  it('en pesos siempre pide el tipo de cambio', () => {
+    expect(erroresDeEdicion({ ...gasto, pais: 'MX' }, hoy).campos.tipoCambio).toBe('Escribe el tipo de cambio.');
+  });
+
+  it('marca la fecha vacía, el total y el concepto ilegibles', () => {
+    const { campos, renglones, total } = erroresDeEdicion({ ...gasto, fecha: null, total: '12abc', renglones: [{ id: 7, price: '1250,50', quantity: '1' }] }, hoy);
+    expect(total).toBe(3);
+    expect(campos.fecha).toBeTruthy();
+    expect(renglones[7].precio).toContain('punto');
   });
 });

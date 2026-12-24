@@ -34,6 +34,7 @@ import { useQueryClient } from "@tanstack/react-query"
 
 import {
   aplicarCambiosDeEvidencia,
+  erroresDeRegistro,
   llaveRegistro,
   textoDeCambios,
   useEliminarRegistro,
@@ -45,9 +46,13 @@ import { GRUPOS_ARCHIVO, TAMANO_MAXIMO_BYTES, atributoAccept, pesoLegible } from
 import { useEvidenciasEditables } from "../model/useEvidenciasEditables"
 import { API_BASE } from "../../../shared/config/env"
 import { moneda } from "../../../shared/lib/formato"
+import { marcaDeError } from "../../../shared/lib/primerError"
+import { useRevision } from "../../../shared/lib/useRevision"
 import {
+  AvisoFaltan,
   BloqueEsqueleto,
   CARD_SX,
+  CampoNumero,
   CHIP_SX,
   COLOR,
   DARK_BTN_SX,
@@ -360,8 +365,12 @@ export function EditorRegistro({ descriptor }) {
 
   const volver = () => navigate(descriptor.rutas.detalle(tripId))
 
+  const fijos = descriptor.campos.filter((campo) => campo.soloLectura)
+  const editables = descriptor.campos.filter((campo) => !campo.soloLectura)
+  const { contenedor, errores, faltan, hayErrores } = useRevision(erroresDeRegistro(editables, formulario))
+
   const guardarCambios = async () => {
-    const editables = descriptor.campos.filter((campo) => !campo.soloLectura)
+    if (hayErrores()) return
 
     try {
       await guardar.mutateAsync({
@@ -430,16 +439,14 @@ export function EditorRegistro({ descriptor }) {
     )
   }
 
-  const fijos = descriptor.campos.filter((campo) => campo.soloLectura)
-  const editables = descriptor.campos.filter((campo) => !campo.soloLectura)
-
   return (
-    <Box sx={PAGE_SHELL_SX}>
+    <Box sx={PAGE_SHELL_SX} ref={contenedor}>
       <PageHeader
         titulo={descriptor.tituloEditor}
         descripcion={descriptor.descripcionEditor}
         acciones={
-          <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+          <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
+            <AvisoFaltan total={faltan} />
             <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={volver} sx={GHOST_BTN_SX}>
               Cancelar
             </Button>
@@ -477,30 +484,29 @@ export function EditorRegistro({ descriptor }) {
         <Grid size={{ xs: 12, md: 6 }}>
           <Tarjeta titulo={`Detalles · ${descriptor.etiquetas.singular}`}>
             <Grid container spacing={2}>
-              {editables.map((campo) => (
-                <Grid size={{ xs: 12, sm: campo.ancho ?? 12 }} key={campo.clave}>
-                  <TextField
-                    label={campo.etiqueta}
-                    type={campo.tipo ?? "text"}
-                    value={formulario[campo.clave] ?? ""}
-                    onChange={(e) => setFormulario({ ...formulario, [campo.clave]: e.target.value })}
-                    placeholder={campo.ayuda}
-                    fullWidth
-                    size="small"
-                    slotProps={{
-                      input: {
-                        sx: INPUT_SX,
-                        startAdornment: campo.prefijo ? (
-                          <InputAdornment position="start">{campo.prefijo}</InputAdornment>
-                        ) : undefined,
-                        endAdornment: campo.sufijo ? (
-                          <InputAdornment position="end">{campo.sufijo}</InputAdornment>
-                        ) : undefined,
-                      },
-                    }}
-                  />
-                </Grid>
-              ))}
+              {editables.map((campo) => {
+                const comunes = {
+                  label: campo.etiqueta,
+                  value: formulario[campo.clave] ?? "",
+                  placeholder: campo.ayuda,
+                  InputProps: {
+                    sx: INPUT_SX,
+                    startAdornment: campo.prefijo ? <InputAdornment position="start">{campo.prefijo}</InputAdornment> : undefined,
+                    endAdornment: campo.sufijo ? <InputAdornment position="end">{campo.sufijo}</InputAdornment> : undefined,
+                  },
+                }
+                const cambiar = (valor) => setFormulario((previo) => ({ ...previo, [campo.clave]: valor }))
+                const error = errores?.campos[campo.clave]
+                return (
+                  <Grid size={{ xs: 12, sm: campo.ancho ?? 12 }} key={campo.clave}>
+                    {campo.tipo === "number" ? (
+                      <CampoNumero {...comunes} decimales={campo.decimales} onChange={cambiar} error={error} />
+                    ) : (
+                      <TextField {...comunes} type={campo.tipo ?? "text"} fullWidth size="small" onChange={(e) => cambiar(e.target.value)} {...marcaDeError(error)} />
+                    )}
+                  </Grid>
+                )
+              })}
             </Grid>
           </Tarjeta>
         </Grid>

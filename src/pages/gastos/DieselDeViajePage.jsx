@@ -9,11 +9,12 @@ import {
 } from "../../entities/expense"
 import {
   ModalDieselManual,
-  OBLIGATORIOS_DIESEL,
   RegistrosDeViaje,
   cargaEnBlanco,
+  revisarCargaManual,
 } from "../../features/expenses"
 import { useAuthStore } from "../../entities/session"
+import { useRevision } from "../../shared/lib/useRevision"
 import { notify } from "../../shared/ui"
 
 const DESCRIPTOR = descriptorDe(TIPO_REGISTRO.DIESEL)
@@ -40,17 +41,17 @@ export default function DieselDeViajePage() {
       { onError: (fallo) => notify.error(fallo) }
     )
 
+  const revision = useRevision(revisarCargaManual(formulario))
+
   const cerrar = () => {
     setAbierto(false)
+    revision.reiniciar()
     setFormulario(cargaEnBlanco())
     setArchivos([])
   }
 
   const guardar = async () => {
-    const falta = OBLIGATORIOS_DIESEL.find((campo) => !formulario[campo])
-    if (falta) {
-      return notify.aviso("Odómetro, galones y monto son obligatorios.", "Campos obligatorios")
-    }
+    if (revision.hayErrores()) return
 
     try {
       await crear.mutateAsync({
@@ -79,10 +80,11 @@ export default function DieselDeViajePage() {
         abierto={abierto}
         onCerrar={cerrar}
         formulario={formulario}
-        onCampoChange={(campo, valor) => setFormulario({ ...formulario, [campo]: valor })}
+        onCampoChange={(campo, valor) => setFormulario((previo) => ({ ...previo, [campo]: valor }))}
         archivos={archivos}
         onArchivosChange={setArchivos}
         onGuardar={guardar}
+        revision={revision}
         guardando={crear.isPending}
       />
     </RegistrosDeViaje>

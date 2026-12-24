@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { CampoNumero } from '../CampoNumero';
 
 const Prueba = ({ alCambiar }) => {
@@ -30,5 +30,15 @@ describe('CampoNumero', () => {
     fireEvent.blur(campo);
     expect(screen.getByRole('alert').textContent).toMatch(/coma/);
     expect(campo.value).toBe('1250,50');
+  });
+
+  it('al entrar conserva la selección y no esconde el error', async () => {
+    render(<CampoNumero etiqueta="Total" decimales={2} value="412.3" error="Revisa el total." onChange={() => {}} />);
+    const campo = screen.getByLabelText('Total');
+    campo.select();
+    await act(async () => { campo.focus(); });
+    expect(campo.value).toBe('412.3');
+    expect(campo.selectionEnd - campo.selectionStart).toBe(5);
+    expect(screen.getByRole('alert').textContent).toBe('Revisa el total.');
   });
 });

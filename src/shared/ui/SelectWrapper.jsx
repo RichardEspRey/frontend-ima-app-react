@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, InputLabel } from './piezas';
+import { MensajeDeCampo } from './CampoValidado';
 import { SelectorBusqueda } from './SelectorBusqueda';
 
 /**
@@ -25,6 +26,7 @@ import { SelectorBusqueda } from './SelectorBusqueda';
  * @param {boolean} [props.isDisabled] Si el campo está bloqueado.
  * @param {string} [props.placeholder] Texto cuando está vacío.
  * @param {Function} [props.formatCreateLabel] Texto de la entrada de crear.
+ * @param {(string|null)} [props.error] Qué está mal.
  * @returns {object} El campo renderizado.
  */
 const SelectWrapper = ({
@@ -38,8 +40,9 @@ const SelectWrapper = ({
     isDisabled,
     placeholder,
     formatCreateLabel,
+    error,
 }) => (
-    <Box sx={{ mb: 2 }}>
+    <Box sx={{ mb: 2 }} data-error={error ? '' : undefined}>
         <InputLabel sx={{ fontWeight: 600, mb: 0.5, fontSize: '0.9rem', color: 'text.primary' }}>
             {label}
         </InputLabel>
@@ -53,7 +56,9 @@ const SelectWrapper = ({
             permitirCrear={isCreatable}
             onCrear={onCreateOption}
             etiquetaCrear={formatCreateLabel}
+            error={Boolean(error)}
         />
+        <MensajeDeCampo error={error} />
     </Box>
 );
 

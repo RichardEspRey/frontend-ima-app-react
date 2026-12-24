@@ -2,20 +2,20 @@ import { useEffect, useState } from 'react';
 import { Box, Typography, Stack, Button, Paper, CircularProgress } from '../../../../shared/ui/piezas';
 import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from '../../../../shared/ui/iconos';
 
-import { crearViaje, initialNormalTripDocs, nombreDocumento, useOrigenes } from '../../../../entities/trip';
+import { crearViaje, erroresDeViaje, initialNormalTripDocs, nombreDocumento, useOrigenes } from '../../../../entities/trip';
 
 import TripResources from './TripResources';
 import TripStageItem from './TripStageItem';
 import ModalArchivo from '../../../../shared/ui/ModalArchivo'; 
 
 import { crearCompania, useCompanias } from '../../../../entities/company';
-import { faltanteDeEtapas } from '../../model/variantes';
 import { useConductoresActivos } from '../../../../entities/driver';
 import { ModalCajaExterna, crearCajaExterna, useCajasActivas, useCajasExternasActivas } from '../../../../entities/trailer';
 import { useCamionesActivos } from '../../../../entities/truck';
 import { crearBodega, useBodegas } from '../../../../entities/warehouse';
 import { COLOR } from '../../../../shared/ui/tokens';
-import { notify } from '../../../../shared/ui';
+import { AvisoFaltan, notify } from '../../../../shared/ui';
+import { useRevision } from '../../../../shared/lib/useRevision';
 import { mensajeDeError } from '../../../../shared/api'
 
 const VACIO = []
@@ -194,12 +194,13 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
     const handleTripModeChange = (mode) => { setTripMode(mode); if (mode === 'individual') setForm('driver_id_second', ''); };
     const handleTrailerTypeChange = (type) => { setTrailerType(type); if (type === 'interna') setForm('caja_externa_id', ''); else setForm('caja_id', ''); };
 
+    const exige = onSaveOverride ? {} : { carga: true, rutaEnVacio: Boolean(variante.exigeRutaEnVacio) };
+    const { contenedor, errores, faltan, hayErrores } = useRevision(erroresDeViaje({ datos: formData, etapas }, exige));
+
     const handleSubmit = async (e) => {
         e?.preventDefault();
+        if (hayErrores()) return;
         if (onSaveOverride) { onSaveOverride(); return; }
-
-        const faltante = faltanteDeEtapas(etapas, variante);
-        if (faltante) return notify.aviso(faltante, 'Incompletos');
 
         notify.cargando();
         setLoadingSave(true);
@@ -224,7 +225,7 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
     };
 
     return (
-        <Box pb={10}>
+        <Box pb={10} ref={contenedor}>
             
             <TripResources 
                 formData={formData} 
@@ -275,6 +276,7 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
                         variante={variante}
                         etapa={etapa} 
                         index={index} 
+                        errores={errores?.etapas[index]}
                         removeStage={removeStage} 
                         updateStage={updateStage}
                         handleEtapaChange={handleEtapaChange}
@@ -298,8 +300,9 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
             </Stack>
 
             <Paper elevation={10} sx={{ position: 'fixed', bottom: 0, left: '250px', right: 0, p: 2, zIndex: 1000, textAlign: 'right', bgcolor: COLOR.BLANCO }}>
-                <Box sx={{ maxWidth: '1600px', mx: 'auto' }}>
-                    <Button variant="contained" size="large" color="success" startIcon={enviando ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={onSaveOverride ?? handleSubmit} disabled={enviando} sx={{ px: 6 }}>
+                <Box sx={{ maxWidth: '1600px', mx: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
+                    <AvisoFaltan total={faltan} />
+                    <Button variant="contained" size="large" color="success" startIcon={enviando ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={handleSubmit} disabled={enviando} sx={{ px: 6 }}>
                         {enviando ? "Guardando…" : "GUARDAR VIAJE"}
                     </Button>
                 </Box>

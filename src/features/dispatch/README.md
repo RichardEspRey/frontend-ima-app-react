@@ -4,7 +4,7 @@ La creación y edición de viajes desde despacho: la configuración común (paí
 
 ## Contenido
 
-- `model/variantes.js` — `VARIANTES_FORMULARIO`, `faltanteDeEtapas`
+- `model/variantes.js` — `VARIANTES_FORMULARIO`
 - `ui/FormulariosViaje.jsx` — `FormulariosViaje`
 - `ui/PanelConfiguracionViaje.jsx` — `PanelConfiguracionViaje`
 - `ui/formulario/EtapaConCarga.jsx` — `EtapaConCarga`

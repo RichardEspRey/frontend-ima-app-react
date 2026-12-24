@@ -22,7 +22,7 @@ import { ListaDocumentos, documentosParaEditar, useOrigenes, EtapaVacia as Empty
 import { usePermisos, PERMISOS } from '../../../shared/auth';
 import { urlSegura } from '../../../shared/security';
 import { COLOR } from '../../../shared/ui/tokens';
-import { SelectorBusqueda, CampoFecha } from '../../../shared/ui';
+import { SelectorBusqueda, CampoFecha, CampoNumero } from '../../../shared/ui';
 import { LADO_ESCANEO, ModalLeerDocumento, cambiosDeEtapa } from '../escaneo';
 
 /**
@@ -66,6 +66,7 @@ const EtapaVaciaEditable = (props) => {
  * @param {object} props.loadingStates Qué listas están cargando.
  * @param {string} props.apiHost Dirección base de los archivos.
  * @param {Function} props.handleOpenInvoiceModal Abre el invoice de la etapa.
+ * @param {object} [props.errores] El mensaje de cada campo.
  * @returns {object} El componente renderizado.
  */
 const StageCard = ({
@@ -82,7 +83,8 @@ const StageCard = ({
     creators,
     loadingStates,
     apiHost,
-    handleOpenInvoiceModal
+    handleOpenInvoiceModal,
+    errores
 }) => {
     const { can } = usePermisos();
     const canManageInvoice = can(PERMISOS.VIAJES_INVOICES);
@@ -145,7 +147,7 @@ const StageCard = ({
 
             <Box sx={{ p: 3 }}>
                 {etapa.stageType === 'emptyMileage' ? (
-                    <EtapaVaciaEditable etapa={etapa} index={index} updateStage={handleStageChange} />
+                    <EtapaVaciaEditable etapa={etapa} index={index} updateStage={handleStageChange} errores={errores} />
                 ) : (
                     <>
                         <Grid container spacing={2} mb={3}>
@@ -223,8 +225,8 @@ const StageCard = ({
 
                             {canManageInvoice && (
                                 <Grid size={{ xs: 6, md: 3 }}>
-                                    <TextField fullWidth label="Tarifa (Rate)" type="number" size="small"
-                                        value={etapa.rate_tarifa} onChange={(e) => handleStageChange(index, 'rate_tarifa', e.target.value)} disabled={isFormDisabled} />
+                                    <CampoNumero label="Tarifa (Rate)" decimales={2} error={errores?.rate_tarifa}
+                                        value={etapa.rate_tarifa} onChange={(valor) => handleStageChange(index, 'rate_tarifa', valor)} disabled={isFormDisabled} />
                                 </Grid>
                             )}
                             {canManageInvoice && (
@@ -240,12 +242,12 @@ const StageCard = ({
                                 </Grid>
                             )}
                             <Grid size={{ xs: 6, md: 3 }}>
-                                <TextField fullWidth label="Millas cortas" type="number" size="small"
-                                    value={etapa.millas_pcmiller} onChange={(e) => handleStageChange(index, 'millas_pcmiller', e.target.value)} disabled={isFormDisabled} />
+                                <CampoNumero label="Millas cortas" decimales={0} error={errores?.millas_pcmiller}
+                                    value={etapa.millas_pcmiller} onChange={(valor) => handleStageChange(index, 'millas_pcmiller', valor)} disabled={isFormDisabled} />
                             </Grid>
                             <Grid size={{ xs: 6, md: 3 }}>
-                                <TextField fullWidth label="Millas prácticas" type="number" size="small"
-                                    value={etapa.millas_pcmiller_practicas} onChange={(e) => handleStageChange(index, 'millas_pcmiller_practicas', e.target.value)} disabled={isFormDisabled} />
+                                <CampoNumero label="Millas prácticas" decimales={0} error={errores?.millas_pcmiller_practicas}
+                                    value={etapa.millas_pcmiller_practicas} onChange={(valor) => handleStageChange(index, 'millas_pcmiller_practicas', valor)} disabled={isFormDisabled} />
                             </Grid>
                             {canManageInvoice && (
                                 <Grid size={{ xs: 12, sm: 6 }}>

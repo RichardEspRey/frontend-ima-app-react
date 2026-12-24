@@ -15,6 +15,7 @@ import { useCajasActivas, useCajasActivasCompletas, useCajasExternasActivas, use
 import {
   documentoParaModal,
   crearNombrador,
+  erroresDeViaje,
   useGuardarViaje,
   useViajeUpcoming,
   viajeAFormulario,
@@ -24,6 +25,7 @@ import { useCamionesActivos, useCamionesActivosCompletos } from "../../../entiti
 import { useBodegas, useCrearBodega } from "../../../entities/warehouse"
 import { API_BASE } from "../../../shared/config/env"
 import { useGuardadoUnico } from "../../../shared/lib/candado"
+import { useRevision } from "../../../shared/lib/useRevision"
 import { notify, PantallaEsqueleto, EstadoError } from "../../../shared/ui"
 import { admiteFacturas, ajustesDe, estadoPorCi, pideVencimiento } from "../model/modos"
 import { useEnlaceTransnacional } from "../model/useEnlaceTransnacional"
@@ -345,10 +347,12 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
     }
   }
 
+  const { contenedor, errores, faltan, hayErrores } = useRevision(
+    erroresDeViaje({ datos: datosViaje, etapas }, { recursos: true }),
+  )
+
   const guardarCambios = async () => {
-    if (!datosViaje.driver_id || !datosViaje.truck_id) {
-      return notify.aviso("Selecciona operador y camión.")
-    }
+    if (hayErrores()) return
 
     const terminado = await guardar({
       op: ajustes.op,
@@ -396,16 +400,18 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
   const InfoGeneral = ajustes.editaTransnacional ? GeneralTripInfoComplete : GeneralTripInfo
 
   return (
-    <Container maxWidth={false} disableGutters>
+    <Container maxWidth={false} disableGutters ref={contenedor}>
       <EditTripHeader
         formData={datosViaje}
         tripId={tripId}
         handleSaveChanges={() => conCandado(guardarCambios)}
         guardando={guardando}
+        faltan={faltan}
         navigate={navigate}
       />
 
       <InfoGeneral
+        errores={errores?.campos}
         formData={datosViaje}
         handleFormChange={cambiarCampo}
         tripMode={modoConductores}
@@ -426,6 +432,7 @@ export function EditorViaje({ modo, onDocumentoSubido }) {
 
       <StageList
         etapas={etapas}
+        errores={errores?.etapas}
         handleStageChange={cambiarEtapa}
         eliminarEtapa={eliminarEtapa}
         agregarParadaEnRuta={agregarParada}

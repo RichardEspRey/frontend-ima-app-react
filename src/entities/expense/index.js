@@ -125,4 +125,5 @@ export { default as useFetchInventoryItems } from "./api/useFetchInventoryItems"
 export { default as useFetchExchangeRate } from "./api/useFetchExchangeRate"
 export { useGastosFiltrosStore } from "./model/useGastosFiltrosStore"
 
-export { erroresDeCaptura } from "./model/erroresDeCaptura"
+export { erroresDeCaptura, erroresDeEdicion } from "./model/erroresDeCaptura"
+export { erroresDeRegistro } from "./model/erroresDeRegistro"

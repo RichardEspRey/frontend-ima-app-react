@@ -12,7 +12,7 @@ import {
   Stack,
 } from '../../../shared/ui/piezas';
 import { COLOR } from '../../../shared/ui/tokens';
-import { Selector, SelectorBusqueda, CampoFecha } from '../../../shared/ui';
+import { Selector, SelectorBusqueda, CampoFecha, MensajeDeCampo } from '../../../shared/ui';
 
 /**
  * Datos generales en la edición sin restricciones, con el enlace transnacional.
@@ -33,6 +33,7 @@ import { Selector, SelectorBusqueda, CampoFecha } from '../../../shared/ui';
  * @param {boolean} [props.isExistingTransnationalTrip] Si ya era transnacional.
  * @param {Function} props.onTransnationalChange Marca el viaje como transnacional.
  * @param {Function} props.onContinuationChange Marca el viaje como continuación.
+ * @param {object} [props.errores] El mensaje de cada campo.
  * @returns {object} El componente renderizado.
  */
 const GeneralTripInfoComplete = ({
@@ -50,7 +51,8 @@ const GeneralTripInfoComplete = ({
     isContinuation,
     isExistingTransnationalTrip = false,
     onTransnationalChange,
-    onContinuationChange
+    onContinuationChange,
+    errores
 }) => {
     const oppositeCountry = formData.country_code === 'MX' ? 'US' : formData.country_code === 'US' ? 'MX' : '';
     const currentTransnationalPresent = transnationalTrips.some(
@@ -141,7 +143,7 @@ const GeneralTripInfoComplete = ({
                     </div>
                 </Grid>
 
-                <Grid size={{ xs: 12, md: 4 }}>
+                <Grid size={{ xs: 12, md: 4 }} data-error={errores?.driver_id ? '' : undefined}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Driver principal
                     </Typography>
@@ -157,7 +159,9 @@ const GeneralTripInfoComplete = ({
                         isDisabled={isFormDisabled}
                         placeholder="Seleccionar…"
                         isClearable
+                        error={Boolean(errores?.driver_id)}
                     />
+                    <MensajeDeCampo error={errores?.driver_id} />
                 </Grid>
 
                 {tripMode === 'team' && (
@@ -180,7 +184,7 @@ const GeneralTripInfoComplete = ({
                     </Grid>
                 )}
 
-                <Grid size={{ xs: 12, md: 4 }}>
+                <Grid size={{ xs: 12, md: 4 }} data-error={errores?.truck_id ? '' : undefined}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Camión (Truck)
                     </Typography>
@@ -196,7 +200,9 @@ const GeneralTripInfoComplete = ({
                         isDisabled={isFormDisabled}
                         placeholder="Seleccionar…"
                         isClearable
+                        error={Boolean(errores?.truck_id)}
                     />
+                    <MensajeDeCampo error={errores?.truck_id} />
                 </Grid>
 
                 {isExistingTransnationalTrip && (

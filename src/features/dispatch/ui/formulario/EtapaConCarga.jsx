@@ -13,6 +13,7 @@ import { format } from 'date-fns';
 import SelectWrapper from '../../../../shared/ui/SelectWrapper'; 
 import StopsSection from './StopsSection';
 import { ListaDocumentos, nombreDocumento } from '../../../../entities/trip';
+import { marcaDeError } from '../../../../shared/lib/primerError';
 import { COLOR } from '../../../../shared/ui/tokens';
 
 /**
@@ -33,6 +34,7 @@ import { COLOR } from '../../../../shared/ui/tokens';
  * @param {Function} props.updateStop Cambia una parada.
  * @param {Function} props.openDocModal Abre la ventana para subir un documento.
  * @param {Array} props.origenes Orígenes sugeridos.
+ * @param {object} [props.errores] El mensaje de cada campo.
  * @returns {object} Los campos renderizados.
  */
 const EtapaConCarga = ({ 
@@ -41,7 +43,7 @@ const EtapaConCarga = ({
     handleCreateCompany, handleCreateWarehouse, 
     loadingStates, 
     removeStop, updateStop, openDocModal,
-    origenes
+    origenes, errores
 }) => {
     return (
         <Grid container spacing={3}>
@@ -54,7 +56,7 @@ const EtapaConCarga = ({
                     onCreateOption={(inputValue) => handleCreateCompany(inputValue, index)}
                     options={companyOptions} placeholder="Seleccionar o crear compañía"
                     isLoading={loadingStates.companies || loadingStates.creatingCompany}
-                    formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`}
+                    formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`} error={errores?.company_id}
                 />
             </Grid>
 
@@ -127,11 +129,11 @@ const EtapaConCarga = ({
                                 onCreateOption={(inputValue) => handleCreateWarehouse(inputValue, index, 'warehouse_destination_id')}
                                 options={warehouseOptions} placeholder="Seleccionar o crear bodega destino"
                                 isLoading={loadingStates.warehouses || loadingStates.creatingWarehouse}
-                                formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`}
+                                formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`} error={errores?.warehouse_destination_id}
                             />
                         </Box>
                         <Stack direction="row" spacing={1}>
-                            <TextField label="Ciudad" fullWidth size="small" value={etapa.destination} onChange={e => updateStage(index, 'destination', e.target.value)} />
+                            <TextField label="Ciudad" fullWidth size="small" value={etapa.destination} onChange={e => updateStage(index, 'destination', e.target.value)} {...marcaDeError(errores?.destination)} />
                             <TextField label="Zip" size="small" sx={{ width: 100 }} value={etapa.zip_code_destination} onChange={e => updateStage(index, 'zip_code_destination', e.target.value)} />
                         </Stack>
                         

@@ -5,7 +5,7 @@ Gastos de viaje y diesel: el resumen por viaje, los registros de un viaje, la ed
 ## Contenido
 
 - `ui/EditorRegistro.jsx` — `EditorRegistro`
-- `ui/ModalDieselManual.jsx` — `OBLIGATORIOS_DIESEL`, `cargaEnBlanco`, `ModalDieselManual`
+- `ui/ModalDieselManual.jsx` — `revisarCargaManual`, `cargaEnBlanco`, `ModalDieselManual`
 - `ui/RegistrosDeViaje.jsx` — `RegistrosDeViaje`
 - `ui/ResumenPorViaje.jsx` — `ResumenPorViaje`
 

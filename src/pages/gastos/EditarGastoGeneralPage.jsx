@@ -35,11 +35,13 @@ import {
 } from '../../features/expense-manager/estilos';
 import { archivoDelEvento, archivosDelEvento, GRUPOS_ARCHIVO } from '../../shared/security';
 import { COLOR, TINTE } from '../../shared/ui/tokens';
-import { fechaCorta, problemaDeFechas } from '../../shared/lib/fechas';
-import { PantallaEsqueleto, SelectorBusqueda, CampoFecha, aTextoFecha, confirmarFechaFutura, notify } from '../../shared/ui';
+import { fechaCorta } from '../../shared/lib/fechas';
+import { valorNumerico } from '../../shared/lib/numeros';
+import { useRevision } from '../../shared/lib/useRevision';
+import { PantallaEsqueleto, SelectorBusqueda, CampoFecha, CampoNumero, CampoValidado, AvisoFaltan, aTextoFecha, confirmarFechaFutura, notify } from '../../shared/ui';
 import { mensajeDeError } from '../../shared/api'
 import {
-  actualizarGasto, obtenerGasto, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
+  actualizarGasto, erroresDeEdicion, obtenerGasto, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
 } from '../../entities/expense';
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
@@ -175,7 +177,7 @@ const ExpenseEdit = () => {
 
   const esMXN = country?.value === 'MX';
 
-  const tasaValida = parseFloat(exchangeRate) > 0;
+  const tasaValida = valorNumerico(exchangeRate) > 0;
   const faltaTasa = esMXN && !tasaValida;
   const fechaISO = expenseDate instanceof Date && !isNaN(expenseDate)
     ? `${expenseDate.getFullYear()}-${String(expenseDate.getMonth() + 1).padStart(2, '0')}-${String(expenseDate.getDate()).padStart(2, '0')}`
@@ -184,14 +186,14 @@ const ExpenseEdit = () => {
 
   const handleCountryChange = (opt) => {
     setCountry(opt);
-    if (opt?.value === 'MX' && !(parseFloat(exchangeRate) > 0)) fetchExchangeRate(fechaISO);
+    if (opt?.value === 'MX' && !tasaValida) fetchExchangeRate(fechaISO);
   };
 
   useEffect(() => {
-    const amount = parseFloat(originalAmount);
+    const amount = valorNumerico(originalAmount);
     if (!amount) return;
     if (esMXN) {
-      const rate = parseFloat(exchangeRate) || 0;
+      const rate = valorNumerico(exchangeRate);
       if (!rate) return;
       setTotalAmount((amount / rate).toFixed(2));
     } else {
@@ -200,20 +202,17 @@ const ExpenseEdit = () => {
   }, [originalAmount, exchangeRate, esMXN]);
 
   const detailsSum = useMemo(() => expenseDetails.reduce((acc, d) => {
-      const p = parseFloat(d.price) || 0;
-      const q = parseFloat(d.quantity) || 0;
+      const p = valorNumerico(d.price);
+      const q = valorNumerico(d.quantity);
       return acc + p * q;
   }, 0), [expenseDetails]);
 
+  const { contenedor, errores, faltan, hayErrores } = useRevision(erroresDeEdicion({
+    pais: country?.value, fecha: expenseDate, montoOriginal: originalAmount, tipoCambio: exchangeRate, total: totalAmount, renglones: expenseDetails,
+  }));
+
   const handleSubmit = async () => {
-      const problema = problemaDeFechas([{ etiqueta: 'fecha del gasto', fecha: expenseDate }]);
-      if (problema) return notify.aviso(problema.texto, problema.titulo);
-      if (faltaTasa) {
-        return notify.aviso(
-          'Los gastos en pesos requieren un tipo de cambio mayor a cero para calcular el total en USD.',
-          'Falta el tipo de cambio',
-        );
-      }
+      if (hayErrores()) return;
       if (!(await confirmarFechaFutura([{ etiqueta: 'Fecha del gasto', fecha: expenseDate }]))) return;
       setSaving(true);
       try {
@@ -257,7 +256,7 @@ const ExpenseEdit = () => {
   if (loading) return <PantallaEsqueleto />;
 
   return (
-    <Box>
+    <Box ref={contenedor}>
       <style>{DATEPICKER_CSS}</style>
 
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
@@ -282,7 +281,8 @@ const ExpenseEdit = () => {
           </Stack>
         </Box>
 
-        <Stack direction="row" spacing={1.5}>
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <AvisoFaltan total={faltan} />
           <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)} sx={GHOST_BTN_SX}>
             Cancelar
           </Button>
@@ -326,11 +326,13 @@ const ExpenseEdit = () => {
                   sm: 6,
                   md: 3
                 }}>
-                <FieldLabel>Fecha del gasto</FieldLabel>
-                <CampoFecha
-                  value={expenseDate}
-                  onChange={setExpenseDate}
-                />
+                <CampoValidado etiqueta="Fecha del gasto" error={errores?.campos.fecha}>
+                  <CampoFecha
+                    value={expenseDate}
+                    onChange={setExpenseDate}
+                    error={Boolean(errores?.campos.fecha)}
+                  />
+                </CampoValidado>
               </Grid>
               <Grid
                 size={{
@@ -338,10 +340,9 @@ const ExpenseEdit = () => {
                   sm: 6,
                   md: 3
                 }}>
-                <FieldLabel>Monto original ({esMXN ? 'MXN' : 'USD'})</FieldLabel>
-                <TextField
-                  fullWidth size="small" type="number" value={originalAmount}
-                  onChange={e => setOriginalAmount(e.target.value)}
+                <CampoNumero
+                  etiqueta={`Monto original (${esMXN ? 'MXN' : 'USD'})`} value={originalAmount} decimales={2}
+                  onChange={setOriginalAmount}
                   placeholder="Sin registrar"
                   InputProps={{ sx: { borderRadius: 2 } }}
                 />
@@ -353,12 +354,10 @@ const ExpenseEdit = () => {
                     sm: 6,
                     md: 3
                   }}>
-                  <FieldLabel>Tipo de cambio</FieldLabel>
-                  <TextField
-                    fullWidth size="small" type="number" value={exchangeRate}
-                    onChange={e => setExchangeRate(e.target.value)}
-                    error={faltaTasa}
-                    helperText={faltaTasa ? 'Requerido para convertir a dólares' : ''}
+                  <CampoNumero
+                    etiqueta="Tipo de cambio" value={exchangeRate}
+                    onChange={setExchangeRate}
+                    error={faltaTasa ? 'Requerido para convertir a dólares' : null}
                     InputProps={{
                       sx: { borderRadius: 2 },
                       endAdornment: (
@@ -382,10 +381,9 @@ const ExpenseEdit = () => {
                   sm: 6,
                   md: 3
                 }}>
-                <FieldLabel>Total (USD)</FieldLabel>
-                <TextField
-                  fullWidth size="small" type="number" value={totalAmount}
-                  onChange={e => setTotalAmount(e.target.value)}
+                <CampoNumero
+                  etiqueta="Total (USD)" value={totalAmount} decimales={2}
+                  onChange={setTotalAmount}
                   InputProps={{ sx: { borderRadius: 2 } }}
                 />
               </Grid>
@@ -439,7 +437,7 @@ const ExpenseEdit = () => {
                   if (hasCategories && hasSubcategories) mdSelectSize = 4;
                   else if (hasCategories) mdSelectSize = 6;
 
-                  const lineTotal = (parseFloat(detail.price) || 0) * (parseFloat(detail.quantity) || 0);
+                  const lineTotal = valorNumerico(detail.price) * valorNumerico(detail.quantity);
 
                   return (
                     <Paper
@@ -545,11 +543,10 @@ const ExpenseEdit = () => {
                             xs: 6,
                             md: 2
                           }}>
-                          <FieldLabel>Precio</FieldLabel>
-                          <TextField
-                            fullWidth size="small" type="number"
+                          <CampoNumero
+                            etiqueta="Precio" decimales={2}
                             value={detail.price}
-                            onChange={e => handleDetailChange(detail.id, 'price', e.target.value)}
+                            onChange={valor => handleDetailChange(detail.id, 'price', valor)}
                             InputProps={{ sx: { borderRadius: 2, bgcolor: COLOR.BLANCO } }}
                           />
                         </Grid>
@@ -558,11 +555,10 @@ const ExpenseEdit = () => {
                             xs: 6,
                             md: 2
                           }}>
-                          <FieldLabel>Cantidad</FieldLabel>
-                          <TextField
-                            fullWidth size="small" type="number"
+                          <CampoNumero
+                            etiqueta="Cantidad" decimales={0}
                             value={detail.quantity}
-                            onChange={e => handleDetailChange(detail.id, 'quantity', e.target.value)}
+                            onChange={valor => handleDetailChange(detail.id, 'quantity', valor)}
                             InputProps={{ sx: { borderRadius: 2, bgcolor: COLOR.BLANCO } }}
                           />
                         </Grid>

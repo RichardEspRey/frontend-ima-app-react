@@ -49,26 +49,3 @@ export const VARIANTES_FORMULARIO = {
     },
   },
 }
-
-/**
- * El primer dato que falta para poder guardar las etapas.
- *
- * Una etapa vacía solo se revisa en el cruce: en los viajes normales nunca se ha
- * exigido su origen ni su destino.
- *
- * @param {Array} etapas Las etapas del formulario.
- * @param {object} variante Un valor de {@link VARIANTES_FORMULARIO}.
- * @returns {(string|null)} El aviso para la persona, o `null` si está completo.
- */
-export function faltanteDeEtapas(etapas, variante) {
-  for (const [i, etapa] of etapas.entries()) {
-    if (etapa.stageType === "emptyMileage") {
-      if (variante.exigeRutaEnVacio && (!etapa.origin || !etapa.destination)) {
-        return `Especifique origen y destino para el movimiento en vacío (etapa ${i + 1})`
-      }
-    } else if (!etapa.company_id || !etapa.destination || !etapa.warehouse_destination_id) {
-      return `Complete compañía y destino en la etapa de carga #${i + 1}`
-    }
-  }
-  return null
-}

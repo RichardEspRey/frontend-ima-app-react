@@ -105,6 +105,7 @@ export {
   normalizeDocType,
   getDocumentUrl,
 } from "./model/formulario"
+export { erroresDeViaje } from "./model/erroresDeViaje"
 export { crearNombrador } from "./model/choques"
 export { plantillaDocumentos, viajeAFormulario } from "./model/viajeFormulario"
 export { useViajesFiltrosStore } from "./model/useViajesFiltrosStore"

@@ -20,11 +20,12 @@ import StageCard from './StageCard';
  * @param {string} props.apiHost Dirección base de los archivos.
  * @param {Function} props.agregarNuevaEtapa Agrega una etapa.
  * @param {Function} props.handleOpenInvoiceModal Abre el invoice de la etapa.
+ * @param {Array.<object>} [props.errores] Los mensajes de cada etapa, en su orden.
  * @returns {object} El componente renderizado.
  */
 const StageList = ({
     etapas, handleStageChange, eliminarEtapa, agregarParadaEnRuta, eliminarParadaEnRuta,
-    handleStopChange, abrirModal, isFormDisabled, options, creators, loadingStates, apiHost, agregarNuevaEtapa, handleOpenInvoiceModal
+    handleStopChange, abrirModal, isFormDisabled, options, creators, loadingStates, apiHost, agregarNuevaEtapa, handleOpenInvoiceModal, errores
 }) => {
     return (
         <>
@@ -35,6 +36,7 @@ const StageList = ({
                     key={etapa.trip_stage_id || `new-stage-${idx}`}
                     etapa={etapa}
                     index={idx}
+                    errores={errores?.[idx]}
                     handleStageChange={handleStageChange}
                     eliminarEtapa={eliminarEtapa}
                     agregarParadaEnRuta={agregarParadaEnRuta}
