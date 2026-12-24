@@ -21,7 +21,7 @@ import useFetchExpenseTypes from '../../hooks/expense_hooks/useFetchExpenseTypes
 import useFetchExchangeRate from '../../hooks/useFetchExchangeRate';
 import { useAuthStore } from '../../store/useAuthStore';
 import FieldLabel from '../../components/Gastos/FieldLabel';
-import { fechaISOLocal } from '../../utils/fechas';
+import { fechaCorta, fechaISOLocal, problemaDeFechas } from '../../utils/fechas';
 import { TIPO_GASTO_MANTENIMIENTO, crearOrdenDeGasto } from '../../services/mantenimiento';
 import OrdenDesdeGasto from '../../components/Gastos/OrdenDesdeGasto';
 import { FUERA_DE_ORDEN, REGISTRO, destinoDeConcepto, faltanteDeOrden, ordenVacia } from '../../utils/ordenDesdeGasto';
@@ -217,9 +217,11 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
             return Swal.fire('Campos obligatorios', 'Selecciona el país y agrega al menos un concepto', 'warning');
         }
 
-        if (!fechaISOLocal(expenseDate) || !fechaISOLocal(ticketDate)) {
-            return Swal.fire('Falta la fecha', 'Selecciona la fecha del ticket y la fecha contable.', 'warning');
-        }
+        const problema = problemaDeFechas([
+            { etiqueta: 'fecha del ticket', fecha: ticketDate },
+            { etiqueta: 'fecha contable', fecha: expenseDate },
+        ]);
+        if (problema) return Swal.fire(problema.titulo, problema.texto, 'warning');
 
         const sinSubcategoria = expenseDetails.some(d => esMantenimiento(d.expenseType) && d.category && !d.subcategory);
         if (sinSubcategoria) {
@@ -577,7 +579,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                                 </Stack>
                                 <Stack direction="row" justifyContent="space-between">
                                     <Typography variant="body2" color="var(--fg-subtle)">Fecha de ticket</Typography>
-                                    <Typography variant="body2" color="var(--fg-2)" fontWeight={600}>{ticketDate.toLocaleDateString()}</Typography>
+                                    <Typography variant="body2" color="var(--fg-2)" fontWeight={600}>{fechaCorta(fechaISOLocal(ticketDate))}</Typography>
                                 </Stack>
                             </Stack>
 

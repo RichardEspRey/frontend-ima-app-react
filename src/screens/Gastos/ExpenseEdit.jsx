@@ -17,7 +17,7 @@ import Swal from '@/components/ui/dialogo';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
 
-import { fechaISOLocal } from '../../utils/fechas';
+import { fechaCorta, fechaISOLocal, problemaDeFechas } from '../../utils/fechas';
 import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategories';
 import useFetchCategories from '../../hooks/expense_hooks/useFetchCategories';
 import useFetchExpenseTypes from '../../hooks/expense_hooks/useFetchExpenseTypes';
@@ -202,7 +202,8 @@ const ExpenseEdit = () => {
   }, 0), [expenseDetails]);
 
   const handleSubmit = async () => {
-      if (!fechaISO) return Swal.fire('Falta la fecha', 'Selecciona la fecha del gasto.', 'warning');
+      const problema = problemaDeFechas([{ etiqueta: 'fecha del gasto', fecha: expenseDate }]);
+      if (problema) return Swal.fire(problema.titulo, problema.texto, 'warning');
       if (faltaTasa) {
         return Swal.fire(
           'Falta el tipo de cambio',
@@ -608,7 +609,7 @@ const ExpenseEdit = () => {
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
                   <Typography variant="body2" color="var(--fg-subtle)">Fecha del gasto</Typography>
-                  <Typography variant="body2" fontWeight={600} color="var(--fg)">{expenseDate.toLocaleDateString()}</Typography>
+                  <Typography variant="body2" fontWeight={600} color="var(--fg)">{fechaCorta(fechaISOLocal(expenseDate))}</Typography>
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
                   <Typography variant="body2" color="var(--fg-subtle)">Monto original</Typography>

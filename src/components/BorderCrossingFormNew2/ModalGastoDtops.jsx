@@ -14,6 +14,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { MONTOS_DTOPS, formatearMontoDtops, montoDtopsValido, resolverClasificacionDtops } from '../../utils/gastoDtops';
 import { crearGastoDtops } from '../../services/gastoDtops';
 import { mensajeDeError } from '../../utils/errores';
+import { problemaDeFechas } from '../../utils/fechas';
 
 const ResumenFila = ({ etiqueta, valor }) => (
     <Stack direction="row" justifyContent="space-between" spacing={2}>
@@ -45,9 +46,11 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
 
     const monto = montoPredeterminado === null ? montoManual : montoPredeterminado;
     const montoValido = montoDtopsValido(monto);
-    const puedeGuardar = montoValido && !!fecha && !!tripNumber && !!clasificacion && !guardando;
+    const puedeGuardar = montoValido && !!tripNumber && !!clasificacion && !guardando;
 
     const guardar = async () => {
+        const problema = problemaDeFechas([{ etiqueta: 'fecha de pago', fecha }]);
+        if (problema) return Swal.fire(problema.titulo, problema.texto, 'warning');
         setGuardando(true);
         try {
             await crearGastoDtops({

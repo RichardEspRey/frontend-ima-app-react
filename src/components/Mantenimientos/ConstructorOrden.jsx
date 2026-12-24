@@ -16,6 +16,7 @@ import {
     DIALOG_TITLE_SX, SECTION_LABEL_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { problemaDeFechas } from '../../utils/fechas';
 
 const servicioDesdePunto = (punto, inspeccion) => ({
     clave: `punto-${punto.clave}`,
@@ -123,6 +124,17 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
         || gasto.conceptos.some(c => !c.categoria || !c.descripcion.trim() || !(Number(c.cantidad) > 0))));
 
     const guardar = async () => {
+        const problema = problemaDeFechas([
+            { etiqueta: 'fecha de la orden', fecha },
+            ...servicios.flatMap(servicio => servicio.gastos.flatMap(gasto => [
+                { etiqueta: 'fecha del ticket', fecha: gasto.fecha_ticket },
+                { etiqueta: 'fecha contable', fecha: gasto.fecha_gasto },
+            ])),
+        ]);
+        if (problema) {
+            setError(problema.texto);
+            return;
+        }
         setGuardando(true);
         setError(null);
         try {
