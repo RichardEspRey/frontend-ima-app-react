@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Box, Typography, Stack, Button, Paper, CircularProgress } from '../../../../shared/ui/piezas';
 import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from '../../../../shared/ui/iconos';
 
-import { crearViaje, initialNormalTripDocs, useOrigenes } from '../../../../entities/trip';
+import { crearViaje, initialNormalTripDocs, nombreDocumento, useOrigenes } from '../../../../entities/trip';
 
 import TripResources from './TripResources';
 import TripStageItem from './TripStageItem';
@@ -310,7 +310,7 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
                     isOpen={modalAbierto}
                     onClose={() => { setModalAbierto(false); setModalTarget({ stageIndex: null, docType: null }); }}
                     onSave={handleGuardarDocumentoEtapa}
-                    nombreCampo={modalTarget.docType}
+                    title={nombreDocumento(modalTarget.docType)}
                     valorActual={getDocValue()}
                     mostrarFechaVencimiento={mostrarFechaVencimientoModal} 
                 />

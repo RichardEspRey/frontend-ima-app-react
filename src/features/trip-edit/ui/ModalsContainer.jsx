@@ -1,5 +1,5 @@
 import ModalArchivo from '../../../shared/ui/ModalArchivo';
-import { TIPOS_DOCUMENTO_VIAJE } from '../../../entities/trip';
+import { TIPOS_DOCUMENTO_VIAJE, nombreDocumento } from '../../../entities/trip';
 import { ModalCajaExterna } from '../../../entities/trailer';
 
 /**
@@ -30,7 +30,7 @@ const ModalsContainer = ({
                     isOpen={modalAbierto}
                     onClose={() => { setModalAbierto(false); setModalTarget({ stageIndex: null, docType: null, stopIndex: null }); }}
                     onSave={handleGuardarDocumento}
-                    nombreCampo={modalTarget.docType}
+                    title={nombreDocumento(modalTarget.docType)}
                     valorActual={getCurrentDocValueForModal()}
                     mostrarFechaVencimiento={mostrarFechaVencimientoModal}
                     accept={TIPOS_DOCUMENTO_VIAJE}

@@ -1,35 +1,65 @@
-import React, { useState, useRef } from 'react';
-import { archivoDelEvento, validarArchivo, GRUPOS_ARCHIVO } from '../security';
-import { CampoFecha, aTextoFecha, aFecha } from './CampoFecha';
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from './piezas';
-import { UploadFile as UploadFileIcon } from './iconos';
-import { COLOR } from './tokens';
+import { useEffect, useRef, useState } from 'react';
+import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { CloudArrowUpIcon } from '@phosphor-icons/react/dist/csr/CloudArrowUp';
+import { FileImageIcon } from '@phosphor-icons/react/dist/csr/FileImage';
+import { FilePdfIcon } from '@phosphor-icons/react/dist/csr/FilePdf';
+import { WarningCircleIcon } from '@phosphor-icons/react/dist/csr/WarningCircle';
+import { XIcon } from '@phosphor-icons/react/dist/csr/X';
+import { GRUPOS_ARCHIVO, TIPOS_PERMITIDOS, pesoLegible, validarArchivo } from '../security';
 import { esImagen } from '../lib/archivos';
+import { cn } from './clases';
+import { CampoFecha, aFecha, aTextoFecha } from './CampoFecha';
+import { Boton } from './controles/boton';
+import { Dialog } from './piezas';
+
+const grupoDe = (accept) => {
+  if (accept.includes('pdf') && !accept.includes('image')) return GRUPOS_ARCHIVO.SOLO_PDF;
+  if (accept.includes('image') && !accept.includes('pdf')) return GRUPOS_ARCHIVO.IMAGEN;
+  return GRUPOS_ARCHIVO.DOCUMENTO;
+};
+
+const nombresDe = (grupo) => new Intl.ListFormat('es', { type: 'disjunction' }).format(grupo.map((tipo) => TIPOS_PERMITIDOS[tipo].etiqueta));
+
+const Archivo = ({ nombre, detalle, imagen, nuevo, onQuitar }) => {
+  const Icono = imagen ? FileImageIcon : FilePdfIcon;
+  return (
+    <div className="flex items-center gap-3 rounded-lg border border-line bg-surface-2 px-3 py-2.5">
+      <Icono className={cn('size-7 shrink-0', nuevo ? 'text-marca-texto' : 'text-fg-subtle')} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-fg" title={nombre}>{nombre}</p>
+        <p className="flex items-center gap-1 text-xs text-fg-muted">
+          {nuevo && <CheckCircleIcon weight="fill" className="size-3.5 text-(--green-700)" />}
+          {detalle}
+        </p>
+      </div>
+      {onQuitar && <Boton size="icono-sm" variant="discreto" aria-label="Quitar el archivo elegido" onClick={onQuitar}><XIcon /></Boton>}
+    </div>
+  );
+};
 
 /**
- * Modal para subir o reemplazar un documento. Se reinicia solo al abrirse: si la
- * pantalla se vuelve a pintar mientras está abierto, el archivo elegido se conserva.
+ * Ventana para subir o reemplazar un documento. Se reinicia solo al abrirse: si la
+ * pantalla se vuelve a pintar mientras está abierta, el archivo elegido se conserva.
  *
  * @param {object} props Propiedades del modal.
  * @param {boolean} props.isOpen Si el modal se muestra.
  * @param {() => void} props.onClose Cierra el modal.
  * @param {(datos: { file: File, fileName: string, hasNewFile: true, vencimiento?: string }) => void} props.onSave Recibe el archivo elegido.
- * @param {string} [props.title] Título del modal.
+ * @param {string} [props.title] Nombre del documento; sin él, el título es la acción.
  * @param {{ fileName?: string, url?: string, vencimiento?: string } | null} [props.valorActual] Documento ya guardado.
  * @param {boolean} [props.mostrarFechaVencimiento] Si pide fecha de vencimiento.
  * @param {string} [props.accept] Tipos de archivo admitidos, como en el atributo `accept`.
  * @returns {import("react").ReactElement | null} El modal, o nada si está cerrado.
  */
-const ModalArchivo = ({ isOpen, onClose, onSave, title = "Subir/editar archivo", valorActual, mostrarFechaVencimiento = true, accept = "application/pdf" }) => {
-
+const ModalArchivo = ({ isOpen, onClose, onSave, title, valorActual, mostrarFechaVencimiento = true, accept = 'application/pdf' }) => {
   const [archivo, setArchivo] = useState(null);
-  const [fechaVencimiento, setFechaVencimiento] = useState(new Date());
-  const [previewUrl, setPreviewUrl] = useState(null);
+  const [vencimiento, setVencimiento] = useState(null);
   const [arrastrando, setArrastrando] = useState(false);
   const [aviso, setAviso] = useState('');
-  const fileInputRef = useRef(null);
-
+  const [urlActual, setUrlActual] = useState(null);
+  const [urlNueva, setUrlNueva] = useState(null);
   const [estabaAbierto, setEstabaAbierto] = useState(false);
+  const entrada = useRef(null);
 
   if (isOpen !== estabaAbierto) {
     setEstabaAbierto(isOpen);
@@ -37,133 +67,113 @@ const ModalArchivo = ({ isOpen, onClose, onSave, title = "Subir/editar archivo",
       setArchivo(null);
       setAviso('');
       setArrastrando(false);
-      setPreviewUrl(valorActual?.url || null);
-      setFechaVencimiento(aFecha(aTextoFecha(valorActual?.vencimiento)) ?? new Date());
+      setUrlActual(valorActual?.url || null);
+      setVencimiento(aFecha(aTextoFecha(valorActual?.vencimiento)) ?? new Date());
     }
   }
 
-  const grupoDelAccept = () => {
-    if (accept.includes('pdf') && !accept.includes('image')) return GRUPOS_ARCHIVO.SOLO_PDF;
-    if (accept.includes('image') && !accept.includes('pdf')) return GRUPOS_ARCHIVO.IMAGEN;
-    return GRUPOS_ARCHIVO.DOCUMENTO;
-  };
-
-  const usarArchivo = (file) => {
-    setArchivo(file);
-    setAviso('');
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setPreviewUrl(URL.createObjectURL(file));
-  };
-
-  const handleArchivoChange = async (e) => {
-    const file = await archivoDelEvento(e, { grupo: grupoDelAccept() });
-    if (file) usarArchivo(file);
-  };
-
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    setArrastrando(true);
-  };
-
-  const handleDragLeave = (e) => {
-    e.preventDefault();
-    setArrastrando(false);
-  };
-
-  const handleDrop = async (e) => {
-    e.preventDefault();
-    setArrastrando(false);
-    const file = e.dataTransfer.files[0];
-    if (!file) return;
-    const resultado = await validarArchivo(file, { grupo: grupoDelAccept() });
-    if (resultado.valido) usarArchivo(file);
-    else setAviso(`${file.name}: ${resultado.motivo}`);
-  };
-
-  const handleGuardar = () => {
-    if (!archivo) {
-      setAviso(valorActual?.fileName
-        ? 'Para reemplazar el documento, selecciona o arrastra el archivo nuevo.'
-        : 'Selecciona o arrastra el archivo que quieres subir.');
-      return;
-    }
-    if (mostrarFechaVencimiento && !fechaVencimiento) {
-      setAviso('Selecciona la fecha de vencimiento.');
-      return;
-    }
-    const dataToSave = {
-      file: archivo,
-      fileName: archivo.name,
-      hasNewFile: true,
-    };
-    if (mostrarFechaVencimiento) {
-      dataToSave.vencimiento = aTextoFecha(fechaVencimiento);
-    }
-    onSave(dataToSave);
-    onClose();
-  };
-
-  const handleBrowseClick = () => {
-    fileInputRef.current.click();
-  };
+  useEffect(() => {
+    if (!archivo) { setUrlNueva(null); return undefined; }
+    const url = URL.createObjectURL(archivo);
+    setUrlNueva(url);
+    return () => URL.revokeObjectURL(url);
+  }, [archivo]);
 
   if (!isOpen) return null;
 
-  const mostrarComoImagen = archivo
-    ? archivo.type.startsWith('image/')
-    : esImagen(valorActual?.fileName || previewUrl);
+  const grupo = grupoDe(accept);
+  const hayActual = Boolean(valorActual?.fileName);
+  const accion = hayActual ? 'Reemplazar archivo' : 'Subir archivo';
+  const vistaPrevia = archivo ? urlNueva : urlActual;
+  const comoImagen = archivo ? archivo.type.startsWith('image/') : esImagen(valorActual?.fileName || urlActual);
+
+  const elegir = async (elegido) => {
+    if (!elegido) return;
+    const resultado = await validarArchivo(elegido, { grupo });
+    if (!resultado.valido) {
+      setAviso(`${elegido.name}: ${resultado.motivo}`);
+      return;
+    }
+    setArchivo(elegido);
+    setAviso('');
+  };
+
+  const guardar = () => {
+    if (!archivo) {
+      setAviso(hayActual ? 'Para reemplazar el documento, selecciona o arrastra el archivo nuevo.' : 'Selecciona o arrastra el archivo que quieres subir.');
+      return;
+    }
+    if (mostrarFechaVencimiento && !vencimiento) {
+      setAviso('Selecciona la fecha de vencimiento.');
+      return;
+    }
+    onSave({ file: archivo, fileName: archivo.name, hasNewFile: true, ...(mostrarFechaVencimiento ? { vencimiento: aTextoFecha(vencimiento) } : {}) });
+    onClose();
+  };
+
+  const alArrastrar = {
+    onDragOver: (e) => { e.preventDefault(); setArrastrando(true); },
+    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setArrastrando(false); },
+    onDrop: (e) => { e.preventDefault(); setArrastrando(false); elegir(e.dataTransfer.files[0]); },
+  };
 
   return (
-    <Dialog open onClose={onClose} maxWidth="sm" fullWidth aria-label={title}>
-      <DialogTitle>{title}</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2}>
-          {mostrarFechaVencimiento && (
-            <CampoFecha label="Fecha de vencimiento" value={fechaVencimiento} onChange={(date) => setFechaVencimiento(date)} />
+    <Dialog open onClose={onClose} maxWidth="sm" fullWidth PaperProps={alArrastrar} aria-label={title ? `${accion}: ${title}` : accion}>
+      <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+        <div className="min-w-0">
+          <h2 className="truncate text-base font-semibold text-fg">{title || accion}</h2>
+          {title && <p className="text-xs text-fg-muted">{accion}</p>}
+        </div>
+        <Boton size="icono-sm" variant="discreto" aria-label="Cerrar" onClick={onClose}><XIcon /></Boton>
+      </header>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+        {archivo && (
+          <Archivo nuevo nombre={archivo.name} detalle={`Listo para guardar · ${pesoLegible(archivo.size)}`} imagen={comoImagen} onQuitar={() => setArchivo(null)} />
+        )}
+        {!archivo && hayActual && <Archivo nombre={valorActual.fileName} detalle="Archivo actual" imagen={comoImagen} />}
+
+        <button
+          type="button"
+          onClick={() => entrada.current.click()}
+          className={cn(
+            'flex w-full shrink-0 cursor-pointer items-center justify-center rounded-lg border border-dashed px-4 text-sm transition-[background-color,border-color] duration-150',
+            'focus-visible:border-marca-texto focus-visible:ring-[3px] focus-visible:ring-anillo',
+            archivo || hayActual ? 'gap-2.5 py-3' : 'flex-col gap-1 py-10',
+            arrastrando ? 'border-marca-texto bg-accion-suave' : 'border-line-strong bg-surface-2 hover:border-marca-texto hover:bg-surface-3'
           )}
+        >
+          <CloudArrowUpIcon className={cn('shrink-0 text-marca-texto', archivo || hayActual ? 'size-5' : 'mb-1 size-9')} />
+          <span className="font-semibold text-fg">
+            {arrastrando ? 'Suelta el archivo aquí' : archivo ? 'Elegir otro archivo' : hayActual ? 'Arrastra o elige el archivo nuevo' : 'Arrastra el archivo o haz clic para elegirlo'}
+          </span>
+          <span className="text-xs text-fg-muted">Archivos {nombresDe(grupo)}</span>
+        </button>
+        <input ref={entrada} type="file" hidden accept={accept} onChange={(e) => { elegir(e.target.files[0]); e.target.value = ''; }} />
 
-          <Box
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            sx={{
-              p: 3,
-              borderRadius: '8px',
-              border: `1px dashed ${arrastrando ? COLOR.ENLACE : COLOR.BORDE_FUERTE}`,
-              bgcolor: arrastrando ? COLOR.ACCION_SUAVE : COLOR.LIENZO,
-              textAlign: 'center',
-              transition: 'background-color 0.15s, border-color 0.15s',
-            }}
-          >
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Arrastra aquí el archivo o selecciónalo</Typography>
-            <Button variant="outlined" startIcon={<UploadFileIcon />} onClick={handleBrowseClick}>
-              {valorActual?.fileName ? 'Seleccionar archivo nuevo' : 'Seleccionar archivo'}
-            </Button>
+        {aviso && (
+          <p role="alert" className="flex items-start gap-2 rounded-lg border border-(--red-200) bg-(--red-50) px-3 py-2.5 text-sm text-(--red-700)">
+            <WarningCircleIcon weight="fill" className="mt-0.5 size-4 shrink-0" />{aviso}
+          </p>
+        )}
 
-            {(archivo || valorActual?.fileName) && (
-              <Typography variant="body2" sx={{ mt: 1.5, wordBreak: 'break-all' }}>
-                {archivo ? 'Archivo nuevo: ' : 'Archivo actual: '}
-                <strong>{archivo ? archivo.name : valorActual.fileName}</strong>
-              </Typography>
-            )}
-            <input type="file" ref={fileInputRef} onChange={handleArchivoChange} style={{ display: 'none' }} accept={accept} />
-          </Box>
+        {mostrarFechaVencimiento && (
+          <CampoFecha label="Fecha de vencimiento" value={vencimiento} onChange={setVencimiento} />
+        )}
 
-          {previewUrl && (
-            <Box sx={{ borderRadius: '8px', overflow: 'hidden', border: `1px solid ${COLOR.BORDE}`, '& img': { display: 'block', maxWidth: '100%', maxHeight: '40vh', mx: 'auto', objectFit: 'contain' }, '& iframe': { display: 'block', border: 0, width: '100%', height: 'min(400px, 40vh)' } }}>
-              {mostrarComoImagen
-                ? <img src={previewUrl} alt="Vista previa" />
-                : <iframe src={previewUrl} title="Vista previa" />}
-            </Box>
-          )}
+        {vistaPrevia && (
+          <div className="flex h-[min(400px,42vh)] shrink-0 overflow-hidden rounded-lg border border-line bg-surface-3">
+            {comoImagen
+              ? <img src={vistaPrevia} alt="Vista previa" className="m-auto max-h-full max-w-full object-contain" />
+              : <iframe src={vistaPrevia} title="Vista previa" className={cn('size-full border-0', arrastrando && 'pointer-events-none')} />}
+          </div>
+        )}
+      </div>
 
-          {aviso && <Alert severity="error">{aviso}</Alert>}
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancelar</Button>
-        <Button variant="contained" onClick={handleGuardar}>{valorActual?.fileName ? 'Reemplazar' : 'Subir'}</Button>
-      </DialogActions>
+      <footer className="flex justify-end gap-2 border-t border-line px-5 py-3.5">
+        <Boton variant="contorno" onClick={onClose}>Cancelar</Boton>
+        <Boton onClick={guardar}>{hayActual ? 'Reemplazar' : 'Subir'}</Boton>
+      </footer>
     </Dialog>
   );
 };
