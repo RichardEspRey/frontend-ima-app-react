@@ -190,6 +190,7 @@ export default function NominaPage() {
 
       <DataTable
         filas={periodos}
+        porPagina={25}
         columnas={columnas}
         claveFila="period_id"
         cargando={isLoading}

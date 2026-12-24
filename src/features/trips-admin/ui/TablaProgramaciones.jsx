@@ -21,6 +21,7 @@ import dayjs from "dayjs"
 import { HEADER_CELL_SX, HEADER_ROW_SX } from "../../../shared/ui/estilos"
 import { COLOR } from "../../../shared/ui/tokens"
 import { FilasEsqueleto } from "../../../shared/ui"
+import { Paginacion, usePaginacion } from "../../../shared/ui"
 
 const COLUMNAS = [
   "Operador",
@@ -58,6 +59,8 @@ export function TablaProgramaciones({
   onEditar,
   onEliminar,
 }) {
+  const paginas = usePaginacion(programaciones)
+
   return (
     <TableContainer
       component={Paper}
@@ -89,7 +92,7 @@ export function TablaProgramaciones({
               </TableCell>
             </TableRow>
           ) : (
-            programaciones.map((programacion) => (
+            paginas.visibles.map((programacion) => (
               <TableRow
                 key={programacion.id}
                 hover
@@ -155,6 +158,7 @@ export function TablaProgramaciones({
           )}
         </TableBody>
       </Table>
+      <Paginacion {...paginas.props} sinMarco soloSiHaceFalta />
     </TableContainer>
   )
 }

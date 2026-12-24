@@ -224,7 +224,7 @@ export function DataTable({
         </TableBody>
       </Table>
 
-      {porPagina && ordenadas.length > tamanoPagina && (
+      {porPagina && ordenadas.length > Math.min(porPagina, tamanoPagina) && (
         <TablePagination
           component="div"
           count={ordenadas.length}

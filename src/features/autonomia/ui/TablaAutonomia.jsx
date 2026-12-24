@@ -90,6 +90,7 @@ export function TablaAutonomia({ camiones, cargando, error }) {
   return (
     <DataTable
       filas={camiones}
+      porPagina={25}
       columnas={columnas}
       claveFila="truck_id"
       cargando={cargando}

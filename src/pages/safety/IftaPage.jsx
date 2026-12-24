@@ -60,6 +60,7 @@ import {
   obtenerViajesIfta,
 } from '../../entities/ifta';
 import { avisarFallo } from '../../shared/ui'
+import { Paginacion, usePaginacion } from "../../shared/ui";
 
 const fmt = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const fmtDate = (d) => d ? d.split('T')[0] : '—';
@@ -400,6 +401,12 @@ export default function IftaPage() {
         doc.save('IFTA_Millas_Unidades.pdf');
     };
 
+    const pagViajes = usePaginacion(filteredTrips, { reiniciarCon: search });
+    const pagEstados = usePaginacion(totals);
+    const pagViajesEstado = usePaginacion(stateTrips[expandedState], { reiniciarCon: expandedState });
+    const pagPeriodos = usePaginacion(filteredPeriodos, { reiniciarCon: `${filterPeriodo}|${filterPeriodoEstado}` });
+    const pagCargas = usePaginacion(periodoTrips[expandedPeriodo], { reiniciarCon: expandedPeriodo });
+    const pagUnidades = usePaginacion(unidadesPorEstado, { tamanos: [10, 25, 50] });
     return (
         <Box sx={{ p: 3 }}>
             <Typography variant="h5" fontWeight={600} mb={2.5}>
@@ -463,7 +470,7 @@ export default function IftaPage() {
                                                 {search ? 'Sin resultados para la búsqueda.' : 'No hay registros IFTA aún.'}
                                             </TableCell>
                                         </TableRow>
-                                    ) : filteredTrips.map(trip => (
+                                    ) : pagViajes.visibles.map(trip => (
                                         <TableRow key={trip.trip_id} hover>
                                             <TableCell sx={{ fontWeight: 600 }}>
                                                 {trip.trip_number}
@@ -490,6 +497,7 @@ export default function IftaPage() {
                                     ))}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagViajes.props} sinMarco soloSiHaceFalta />
                         </TableContainer>
                     )}
                 </Box>
@@ -624,7 +632,7 @@ export default function IftaPage() {
                                         </TableRow>
                                     ) : (
                                         <>
-                                            {totals.map(row => (
+                                            {pagEstados.visibles.map(row => (
                                                 <Fragment key={row.state}>
                                                 <TableRow hover>
                                                     <TableCell>
@@ -661,6 +669,7 @@ export default function IftaPage() {
                                     )}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagEstados.props} sinMarco soloSiHaceFalta />
                         </TableContainer>
                     )}
 
@@ -675,6 +684,7 @@ export default function IftaPage() {
                             ) : !stateTrips[expandedState]?.length ? (
                                 <Typography variant="body2" color="text.secondary">Sin viajes.</Typography>
                             ) : (
+                                <>
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
@@ -685,7 +695,7 @@ export default function IftaPage() {
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
-                                        {stateTrips[expandedState].map(trip => (
+                                        {pagViajesEstado.visibles.map(trip => (
                                             <TableRow key={trip.trip_id}>
                                                 <TableCell sx={{ fontWeight: 600 }}>{trip.trip_number}</TableCell>
                                                 <TableCell>{fmtDate(trip.creation_date)}</TableCell>
@@ -695,6 +705,8 @@ export default function IftaPage() {
                                         ))}
                                     </TableBody>
                                 </Table>
+                                <Paginacion {...pagViajesEstado.props} sinMarco soloSiHaceFalta />
+                                </>
                             )}
                         </DialogContent>
                         <DialogActions>
@@ -789,7 +801,7 @@ export default function IftaPage() {
                                         </TableRow>
                                     ) : (
                                         <>
-                                            {filteredPeriodos.map((row, i) => {
+                                            {pagPeriodos.visibles.map((row, i) => {
                                                 const key = llavePeriodo(row);
                                                 return (
                                                 <Fragment key={`${key}-${i}`}>
@@ -818,6 +830,7 @@ export default function IftaPage() {
                                     )}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagPeriodos.props} sinMarco soloSiHaceFalta />
                         </TableContainer>
                     )}
 
@@ -837,6 +850,7 @@ export default function IftaPage() {
                             ) : !periodoTrips[expandedPeriodo]?.length ? (
                                 <Typography variant="body2" color="text.secondary">Sin viajes.</Typography>
                             ) : (
+                                <>
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
@@ -845,7 +859,7 @@ export default function IftaPage() {
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
-                                        {periodoTrips[expandedPeriodo].map((carga, i) => (
+                                        {pagCargas.visibles.map((carga, i) => (
                                             <TableRow key={`${carga.trip_number}-${i}`}>
                                                 <TableCell sx={{ fontWeight: 600 }}>{carga.trip_number}</TableCell>
                                                 <TableCell align="right">{fmtInt(carga.galones)}</TableCell>
@@ -853,6 +867,8 @@ export default function IftaPage() {
                                         ))}
                                     </TableBody>
                                 </Table>
+                                <Paginacion {...pagCargas.props} sinMarco soloSiHaceFalta />
+                                </>
                             )}
                         </DialogContent>
                         <DialogActions>
@@ -920,7 +936,7 @@ export default function IftaPage() {
                                         </TableRow>
                                     ) : (
                                         <>
-                                            {unidadesPorEstado.map(g => {
+                                            {pagUnidades.visibles.map(g => {
                                                 const ajusteDelEstado = ajusteDeEstado(g, ajustesUnidades);
                                                 return (
                                                 <Fragment key={g.estado}>
@@ -972,6 +988,7 @@ export default function IftaPage() {
                                     )}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagUnidades.props} sinMarco soloSiHaceFalta />
                         </TableContainer>
                     )}
                 </Box>

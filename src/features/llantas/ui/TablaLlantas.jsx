@@ -53,6 +53,7 @@ export function TablaLlantas({ filas, cargando, fallo, onVerEsquema }) {
   return (
     <DataTable
       filas={filas}
+      porPagina={25}
       columnas={columnasDe(onVerEsquema)}
       cargando={cargando}
       vacio={fallo ? SIN_DATOS : "No hay unidades registradas."}

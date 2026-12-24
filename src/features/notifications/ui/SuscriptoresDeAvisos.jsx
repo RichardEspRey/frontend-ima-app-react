@@ -43,6 +43,7 @@ import {
   seccionesDeModulo,
   usePersonasDeAvisos,
 } from "../model/categorias"
+import { Paginacion, usePaginacion } from "../../../shared/ui"
 
 const APARIENCIA = {
   bl: { Icono: LocalShippingIcon, color: COLOR.INFO, fondo: COLOR.INFO_FONDO },
@@ -183,6 +184,7 @@ export function SuscriptoresDeAvisos() {
   const { personas, cargando, error, reintentar } = usePersonasDeAvisos()
   const [busqueda, setBusqueda] = useState("")
   const visibles = buscarPersonas(personas, busqueda)
+  const paginas = usePaginacion(visibles, { reiniciarCon: busqueda })
   const [modulo, setModulo] = useState(MODULO_TODOS)
   const secciones = seccionesDeModulo(modulo)
   const columnas = secciones.reduce((suma, seccion) => suma + seccion.categorias.length, 0)
@@ -213,6 +215,7 @@ export function SuscriptoresDeAvisos() {
       />
       </Stack>
 
+      <div>
       <TableContainer
         component={Paper}
         elevation={0}
@@ -273,7 +276,7 @@ export function SuscriptoresDeAvisos() {
               </TableRow>
             ) : null}
 
-            {visibles.map((persona) => (
+            {paginas.visibles.map((persona) => (
               <TableRow key={persona.id} hover>
                 <TableCell
                   sx={{ position: "sticky", left: 0, zIndex: 1, bgcolor: COLOR.BLANCO, minWidth: ANCHO_PERSONA }}
@@ -297,6 +300,8 @@ export function SuscriptoresDeAvisos() {
           </TableBody>
         </Table>
       </TableContainer>
+      <Paginacion {...paginas.props} soloSiHaceFalta />
+      </div>
     </Stack>
   )
 }

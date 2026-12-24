@@ -28,6 +28,7 @@ import {
 import { pesos, useGuardarTrayecto } from "../../../entities/finance"
 import { CHIP_OK_SX, CHIP_SX, CHIP_WARN_SX, COLOR } from "../../../shared/ui"
 import { mensajeDeError } from "../../../shared/api"
+import { Paginacion, usePaginacion } from "../../../shared/ui"
 
 const VACIO = { id: "", nombre: "", monto: "", activo: true }
 
@@ -128,6 +129,8 @@ export function CatalogoTrayectos({ open, onClose, trayectos }) {
     />
   ) : null
 
+  const paginas = usePaginacion(trayectos)
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle sx={{ fontWeight: 650 }}>
@@ -156,7 +159,7 @@ export function CatalogoTrayectos({ open, onClose, trayectos }) {
             </TableRow>
           </TableHead>
           <TableBody>
-            {trayectos.map((trayecto) =>
+            {paginas.visibles.map((trayecto) =>
               edicion?.id === trayecto.id ? (
                 <Fragment key={trayecto.id}>{fila}</Fragment>
               ) : (
@@ -204,6 +207,7 @@ export function CatalogoTrayectos({ open, onClose, trayectos }) {
             ) : null}
           </TableBody>
         </Table>
+        <Paginacion {...paginas.props} sinMarco soloSiHaceFalta />
       </DialogContent>
 
       <DialogActions sx={{ justifyContent: "space-between", px: 3 }}>

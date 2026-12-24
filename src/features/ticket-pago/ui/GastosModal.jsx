@@ -14,6 +14,7 @@ import {
 import { Close as CloseIcon } from "../../../shared/ui/iconos";
 import { AvisoCarga, BloqueEsqueleto } from "../../../shared/ui";
 import { TIPO_REGISTRO, obtenerRegistros } from "../../../entities/expense";
+import { Paginacion, usePaginacion } from "../../../shared/ui";
 
 const modalStyle = {
   position: "absolute",
@@ -62,6 +63,8 @@ const GastosModal = ({ open, onClose, tripId }) => {
     if (open) fetchGastos();
   }, [open, fetchGastos]);
 
+  const paginas = usePaginacion(gastos);
+
   return (
     <Modal open={open} onClose={onClose}>
       <Box sx={modalStyle}>
@@ -83,6 +86,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
         ) : gastos.length === 0 ? (
           <Typography>No hay registros de gastos.</Typography>
         ) : (
+          <>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -93,7 +97,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
             </TableHead>
 
             <TableBody>
-              {gastos.map((g) => (
+              {paginas.visibles.map((g) => (
                 <TableRow key={g.id}>
                   <TableCell>{g.tipo_gasto}</TableCell>
                   <TableCell>${g.monto}</TableCell>
@@ -102,6 +106,8 @@ const GastosModal = ({ open, onClose, tripId }) => {
               ))}
             </TableBody>
           </Table>
+          <Paginacion {...paginas.props} sinMarco soloSiHaceFalta />
+          </>
         )}
 
         <Box sx={{ textAlign: "right", mt: 3 }}>

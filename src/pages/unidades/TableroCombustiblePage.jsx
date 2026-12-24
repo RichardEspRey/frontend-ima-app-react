@@ -27,6 +27,7 @@ import {
 } from "../../entities/tracking"
 import { AvisoCarga, PageHeader, SIN_DATOS, notify, TarjetasEsqueleto } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
+import { Paginacion, usePaginacion } from "../../shared/ui"
 
 /**
  * Tablero de combustible: niveles, autonomía y estatus de cada unidad.
@@ -48,6 +49,7 @@ export default function TableroCombustiblePage() {
   const guardarTanque = useGuardarTanque()
 
   const visibles = useMemo(() => filtrarPorEstatus(unidades, estatus), [unidades, estatus])
+  const paginas = usePaginacion(visibles, { tamanos: [24, 48, 96], reiniciarCon: estatus })
 
   const sospechosas = useMemo(() => unidades.filter(lecturaTanqueSospechosa), [unidades])
 
@@ -112,7 +114,7 @@ export default function TableroCombustiblePage() {
         <TarjetasEsqueleto cantidad={8} alto={150} />
       ) : (
         <Grid container spacing={3}>
-          {visibles.map((unidad) => (
+          {paginas.visibles.map((unidad) => (
             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={unidad.truck_id}>
               <UnitCard truck={unidad} onUpdate={guardar} onConfig={setEnConfiguracion} />
             </Grid>
@@ -133,6 +135,7 @@ export default function TableroCombustiblePage() {
           )}
         </Grid>
       )}
+      {!isLoading && <Paginacion {...paginas.props} sinMarco soloSiHaceFalta />}
 
       <TankConfigModal
         open={Boolean(enConfiguracion)}

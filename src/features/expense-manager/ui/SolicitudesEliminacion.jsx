@@ -57,6 +57,7 @@ import {
   notify,
 } from "../../../shared/ui"
 import { mensajeDeError } from '../../../shared/api'
+import { Paginacion, usePaginacion } from "../../../shared/ui"
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
 
@@ -207,6 +208,7 @@ export function SolicitudesEliminacion({ idUsuario }) {
   const consultas = { pendiente: pendientes, resueltas }
   const { data: lista, isLoading, error } = consultas[pestana]
   const esPendiente = pestana === "pendiente"
+  const paginas = usePaginacion(lista, { reiniciarCon: pestana })
 
   let filas
   if (isLoading) {
@@ -228,7 +230,7 @@ export function SolicitudesEliminacion({ idUsuario }) {
       </TableRow>
     )
   } else {
-    filas = lista.map((s) => {
+    filas = paginas.visibles.map((s) => {
       const estado = ESTADO[s.estado] ?? ESTADO.pendiente
       return (
         <TableRow key={s.id} hover sx={{ verticalAlign: "top" }}>
@@ -340,6 +342,7 @@ export function SolicitudesEliminacion({ idUsuario }) {
           <TableBody>{filas}</TableBody>
         </Table>
       </TableContainer>
+      <Paginacion {...paginas.props} soloSiHaceFalta />
 
       <Decision
         solicitud={decidiendo.solicitud}

@@ -166,6 +166,7 @@ export default function DetallePagoPage() {
 
       <DataTable
         filas={detalles}
+        porPagina={25}
         columnas={columnas}
         claveFila="nombre"
         cargando={isLoading}

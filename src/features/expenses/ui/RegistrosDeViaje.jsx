@@ -43,6 +43,7 @@ import {
   TABLE_CONTAINER_SX,
 } from "../../../shared/ui"
 import { COLOR } from "../../../shared/ui/tokens"
+import { Paginacion, usePaginacion } from "../../../shared/ui"
 
 const EDITAR_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: "0.78rem" }
 const NUMERO_SX = { fontVariantNumeric: "tabular-nums" }
@@ -157,6 +158,8 @@ export function RegistrosDeViaje({ descriptor, onAlta, onFuenteMargen, children 
   const columnas = descriptor.columnasDetalle.length + 2
   const viaje = registros[0]?.trip_number ?? tripId
 
+  const paginas = usePaginacion(registros)
+
   if (isLoading) {
     return <PantallaEsqueleto columnas={columnas} />
   }
@@ -223,9 +226,9 @@ export function RegistrosDeViaje({ descriptor, onAlta, onFuenteMargen, children 
                 </TableCell>
               </TableRow>
             ) : (
-              registros.map((registro, indice) => (
+              paginas.visibles.map((registro, indice) => (
                 <TableRow key={registro.id} hover sx={esManual(registro) ? { bgcolor: COLOR.AVISO_FONDO, "--fila": COLOR.AVISO_FONDO } : undefined}>
-                  <TableCell sx={CELL_MUTED_SX}>{indice + 1}</TableCell>
+                  <TableCell sx={CELL_MUTED_SX}>{paginas.desde + indice + 1}</TableCell>
                   {descriptor.columnasDetalle.map((columna) => (
                     <TableCell
                       key={columna.clave}
@@ -252,6 +255,7 @@ export function RegistrosDeViaje({ descriptor, onAlta, onFuenteMargen, children 
           </TableBody>
         </Table>
       </TableContainer>
+      <Paginacion {...paginas.props} soloSiHaceFalta />
 
       {children}
     </Box>

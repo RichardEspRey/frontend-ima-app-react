@@ -27,6 +27,7 @@ import { COLOR } from '../../shared/ui/tokens';
 import { AvisoCarga, SIN_DATOS, PantallaEsqueleto, notify } from '../../shared/ui';
 import { mensajeDeError } from '../../shared/api';
 import { guardarTarifasConductor, obtenerTarifasConductor } from '../../entities/finance';
+import { Paginacion, usePaginacion } from "../../shared/ui";
 
 /**
  * Tarifa por milla de cada conductor.
@@ -92,6 +93,8 @@ const TarifasConductorPage = () => {
     const q = search.toLowerCase();
     return rates.filter(r => r.name.toLowerCase().includes(q));
   }, [rates, search]);
+
+  const paginas = usePaginacion(filteredRates, { reiniciarCon: search });
 
   if (loading) {
     return (
@@ -175,11 +178,11 @@ const TarifasConductorPage = () => {
                     </TableCell>
                 </TableRow>
             ) : (
-                filteredRates.map((d, i) => (
+                paginas.visibles.map((d, i) => (
                 <TableRow key={d.driver_id} hover>
                     <TableCell>
                         <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                            {i + 1}
+                            {paginas.desde + i + 1}
                         </Typography>
                     </TableCell>
                     <TableCell>
@@ -211,6 +214,7 @@ const TarifasConductorPage = () => {
             )}
           </TableBody>
         </Table>
+        <Paginacion {...paginas.props} sinMarco soloSiHaceFalta />
       </Paper>
       
       <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>

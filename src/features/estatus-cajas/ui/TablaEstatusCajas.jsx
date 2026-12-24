@@ -142,6 +142,7 @@ export function TablaEstatusCajas({
   return (
     <DataTable
       filas={cajas}
+      porPagina={25}
       columnas={columnas}
       claveFila="caja_id"
       cargando={cargando}

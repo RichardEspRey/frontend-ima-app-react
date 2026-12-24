@@ -150,6 +150,7 @@ export default function PersonalAdmin() {
 
             <DataTable
                 filas={personal}
+                porPagina={25}
                 columnas={columnas}
                 cargando={isLoading}
                 error={isError ? mensajeDeError(error) : null}

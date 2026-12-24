@@ -7,6 +7,35 @@ import { usePaginacion, Paginacion } from "../paginacion"
 const filas = (n) => Array.from({ length: n }, (_, i) => ({ id: i }))
 
 describe("usePaginacion", () => {
+  it("regresa a la primera página al cambiar la búsqueda, no al refrescar los datos", () => {
+    const { result, rerender } = renderHook(({ f, q }) => usePaginacion(f, { reiniciarCon: q }), {
+      initialProps: { f: filas(200), q: "" },
+    })
+    act(() => result.current.irAPagina(3))
+    rerender({ f: filas(200), q: "" })
+    expect(result.current.desde).toBe(75)
+
+    rerender({ f: filas(150), q: "juan" })
+    expect(result.current.pagina).toBe(0)
+    expect(result.current.visibles[0].id).toBe(0)
+  })
+
+  it("aguanta que la lista todavía no haya llegado", () => {
+    const { result } = renderHook(() => usePaginacion(undefined, { tamanos: [10, 25] }))
+    expect(result.current.visibles).toEqual([])
+    expect(result.current.props).toMatchObject({ total: 0, porPagina: 10, tamanos: [10, 25] })
+  })
+
+  it("el pie se esconde si todo cabe, pero no si se eligió una página más grande", () => {
+    const pie = (total, porPagina) => (
+      <Paginacion pagina={0} porPagina={porPagina} total={total} onPagina={vi.fn()} onPorPagina={vi.fn()} soloSiHaceFalta />
+    )
+    const { container, rerender } = render(pie(25, 25))
+    expect(container).toBeEmptyDOMElement()
+    rerender(pie(40, 50))
+    expect(screen.getByText("1–40 de 40")).toBeInTheDocument()
+  })
+
   it("recorta a la primera página", () => {
     const { result } = renderHook(() => usePaginacion(filas(60), { porPagina: 25 }))
 

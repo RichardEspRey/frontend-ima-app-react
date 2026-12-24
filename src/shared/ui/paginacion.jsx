@@ -10,6 +10,8 @@ import { PAGINATION_BOX_SX, PAGINATION_SX } from "./estilos"
  */
 export const TAMANOS_PAGINA = [25, 50, 100]
 
+const VACIA = []
+
 /**
  * Lleva la paginación de una lista: página actual, tamaño y el trozo visible.
  *
@@ -29,7 +31,9 @@ export const TAMANOS_PAGINA = [25, 50, 100]
  * @param {Array} filas La lista completa, ya filtrada y ordenada.
  * @param {object} [opciones] Ajustes.
  * @param {number} [opciones.porPagina=25] Tamaño inicial de página.
- * @returns {{visibles: Array, pagina: number, porPagina: number, total: number,
+ * @param {Array.<number>} [opciones.tamanos] Tamaños que ofrece el pie, si no son los de omisión.
+ * @param {(string|number)} [opciones.reiniciarCon] Al cambiar (una búsqueda, un filtro) regresa a la primera página.
+ * @returns {{visibles: Array, desde: number, pagina: number, porPagina: number, total: number,
  *   irAPagina: Function, cambiarPorPagina: Function, props: object}} El estado y
  *   los manejadores; `props` se le pasa tal cual a {@link Paginacion}.
  *
@@ -37,13 +41,19 @@ export const TAMANOS_PAGINA = [25, 50, 100]
  * const { visibles, props } = usePaginacion(filtrados)
  * return <>{visibles.map(...)}<Paginacion {...props} /></>
  */
-export function usePaginacion(filas = [], { porPagina: inicial = 25 } = {}) {
+export function usePaginacion(filas = VACIA, { tamanos, porPagina: inicial = tamanos?.[0] ?? 25, reiniciarCon } = {}) {
   const [pagina, setPagina] = useState(0)
+  const [clave, setClave] = useState(reiniciarCon)
+  const cambioDeLista = clave !== reiniciarCon
+  if (cambioDeLista) {
+    setClave(reiniciarCon)
+    setPagina(0)
+  }
   const [porPagina, setPorPagina] = useState(inicial)
 
   const total = filas.length
   const ultimaPagina = Math.max(0, Math.ceil(total / porPagina) - 1)
-  const paginaSegura = Math.min(pagina, ultimaPagina)
+  const paginaSegura = cambioDeLista ? 0 : Math.min(pagina, ultimaPagina)
 
   const visibles = useMemo(
     () => filas.slice(paginaSegura * porPagina, paginaSegura * porPagina + porPagina),
@@ -57,6 +67,7 @@ export function usePaginacion(filas = [], { porPagina: inicial = 25 } = {}) {
 
   return {
     visibles,
+    desde: paginaSegura * porPagina,
     pagina: paginaSegura,
     porPagina,
     total,
@@ -68,6 +79,7 @@ export function usePaginacion(filas = [], { porPagina: inicial = 25 } = {}) {
       total,
       onPagina: setPagina,
       onPorPagina: cambiarPorPagina,
+      ...(tamanos && { tamanos }),
     },
   }
 }
@@ -86,6 +98,7 @@ export function usePaginacion(filas = [], { porPagina: inicial = 25 } = {}) {
  * @param {Function} props.onPorPagina `(cuantas) => void`.
  * @param {Array.<number>} [props.tamanos] Opciones de tamaño de página.
  * @param {boolean} [props.sinMarco=false] Si va dentro de una tabla que ya tiene borde.
+ * @param {boolean} [props.soloSiHaceFalta=false] No se pinta si la lista cabe en la página más chica.
  * @returns {object} El pie renderizado.
  *
  * @example
@@ -99,7 +112,9 @@ export function Paginacion({
   onPorPagina,
   tamanos = TAMANOS_PAGINA,
   sinMarco = false,
+  soloSiHaceFalta = false,
 }) {
+  if (soloSiHaceFalta && total <= tamanos[0]) return null
   return (
     <Box sx={sinMarco ? undefined : PAGINATION_BOX_SX}>
       <TablePagination
