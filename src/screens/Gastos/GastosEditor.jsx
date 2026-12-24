@@ -9,6 +9,11 @@ import { useEvidenciasEditables } from '../../hooks/useEvidenciasEditables';
 import { INPUT_SX } from '../../styles/estilosTabla';
 import { avisarFallo } from '../../utils/avisarFallo';
 import { mensajeDeError } from '../../utils/errores';
+import { REGLAS_GASTO_DE_VIAJE, erroresDeRegistro } from '../../utils/erroresDeRegistro';
+import { valorNumerico } from '../../utils/numeros';
+import { useRevision } from '../../hooks/useRevision';
+import { CampoNumero } from '../../components/ui/campoNumero';
+import { marcaDeError } from '../../utils/primerError';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -35,40 +40,23 @@ const GastoEditor = () => {
     trip_number: '' 
   });
 
+  const { contenedor, errores, faltan, hayErrores } = useRevision(erroresDeRegistro(REGLAS_GASTO_DE_VIAJE, formData));
+
   const handleInputChange = (name, value) => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   // ** LÓGICA DE ACTUALIZACIÓN **
   const actualizar = async () => {
+    if (hayErrores()) return;
     try {
-      const required = ["tipo_gasto", "monto"];
-      const vacios = required.filter(
-        k => String(formData[k] ?? "").trim() === ""
-      );
-      if (vacios.length) {
-        Swal.fire({
-          icon: "warning",
-          title: "Campos vacíos",
-          text: `Faltan: ${vacios.join(", ")}`,
-        });
-        return;
-      }
-
-      const montoNum = Number(formData.monto);
-
-      if (!Number.isFinite(montoNum) || montoNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Monto inválido", text: "Ingresa un número mayor a 0." });
-        return;
-      }
-
       const formDataToSend = new FormData();
       formDataToSend.append("op", "edit_gasto");
       formDataToSend.append("id", formData.id);
       formDataToSend.append("trip_id", formData.trip_id);
       formDataToSend.append("nombre", formData.nombre);
       formDataToSend.append("tipo_gasto", formData.tipo_gasto);
-      formDataToSend.append("monto", String(montoNum));
+      formDataToSend.append("monto", String(valorNumerico(formData.monto)));
 
       const response = await fetch(`${apiHost}/formularios.php`, {
         method: "POST",
@@ -228,6 +216,8 @@ const GastoEditor = () => {
       onCancelar={cancelar}
       onEliminar={eliminar}
       onGuardar={actualizar}
+      faltan={faltan}
+      contenedor={contenedor}
     >
       <ResumenRegistro
         datos={[
@@ -249,15 +239,17 @@ const GastoEditor = () => {
                   value={formData.tipo_gasto}
                   onChange={(e) => handleInputChange('tipo_gasto', e.target.value)}
                   placeholder="Ej. Comida, Peaje"
+                  {...marcaDeError(errores?.campos.tipo_gasto)}
                 />
               </Grid>
               <Grid size={12}>
-                <TextField
+                <CampoNumero
                   {...campo}
                   label="Costo total"
-                  type="number"
                   value={formData.monto}
-                  onChange={(e) => handleInputChange('monto', e.target.value)}
+                  onChange={(valor) => handleInputChange('monto', valor)}
+                  decimales={2}
+                  error={errores?.campos.monto}
                   InputProps={{ ...campo.InputProps, startAdornment: <InputAdornment position="start">$</InputAdornment> }}
                 />
               </Grid>

@@ -5,6 +5,7 @@ import {
   Download as DownloadIcon, DocumentScanner as DocumentScannerIcon, Receipt as ReceiptIcon,
 } from '../ui/iconos';
 import DocumentScanModal from '../DocumentScanModal';
+import { CampoNumero } from '@/components/ui/campoNumero';
 import EmptyStage from '../TripFormUSA/EmptyStage';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
@@ -44,7 +45,8 @@ const StageCard = ({
     loadingStates,
     apiHost,
     handleOpenInvoiceModal,
-    origenes
+    origenes,
+    errores
 }) => {
     const user = useAuthStore(state => state.user);
     const userPermissions = useAuthStore(state => state.userPermissions);
@@ -114,7 +116,7 @@ const StageCard = ({
 
             <Box sx={{ p: 3 }}>
                 {etapa.stageType === 'emptyMileage' ? (
-                    <EmptyStage etapa={etapa} index={index} updateStage={handleStageChange} origenes={origenes} />
+                    <EmptyStage etapa={etapa} index={index} updateStage={handleStageChange} origenes={origenes} errores={errores} />
                 ) : (
                     <>
                         <Grid container spacing={2} mb={3}>
@@ -206,8 +208,8 @@ const StageCard = ({
 
                             {canManageInvoice && (
                                 <Grid size={{ xs: 6, md: 3 }}>
-                                    <TextField fullWidth label="Tarifa (Rate)" type="number" size="small"
-                                        value={etapa.rate_tarifa} onChange={(e) => handleStageChange(index, 'rate_tarifa', e.target.value)} disabled={isFormDisabled} />
+                                    <CampoNumero label="Tarifa (Rate)" decimales={2} error={errores?.rate_tarifa}
+                                        value={etapa.rate_tarifa} onChange={(valor) => handleStageChange(index, 'rate_tarifa', valor)} disabled={isFormDisabled} />
                                 </Grid>
                             )}
                             {canManageInvoice && (
@@ -223,12 +225,12 @@ const StageCard = ({
                                 </Grid>
                             )}
                             <Grid size={{ xs: 6, md: 3 }}>
-                                <TextField fullWidth label="Millas cortas" type="number" size="small"
-                                    value={etapa.millas_pcmiller} onChange={(e) => handleStageChange(index, 'millas_pcmiller', e.target.value)} disabled={isFormDisabled} />
+                                <CampoNumero label="Millas cortas" decimales={0} error={errores?.millas_pcmiller}
+                                    value={etapa.millas_pcmiller} onChange={(valor) => handleStageChange(index, 'millas_pcmiller', valor)} disabled={isFormDisabled} />
                             </Grid>
                             <Grid size={{ xs: 6, md: 3 }}>
-                                <TextField fullWidth label="Millas prácticas" type="number" size="small"
-                                    value={etapa.millas_pcmiller_practicas} onChange={(e) => handleStageChange(index, 'millas_pcmiller_practicas', e.target.value)} disabled={isFormDisabled} />
+                                <CampoNumero label="Millas prácticas" decimales={0} error={errores?.millas_pcmiller_practicas}
+                                    value={etapa.millas_pcmiller_practicas} onChange={(valor) => handleStageChange(index, 'millas_pcmiller_practicas', valor)} disabled={isFormDisabled} />
                             </Grid>
                             {canManageInvoice && (
                                 <Grid size={{ xs: 12, sm: 6 }}>

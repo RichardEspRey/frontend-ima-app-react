@@ -2,6 +2,7 @@ import React from 'react';
 import { Grid, Typography, Paper, Stack, TextField, Divider, Box, Autocomplete } from '@/components/ui/piezas';
 import { Flag as FlagIcon, Place as PlaceIcon } from '../ui/iconos';
 import { format } from 'date-fns';
+import { marcaDeError } from '../../utils/primerError';
 import SelectWrapper from '../../components/SelectWrapper'; 
 import StopsSection from './StopsSection';
 import { ListaDocumentos } from '../documentos/ListaDocumentos';
@@ -13,7 +14,7 @@ const NormalStage = ({
     handleCreateCompany, handleCreateWarehouse, 
     loadingStates, 
     addStop, removeStop, updateStop, openDocModal,
-    origenes // 🚨 NUEVA PROP: Recibe el catálogo desde el padre
+    origenes, errores
 }) => {
     return (
         <Grid container spacing={3}>
@@ -27,7 +28,7 @@ const NormalStage = ({
                     onCreateOption={(inputValue) => handleCreateCompany(inputValue, index)}
                     options={companyOptions} placeholder="Seleccionar o crear compañía"
                     isLoading={loadingStates.companies || loadingStates.creatingCompany}
-                    formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`}
+                    formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`} error={errores?.company_id}
                 />
             </Grid>
 
@@ -103,11 +104,11 @@ const NormalStage = ({
                                 onCreateOption={(inputValue) => handleCreateWarehouse(inputValue, index, 'warehouse_destination_id')}
                                 options={warehouseOptions} placeholder="Seleccionar o crear bodega destino"
                                 isLoading={loadingStates.warehouses || loadingStates.creatingWarehouse}
-                                formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`}
+                                formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`} error={errores?.warehouse_destination_id}
                             />
                         </Box>
                         <Stack direction="row" spacing={1}>
-                            <TextField label="Ciudad" fullWidth size="small" value={etapa.destination} onChange={e => updateStage(index, 'destination', e.target.value)} />
+                            <TextField label="Ciudad" fullWidth size="small" value={etapa.destination} onChange={e => updateStage(index, 'destination', e.target.value)} {...marcaDeError(errores?.destination)} />
                             <TextField label="Zip" size="small" sx={{ width: 100 }} value={etapa.zip_code_destination} onChange={e => updateStage(index, 'zip_code_destination', e.target.value)} />
                         </Stack>
                         

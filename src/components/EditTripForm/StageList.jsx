@@ -6,7 +6,7 @@ import { avisarFallo } from '../../utils/avisarFallo';
 
 const StageList = ({
     etapas, handleStageChange, eliminarEtapa, agregarParadaEnRuta, eliminarParadaEnRuta,
-    handleStopChange, abrirModal, isFormDisabled, options, creators, loadingStates, apiHost, agregarNuevaEtapa, handleOpenInvoiceModal
+    handleStopChange, abrirModal, isFormDisabled, options, creators, loadingStates, apiHost, agregarNuevaEtapa, handleOpenInvoiceModal, errores
 }) => {
     const [origenes, setOrigenes] = useState([]);
 
@@ -28,6 +28,7 @@ const StageList = ({
                     key={etapa.trip_stage_id || `new-stage-${idx}`}
                     etapa={etapa}
                     index={idx}
+                    errores={errores?.[idx]}
                     handleStageChange={handleStageChange}
                     eliminarEtapa={eliminarEtapa}
                     agregarParadaEnRuta={agregarParadaEnRuta}

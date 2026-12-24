@@ -26,6 +26,8 @@ import { esDtopsConGasto } from '../utils/gastoDtops';
 import InvoiceModal from '../components/InvoiceModal';
 import TripRouteSummary from '../components/EditTripForm/TripRouteSummary';
 import { mensajeDeError } from '../utils/errores';
+import { erroresDeViaje } from '../utils/erroresDeViaje';
+import { useRevision } from '../hooks/useRevision';
 
 const EditTripForm = () => {
     const apiHost = import.meta.env.VITE_API_HOST;
@@ -237,8 +239,10 @@ const EditTripForm = () => {
     };
 
     // --- SAVE LOGIC ---
+    const { contenedor, errores, faltan, hayErrores } = useRevision(erroresDeViaje({ datos: formData, etapas }, { recursos: true }));
+
     const handleSaveChanges = async () => {
-        if (!formData.driver_id || !formData.truck_id) return Swal.fire('Selecciona operador y camión', '', 'warning');
+        if (hayErrores()) return;
 
         const terminado = await guardar({
             op: 'Update', tripId, base: initialTripData, datos: formData, etapas, nombrar: crearNombrador(options)
@@ -269,19 +273,20 @@ const EditTripForm = () => {
     if (error) return <Alert severity="error">{error}</Alert>;
 
     return (
-        <Container maxWidth={false} disableGutters sx={{ pb: 10 }}>
+        <Container maxWidth={false} disableGutters sx={{ pb: 10 }} ref={contenedor}>
             {/* Header Limpio */}
             <EditTripHeader 
                 formData={formData} 
                 tripId={tripId} 
                 handleSaveChanges={() => conCandado(handleSaveChanges)}
                 guardando={guardando}
+                faltan={faltan}
                 navigate={navigate} 
             />
 
             {/* General Info */}
             <GeneralTripInfo
-                formData={formData} handleFormChange={handleFormChange} tripMode={tripMode} handleTripModeChange={handleTripModeChange} trailerType={trailerType}
+                errores={errores?.campos} formData={formData} handleFormChange={handleFormChange} tripMode={tripMode} handleTripModeChange={handleTripModeChange} trailerType={trailerType}
                 handleTrailerTypeChange={handleTrailerTypeChange} isFormDisabled={formData.status === 'Completed'} options={options}
                 loadingStates={{ drivers: loadingDrivers, trucks: loadingTrucks, trailers: loadingCajas, externalTrailers: loadingCajasExternas }}
                 setIsModalCajaExternaOpen={setIsModalCajaExternaOpen}
@@ -289,7 +294,7 @@ const EditTripForm = () => {
 
             {/* Listado de Etapas Limpio */}
             <StageList
-                etapas={etapas}
+                etapas={etapas} errores={errores?.etapas}
                 handleStageChange={handleStageChange} eliminarEtapa={eliminarEtapa} agregarParadaEnRuta={agregarParadaEnRuta} eliminarParadaEnRuta={eliminarParadaEnRuta}
                 handleStopChange={handleStopChange} abrirModal={abrirModal} isFormDisabled={formData.status === 'Completed'} options={options}
                 creators={{

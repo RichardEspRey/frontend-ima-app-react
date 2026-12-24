@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Paper, Typography, Grid, ToggleButton, ToggleButtonGroup, TextField, Button } from '@/components/ui/piezas';
 import Select from 'react-select';
+import { MensajeDeCampo } from '@/components/ui/campoValidado';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { selectStyles } from '../../utils/tripFormConstants'; 
@@ -15,7 +16,8 @@ const GeneralTripInfo = ({
     isFormDisabled,
     options,
     loadingStates,
-    setIsModalCajaExternaOpen
+    setIsModalCajaExternaOpen,
+    errores
 }) => {
     return (
         <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
@@ -73,7 +75,7 @@ const GeneralTripInfo = ({
                     </div>
                 </Grid>
 
-                <Grid size={{ xs: 12, md: 4 }}>
+                <Grid size={{ xs: 12, md: 4 }} data-error={errores?.driver_id ? '' : undefined}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Driver principal
                     </Typography>
@@ -90,7 +92,9 @@ const GeneralTripInfo = ({
                         isDisabled={isFormDisabled}
                         placeholder="Seleccionar…"
                         isClearable
+                        aria-invalid={Boolean(errores?.driver_id)}
                     />
+                    <MensajeDeCampo error={errores?.driver_id} />
                 </Grid>
 
                 {tripMode === 'team' && (
@@ -114,7 +118,7 @@ const GeneralTripInfo = ({
                     </Grid>
                 )}
 
-                <Grid size={{ xs: 12, md: 4 }}>
+                <Grid size={{ xs: 12, md: 4 }} data-error={errores?.truck_id ? '' : undefined}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Camión (Truck)
                     </Typography>
@@ -131,7 +135,9 @@ const GeneralTripInfo = ({
                         isDisabled={isFormDisabled}
                         placeholder="Seleccionar…"
                         isClearable
+                        aria-invalid={Boolean(errores?.truck_id)}
                     />
+                    <MensajeDeCampo error={errores?.truck_id} />
                 </Grid>
             </Grid>
 

@@ -1,9 +1,10 @@
 import { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import { FloppyDiskIcon } from '@phosphor-icons/react/dist/csr/FloppyDisk';
 import { Button } from '@/components/ui/button';
+import { AvisoFaltan } from '@/components/ui/campoValidado';
 import { StatusIndicator } from '../TripStatusIndicator';
 
-const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardando = false }) => {
+const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardando = false, faltan = 0 }) => {
     const caja = formData.caja_no_caja || formData.caja_externa_no_caja;
     const datos = [
         formData.driver_nombre || 'Sin conductor asignado',
@@ -21,6 +22,7 @@ const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardan
                 <p className="m-0 mt-0.5 truncate text-[13px] leading-5 text-fg-muted">{datos.join(' · ')}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+                <AvisoFaltan total={faltan} />
                 <Button variant="discreto" onClick={() => navigate(-1)}>
                     <ArrowLeftIcon />Cancelar
                 </Button>

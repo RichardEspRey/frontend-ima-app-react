@@ -18,6 +18,9 @@ import useFetchCompanies from '../hooks/useFetchCompanies';
 import useFetchWarehouses from '../hooks/useFetchWarehouses';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { erroresDeViaje } from '../utils/erroresDeViaje';
+import { useRevision } from '../hooks/useRevision';
+import { AvisoFaltan } from './ui/campoValidado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -191,19 +194,13 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
     const handleTripModeChange = (mode) => { setTripMode(mode); if (mode === 'individual') setForm('driver_id_second', ''); };
     const handleTrailerTypeChange = (type) => { setTrailerType(type); if (type === 'interna') setForm('caja_externa_id', ''); else setForm('caja_id', ''); };
 
+    const { contenedor, errores, faltan, hayErrores } = useRevision(erroresDeViaje({ datos: formData, etapas }, onSaveOverride ? {} : { carga: true }));
+
     const handleSubmit = async (e) => {
         e?.preventDefault();
+        if (hayErrores()) return;
         if (onSaveOverride) { onSaveOverride(); return; }
 
-        for (let i = 0; i < etapas.length; i++) {
-            const etapa = etapas[i];
-            
-            if (etapa.stageType !== 'emptyMileage') {
-                if (!etapa.company_id || !etapa.destination || !etapa.warehouse_destination_id) {
-                    return Swal.fire('Incompletos', `Complete compañía y destino en la etapa de carga #${i + 1}`, 'warning');
-                }
-            }
-        }
         Swal.fire({ title: 'Guardando…', didOpen: () => Swal.showLoading() });
         setLoadingSave(true);
 
@@ -249,7 +246,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
     };
 
     return (
-        <Box pb={10}>
+        <Box pb={10} ref={contenedor}>
             
             {/* 1. SECCIÓN DE RECURSOS */}
             <TripResources 
@@ -301,6 +298,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
                         key={index}
                         etapa={etapa} 
                         index={index} 
+                        errores={errores?.etapas[index]}
                         removeStage={removeStage} 
                         updateStage={updateStage}
                         handleEtapaChange={handleEtapaChange}
@@ -326,8 +324,9 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
 
             {/* 4. FOOTER FLOTANTE */}
             <Paper elevation={10} sx={{ position: 'fixed', bottom: 0, left: '250px', right: 0, p: 2, zIndex: 1000, textAlign: 'right', bgcolor: 'var(--surface)' }}>
-                <Box sx={{ maxWidth: '1600px', mx: 'auto' }}>
-                    <Button variant="contained" size="large" color="success" startIcon={enviando ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={onSaveOverride ?? handleSubmit} disabled={enviando} sx={{ px: 6 }}>
+                <Box sx={{ maxWidth: '1600px', mx: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
+                    <AvisoFaltan total={faltan} />
+                    <Button variant="contained" size="large" color="success" startIcon={enviando ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={handleSubmit} disabled={enviando} sx={{ px: 6 }}>
                         {enviando ? "Guardando…" : "GUARDAR VIAJE"}
                     </Button>
                 </Box>

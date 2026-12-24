@@ -6,6 +6,7 @@ import {
   DescriptionOutlined as DescriptionOutlinedIcon, AddPhotoAlternateOutlined as AddPhotoAlternateOutlinedIcon,
   SwapHoriz as SwapHorizIcon, Close as CloseIcon, Undo as UndoIcon,
 } from './ui/iconos';
+import { AvisoFaltan } from './ui/campoValidado';
 import { ACEPTA_EVIDENCIA, MAXIMO_MB_EVIDENCIA } from '../utils/evidencias';
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, CARD_SX, SECTION_LABEL_SX, DARK_BTN_SX, GHOST_BTN_SX, CHIP_SX,
@@ -28,8 +29,8 @@ export const CargandoEditor = () => (
   </Box>
 );
 
-export const EditorShell = ({ seccion, titulo, descripcion, onCancelar, onEliminar, onGuardar, children }) => (
-  <Box sx={PAGE_SHELL_SX}>
+export const EditorShell = ({ seccion, titulo, descripcion, onCancelar, onEliminar, onGuardar, faltan = 0, contenedor, children }) => (
+  <Box sx={PAGE_SHELL_SX} ref={contenedor}>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
       <Box>
         <Typography variant="overline" sx={PAGE_OVERLINE_SX}>{seccion}</Typography>
@@ -40,7 +41,8 @@ export const EditorShell = ({ seccion, titulo, descripcion, onCancelar, onElimin
           <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>{descripcion}</Typography>
         )}
       </Box>
-      <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+      <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
+        <AvisoFaltan total={faltan} />
         <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={onCancelar} sx={GHOST_BTN_SX}>Cancelar</Button>
         <Button variant="outlined" startIcon={<DeleteOutlineIcon />} onClick={onEliminar} sx={BOTON_BORRAR_SX}>Eliminar</Button>
         <Button variant="contained" startIcon={<SaveIcon />} onClick={onGuardar} sx={DARK_BTN_SX}>Guardar cambios</Button>

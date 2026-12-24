@@ -26,3 +26,16 @@ export const erroresDeCaptura = ({ pais, fechaTicket, fechaContable, montoOrigin
   const total = [campos, ...Object.values(porRenglon)].flatMap(Object.values).filter(Boolean).length;
   return { campos, renglones: porRenglon, total };
 };
+
+export const erroresDeEdicion = ({ pais, fecha, montoOriginal, tipoCambio, total, renglones }, hoy = new Date()) => {
+  const enPesos = pais === 'MX';
+  const campos = {
+    fecha: problemaDeFechas([{ etiqueta: 'fecha del gasto', fecha }], hoy)?.texto ?? null,
+    montoOriginal: problemaDeNumero(montoOriginal),
+    tipoCambio: enPesos ? problemaDeNumero(tipoCambio) ?? (valorNumerico(tipoCambio) > 0 ? null : 'Escribe el tipo de cambio.') : null,
+    total: problemaDeNumero(total),
+  };
+  const porRenglon = Object.fromEntries(renglones.map((r) => [r.id, { precio: problemaDeNumero(r.price), cantidad: problemaDeNumero(r.quantity) }]));
+  const cuantos = [campos, ...Object.values(porRenglon)].flatMap(Object.values).filter(Boolean).length;
+  return { campos, renglones: porRenglon, total: cuantos };
+};
