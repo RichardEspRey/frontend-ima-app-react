@@ -9,6 +9,8 @@ import Swal from '@/components/ui/dialogo';
 
 import { InspeccionRow } from '../../components/InspeccionRow'; 
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 
 const OPS = {
@@ -182,6 +184,7 @@ const Inspeccion_final = () => {
     }
   };
 
+  const paginas = usePaginacion(filteredRows, { reiniciarCon: `${tabValue}|${countryFilter}` });
   return (
     <Box>
       {/* Título Principal  */}
@@ -242,7 +245,7 @@ const Inspeccion_final = () => {
           </TableHead>
 
           <TableBody>
-            {filteredRows.map((row) => {
+            {paginas.visibles.map((row) => {
               const viajeId = row.viaje_id;
               const abierto = !!openByTrip[viajeId];
               const loading = !!loadingByTrip[viajeId];
@@ -276,6 +279,7 @@ const Inspeccion_final = () => {
           </TableBody>
         </Table>
       </TableContainer>
+      <Paginacion {...paginas.props} />
     </Box>
   );
 };

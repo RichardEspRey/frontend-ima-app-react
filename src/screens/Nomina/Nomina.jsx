@@ -16,6 +16,8 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -85,6 +87,7 @@ export default function PagosAdministrativos() {
         }
     };
 
+    const paginas = usePaginacion(weeks);
     return (
         <Box sx={PAGE_SHELL_SX}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
@@ -115,7 +118,7 @@ export default function PagosAdministrativos() {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {weeks.map(w => {
+                        {paginas.visibles.map(w => {
                             const pendiente = w.estado === 'Pendiente';
                             return (
                                 <TableRow key={w.period_id} hover>
@@ -172,6 +175,7 @@ export default function PagosAdministrativos() {
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Paginacion {...paginas.props} />
         </Box>
     );
 }

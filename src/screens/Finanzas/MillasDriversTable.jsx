@@ -12,6 +12,8 @@ import {
   AttachMoney as AttachMoneyIcon,
 } from '../../components/ui/iconos';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const MillasDriversTable = () => {
   const navigate = useNavigate();
@@ -97,6 +99,7 @@ const MillasDriversTable = () => {
     return rates.filter(r => r.name.toLowerCase().includes(q));
   }, [rates, search]);
 
+  const paginas = usePaginacion(filteredRates, { reiniciarCon: search });
   if (loading) return <PantallaCargando />;
 
   return (
@@ -173,11 +176,11 @@ const MillasDriversTable = () => {
                     </TableCell>
                 </TableRow>
             ) : (
-                filteredRates.map((d, i) => (
+                paginas.visibles.map((d, i) => (
                 <TableRow key={d.driver_id} hover>
                     <TableCell>
                         <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                            {i + 1}
+                            {paginas.desde + i + 1}
                         </Typography>
                     </TableCell>
                     <TableCell>
@@ -209,6 +212,7 @@ const MillasDriversTable = () => {
             )}
           </TableBody>
         </Table>
+        <Paginacion {...paginas.props} sinMarco />
       </Paper>
       
       <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>

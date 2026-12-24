@@ -19,6 +19,8 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -96,6 +98,7 @@ export default function PersonalAdmin() {
         setOpen(true);
     };
 
+    const paginas = usePaginacion(personal);
     return (
         <Box sx={PAGE_SHELL_SX}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
@@ -130,7 +133,7 @@ export default function PersonalAdmin() {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {personal.map(p => {
+                        {paginas.visibles.map(p => {
                             const mx = p.tipo_nomina === 'MX';
                             return (
                                 <TableRow key={p.id} hover>
@@ -172,6 +175,7 @@ export default function PersonalAdmin() {
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Paginacion {...paginas.props} />
 
             <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
                 <DialogTitle sx={DIALOG_TITLE_SX}>

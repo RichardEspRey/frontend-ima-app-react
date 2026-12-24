@@ -9,6 +9,8 @@ import {
   CELL_STRONG_SX, CHIP_OK_SX, CHIP_WARN_SX, CHIP_DANGER_SX, CHIP_NEUTRO_SX,
 } from '../styles/estilosTabla';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -58,6 +60,7 @@ export default function Autonomia() {
     fetchAutonomia();
   }, [fetchAutonomia]);
 
+  const paginas = usePaginacion(trucks);
   return (
     <Box sx={PAGE_SHELL_SX}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
@@ -117,7 +120,7 @@ export default function Autonomia() {
                 </TableCell>
               </TableRow>
             ) : (
-              trucks.map((truck) => {
+              paginas.visibles.map((truck) => {
                 const promedio = rendimientoDe(truck.promedio);
                 return (
                   <TableRow key={truck.truck_id} hover>
@@ -158,6 +161,7 @@ export default function Autonomia() {
           </TableBody>
         </Table>
       </TableContainer>
+      <Paginacion {...paginas.props} />
     </Box>
   );
 }

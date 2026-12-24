@@ -10,6 +10,8 @@ import {
 
 import { guardarTrayecto, pesos } from '../../services/pagosMx';
 import { mensajeDeError } from '../../utils/errores';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const VACIO = { id: '', nombre: '', monto: '', activo: true };
 
@@ -76,6 +78,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
         </TableRow>
     );
 
+    const paginas = usePaginacion(trayectos);
     return (
         <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
             <DialogTitle sx={{ fontWeight: 650 }}>
@@ -98,7 +101,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {trayectos.map(trayecto => (edicion?.id === trayecto.id ? (
+                        {paginas.visibles.map(trayecto => (edicion?.id === trayecto.id ? (
                             <Fragment key={trayecto.id}>{filaEdicion}</Fragment>
                         ) : (
                             <TableRow key={trayecto.id} sx={{ opacity: trayecto.activo ? 1 : 0.5 }}>
@@ -141,6 +144,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                         )}
                     </TableBody>
                 </Table>
+                <Paginacion {...paginas.props} sinMarco />
             </DialogContent>
 
             <DialogActions sx={{ justifyContent: 'space-between', px: 3 }}>

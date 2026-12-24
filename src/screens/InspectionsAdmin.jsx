@@ -13,6 +13,8 @@ import {
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../styles/estilosTabla';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -60,6 +62,7 @@ const InspectionsAdmin = ({ embedded = false }) => {
         fetchInspections(); 
     };
 
+    const paginas = usePaginacion(inspections);
     return (
         <Box sx={embedded ? undefined : PAGE_SHELL_SX}>
             <style>{`.swal2-container { z-index: 2000 !important; }`}</style>
@@ -111,7 +114,7 @@ const InspectionsAdmin = ({ embedded = false }) => {
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            inspections.map((row) => (
+                            paginas.visibles.map((row) => (
                                 <TableRow key={row.id_inspeccion} hover>
                                     <TableCell sx={CELL_STRONG_SX}>{row.id_inspeccion}</TableCell>
                                     <TableCell sx={CELL_MUTED_SX}>{fechaCorta(row.fecha_inspeccion)}</TableCell>
@@ -175,6 +178,7 @@ const InspectionsAdmin = ({ embedded = false }) => {
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Paginacion {...paginas.props} />
 
             <InspectionModal
                 open={modalOpen}

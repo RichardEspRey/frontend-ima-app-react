@@ -13,6 +13,8 @@ import {
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../styles/estilosTabla';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -60,6 +62,7 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
         fetchRepairs(); 
     };
 
+    const paginas = usePaginacion(repairs);
     return (
         <Box sx={embedded ? undefined : PAGE_SHELL_SX}>
             <style>{`.swal2-container { z-index: 2000 !important; }`}</style>
@@ -109,7 +112,7 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            repairs.map((row) => (
+                            paginas.visibles.map((row) => (
                                 <TableRow key={row.id_reparacion} hover>
                                     <TableCell sx={CELL_MUTED_SX}>{row.id_reparacion}</TableCell>
                                     <TableCell sx={CELL_MUTED_SX}>{fechaCorta(row.fecha_suceso)}</TableCell>
@@ -163,6 +166,7 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Paginacion {...paginas.props} />
 
             <RoadRepairModal
                 open={modalOpen}

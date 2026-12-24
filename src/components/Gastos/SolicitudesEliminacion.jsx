@@ -16,6 +16,8 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const ESTADO = {
   pendiente: { label: 'Pendiente', sx: CHIP_WARN_SX },
@@ -131,6 +133,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
   const esPendiente = pestana === 'pendiente';
   const columnas = 7;
 
+  const paginas = usePaginacion(lista, { reiniciarCon: pestana });
   return (
     <Box>
       <Box sx={TABS_WRAPPER_SX}>
@@ -177,7 +180,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
                 </TableCell>
               </TableRow>
             ) : (
-              lista.map((s) => {
+              paginas.visibles.map((s) => {
                 const estado = ESTADO[s.estado] || ESTADO.pendiente;
                 return (
                   <TableRow key={s.id} hover sx={{ verticalAlign: 'top' }}>
@@ -249,6 +252,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
           </TableBody>
         </Table>
       </TableContainer>
+      <Paginacion {...paginas.props} />
 
       <Decision
         solicitud={decidiendo.solicitud}

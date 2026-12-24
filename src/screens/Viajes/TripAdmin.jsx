@@ -53,6 +53,8 @@ import { selectStyles } from '../../utils/tripFormConstants';
 import { useEncuestaEvento } from '../../hooks/useEncuestaEvento';
 import { EVENTOS_ENCUESTA, RESULTADO_ENCUESTA } from '../../utils/encuestas';
 import { mensajeDeError } from '../../utils/errores';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 // ── Map helpers (ruta camión → Nuevo Laredo) ────────────────────────────────
 
@@ -720,6 +722,7 @@ const TripAdmin = () => {
     const filtrosVisibles = FILTROS.filter(f => f.campo !== 'filterCI' || canManageInvoice);
     const filtrosActivos = FILTROS.filter(f => valoresFiltro[f.campo] && valoresFiltro[f.campo] !== 'All');
     const programados = scheduledTrips.length;
+    const paginasProgramadas = usePaginacion(scheduledTrips);
 
     if (allowedTabs.length === 0) {
         return (
@@ -759,7 +762,7 @@ const TripAdmin = () => {
 
                     {falloProgramacion && <CargaFallida que="las programaciones" hayDatos={programados > 0} cargando={loadingScheduled} onReintentar={fetchScheduledTrips} />}
 
-                    <Tabla>
+                    <Tabla pie={programados > paginasProgramadas.props.tamanos[0] && <Paginacion {...paginasProgramadas.props} sinMarco />}>
                         <Encabezado>
                             <Th>Operador</Th>
                             <Th>Camión</Th>
@@ -782,7 +785,7 @@ const TripAdmin = () => {
                                     texto={falloProgramacion ? undefined : 'Usa «Programar viaje» para reservar operador, camión y caja.'}
                                 />
                             ) : (
-                                scheduledTrips.map(trip => (
+                                paginasProgramadas.visibles.map(trip => (
                                     <Tr
                                         key={trip.id}
                                         data-activa={selectedMapTripId === trip.id}

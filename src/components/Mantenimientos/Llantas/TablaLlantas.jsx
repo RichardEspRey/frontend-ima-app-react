@@ -5,6 +5,8 @@ import {
   CELL_MUTED_SX, CELL_STRONG_SX, CELL_SX, CHIP_DANGER_SX, CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_WARN_SX, GHOST_BTN_SX, HEADER_CELL_SX, HEADER_ROW_SX, TABLE_CONTAINER_SX,
 } from '../../../styles/estilosTabla';
 import { contar } from '../../../utils/plural';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 import { diasDeUso, formatoFecha, formatoMillas } from '../../../utils/llantas';
 
 const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
@@ -21,7 +23,10 @@ const COLUMNAS = [
   ['Unidad'], ['Cambio más antiguo'], ['Fecha'], ['Días de uso', 'right'], ['Millas', 'right'], ['Estado de las llantas'], ['Acciones', 'right'],
 ];
 
-export const TablaLlantas = ({ filas, cargando, fallo, onVerEsquema }) => (
+export const TablaLlantas = ({ filas, cargando, fallo, onVerEsquema }) => {
+  const paginas = usePaginacion(filas);
+  return (
+  <>
   <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
     <Table size="small" sx={{ minWidth: 820 }}>
       <TableHead>
@@ -38,7 +43,7 @@ export const TablaLlantas = ({ filas, cargando, fallo, onVerEsquema }) => (
             </TableCell>
           </TableRow>
         )}
-        {filas.map(({ unidad, antiguo, estado, cantidad }) => (
+        {paginas.visibles.map(({ unidad, antiguo, estado, cantidad }) => (
           <TableRow key={unidad.id} hover>
             <TableCell sx={CELL_STRONG_SX}>{unidad.unidad}</TableCell>
             <TableCell sx={CELL_SX}>{antiguo ? `Llanta L${antiguo.posicion}` : '—'}</TableCell>
@@ -54,4 +59,7 @@ export const TablaLlantas = ({ filas, cargando, fallo, onVerEsquema }) => (
       </TableBody>
     </Table>
   </TableContainer>
-);
+  <Paginacion {...paginas.props} />
+  </>
+  );
+};

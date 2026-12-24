@@ -19,6 +19,8 @@ import {
 } from '../../services/estatusCajas';
 import { HEADER_ROW_SX, HEADER_CELL_SX } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -190,6 +192,7 @@ const EstatusCajas = () => {
         return { cargadas: contar('CARGADA'), vacias: contar('VACIA') };
     }, [cajas]);
 
+    const paginas = usePaginacion(cajas);
     return (
         <Box sx={{ p: 0 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={2} sx={{ mb: 4 }}>
@@ -241,7 +244,7 @@ const EstatusCajas = () => {
                             </TableRow>
                         )}
 
-                        {!loading && cajas.map(caja => (
+                        {!loading && paginas.visibles.map(caja => (
                             <TableRow key={caja.caja_id} hover>
                                 <TableCell>
                                     <Typography fontWeight={650} color="var(--fg)">{caja.no_caja}</Typography>
@@ -314,6 +317,7 @@ const EstatusCajas = () => {
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Paginacion {...paginas.props} />
 
             {fianzaEnModal && (
                 <ModalArchivo

@@ -13,6 +13,8 @@ import {
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { avisarFallo } from '../../utils/avisarFallo';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -450,6 +452,12 @@ export default function IFTA() {
     };
 
     // ── Render ────────────────────────────────────────────────────────────────
+    const pagUnidades = usePaginacion(unidadesPorEstado, { tamanos: [10, 25, 50] });
+    const pagCargas = usePaginacion(periodoTrips[expandedPeriodo], { reiniciarCon: expandedPeriodo });
+    const pagPeriodos = usePaginacion(filteredPeriodos, { reiniciarCon: `${filterPeriodo}|${filterPeriodoEstado}` });
+    const pagViajesEstado = usePaginacion(stateTrips[expandedState], { reiniciarCon: expandedState });
+    const pagEstados = usePaginacion(totals);
+    const pagViajes = usePaginacion(filteredTrips, { reiniciarCon: search });
     return (
         <Box>
             <Typography variant="h5" fontWeight={600} mb={2.5}>
@@ -509,7 +517,7 @@ export default function IFTA() {
                                                 {search ? 'Sin resultados para la búsqueda.' : 'No hay registros IFTA aún.'}
                                             </TableCell>
                                         </TableRow>
-                                    ) : filteredTrips.map(trip => (
+                                    ) : pagViajes.visibles.map(trip => (
                                         <TableRow key={trip.trip_id} hover>
                                             <TableCell sx={{ fontWeight: 600 }}>
                                                 {trip.trip_number}
@@ -536,6 +544,7 @@ export default function IFTA() {
                                     ))}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagViajes.props} sinMarco />
                         </TableContainer>
                     )}
                 </Box>
@@ -671,7 +680,7 @@ export default function IFTA() {
                                         </TableRow>
                                     ) : (
                                         <>
-                                            {totals.map(row => (
+                                            {pagEstados.visibles.map(row => (
                                                 <Fragment key={row.state}>
                                                 <TableRow hover>
                                                     <TableCell>
@@ -709,6 +718,7 @@ export default function IFTA() {
                                     )}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagEstados.props} sinMarco />
                         </TableContainer>
                     )}
 
@@ -724,6 +734,7 @@ export default function IFTA() {
                             ) : !stateTrips[expandedState]?.length ? (
                                 <Typography variant="body2" color="text.secondary">Sin viajes.</Typography>
                             ) : (
+                                <>
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
@@ -734,7 +745,7 @@ export default function IFTA() {
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
-                                        {stateTrips[expandedState].map(trip => (
+                                        {pagViajesEstado.visibles.map(trip => (
                                             <TableRow key={trip.trip_id}>
                                                 <TableCell sx={{ fontWeight: 600 }}>{trip.trip_number}</TableCell>
                                                 <TableCell>{fmtDate(trip.creation_date)}</TableCell>
@@ -744,6 +755,8 @@ export default function IFTA() {
                                         ))}
                                     </TableBody>
                                 </Table>
+                                <Paginacion {...pagViajesEstado.props} sinMarco />
+                                </>
                             )}
                         </DialogContent>
                         <DialogActions>
@@ -838,7 +851,7 @@ export default function IFTA() {
                                         </TableRow>
                                     ) : (
                                         <>
-                                            {filteredPeriodos.map((row, i) => {
+                                            {pagPeriodos.visibles.map((row, i) => {
                                                 const key = periodoKey(row);
                                                 return (
                                                 <Fragment key={`${key}-${i}`}>
@@ -867,6 +880,7 @@ export default function IFTA() {
                                     )}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagPeriodos.props} sinMarco />
                         </TableContainer>
                     )}
 
@@ -887,6 +901,7 @@ export default function IFTA() {
                             ) : !periodoTrips[expandedPeriodo]?.length ? (
                                 <Typography variant="body2" color="text.secondary">Sin viajes.</Typography>
                             ) : (
+                                <>
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
@@ -896,7 +911,7 @@ export default function IFTA() {
                                     </TableHead>
                                     <TableBody>
                                         {/* Un viaje puede tener varias cargas de diesel, por eso la key usa el índice */}
-                                        {periodoTrips[expandedPeriodo].map((d, i) => (
+                                        {pagCargas.visibles.map((d, i) => (
                                             <TableRow key={`${d.trip_number}-${i}`}>
                                                 <TableCell sx={{ fontWeight: 600 }}>{d.trip_number}</TableCell>
                                                 <TableCell align="right">{fmtInt(d.galones)}</TableCell>
@@ -904,6 +919,8 @@ export default function IFTA() {
                                         ))}
                                     </TableBody>
                                 </Table>
+                                <Paginacion {...pagCargas.props} sinMarco />
+                                </>
                             )}
                         </DialogContent>
                         <DialogActions>
@@ -1003,7 +1020,7 @@ export default function IFTA() {
                                         </TableRow>
                                     ) : (
                                         <>
-                                            {unidadesPorEstado.map(s => (
+                                            {pagUnidades.visibles.map(s => (
                                                 <Fragment key={s.state}>
                                                     {/* Estado con su total */}
                                                     <TableRow sx={{ bgcolor: 'var(--surface-2)' }}>
@@ -1054,6 +1071,7 @@ export default function IFTA() {
                                     )}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagUnidades.props} sinMarco />
                         </TableContainer>
                     )}
                 </Box>

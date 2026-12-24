@@ -8,6 +8,8 @@ import Swal from '@/components/ui/dialogo';
 import UnitCard from "../components/UnitCard";
 import TankConfigModal from "../components/TankConfigModal";
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -85,6 +87,8 @@ export default function EstatusUnidades() {
         return (unit.status || '').toLowerCase() === statusFilter.toLowerCase();
     });
 
+    const paginas = usePaginacion(filteredUnits, { tamanos: [24, 48, 96], reiniciarCon: statusFilter });
+
     return (
         <Box>
             <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="center" justifyContent="space-between" mb={3} spacing={2}>
@@ -133,7 +137,7 @@ export default function EstatusUnidades() {
             ) : (
                 <Grid container spacing={3}>
                     {filteredUnits.length > 0 ? (
-                        filteredUnits.map(truck => (
+                        paginas.visibles.map(truck => (
                             <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={truck.truck_id}>
                                 <UnitCard 
                                     truck={truck} 
@@ -153,6 +157,7 @@ export default function EstatusUnidades() {
                     )}
                 </Grid>
             )}
+            {!loading && <Box mt={2}><Paginacion {...paginas.props} sinMarco /></Box>}
 
             {/* Modal de Configuración */}
             <TankConfigModal 

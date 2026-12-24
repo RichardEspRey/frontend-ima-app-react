@@ -13,6 +13,8 @@ import {
   HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CELL_STRONG_SX,
   GHOST_BTN_SX, DARK_BTN_SX, ICON_BTN_SX, CHIP_DANGER_SX,
 } from '../../styles/estilosTabla';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const numberFmt = (n) => new Intl.NumberFormat('en-US').format(Number(n).toFixed(0));
 
@@ -35,7 +37,9 @@ const progreso = (value) => {
 };
 
 export const AfinacionesTable = ({ trucksStatus, onOpenModal, fallo = false }) => {
+    const paginas = usePaginacion(trucksStatus);
     return (
+        <>
         <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
             <style>
                 {`
@@ -56,7 +60,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal, fallo = false }) =
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {trucksStatus.map((truck) => {
+                    {paginas.visibles.map((truck) => {
                         const millas = Number(truck.millas_acumuladas);
                         const limite = Number(truck.limite_afinacion) || 15000;
                         const progress = Math.min((millas / limite) * 100, 100);
@@ -160,5 +164,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal, fallo = false }) =
                 </TableBody>
             </Table>
         </TableContainer>
+        <Paginacion {...paginas.props} />
+        </>
     );
 };

@@ -30,6 +30,8 @@ import dayjs from 'dayjs';
 import { useAuthStore } from '../../store/useAuthStore';
 import { mensajeDeError } from '../../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -195,6 +197,7 @@ const DieselDetalle = () => {
       }
   };
 
+  const paginas = usePaginacion(registros);
   if (loading) return <PantallaCargando />;
 
   const totalMonto = registros.reduce((suma, row) => suma + Number(row.monto || 0), 0);
@@ -258,9 +261,9 @@ const DieselDetalle = () => {
                         </TableCell>
                     </TableRow>
                 ) : (
-                    registros.map((row, idx) => (
+                    paginas.visibles.map((row, idx) => (
                     <TableRow key={row.id} hover sx={{ bgcolor: row.is_manual ? 'var(--surface-2)' : 'inherit' }}>
-                        <TableCell sx={CELL_MUTED_SX}>{idx + 1}</TableCell>
+                        <TableCell sx={CELL_MUTED_SX}>{paginas.desde + idx + 1}</TableCell>
                         <TableCell>
                             {row.is_manual ? (
                                 <Chip size="small" icon={<AdminPanelSettingsIcon sx={{ fontSize: 14 }} />} label={`Manual: ${row.created_by || 'Admin'}`} sx={{ ...CHIP_WARN_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
@@ -308,6 +311,7 @@ const DieselDetalle = () => {
               </TableBody>
             </Table>
           </TableContainer>
+          <Paginacion {...paginas.props} />
 
           <Dialog open={openAddModal} onClose={handleCloseModal} maxWidth="md" fullWidth scroll="paper" PaperProps={{ sx: DIALOG_PAPER_SX }}>
               <DialogTitle sx={DIALOG_TITLE_SX}>

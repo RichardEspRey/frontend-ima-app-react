@@ -14,6 +14,8 @@ import {
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CHIP_NEUTRO_SX, CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX,
     GHOST_BTN_SX, INPUT_SX,
 } from '../../styles/estilosTabla';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const PILDORAS_SX = { minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } };
 const VER_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
@@ -96,6 +98,7 @@ const GastosAdmin = () => {
     navigate(`/detalle-gastos/${tripId}`); 
   };
 
+  const paginas = usePaginacion(filteredRegistros, { reiniciarCon: `${search}|${countryFilter}` });
   if (loading && registros.length === 0) return <PantallaCargando />;
 
   return (
@@ -165,7 +168,7 @@ const GastosAdmin = () => {
                 </TableCell>
               </TableRow>
             ) : (
-              filteredRegistros.map((row) => (
+              paginas.visibles.map((row) => (
                 <TableRow key={row.trip_id} hover>
                   <TableCell component="th" scope="row" sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>
                     {row.nomenclatura || row.trip_number}
@@ -189,6 +192,7 @@ const GastosAdmin = () => {
           </TableBody>
         </Table>
       </TableContainer>
+      <Paginacion {...paginas.props} />
     </Box>
   );
 };

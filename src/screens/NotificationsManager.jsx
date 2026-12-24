@@ -38,6 +38,8 @@ import { suscriptoresDe } from "../services/avisos";
 import { CATEGORIA, buscarPersonas, nombreDePersona, personasDeListas } from "../utils/avisos";
 import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, INPUT_SX, TABLE_CONTAINER_SX } from "../styles/estilosTabla";
 import { mensajeDeError } from '../utils/errores';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const ADMIN_TYPES = new Set(["admin"]);
 
@@ -389,6 +391,7 @@ const NotificationsManager = () => {
     }
   };
 
+  const paginas = usePaginacion(visibles, { reiniciarCon: busqueda });
   if (!esAdmin) {
     return (
       <Box sx={PAGE_SHELL_SX}>
@@ -460,6 +463,7 @@ const NotificationsManager = () => {
           <CircularProgress size={28} />
         </Box>
       ) : (
+        <>
         <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, maxHeight: "calc(100vh - 230px)" }}>
           <Table stickyHeader size="small">
             <TableHead>
@@ -508,7 +512,7 @@ const NotificationsManager = () => {
                   </TableCell>
                 </TableRow>
               )}
-              {visibles.map((persona) => (
+              {paginas.visibles.map((persona) => (
                 <TableRow key={persona.id} hover>
                   <TableCell sx={{ position: "sticky", left: 0, zIndex: 1, bgcolor: "var(--surface)", minWidth: ANCHO_PERSONA }}>
                     <Typography variant="body2" fontWeight={600} color="var(--fg)" noWrap>
@@ -538,6 +542,8 @@ const NotificationsManager = () => {
             </TableBody>
           </Table>
         </TableContainer>
+        <Paginacion {...paginas.props} />
+        </>
       )}
     </Box>
   );

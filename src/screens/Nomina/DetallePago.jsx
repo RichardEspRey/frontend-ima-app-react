@@ -12,6 +12,8 @@ import {
     CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_INFO_SX, CHIP_WARN_SX,
 } from '../../styles/estilosTabla';
 import { contar } from '@/utils/plural';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -53,6 +55,7 @@ export default function DetallePago() {
         </Button>
     );
 
+    const paginas = usePaginacion(detalles);
     if (!weekData) {
         return (
             <Box sx={PAGE_SHELL_SX}>
@@ -111,7 +114,7 @@ export default function DetallePago() {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {detalles.map((d, i) => {
+                        {paginas.visibles.map((d, i) => {
                             const mx = d.tipo_nomina === 'MX';
                             return (
                                 <TableRow key={i} hover>
@@ -137,6 +140,7 @@ export default function DetallePago() {
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Paginacion {...paginas.props} />
         </Box>
     );
 }
