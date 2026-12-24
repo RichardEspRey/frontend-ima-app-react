@@ -35,6 +35,7 @@ import { COLOR } from "../../../shared/ui/tokens"
  * @param {object} props Propiedades del componente.
  * @param {string} props.pais País base del viaje.
  * @param {Function} props.onPaisChange Recibe el país elegido.
+ * @param {boolean} [props.paisSugerido] Si el país lo puso la app, por ser el del último viaje.
  * @param {number} props.anio Año del viaje, completo.
  * @param {Function} props.onAnioChange Recibe el año elegido.
  * @param {string} props.numeroViaje Número asignado por la API.
@@ -57,6 +58,7 @@ import { COLOR } from "../../../shared/ui/tokens"
 export function PanelConfiguracionViaje({
   pais,
   onPaisChange,
+  paisSugerido = false,
   anio,
   onAnioChange,
   numeroViaje,
@@ -96,6 +98,7 @@ export function PanelConfiguracionViaje({
             label="País base"
             value={pais}
             onChange={(e) => onPaisChange(e.target.value)}
+            helperText={paisSugerido ? "El mismo de tu último viaje. Cámbialo si no corresponde." : undefined}
             fullWidth
             size="small"
             InputProps={{ startAdornment: <LanguageIcon fontSize="small" sx={{ mr: 1 }} /> }}

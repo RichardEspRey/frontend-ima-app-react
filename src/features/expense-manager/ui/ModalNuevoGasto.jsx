@@ -30,6 +30,7 @@ import {
 import ModalArchivo from '../../../shared/ui/ModalArchivo';
 
 import { useAuthStore } from '../../../entities/session';
+import { guardarUltimo, leerUltimo } from '../../../shared/lib/recientes';
 import FieldLabel from '../../../shared/ui/FieldLabel';
 import {
     SECTION_LABEL_SX, CARD_SX, DARK_BTN_SX, GHOST_BTN_SX, INPUT_SX,
@@ -58,6 +59,10 @@ const REGISTROS = [
 
 const esMantenimiento = (detalle) => String(detalle.expenseType) === String(TIPO_GASTO_MANTENIMIENTO);
 
+const PAISES = [{ value: 'MX', label: 'México' }, { value: 'US', label: 'Estados Unidos' }];
+
+const ultimoPais = () => PAISES.find(({ value }) => value === leerUltimo('pais_gasto', ['MX', 'US'])) ?? null;
+
 /**
  * Alta de un gasto general, con sus renglones y sus archivos.
  *
@@ -81,6 +86,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
     const { user } = useAuthStore();
     const id = user?.id;
     const [country, setCountry] = useState(null);
+    const [paisSugerido, setPaisSugerido] = useState(false);
     const [expenseDate, setExpenseDate] = useState(new Date());
     const [ticketDate, setTicketDate] = useState(new Date()); 
     const [totalAmount, setTotalAmount] = useState('0.00');
@@ -125,7 +131,9 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
     })), [expenseDetails, maintenanceCategories]);
 
     const resetForm = useCallback(() => {
-        setCountry(null); 
+        const anterior = ultimoPais();
+        setCountry(anterior);
+        setPaisSugerido(Boolean(anterior));
         setExpenseDate(new Date()); 
         setTicketDate(new Date());
         setTotalAmount('0.00');
@@ -309,6 +317,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                 generales, renglones, facturas: files.facturasPdf, ticket: files.ticketJpg,
                 omitirInventario: conOrden && vaEnOrden.every(Boolean),
             });
+            guardarUltimo('pais_gasto', country?.value);
             if (conOrden) {
                 await guardarOrden(idGasto);
                 return;
@@ -321,8 +330,6 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
             setSaving(false);
         }
     };
-
-    const countries = [{ value: 'MX', label: 'México' }, { value: 'US', label: 'Estados Unidos' }];
 
     return (
         <Dialog
@@ -384,9 +391,10 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                                     <CampoValidado etiqueta="País" error={errores.campos.pais}>
                                         <SelectorBusqueda
                                             error={Boolean(errores.campos.pais)}
-                                            options={countries} value={country} onChange={setCountry}
+                                            options={PAISES} value={country} onChange={(pais) => { setCountry(pais); setPaisSugerido(false); }}
                                             placeholder="Seleccionar…"
                                         />
+                                        {paisSugerido && <p className="mt-1 mb-0 text-xs text-fg-muted">El mismo de tu último gasto. Cámbialo si no corresponde.</p>}
                                     </CampoValidado>
                                 </Grid>
                                 <Grid

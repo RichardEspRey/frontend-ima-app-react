@@ -274,7 +274,7 @@ export default function EditarOrdenPage() {
                             ) : (
                                 <SelectorBusqueda
                                     label="Camión"
-                                    options={truckOptions}
+                                    recientes="camiones" options={truckOptions}
                                     value={selectedTruck}
                                     onChange={setSelectedTruck}
                                     sx={{ width: 180 }}

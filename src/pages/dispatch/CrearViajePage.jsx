@@ -21,6 +21,7 @@ import { useEquipos } from "../../entities/team"
 import { useBodegas } from "../../entities/warehouse"
 import { FormulariosViaje, PanelConfiguracionViaje } from "../../features/dispatch"
 import { GastoDtopsPendiente, useGastoDtopsPendiente } from "../../features/gasto-dtops"
+import { guardarUltimo, leerUltimo } from "../../shared/lib/recientes"
 import { PageHeader, notify } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
 
@@ -43,7 +44,10 @@ export default function CrearViajePage() {
 
   const [programacion, setProgramacion] = useState(location.state?.presetTrip ?? null)
 
-  const [pais, setPais] = useState("")
+  const [pais, setPais] = useState(() =>
+    programacion ? "" : leerUltimo("pais_viaje", [PAIS.MEXICO, PAIS.USA]) ?? "",
+  )
+  const [paisSugerido, setPaisSugerido] = useState(Boolean(pais))
   const [anio, setAnio] = useState(new Date().getFullYear())
   const [equipo, setEquipo] = useState("")
 
@@ -104,8 +108,9 @@ export default function CrearViajePage() {
       }
       setProgramacion(null)
     }
+    guardarUltimo("pais_viaje", pais)
     limpiarFormulario()
-  }, [programacion, eliminarProgramacion, limpiarFormulario])
+  }, [programacion, eliminarProgramacion, limpiarFormulario, pais])
 
   const alCambiarTransnacional = (activo) => {
     setEsTransnacional(activo)
@@ -178,7 +183,11 @@ export default function CrearViajePage() {
 
       <PanelConfiguracionViaje
         pais={pais}
-        onPaisChange={setPais}
+        onPaisChange={(elegido) => {
+          setPais(elegido)
+          setPaisSugerido(false)
+        }}
+        paisSugerido={paisSugerido}
         anio={anio}
         onAnioChange={setAnio}
         numeroViaje={numeroViaje}

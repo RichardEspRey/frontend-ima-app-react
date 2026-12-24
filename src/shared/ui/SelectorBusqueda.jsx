@@ -1,4 +1,8 @@
+import { useMemo } from "react"
+import { anotarReciente, useRecientes } from "../lib/recientes"
 import { Autocomplete, CircularProgress, TextField } from "./piezas"
+
+const SIN_OPCIONES = []
 
 const plano = (texto) =>
   String(texto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
@@ -39,6 +43,8 @@ const filtrar = (opciones, { inputValue }) => {
  * @param {(Opcion|null)} props.value La opción seleccionada.
  * @param {Function} props.onChange `(opcion|null) => void`, igual que react-select.
  * @param {Array.<Opcion>} props.options Las opciones disponibles.
+ * @param {string} [props.recientes] Nombre de la lista, por ejemplo `camiones`: las últimas
+ *   elecciones de la persona salen primero. Las que comparten nombre comparten recientes.
  * @param {string} [props.label] Etiqueta del campo.
  * @param {string} [props.placeholder] Texto cuando está vacío.
  * @param {boolean} [props.isLoading] Muestra que las opciones están llegando.
@@ -67,7 +73,8 @@ const filtrar = (opciones, { inputValue }) => {
 export function SelectorBusqueda({
   value,
   onChange,
-  options = [],
+  options = SIN_OPCIONES,
+  recientes: lista,
   label,
   placeholder,
   isLoading = false,
@@ -80,6 +87,13 @@ export function SelectorBusqueda({
   size = "small",
   sx,
 }) {
+  const { recientes, resto } = useRecientes(lista, options)
+  const ordenadas = useMemo(() => (recientes.length > 0 ? [...recientes, ...resto] : options), [recientes, resto, options])
+  const grupoDe = (opcion) => {
+    if (opcion.__crear) return null
+    return recientes.includes(opcion) ? "Recientes" : "Todos"
+  }
+
   return (
     <Autocomplete
       value={value ?? null}
@@ -88,9 +102,11 @@ export function SelectorBusqueda({
           onCrear?.(opcion.__texto)
           return
         }
+        if (lista && opcion) anotarReciente(lista, opcion.value)
         onChange(opcion ?? null)
       }}
-      options={options}
+      options={ordenadas}
+      groupBy={recientes.length > 0 ? grupoDe : undefined}
       filterOptions={
         permitirCrear
           ? (opciones, estado) => {

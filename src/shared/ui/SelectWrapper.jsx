@@ -27,6 +27,7 @@ import { SelectorBusqueda } from './SelectorBusqueda';
  * @param {string} [props.placeholder] Texto cuando está vacío.
  * @param {Function} [props.formatCreateLabel] Texto de la entrada de crear.
  * @param {(string|null)} [props.error] Qué está mal.
+ * @param {string} [props.recientes] Nombre de la lista, para poner primero lo último que se eligió.
  * @returns {object} El campo renderizado.
  */
 const SelectWrapper = ({
@@ -41,6 +42,7 @@ const SelectWrapper = ({
     placeholder,
     formatCreateLabel,
     error,
+    recientes,
 }) => (
     <Box sx={{ mb: 2 }} data-error={error ? '' : undefined}>
         <InputLabel sx={{ fontWeight: 600, mb: 0.5, fontSize: '0.9rem', color: 'text.primary' }}>
@@ -57,6 +59,7 @@ const SelectWrapper = ({
             onCrear={onCreateOption}
             etiquetaCrear={formatCreateLabel}
             error={Boolean(error)}
+            recientes={recientes}
         />
         <MensajeDeCampo error={error} />
     </Box>

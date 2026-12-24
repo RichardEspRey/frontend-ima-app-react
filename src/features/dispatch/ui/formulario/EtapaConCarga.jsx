@@ -54,7 +54,7 @@ const EtapaConCarga = ({
                     value={companyOptions.find(c => c.value === etapa.company_id) || null}
                     onChange={(selected) => handleEtapaChange(index, 'company_id', selected ? selected.value : '')}
                     onCreateOption={(inputValue) => handleCreateCompany(inputValue, index)}
-                    options={companyOptions} placeholder="Seleccionar o crear compañía"
+                    recientes="companias" options={companyOptions} placeholder="Seleccionar o crear compañía"
                     isLoading={loadingStates.companies || loadingStates.creatingCompany}
                     formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`} error={errores?.company_id}
                 />
@@ -127,7 +127,7 @@ const EtapaConCarga = ({
                                 value={warehouseOptions.find(w => w.value === etapa.warehouse_destination_id) || null}
                                 onChange={(selected) => handleEtapaChange(index, 'warehouse_destination_id', selected ? selected.value : '')}
                                 onCreateOption={(inputValue) => handleCreateWarehouse(inputValue, index, 'warehouse_destination_id')}
-                                options={warehouseOptions} placeholder="Seleccionar o crear bodega destino"
+                                recientes="bodegas" options={warehouseOptions} placeholder="Seleccionar o crear bodega destino"
                                 isLoading={loadingStates.warehouses || loadingStates.creatingWarehouse}
                                 formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`} error={errores?.warehouse_destination_id}
                             />

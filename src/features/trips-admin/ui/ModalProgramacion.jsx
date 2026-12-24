@@ -325,7 +325,7 @@ export function ModalProgramacion({
                     }
                     onChange={(elegida) => onCampoChange("company_id", elegida?.value || "")}
                     onCrear={onCrearCompania}
-                    options={opcionesCompania}
+                    recientes="companias" options={opcionesCompania}
                     isLoading={cargandoCompanias}
                     isClearable
                     placeholder="Seleccionar/crear compañía…"

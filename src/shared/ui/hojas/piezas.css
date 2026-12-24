@@ -197,6 +197,7 @@ textarea.ImaInputBase-input.ImaInputBase-input { height: auto; min-height: 36px;
 .ImaMenuItem-root.Ima-disabled { color: var(--fg-faint); cursor: not-allowed; }
 .ImaAutocomplete-root { display: block; min-width: 0; }
 .ImaAutocomplete-root.completo { width: 100%; }
+.ImaAutocomplete-grupo { padding: 8px 10px 4px; color: var(--fg-subtle); font-size: 0.6875rem; font-weight: 600; list-style: none; }
 .ImaAutocomplete-noOptions { padding: 10px; color: var(--fg-subtle); font-size: 0.8125rem; }
 .ImaAutocomplete-endAdornment { display: inline-flex; flex-shrink: 0; align-items: center; margin-right: -5px; }
 .ImaAutocomplete-endAdornment button { display: inline-flex; padding: 4px; border-radius: 4px; color: var(--fg-subtle); }

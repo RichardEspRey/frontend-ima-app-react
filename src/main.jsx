@@ -5,6 +5,7 @@ import './index.css';
 import { version } from '../package.json';
 import { borrarCopias, depurarCopias, instalarAvance, instalarIdentidad, instalarVigilancia } from './shared/api';
 import { ErrorBoundary } from './shared/ui';
+import { configurarRecientes } from './shared/lib/recientes';
 import { API_BASE } from './shared/config/env';
 import { useAuthStore } from './entities/session';
 
@@ -15,6 +16,7 @@ instalarIdentidad({
   obtenerUsuario: () => useAuthStore.getState().user?.id,
 });
 instalarVigilancia(API_BASE, { obtenerUsuario: () => useAuthStore.getState().user?.id });
+configurarRecientes({ obtenerUsuario: () => useAuthStore.getState().user?.id });
 depurarCopias();
 useAuthStore.subscribe((actual, anterior) => {
   if (anterior.user && !actual.user) borrarCopias();

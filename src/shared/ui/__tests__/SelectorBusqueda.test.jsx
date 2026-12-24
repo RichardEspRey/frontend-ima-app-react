@@ -147,3 +147,20 @@ describe("SelectorBusqueda · crear opciones al vuelo", () => {
     expect(screen.queryByText(/^Crear:/)).not.toBeInTheDocument()
   })
 })
+
+describe("SelectorBusqueda · recientes", () => {
+  const CAMIONES = Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: `T-${i + 1}` }))
+
+  it("pone arriba lo último que se eligió, sin repetirlo", async () => {
+    render(<SelectorBusqueda recientes="camiones" options={CAMIONES} value={null} onChange={() => {}} />)
+    await userEvent.click(screen.getByRole("combobox"))
+    expect(screen.queryByText("Recientes")).not.toBeInTheDocument()
+    await userEvent.click(screen.getByText("T-7"))
+
+    await userEvent.click(screen.getByRole("combobox"))
+    expect(screen.getByText("Recientes")).toBeInTheDocument()
+    const opciones = screen.getAllByRole("option").map((o) => o.textContent)
+    expect(opciones[0]).toBe("T-7")
+    expect(opciones).toHaveLength(10)
+  })
+})

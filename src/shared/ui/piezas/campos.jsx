@@ -311,6 +311,7 @@ const plano = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g
  * @param {Function} [props.isOptionEqualToValue] Compara una opción con el valor.
  * @param {Function} [props.renderInput] Pinta el campo con los parámetros recibidos.
  * @param {Function} [props.renderOption] Pinta una opción.
+ * @param {Function} [props.groupBy] Da el título del grupo de cada opción; vienen ya ordenadas por grupo.
  * @param {Function} [props.filterOptions] Filtra las opciones con lo escrito.
  * @param {boolean} [props.freeSolo] Si acepta texto que no está en la lista.
  * @param {boolean} [props.disabled] Si está apagado.
@@ -326,7 +327,7 @@ const plano = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g
  * @returns {object} La pieza.
  */
 export const Autocomplete = ({
-  options = [], value, defaultValue = null, onChange, inputValue, onInputChange, getOptionLabel = nombreDe, isOptionEqualToValue = (a, b) => a === b, renderInput, renderOption, filterOptions,
+  options = [], value, defaultValue = null, onChange, inputValue, onInputChange, getOptionLabel = nombreDe, isOptionEqualToValue = (a, b) => a === b, renderInput, renderOption, groupBy, filterOptions,
   freeSolo = false, disabled = false, loading = false, loadingText = 'Cargando…', noOptionsText = 'Sin resultados', disableClearable = false, fullWidth = false, size = 'medium', id, sx, className, ...props
 }) => {
   const generado = useId();
@@ -490,7 +491,14 @@ export const Autocomplete = ({
             };
             const llave = `${etiqueta(o)}-${i}`;
             if (renderOption) return <Fragment key={llave}>{renderOption(propsOpcion, o, { selected: elegida(o), index: i, inputValue: texto })}</Fragment>;
-            return <li key={llave} {...propsOpcion}>{etiqueta(o)}</li>;
+            const grupo = groupBy?.(o);
+            const abreGrupo = grupo && (i === 0 || groupBy(lista[i - 1]) !== grupo);
+            return (
+              <Fragment key={llave}>
+                {abreGrupo && <li role="presentation" className="ImaAutocomplete-grupo">{grupo}</li>}
+                <li {...propsOpcion}>{etiqueta(o)}</li>
+              </Fragment>
+            );
           })}
         </Popover.Content>
       </Popover.Portal>

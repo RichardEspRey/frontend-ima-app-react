@@ -165,7 +165,7 @@ export default function NuevaOrdenPage() {
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography variant="caption" fontWeight={600}>Camión</Typography>
                                 <SelectorBusqueda 
-                                    options={truckOptions} 
+                                    recientes="camiones" options={truckOptions} 
                                     value={selectedTruck} 
                                     onChange={setSelectedTruck} 
                                     placeholder="Seleccionar…"
