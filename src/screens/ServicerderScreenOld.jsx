@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import Select from 'react-select';
+import { Select, CreatableSelect } from '@/components/ui/listaDesplegable';
 import Swal from '@/components/ui/dialogo';
-import CreatableSelect from 'react-select/creatable'; 
 
 import { useParams, useNavigate } from 'react-router-dom';
 

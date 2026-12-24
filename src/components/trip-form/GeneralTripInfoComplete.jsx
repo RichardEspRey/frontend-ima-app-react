@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Paper, Typography, Grid, ToggleButton, ToggleButtonGroup, TextField, Button, MenuItem, Checkbox, FormControlLabel, Stack } from '@/components/ui/piezas';
-import Select from 'react-select';
+import { Select } from '@/components/ui/listaDesplegable';
 import { MensajeDeCampo } from '@/components/ui/campoValidado';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';

@@ -806,6 +806,10 @@ div.swal2-popup.swal2-toast {
   box-shadow: 0 0 0 3px var(--anillo) !important;
 }
 
+[class*="-control"][class^="css-"]:has([aria-invalid="true"]):not(:focus-within) {
+  border-color: var(--red-600) !important;
+}
+
 [class^="css-"][class$="-singleValue"],
 [class^="css-"][class*="-Input"] {
   color: var(--fg) !important;
@@ -817,10 +821,6 @@ div.swal2-popup.swal2-toast {
 
 [class^="css-"][class$="-indicatorSeparator"] {
   background-color: var(--line) !important;
-}
-
-[class^="css-"][class$="-option"]:not([aria-selected="true"]) {
-  color: var(--fg-2) !important;
 }
 
 [class*="css-"][class*="-control"] {

@@ -7,8 +7,7 @@ import {
 import DocumentScanModal from '../DocumentScanModal';
 import { CampoNumero } from '@/components/ui/campoNumero';
 import EmptyStage from '../TripFormUSA/EmptyStage';
-import Select from 'react-select';
-import CreatableSelect from 'react-select/creatable';
+import { Select, CreatableSelect } from '@/components/ui/listaDesplegable';
 import DatePicker from 'react-datepicker';
 import { documentosDeEtapa } from '../../utils/documentosViaje';
 import { ListaDocumentos } from '../documentos/ListaDocumentos';

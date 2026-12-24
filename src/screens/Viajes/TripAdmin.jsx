@@ -31,7 +31,7 @@ import { Encabezado, FilaVacia, FilasCargando, Tabla, Td, Th, Tr } from '../../c
 import { Tooltip } from '../../components/ui/tooltip';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import CreatableSelect from 'react-select/creatable';
+import { CreatableSelect } from '@/components/ui/listaDesplegable';
 import dayjs from 'dayjs';
 import '../css/TripAdmin.css';
 import { useNavigate } from 'react-router-dom';

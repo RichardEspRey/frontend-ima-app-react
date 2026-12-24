@@ -11,7 +11,7 @@ import {
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import Swal from '@/components/ui/dialogo';
-import Select from 'react-select';
+import { Select } from '@/components/ui/listaDesplegable';
 
 import ModalArchivo from '../../components/ModalArchivo';
 

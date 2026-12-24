@@ -1,6 +1,5 @@
 import React from 'react';
-import Select from 'react-select';
-import CreatableSelect from 'react-select/creatable';
+import { Select, CreatableSelect } from '@/components/ui/listaDesplegable';
 import { InputLabel, Box } from '@/components/ui/piezas';
 import { MensajeDeCampo } from '@/components/ui/campoValidado';
 

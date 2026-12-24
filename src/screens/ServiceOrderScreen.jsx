@@ -9,8 +9,7 @@ import { Delete as DeleteIcon, Save as SaveIcon, AddCircle as AddCircleIcon } fr
 import { fechaISOLocal } from '../utils/fechas';
 import Swal from '@/components/ui/dialogo';
 import { useNavigate } from "react-router-dom";
-import Select from "react-select";
-import CreatableSelect from "react-select/creatable";
+import { Select, CreatableSelect } from '@/components/ui/listaDesplegable';
 
 import useFetchInventoryItems from "../hooks/expense_hooks/useFetchInventoryItems";
 import useFetchRepairTypes from "../hooks/service_order/useFetchRepairTypes";

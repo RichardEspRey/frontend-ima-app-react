@@ -10,7 +10,7 @@ import {
   InsertDriveFileOutlined as InsertDriveFileOutlinedIcon, Add as AddIcon, ArrowBack as ArrowBackIcon,
   ReceiptLongOutlined as ReceiptLongOutlinedIcon,
 } from '../../components/ui/iconos';
-import Select from 'react-select';
+import { Select } from '@/components/ui/listaDesplegable';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import Swal from '@/components/ui/dialogo';
