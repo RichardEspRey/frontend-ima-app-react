@@ -1,3 +1,5 @@
+import { leerNumero } from './numeros';
+
 export const REGISTRO = { NORMAL: 'normal', CON_ORDEN: 'con_orden' };
 
 export const DESTINO_PENDIENTE = { RESUELTA: 'resuelta', SIGUE: 'sigue' };
@@ -65,6 +67,7 @@ export const faltanteDeOrden = (orden, conceptos) => {
   if (!orden.fecha) return 'Selecciona la fecha de la orden de servicio.';
   if (orden.reparaciones.length === 0) return 'Elige una reparación pendiente o agrega otra reparación.';
   if (orden.reparaciones.some((r) => !r.texto.trim())) return 'Describe cada reparación de la orden.';
+  if (orden.reparaciones.some((r) => leerNumero(r.costo_mano_obra) === null)) return 'Revisa la mano de obra: escribe solo números, por ejemplo 1250.50.';
   if (orden.reparaciones.some((r) => r.destino === DESTINO_PENDIENTE.SIGUE && !r.falta.trim())) {
     return 'Escribe qué falta en las reparaciones que siguen pendientes.';
   }

@@ -4,6 +4,7 @@ import {
     TextField, ToggleButton, ToggleButtonGroup, Typography
 } from '@/components/ui/piezas';
 import { Add as AddIcon, DeleteOutline as DeleteOutlineIcon } from '../ui/iconos';
+import { CampoNumero } from '../ui/campoNumero';
 import useFetchActiveTrucks from '../../hooks/Edit_Trips_complete/useFetchActiveTrucks';
 import useFetchActiveTrailers from '../../hooks/Edit_Trips_complete/useFetchActiveTrailers';
 import { UNIDAD, obtenerPendientes } from '../../services/mantenimiento';
@@ -50,10 +51,12 @@ const ReparacionDeOrden = ({ reparacion, indice, puedeSeguir, disabled, onCambia
                     <MenuItem value="Interno">Interno</MenuItem>
                     <MenuItem value="Externo">Externo</MenuItem>
                 </TextField>
-                <TextField
-                    size="small" type="number" label="Mano de obra aparte (opcional)" sx={{ minWidth: 230 }} disabled={disabled}
-                    value={reparacion.costo_mano_obra} onChange={(e) => onCambiar({ costo_mano_obra: e.target.value })}
-                />
+                <Box sx={{ minWidth: 230 }}>
+                    <CampoNumero
+                        etiqueta="Mano de obra aparte (opcional)" decimales={2} disabled={disabled}
+                        value={reparacion.costo_mano_obra} onChange={(costo_mano_obra) => onCambiar({ costo_mano_obra })}
+                    />
+                </Box>
             </Stack>
 
             {reparacion.pendienteId && puedeSeguir && (
