@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom'; 
-import { Box, Paper, Typography, Grid, Stack, TextField, Button, InputLabel, CircularProgress } from '@/components/ui/piezas'; 
+import { Box, Paper, Typography, Grid, Stack, TextField, Button, InputLabel } from '@/components/ui/piezas'; 
 
 // import './css/ConductoresScreen.css'; 
 import 'react-datepicker/dist/react-datepicker.css';
@@ -8,6 +8,7 @@ import ModalArchivo from '../components/ModalArchivo.jsx';
 import DriverInput from '../components/DriverInput';
 import Swal from '@/components/ui/dialogo';
 import { avisarFallo } from '../utils/avisarFallo';
+import { FormularioCargando } from '@/components/ui/cargando';
 
 
 const DriverEditor = () => {
@@ -243,10 +244,7 @@ const DriverEditor = () => {
 
   if (loading) {
       return (
-          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', p: 3 }}>
-              <CircularProgress /> 
-              <Typography ml={2}>Cargando datos del conductor…</Typography> 
-          </Box>
+          <FormularioCargando />
       );
   }
 

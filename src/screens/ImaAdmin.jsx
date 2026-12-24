@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
     Box, Typography, Paper, Grid,
-    TextField, Button, Stack, CircularProgress,
+    TextField, Button, Stack,
 } from '@/components/ui/piezas';
 
 import {
@@ -15,6 +15,7 @@ import Swal from '@/components/ui/dialogo';
 
 import DocumentCard from '../components/DocumentCard';
 import { avisarFallo } from '../utils/avisarFallo';
+import { TarjetasCargando } from '@/components/ui/cargando';
 
 
 const ImaAdmin = () => {
@@ -151,10 +152,7 @@ const ImaAdmin = () => {
   
   if (loading) {
       return (
-          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', p: 3 }}>
-              <CircularProgress /> 
-              <Typography ml={2}>Cargando documentos corporativos…</Typography> 
-          </Box>
+          <TarjetasCargando />
       );
   }
 

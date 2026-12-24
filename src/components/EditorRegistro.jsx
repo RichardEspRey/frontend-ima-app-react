@@ -1,4 +1,4 @@
-import { Box, Button, ButtonBase, Card, CardActionArea, CardMedia, Chip, CircularProgress, Grid, IconButton, Paper, Stack, Tooltip, Typography } from '@/components/ui/piezas';
+import { Box, Button, ButtonBase, Card, CardActionArea, CardMedia, Chip, Grid, IconButton, Paper, Stack, Tooltip, Typography } from '@/components/ui/piezas';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
 import {
@@ -11,6 +11,7 @@ import { ACEPTA_EVIDENCIA, MAXIMO_MB_EVIDENCIA } from '../utils/evidencias';
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, CARD_SX, SECTION_LABEL_SX, DARK_BTN_SX, GHOST_BTN_SX, CHIP_SX,
 } from '../styles/estilosTabla';
+import { FormularioCargando } from '@/components/ui/cargando';
 
 const BOTON_BORRAR_SX = {
   ...GHOST_BTN_SX,
@@ -24,8 +25,8 @@ const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: 'var(--surface-2)', color: 'var(--
 const ES_IMAGEN = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
 export const CargandoEditor = () => (
-  <Box sx={{ ...PAGE_SHELL_SX, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-    <CircularProgress size={28} />
+  <Box sx={PAGE_SHELL_SX}>
+    <FormularioCargando />
   </Box>
 );
 

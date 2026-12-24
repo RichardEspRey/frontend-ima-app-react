@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
     Paper, Typography, Button, Table, TableHead, TableRow,
-    TableCell, TableBody, Stack, Chip, Box, TableContainer, CircularProgress,
+    TableCell, TableBody, Stack, Chip, Box, TableContainer,
 } from '@/components/ui/piezas';
 import { useNavigate } from 'react-router-dom';
 import { comprobarGuardado } from '../../utils/comprobarGuardado';
@@ -18,6 +18,7 @@ import { mensajeDeError } from '../../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { FilasCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -163,15 +164,13 @@ export default function PagosAdministrativos() {
                                 </TableRow>
                             );
                         })}
-                        {weeks.length === 0 && (
+                        {weeks.length === 0 && (cargando ? <FilasCargando columnas={7} /> : (
                             <TableRow>
                                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                                    {cargando
-                                        ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay semanas registradas.'}</Typography>}
+                                    <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay semanas registradas.'}</Typography>
                                 </TableCell>
                             </TableRow>
-                        )}
+                        ))}
                     </TableBody>
                 </Table>
             </TableContainer>

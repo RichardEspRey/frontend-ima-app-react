@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import {
   Box, Paper, Typography, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, Chip, CircularProgress, Stack, Tooltip,
+  TableContainer, TableHead, TableRow, Chip, Stack, Tooltip,
 } from "@/components/ui/piezas";
 import { InfoOutlined as InfoOutlinedIcon } from '../components/ui/iconos';
 import {
@@ -11,6 +11,7 @@ import {
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { FilasCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -105,12 +106,7 @@ export default function Autonomia() {
           </TableHead>
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                  <CircularProgress size={24} />
-                  <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 1 }}>Calculando rendimiento de flota…</Typography>
-                </TableCell>
-              </TableRow>
+              <FilasCargando columnas={7} />
             ) : trucks.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>

@@ -62,3 +62,37 @@ export const FormularioCargando = () => (
     ))}
   </div>
 );
+
+export const LineasCargando = ({ filas = 4 }) => (
+  <div role="status" className="aparece-despues flex flex-col gap-4 py-3">
+    <span className="sr-only">Cargando</span>
+    {Array.from({ length: filas }, (_, f) => (
+      <div key={f} className="flex items-center gap-6">
+        <Barra className="w-28 shrink-0" />
+        <Barra className={ANCHOS[f % ANCHOS.length]} />
+      </div>
+    ))}
+  </div>
+);
+
+export const TarjetasCargando = ({ cantidad = 8 }) => (
+  <div role="status" className="aparece-despues grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <span className="sr-only">Cargando</span>
+    {Array.from({ length: cantidad }, (_, i) => (
+      <div key={i} className="flex h-32 flex-col gap-3 rounded-lg border border-line bg-surface p-4">
+        <Barra className="h-4 w-1/2" />
+        <Barra className="w-4/5" />
+        <Barra className="w-3/5" />
+      </div>
+    ))}
+  </div>
+);
+
+const COLUMNAS_GRAFICA = ['h-2/5', 'h-3/5', 'h-1/2', 'h-4/5', 'h-2/3', 'h-3/4', 'h-1/2', 'h-3/5'];
+
+export const GraficaCargando = ({ alto }) => (
+  <div role="status" className="aparece-despues flex items-end gap-4 border-b border-line px-6" style={{ height: alto }}>
+    <span className="sr-only">Cargando</span>
+    {COLUMNAS_GRAFICA.map((altura, i) => <Barra key={i} className={cn('flex-1 rounded-b-none', altura)} />)}
+  </div>
+);

@@ -10,12 +10,12 @@ import {
   TableRow,
   TableCell,
   TableBody,
-  CircularProgress,
 } from "@/components/ui/piezas";
 import { Close as CloseIcon } from './ui/iconos';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { LineasCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -90,9 +90,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
 
         {/* Contenido */}
         {loading ? (
-          <Box sx={{ textAlign: "center", py: 3 }}>
-            <CircularProgress />
-          </Box>
+          <LineasCargando />
         ) : fallo ? (
           <CargaFallida que="los gastos" onReintentar={fetchGastos} />
         ) : gastos.length === 0 ? (

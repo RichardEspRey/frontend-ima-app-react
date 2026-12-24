@@ -3,12 +3,13 @@ import { menuItemsConfig } from '../config/menuConfig';
 import UserTable from '../components/UserTable';
 import PermissionDrawer from '../components/PermissionDrawer'; 
 import { 
-    Box, Typography, CircularProgress, 
+    Box, Typography, 
     Alert, Snackbar, Stack, Chip
 } from '@/components/ui/piezas';
 import { Security as SecurityIcon } from '../components/ui/iconos';
 
 import { useAuthStore } from '../store/useAuthStore';
+import { PantallaCargando } from '@/components/ui/cargando';
 
 const getSectionsToManage = () => {
   return menuItemsConfig;
@@ -142,9 +143,7 @@ const ProfileAccessManager = () => {
 
     if (loading) {
         return (
-            <Box display="flex" justifyContent="center" alignItems="center" height="80vh">
-                <CircularProgress sx={{ color: 'var(--fg)' }} />
-            </Box>
+            <PantallaCargando />
         );
     }
 

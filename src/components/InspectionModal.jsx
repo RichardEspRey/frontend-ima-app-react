@@ -19,6 +19,7 @@ import {
 } from '../styles/estilosTabla';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { LineasCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -367,7 +368,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             
             <DialogContent sx={DIALOG_CONTENT_SX}>
                 {loading ? (
-                    <Box display="flex" justifyContent="center" py={5}><CircularProgress /></Box>
+                    <LineasCargando filas={8} />
                 ) : (
                     <Box component="form" id="inspectionForm" onSubmit={handleSubmit} sx={{ mt: 1 }}>
                         <Stack spacing={3}>

@@ -5,7 +5,7 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
+  
   InputAdornment,
   Paper,
   Switch,
@@ -40,6 +40,7 @@ import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, INPUT_SX, TABLE_CONTAIN
 import { mensajeDeError } from '../utils/errores';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { LineasCargando } from '@/components/ui/cargando';
 
 const ADMIN_TYPES = new Set(["admin"]);
 
@@ -459,9 +460,7 @@ const NotificationsManager = () => {
       )}
 
       {cargando && personas.length === 0 ? (
-        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-          <CircularProgress size={28} />
-        </Box>
+        <LineasCargando filas={10} />
       ) : (
         <>
         <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, maxHeight: "calc(100vh - 230px)" }}>

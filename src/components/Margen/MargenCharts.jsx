@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { Box, Typography, Stack, CircularProgress } from '@/components/ui/piezas';
+import { Box, Typography, Stack } from '@/components/ui/piezas';
 import { BarChart } from '@/components/ui/piezas/graficas';
 import { MONTH_LABELS_ES, getRollingMonths, margenPorMes } from '../../utils/margenMensual';
 import { SECTION_LABEL_SX } from '../../styles/estilosTabla';
+import { GraficaCargando } from '@/components/ui/cargando';
 
 const money = (v) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(v || 0));
@@ -34,7 +35,7 @@ export const MargenCharts = ({ trips, loading }) => {
   const hasData = dataset.some(row => row.viajes > 0);
 
   if (loading) {
-    return <Stack alignItems="center" justifyContent="center" height={340}><CircularProgress size={28} /></Stack>;
+    return <GraficaCargando alto={340} />;
   }
 
   if (!hasData) {

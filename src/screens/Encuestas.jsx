@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Box, Typography, Stack, Tabs, Tab, Table, TableHead, TableRow, TableCell, TableBody, TableContainer,
-  TablePagination, Button, Chip, Autocomplete, TextField, IconButton, Collapse, CircularProgress, Alert, Tooltip,
+  TablePagination, Button, Chip, Autocomplete, TextField, IconButton, Collapse, Alert, Tooltip,
 } from '@/components/ui/piezas';
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
@@ -24,6 +24,7 @@ import {
 import { mensajeDeError } from '../utils/errores';
 import { contar } from '@/utils/plural';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { FilasCargando, LineasCargando } from '@/components/ui/cargando';
 
 const PESTANAS = { PENDIENTES: 0, RESPONDIDAS: 1, CONDUCTORES: 2 };
 
@@ -94,7 +95,7 @@ const Pendientes = ({ catalogo, onRespondida }) => {
           </TableHead>
           <TableBody>
             {cargando ? (
-              <Vacio colSpan={6} texto={<CircularProgress size={24} />} />
+              <FilasCargando columnas={6} />
             ) : visibles.length === 0 ? (
               <Vacio colSpan={6} texto={fallo && filas.length === 0 ? 'Sin datos por mostrar.' : 'No hay encuestas pendientes.'} />
             ) : visibles.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map(f => (
@@ -183,7 +184,7 @@ const FilaRespondida = ({ fila }) => {
         <TableCell colSpan={7} sx={{ py: 0, borderBottom: abierta ? undefined : 'none' }}>
           <Collapse in={abierta} unmountOnExit>
             <Box sx={{ py: 2, px: 1 }}>
-              {valores === null ? <CircularProgress size={20} /> : (
+              {valores === null ? <LineasCargando filas={3} /> : (
                 <Stack spacing={1}>
                   {valores.map(v => (
                     <Stack key={v.pregunta_id} direction="row" spacing={2} alignItems="baseline">
@@ -270,7 +271,7 @@ const Respondidas = ({ catalogo, version }) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {cargando ? <Vacio colSpan={7} texto={<CircularProgress size={24} />} />
+            {cargando ? <FilasCargando columnas={7} />
               : filas.length === 0 ? <Vacio colSpan={7} texto={fallo ? 'Sin datos por mostrar.' : 'No hay encuestas respondidas.'} />
               : filas.map(f => <FilaRespondida key={f.id} fila={f} />)}
           </TableBody>
@@ -311,7 +312,7 @@ const Conductores = ({ conductores, cargando, fallo, onReintentar }) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {cargando ? <Vacio colSpan={2 + ejes.length} texto={<CircularProgress size={24} />} />
+            {cargando ? <FilasCargando columnas={2 + ejes.length} />
               : ordenados.length === 0 ? <Vacio colSpan={2 + ejes.length} texto={fallo ? 'Sin datos por mostrar.' : 'No hay operadores calificados.'} />
               : ordenados.map(c => (
                 <TableRow key={c.sujeto_id} hover sx={{ cursor: 'pointer' }} onClick={() => setCalificando(c)}>

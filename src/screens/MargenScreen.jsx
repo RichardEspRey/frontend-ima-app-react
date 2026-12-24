@@ -228,6 +228,7 @@ const MargenScreen = () => {
           size="small"
           startIcon={<InsertChartOutlinedIcon />}
           endIcon={showCharts ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+          aria-expanded={showCharts}
           onClick={() => setShowCharts(p => !p)}
           sx={{ bgcolor: 'var(--surface)', borderColor: 'var(--line-strong)', color: 'var(--fg-2)', fontWeight: 600, textTransform: 'none' }}
         >

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import {
-  Box, Paper, Typography, Grid, Chip, CircularProgress, Stack, TextField, InputAdornment, MenuItem 
+  Box, Paper, Typography, Grid, Chip, Stack, TextField, InputAdornment, MenuItem 
 } from "@/components/ui/piezas";
 import { FilterList as FilterListIcon } from '../components/ui/iconos';
 import Swal from '@/components/ui/dialogo';
@@ -10,6 +10,7 @@ import TankConfigModal from "../components/TankConfigModal";
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { TarjetasCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -130,10 +131,7 @@ export default function EstatusUnidades() {
             {fallo && <CargaFallida que="las unidades" hayDatos={units.length > 0} cargando={loading} onReintentar={fetchDashboard} />}
 
             {loading ? (
-                <Box display="flex" justifyContent="center" mt={5}>
-                    <CircularProgress />
-                    <Typography sx={{ml:2}}>Cargando unidades…</Typography>
-                </Box>
+                <TarjetasCargando cantidad={12} />
             ) : (
                 <Grid container spacing={3}>
                     {filteredUnits.length > 0 ? (

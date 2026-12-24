@@ -328,6 +328,7 @@ const AdminGastos = () => {
             variant="outlined"
             startIcon={<InsertChartOutlinedIcon />}
             endIcon={showChart ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+            aria-expanded={showChart}
             onClick={() => setShowChart(p => !p)}
             sx={{
               bgcolor: 'var(--surface)', borderColor: 'var(--line-strong)', color: 'var(--fg-2)',

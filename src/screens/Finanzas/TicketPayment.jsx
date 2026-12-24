@@ -16,6 +16,7 @@ import TicketSummary from "../../components/TicketPayment/TicketSummary";
 import GastosModal from "../../components/GastosModal";
 import PantallaDeError from "../../components/PantallaDeError";
 import { avisarFallo } from '../../utils/avisarFallo';
+import { PantallaCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -292,7 +293,7 @@ const TicketPayment = () => {
     doc.save(`Ticket_Pago_${info?.trip_number || trip_id}.pdf`);
   };
 
-  if (loading) return <Box p={5} textAlign="center"><Typography>Cargando información del ticket…</Typography></Box>;
+  if (loading) return <PantallaCargando />;
 
   if (!info) {
     return (

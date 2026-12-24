@@ -1,11 +1,11 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-    Alert, Box, Button, Chip, CircularProgress, Collapse, IconButton, Paper, Stack, Tab,
+    Alert, Box, Button, Chip, Collapse, IconButton, Paper, Stack, Tab,
     Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Tabs,
     TextField, ToggleButton, ToggleButtonGroup, Typography
 } from '@/components/ui/piezas';
-import { FilasCargando } from '@/components/ui/cargando';
+import { FilasCargando, LineasCargando } from '@/components/ui/cargando';
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
   BuildOutlined as BuildOutlinedIcon, ScheduleOutlined as ScheduleOutlinedIcon,
@@ -373,7 +373,7 @@ const PanelInspecciones = () => {
                                     <TableCell colSpan={6} sx={{ p: 0, borderBottom: abierta === fila.viaje_id ? '1px solid var(--line)' : 'none' }}>
                                         <Collapse in={abierta === fila.viaje_id} timeout="auto" unmountOnExit>
                                             <Box sx={{ pl: 7, pr: 3, py: 2.5, bgcolor: 'var(--surface-2)', borderTop: '1px solid var(--line)' }}>
-                                                {cargandoDetalle && <CircularProgress size={22} />}
+                                                {cargandoDetalle && <LineasCargando filas={3} />}
 
                                                 {!cargandoDetalle && (
                                                     <>

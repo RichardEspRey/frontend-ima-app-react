@@ -27,6 +27,7 @@
 .ImaCardContent-root { padding: 16px; }
 .ImaCardActionArea-root { display: block; width: 100%; color: inherit; text-align: inherit; text-decoration: none; transition: background-color 0.15s; }
 .ImaCardActionArea-root:hover { background-color: var(--surface-2); }
+.ImaCardActionArea-root:active { background-color: var(--surface-3); }
 .ImaCardMedia-root { display: block; width: 100%; object-fit: cover; }
 
 .ImaDivider-root { flex-shrink: 0; width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
@@ -84,6 +85,7 @@
 .ImaButton-outlined:hover { background-color: var(--surface-3); }
 .ImaButton-outlined:active { background-color: var(--surface-4); }
 .ImaButton-outlined.tono-error:hover { border-color: var(--red-200); background-color: var(--red-50); }
+.ImaButton-outlined.tono-error:active { background-color: var(--red-100); }
 .ImaButton-contained { background-color: var(--accion); color: #fff; }
 .ImaButton-contained:hover { background-color: var(--accion-hover); }
 .ImaButton-contained:active { background-color: var(--accion-activa); }
@@ -95,6 +97,7 @@
 .ImaButton-contained.tono-warning:hover { background-color: #92400e; }
 .ImaButton-contained.tono-secondary { background-color: #4f5b6e; }
 .ImaButton-contained.tono-secondary:hover { background-color: #424d5f; }
+.ImaButton-contained:is(.tono-error, .tono-success, .tono-warning, .tono-secondary):active { filter: brightness(0.88); }
 
 .ImaIconButton-root { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; padding: 6px; border-radius: 6px; color: var(--fg-muted); text-decoration: none; cursor: pointer; transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
 .ImaIconButton-root.medida-small { min-width: 30px; min-height: 32px; padding: 6px; }
@@ -135,6 +138,7 @@
 .ImaChip-outlined.tono-info { border-color: var(--blue-200); color: var(--blue-700); }
 .ImaChip-root.pulsable { cursor: pointer; transition: border-color 0.15s, filter 0.15s; }
 .ImaChip-root.pulsable:hover { border-color: currentColor; }
+.ImaChip-root.pulsable:active { filter: brightness(0.92); }
 .ImaChip-root.Ima-disabled { opacity: 0.55; cursor: not-allowed; }
 
 .ImaAlert-root { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; font-size: 0.8125rem; line-height: 1.5; }
@@ -152,6 +156,7 @@
 .ImaToggleButton-root { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 6px; color: var(--fg-muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 0.15s, color 0.15s, box-shadow 0.15s; }
 .ImaToggleButton-root.medida-small { min-height: 28px; padding: 0 12px; font-size: 0.7813rem; }
 .ImaToggleButton-root:hover { color: var(--fg); }
+.ImaToggleButton-root:not(.Ima-disabled, .Ima-selected):active { background-color: var(--surface-4); }
 .ImaToggleButton-root.Ima-selected { background-color: var(--surface); color: var(--fg); box-shadow: var(--sombra-1); }
 [data-theme="dark"] .ImaToggleButton-root.Ima-selected { background-color: var(--surface-4); }
 .ImaToggleButton-root.Ima-disabled { color: var(--fg-faint); cursor: not-allowed; }
@@ -194,6 +199,7 @@ textarea.ImaInputBase-input.ImaInputBase-input { height: auto; min-height: 36px;
 .ImaMenuItem-root { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 6px 10px; border-radius: 5px; outline: none; list-style: none; font-size: 0.8125rem; line-height: 1.4; cursor: pointer; }
 .ImaMenuItem-root:focus, .ImaMenuItem-root.resaltada { background-color: var(--surface-3); color: var(--fg); }
 .ImaMenuItem-root.Ima-selected { background-color: var(--accion-suave); color: var(--marca-texto); font-weight: 600; }
+.ImaMenuItem-root:not(.Ima-disabled):active { background-color: var(--surface-4); }
 .ImaMenuItem-root.Ima-disabled { color: var(--fg-faint); cursor: not-allowed; }
 .ImaAutocomplete-root { display: block; min-width: 0; }
 .ImaAutocomplete-root.completo { width: 100%; }
@@ -270,6 +276,7 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .ImaTabs-root.centradas .ImaTabs-flexContainer { justify-content: center; }
 .ImaTab-root { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 6px 6px 0 0; color: var(--fg-muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color 0.15s, background-color 0.15s; }
 .ImaTab-root:hover { color: var(--fg); }
+.ImaTab-root:not(.Ima-disabled):active { background-color: var(--surface-3); }
 .ImaTab-root.Ima-selected { color: var(--marca-texto); }
 .ImaTabs-root:not(.sin-linea) .ImaTab-root.Ima-selected::after { content: ""; position: absolute; right: 12px; bottom: 0; left: 12px; height: 2px; border-radius: 2px; background-color: var(--marca-texto); }
 .ImaTab-root.Ima-disabled { color: var(--fg-faint); cursor: not-allowed; }
@@ -283,6 +290,7 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .ImaListItem-root.con-linea { border-bottom: 1px solid var(--line); }
 .ImaListItem-root.pulsable { cursor: pointer; }
 .ImaListItem-root.pulsable:hover { background-color: var(--surface-2); }
+.ImaListItem-root.pulsable:active { background-color: var(--surface-3); }
 .ImaListItem-root.Ima-selected { background-color: var(--accion-suave); }
 .ImaListItem-root.Ima-disabled { opacity: 0.55; cursor: not-allowed; }
 .ImaListItem-accion { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
@@ -320,6 +328,8 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .ImaAccordion-root { border: 1px solid var(--line); border-radius: 8px; background-color: var(--surface); }
 .ImaAccordionSummary-root { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; border-radius: 8px; text-align: left; cursor: pointer; }
 .ImaAccordionSummary-content { flex: 1; margin: 10px 0; }
+.ImaAccordionSummary-root:hover { background-color: var(--surface-2); }
+.ImaAccordionSummary-root:active { background-color: var(--surface-3); }
 .ImaAccordionSummary-expandIconWrapper { display: inline-flex; color: var(--fg-subtle); transition: transform 0.15s; }
 .ImaAccordionSummary-root[aria-expanded="true"] .ImaAccordionSummary-expandIconWrapper { transform: rotate(180deg); }
 .ImaAccordionDetails-root { padding: 4px 14px 14px; animation: ima-aparecer 0.2s; }

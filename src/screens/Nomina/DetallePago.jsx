@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
     Paper, Typography, Table, TableHead, TableRow, TableCell,
-    TableBody, Stack, Button, Chip, Box, TableContainer, CircularProgress,
+    TableBody, Stack, Button, Chip, Box, TableContainer,
 } from '@/components/ui/piezas';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowBack as ArrowBackIcon } from '../../components/ui/iconos';
@@ -14,6 +14,7 @@ import {
 import { contar } from '@/utils/plural';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { FilasCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -128,15 +129,13 @@ export default function DetallePago() {
                                 </TableRow>
                             );
                         })}
-                        {detalles.length === 0 && (
+                        {detalles.length === 0 && (cargando ? <FilasCargando columnas={5} /> : (
                             <TableRow>
                                 <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
-                                    {cargando
-                                        ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="var(--fg-subtle)">No hubo empleados activos antes de la fecha de corte.</Typography>}
+                                    <Typography variant="body2" color="var(--fg-subtle)">No hubo empleados activos antes de la fecha de corte.</Typography>
                                 </TableCell>
                             </TableRow>
-                        )}
+                        ))}
                     </TableBody>
                 </Table>
             </TableContainer>

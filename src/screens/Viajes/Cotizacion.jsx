@@ -15,6 +15,7 @@ import {
 } from '../../components/ui/iconos';
 import { avisarFallo } from '../../utils/avisarFallo';
 import { mensajeDeError } from '../../utils/errores';
+import { LineasCargando } from '@/components/ui/cargando';
 
 // ── API base ────────────────────────────────────────────────────────────────
 
@@ -891,7 +892,7 @@ export default function Cotizacion() {
 
             {previewMapLoading && (
               <Stack alignItems="center" justifyContent="center"
-                sx={{ position: "absolute", inset: 0, zIndex: 1000, bgcolor: "rgba(255,255,255,0.7)" }}>
+                sx={{ position: "absolute", inset: 0, zIndex: 1000, bgcolor: "color-mix(in srgb, var(--surface) 75%, transparent)" }}>
                 <CircularProgress size={32} />
                 <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
                   Calculando ruta…
@@ -993,9 +994,7 @@ export default function Cotizacion() {
         <DialogTitle>Historial de cotizaciones</DialogTitle>
         <DialogContent dividers sx={{ p: 0 }}>
           {historialLoading ? (
-            <Stack alignItems="center" sx={{ p: 3 }}>
-              <CircularProgress size={24} />
-            </Stack>
+            <div className="px-6"><LineasCargando filas={5} /></div>
           ) : historialError ? (
             <Typography variant="body2" color="error" sx={{ p: 3 }}>{historialError}</Typography>
           ) : historial.length === 0 ? (

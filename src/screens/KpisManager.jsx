@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Alert, AvatarGroup, Avatar, Box, Button, Chip, CircularProgress, InputAdornment, List, ListItemButton, Paper, Stack,
+  Alert, AvatarGroup, Avatar, Box, Button, Chip, InputAdornment, List, ListItemButton, Paper, Stack,
   TextField, Tooltip, Typography,
 } from '@/components/ui/piezas';
 import { Search as SearchIcon } from '../components/ui/iconos';
@@ -13,6 +13,7 @@ import { COLORES_ESTADO } from '../components/Kpis/coloresKpi';
 import PanelKpi from '../components/Kpis/PanelKpi';
 import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, INPUT_SX } from '../styles/estilosTabla';
 import { mensajeDeError } from '../utils/errores';
+import { LineasCargando } from '@/components/ui/cargando';
 
 const TODOS = 'todos';
 
@@ -196,9 +197,7 @@ const KpisManager = () => {
       )}
 
       {cargando && kpis.length === 0 ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-          <CircularProgress size={28} />
-        </Box>
+        <LineasCargando filas={8} />
       ) : (
         <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: '360px minmax(0, 1fr)' }, alignItems: 'start' }}>
           <Paper

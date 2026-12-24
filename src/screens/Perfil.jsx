@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Avatar, Box, Button, Chip, CircularProgress, IconButton, Paper, Stack, Tooltip, Typography,
+  Avatar, Box, Button, Chip, IconButton, Paper, Stack, Tooltip, Typography,
 } from '@/components/ui/piezas';
 import {
   BadgeOutlined as BadgeOutlinedIcon, VisibilityOutlined as VisibilityOutlinedIcon,
@@ -18,6 +18,7 @@ import { DialogoNovedades } from '../components/DialogoNovedades';
 import {
   CARD_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, DARK_BTN_SX, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX,
 } from '../styles/estilosTabla';
+import { LineasCargando } from '@/components/ui/cargando';
 
 const ICONO_SX = {
   width: 36, height: 36, borderRadius: 2, display: 'grid', placeItems: 'center', flexShrink: 0,
@@ -141,7 +142,7 @@ const DatosCuenta = ({ user, rol }) => {
       subtitulo="El correo y la fecha de entrada se administran en el Gestor de accesos"
     >
       {perfil === null ? (
-        <CircularProgress size={20} sx={{ alignSelf: 'center', my: 2 }} />
+        <LineasCargando filas={3} />
       ) : (
         <Box>
           <Renglon etiqueta="Nombre"><Valor>{perfil.name || user?.name || 'Sin nombre'}</Valor></Renglon>

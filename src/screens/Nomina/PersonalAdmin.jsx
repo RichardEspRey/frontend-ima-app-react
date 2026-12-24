@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
     Paper, Typography, Button, Table, TableHead, TableRow, TableCell,
     TableBody, Stack, IconButton, Dialog, DialogTitle, DialogContent, TextField,
-    MenuItem, DialogActions, Box, TableContainer, Chip, Grid, Tooltip, CircularProgress,
+    MenuItem, DialogActions, Box, TableContainer, Chip, Grid, Tooltip,
 } from '@/components/ui/piezas';
 import {
   EditOutlined as EditOutlinedIcon, DeleteOutline as DeleteOutlineIcon, Add as AddIcon,
@@ -21,6 +21,7 @@ import { mensajeDeError } from '../../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { FilasCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -163,15 +164,13 @@ export default function PersonalAdmin() {
                                 </TableRow>
                             );
                         })}
-                        {personal.length === 0 && (
+                        {personal.length === 0 && (cargando ? <FilasCargando columnas={6} /> : (
                             <TableRow>
                                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
-                                    {cargando
-                                        ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay personal registrado activo.'}</Typography>}
+                                    <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay personal registrado activo.'}</Typography>
                                 </TableCell>
                             </TableRow>
-                        )}
+                        ))}
                     </TableBody>
                 </Table>
             </TableContainer>

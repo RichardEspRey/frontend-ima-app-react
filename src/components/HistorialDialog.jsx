@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Box, Button, Chip, CircularProgress, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography,
+  Box, Button, Chip, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography,
 } from '@/components/ui/piezas';
 import { History as HistoryIcon } from './ui/iconos';
 import { historialDe } from '../services/bitacora';
@@ -9,6 +9,7 @@ import {
   CHIP_DANGER_SX, CHIP_INFO_SX, CHIP_OK_SX, DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX, DIALOG_TITLE_SX, GHOST_BTN_SX, SECTION_LABEL_SX,
 } from '../styles/estilosTabla';
 import { mensajeDeError } from '../utils/errores';
+import { LineasCargando } from '@/components/ui/cargando';
 
 const CHIP_OPERACION = { I: CHIP_OK_SX, U: CHIP_INFO_SX, D: CHIP_DANGER_SX };
 const NOMBRE_OPERACION = { I: 'Alta', U: 'Cambio', D: 'Baja' };
@@ -47,7 +48,7 @@ const Entrada = ({ e }) => {
         )}
         {e.datos.length > 0 && (
           <>
-            <Button size="small" onClick={() => setAbierto((a) => !a)} sx={{ textTransform: 'none', fontWeight: 600, px: 0, minWidth: 0, mt: 0.25 }}>
+            <Button size="small" aria-expanded={abierto} onClick={() => setAbierto((a) => !a)} sx={{ textTransform: 'none', fontWeight: 600, px: 0, minWidth: 0, mt: 0.25 }}>
               {abierto ? 'Ocultar datos' : `Ver datos (${e.datos.length})`}
             </Button>
             <Collapse in={abierto} unmountOnExit>
@@ -99,7 +100,7 @@ const HistorialDialog = ({ entidad, id, titulo, onClose }) => {
       </DialogTitle>
       <DialogContent sx={DIALOG_CONTENT_SX}>
         {estado.cargando ? (
-          <Stack alignItems="center" sx={{ py: 6 }}><CircularProgress size={28} /></Stack>
+          <LineasCargando filas={6} />
         ) : estado.error ? (
           <Typography color="var(--red-700)" variant="body2">{estado.error}</Typography>
         ) : estado.grupos.length === 0 ? (

@@ -1,9 +1,10 @@
 // src/components/InspeccionRow.jsx (Nuevo Archivo)
 import React from 'react';
 import {
-    Button, TableCell, TableRow, IconButton, Collapse, Box, Typography, CircularProgress, Chip, Grid, Divider
+    Button, TableCell, TableRow, IconButton, Collapse, Box, Typography, Chip, Grid, Divider
 } from '@/components/ui/piezas';
 import { KeyboardArrowDown, KeyboardArrowUp } from './ui/iconos';
+import { LineasCargando } from '@/components/ui/cargando';
 
 function Categoria({ titulo, items = [] }) {
   return (
@@ -95,11 +96,7 @@ export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, h
                     <Collapse in={abierto} timeout="auto" unmountOnExit>
                         <Box sx={{ m: 2 }}>
                             <Divider sx={{ mb: 2 }} />
-                            {loading && (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <CircularProgress size={20} /> <Typography>Cargando detalle…</Typography>
-                                </Box>
-                            )}
+                            {loading && <LineasCargando filas={3} />}
 
                             {!!error && (
                                 <Typography color="error" sx={{ mb: 1 }}>Error al cargar: {error}</Typography>

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert, Box, Button, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, Grid, IconButton,
+  Alert, Box, Button, Chip, Dialog, DialogContent, DialogTitle, Grid, IconButton,
   InputAdornment, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead,
   TablePagination, TableRow, TextField, Typography,
 } from '@/components/ui/piezas';
-import { FilasCargando } from '@/components/ui/cargando';
+import { FilasCargando, LineasCargando } from '@/components/ui/cargando';
 import { Close as CloseIcon, Search as SearchIcon } from '../components/ui/iconos';
 import BotonActualizar from '../components/BotonActualizar';
 import { useAuthStore } from '../store/useAuthStore';
@@ -64,7 +64,7 @@ const Detalle = ({ id, onCerrar }) => {
         <IconButton aria-label="Cerrar" size="small" onClick={onCerrar}><CloseIcon fontSize="small" /></IconButton>
       </DialogTitle>
       <DialogContent sx={{ bgcolor: 'var(--surface-2)', p: 3 }}>
-        {cargando && <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress size={28} /></Box>}
+        {cargando && <LineasCargando filas={6} />}
         {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
         {fila && (
           <Stack spacing={3} sx={{ mt: 2 }}>

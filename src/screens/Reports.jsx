@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Box, Button, CircularProgress, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+  Box, Button, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   ToggleButton, ToggleButtonGroup, Typography,
 } from '@/components/ui/piezas';
 import {
@@ -20,6 +20,7 @@ import {
   TABLE_CONTAINER_SX,
 } from '../styles/estilosTabla';
 import { mensajeDeError } from '../utils/errores';
+import { GraficaCargando, LineasCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -96,11 +97,7 @@ const Tarjeta = ({ titulo, descripcion, accion, children, sx }) => (
 
 const Estado = ({ cargando, error, vacio, onReintentar, children }) => {
   if (cargando) {
-    return (
-      <Stack alignItems="center" justifyContent="center" sx={{ height: ALTO_GRAFICA }}>
-        <CircularProgress size={24} />
-      </Stack>
-    );
+    return <GraficaCargando alto={ALTO_GRAFICA} />;
   }
   if (error) {
     return (
@@ -334,7 +331,7 @@ export default function Reports() {
 
         <Tarjeta titulo="Detalle de diesel por mes">
           {diesel.cargando ? (
-            <Stack alignItems="center" sx={{ py: 5 }}><CircularProgress size={24} /></Stack>
+            <LineasCargando filas={6} />
           ) : (
             <TableContainer sx={{ ...TABLE_CONTAINER_SX, maxHeight: 480 }}>
               <Table stickyHeader size="small">

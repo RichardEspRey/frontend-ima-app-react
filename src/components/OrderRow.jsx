@@ -168,7 +168,7 @@ export const OrderRow = ({ order, onEdit, onDelete }) => {
         <>
             <TableRow hover sx={{ '& > *': { borderBottom: open ? 'none' : undefined } }}>
                 <TableCell padding="checkbox">
-                    <IconButton size="small" onClick={() => setOpen(!open)} aria-label="Ver servicios">
+                    <IconButton size="small" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Ocultar servicios' : 'Ver servicios'}>
                         {open ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
                     </IconButton>
                 </TableCell>

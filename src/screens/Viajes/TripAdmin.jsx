@@ -56,6 +56,7 @@ import { camposDeLista } from '../../services/viajes';
 import { mensajeDeError } from '../../utils/errores';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { LineasCargando } from '@/components/ui/cargando';
 
 // ── Map helpers (ruta camión → Nuevo Laredo) ────────────────────────────────
 
@@ -1011,9 +1012,7 @@ const TripAdmin = () => {
                 </DialogTitle>
                 <DialogContent>
                     {loadingProgramacion ? (
-                        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-                            <CircularProgress size={32} sx={{ color: 'var(--fg-subtle)' }} />
-                        </Box>
+                        <LineasCargando filas={6} />
                     ) : (
                         <Stack spacing={2.5} sx={{ mt: 0.5 }}>
                             {(scheduleForm.operador_id || scheduleForm.camion_id || scheduleForm.caja_id) && (
