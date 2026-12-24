@@ -591,6 +591,10 @@
   }
 }
 
+.latido {
+  animation: latido 1.4s ease-in-out infinite;
+}
+
 .swal2-container {
   z-index: 2000 !important;
 }

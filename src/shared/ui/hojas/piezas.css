@@ -348,6 +348,10 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
   animation: latido 1.4s ease-in-out infinite;
 }
 
+.latido .ImaSkeleton-root {
+  animation: none;
+}
+
 .ImaSkeleton-circular {
   border-radius: 50%;
 }

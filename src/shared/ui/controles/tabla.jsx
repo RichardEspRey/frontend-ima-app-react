@@ -77,10 +77,10 @@ const ANCHOS = ['w-24', 'w-36', 'w-12', 'w-16', 'w-20', 'w-24', 'w-28', 'w-16'];
  */
 export const FilasCargando = ({ columnas, filas = 8 }) =>
   Array.from({ length: filas }, (_, f) => (
-    <tr key={f} aria-hidden="true">
+    <tr key={f} aria-hidden="true" className="latido">
       {Array.from({ length: columnas }, (_, c) => (
         <Td key={c}>
-          <div className={cn('h-3 animate-[latido_1.4s_ease-in-out_infinite] rounded bg-surface-4', c === 0 ? 'w-4' : ANCHOS[(f + c) % ANCHOS.length])} />
+          <div className={cn('h-3 rounded bg-surface-4', c === 0 ? 'w-4' : ANCHOS[(f + c) % ANCHOS.length])} />
         </Td>
       ))}
     </tr>

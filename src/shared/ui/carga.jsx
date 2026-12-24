@@ -95,6 +95,9 @@ export const Barra = ({ ancho = "100%", alto = 16 }) => (
 /**
  * Filas de esqueleto para el cuerpo de una tabla.
  *
+ * Late la fila (`.latido`) y no cada barra: una animación por celda crea una capa
+ * gráfica por celda, y al cambiar de pantalla eso costaba unos 50 MB de memoria gráfica.
+ *
  * Ocupan el mismo sitio que ocuparán los datos, así que la tabla no da el salto
  * que da un spinner centrado cuando se sustituye por diez filas. Por eso el
  * relleno vertical de la celda y el número de filas importan: si el esqueleto es
@@ -121,7 +124,7 @@ export function FilasEsqueleto({ columnas, filas = 5 }) {
   return (
     <>
       {Array.from({ length: filas }, (_, fila) => (
-        <TableRow key={fila}>
+        <TableRow key={fila} className="latido">
           {Array.from({ length: columnas }, (_, celda) => (
             <TableCell key={celda} sx={{ py: 2 }}>
               {fila === 0 && celda === 0 && <AnuncioCarga />}
@@ -153,7 +156,7 @@ export function TarjetasEsqueleto({ cantidad = 6, alto = 132, conIcono = true })
           elevation={0}
           sx={{ p: 2.5, border: BORDE, borderRadius: `${RADIO.NORMAL}px`, minHeight: alto }}
         >
-          <Stack direction="row" spacing={2} alignItems="flex-start">
+          <Stack className="latido" direction="row" spacing={2} alignItems="flex-start">
             {conIcono && (
               <Skeleton
                 variant="circular"
@@ -184,7 +187,7 @@ export function TarjetasEsqueleto({ cantidad = 6, alto = 132, conIcono = true })
  */
 export function BloqueEsqueleto({ alto = 350, conTitulo = true }) {
   return (
-    <Box>
+    <Box className="latido">
       <AnuncioCarga />
       {conTitulo && (
         <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2 }}>
@@ -214,7 +217,7 @@ export function BloqueEsqueleto({ alto = 350, conTitulo = true }) {
  */
 export function PantallaEsqueleto({ columnas = 5, filas = 6 }) {
   return (
-    <Box>
+    <Box className="latido">
       <AnuncioCarga>Cargando la pantalla…</AnuncioCarga>
       <Stack spacing={1} sx={{ mb: 4 }}>
         <Barra ancho={140} alto={12} />
