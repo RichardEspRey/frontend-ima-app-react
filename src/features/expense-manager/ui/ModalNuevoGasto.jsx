@@ -37,10 +37,12 @@ import {
 } from '../estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { archivosDelEvento, GRUPOS_ARCHIVO } from '../../../shared/security';
-import { fechaCorta, problemaDeFechas } from '../../../shared/lib/fechas';
-import { Selector, SelectorBusqueda, CampoFecha, aTextoFecha, confirmarFechaFutura, notify } from '../../../shared/ui';
+import { fechaCorta } from '../../../shared/lib/fechas';
+import { valorNumerico } from '../../../shared/lib/numeros';
+import { irAlPrimerError } from '../../../shared/lib/primerError';
+import { Selector, SelectorBusqueda, CampoFecha, CampoNumero, CampoValidado, aTextoFecha, confirmarFechaFutura, notify } from '../../../shared/ui';
 import {
-    TIPO_GASTO_MANTENIMIENTO, capturarGasto, faltaSubcategoria, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
+    TIPO_GASTO_MANTENIMIENTO, capturarGasto, erroresDeCaptura, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
 } from '../../../entities/expense';
 import {
     FUERA_DE_ORDEN, REGISTRO, destinoDeConcepto, faltanteDeOrden, ordenVacia,
@@ -99,6 +101,12 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
     const [gastoGuardado, setGastoGuardado] = useState(null);
     const [errorOrden, setErrorOrden] = useState(null);
     const avisoOrden = useRef(null);
+    const [intentos, setIntentos] = useState(0);
+    const formulario = useRef(null);
+
+    useEffect(() => {
+        if (intentos > 0) irAlPrimerError(formulario.current);
+    }, [intentos]);
     const { mutateAsync: crearOrden } = useCrearOrdenDeGasto();
     const esDeMantenimiento = expenseDetails.some(esMantenimiento);
     const conOrden = esDeMantenimiento && registro === REGISTRO.CON_ORDEN;
@@ -129,6 +137,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
         setOrden(ordenVacia(aTextoFecha(new Date())));
         setGastoGuardado(null);
         setErrorOrden(null);
+        setIntentos(0);
     }, [setExchangeRate]); 
 
     useEffect(() => {
@@ -195,14 +204,14 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
 
     useEffect(() => {
         const isMX = country && country.value === 'MX';
-        const rate = parseFloat(exchangeRate) || 0;
+        const rate = valorNumerico(exchangeRate);
         
         if (isMX && !rate) fetchExchangeRate();
         
         let newTotal = 0;
         
         if (originalAmount) {
-            const original = parseFloat(originalAmount);
+            const original = valorNumerico(originalAmount);
             if (!isMX) {
                 newTotal = original;
             } else {
@@ -210,9 +219,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
             }
         } else {
             newTotal = expenseDetails.reduce((sum, item) => {
-                const p = parseFloat(item.price) || 0;
-                const q = parseInt(item.quantity) || 0;
-                return sum + (p * q);
+                return sum + valorNumerico(item.price) * valorNumerico(item.quantity);
             }, 0);
         }
         
@@ -245,27 +252,26 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
         setSaving(false);
     };
 
+    const revision = erroresDeCaptura({
+        pais: country?.value,
+        fechaTicket: ticketDate,
+        fechaContable: expenseDate,
+        montoOriginal: originalAmount,
+        tipoCambio: exchangeRate,
+        renglones: expenseDetails,
+        faltaOrden: conOrden ? faltanteDeOrden(orden, conceptosOrden) : null,
+    });
+    const errores = intentos > 0 ? revision : { campos: {}, renglones: {}, total: 0 };
+
     const cerrar = gastoGuardado ? onSuccess : onClose;
 
     const handleSaveExpense = async (e) => {
         e.preventDefault();
         
-        if (!country || expenseDetails.length === 0) {
-            return notify.aviso('Selecciona el país y agrega al menos un concepto', 'Campos obligatorios');
+        if (revision.total > 0) {
+            setIntentos(n => n + 1);
+            return;
         }
-
-        const problema = problemaDeFechas([
-            { etiqueta: 'fecha del ticket', fecha: ticketDate },
-            { etiqueta: 'fecha contable', fecha: expenseDate },
-        ]);
-        if (problema) return notify.aviso(problema.texto, problema.titulo);
-
-        if (expenseDetails.some(faltaSubcategoria)) {
-            return notify.aviso('Los conceptos de Mantenimiento requieren una subcategoría.', 'Falta la subcategoría');
-        }
-
-        const falta = conOrden ? faltanteDeOrden(orden, conceptosOrden) : null;
-        if (falta) return notify.aviso(falta, 'Orden de servicio incompleta');
 
         const fechaRevisada = await confirmarFechaFutura([
             { etiqueta: 'Fecha de ticket', fecha: ticketDate },
@@ -345,7 +351,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                 </Stack>
             </DialogTitle>
 
-            <DialogContent sx={{ bgcolor: COLOR.LIENZO, p: { xs: 2, md: 4 } }}>
+            <DialogContent ref={formulario} sx={{ bgcolor: COLOR.LIENZO, p: { xs: 2, md: 4 } }}>
                 {gastoGuardado ? (
                     <Stack spacing={2}>
                         <Box ref={avisoOrden}>
@@ -375,31 +381,35 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>País</FieldLabel>
-                                    <SelectorBusqueda
-                                        options={countries} value={country} onChange={setCountry}
-                                        placeholder="Seleccionar…"
-                                    />
+                                    <CampoValidado etiqueta="País" error={errores.campos.pais}>
+                                        <SelectorBusqueda
+                                            error={Boolean(errores.campos.pais)}
+                                            options={countries} value={country} onChange={setCountry}
+                                            placeholder="Seleccionar…"
+                                        />
+                                    </CampoValidado>
                                 </Grid>
                                 <Grid
                                     size={{
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Fecha de ticket</FieldLabel>
-                                    <CampoFecha
-                                        value={ticketDate} onChange={cambiarFechaTicket}
-                                    />
+                                    <CampoValidado etiqueta="Fecha de ticket" error={errores.campos.fechaTicket}>
+                                        <CampoFecha
+                                            error={Boolean(errores.campos.fechaTicket)} value={ticketDate} onChange={cambiarFechaTicket}
+                                        />
+                                    </CampoValidado>
                                 </Grid>
                                 <Grid
                                     size={{
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Fecha contable</FieldLabel>
-                                    <CampoFecha
-                                        value={expenseDate} onChange={setExpenseDate}
-                                    />
+                                    <CampoValidado etiqueta="Fecha contable" error={errores.campos.fechaContable}>
+                                        <CampoFecha
+                                            error={Boolean(errores.campos.fechaContable)} value={expenseDate} onChange={setExpenseDate}
+                                        />
+                                    </CampoValidado>
                                 </Grid>
 
                                 <Grid
@@ -407,8 +417,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Monto original ({country?.value === 'MX' ? 'MXN' : 'USD'})</FieldLabel>
-                                    <TextField fullWidth type="number" size="small" value={originalAmount} onChange={e => setOriginalAmount(e.target.value)} InputProps={{ sx: INPUT_SX }} />
+                                    <CampoNumero etiqueta={`Monto original (${country?.value === 'MX' ? 'MXN' : 'USD'})`} decimales={2} value={originalAmount} onChange={setOriginalAmount} InputProps={{ sx: INPUT_SX }} />
                                 </Grid>
                                 {country?.value === 'MX' && (
                                     <Grid
@@ -416,8 +425,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                                             xs: 12,
                                             md: 4
                                         }}>
-                                        <FieldLabel>Tipo de cambio</FieldLabel>
-                                        <TextField fullWidth type="number" size="small" value={exchangeRate} onChange={e => setExchangeRate(e.target.value)} InputProps={{ sx: INPUT_SX }} />
+                                        <CampoNumero etiqueta="Tipo de cambio" value={exchangeRate} onChange={setExchangeRate} error={errores.campos.tipoCambio} InputProps={{ sx: INPUT_SX }} />
                                     </Grid>
                                 )}
                                 <Grid
@@ -457,7 +465,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
 
                                     return (
                                         <Paper key={detail.id} elevation={0} sx={{ p: 2, bgcolor: COLOR.CABECERA, borderRadius: 2, border: `1px solid ${COLOR.BORDE}` }}>
-                                            <Grid container spacing={2} alignItems="center">
+                                            <Grid container spacing={2} alignItems="flex-start">
                                                 
                                                 <Grid
                                                     size={{
@@ -493,12 +501,14 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                                                             xs: 12,
                                                             md: mdSelectSize
                                                         }}>
-                                                        <FieldLabel>Subcategoría</FieldLabel>
-                                                        <SelectorBusqueda
-                                                            options={relevantSubs} value={relevantSubs.find(s => s.value === detail.subcategory) || null}
-                                                            onChange={opt => handleDetailChange(detail.id, 'subcategory', opt?.value)}
-                                                            isDisabled={!detail.category} isLoading={subLoading} placeholder="Subcategoría…"
-                                                        />
+                                                        <CampoValidado etiqueta="Subcategoría" error={errores.renglones[detail.id]?.subcategoria}>
+                                                            <SelectorBusqueda
+                                                                error={Boolean(errores.renglones[detail.id]?.subcategoria)}
+                                                                options={relevantSubs} value={relevantSubs.find(s => s.value === detail.subcategory) || null}
+                                                                onChange={opt => handleDetailChange(detail.id, 'subcategory', opt?.value)}
+                                                                isDisabled={!detail.category} isLoading={subLoading} placeholder="Subcategoría…"
+                                                            />
+                                                        </CampoValidado>
                                                     </Grid>
                                                 )}
 
@@ -515,21 +525,20 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                                                         xs: 6,
                                                         md: 2
                                                     }}>
-                                                    <FieldLabel>Precio Unit.</FieldLabel>
-                                                    <TextField fullWidth type="number" size="small" value={detail.price} onChange={e => handleDetailChange(detail.id, 'price', e.target.value)} InputProps={{ sx: INPUT_SX }} />
+                                                    <CampoNumero etiqueta="Precio Unit." decimales={2} value={detail.price} onChange={valor => handleDetailChange(detail.id, 'price', valor)} InputProps={{ sx: INPUT_SX }} />
                                                 </Grid>
                                                 <Grid
                                                     size={{
                                                         xs: 6,
                                                         md: 2
                                                     }}>
-                                                    <FieldLabel>Cant.</FieldLabel>
-                                                    <TextField fullWidth type="number" size="small" value={detail.quantity} onChange={e => handleDetailChange(detail.id, 'quantity', e.target.value)} InputProps={{ sx: INPUT_SX }} />
+                                                    <CampoNumero etiqueta="Cant." value={detail.quantity} onChange={valor => handleDetailChange(detail.id, 'quantity', valor)} InputProps={{ sx: INPUT_SX }} />
                                                 </Grid>
                                                 <Grid
                                                     display="flex"
                                                     justifyContent="flex-end"
                                                     alignItems="center"
+                                                    sx={{ pt: { md: 2.5 } }}
                                                     size={{
                                                         xs: 12,
                                                         md: 2
@@ -551,12 +560,12 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                                     );
                                 })}
                                 {expenseDetails.length === 0 && (
-                                    <Box sx={{ py: 6, textAlign: 'center', borderRadius: 2, border: `1px dashed ${COLOR.BORDE_FUERTE}`, bgcolor: COLOR.CABECERA }}>
+                                    <Box data-error={errores.campos.conceptos ? '' : undefined} sx={{ py: 6, textAlign: 'center', borderRadius: 2, border: `1px dashed ${errores.campos.conceptos ? COLOR.PELIGRO : COLOR.BORDE_FUERTE}`, bgcolor: COLOR.CABECERA }}>
                                         <ReceiptLongOutlinedIcon sx={{ fontSize: 28, color: COLOR.BORDE_FUERTE }} />
                                         <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600} sx={{ mt: 1 }}>
                                             Este gasto no tiene conceptos.
                                         </Typography>
-                                        <Typography variant="caption" color={COLOR.TENUE}>Agrega al menos uno para guardar.</Typography>
+                                        <Typography variant="caption" color={errores.campos.conceptos ? COLOR.PELIGRO : COLOR.TENUE}>Agrega al menos uno para guardar.</Typography>
                                     </Box>
                                 )}
                             </Stack>
@@ -572,7 +581,8 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                         )}
 
                         {conOrden && (
-                            <Box sx={{ mt: 3 }}>
+                            <Box sx={{ mt: 3 }} data-error={errores.campos.orden ? '' : undefined}>
+                                {errores.campos.orden && <Alert severity="error" sx={{ mb: 2 }}>{errores.campos.orden}</Alert>}
                                 <OrdenDesdeGasto
                                     orden={orden} onCambiar={setOrden} conceptos={conceptosOrden} esMXN={country?.value === 'MX'}
                                     puedeSeguir={puedeSeguirPendiente} disabled={saving}
@@ -680,6 +690,11 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
             </DialogContent>
 
             <DialogActions sx={{ px: { xs: 2, md: 4 }, py: 2.5, bgcolor: COLOR.BLANCO, borderTop: `1px solid ${COLOR.BORDE}`, gap: 1 }}>
+                {errores.total > 0 && !gastoGuardado && (
+                    <p role="status" className="mr-auto text-sm text-(--red-700)">
+                        {errores.total === 1 ? 'Falta corregir 1 dato.' : `Falta corregir ${errores.total} datos.`}
+                    </p>
+                )}
                 <Button variant="outlined" onClick={cerrar} disabled={saving} sx={GHOST_BTN_SX}>
                     {gastoGuardado ? 'Cerrar sin orden' : 'Cancelar'}
                 </Button>

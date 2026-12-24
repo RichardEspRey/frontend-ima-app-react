@@ -68,6 +68,7 @@ export function aFecha(texto) {
  * @param {Function} props.onChange `(Date|null) => void`, igual que react-datepicker.
  * @param {string} [props.label] Etiqueta del campo.
  * @param {boolean} [props.disabled] Bloquea el campo.
+ * @param {boolean} [props.error] Marca el campo en rojo.
  * @param {boolean} [props.fullWidth=true] Si ocupa todo el ancho disponible.
  * @param {string} [props.size='small'] Tamaño del campo.
  * @param {string} [props.min] Fecha mínima aceptada, en `AAAA-MM-DD`.
@@ -83,6 +84,7 @@ export function CampoFecha({
   onChange,
   label,
   disabled = false,
+  error = false,
   fullWidth = true,
   size = "small",
   min,
@@ -96,6 +98,7 @@ export function CampoFecha({
       onChange={(evento) => onChange(aFecha(evento.target.value))}
       label={label}
       disabled={disabled}
+      error={error}
       fullWidth={fullWidth}
       size={size}
       sx={sx}

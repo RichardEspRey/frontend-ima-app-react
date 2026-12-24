@@ -11,7 +11,7 @@ import {
     DESTINO_PENDIENTE, FUERA_DE_ORDEN, LARGO_PENDIENTE, LARGO_REPARACION, destinoDeConcepto,
     pendientesDeUnidad, reparacionDesdePendiente, reparacionNueva, totalDeOrden,
 } from '../../../entities/service-order';
-import { Selector } from '../../../shared/ui';
+import { CampoNumero, Selector } from '../../../shared/ui';
 import { COLOR } from '../../../shared/ui/tokens';
 import { CARD_SX, SECTION_LABEL_SX, money, moneyMXN } from '../estilos';
 
@@ -62,10 +62,12 @@ const ReparacionDeOrden = ({ reparacion, indice, puedeSeguir, disabled, onCambia
                     <MenuItem value="Interno">Interno</MenuItem>
                     <MenuItem value="Externo">Externo</MenuItem>
                 </TextField>
-                <TextField
-                    size="small" type="number" label="Mano de obra aparte (opcional)" sx={{ minWidth: 230 }} disabled={disabled}
-                    value={reparacion.costo_mano_obra} onChange={(e) => onCambiar({ costo_mano_obra: e.target.value })}
-                />
+                <Box sx={{ minWidth: 230 }}>
+                    <CampoNumero
+                        etiqueta="Mano de obra aparte (opcional)" decimales={2} disabled={disabled}
+                        value={reparacion.costo_mano_obra} onChange={(costo_mano_obra) => onCambiar({ costo_mano_obra })}
+                    />
+                </Box>
             </Stack>
 
             {reparacion.pendienteId && puedeSeguir && (

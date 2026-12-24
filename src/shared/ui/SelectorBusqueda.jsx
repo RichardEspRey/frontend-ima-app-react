@@ -52,6 +52,7 @@ const filtrar = (opciones, { inputValue }) => {
  * @param {Function} [props.onCrear] `(texto) => void` cuando se elige crear. Se llama
  *   **en lugar** de `onChange`: quien crea la opción decide qué hacer con ella, y suele
  *   ser una petición al servidor antes de poder seleccionarla.
+ * @param {boolean} [props.error] Marca el campo en rojo.
  * @param {string} [props.size='small'] Tamaño del campo.
  * @param {object} [props.sx] Estilos del contenedor.
  * @returns {object} El selector renderizado.
@@ -75,6 +76,7 @@ export function SelectorBusqueda({
   permitirCrear = false,
   onCrear,
   etiquetaCrear,
+  error = false,
   size = "small",
   sx,
 }) {
@@ -121,6 +123,7 @@ export function SelectorBusqueda({
         <TextField
           {...parametros}
           label={label}
+          error={error}
           placeholder={placeholder}
           InputProps={{
             ...parametros.InputProps,
