@@ -175,10 +175,10 @@ const ResumenAvisos = () => {
 };
 
 const CargandoKpi = () => (
-  <div aria-hidden="true" className="rounded-lg border border-line bg-surface p-5">
-    <div className="h-4 w-40 animate-[latido_1.4s_ease-in-out_infinite] rounded bg-surface-4" />
-    <div className="mt-5 h-8 w-24 animate-[latido_1.4s_ease-in-out_infinite] rounded bg-surface-4" />
-    <div className="mt-5 h-24 animate-[latido_1.4s_ease-in-out_infinite] rounded bg-surface-3" />
+  <div aria-hidden="true" className="latido rounded-lg border border-line bg-surface p-5">
+    <div className="h-4 w-40 rounded bg-surface-4" />
+    <div className="mt-5 h-8 w-24 rounded bg-surface-4" />
+    <div className="mt-5 h-24 rounded bg-surface-3" />
   </div>
 );
 

@@ -342,5 +342,5 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .ImaGrafica-detalle b { margin-left: auto; padding-left: 14px; color: var(--fg); font-weight: 600; }
 
 .al-inicio.ImaDialog-container { align-items: flex-start; padding-top: 12vh; }
-.aparece-despues { animation: ima-aparece 0.2s 0.15s both; }
+.aparece-despues { animation: ima-aparece 0.2s 0.15s both, latido 1.4s 0.35s ease-in-out infinite; }
 @keyframes ima-aparece { from { opacity: 0; } }

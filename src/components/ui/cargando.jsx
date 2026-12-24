@@ -2,14 +2,14 @@ import { cn } from '@/lib/utils';
 import { TableCell, TableRow } from './piezas';
 
 export const Barra = ({ className }) => (
-  <span aria-hidden="true" className={cn('block h-3 animate-[latido_1.4s_ease-in-out_infinite] rounded bg-surface-4', className)} />
+  <span aria-hidden="true" className={cn('block h-3 rounded bg-surface-4', className)} />
 );
 
 const ANCHOS = ['w-3/5', 'w-4/5', 'w-2/5', 'w-1/2', 'w-3/4'];
 
 export const FilasCargando = ({ columnas, filas = 8 }) =>
   Array.from({ length: filas }, (_, f) => (
-    <TableRow key={f}>
+    <TableRow key={f} className="latido">
       {Array.from({ length: columnas }, (_, c) => (
         <TableCell key={c}>
           {f === 0 && c === 0 && <span role="status" className="sr-only">Cargando</span>}
