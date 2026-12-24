@@ -1,4 +1,5 @@
 import Swal from '@/components/ui/dialogo';
+import { avisarSubida } from '@/components/ui/avisoGuardando';
 import { guardarViaje } from '../services/viajes';
 import { olvidarEspera, ponerEnEspera } from '../services/viajesEnEspera';
 import { resumenConservados } from '../utils/choquesViaje';
@@ -31,7 +32,7 @@ export const useGuardarViaje = () => {
     try {
       const revision = await revisar({ op, tripId, base, datos, etapas, nombrar });
       if (!revision) return false;
-      const { mensaje, invoicesPendientes, sinRed } = await guardarViaje({ op, tripId, ...revision });
+      const { mensaje, invoicesPendientes, sinRed } = await guardarViaje({ op, tripId, ...revision, alSubir: avisarSubida });
       await olvidarEspera(tripId).catch(() => {});
       if (invoicesPendientes && sinRed) {
         return await dejarEnEspera({ op, tripId, titulo, invoices: invoicesPendientes }, new Error('El viaje se guardó, pero los números de invoice no.'));

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Box, Typography, Stack, Button, Paper, CircularProgress } from '@/components/ui/piezas';
 import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from './ui/iconos';
 import Swal from '@/components/ui/dialogo';
+import { abrirGuardando, avisarSubida } from '@/components/ui/avisoGuardando';
+import { seguirSubida } from '@/utils/avanceDeSubida';
 import { format } from 'date-fns';
 
 import TripResources from './TripFormMX/TripResources';
@@ -202,7 +204,7 @@ const TripFormMX = ({ teamId,tripNumber, countryCode, tripYear, isTransnational,
         if (hayErrores()) return;
         if (onSaveOverride) { onSaveOverride(); return; }
 
-        Swal.fire({ title: 'Guardando…', didOpen: () => Swal.showLoading() });
+        abrirGuardando();
         setLoadingSave(true);
 
         const fd = new FormData();
@@ -239,7 +241,7 @@ const TripFormMX = ({ teamId,tripNumber, countryCode, tripYear, isTransnational,
         });
 
         try {
-            const res = await fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: fd });
+            const res = await fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: fd, ...seguirSubida(fd, avisarSubida) });
             const result = await res.json();
             if (res.ok && result.status === 'success') { Swal.fire('Viaje guardado', '', 'success'); onSuccess?.(); } 
             else throw new Error(result.message);

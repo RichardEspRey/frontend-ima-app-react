@@ -7,9 +7,11 @@ import { useAuthStore } from './store/useAuthStore';
 import { instalarIdentidad } from './utils/identidadPeticiones';
 import { instalarVigilancia } from './utils/conexion';
 import { borrarCopias, depurarCopias } from './utils/copias';
+import { instalarAvance } from './utils/avanceDeSubida';
 import { instalarErroresGlobales } from './utils/avisarFallo';
 import ErrorBoundary from './components/ErrorBoundary';
 
+instalarAvance();
 instalarIdentidad({
   apiHost: import.meta.env.VITE_API_HOST,
   app: `Desktop ${version}`,

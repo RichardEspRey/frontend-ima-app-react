@@ -1,3 +1,4 @@
+import { seguirSubida } from '../utils/avanceDeSubida';
 import { comprobarGuardado } from '../utils/comprobarGuardado';
 import { esFaltaDeConexion } from '../utils/errores';
 import { viajeParaGuardar } from '../utils/viajeFormulario';
@@ -46,11 +47,13 @@ export const guardarInvoices = async (tripId, invoices) => {
   return comprobarGuardado(await fetch(`${API}/update_invoices.php`, { method: 'POST', body: cuerpo }));
 };
 
-export const guardarViaje = async ({ op, tripId, datos, etapas, eliminadas }) => {
+export const guardarViaje = async ({ op, tripId, datos, etapas, eliminadas, alSubir }) => {
+  const cuerpo = viajeParaGuardar({ op, tripId, datos, etapas, eliminadas });
   const respuesta = await fetch(`${API}/new_trips.php`, {
     method: 'POST',
-    body: viajeParaGuardar({ op, tripId, datos, etapas, eliminadas }),
+    body: cuerpo,
     signal: AbortSignal.timeout(ESPERA_GUARDADO_MS),
+    ...seguirSubida(cuerpo, alSubir),
   });
   const resultado = await respuesta.json();
   if (resultado.status !== 'success') throw new Error(resultado.message);
