@@ -27,7 +27,7 @@ const selectStyles = {
     }),
 };
 
-const SelectWrapper = ({ label, isCreatable, value, onChange, onCreateOption, options, isLoading, isDisabled, placeholder, error, formatCreateLabel = (v) => `Crear: "${v}"` }) => {
+const SelectWrapper = ({ label, isCreatable, value, onChange, onCreateOption, options, isLoading, isDisabled, placeholder, error, recientes, formatCreateLabel = (v) => `Crear: "${v}"` }) => {
     const Component = isCreatable ? CreatableSelect : Select;
 
     return (
@@ -41,6 +41,7 @@ const SelectWrapper = ({ label, isCreatable, value, onChange, onCreateOption, op
                 isDisabled={isDisabled}
                 placeholder={placeholder}
                 styles={selectStyles}
+                recientes={recientes}
                 isClearable
                 aria-invalid={Boolean(error)}
                 {...(isCreatable && { onCreateOption: onCreateOption, formatCreateLabel: formatCreateLabel })}

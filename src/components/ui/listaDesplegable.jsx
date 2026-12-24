@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import SelectBase, { mergeStyles } from 'react-select';
 import CreatableBase from 'react-select/creatable';
+import { anotarReciente, useRecientes } from '@/utils/recientes';
 
 const COLORES = {
   primary: 'var(--accion)',
@@ -29,10 +31,35 @@ const ESTILOS = {
     ...base,
     color: isDisabled ? 'var(--fg-faint)' : isSelected ? '#fff' : 'var(--fg-2)',
   }),
+  groupHeading: (base) => ({ ...base, color: 'var(--fg-subtle)', fontSize: '0.6875rem', fontWeight: 600, textTransform: 'none' }),
 };
+
+const SIN_OPCIONES = [];
 
 const juntar = (styles) => (styles ? mergeStyles(ESTILOS, styles) : ESTILOS);
 
-export const Select = ({ styles, ...props }) => <SelectBase {...props} theme={conTema} styles={juntar(styles)} />;
+const igual = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
 
-export const CreatableSelect = ({ styles, ...props }) => <CreatableBase {...props} theme={conTema} styles={juntar(styles)} />;
+const useOpciones = ({ recientes: lista, options = SIN_OPCIONES, onChange }) => {
+  const { recientes, resto } = useRecientes(lista, options);
+  const agrupadas = useMemo(
+    () => (recientes.length > 0 ? [{ label: 'Recientes', options: recientes }, { label: 'Todos', options: resto }] : options),
+    [recientes, resto, options]
+  );
+  const alCambiar = (elegida, accion) => {
+    if (lista && accion?.action === 'select-option') anotarReciente(lista, elegida?.value);
+    onChange?.(elegida, accion);
+  };
+  return { options: agrupadas, onChange: alCambiar };
+};
+
+export const Select = ({ styles, recientes, ...props }) => {
+  const opciones = useOpciones({ ...props, recientes });
+  return <SelectBase {...props} {...opciones} theme={conTema} styles={juntar(styles)} />;
+};
+
+export const CreatableSelect = ({ styles, recientes, ...props }) => {
+  const opciones = useOpciones({ ...props, recientes });
+  const sePuedeCrear = (texto) => Boolean(texto.trim()) && !(props.options ?? SIN_OPCIONES).some((o) => igual(o.label, texto) || igual(o.value, texto));
+  return <CreatableBase isValidNewOption={sePuedeCrear} {...props} {...opciones} theme={conTema} styles={juntar(styles)} />;
+};

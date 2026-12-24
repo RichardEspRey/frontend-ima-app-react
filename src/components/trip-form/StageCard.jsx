@@ -125,7 +125,7 @@ const StageCard = ({
                                     value={options.companies.find(opt => opt.value === etapa.company_id) || null}
                                     onChange={(sel) => handleStageChange(index, 'company_id', sel?.value || '')}
                                     onCreateOption={(val) => creators.createCompany(val, index, 'company_id')}
-                                    options={options.companies}
+                                    recientes="companias" options={options.companies}
                                     isLoading={loadingStates.companies}
                                     isDisabled={isFormDisabled}
                                     styles={selectStyles}
@@ -158,7 +158,7 @@ const StageCard = ({
                                     value={options.warehouses.find(opt => opt.value === etapa.warehouse_origin_id) || null}
                                     onChange={(sel) => handleStageChange(index, 'warehouse_origin_id', sel?.value || '')}
                                     onCreateOption={(val) => creators.createWarehouse(val, index, 'warehouse_origin_id')}
-                                    options={options.warehouses}
+                                    recientes="bodegas" options={options.warehouses}
                                     isLoading={loadingStates.warehouses}
                                     isDisabled={isFormDisabled}
                                     styles={selectStyles}
@@ -181,7 +181,7 @@ const StageCard = ({
                                     value={options.warehouses.find(opt => opt.value === etapa.warehouse_destination_id) || null}
                                     onChange={(sel) => handleStageChange(index, 'warehouse_destination_id', sel?.value || '')}
                                     onCreateOption={(val) => creators.createWarehouse(val, index, 'warehouse_destination_id')}
-                                    options={options.warehouses}
+                                    recientes="bodegas" options={options.warehouses}
                                     isLoading={loadingStates.warehouses}
                                     isDisabled={isFormDisabled}
                                     styles={selectStyles}

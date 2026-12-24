@@ -19,6 +19,7 @@ import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategori
 import useFetchCategories from '../../hooks/expense_hooks/useFetchCategories';
 import useFetchExpenseTypes from '../../hooks/expense_hooks/useFetchExpenseTypes';
 import useFetchExchangeRate from '../../hooks/useFetchExchangeRate';
+import { guardarUltimo, leerUltimo } from '../../utils/recientes';
 import { useAuthStore } from '../../store/useAuthStore';
 import FieldLabel from '../../components/Gastos/FieldLabel';
 import { CampoNumero } from '../../components/ui/campoNumero';
@@ -40,10 +41,15 @@ const apiHost = import.meta.env.VITE_API_HOST;
 
 const esMantenimiento = (tipoGasto) => String(tipoGasto) === TIPO_GASTO_MANTENIMIENTO;
 
+const PAISES = [{ value: 'MX', label: 'México' }, { value: 'US', label: 'Estados Unidos' }];
+
+const ultimoPais = () => PAISES.find(({ value }) => value === leerUltimo('pais_gasto', ['MX', 'US'])) ?? null;
+
 const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }) => {
     const { user } = useAuthStore();
     const id = user?.id;
     const [country, setCountry] = useState(null);
+    const [paisSugerido, setPaisSugerido] = useState(false);
     const [expenseDate, setExpenseDate] = useState(new Date());
     const [ticketDate, setTicketDate] = useState(new Date()); 
     const [totalAmount, setTotalAmount] = useState('0.00');
@@ -88,7 +94,9 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
     })), [expenseDetails, maintenanceCategories]);
 
     const resetForm = useCallback(() => {
-        setCountry(null); 
+        const anterior = ultimoPais();
+        setCountry(anterior);
+        setPaisSugerido(Boolean(anterior));
         setExpenseDate(new Date()); 
         setTicketDate(new Date());
         setTotalAmount('0.00');
@@ -278,6 +286,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
             const res = await fetch(`${apiHost}/save_expense.php`, { method: 'POST', body: apiFormData });
             const result = await res.json();
             
+            if (result.status === 'success') guardarUltimo('pais_gasto', country?.value);
             if (result.status === 'success' && conOrden) {
                 await guardarOrden(result.id_gasto);
             } else if (result.status === 'success') {
@@ -292,8 +301,6 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
             setSaving(false);
         }
     };
-
-    const countries = [{ value: 'MX', label: 'México' }, { value: 'US', label: 'Estados Unidos' }];
 
     return (
         <Dialog
@@ -355,9 +362,10 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                                     <CampoValidado etiqueta="País" error={errores.campos.pais}>
                                         <Select 
                                             aria-invalid={Boolean(errores.campos.pais)}
-                                            options={countries} value={country} onChange={setCountry} 
+                                            options={PAISES} value={country} onChange={(pais) => { setCountry(pais); setPaisSugerido(false); }} 
                                             styles={customSelectStyles} placeholder="Seleccionar…" menuPosition="fixed"
                                         />
+                                        {paisSugerido && <p className="mt-1 mb-0 text-xs text-fg-muted">El mismo de tu último gasto. Cámbialo si no corresponde.</p>}
                                     </CampoValidado>
                                 </Grid>
                                 <Grid

@@ -172,7 +172,7 @@ export default function ServiceOrderScreen() {
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography variant="caption" component="span" sx={{ display: 'block', mb: 0.75, fontWeight: 550, color: 'var(--fg-muted)' }}>Camión</Typography>
                                 <Select 
-                                    options={truckOptions} 
+                                    recientes="camiones" options={truckOptions} 
                                     value={selectedTruck} 
                                     onChange={setSelectedTruck} 
                                     placeholder="Seleccionar…" 

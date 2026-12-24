@@ -8,6 +8,7 @@ import { instalarIdentidad } from './utils/identidadPeticiones';
 import { instalarVigilancia } from './utils/conexion';
 import { borrarCopias, depurarCopias } from './utils/copias';
 import { instalarAvance } from './utils/avanceDeSubida';
+import { configurarRecientes } from './utils/recientes';
 import { instalarErroresGlobales } from './utils/avisarFallo';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -18,6 +19,7 @@ instalarIdentidad({
   obtenerUsuario: () => useAuthStore.getState().user?.id,
 });
 instalarVigilancia(import.meta.env.VITE_API_HOST, { obtenerUsuario: () => useAuthStore.getState().user?.id });
+configurarRecientes({ obtenerUsuario: () => useAuthStore.getState().user?.id });
 depurarCopias();
 useAuthStore.subscribe((actual, anterior) => {
   if (anterior.user && !actual.user) borrarCopias();

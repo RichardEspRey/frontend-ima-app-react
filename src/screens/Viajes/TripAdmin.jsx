@@ -1121,7 +1121,7 @@ const TripAdmin = () => {
                                             value={companyOptions.find(opt => opt.value === scheduleForm.company_id) || null}
                                             onChange={(sel) => handleScheduleFormChange('company_id', sel?.value || '')}
                                             onCreateOption={handleCreateCompany}
-                                            options={companyOptions}
+                                            recientes="companias" options={companyOptions}
                                             isLoading={loadingCompanies || isCreatingCompany}
                                             isClearable
                                             styles={selectStyles}
