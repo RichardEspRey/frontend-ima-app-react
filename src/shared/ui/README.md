@@ -69,6 +69,7 @@ componente. Quien pinta es `AnfitrionAvisos`, montado una sola vez en `ThemeProv
 - `notify.discreto(...)` es el aviso flotante que no bloquea; para fallos de fondo.
 - `notify.cargando()` bloquea, y **cualquier aviso posterior lo releva**: no hace falta
   cerrarlo a mano al terminar de guardar.
+- `notify.subida(estado)` dice cuánto va de una subida; se pasa como `alSubir` a quien guarda.
 - `formato` acepta marcas de HTML y es el único punto de la app donde entra HTML sin
   escapar. Está aislado en `avisos/AnfitrionAvisos.jsx` para que sea auditable.
 

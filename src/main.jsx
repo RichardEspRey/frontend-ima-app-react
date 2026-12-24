@@ -3,11 +3,12 @@ import ReactDOM from 'react-dom/client';
 import App from './app/App';
 import './index.css';
 import { version } from '../package.json';
-import { borrarCopias, depurarCopias, instalarIdentidad, instalarVigilancia } from './shared/api';
+import { borrarCopias, depurarCopias, instalarAvance, instalarIdentidad, instalarVigilancia } from './shared/api';
 import { ErrorBoundary } from './shared/ui';
 import { API_BASE } from './shared/config/env';
 import { useAuthStore } from './entities/session';
 
+instalarAvance();
 instalarIdentidad({
   apiHost: API_BASE,
   app: `Desktop ${version}`,

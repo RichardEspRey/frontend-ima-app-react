@@ -222,6 +222,19 @@ describe("notify.cargando", () => {
   })
 })
 
+describe("notify.subida", () => {
+  it("dice en qué documento va y al terminar vuelve a «Guardando…»", async () => {
+    montar()
+    lanzar(() => notify.subida({ numero: 2, total: 5, porcentaje: 40, termino: false }))
+    expect(await screen.findByText("Subiendo 2 de 5 documentos")).toBeInTheDocument()
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "40")
+
+    lanzar(() => notify.subida({ numero: 5, total: 5, porcentaje: 100, termino: true }))
+    expect(await screen.findByText("Guardando…")).toBeInTheDocument()
+    expect(screen.queryByText(/Subiendo/)).not.toBeInTheDocument()
+  })
+})
+
 describe("notify.discreto", () => {
   it("no trae botón de aceptar: no interrumpe", async () => {
     montar()

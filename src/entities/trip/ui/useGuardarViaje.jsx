@@ -36,7 +36,7 @@ export const useGuardarViaje = () => {
     try {
       const revision = await revisar({ op, tripId, base, datos, etapas, nombrar })
       if (!revision) return false
-      const { mensaje, invoicesPendientes, sinRed } = await guardarViajeEditado({ op, tripId, ...revision })
+      const { mensaje, invoicesPendientes, sinRed } = await guardarViajeEditado({ op, tripId, ...revision, alSubir: notify.subida })
       await olvidarEspera(tripId).catch(() => {})
       if (invoicesPendientes && sinRed) {
         return await dejarEnEspera(

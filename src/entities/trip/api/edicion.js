@@ -47,6 +47,7 @@ export const OP_GUARDADO = {
  * @param {object} parametros.datosViaje Campos del viaje.
  * @param {Array} parametros.etapas Las etapas en pantalla.
  * @param {Array} [parametros.eliminadas] Los ids de las etapas a borrar, de `etapasPorEliminar`.
+ * @param {Function} [parametros.alSubir] Recibe cuánto va de la subida, si lleva archivos.
  * @param {Function} parametros.formatearFecha Convierte una fecha al formato de la API.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza el guardado.
@@ -58,6 +59,7 @@ export function guardarViajeUpcoming({
   etapas,
   eliminadas = [],
   formatearFecha,
+  alSubir,
 }) {
   return post(ENDPOINTS.nuevosViajes, op, {
     trip_id: tripId,
@@ -65,7 +67,7 @@ export function guardarViajeUpcoming({
     etapas: etapas.map((etapa) => etapaParaGuardar(etapa, formatearFecha)),
     ...(eliminadas.length ? { deleted_stage_ids: eliminadas } : {}),
     ...archivosNuevos(etapas),
-  })
+  }, { alSubir })
 }
 
 /**
@@ -106,11 +108,12 @@ const fechaApi = (fecha) => (fecha ? format(fecha, "yyyy-MM-dd") : null)
  * @param {object} parametros.datos Los campos del viaje.
  * @param {Array} parametros.etapas Sus etapas.
  * @param {Array} [parametros.eliminadas] Los ids de las etapas a borrar.
+ * @param {Function} [parametros.alSubir] Recibe cuánto va de la subida, si lleva archivos.
  * @returns {Promise.<{mensaje: string, invoicesPendientes: (Array|null), sinRed: boolean}>} Qué
  *   contestó la API y, si faltaron, las facturas por guardar y si fue por la conexión.
  * @throws {ApiError} Si no se guardó el viaje.
  */
-export async function guardarViajeEditado({ op, tripId, datos, etapas, eliminadas }) {
+export async function guardarViajeEditado({ op, tripId, datos, etapas, eliminadas, alSubir }) {
   const escalares = Object.fromEntries(
     Object.entries(datos)
       .filter(([campo]) => !CAMPOS_CON_FORMATO_PROPIO.includes(campo))
@@ -127,6 +130,7 @@ export async function guardarViajeEditado({ op, tripId, datos, etapas, eliminada
     etapas,
     eliminadas,
     formatearFecha: fechaApi,
+    alSubir,
   })
   const mensaje = respuesta?.message ?? ""
 

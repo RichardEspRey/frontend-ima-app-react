@@ -7,6 +7,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  LinearProgress,
   Snackbar,
   Stack,
   Typography,
@@ -191,14 +192,18 @@ function DialogoAviso({ peticion }) {
  *
  * @param {object} props Propiedades del componente.
  * @param {string} props.titulo Qué se está haciendo.
+ * @param {number} [props.avance] Porcentaje; sin él se pinta el círculo.
  * @returns {object} El indicador renderizado.
  */
-function DialogoCargando({ titulo }) {
+function DialogoCargando({ titulo, avance }) {
   return (
     <Dialog open maxWidth="xs" PaperProps={{ sx: { ...DIALOG_PAPER_SX, px: 5, py: 4 } }}>
       <Stack spacing={2} alignItems="center">
-        <CircularProgress size={38} thickness={4.5} sx={{ color: COLOR.TINTA }} />
+        {avance === undefined && <CircularProgress size={38} thickness={4.5} sx={{ color: COLOR.TINTA }} />}
         <Typography sx={{ fontWeight: 600, color: COLOR.TINTA }}>{titulo}</Typography>
+        {avance !== undefined && (
+          <LinearProgress variant="determinate" value={avance} aria-label="Avance de la subida" sx={{ width: 260 }} />
+        )}
       </Stack>
     </Dialog>
   )
@@ -223,7 +228,7 @@ export function AnfitrionAvisos() {
   return (
     <>
       {primero && <DialogoAviso key={primero.id} peticion={primero} />}
-      {!primero && cargando && <DialogoCargando titulo={cargando.titulo} />}
+      {!primero && cargando && <DialogoCargando titulo={cargando.titulo} avance={cargando.avance} />}
 
       <Snackbar open={flotantes.length > 0}>
         <Box

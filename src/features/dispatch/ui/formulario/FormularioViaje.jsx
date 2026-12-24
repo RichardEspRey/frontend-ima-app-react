@@ -218,7 +218,7 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
                 movimiento: movementNumber,
                 origenId,
                 etapas,
-            });
+            }, { alSubir: notify.subida });
             notify.exito('Viaje guardado');
             onSuccess?.();
         } catch (err) { notify.error(mensajeDeError(err)); } finally { setLoadingSave(false); }

@@ -74,10 +74,11 @@ export function responder(id, valor) {
  * Abre el indicador de carga que bloquea la pantalla.
  *
  * @param {string} titulo Qué se está haciendo.
+ * @param {number} [avance] Porcentaje, si se puede medir; sin él se pinta el círculo.
  * @returns {void}
  */
-export function abrirCargando(titulo) {
-  usarCola.setState({ cargando: { titulo } })
+export function abrirCargando(titulo, avance) {
+  usarCola.setState({ cargando: { titulo, avance } })
 }
 
 /**

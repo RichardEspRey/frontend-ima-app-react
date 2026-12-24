@@ -1,3 +1,4 @@
+import { textoDeSubida } from "../api/avance"
 import { abrirCargando, anunciar, cerrarAbierto, fijar, pedir } from "./avisos/cola"
 
 const ACEPTAR = [{ texto: "Aceptar", valor: undefined, principal: true }]
@@ -95,6 +96,19 @@ export const notify = {
    */
   cargando(titulo = "Guardando…") {
     abrirCargando(titulo)
+  },
+
+  /**
+   * Bloquea la pantalla diciendo cuánto va de una subida de documentos.
+   *
+   * Se pasa tal cual como `alSubir`. Cuando ya salió todo vuelve a «Guardando…», que es
+   * la espera a que conteste el servidor.
+   *
+   * @param {object} estado Lo que da `seguirSubida`.
+   * @returns {void}
+   */
+  subida(estado) {
+    abrirCargando(textoDeSubida(estado), estado.termino ? undefined : estado.porcentaje)
   },
 
   /**

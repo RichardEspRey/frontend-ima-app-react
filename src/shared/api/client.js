@@ -1,5 +1,6 @@
 import { API_BASE, TIMEOUT_ENVIO_MS, TIMEOUT_PETICION_MS } from "../config/env"
 import { limpiarProfundo } from "../security/texto"
+import { seguirSubida } from "./avance"
 import { ApiError, CAUSA_ERROR } from "./errors"
 
 /**
@@ -60,6 +61,7 @@ const llevaArchivos = (payload) => Object.values(payload ?? {}).some((valor) => 
  * @param {object} [opciones] Ajustes de la petición.
  * @param {AbortSignal} [opciones.signal] Señal externa; se combina con el timeout.
  * @param {boolean} [opciones.sinCopia] Si no sirve la copia guardada cuando no hay conexión.
+ * @param {Function} [opciones.alSubir] Si el envío lleva archivos, recibe cuánto va de la subida.
  * @param {number} [opciones.timeoutMs] Sobrescribe el timeout por omisión, que es
  *   más largo cuando el envío lleva archivos.
  * @returns {Promise.<object>} El cuerpo de la respuesta ya parseado.
@@ -73,7 +75,7 @@ const llevaArchivos = (payload) => Object.values(payload ?? {}).some((valor) => 
  * const respuesta = await post(ENDPOINTS.personalAdmin, 'getAll')
  */
 export async function post(endpoint, op, payload = {}, opciones = {}) {
-  const { signal, sinCopia = false, timeoutMs = llevaArchivos(payload) ? TIMEOUT_ENVIO_MS : TIMEOUT_PETICION_MS } = opciones
+  const { signal, sinCopia = false, alSubir, timeoutMs = llevaArchivos(payload) ? TIMEOUT_ENVIO_MS : TIMEOUT_PETICION_MS } = opciones
   const control = new AbortController()
   const temporizador = setTimeout(() => control.abort(), timeoutMs)
   const cancelar = () => control.abort()
@@ -87,11 +89,13 @@ export async function post(endpoint, op, payload = {}, opciones = {}) {
   let respuesta
   let texto
   try {
+    const cuerpoDelEnvio = construirFormData(op, payload)
     respuesta = await fetch(`${API_BASE}/${endpoint}`, {
       method: "POST",
-      body: construirFormData(op, payload),
+      body: cuerpoDelEnvio,
       signal: control.signal,
       ...(sinCopia ? { sinCopia } : {}),
+      ...seguirSubida(cuerpoDelEnvio, alSubir),
     })
     if (respuesta.ok) texto = await respuesta.text()
   } catch (error) {
