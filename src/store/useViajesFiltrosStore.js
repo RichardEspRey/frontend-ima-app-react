@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-const FILTROS_VACIOS = {
+export const FILTROS_VACIOS = {
   filterTrip: "",
   filterDriver: "",
   filterTruck: "",

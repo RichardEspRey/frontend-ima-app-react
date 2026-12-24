@@ -11,6 +11,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../store/useAuthStore';
 import notiSound from '../assets/sounds/update.mp3';
+import { mantenerViajesSinConexion } from '../services/viajesSinConexion';
 import { sondear, EVENTO_NOTIFICACIONES_NUEVAS } from '../utils/sondeo';
 import { ENTRADA_PANTALLA_SX } from '../styles/transiciones';
 import { PantallaCargando } from '../components/ui/cargando';
@@ -34,6 +35,8 @@ const DashboardLayout = () => {
   });
 
   useEffect(() => { precargarPantallas(); }, []);
+
+  useEffect(() => (user?.id ? mantenerViajesSinConexion() : undefined), [user?.id]);
 
   useEffect(() => {
     const nombre = migasDe(pathname).at(-1)?.nombre;

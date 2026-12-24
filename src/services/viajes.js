@@ -6,6 +6,24 @@ const API = import.meta.env.VITE_API_HOST;
 const ESPERA_LECTURA_MS = 20000;
 const ESPERA_GUARDADO_MS = 5 * 60 * 1000;
 
+export const camposDeLista = ({ tabValue, page, rowsPerPage, ...filtros }, usuario) => ({
+  op: 'getPaginated',
+  page,
+  limit: rowsPerPage,
+  tabValue,
+  filterTrip: filtros.filterTrip,
+  filterDriver: filtros.filterDriver,
+  filterTruck: filtros.filterTruck,
+  filterTrailer: filtros.filterTrailer,
+  filterCompany: filtros.filterCompany,
+  filterOrigin: filtros.filterOrigin,
+  filterDestination: filtros.filterDestination,
+  filterDirection: filtros.filterDirection,
+  filterCI: filtros.filterCI,
+  ...(usuario?.id ? { user_id: usuario.id } : {}),
+  ...(usuario?.tipo_usuario ? { user_type: usuario.tipo_usuario } : {}),
+});
+
 export const obtenerViaje = async (tripId, { reciente = false } = {}) => {
   const cuerpo = new FormData();
   cuerpo.append('op', 'getById');

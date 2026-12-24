@@ -52,6 +52,7 @@ import BotonActualizar from '../../components/BotonActualizar';
 import { selectStyles } from '../../utils/tripFormConstants';
 import { useEncuestaEvento } from '../../hooks/useEncuestaEvento';
 import { EVENTOS_ENCUESTA, RESULTADO_ENCUESTA } from '../../utils/encuestas';
+import { camposDeLista } from '../../services/viajes';
 import { mensajeDeError } from '../../utils/errores';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
@@ -231,22 +232,11 @@ const TripAdmin = () => {
 
         try {
             const formData = new FormData();
-            formData.append('op', 'getPaginated');
-            formData.append('page', page);
-            formData.append('limit', rowsPerPage);
-            formData.append('tabValue', tabValue);
-            formData.append('filterTrip', filterTrip);
-            formData.append('filterDriver', filterDriver);
-            formData.append('filterTruck', filterTruck);
-            formData.append('filterTrailer', filterTrailer);
-            formData.append('filterCompany', filterCompany);
-            formData.append('filterOrigin', filterOrigin);
-            formData.append('filterDestination', filterDestination);
-            formData.append('filterDirection', filterDirection);
-            formData.append('filterCI', filterCI);
-
-            if (user?.id) formData.append('user_id', user.id);
-            if (user?.tipo_usuario) formData.append('user_type', user.tipo_usuario);
+            const campos = camposDeLista({
+                tabValue, page, rowsPerPage, filterTrip, filterDriver, filterTruck, filterTrailer, filterCompany,
+                filterOrigin, filterDestination, filterDirection, filterCI,
+            }, { id: user?.id, tipo_usuario: user?.tipo_usuario });
+            Object.entries(campos).forEach(([clave, valor]) => formData.append(clave, valor));
 
             const response = await fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: formData });
             const result = await response.json();
