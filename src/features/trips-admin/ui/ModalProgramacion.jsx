@@ -210,7 +210,7 @@ export function ModalProgramacion({
                     <InputLabel id="operador" shrink>
                       Operador
                     </InputLabel>
-                    <SelectorBusqueda
+                    <Select
                       labelId="operador"
                       displayEmpty
                       notched
@@ -245,7 +245,7 @@ export function ModalProgramacion({
                           </Box>
                         </MenuItem>
                       ))}
-                    </SelectorBusqueda>
+                    </Select>
                   </FormControl>
                 </Grid>
 
@@ -254,7 +254,7 @@ export function ModalProgramacion({
                     <InputLabel id="camion" shrink>
                       Camión
                     </InputLabel>
-                    <SelectorBusqueda
+                    <Select
                       labelId="camion"
                       displayEmpty
                       notched
@@ -307,7 +307,7 @@ export function ModalProgramacion({
                           </Box>
                         </MenuItem>
                       ))}
-                    </SelectorBusqueda>
+                    </Select>
                   </FormControl>
                 </Grid>
 
@@ -351,7 +351,7 @@ export function ModalProgramacion({
                       <InputLabel id="caja" shrink>
                         {tipoCaja === "interna" ? "Caja interna" : "Caja externa"}
                       </InputLabel>
-                      <SelectorBusqueda
+                      <Select
                         labelId="caja"
                         displayEmpty
                         notched
@@ -399,7 +399,7 @@ export function ModalProgramacion({
                             </MenuItem>
                           ))
                         )}
-                      </SelectorBusqueda>
+                      </Select>
                     </FormControl>
 
                     {tipoCaja === "externa" && (
