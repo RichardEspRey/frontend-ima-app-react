@@ -70,7 +70,7 @@ const FilaKpi = ({ kpi, seleccionado, personasDentro, onClick }) => (
           <Tooltip title={personasDentro.map(nombreDePersona).join(', ')}>
             <AvatarGroup
               max={4}
-              sx={{ '& .ImaAvatar-root': { width: 20, height: 20, fontSize: '0.72rem', fontWeight: 650, bgcolor: 'var(--blue-100)', color: 'var(--blue-700)', borderColor: '#fff' } }}
+              sx={{ '& .ImaAvatar-root': { width: 20, height: 20, fontSize: '0.72rem', fontWeight: 650, bgcolor: 'var(--blue-100)', color: 'var(--blue-700)' } }}
             >
               {personasDentro.map((p) => (
                 <Avatar key={p.id}>{nombreDePersona(p)[0]?.toUpperCase()}</Avatar>

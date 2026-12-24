@@ -6,7 +6,8 @@ import { format } from 'date-fns';
 
 import TripResources from './BorderCrossingFormNew2/TripResources';
 import TripStageItem from './BorderCrossingFormNew2/TripStageItem';
-import ModalArchivo from './ModalArchivo'; 
+import ModalArchivo from './ModalArchivo';
+import { nombreDocumento } from '../utils/documentosViaje'; 
 import ModalCajaExterna from './ModalCajaExterna'; 
 import ModalGastoDtops from './BorderCrossingFormNew2/ModalGastoDtops'; 
 import { esDtopsConGasto } from '../utils/gastoDtops';
@@ -355,7 +356,7 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
                     isOpen={modalAbierto}
                     onClose={() => { setModalAbierto(false); setModalTarget({ stageIndex: null, docType: null }); }}
                     onSave={handleGuardarDocumentoEtapa}
-                    nombreCampo={modalTarget.docType}
+                    title={nombreDocumento(modalTarget.docType)}
                     valorActual={getDocValue()}
                     mostrarFechaVencimiento={mostrarFechaVencimientoModal} 
                 />

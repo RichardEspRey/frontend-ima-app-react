@@ -6,7 +6,8 @@ import { format } from 'date-fns';
 
 import TripResources from './TripFormMX/TripResources';
 import TripStageItem from './TripFormMX/TripStageItem';
-import ModalArchivo from './ModalArchivo'; 
+import ModalArchivo from './ModalArchivo';
+import { nombreDocumento } from '../utils/documentosViaje'; 
 import ModalCajaExterna from './ModalCajaExterna'; 
 
 // Hooks
@@ -338,7 +339,7 @@ const TripFormMX = ({ teamId,tripNumber, countryCode, tripYear, isTransnational,
                     isOpen={modalAbierto}
                     onClose={() => { setModalAbierto(false); setModalTarget({ stageIndex: null, docType: null }); }}
                     onSave={handleGuardarDocumentoEtapa}
-                    nombreCampo={modalTarget.docType}
+                    title={nombreDocumento(modalTarget.docType)}
                     valorActual={getDocValue()}
                     mostrarFechaVencimiento={mostrarFechaVencimientoModal} 
                 />

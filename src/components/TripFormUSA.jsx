@@ -6,7 +6,8 @@ import { format } from 'date-fns';
 
 import TripResources from './TripFormUSA/TripResources';
 import TripStageItem from './TripFormUSA/TripStageItem';
-import ModalArchivo from './ModalArchivo'; 
+import ModalArchivo from './ModalArchivo';
+import { nombreDocumento } from '../utils/documentosViaje'; 
 import ModalCajaExterna from './ModalCajaExterna'; 
 
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
@@ -338,7 +339,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
                     isOpen={modalAbierto}
                     onClose={() => { setModalAbierto(false); setModalTarget({ stageIndex: null, docType: null }); }}
                     onSave={handleGuardarDocumentoEtapa}
-                    nombreCampo={modalTarget.docType}
+                    title={nombreDocumento(modalTarget.docType)}
                     valorActual={getDocValue()}
                     mostrarFechaVencimiento={mostrarFechaVencimientoModal} 
                 />

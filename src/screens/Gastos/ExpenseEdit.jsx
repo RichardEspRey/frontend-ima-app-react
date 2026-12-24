@@ -280,7 +280,7 @@ const ExpenseEdit = () => {
                 height: 22, fontWeight: 600, fontSize: '0.7rem', 
                 bgcolor: esMXN ? 'var(--teal-50)' : 'var(--indigo-50)',
                 color: esMXN ? 'var(--teal-700)' : 'var(--indigo-700)',
-                border: `1px solid ${esMXN ? '#99f6e4' : '#e0e7ff'}`,
+                border: `1px solid ${esMXN ? 'var(--teal-200)' : 'var(--indigo-100)'}`,
               }}
             />
           </Stack>

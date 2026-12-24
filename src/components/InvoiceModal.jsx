@@ -190,7 +190,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                 {viewMode === 'form' && (
                     <Grid container spacing={3}>
                         <Grid size={{ xs: 12 }}>
-                            <Paper elevation={0} sx={{ p: 2, border: '1px solid #e2e8f0' }}>
+                            <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)' }}>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
                                         <TextField fullWidth size="small" label="Número de invoice" name="pdf_number" value={invoiceForm.pdf_number} onChange={handleChange} />
@@ -203,7 +203,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                         </Grid>
 
                         <Grid size={{ xs: 12 }}>
-                            <Paper elevation={0} sx={{ p: 2, border: '1px solid #e2e8f0' }}>
+                            <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)' }}>
                                 <Typography variant="caption" fontWeight={700} color="textSecondary" mb={1} display="block">DATOS DEL CLIENTE</Typography>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
@@ -250,7 +250,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                         </Grid>
 
                         <Grid size={{ xs: 12 }}>
-                            <Paper elevation={0} sx={{ p: 2, border: '1px solid #e2e8f0' }}>
+                            <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)' }}>
                                 <Typography variant="caption" fontWeight={700} color="textSecondary" mb={1} display="block">DATOS DEL FLETE</Typography>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
