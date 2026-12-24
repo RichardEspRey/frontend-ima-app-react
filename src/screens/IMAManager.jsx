@@ -29,6 +29,7 @@ const ImaManager = () => {
   const [newField, setNewField] = useState({ label: '', region: 'USA', tipo: 'file', tiene_vencimiento: true });
 
   const [openEditModal, setOpenEditModal] = useState(false);
+  const [guardando, setGuardando] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [editData, setEditData] = useState({ valor_texto: '', fecha_vencimiento: null, file: null, currentUrl: null });
 
@@ -103,12 +104,14 @@ const ImaManager = () => {
     if (editItem.tiene_vencimiento == 1 && editData.fecha_vencimiento) fd.append('fecha_vencimiento', fechaISOLocal(editData.fecha_vencimiento));
     if (editData.file) fd.append('documento', editData.file);
 
+    setGuardando(true);
     try {
       await comprobarGuardado(await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd }));
       setOpenEditModal(false);
       fetchData();
       Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Cambios guardados', showConfirmButton: false, timer: 2000 });
     } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
+    finally { setGuardando(false); }
   };
 
   const getCardTheme = (req) => {
@@ -185,7 +188,7 @@ const ImaManager = () => {
       <EditValueModal 
           open={openEditModal} onClose={() => setOpenEditModal(false)}
           editItem={editItem} editData={editData} setEditData={setEditData}
-          onSave={handleSaveValue} onDelete={() => { setOpenEditModal(false); handleDeleteField(editItem?.key_name, editItem?.label); }}
+          onSave={handleSaveValue} guardando={guardando} onDelete={() => { setOpenEditModal(false); handleDeleteField(editItem?.key_name, editItem?.label); }}
       />
     </Box>
   );
