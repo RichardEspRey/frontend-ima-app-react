@@ -9,7 +9,7 @@ import { precargarPantallas } from '../navigation/precarga';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../../entities/session';
-import { ViajesEnEspera } from '../../entities/trip';
+import { ViajesEnEspera, mantenerViajesSinConexion } from '../../entities/trip';
 import { useAvisoDeNotificaciones } from '../../features/notifications';
 import { AvisoNovedades } from '../../features/novedades';
 import { AvisoSinConexion, ENTRADA_PANTALLA_SX, ErrorBoundary, PantallaEsqueleto, useCargaVisible } from '../../shared/ui';
@@ -48,6 +48,8 @@ const DashboardLayout = () => {
   useAvisoDeNotificaciones(user?.id);
 
   useEffect(() => { precargarPantallas(); }, []);
+
+  useEffect(() => (user?.id ? mantenerViajesSinConexion() : undefined), [user?.id]);
 
   useEffect(() => {
     const nombre = migasDe(pathname).at(-1)?.nombre;

@@ -28,6 +28,29 @@ export const ACCION_VIAJE = {
 }
 
 /**
+ * Los campos con los que se pide una página de la lista.
+ *
+ * La descarga para trabajar sin conexión usa los mismos: la copia guardada se busca por ellos,
+ * y con uno distinto la lista no aparecería durante un corte.
+ *
+ * @param {object} parametros Datos de la consulta.
+ * @param {number} parametros.pestana Un `tabValue`.
+ * @param {number} parametros.pagina Página, empezando en cero.
+ * @param {number} parametros.porPagina Cuántos viajes por página.
+ * @param {object} [parametros.filtros] Los filtros de la barra.
+ * @param {object} [parametros.usuario] Quién consulta.
+ * @returns {object} Los campos.
+ */
+export const camposDeLista = ({ pestana, pagina, porPagina, filtros = {}, usuario }) => ({
+  page: pagina,
+  limit: porPagina,
+  tabValue: pestana,
+  ...filtros,
+  user_id: usuario?.id,
+  user_type: usuario?.tipo_usuario,
+})
+
+/**
  * Una página de la lista de viajes.
  *
  * La API pagina en el servidor y devuelve el total aparte, así que la pantalla
@@ -55,14 +78,7 @@ export async function obtenerViajes({
   const cuerpo = await post(
     ENDPOINTS.nuevosViajesV2,
     "getPaginated",
-    {
-      page: pagina,
-      limit: porPagina,
-      tabValue: pestana,
-      ...filtros,
-      user_id: usuario?.id,
-      user_type: usuario?.tipo_usuario,
-    },
+    camposDeLista({ pestana, pagina, porPagina, filtros, usuario }),
     { signal },
   )
 

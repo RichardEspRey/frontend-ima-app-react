@@ -49,6 +49,7 @@ export {
 } from "./api/edicion"
 
 export { llaveViajeUpcoming, useViajeUpcoming } from "./api/espera"
+export { mantenerViajesSinConexion } from "./api/sinConexion"
 
 export {
   PESTANAS_VIAJES,

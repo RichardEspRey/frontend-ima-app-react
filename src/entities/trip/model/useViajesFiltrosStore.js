@@ -1,6 +1,12 @@
 import { create } from "zustand";
 
-const FILTROS_VACIOS = {
+/**
+ * La lista de viajes sin filtrar.
+ *
+ * @readonly
+ * @type {object}
+ */
+export const FILTROS_VACIOS = {
   filterTrip: "",
   filterDriver: "",
   filterTruck: "",
