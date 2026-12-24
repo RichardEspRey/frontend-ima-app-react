@@ -35,5 +35,9 @@ export {
   FilasEsqueleto,
   TarjetasEsqueleto,
   BloqueEsqueleto,
+  LineasEsqueleto,
+  GraficaEsqueleto,
   PantallaEsqueleto,
 } from "./carga"
+export { BotonPlegar } from "./BotonPlegar"
+export { usePlegable } from "./usePlegable"

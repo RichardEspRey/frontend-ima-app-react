@@ -1,3 +1,6 @@
+/** Lo que tarda en abrirse una sección plegada; antes de eso la posición del campo no es la final. */
+const APERTURA_MS = 240;
+
 /**
  * Lleva a la persona al primer campo con error: lo pone a la vista y con el cursor.
  *
@@ -8,8 +11,10 @@
 export const irAlPrimerError = (contenedor) => {
   const campo = contenedor?.querySelector('[data-error]');
   if (!campo) return;
-  campo.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  const mostrar = () => campo.scrollIntoView({ block: 'center', behavior: 'smooth' });
   campo.querySelector('input, textarea, button')?.focus({ preventScroll: true });
+  if (campo.closest('.ImaCollapse-root:not(.extendido)')) setTimeout(mostrar, APERTURA_MS);
+  else mostrar();
 };
 
 /**

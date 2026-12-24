@@ -7,13 +7,13 @@ import {
   Collapse,
   Box,
   Typography,
-  CircularProgress,
   Chip,
   Grid,
   Divider,
 } from '../../../shared/ui/piezas';
 import { KeyboardArrowDown, KeyboardArrowUp } from '../../../shared/ui/iconos';
 import { COLOR } from '../../../shared/ui/tokens';
+import { LineasEsqueleto } from '../../../shared/ui';
 
 function Categoria({ titulo, items = [] }) {
   return (
@@ -111,11 +111,7 @@ export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, h
                     <Collapse in={abierto} timeout="auto" unmountOnExit>
                         <Box sx={{ m: 2 }}>
                             <Divider sx={{ mb: 2 }} />
-                            {loading && (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <CircularProgress size={20} /> <Typography>Cargando detalle…</Typography>
-                                </Box>
-                            )}
+                            {loading && <LineasEsqueleto filas={3} />}
 
                             {!!error && (
                                 <Typography color="error" sx={{ mb: 1 }}>Error al cargar: {error}</Typography>

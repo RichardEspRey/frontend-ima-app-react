@@ -1,6 +1,5 @@
 import {
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -10,10 +9,10 @@ import {
   ListItem,
   ListItemButton,
   ListItemText,
-  Stack,
   Typography,
 } from "../../../shared/ui/piezas"
 import { DeleteOutline as DeleteOutlineIcon } from "../../../shared/ui/iconos"
+import { LineasEsqueleto } from "../../../shared/ui"
 
 /**
  * El historial de cotizaciones guardadas.
@@ -43,9 +42,7 @@ export function HistorialCotizaciones({
 
       <DialogContent dividers sx={{ p: 0 }}>
         {cargando ? (
-          <Stack alignItems="center" sx={{ p: 3 }}>
-            <CircularProgress size={24} />
-          </Stack>
+          <div className="px-6"><LineasEsqueleto filas={5} /></div>
         ) : error ? (
           <Typography variant="body2" color="error" sx={{ p: 3 }}>
             {error}

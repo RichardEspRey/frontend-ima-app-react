@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -22,6 +21,7 @@ import { ArrowBack as ArrowBackIcon } from "../../../shared/ui/iconos"
 import { ejesParaRadar, etiquetaNivel, fechaUtcLocal, usePerfilCalificacion } from "../../../entities/survey"
 import { formatoCalificacion } from "../../../shared/lib/calificacion"
 import {
+  LineasEsqueleto,
   CARD_SX,
   CELL_MUTED_SX,
   CELL_STRONG_SX,
@@ -299,11 +299,7 @@ export function DialogoCalificacion({ sujetoId, nombre, onCerrar }) {
 
       <DialogContent sx={DIALOG_CONTENT_SX}>
         {perfil.error && <EstadoError error={perfil.error} onReintentar={perfil.refetch} compacto />}
-        {perfil.isLoading && (
-          <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-            <CircularProgress />
-          </Box>
-        )}
+        {perfil.isLoading && <LineasEsqueleto filas={6} />}
         {datos && <Contenido key={sujetoId} perfil={datos} />}
       </DialogContent>
 

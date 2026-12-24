@@ -3,7 +3,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Collapse,
   Dialog,
   DialogActions,
@@ -15,6 +14,7 @@ import {
 import { History as HistoryIcon } from '../../../shared/ui/iconos';
 import { INICIO_BITACORA, TABLA_RAIZ, agruparHistorial, useHistorial } from '../../../entities/audit';
 import {
+  LineasEsqueleto,
   CHIP_DANGER_SX, CHIP_INFO_SX, CHIP_OK_SX, COLOR, DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX, DIALOG_TITLE_SX, GHOST_BTN_SX, SECTION_LABEL_SX,
 } from '../../../shared/ui';
 
@@ -62,7 +62,7 @@ function Entrada({ e }) {
         )}
         {e.datos.length > 0 && (
           <>
-            <Button size="small" onClick={() => setAbierto((a) => !a)} sx={{ textTransform: 'none', fontWeight: 600, px: 0, minWidth: 0, mt: 0.25 }}>
+            <Button size="small" aria-expanded={abierto} onClick={() => setAbierto((a) => !a)} sx={{ textTransform: 'none', fontWeight: 600, px: 0, minWidth: 0, mt: 0.25 }}>
               {abierto ? 'Ocultar datos' : `Ver datos (${e.datos.length})`}
             </Button>
             <Collapse in={abierto} unmountOnExit>
@@ -113,7 +113,7 @@ export function HistorialDialog({ entidad, id, titulo, onClose }) {
       </DialogTitle>
       <DialogContent sx={DIALOG_CONTENT_SX}>
         {estado.cargando ? (
-          <Stack alignItems="center" sx={{ py: 6 }}><CircularProgress size={28} /></Stack>
+          <LineasEsqueleto filas={6} />
         ) : estado.error ? (
           <Typography color={COLOR.PELIGRO} variant="body2">{estado.error}</Typography>
         ) : estado.grupos.length === 0 ? (

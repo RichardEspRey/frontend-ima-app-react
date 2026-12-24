@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Collapse,
   IconButton,
   Stack,
@@ -39,6 +38,8 @@ import { TIPO_UNIDAD, useUnidades } from "../../entities/unit"
 import { DialogoCalificacion, EncuestaDialog } from "../../features/surveys"
 import { formatoCalificacion } from "../../shared/lib/calificacion"
 import {
+  FilasEsqueleto,
+  LineasEsqueleto,
   BotonActualizar,
   CELL_MUTED_SX,
   CELL_STRONG_SX,
@@ -129,9 +130,7 @@ function Pendientes({ catalogo }) {
           </TableHead>
           <TableBody>
             {pendientes.isLoading ? (
-              <Vacio columnas={6}>
-                <CircularProgress size={24} />
-              </Vacio>
+              <FilasEsqueleto columnas={6} />
             ) : visibles.length === 0 ? (
               <Vacio columnas={6}>No hay encuestas pendientes.</Vacio>
             ) : (
@@ -220,7 +219,7 @@ function FilaRespondida({ fila }) {
           <Collapse in={abierta} unmountOnExit>
             <Box sx={{ py: 2, px: 1 }}>
               {detalle.isLoading ? (
-                <CircularProgress size={20} />
+                <LineasEsqueleto filas={3} />
               ) : (
                 <Stack spacing={1}>
                   {(detalle.data ?? []).map((v) => (
@@ -329,9 +328,7 @@ function Respondidas({ catalogo }) {
           </TableHead>
           <TableBody>
             {respondidas.isLoading ? (
-              <Vacio columnas={7}>
-                <CircularProgress size={24} />
-              </Vacio>
+              <FilasEsqueleto columnas={7} />
             ) : filas.length === 0 ? (
               <Vacio columnas={7}>No hay encuestas respondidas.</Vacio>
             ) : (
@@ -384,9 +381,7 @@ function Operadores({ operadores, cargando }) {
           </TableHead>
           <TableBody>
             {cargando ? (
-              <Vacio columnas={columnas}>
-                <CircularProgress size={24} />
-              </Vacio>
+              <FilasEsqueleto columnas={columnas} />
             ) : ordenados.length === 0 ? (
               <Vacio columnas={columnas}>No hay operadores calificados.</Vacio>
             ) : (

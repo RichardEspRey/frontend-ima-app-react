@@ -90,7 +90,7 @@ export function MapaRutaCamion({ unidad, posicionCamion, trazo, cargando, error 
           <Stack
             alignItems="center"
             justifyContent="center"
-            sx={{ position: "absolute", inset: 0, zIndex: 1000, bgcolor: "rgba(255,255,255,0.7)" }}
+            sx={{ position: "absolute", inset: 0, zIndex: 1000, bgcolor: "color-mix(in srgb, var(--surface) 75%, transparent)" }}
           >
             <CircularProgress size={32} />
             <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>

@@ -2,7 +2,6 @@ import { useMemo, useState } from "react"
 import {
   Box,
   Button,
-  CircularProgress,
   Paper,
   Stack,
   Table,
@@ -26,6 +25,8 @@ import {
 } from "../../entities/report"
 import { ReporteTotalModal } from "../../features/reporte-total"
 import {
+  GraficaEsqueleto,
+  LineasEsqueleto,
   COLOR, DARK_BTN_SX, HEADER_CELL_SX, HEADER_ROW_SX, PAGE_SHELL_SX, PageHeader, Pestanas, SECTION_LABEL_SX, SERIE,
   TABLE_CONTAINER_SX, describirError,
 } from "../../shared/ui"
@@ -67,11 +68,7 @@ const Tarjeta = ({ titulo, descripcion, accion, children }) => (
 
 const Estado = ({ consulta, vacio, children }) => {
   if (consulta.isLoading) {
-    return (
-      <Stack alignItems="center" justifyContent="center" sx={{ height: ALTO_GRAFICA }}>
-        <CircularProgress size={24} />
-      </Stack>
-    )
+    return <GraficaEsqueleto alto={ALTO_GRAFICA} />
   }
   if (consulta.error) {
     return (
@@ -323,7 +320,7 @@ export default function ReportsPage() {
 
         <Tarjeta titulo="Detalle de diesel por mes">
           {diesel.isLoading ? (
-            <Stack alignItems="center" sx={{ py: 5 }}><CircularProgress size={24} /></Stack>
+            <LineasEsqueleto filas={6} />
           ) : (
             <TableContainer sx={{ ...TABLE_CONTAINER_SX, maxHeight: 480 }}>
               <Table stickyHeader size="small">

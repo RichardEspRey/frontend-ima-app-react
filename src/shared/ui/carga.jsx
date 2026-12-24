@@ -244,3 +244,54 @@ export function PantallaEsqueleto({ columnas = 5, filas = 6 }) {
     </Box>
   )
 }
+
+/**
+ * Renglones de etiqueta y valor mientras carga una lista o el contenido de una ventana.
+ *
+ * @param {object} props Propiedades del componente.
+ * @param {number} [props.filas] Cuántos renglones dibujar.
+ * @returns {object} Los renglones.
+ */
+export function LineasEsqueleto({ filas = 4 }) {
+  const anchos = ["60%", "80%", "40%", "70%"]
+
+  return (
+    <Stack className="aparece-despues" spacing={2} sx={{ py: 1.5 }}>
+      <AnuncioCarga />
+      {Array.from({ length: filas }, (_, fila) => (
+        <Stack key={fila} direction="row" spacing={3} alignItems="center">
+          <Box sx={{ width: 112, flexShrink: 0 }}>
+            <Barra />
+          </Box>
+          <Barra ancho={anchos[fila % anchos.length]} />
+        </Stack>
+      ))}
+    </Stack>
+  )
+}
+
+/**
+ * Columnas de distinta altura mientras carga una gráfica.
+ *
+ * @param {object} props Propiedades del componente.
+ * @param {number} props.alto Alto de la gráfica, en pixeles.
+ * @returns {object} La silueta de la gráfica.
+ */
+export function GraficaEsqueleto({ alto }) {
+  const alturas = [0.4, 0.6, 0.5, 0.8, 0.65, 0.75, 0.5, 0.6]
+
+  return (
+    <Stack
+      className="aparece-despues"
+      direction="row"
+      alignItems="flex-end"
+      spacing={2}
+      sx={{ height: alto, px: 3, borderBottom: BORDE }}
+    >
+      <AnuncioCarga />
+      {alturas.map((parte, i) => (
+        <Barra key={i} alto={Math.round(alto * parte)} />
+      ))}
+    </Stack>
+  )
+}

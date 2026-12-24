@@ -5,7 +5,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   Grid,
   Paper,
   Stack,
@@ -31,7 +30,7 @@ import {
 } from "../../entities/trip"
 import { CLASE_NO_IMPRIMIR, exportarElementoAPdf } from "../../shared/lib/pdf"
 import { decimales, fechaHora, moneda, soloFecha, soloHora } from "../../shared/lib/formato"
-import { notify } from "../../shared/ui"
+import { PantallaEsqueleto, notify } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
 
 const FILA_RESUMEN = { border: "none", borderBottom: `1px solid ${COLOR.RELLENO}`, py: 1.2 }
@@ -225,12 +224,7 @@ export default function ResumenViajePage() {
   }
 
   if (isLoading) {
-    return (
-      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "50vh" }}>
-        <CircularProgress />
-        <Typography ml={2}>Cargando resumen del viaje…</Typography>
-      </Box>
-    )
+    return <PantallaEsqueleto />
   }
 
   if (error || !resumen) {

@@ -232,6 +232,7 @@ const MargenPage = () => {
           size="small"
           startIcon={<InsertChartOutlinedIcon />}
           endIcon={graficasAbiertas ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+          aria-expanded={graficasAbiertas}
           onClick={() => setGraficasAbiertas((abiertas) => !abiertas)}
           sx={{ bgcolor: 'var(--surface)', borderColor: COLOR.BORDE_FUERTE, color: COLOR.TEXTO, fontWeight: 600, textTransform: 'none' }}
         >

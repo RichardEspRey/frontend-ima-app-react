@@ -5,7 +5,6 @@ import {
   AvatarGroup,
   Box,
   Chip,
-  CircularProgress,
   InputAdornment,
   List,
   ListItemButton,
@@ -21,6 +20,7 @@ import {
 } from "../../entities/kpi"
 import { MiniSerieKpi, PanelKpi } from "../../features/kpis"
 import {
+  LineasEsqueleto,
   COLOR, EstadoError, INPUT_SX, PAGE_SHELL_SX, PageHeader, SECTION_LABEL_SX, describirError, notify,
 } from "../../shared/ui"
 import { useAuthStore } from "../../entities/session"
@@ -179,9 +179,7 @@ export default function KpisPage() {
       )}
 
       {cargando ? (
-        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-          <CircularProgress size={28} />
-        </Box>
+        <LineasEsqueleto filas={8} />
       ) : (
         <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", lg: "360px minmax(0, 1fr)" }, alignItems: "start" }}>
           <Paper

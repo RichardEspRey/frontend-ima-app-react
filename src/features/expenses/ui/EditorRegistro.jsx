@@ -7,7 +7,6 @@ import {
   CardActionArea,
   CardMedia,
   Chip,
-  CircularProgress,
   Grid,
   IconButton,
   InputAdornment,
@@ -49,6 +48,7 @@ import { moneda } from "../../../shared/lib/formato"
 import { marcaDeError } from "../../../shared/lib/primerError"
 import { useRevision } from "../../../shared/lib/useRevision"
 import {
+  LineasEsqueleto,
   AvisoFaltan,
   BloqueEsqueleto,
   CARD_SX,
@@ -260,11 +260,7 @@ function ElegirArchivos({ titulo, icono, onArchivos, multiple = false, grande = 
  */
 function Tickets({ tickets = [], quitados, nuevos, onQuitar, onRestaurar, onReemplazar, onAgregar, onDescartarNuevo, cargando }) {
   if (cargando) {
-    return (
-      <Stack alignItems="center" sx={{ py: 4 }}>
-        <CircularProgress size={24} />
-      </Stack>
-    )
+    return <LineasEsqueleto filas={3} />
   }
 
   const reemplazos = new Set(nuevos.filter((n) => n.reemplazaA).map((n) => n.reemplazaA))

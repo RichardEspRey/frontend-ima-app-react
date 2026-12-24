@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   IconButton,
   Paper,
   Stack,
@@ -27,6 +26,7 @@ import { API_BASE } from "../../shared/config/env"
 import { botonDeActualizacion, ejecutarActualizacion, puedeActualizar, useActualizacion } from "../../shared/lib/actualizacion"
 import { TAMANOS, puedeCambiarZoom, useZoomApp } from "../../shared/lib/useZoomApp"
 import {
+  LineasEsqueleto,
   CARD_SX, CHIP_INFO_SX, CHIP_SX, COLOR, DARK_BTN_SX, GHOST_BTN_SX, CHIP_NEUTRO_SX, PAGE_SHELL_SX, SECTION_LABEL_SX, TINTE,
 } from "../../shared/ui"
 import { useAuthStore } from "../../entities/session"
@@ -142,7 +142,7 @@ const DatosCuenta = ({ user, rol }) => {
       subtitulo="El correo y la fecha de entrada se administran en el Gestor de accesos"
     >
       {isLoading ? (
-        <CircularProgress size={20} sx={{ alignSelf: "center", my: 2 }} />
+        <LineasEsqueleto filas={3} />
       ) : (
         <Box>
           <Renglon etiqueta="Nombre"><Valor>{datos.name || user?.name || "Sin nombre"}</Valor></Renglon>

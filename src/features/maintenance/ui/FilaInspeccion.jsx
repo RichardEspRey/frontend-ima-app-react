@@ -2,7 +2,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Collapse,
   IconButton,
   Stack,
@@ -19,7 +18,7 @@ import {
 } from "../../../shared/ui/iconos"
 import { Typography } from "../../../shared/ui/piezas"
 import { UNIDAD } from "../../../entities/maintenance-point"
-import { CELL_STRONG_SX, CHIP_INFO_SX, COLOR, DARK_BTN_SX } from "../../../shared/ui"
+import { LineasEsqueleto, CELL_STRONG_SX, CHIP_INFO_SX, COLOR, DARK_BTN_SX } from "../../../shared/ui"
 import { RubrosInspeccion } from "./RubrosInspeccion"
 
 const BOTON_SX = { textTransform: "none", fontWeight: 600, borderRadius: 2 }
@@ -134,7 +133,7 @@ export function FilaInspeccion({ fila, panel }) {
           <Collapse in={abierta} timeout="auto" unmountOnExit>
             <Box sx={{ py: 2.5, bgcolor: COLOR.LIENZO, px: 2, borderRadius: 2, my: 1.5 }}>
               {panel.cargandoPuntos ? (
-                <CircularProgress size={22} />
+                <LineasEsqueleto filas={3} />
               ) : (
                 <>
                   <RubrosInspeccion

@@ -16,7 +16,7 @@ import { TIPO_REGISTRO, obtenerRegistros } from "../../entities/expense";
 import { autorizarTicketPago, obtenerTicketPago } from "../../entities/finance";
 import { mensajeDeError } from "../../shared/api";
 import { useGuardadoUnico } from "../../shared/lib/candado";
-import { EstadoError, avisarFallo, notify } from "../../shared/ui";
+import { PantallaEsqueleto, EstadoError, avisarFallo, notify } from "../../shared/ui";
 
 /**
  * Ticket de pago de un viaje, con su desglose por etapa.
@@ -275,7 +275,7 @@ const TicketPagoPage = () => {
     doc.save(`Ticket_Pago_${info?.trip_number || trip_id}.pdf`);
   };
 
-  if (loading) return <Box p={5} textAlign="center"><Typography>Cargando información del ticket…</Typography></Box>;
+  if (loading) return <PantallaEsqueleto />;
   if (!info) {
     return (
       <EstadoError

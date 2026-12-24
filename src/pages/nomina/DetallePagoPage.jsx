@@ -6,7 +6,7 @@ import {
   PeopleAlt as PeopleAltIcon,
 } from "../../shared/ui/iconos"
 
-import { DataTable, PageHeader, StatCard } from "../../shared/ui"
+import { PantallaEsqueleto, DataTable, PageHeader, StatCard } from "../../shared/ui"
 import { CHIP_SX, CELL_STRONG_SX, GHOST_BTN_SX, SECTION_LABEL_SX } from "../../shared/ui/estilos"
 import {
   ESTADO_PERIODO,
@@ -45,13 +45,7 @@ export default function DetallePagoPage() {
   const { data: detalles = [], isLoading, isError, error } = useDetallePeriodo(periodo)
 
   if (cargandoPeriodos) {
-    return (
-      <Container maxWidth="xl" disableGutters>
-        <Typography color="text.secondary" fontStyle="italic">
-          Cargando la semana…
-        </Typography>
-      </Container>
-    )
+    return <PantallaEsqueleto />
   }
 
   if (errorPeriodos || !periodo) {

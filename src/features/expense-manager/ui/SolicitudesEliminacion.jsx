@@ -3,7 +3,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -36,6 +35,7 @@ import {
 } from "../../../entities/expense"
 import { fechaUtcALocal } from "../../../entities/notification"
 import {
+  FilasEsqueleto,
   CELL_MUTED_SX,
   CELL_STRONG_SX,
   CELL_SX,
@@ -212,13 +212,7 @@ export function SolicitudesEliminacion({ idUsuario }) {
 
   let filas
   if (isLoading) {
-    filas = (
-      <TableRow>
-        <TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6 }}>
-          <CircularProgress size={28} />
-        </TableCell>
-      </TableRow>
-    )
+    filas = <FilasEsqueleto columnas={COLUMNAS} />
   } else if (!lista?.length) {
     filas = (
       <TableRow>

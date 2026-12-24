@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Box,
+  Collapse,
   Paper,
   Typography,
   Grid,
@@ -18,11 +19,11 @@ import {
   DocumentScanner as DocumentScannerIcon,
   Receipt as ReceiptIcon,
 } from '../../../shared/ui/iconos';
-import { ListaDocumentos, documentosParaEditar, useOrigenes, EtapaVacia as EmptyStage } from '../../../entities/trip';
+import { ListaDocumentos, RutaDeEtapa, documentosParaEditar, useOrigenes, EtapaVacia as EmptyStage } from '../../../entities/trip';
 import { usePermisos, PERMISOS } from '../../../shared/auth';
 import { urlSegura } from '../../../shared/security';
 import { COLOR } from '../../../shared/ui/tokens';
-import { SelectorBusqueda, CampoFecha, CampoNumero } from '../../../shared/ui';
+import { BotonPlegar, usePlegable, SelectorBusqueda, CampoFecha, CampoNumero } from '../../../shared/ui';
 import { LADO_ESCANEO, ModalLeerDocumento, cambiosDeEtapa } from '../escaneo';
 
 /**
@@ -89,6 +90,7 @@ const StageCard = ({
     const { can } = usePermisos();
     const canManageInvoice = can(PERMISOS.VIAJES_INVOICES);
     const [ladoEscaneo, setLadoEscaneo] = useState(null);
+    const { abierta, alternar, abrir } = usePlegable(errores);
 
     const aplicarEscaneo = (valores) => {
         const { bodegaNueva, campoBodega, cambios } = cambiosDeEtapa(valores, ladoEscaneo);
@@ -108,13 +110,15 @@ const StageCard = ({
     return (
         <Paper elevation={0} sx={{ mb: 3, overflow: 'hidden', border: `1px solid ${COLOR.BORDE}` }}>
             <Box sx={{ p: 2, bgcolor: COLOR.LIENZO, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--line)' }}>
-                <Stack direction="row" alignItems="center" spacing={1}>
+                <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+                    <BotonPlegar abierta={abierta} onClick={alternar} que={`la etapa ${index + 1}`} />
                     <Chip label={index + 1} size="small" style={{ backgroundColor: headerInfo.color, color: COLOR.SOBRE_COLOR, fontWeight: 650 }} />
                     <Typography variant="subtitle1" fontWeight={600}>
                         {headerInfo.label}
                     </Typography>
+                    {!abierta && <RutaDeEtapa etapa={etapa} />}
                 </Stack>
-                <Box>
+                <Box sx={{ flexShrink: 0 }}>
                     {etapa.stageType !== 'emptyMileage' && canManageInvoice && (
                         <Button
                             startIcon={<ReceiptIcon />}
@@ -132,7 +136,7 @@ const StageCard = ({
                         <Button
                             startIcon={<AddCircleOutlineIcon />}
                             size="small"
-                            onClick={() => agregarParadaEnRuta(index)}
+                            onClick={() => { abrir(); agregarParadaEnRuta(index); }}
                             disabled={isFormDisabled}
                             sx={{ mr: 1 }}
                         >
@@ -145,6 +149,7 @@ const StageCard = ({
                 </Box>
             </Box>
 
+            <Collapse in={abierta}>
             <Box sx={{ p: 3 }}>
                 {etapa.stageType === 'emptyMileage' ? (
                     <EtapaVaciaEditable etapa={etapa} index={index} updateStage={handleStageChange} errores={errores} />
@@ -318,6 +323,7 @@ const StageCard = ({
                     </>
                 )}
             </Box>
+            </Collapse>
 
             {etapa.stageType !== 'emptyMileage' && (
                 <ModalLeerDocumento
