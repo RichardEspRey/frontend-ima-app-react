@@ -37,6 +37,7 @@ import {
 } from '../estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { archivosDelEvento, GRUPOS_ARCHIVO } from '../../../shared/security';
+import { fechaCorta, problemaDeFechas } from '../../../shared/lib/fechas';
 import { Selector, SelectorBusqueda, CampoFecha, aTextoFecha, confirmarFechaFutura, notify } from '../../../shared/ui';
 import {
     TIPO_GASTO_MANTENIMIENTO, capturarGasto, faltaSubcategoria, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
@@ -253,9 +254,11 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
             return notify.aviso('Selecciona el país y agrega al menos un concepto', 'Campos obligatorios');
         }
 
-        if (!aTextoFecha(expenseDate) || !aTextoFecha(ticketDate)) {
-            return notify.aviso('Selecciona la fecha del ticket y la fecha contable.', 'Falta la fecha');
-        }
+        const problema = problemaDeFechas([
+            { etiqueta: 'fecha del ticket', fecha: ticketDate },
+            { etiqueta: 'fecha contable', fecha: expenseDate },
+        ]);
+        if (problema) return notify.aviso(problema.texto, problema.titulo);
 
         if (expenseDetails.some(faltaSubcategoria)) {
             return notify.aviso('Los conceptos de Mantenimiento requieren una subcategoría.', 'Falta la subcategoría');
@@ -593,7 +596,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                                 </Stack>
                                 <Stack direction="row" justifyContent="space-between">
                                     <Typography variant="body2" color={COLOR.APAGADO}>Fecha de ticket</Typography>
-                                    <Typography variant="body2" color={COLOR.TEXTO} fontWeight={600}>{ticketDate.toLocaleDateString()}</Typography>
+                                    <Typography variant="body2" color={COLOR.TEXTO} fontWeight={600}>{fechaCorta(aTextoFecha(ticketDate))}</Typography>
                                 </Stack>
                             </Stack>
 

@@ -65,3 +65,42 @@ export function momentoDeCopia(marca, ahora = new Date()) {
   if (fecha.toDateString() === ahora.toDateString()) return `hoy a las ${hora}`
   return `el ${fecha.toLocaleDateString("es-MX", { day: "numeric", month: "long" })} a las ${hora}`
 }
+
+/**
+ * El primer año que se acepta en una captura.
+ *
+ * @type {number}
+ */
+export const ANIO_MINIMO = 2020
+
+const textoDeFecha = (valor) => {
+  if (!(valor instanceof Date)) return String(valor ?? "").slice(0, 10)
+  if (Number.isNaN(valor.getTime())) return ""
+  const dos = (n) => String(n).padStart(2, "0")
+  return `${String(valor.getFullYear()).padStart(4, "0")}-${dos(valor.getMonth() + 1)}-${dos(valor.getDate())}`
+}
+
+/**
+ * Dice qué está mal en las fechas capturadas, antes de guardarlas.
+ *
+ * MySQL acepta una fecha vacía como `0000-00-00` y un año de dos cifras como el año 26:
+ * el gasto se guarda, pero desaparece de los filtros y de los reportes por periodo.
+ *
+ * @param {Array.<{etiqueta: string, fecha: *}>} fechas Lo capturado; la etiqueta va sin artículo.
+ * @param {Date} [hoy] Con qué día comparar; por omisión, hoy.
+ * @returns {({titulo: string, texto: string}|null)} El aviso de la primera que esté mal, o `null`.
+ */
+export function problemaDeFechas(fechas, hoy = new Date()) {
+  const correcta = ({ fecha }) => {
+    const leida = leerFecha(textoDeFecha(fecha))
+    return leida && leida.getFullYear() >= ANIO_MINIMO && leida.getFullYear() <= hoy.getFullYear() + 1
+  }
+  const mala = fechas.find((capturada) => !correcta(capturada))
+  if (!mala) return null
+  const texto = textoDeFecha(mala.fecha)
+  if (!texto || texto.startsWith("0000")) return { titulo: "Falta la fecha", texto: `Selecciona la ${mala.etiqueta}.` }
+  return {
+    titulo: "Revisa la fecha",
+    texto: `La ${mala.etiqueta} quedó como ${fechaCorta(texto)}. Escribe el año completo, por ejemplo ${hoy.getFullYear()}.`,
+  }
+}

@@ -90,3 +90,11 @@ describe("CampoFecha · el contrato con react-datepicker", () => {
     expect(screen.getByLabelText("Fecha")).toBeDisabled()
   })
 })
+
+describe("años a medio teclear", () => {
+  it("conserva 0002, 0020 y 0202 sin saltar a 1900", () => {
+    for (const texto of ["0002-12-05", "0020-12-05", "0202-12-05", "2024-02-29"]) {
+      expect(aTextoFecha(aFecha(texto))).toBe(texto)
+    }
+  })
+})

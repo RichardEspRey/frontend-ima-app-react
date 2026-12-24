@@ -9,6 +9,7 @@ import {
   useCatalogoGastos,
   useCrearGasto,
 } from "../../../entities/expense"
+import { problemaDeFechas } from "../../../shared/lib/fechas"
 import { moneda } from "../../../shared/lib/formato"
 import { useSesion } from "../../../shared/auth"
 import { aTextoFecha, notify } from "../../../shared/ui"
@@ -62,11 +63,17 @@ export function useGastoDtops({ archivo, viaje, onListo }) {
 
   const faltaClasificacion = !cargandoCatalogos && !clasificacion
   const puedeGuardar = Boolean(
-    montoValido && fechaTexto && viaje && clasificacion && !alta.isPending,
+    montoValido && viaje && clasificacion && !alta.isPending,
   )
 
   const guardar = async () => {
     if (!puedeGuardar) return
+
+    const problema = problemaDeFechas([{ etiqueta: "fecha de pago", fecha }])
+    if (problema) {
+      notify.aviso(problema.texto, problema.titulo)
+      return
+    }
 
     try {
       await alta.mutateAsync(

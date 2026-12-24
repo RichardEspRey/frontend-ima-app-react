@@ -8,6 +8,7 @@ import {
 } from "../../../entities/expense"
 import { useSesion } from "../../../shared/auth"
 import { hoyLocal } from "../../../shared/lib/formato"
+import { problemaDeFechas } from "../../../shared/lib/fechas"
 import { notify } from "../../../shared/ui"
 import {
   cuerpoDelGasto,
@@ -61,6 +62,20 @@ export function useConstructorOrden(apertura, onCreada) {
     })
 
   const guardar = async () => {
+    const problema = problemaDeFechas([
+      { etiqueta: "fecha de la orden", fecha },
+      ...servicios.flatMap((servicio) =>
+        servicio.gastos.flatMap((gasto) => [
+          { etiqueta: "fecha del ticket", fecha: gasto.fecha_ticket },
+          { etiqueta: "fecha contable", fecha: gasto.fecha_gasto },
+        ]),
+      ),
+    ])
+    if (problema) {
+      notify.aviso(problema.texto, problema.titulo)
+      return
+    }
+
     setGuardando(true)
 
     try {

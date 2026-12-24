@@ -17,7 +17,7 @@ export function aTextoFecha(valor) {
   if (typeof valor === "string") return valor.slice(0, 10)
   if (!(valor instanceof Date) || Number.isNaN(valor.getTime())) return ""
 
-  const anio = valor.getFullYear()
+  const anio = String(valor.getFullYear()).padStart(4, "0")
   const mes = String(valor.getMonth() + 1).padStart(2, "0")
   const dia = String(valor.getDate()).padStart(2, "0")
   return `${anio}-${mes}-${dia}`
@@ -30,6 +30,9 @@ export function aTextoFecha(valor) {
  * segunda forma interpreta `"2026-09-02"` como medianoche **UTC**, que en
  * México es el día anterior por la tarde. Es el mismo error de UTC, al revés.
  *
+ * El año se pone con `setFullYear`: `new Date(20, …)` es 1920, y al teclear «2026» el
+ * campo pasa por 0002, 0020 y 0202, así que saltaba de siglo a media captura.
+ *
  * @param {string} texto Un `AAAA-MM-DD`.
  * @returns {(Date|null)} La fecha local, o `null` si el texto está vacío o mal.
  */
@@ -37,7 +40,9 @@ export function aFecha(texto) {
   if (!texto) return null
   const [anio, mes, dia] = texto.split("-").map(Number)
   if (!anio || !mes || !dia) return null
-  return new Date(anio, mes - 1, dia)
+  const fecha = new Date(2000, mes - 1, dia)
+  fecha.setFullYear(anio, mes - 1, dia)
+  return fecha
 }
 
 /**

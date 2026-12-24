@@ -35,6 +35,7 @@ import {
 } from '../../features/expense-manager/estilos';
 import { archivoDelEvento, archivosDelEvento, GRUPOS_ARCHIVO } from '../../shared/security';
 import { COLOR, TINTE } from '../../shared/ui/tokens';
+import { fechaCorta, problemaDeFechas } from '../../shared/lib/fechas';
 import { PantallaEsqueleto, SelectorBusqueda, CampoFecha, aTextoFecha, confirmarFechaFutura, notify } from '../../shared/ui';
 import { mensajeDeError } from '../../shared/api'
 import {
@@ -205,7 +206,8 @@ const ExpenseEdit = () => {
   }, 0), [expenseDetails]);
 
   const handleSubmit = async () => {
-      if (!fechaISO) return notify.aviso('Selecciona la fecha del gasto.', 'Falta la fecha');
+      const problema = problemaDeFechas([{ etiqueta: 'fecha del gasto', fecha: expenseDate }]);
+      if (problema) return notify.aviso(problema.texto, problema.titulo);
       if (faltaTasa) {
         return notify.aviso(
           'Los gastos en pesos requieren un tipo de cambio mayor a cero para calcular el total en USD.',
@@ -596,7 +598,7 @@ const ExpenseEdit = () => {
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
                   <Typography variant="body2" color={COLOR.APAGADO}>Fecha del gasto</Typography>
-                  <Typography variant="body2" fontWeight={600} color={COLOR.TINTA}>{expenseDate.toLocaleDateString()}</Typography>
+                  <Typography variant="body2" fontWeight={600} color={COLOR.TINTA}>{fechaCorta(aTextoFecha(expenseDate))}</Typography>
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
                   <Typography variant="body2" color={COLOR.APAGADO}>Monto original</Typography>
