@@ -42,16 +42,18 @@ export function buscarViajes(texto) {
  * @param {object} datos Datos del guardado.
  * @param {object} datos.reparacion Los campos del formulario; lo vacío viaja en blanco.
  * @param {Array.<File>} datos.archivos Los documentos nuevos.
+ * @param {string} [datos.claveEnvio] Identifica el alta, para que un reintento no la duplique.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza la operación.
  */
-export function guardarReparacion({ reparacion, archivos }) {
+export function guardarReparacion({ reparacion, archivos, claveEnvio }) {
   const campos = Object.entries(reparacion).filter(([campo]) => campo !== "documentos")
   return postExito(
     ENDPOINTS.reparacionesRuta,
     "save",
     {
       ...Object.fromEntries(campos.map(([campo, valor]) => [campo, valor ?? ""])),
+      clave_envio: claveEnvio,
       ...Object.fromEntries(archivos.map((archivo, i) => [`invoices[${i}]`, archivo])),
     },
     { timeoutMs: TIMEOUT_ENVIO_MS },

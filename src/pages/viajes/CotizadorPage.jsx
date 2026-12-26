@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
+import { nuevaClaveEnvio } from "../../shared/lib/claveEnvio"
 import {
   Box,
   Button,
@@ -106,6 +107,7 @@ export default function CotizadorPage() {
 
   const historial = useCotizaciones()
   const guardar = useGuardarCotizacion()
+  const claveEnvio = useRef("")
   const eliminar = useEliminarCotizacion()
 
   const cambiarCifra = (campo, valor) =>
@@ -200,13 +202,13 @@ export default function CotizadorPage() {
         millas: cifras.millas,
         tarifa: cifras.tarifa,
         rate: cifras.rate,
+        claveEnvio: claveEnvio.current,
       })
+      setModalGuardar(false)
+      setNombre("")
       notify.exito("Cotización guardada.")
     } catch (fallo) {
       notify.error(fallo)
-    } finally {
-      setModalGuardar(false)
-      setNombre("")
     }
   }
 
@@ -281,7 +283,10 @@ export default function CotizadorPage() {
           <Button
             variant="contained"
             startIcon={<SaveIcon />}
-            onClick={() => setModalGuardar(true)}
+            onClick={() => {
+              claveEnvio.current = nuevaClaveEnvio()
+              setModalGuardar(true)
+            }}
             disableElevation
             sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
           >

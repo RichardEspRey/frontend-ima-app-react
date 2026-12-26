@@ -15,7 +15,7 @@ Pruebas: `inspeccion.test.js`.
 | Endpoint | op | Función |
 |---|---|---|
 | `inspecciones.php` | `getAll` | `obtenerInspecciones()` |
-| `inspecciones.php` | `save` | `guardarInspeccion()` |
+| `inspecciones.php` | `save` (con `clave_envio` opcional) | `guardarInspeccion()` |
 | `inspecciones.php` | `get_descriptions` | `obtenerDescripciones()` |
 | `inspecciones.php` | `delete_doc` | `eliminarDocumento()` |
 | `formularios.php` | `All_CL_Final` | `obtenerInspeccionesFinales()` |

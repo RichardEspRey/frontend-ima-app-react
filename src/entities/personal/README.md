@@ -13,7 +13,7 @@ tipo de nómina (MX o USA). No incluye conductores, que son `entities/driver`.
 | Endpoint | op | Función |
 |---|---|---|
 | `personal_admin.php` | `getAll` | `obtenerPersonal()` / `usePersonal()` |
-| `personal_admin.php` | `add` | `guardarEmpleado()` sin `id` |
+| `personal_admin.php` | `add` (con `clave_envio` opcional) | `guardarEmpleado()` sin `id` |
 | `personal_admin.php` | `update` | `guardarEmpleado()` con `id` |
 | `personal_admin.php` | `delete` | `eliminarEmpleado()` |
 

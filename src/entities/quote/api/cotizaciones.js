@@ -30,11 +30,15 @@ export async function obtenerCotizaciones(opciones = {}) {
  *
  * @endpoint POST Cotizaciones.php · op=guardar
  * @param {object} cotizacion El estado de la pantalla, con su nombre.
+ * @param {string} [cotizacion.claveEnvio] Identifica el alta, para que un reintento no la duplique.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza el guardado.
  */
 export function guardarCotizacion(cotizacion) {
-  return post(ENDPOINTS.cotizaciones, "guardar", cotizacionParaGuardar(cotizacion))
+  return post(ENDPOINTS.cotizaciones, "guardar", {
+    ...cotizacionParaGuardar(cotizacion),
+    clave_envio: cotizacion.claveEnvio,
+  })
 }
 
 /**

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -39,6 +39,7 @@ import { avisarFallo } from '../../../shared/ui'
 import { mensajeDeError } from '../../../shared/api'
 import { useGuardadoUnico } from '../../../shared/lib/candado';
 import { buscarViajes, eliminarDocumento, guardarReparacion, obtenerCamiones } from '../../../entities/roadside-repair';
+import { nuevaClaveEnvio } from '../../../shared/lib/claveEnvio';
 
 /**
  * Alta y edición de una reparación en ruta.
@@ -64,6 +65,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
     });
     
     const [files, setFiles] = useState([]);
+    const claveEnvio = useRef(nuevaClaveEnvio());
     const [deletingDocId, setDeletingDocId] = useState(null);
 
     const [tripOptions, setTripOptions] = useState([]);
@@ -93,6 +95,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 });
                 setTripOptions(initialTrip ? [{ trip_id: initialTrip.trip_id, formatted_trip: initialTrip.formatted_trip }] : []);
             }
+            claveEnvio.current = nuevaClaveEnvio();
             setFiles([]);
             setDeletingDocId(null);
         }
@@ -170,7 +173,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
         }
 
         try {
-            await guardarReparacion({ reparacion: formData, archivos: files });
+            await guardarReparacion({ reparacion: formData, archivos: files, claveEnvio: editData ? undefined : claveEnvio.current });
             notify.exito('Reparación registrada');
             onSuccess();
         } catch (error) {

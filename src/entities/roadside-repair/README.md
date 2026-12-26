@@ -14,7 +14,7 @@ Pruebas: `reparacion.test.js`.
 | Endpoint | op | Función |
 |---|---|---|
 | `roadside_repairs.php` | `getAll` | `obtenerReparaciones()` |
-| `roadside_repairs.php` | `save` | `guardarReparacion()` |
+| `roadside_repairs.php` | `save` (con `clave_envio` opcional) | `guardarReparacion()` |
 | `roadside_repairs.php` | `delete_doc` | `eliminarDocumento()` |
 | `roadside_repairs.php` | `get_trucks` | `obtenerCamiones()` |
 | `roadside_repairs.php` | `get_trips` | `buscarViajes()` |

@@ -15,7 +15,7 @@ Pruebas: `afinacion.test.js`.
 |---|---|---|
 | `afinaciones.php` | `get_maintenance_status` | `obtenerAfinaciones()` |
 | `afinaciones.php` | `get_history` | `obtenerHistorial()` |
-| `afinaciones.php` | `reset_counter` | `registrarAfinacion()` |
+| `afinaciones.php` | `reset_counter` (con `clave_envio` opcional) | `registrarAfinacion()` |
 | `afinaciones.php` | `update_limit` | `actualizarLimite()` |
 | `afinaciones.php` | `correct_odometer` | `corregirOdometro()` |
 | `afinaciones.php` | `update_manual_mileage` | `corregirMillas()` |

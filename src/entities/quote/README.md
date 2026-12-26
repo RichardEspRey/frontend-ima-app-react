@@ -14,7 +14,7 @@ Pruebas: `cotizacion.test.js`.
 | Endpoint | op | Función |
 |---|---|---|
 | `Cotizaciones.php` | `obtener_todas` | `obtenerCotizaciones()` |
-| `Cotizaciones.php` | `guardar` | `guardarCotizacion()` |
+| `Cotizaciones.php` | `guardar` (con `clave_envio` opcional) | `guardarCotizacion()` |
 | `Cotizaciones.php` | `eliminar` | `eliminarCotizacion()` |
 
 ## Reglas de negocio

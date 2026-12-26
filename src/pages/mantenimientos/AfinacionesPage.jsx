@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Box, Button } from "../../shared/ui/piezas";
 import { History as HistoryIcon } from "../../shared/ui/iconos";
 import { useNavigate } from "react-router-dom"; 
@@ -10,6 +10,7 @@ import {
 } from "../../features/afinaciones/ui/AfinacionesModals";
 import { AvisoCarga, GHOST_BTN_SX, PAGE_SHELL_SX, PageHeader, PantallaEsqueleto, notify } from "../../shared/ui";
 import { mensajeDeError } from '../../shared/api'
+import { nuevaClaveEnvio } from '../../shared/lib/claveEnvio';
 import {
   actualizarLimite, corregirMillas, corregirOdometro, obtenerAfinaciones, registrarAfinacion,
 } from '../../entities/tuning'
@@ -33,7 +34,11 @@ export default function AfinacionesPage() {
   const [modalConfig, setModalConfig] = useState({ type: null, truck: null });
 
   const closeModal = () => !saving && setModalConfig({ type: null, truck: null });
-  const openModal = (type, truck) => setModalConfig({ type, truck });
+  const claveEnvio = useRef('');
+  const openModal = (type, truck) => {
+    claveEnvio.current = nuevaClaveEnvio();
+    setModalConfig({ type, truck });
+  };
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -61,7 +66,7 @@ export default function AfinacionesPage() {
 
   const onConfirmReset = (oilPercentage) => {
       if (!oilPercentage || isNaN(oilPercentage) || oilPercentage < 0 || oilPercentage > 100) return notify.aviso('Ingresa un porcentaje de 0 a 100');
-      guardar(() => registrarAfinacion({ truckId: modalConfig.truck.truck_id, millasAcumuladas: modalConfig.truck.millas_acumuladas, porcentajeAceite: oilPercentage }), 'El contador se ha reiniciado.');
+      guardar(() => registrarAfinacion({ truckId: modalConfig.truck.truck_id, millasAcumuladas: modalConfig.truck.millas_acumuladas, porcentajeAceite: oilPercentage, claveEnvio: claveEnvio.current }), 'El contador se ha reiniciado.');
   };
 
   const onConfirmManual = (manualMiles) => {

@@ -30,14 +30,16 @@ export function obtenerHistorial() {
  * @param {string} datos.truckId El camión.
  * @param {number} datos.millasAcumuladas Millas al momento de la afinación.
  * @param {number} datos.porcentajeAceite Porcentaje de vida del aceite.
+ * @param {string} [datos.claveEnvio] Identifica el alta, para que un reintento no la duplique.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza la operación.
  */
-export function registrarAfinacion({ truckId, millasAcumuladas, porcentajeAceite }) {
+export function registrarAfinacion({ truckId, millasAcumuladas, porcentajeAceite, claveEnvio }) {
   return postExito(ENDPOINTS.afinaciones, "reset_counter", {
     truck_id: truckId,
     millas_acumuladas: millasAcumuladas ?? "",
     porcentaje_aceite: porcentajeAceite,
+    clave_envio: claveEnvio,
   })
 }
 

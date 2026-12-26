@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { crearViaje } from "../entities/trip"
 import { crearOrden, crearPendiente } from "../entities/maintenance-point"
 import { guardarProgramacion } from "../entities/schedule"
+import { guardarEmpleado } from "../entities/personal"
+import { guardarCotizacion } from "../entities/quote"
 import { actualizarGasto, capturarGasto } from "../entities/expense"
 import { avisarAConductor, autorizarTicketPago, guardarTarifasConductor, registrarCobrosEtapas } from "../entities/finance"
 import * as inspeccion from "../entities/inspection"
@@ -217,6 +219,11 @@ describe("altas con clave de envío", () => {
     "orden de mantenimiento": (claveEnvio) => crearOrden({ unidadTipo: "camion", unidadId: 3, servicios: [], claveEnvio }),
     "reparación pendiente": (claveEnvio) => crearPendiente({ unidadTipo: "camion", unidadId: 3, descripcion: "Freno", claveEnvio }),
     "orden de servicio": (claveEnvio) => crearOrdenServicio({ camionId: 1, fecha: "2026-12-26", servicios: [], claveEnvio }),
+    "reparación en ruta": (claveEnvio) => reparacion.guardarReparacion({ reparacion: { truck_id: 1 }, archivos: [], claveEnvio }),
+    inspección: (claveEnvio) => inspeccion.guardarInspeccion({ inspeccion: { truck_id: 1 }, reportes: [], archivos: [], claveEnvio }),
+    afinación: (claveEnvio) => registrarAfinacion({ truckId: 1, porcentajeAceite: 40, claveEnvio }),
+    empleado: (claveEnvio) => guardarEmpleado({ nombre: "Ana", claveEnvio }),
+    cotización: (claveEnvio) => guardarCotizacion({ nombre: "Laredo", claveEnvio }),
     programación: (claveEnvio) => guardarProgramacion({ formulario: { destino: "Laredo", salida: "2026-12-27T10:00" }, claveEnvio }),
   }
 
@@ -225,6 +232,11 @@ describe("altas con clave de envío", () => {
     expect(enviado().campos.clave_envio).toBe("clave-123")
     await alta()
     expect(enviado().campos).not.toHaveProperty("clave_envio")
+  })
+
+  it("editar un empleado no lleva clave", async () => {
+    await guardarEmpleado({ id: "4", nombre: "Ana", claveEnvio: "clave-123" })
+    expect(enviado().campos).toEqual({ op: "update", id: "4", nombre: "Ana" })
   })
 
   it("editar una programación no lleva clave", async () => {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Container,
   Button,
@@ -32,6 +32,7 @@ import {
 } from '../../entities/personal';
 import { COLOR } from '../../shared/ui/tokens';
 import { mensajeDeError } from '../../shared/api'
+import { nuevaClaveEnvio } from '../../shared/lib/claveEnvio';
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` };
 
@@ -54,13 +55,14 @@ export default function PersonalAdmin() {
     const eliminar = useEliminarEmpleado();
     const [open, setOpen] = useState(false);
     const [form, setForm] = useState(FORMULARIO_VACIO);
+    const claveEnvio = useRef('');
 
     const handleSubmit = async () => {
         const validacion = validarFormularioEmpleado(form);
         if (!validacion.valido) return notify.aviso(validacion.mensaje);
 
         try {
-            await guardar.mutateAsync(validacion.datos);
+            await guardar.mutateAsync({ ...validacion.datos, claveEnvio: claveEnvio.current });
             setOpen(false);
             notify.exito('Cambios guardados');
         } catch (e) {
@@ -83,6 +85,7 @@ export default function PersonalAdmin() {
     };
 
     const openModal = (data = null) => {
+        claveEnvio.current = nuevaClaveEnvio();
         setForm(data ?? FORMULARIO_VACIO);
         setOpen(true);
     };

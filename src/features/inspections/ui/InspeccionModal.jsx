@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -43,6 +43,7 @@ import { mensajeDeError } from '../../../shared/api'
 import {
     buscarViajes, eliminarDocumento, guardarInspeccion, obtenerCamiones, obtenerDescripciones,
 } from '../../../entities/inspection';
+import { nuevaClaveEnvio } from '../../../shared/lib/claveEnvio';
 
 const initialForm = {
     id_inspeccion: '',
@@ -75,6 +76,7 @@ const initialForm = {
 const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDocumentsChanged }) => {
     const [formData, setFormData] = useState(initialForm);
     const [files, setFiles] = useState([]);
+    const claveEnvio = useRef(nuevaClaveEnvio());
     const [deletingDocId, setDeletingDocId] = useState(null);
     const [trucks, setTrucks] = useState([]);
     const [descriptions, setDescriptions] = useState([]);
@@ -124,6 +126,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 setReportesList([]);
                 setCurrentReport({ tipo_violacion: '', descripcion: '', comentarios: '' });
             }
+            claveEnvio.current = nuevaClaveEnvio();
             setFiles([]);
             setDeletingDocId(null);
             setTripsOptions(initialTrip ? [initialTrip] : []);
@@ -259,7 +262,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
         setSaving(true);
 
         try {
-            await guardarInspeccion({ inspeccion: formData, reportes: finalReportesList, archivos: files });
+            await guardarInspeccion({ inspeccion: formData, reportes: finalReportesList, archivos: files, claveEnvio: editData ? undefined : claveEnvio.current });
             notify.discreto('Cambios guardados', 'success');
             onSuccess();
         } catch (error) {

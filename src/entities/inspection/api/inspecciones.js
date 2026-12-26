@@ -55,10 +55,11 @@ export async function obtenerDescripciones() {
  * @param {object} datos.inspeccion Los campos del formulario; lo vacío viaja en blanco.
  * @param {Array} datos.reportes Las violaciones reportadas.
  * @param {Array.<File>} datos.archivos Los documentos nuevos.
+ * @param {string} [datos.claveEnvio] Identifica el alta, para que un reintento no la duplique.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza la operación.
  */
-export function guardarInspeccion({ inspeccion, reportes, archivos }) {
+export function guardarInspeccion({ inspeccion, reportes, archivos, claveEnvio }) {
   const campos = Object.entries(inspeccion).filter(([campo]) => !["trip_number_search", "documentos"].includes(campo))
   return postExito(
     ENDPOINTS.inspecciones,
@@ -66,6 +67,7 @@ export function guardarInspeccion({ inspeccion, reportes, archivos }) {
     {
       ...Object.fromEntries(campos.map(([campo, valor]) => [campo, valor ?? ""])),
       reportes,
+      clave_envio: claveEnvio,
       ...Object.fromEntries(archivos.map((archivo, i) => [`invoices[${i}]`, archivo])),
     },
     { timeoutMs: TIMEOUT_ENVIO_MS },

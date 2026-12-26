@@ -37,14 +37,15 @@ export async function obtenerPersonal(opciones = {}) {
  *
  * @endpoint POST personal_admin.php · op=add | op=update
  * @param {object} empleado Datos ya validados del formulario.
+ * @param {string} [empleado.claveEnvio] Identifica el alta, para que un reintento no la duplique.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza la operación.
  */
 export function guardarEmpleado(empleado) {
-  const { id, ...campos } = empleado
+  const { id, claveEnvio, ...campos } = empleado
   return id
     ? post(ENDPOINTS.personalAdmin, "update", { id, ...campos })
-    : post(ENDPOINTS.personalAdmin, "add", campos)
+    : post(ENDPOINTS.personalAdmin, "add", { ...campos, clave_envio: claveEnvio })
 }
 
 /**
