@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
@@ -29,6 +29,7 @@ import dayjs from 'dayjs';
 
 import { useAuthStore } from '../../store/useAuthStore';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { REGLAS_DIESEL, erroresDeRegistro } from '../../utils/erroresDeRegistro';
 import { useRevision } from '../../hooks/useRevision';
 import { CampoNumero } from '@/components/ui/campoNumero';
@@ -66,6 +67,7 @@ const DieselDetalle = () => {
 
   const [openAddModal, setOpenAddModal] = useState(false);
   const [manualFiles, setManualFiles] = useState([]);
+  const claveEnvio = useRef(nuevaClaveEnvio());
   
   // 🚨 Estado para guardar todo lo del formulario manual (incluyendo periodo y fecha)
   const [manualForm, setManualForm] = useState({
@@ -161,6 +163,7 @@ const DieselDetalle = () => {
 
   const handleCloseModal = () => {
       setOpenAddModal(false);
+      claveEnvio.current = nuevaClaveEnvio();
       reiniciar();
       setManualFiles([]); 
       // Reiniciamos con la fecha y hora de este momento
@@ -175,6 +178,7 @@ const DieselDetalle = () => {
       try {
           const fd = new FormData();
           fd.append('op', 'add_manual_diesel');
+          fd.append('clave_envio', claveEnvio.current);
           fd.append('trip_id', tripId);
           fd.append('odometro', manualForm.odometro);
           fd.append('galones', manualForm.galones);
@@ -194,7 +198,7 @@ const DieselDetalle = () => {
 
           if (result.status === 'success') {
               handleCloseModal();
-              Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Registro manual añadido', showConfirmButton: false, timer: 2000 });
+              Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: result.ya_existia ? 'La carga ya estaba guardada; no se duplicó' : 'Registro manual añadido', showConfirmButton: false, timer: 2000 });
               fetchDiesel();
           } else {
               throw new Error(result.message);

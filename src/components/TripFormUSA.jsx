@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Box, Typography, Stack, Button, Paper, CircularProgress } from '@/components/ui/piezas';
 import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from './ui/iconos';
 import Swal from '@/components/ui/dialogo';
@@ -20,6 +20,7 @@ import useFetchCompanies from '../hooks/useFetchCompanies';
 import useFetchWarehouses from '../hooks/useFetchWarehouses';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { erroresDeViaje } from '../utils/erroresDeViaje';
 import { useRevision } from '../hooks/useRevision';
 import { AvisoFaltan } from './ui/campoValidado';
@@ -51,6 +52,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
     const etapas = etapasProp ?? etapasLocal;
     const setEtapas = setEtapasProp ?? setEtapasLocal;
     const [loadingSave, setLoadingSave] = useState(false);
+    const claveEnvio = useRef(nuevaClaveEnvio());
     const enviando = loadingSave || guardando;
     const [tripMode, setTripMode] = useState(() => formDataProp?.driver_id_second ? 'team' : 'individual');
     
@@ -208,6 +210,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
 
         const fd = new FormData();
         fd.append('op', 'Alta');
+        fd.append('clave_envio', claveEnvio.current);
         fd.append('team_id', teamId || '');
         fd.append('trip_number', formData.trip_number);
         fd.append('driver_id', formData.driver_id || null);
@@ -242,7 +245,11 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
         try {
             const res = await fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: fd, ...seguirSubida(fd, avisarSubida) });
             const result = await res.json();
-            if (res.ok && result.status === 'success') { Swal.fire('Viaje guardado', '', 'success'); onSuccess?.(); } 
+            if (res.ok && result.status === 'success') {
+                claveEnvio.current = nuevaClaveEnvio();
+                Swal.fire(result.ya_existia ? 'El viaje ya estaba guardado; no se duplicó' : 'Viaje guardado', '', 'success');
+                onSuccess?.();
+            } 
             else throw new Error(result.message);
         } catch (err) { Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error'); } finally { setLoadingSave(false); }
     };
