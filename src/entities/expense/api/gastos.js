@@ -170,10 +170,11 @@ export function useCrearGasto() {
  * @param {Array.<File>} datos.facturas Las facturas en PDF.
  * @param {(File|null)} datos.ticket La foto del ticket.
  * @param {boolean} [datos.omitirInventario] Si ningún renglón alimenta el inventario.
+ * @param {string} [datos.claveEnvio] La clave del formulario, para que un reintento no lo duplique.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza el alta.
  */
-export function capturarGasto({ generales, renglones, facturas, ticket, omitirInventario }) {
+export function capturarGasto({ generales, renglones, facturas, ticket, omitirInventario, claveEnvio }) {
   return postExito(
     ENDPOINTS.gastos,
     "Alta",
@@ -183,6 +184,7 @@ export function capturarGasto({ generales, renglones, facturas, ticket, omitirIn
       ...Object.fromEntries(facturas.map((archivo, i) => [`factura_pdf_file[${i}]`, archivo])),
       ticket_jpg_file: ticket,
       omitir_inventario: omitirInventario ? true : undefined,
+      clave_envio: claveEnvio,
     },
     { timeoutMs: TIMEOUT_ENVIO_MS },
   )

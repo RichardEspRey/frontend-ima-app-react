@@ -39,6 +39,7 @@ import {
 import { COLOR } from '../../../shared/ui/tokens';
 import { archivosDelEvento, GRUPOS_ARCHIVO } from '../../../shared/security';
 import { fechaCorta } from '../../../shared/lib/fechas';
+import { nuevaClaveEnvio } from '../../../shared/lib/claveEnvio';
 import { valorNumerico } from '../../../shared/lib/numeros';
 import { irAlPrimerError } from '../../../shared/lib/primerError';
 import { Selector, SelectorBusqueda, CampoFecha, CampoNumero, CampoValidado, aTextoFecha, confirmarFechaFutura, notify } from '../../../shared/ui';
@@ -109,6 +110,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
     const avisoOrden = useRef(null);
     const [intentos, setIntentos] = useState(0);
     const formulario = useRef(null);
+    const claveEnvio = useRef(nuevaClaveEnvio());
 
     useEffect(() => {
         if (intentos > 0) irAlPrimerError(formulario.current);
@@ -146,6 +148,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
         setGastoGuardado(null);
         setErrorOrden(null);
         setIntentos(0);
+        claveEnvio.current = nuevaClaveEnvio();
     }, [setExchangeRate]); 
 
     useEffect(() => {
@@ -313,16 +316,16 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
         }));
 
         try {
-            const { id_gasto: idGasto } = await capturarGasto({
+            const { id_gasto: idGasto, ya_existia: yaExistia } = await capturarGasto({
                 generales, renglones, facturas: files.facturasPdf, ticket: files.ticketJpg,
-                omitirInventario: conOrden && vaEnOrden.every(Boolean),
+                omitirInventario: conOrden && vaEnOrden.every(Boolean), claveEnvio: claveEnvio.current,
             });
             guardarUltimo('pais_gasto', country?.value);
             if (conOrden) {
                 await guardarOrden(idGasto);
                 return;
             }
-            notify.discreto('Gasto guardado', 'success');
+            notify.discreto(yaExistia ? 'El gasto ya estaba guardado; no se duplicó' : 'Gasto guardado', 'success');
             onSuccess();
         } catch (err) {
             notify.error(mensajeDeError(err));

@@ -1,3 +1,4 @@
+import { nuevaClaveEnvio } from "../../../shared/lib/claveEnvio"
 import { TIPO_GASTO_MANTENIMIENTO } from "../../../entities/expense"
 
 /**
@@ -19,7 +20,7 @@ export const conceptoEnBlanco = () => ({
  * @returns {object} El gasto.
  */
 export const gastoEnBlanco = (fecha) => ({
-  clave: `gasto-${Date.now()}-${Math.random()}`,
+  clave: nuevaClaveEnvio(),
   pais: "",
   fecha_ticket: fecha,
   fecha_gasto: fecha,
@@ -177,6 +178,7 @@ export function cuerpoDelGasto(gasto, { usuarioId }) {
       id_subcategoria_mantenimiento: null,
     })),
     omitir_inventario: true,
+    clave_envio: gasto.clave,
     factura_pdf_file: gasto.factura,
     ticket_jpg_file: gasto.ticket,
   }

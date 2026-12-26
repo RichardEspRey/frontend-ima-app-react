@@ -113,9 +113,10 @@ export function montoDtopsValido(monto) {
  * @param {File} [datos.archivo] El DTOPS, que se guarda como ticket.
  * @param {(string|number)} datos.usuarioId Quien sube el documento.
  * @param {object} datos.clasificacion Lo que devuelve `resolverClasificacionDtops`.
+ * @param {string} [datos.claveEnvio] La clave del formulario, para que un reintento no lo duplique.
  * @returns {object} El cuerpo para `crearGasto`.
  */
-export function construirGastoDtops({ monto, fecha, viaje, archivo, usuarioId, clasificacion }) {
+export function construirGastoDtops({ monto, fecha, viaje, archivo, usuarioId, clasificacion, claveEnvio }) {
   const importe = Number(monto).toFixed(2)
 
   return {
@@ -141,5 +142,6 @@ export function construirGastoDtops({ monto, fecha, viaje, archivo, usuarioId, c
       },
     ],
     ticket_jpg_file: archivo,
+    clave_envio: claveEnvio,
   }
 }

@@ -10,6 +10,7 @@ import {
   useCrearGasto,
 } from "../../../entities/expense"
 import { problemaDeFechas } from "../../../shared/lib/fechas"
+import { nuevaClaveEnvio } from "../../../shared/lib/claveEnvio"
 import { moneda } from "../../../shared/lib/formato"
 import { useSesion } from "../../../shared/auth"
 import { aTextoFecha, notify } from "../../../shared/ui"
@@ -48,6 +49,7 @@ export function useGastoDtops({ archivo, viaje, onListo }) {
   const [montoElegido, setMontoElegido] = useState(MONTOS_DTOPS[0])
   const [montoManual, setMontoManual] = useState("")
   const [fecha, setFecha] = useState(() => new Date())
+  const [claveEnvio] = useState(nuevaClaveEnvio)
 
   const cargandoCatalogos = cargandoTipos || cargandoCategorias || cargandoSubcategorias
 
@@ -84,6 +86,7 @@ export function useGastoDtops({ archivo, viaje, onListo }) {
           archivo,
           usuarioId: usuario?.id,
           clasificacion,
+          claveEnvio,
         }),
       )
       notify.discreto(`Gasto del DTOPS registrado por ${moneda(monto)}`, "success")

@@ -61,3 +61,75 @@ if (!$omitirInventario && empty($detalle['omitir_inventario']) && in_array($deta
 ```
 
 Retrocompatible: quien no manda `omitir_inventario` en el renglón queda igual que antes.
+
+## Gastos que no se duplican (2026-12-26)
+
+Requiere `docs/sql/041-envios-unicos.sql` y `envio_unico.php`. El alta acepta `clave_envio`; sin ella
+(app anterior y móvil) se comporta igual que antes. `op=getEnvioUnico` solo lee y dice si quedó activo.
+
+```diff
+--- save_expense.php (2026-12-23)
++++ save_expense.php
+@@ -13,4 +13,10 @@
+ include_once 'conexion.php';
+ 
++// Evita gastos duplicados. Si el archivo falta o falla, los gastos se guardan como siempre.
++try {
++    if (is_file(__DIR__ . '/envio_unico.php')) include_once __DIR__ . '/envio_unico.php';
++} catch (Throwable $e) {
++}
++
+ // --- Ruta para guardar archivos ---
+ define('UPLOAD_DIR', 'Uploads/Expense/');
+@@ -337,4 +343,22 @@
+         try {
+             $db->beginTransaction();
++
++            // Solo la app nueva manda clave. Sin ella, nada de esto se ejecuta.
++            $claveEnvio = class_exists('EnvioUnico', false) ? EnvioUnico::clave() : '';
++            if ($claveEnvio !== '') {
++                $envio = EnvioUnico::apartar($db, $claveEnvio, 'gasto', EnvioUnico::huella([
++                    $_POST['generalData'], $_POST['detailsData'], $omitirInventario,
++                ]));
++
++                if ($envio['estado'] === EnvioUnico::REPETIDO) {
++                    $db->rollBack();
++                    echo json_encode(['status' => 'success', 'message' => 'El gasto ya se había guardado.', 'id_gasto' => (string)$envio['id'], 'ya_existia' => true]);
++                    break;
++                }
++                if ($envio['estado'] === EnvioUnico::DISTINTO) {
++                    throw new DomainException("Este gasto ya se guardó como #{$envio['id']}, pero con otros datos. No se guardó otra vez: ábrelo en el Administrador de gastos para corregirlo.");
++                }
++                if ($envio['estado'] !== EnvioUnico::NUEVO) $claveEnvio = '';
++            }
+ 
+             // 1. Guardar el gasto principal
+@@ -389,8 +413,16 @@
+             procesarArchivosSubidos($db, $id_gasto);
+ 
++            if ($claveEnvio !== '') EnvioUnico::anotar($db, $claveEnvio, (int)$id_gasto);
++
+             // 4. Si todo salió bien, confirmar la transacción
+             $db->commit();
+             echo json_encode(['status' => 'success', 'message' => 'Gasto guardado exitosamente.', 'id_gasto' => $id_gasto]);
+ 
++        } catch (DomainException $e) {
++            // Algo que la persona puede resolver: va sin error 500 para que lea el motivo.
++            if ($db->inTransaction()) {
++                $db->rollBack();
++            }
++            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+         } catch (Throwable $e) {
+             // Si algo falló en cualquier punto, revertir todo
+@@ -404,4 +436,10 @@
+     break;
+     
++    case 'getEnvioUnico':
++        // Solo lee: dice si la protección contra duplicados quedó instalada.
++        header("Content-Type: application/json; charset=utf-8");
++        echo json_encode(['status' => 'success', 'activo' => class_exists('EnvioUnico', false) && EnvioUnico::disponible($db)]);
++    break;
++
+     case 'deleteExpense':
+         header("Content-Type: application/json; charset=utf-8");
+```

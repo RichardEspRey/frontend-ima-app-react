@@ -1,3 +1,4 @@
+import { nuevaClaveEnvio } from "../../../shared/lib/claveEnvio"
 import { leerNumero } from '../../../shared/lib/numeros';
 
 /**
@@ -34,8 +35,6 @@ export const LARGO_REPARACION = 100
  */
 export const LARGO_PENDIENTE = 250
 
-const nuevaClave = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`
-
 const reparacionBase = () => ({
   pendienteId: null,
   texto: "",
@@ -51,7 +50,7 @@ const reparacionBase = () => ({
  *
  * @returns {object} La reparación, en blanco.
  */
-export const reparacionNueva = () => ({ ...reparacionBase(), clave: `nueva-${nuevaClave()}` })
+export const reparacionNueva = () => ({ ...reparacionBase(), clave: `nueva-${nuevaClaveEnvio()}` })
 
 /**
  * Una reparación de la orden que nace de una pendiente.
@@ -74,7 +73,7 @@ export const reparacionDesdePendiente = (pendiente) => ({
  * @returns {object} La orden.
  */
 export const ordenVacia = (fecha) => ({
-  clave: nuevaClave(),
+  clave: nuevaClaveEnvio(),
   unidadTipo: "camion",
   unidadId: "",
   fecha,

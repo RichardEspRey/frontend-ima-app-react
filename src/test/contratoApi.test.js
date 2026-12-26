@@ -121,6 +121,16 @@ describe("gastos", () => {
     expect(campos).not.toHaveProperty("ticket_jpg_file")
   })
 
+  it("manda la clave del formulario, y sin ella el campo no va", async () => {
+    const gasto = { generales: {}, renglones: [], facturas: [], ticket: null }
+    await capturarGasto({ ...gasto, claveEnvio: "clave-123" })
+    expect(enviado().campos.clave_envio).toBe("clave-123")
+
+    globalThis.fetch = responder({ status: "success" })
+    await capturarGasto(gasto)
+    expect(enviado().campos).not.toHaveProperty("clave_envio")
+  })
+
   it("editar exige confirmación", async () => {
     globalThis.fetch = responder({ message: "Sin permiso" })
     await expect(actualizarGasto({ id_gasto: 1 })).rejects.toThrow("Sin permiso")
