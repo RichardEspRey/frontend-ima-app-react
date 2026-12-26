@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useParams } from "react-router-dom"
 
 import {
@@ -14,6 +14,7 @@ import {
   revisarCargaManual,
 } from "../../features/expenses"
 import { useAuthStore } from "../../entities/session"
+import { nuevaClaveEnvio } from "../../shared/lib/claveEnvio"
 import { useRevision } from "../../shared/lib/useRevision"
 import { notify } from "../../shared/ui"
 
@@ -31,6 +32,7 @@ export default function DieselDeViajePage() {
   const [abierto, setAbierto] = useState(false)
   const [formulario, setFormulario] = useState(cargaEnBlanco)
   const [archivos, setArchivos] = useState([])
+  const claveEnvio = useRef(nuevaClaveEnvio())
 
   const crear = useCrearRegistroManual(DESCRIPTOR.clave)
   const fuenteMargen = useCambiarFuenteMargen(DESCRIPTOR.clave, tripId)
@@ -45,6 +47,7 @@ export default function DieselDeViajePage() {
 
   const cerrar = () => {
     setAbierto(false)
+    claveEnvio.current = nuevaClaveEnvio()
     revision.reiniciar()
     setFormulario(cargaEnBlanco())
     setArchivos([])
@@ -54,8 +57,9 @@ export default function DieselDeViajePage() {
     if (revision.hayErrores()) return
 
     try {
-      await crear.mutateAsync({
+      const { ya_existia: yaExistia } = await crear.mutateAsync({
         registro: {
+          clave_envio: claveEnvio.current,
           trip_id: tripId,
           ...formulario,
           fecha: formulario.fecha.replace("T", " "),
@@ -63,7 +67,7 @@ export default function DieselDeViajePage() {
           ...Object.fromEntries(archivos.map((archivo, i) => [`manualFiles[${i}]`, archivo])),
         },
       })
-      await notify.exito("Carga registrada.")
+      await notify.exito(yaExistia ? "La carga ya estaba guardada; no se duplicó." : "Carga registrada.")
       cerrar()
     } catch (fallo) {
       notify.error(fallo)

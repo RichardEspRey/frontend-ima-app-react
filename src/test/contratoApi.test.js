@@ -70,6 +70,13 @@ describe("alta de viaje", () => {
     })
   })
 
+  it("manda la clave del formulario, y sin ella el campo no va", async () => {
+    await crearViaje(viaje({ claveEnvio: "clave-123" }))
+    expect(enviado().campos.clave_envio).toBe("clave-123")
+    await crearViaje(viaje())
+    expect(enviado().campos).not.toHaveProperty("clave_envio")
+  })
+
   it("solo manda la caja del tipo elegido", async () => {
     await crearViaje(viaje({ cajaExterna: true }))
     expect(enviado().campos).toMatchObject({ caja_id: "null", caja_externa_id: "9" })

@@ -49,7 +49,7 @@ Pruebas: `busqueda.test.js`, `choques.test.js`, `documentos.test.js`, `edicion.t
 | `new_tripsv2.php` | `getPaginated` | `obtenerViajes()` |
 | `new_trips.php` / `new_tripsv2.php` | `—` | `ejecutarAccionViaje()` |
 | `new_trips.php` | `getTripRoute` | `obtenerRutaViaje()` |
-| `new_tripsv2.php` | `Alta` | `crearViaje()` |
+| `new_tripsv2.php` | `Alta` (con `clave_envio` opcional) | `crearViaje()` |
 | `new_tripsv2.php` | `save_stage_invoice` | `generarInvoiceDeEtapa()` |
 | `new_tripsv2.php` | `get_origenes` | `obtenerOrigenes()` |
 

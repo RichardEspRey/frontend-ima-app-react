@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { fireEvent, screen } from "@testing-library/react"
+import { fireEvent, screen, waitFor } from "@testing-library/react"
 
 import { FormulariosViaje } from "../ui/FormulariosViaje"
 import { PAIS } from "../../../entities/dispatch"
@@ -83,5 +83,48 @@ describe("guardar un viaje incompleto", () => {
     fireEvent.click(screen.getByText("Arranca vacío"))
     fireEvent.click(screen.getByText("GUARDAR VIAJE"))
     expect(screen.queryByText("Escribe la ciudad de origen.")).toBeNull()
+  })
+})
+
+describe("reintentar un viaje", () => {
+  const altas = () => globalThis.fetch.mock.calls.filter(([, o]) => o?.body?.get?.("op") === "Alta").map(([, o]) => o.body)
+
+  it("repite la clave si falla y la cambia al guardar", async () => {
+    let conectado = false
+    const alGuardar = vi.fn()
+    const responder = globalThis.fetch
+    globalThis.fetch = vi.fn(async (url, opciones) => {
+      if (opciones?.body?.get?.("op") === "Alta" && !conectado) throw new TypeError("Failed to fetch")
+      return responder(url, opciones)
+    })
+    renderPantalla(
+      <FormulariosViaje
+        pais={PAIS.USA}
+        pestana={1}
+        onPestanaChange={() => {}}
+        propsFormulario={{
+          key: "a", ...props, countryCode: PAIS.USA, onSuccess: alGuardar,
+          initialStageOverrides: { company_id: "4", origin: "Laredo", destination: "Dallas", warehouse_origin_id: "1", warehouse_destination_id: "2" },
+        }}
+      />,
+    )
+    const guardar = () => fireEvent.click(screen.getByText("GUARDAR VIAJE"))
+
+    guardar()
+    await waitFor(() => expect(altas()).toHaveLength(1))
+    await waitFor(() => expect(screen.getByText("GUARDAR VIAJE").closest("button").disabled).toBe(false))
+    expect(alGuardar).not.toHaveBeenCalled()
+
+    conectado = true
+    guardar()
+    await waitFor(() => expect(alGuardar).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(screen.getByText("GUARDAR VIAJE").closest("button").disabled).toBe(false))
+    guardar()
+    await waitFor(() => expect(altas()).toHaveLength(3))
+
+    const claves = altas().map((cuerpo) => cuerpo.get("clave_envio"))
+    expect(claves[0]).toMatch(/^[A-Za-z0-9-]{8,64}$/)
+    expect(claves[1]).toBe(claves[0])
+    expect(claves[2]).not.toBe(claves[0])
   })
 })

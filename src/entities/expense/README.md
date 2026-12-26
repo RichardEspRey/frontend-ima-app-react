@@ -34,7 +34,7 @@ Pruebas: `dtops.test.js`, `evidencias.test.js`, `evidenciasApi.test.js`, `gastos
 | `formularios.php` | `getTickets` | `obtenerTickets()` |
 | `formularios.php` | `edit_gasto` / `edit_diesel` | `guardarRegistro()` |
 | `formularios.php` | `delete_gasto` / `delete_diesel` | `eliminarRegistro()` |
-| `formularios.php` | `add_manual_diesel` | `crearRegistroManual()` |
+| `formularios.php` | `add_manual_diesel` (con `clave_envio` opcional) | `crearRegistroManual()` |
 | `formularios.php` | `set_diesel_usar_fleetone` | `cambiarFuenteMargen()` |
 | `save_expense.php` | `getAllGastos` | `obtenerGastos()` |
 | `save_expense.php` | `getGastoById` | `obtenerGasto()` |

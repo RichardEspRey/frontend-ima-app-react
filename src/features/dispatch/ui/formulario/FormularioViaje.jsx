@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, Typography, Stack, Button, Paper, CircularProgress } from '../../../../shared/ui/piezas';
 import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from '../../../../shared/ui/iconos';
 
@@ -16,6 +16,7 @@ import { crearBodega, useBodegas } from '../../../../entities/warehouse';
 import { COLOR } from '../../../../shared/ui/tokens';
 import { AvisoFaltan, notify } from '../../../../shared/ui';
 import { useRevision } from '../../../../shared/lib/useRevision';
+import { nuevaClaveEnvio } from '../../../../shared/lib/claveEnvio';
 import { mensajeDeError } from '../../../../shared/api'
 
 const VACIO = []
@@ -72,6 +73,7 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
     const etapas = etapasProp ?? etapasLocal;
     const setEtapas = setEtapasProp ?? setEtapasLocal;
     const [loadingSave, setLoadingSave] = useState(false);
+    const claveEnvio = useRef(nuevaClaveEnvio());
     const enviando = loadingSave || guardando;
     const [tripMode, setTripMode] = useState(() => formDataProp?.driver_id_second ? 'team' : 'individual');
     
@@ -206,7 +208,7 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
         setLoadingSave(true);
 
         try {
-            await crearViaje({
+            const { ya_existia: yaExistia } = await crearViaje({
                 equipoId: teamId,
                 datos: formData,
                 cajaExterna: trailerType === 'externa',
@@ -218,8 +220,10 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
                 movimiento: movementNumber,
                 origenId,
                 etapas,
+                claveEnvio: claveEnvio.current,
             }, { alSubir: notify.subida });
-            notify.exito('Viaje guardado');
+            claveEnvio.current = nuevaClaveEnvio();
+            notify.exito(yaExistia ? 'El viaje ya estaba guardado; no se duplicó' : 'Viaje guardado');
             onSuccess?.();
         } catch (err) { notify.error(mensajeDeError(err)); } finally { setLoadingSave(false); }
     };

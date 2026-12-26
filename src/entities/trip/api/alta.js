@@ -76,19 +76,22 @@ export function archivosParaAlta(etapas) {
  * @param {(string|number)} [viaje.movimiento] Movimiento dentro del cruce.
  * @param {string} [viaje.origenId] Origen del viaje.
  * @param {Array} viaje.etapas Las etapas del formulario.
+ * @param {string} [viaje.claveEnvio] La clave del formulario, para que un reintento no duplique el viaje.
  * @param {object} [opciones] Ajustes del envío.
  * @param {Function} [opciones.alSubir] Recibe cuánto va de la subida, si lleva archivos.
- * @returns {Promise.<object>} La respuesta de la API.
+ * @returns {Promise.<object>} La respuesta de la API, con `ya_existia` si el viaje ya estaba guardado.
  * @throws {ApiError} Si la API rechaza el alta.
  */
 export function crearViaje({
   equipoId, datos, cajaExterna, pais, anio, transnacional, continuacion, cruce, movimiento, origenId, etapas,
+  claveEnvio,
 }, { alSubir } = {}) {
   const sigueCruce = transnacional && continuacion
   return postExito(
     ENDPOINTS.nuevosViajesV2,
     "Alta",
     {
+      clave_envio: claveEnvio,
       team_id: equipoId || "",
       trip_number: datos.trip_number,
       driver_id: datos.driver_id || SIN_VALOR,
