@@ -60,14 +60,15 @@ export function obtenerProgramaciones(opciones = {}) {
  * @param {object} parametros Datos del guardado.
  * @param {object} parametros.formulario El formulario del modal.
  * @param {(string|null)} [parametros.id] Id de la programación al editar.
+ * @param {string} [parametros.claveEnvio] Identifica el alta, para que un reintento no la duplique.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza el guardado.
  */
-export function guardarProgramacion({ formulario, id = null }) {
+export function guardarProgramacion({ formulario, id = null, claveEnvio }) {
   const editando = id !== null && id !== undefined
 
   return post(ENDPOINTS.programacionViajes, editando ? "update" : "insert", {
-    ...(editando ? { id } : {}),
+    ...(editando ? { id } : { clave_envio: claveEnvio }),
     ...programacionParaGuardar(formulario),
   })
 }

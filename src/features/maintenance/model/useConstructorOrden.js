@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { useCrearOrdenMtto } from "../../../entities/maintenance-point"
 import {
   CATALOGO_GASTOS,
@@ -7,6 +7,7 @@ import {
   useCatalogoGastos,
 } from "../../../entities/expense"
 import { useSesion } from "../../../shared/auth"
+import { nuevaClaveEnvio } from "../../../shared/lib/claveEnvio"
 import { hoyLocal } from "../../../shared/lib/formato"
 import { problemaDeFechas } from "../../../shared/lib/fechas"
 import { notify } from "../../../shared/ui"
@@ -36,6 +37,7 @@ export function useConstructorOrden(apertura, onCreada) {
   const [fecha, setFecha] = useState(hoyLocal)
   const [tipoCambio, setTipoCambio] = useState("")
   const [guardando, setGuardando] = useState(false)
+  const claveEnvio = useRef(nuevaClaveEnvio())
   const [servicios, setServicios] = useState(() => [
     ...puntos.map((punto) => servicioDesdePunto(punto, inspeccion)),
     ...pendientes.map(servicioDesdePendiente),
@@ -102,6 +104,7 @@ export function useConstructorOrden(apertura, onCreada) {
         fecha,
         tipoCambio,
         usuarioId: usuario?.id,
+        claveEnvio: claveEnvio.current,
         servicios: conGastos.map((servicio) => ({
           tipo_reparacion: servicio.tipo_reparacion.trim(),
           tipo_mantenimiento: servicio.tipo_mantenimiento,

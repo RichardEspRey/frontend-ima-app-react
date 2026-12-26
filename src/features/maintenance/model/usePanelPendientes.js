@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import {
   UNIDAD,
   agruparPorUnidad,
@@ -12,6 +12,7 @@ import {
 import { useSesion } from "../../../shared/auth"
 import { notify, usePaginacion } from "../../../shared/ui"
 import { SIN_FILTROS_PENDIENTE, filtrarPendientes, hayFiltros as tieneFiltros } from "./filtros"
+import { nuevaClaveEnvio } from "../../../shared/lib/claveEnvio"
 import { contar } from "../../../shared/lib/plural"
 
 /**
@@ -31,6 +32,7 @@ export function usePanelPendientes() {
   const [filtros, setFiltros] = useState(SIN_FILTROS_PENDIENTE)
   const [apertura, setApertura] = useState(null)
   const [altaAbierta, setAltaAbierta] = useState(false)
+  const claveEnvio = useRef("")
   const [enEdicion, setEnEdicion] = useState(null)
 
   const consulta = usePendientes(lado)
@@ -98,7 +100,7 @@ export function usePanelPendientes() {
 
   const guardarManual = async (datos) => {
     try {
-      await levantar.mutateAsync({ ...datos, usuarioId: usuario?.id })
+      await levantar.mutateAsync({ ...datos, usuarioId: usuario?.id, claveEnvio: claveEnvio.current })
       setAltaAbierta(false)
       setLado(datos.unidadTipo)
     } catch (error) {
@@ -158,7 +160,10 @@ export function usePanelPendientes() {
       )
     },
     altaAbierta,
-    abrirAlta: () => setAltaAbierta(true),
+    abrirAlta: () => {
+      claveEnvio.current = nuevaClaveEnvio()
+      setAltaAbierta(true)
+    },
     cerrarAlta: () => setAltaAbierta(false),
     guardarManual,
     enEdicion,

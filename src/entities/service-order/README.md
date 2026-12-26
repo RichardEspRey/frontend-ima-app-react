@@ -21,7 +21,7 @@ Pruebas: `filtrosOrdenes.test.js`, `orden.test.js`.
 | `service_order.php` | `getTrucks` | `obtenerCamionesDeOrden()` |
 | `service_order.php` | `updateDetailStatus` | `cambiarEstatusServicio()` |
 | `mtto.php` | `getOrigenesServicio` | `obtenerOrigenesServicio()` |
-| `service_order.php` | `AltaOrden` | `crearOrdenServicio()` |
+| `service_order.php` | `AltaOrden` (con `clave_envio` opcional) | `crearOrdenServicio()` |
 
 ## Reglas de negocio
 

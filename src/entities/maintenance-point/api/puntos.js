@@ -257,10 +257,11 @@ export function descartarPendientes({ ids, usuarioId }) {
  * @param {string} [datos.driverId] El operador.
  * @param {string} [datos.fechaReporte] La fecha de enviado, `AAAA-MM-DD`.
  * @param {string} [datos.usuarioId] Quién la levantó.
+ * @param {string} [datos.claveEnvio] Identifica el intento, para que un reintento no la duplique.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza la operación.
  */
-export function crearPendiente({ unidadTipo, unidadId, descripcion, driverId, fechaReporte, usuarioId }) {
+export function crearPendiente({ unidadTipo, unidadId, descripcion, driverId, fechaReporte, usuarioId, claveEnvio }) {
   return post(ENDPOINTS.mantenimiento, "crearPendiente", {
     unidad_tipo: unidadTipo,
     unidad_id: unidadId,
@@ -268,6 +269,7 @@ export function crearPendiente({ unidadTipo, unidadId, descripcion, driverId, fe
     driver_id: driverId || "",
     fecha_reporte: fechaReporte || "",
     id_usuario: usuarioId,
+    clave_envio: claveEnvio,
   })
 }
 

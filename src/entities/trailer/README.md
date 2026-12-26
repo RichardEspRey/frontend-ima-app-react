@@ -20,7 +20,7 @@ Pruebas: `estatusCaja.test.js`.
 | `cajas.php` | `getCajasActivas` | `obtenerCajasActivas()` |
 | `cajas.php` | `getCajasActivasComplete` | `obtenerCajasActivasCompletas()` |
 | `caja_externa.php` | `getCajasExternasActivas` | `obtenerCajasExternasActivas()` |
-| `caja_externa.php` | `Alta` | `crearCajaExterna()` |
+| `caja_externa.php` | `Alta` (con `clave_envio` opcional) | `crearCajaExterna()` |
 | `cajas_estatus.php` | `getEstatusCajas` | `obtenerEstatusCajas()` |
 | `cajas_estatus.php` | `saveEstatusCaja` | `guardarEstatusCaja()` |
 | `cajas_docs.php` | `Alta` | `subirFianza()` |

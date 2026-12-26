@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { nuevaClaveEnvio } from '../../../shared/lib/claveEnvio';
 import { notify } from '../../../shared/ui';
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, TextField } from '../../../shared/ui/piezas';
 
@@ -18,13 +19,18 @@ const ModalCajaExterna = ({ isOpen, onClose, onSave }) => {
     const [anio, setAnio] = useState('');
     const [placas, setPlacas] = useState('');
     const [estado, setEstado] = useState('');
+    const claveEnvio = useRef('');
+
+    useEffect(() => {
+        if (isOpen) claveEnvio.current = nuevaClaveEnvio();
+    }, [isOpen]);
 
     const handleSave = () => {
         if (!noCaja.trim() || !noVin.trim()) {
             notify.aviso('El número de caja y el VIN son obligatorios.', 'Campos obligatorios');
             return;
         }
-        onSave({ no_caja: noCaja, no_vin: noVin, modelo, anio, placas, estado });
+        onSave({ no_caja: noCaja, no_vin: noVin, modelo, anio, placas, estado, clave_envio: claveEnvio.current });
     };
 
     const campos = [

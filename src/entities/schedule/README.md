@@ -15,7 +15,7 @@ Pruebas: `programacion.test.js`.
 |---|---|---|
 | `Programacion_viajes.php` | `dashboard` | `obtenerTableroProgramacion()` |
 | `Programacion_viajes.php` | `getAll` | `obtenerProgramaciones()` |
-| `Programacion_viajes.php` | `insert` / `update` | `guardarProgramacion()` |
+| `Programacion_viajes.php` | `insert` / `update` (`insert` con `clave_envio` opcional) | `guardarProgramacion()` |
 | `Programacion_viajes.php` | `delete` | `eliminarProgramacion()` |
 
 ## Reglas de negocio

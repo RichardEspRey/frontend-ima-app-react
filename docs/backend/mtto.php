@@ -34,6 +34,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 include_once 'conexion.php';
 
+// Evita registros duplicados. Si el archivo falta o falla, se guarda como siempre.
+try {
+    if (is_file(__DIR__ . '/envio_unico.php')) include_once __DIR__ . '/envio_unico.php';
+} catch (Throwable $e) {
+}
+
 header("Content-Type: application/json");
 
 $op = $_POST['op'] ?? '';
@@ -480,6 +486,30 @@ try {
                 break;
             }
 
+            // Solo la app nueva manda clave. Sin ella se guarda como siempre, sin transacción.
+            $claveEnvio = class_exists('EnvioUnico', false) ? EnvioUnico::clave() : '';
+            if ($claveEnvio !== '') {
+                $db->beginTransaction();
+                try {
+                    $envio = EnvioUnico::apartar($db, $claveEnvio, 'pendiente_mtto', EnvioUnico::huella([
+                        $unidad_tipo, $unidad_id, $descripcion, $driver_id, $fecha_reporte,
+                    ]));
+                    if ($envio['estado'] === EnvioUnico::DISTINTO) {
+                        throw new DomainException('Esta reparación ya se guardó, pero con otros datos. No se guardó otra vez: búscala en pendientes.');
+                    }
+                } catch (DomainException $e) {
+                    $db->rollBack();
+                    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+                    break;
+                }
+                if ($envio['estado'] === EnvioUnico::REPETIDO) {
+                    $db->rollBack();
+                    echo json_encode(['status' => 'success', 'id' => $envio['id'], 'ya_existia' => true]);
+                    break;
+                }
+                if ($envio['estado'] !== EnvioUnico::NUEVO) $claveEnvio = '';
+            }
+
             $stmt = $db->prepare("
                 INSERT INTO mtto_puntos
                     (origen, unidad_tipo, truck_id, caja_id, driver_id, fecha_reporte, descripcion, estatus, creado_por)
@@ -496,7 +526,16 @@ try {
                 ':usuario'       => $id_usuario ?: null,
             ]);
 
-            echo json_encode(['status' => 'success', 'id' => (int)$db->lastInsertId()]);
+            $id_punto = (int)$db->lastInsertId();
+            if ($claveEnvio !== '') EnvioUnico::anotar($db, $claveEnvio, $id_punto);
+            if ($db->inTransaction()) $db->commit();
+
+            echo json_encode(['status' => 'success', 'id' => $id_punto]);
+            break;
+
+        case 'getEnvioUnico':
+            // Solo lee: dice si la protección contra duplicados quedó instalada.
+            echo json_encode(['status' => 'success', 'activo' => class_exists('EnvioUnico', false) && EnvioUnico::disponible($db)]);
             break;
 
         case 'actualizarPendiente':
@@ -663,6 +702,23 @@ try {
                     }
                 }
 
+                // Las que nacen de un gasto ya se protegen arriba, con `mtto_gasto_orden`.
+                $claveOrden = $id_gasto_origen === null && class_exists('EnvioUnico', false) ? EnvioUnico::clave() : '';
+                if ($claveOrden !== '') {
+                    $envio = EnvioUnico::apartar($db, $claveOrden, 'orden_mtto', EnvioUnico::huella([
+                        $unidad_tipo, $unidad_id, $fecha, $_POST['tipo_cambio'] ?? '', $_POST['servicios'] ?? '',
+                    ]));
+                    if ($envio['estado'] === EnvioUnico::REPETIDO) {
+                        $db->rollBack();
+                        echo json_encode(['status' => 'success', 'id_orden' => $envio['id'], 'conceptos' => [], 'ya_existia' => true]);
+                        break;
+                    }
+                    if ($envio['estado'] === EnvioUnico::DISTINTO) {
+                        throw new DomainException("La orden ya se guardó como #{$envio['id']}, pero con otros datos. No se guardó otra vez: ábrela para corregirla.");
+                    }
+                    if ($envio['estado'] !== EnvioUnico::NUEVO) $claveOrden = '';
+                }
+
                 $stmt = $db->prepare("
                     INSERT INTO ordenes_servicio (fecha_orden, truck_id, caja_id, tipo_cambio)
                     VALUES (?, ?, ?, ?)
@@ -798,6 +854,8 @@ try {
                         $id_orden, $id_gasto_origen, $clave_envio !== '' ? $clave_envio : null, $id_usuario ?: null,
                     ]);
                 }
+
+                if ($claveOrden !== '') EnvioUnico::anotar($db, $claveOrden, $id_orden);
 
                 $db->commit();
                 echo json_encode([

@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { crearViaje } from "../entities/trip"
+import { crearOrden, crearPendiente } from "../entities/maintenance-point"
+import { guardarProgramacion } from "../entities/schedule"
 import { actualizarGasto, capturarGasto } from "../entities/expense"
 import { avisarAConductor, autorizarTicketPago, guardarTarifasConductor, registrarCobrosEtapas } from "../entities/finance"
 import * as inspeccion from "../entities/inspection"
@@ -207,5 +209,27 @@ describe("mantenimiento y Safety", () => {
   it("los totales de IFTA solo llevan los filtros elegidos", async () => {
     await obtenerTotalesPorEstado({ year: 2026 })
     expect(enviado().campos).toEqual({ op: "get_ifta_totals_by_state", year: "2026" })
+  })
+})
+
+describe("altas con clave de envío", () => {
+  const altas = {
+    "orden de mantenimiento": (claveEnvio) => crearOrden({ unidadTipo: "camion", unidadId: 3, servicios: [], claveEnvio }),
+    "reparación pendiente": (claveEnvio) => crearPendiente({ unidadTipo: "camion", unidadId: 3, descripcion: "Freno", claveEnvio }),
+    "orden de servicio": (claveEnvio) => crearOrdenServicio({ camionId: 1, fecha: "2026-12-26", servicios: [], claveEnvio }),
+    programación: (claveEnvio) => guardarProgramacion({ formulario: { destino: "Laredo", salida: "2026-12-27T10:00" }, claveEnvio }),
+  }
+
+  it.each(Object.entries(altas))("%s: la manda si la tiene, y si no el campo no va", async (_nombre, alta) => {
+    await alta("clave-123")
+    expect(enviado().campos.clave_envio).toBe("clave-123")
+    await alta()
+    expect(enviado().campos).not.toHaveProperty("clave_envio")
+  })
+
+  it("editar una programación no lleva clave", async () => {
+    await guardarProgramacion({ formulario: { destino: "Laredo" }, id: "4", claveEnvio: "clave-123" })
+    expect(enviado().campos).toMatchObject({ op: "update", id: "4" })
+    expect(enviado().campos).not.toHaveProperty("clave_envio")
   })
 })

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { PackageIcon } from "@phosphor-icons/react/dist/csr/Package"
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus"
 import { Alert } from "../../shared/ui/piezas"
+import { nuevaClaveEnvio } from "../../shared/lib/claveEnvio"
 import { useValorRetrasado } from "../../shared/lib/useValorRetrasado"
 import { useNavigate } from "react-router-dom"
 
@@ -139,6 +140,7 @@ export default function AdminViajesPage() {
   const enProgramacion = pestana === PESTANA_PROGRAMACION
 
   const [modalProgramacion, setModalProgramacion] = useState(false)
+  const claveProgramacion = useRef("")
   const [programacionEnEdicion, setProgramacionEnEdicion] = useState(null)
   const [formularioPrograma, setFormularioPrograma] = useState(programacionEnBlanco)
   const [tipoCaja, setTipoCaja] = useState("interna")
@@ -353,6 +355,7 @@ export default function AdminViajesPage() {
       setTipoCaja("interna")
       setProgramacionEnEdicion(null)
     }
+    claveProgramacion.current = nuevaClaveEnvio()
     setModalProgramacion(true)
   }
 
@@ -371,6 +374,7 @@ export default function AdminViajesPage() {
       const respuesta = await guardarPrograma.mutateAsync({
         formulario: formularioPrograma,
         id: programacionEnEdicion,
+        claveEnvio: claveProgramacion.current,
       })
       await notify.exito(respuesta?.message || "Programación guardada.")
       cerrarModalPrograma()

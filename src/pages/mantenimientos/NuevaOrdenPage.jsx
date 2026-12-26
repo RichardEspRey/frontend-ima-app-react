@@ -27,6 +27,7 @@ import { Delete as DeleteIcon, Save as SaveIcon, AddCircle as AddCircleIcon } fr
 import { useNavigate } from "react-router-dom";
 
 import { useFetchInventoryItems } from "../../entities/expense";
+import { nuevaClaveEnvio } from "../../shared/lib/claveEnvio";
 import { crearOrdenServicio, obtenerCamionesDeOrden, useFetchRepairTypes } from "../../entities/service-order";
 import { COLOR } from "../../shared/ui/tokens";
 import { SelectorBusqueda, notify } from "../../shared/ui";
@@ -74,6 +75,7 @@ export default function NuevaOrdenPage() {
     const [services, setServices] = useState([]);
     const [saving, setSaving] = useState(false);
     const seq = useRef(1);
+    const claveEnvio = useRef(nuevaClaveEnvio());
 
     const truckOptions = useMemo(() => trucks.map(t => ({ value: t.value, label: t.label })), [trucks]);
     const invOptions = useMemo(() => inventoryItems.map(it => ({
@@ -130,13 +132,14 @@ export default function NuevaOrdenPage() {
         setSaving(true);
         
         try {
-            const { id_orden: folio } = await crearOrdenServicio({
+            const { id_orden: folio, ya_existia: yaExistia } = await crearOrdenServicio({
                 camionId: selectedTruck.value,
                 fecha: dateForm,
                 tipoCambio: tipoCambioOrden,
                 servicios: services,
+                claveEnvio: claveEnvio.current,
             });
-            notify.exito(`Folio: ${folio}`, "Orden creada");
+            notify.exito(`Folio: ${folio}`, yaExistia ? "La orden ya estaba guardada; no se duplicó" : "Orden creada");
             navigate('/admin-service-order');
         } catch (e) {
             notify.error(mensajeDeError(e));

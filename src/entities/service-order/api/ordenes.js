@@ -231,14 +231,15 @@ export function obtenerFilasOrdenes() {
  * @param {string} orden.fecha Fecha, `YYYY-MM-DD`.
  * @param {string} [orden.tipoCambio] Tipo de cambio, si aplica.
  * @param {Array} orden.servicios Los servicios con sus artículos.
- * @returns {Promise.<object>} La respuesta, con `id_orden`.
+ * @param {string} [orden.claveEnvio] Identifica el intento, para que un reintento no la duplique.
+ * @returns {Promise.<object>} La respuesta, con `id_orden` y `ya_existia` si ya estaba guardada.
  * @throws {ApiError} Si la API rechaza el alta.
  */
-export function crearOrdenServicio({ camionId, fecha, tipoCambio, servicios }) {
+export function crearOrdenServicio({ camionId, fecha, tipoCambio, servicios, claveEnvio }) {
   return postExito(
     ENDPOINTS.serviceOrder,
     "AltaOrden",
-    { truck_id: camionId, fecha, ...(tipoCambio ? { tipo_cambio: tipoCambio } : {}), servicios },
+    { truck_id: camionId, fecha, ...(tipoCambio ? { tipo_cambio: tipoCambio } : {}), servicios, clave_envio: claveEnvio },
     { timeoutMs: TIMEOUT_ENVIO_MS },
   )
 }

@@ -19,9 +19,9 @@ Pruebas: `punto.test.js`.
 | `formularios.php` | `All_CL_Final` | `obtenerNomenclaturas()` |
 | `mtto.php` | `resolverPuntos` | `resolverPuntos()` |
 | `mtto.php` | `descartarPendientes` | `descartarPendientes()` |
-| `mtto.php` | `crearPendiente` | `crearPendiente()` |
+| `mtto.php` | `crearPendiente` (con `clave_envio` opcional) | `crearPendiente()` |
 | `mtto.php` | `completarLado` | `completarLado()` |
-| `mtto.php` | `crearOrden` | `crearOrden()` |
+| `mtto.php` | `crearOrden` (con `clave_envio` opcional) | `crearOrden()` |
 | `mtto.php` | `getSuscriptoresInspeccion` | `obtenerSuscriptoresInspeccion()` |
 | `mtto.php` | `getDisponiblesInspeccion` | `obtenerDisponiblesInspeccion()` |
 | `mtto.php` | `suscribirInspeccion` | `suscribirInspeccion()` |
