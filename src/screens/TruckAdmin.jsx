@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { Box, Typography, TextField, Button, Stack, Paper } from '@/components/ui/piezas';
 import { PantallaCargando } from '@/components/ui/cargando';
 
@@ -13,6 +13,7 @@ import TruckMasterFormModal from '../components/TruckAdmin/TruckMasterFormModal'
 
 import { useAuthStore } from '../store/useAuthStore';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { CampoBusqueda } from '@/components/ui/campoBusqueda';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 
@@ -37,6 +38,7 @@ const TruckAdmin = () => {
   // Modales
   const [openConfigModal, setOpenConfigModal] = useState(false);
   const [openTruckModal, setOpenTruckModal] = useState(false);
+  const claveEnvio = useRef('');
   const [openColumnModal, setOpenColumnModal] = useState(false); 
   
   // Datos
@@ -118,6 +120,7 @@ const TruckAdmin = () => {
   const openTruckEditor = (truck = null) => {
       if (truck) { setTruckData({ ...truck }); setTruckDocs({}); } 
       else { setTruckData({ unidad: '', placa_mex: '', placa_eua: '', modelo: '', marca: '', numero_vin: '', tag: '', docs: {} }); setTruckDocs({}); }
+      claveEnvio.current = nuevaClaveEnvio();
       setOpenTruckModal(true);
   };
 
@@ -126,6 +129,7 @@ const TruckAdmin = () => {
       setLoading(true);
 
       const fd = new FormData(); fd.append('op', 'saveTruck');
+      if (!truckData.truck_id) fd.append('clave_envio', claveEnvio.current);
       ['truck_id', 'unidad', 'placa_mex', 'placa_eua', 'modelo', 'marca', 'numero_vin', 'tag'].forEach(k => { if (truckData[k]) fd.append(k, truckData[k]); });
 
       configFields.forEach(req => {

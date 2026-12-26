@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { Box, Typography, TextField, Button, Stack, Paper, Tabs, Tab, Dialog, DialogTitle, DialogContent, DialogActions, Alert } from '@/components/ui/piezas';
 import { PantallaCargando } from '@/components/ui/cargando';
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
@@ -17,6 +17,7 @@ import { obtenerCalificaciones } from '../services/encuestas';
 import DialogoCalificacion from '../components/Encuestas/DialogoCalificacion';
 import { indicePorSujeto } from '../utils/encuestas';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { CampoBusqueda } from '@/components/ui/campoBusqueda';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 
@@ -49,6 +50,7 @@ const DriverAdmin = () => {
   // Control de Modales
   const [openConfigModal, setOpenConfigModal] = useState(false);
   const [openDriverModal, setOpenDriverModal] = useState(false);
+  const claveEnvio = useRef('');
   const [openColumnModal, setOpenColumnModal] = useState(false); 
   
   // Datos Activos
@@ -148,6 +150,7 @@ const DriverAdmin = () => {
           setDriverData({ nombre: '', curp: '', rfc: '', phone_mex: '', phone_usa: '', fecha_nacimiento: '', fecha_ingreso: '', docs: {} });
           setDriverDocs({});
       }
+      claveEnvio.current = nuevaClaveEnvio();
       setOpenDriverModal(true);
   };
 
@@ -156,6 +159,7 @@ const DriverAdmin = () => {
       setLoading(true);
 
       const fd = new FormData(); fd.append('op', 'saveDriver');
+      if (!driverData.driver_id) fd.append('clave_envio', claveEnvio.current);
       ['driver_id', 'nombre', 'fecha_nacimiento', 'fecha_ingreso', 'curp', 'rfc', 'phone_mex', 'phone_usa'].forEach(k => {
           if (driverData[k]) fd.append(k, driverData[k]);
       });

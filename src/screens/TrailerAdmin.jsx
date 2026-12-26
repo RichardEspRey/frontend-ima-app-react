@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { Box, Typography, TextField, Button, Stack, Paper } from '@/components/ui/piezas';
 import { PantallaCargando } from '@/components/ui/cargando';
 
@@ -13,6 +13,7 @@ import TrailerMasterFormModal from '../components/TrailerAdmin/TrailerMasterForm
 
 import { useAuthStore } from '../store/useAuthStore';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { CampoBusqueda } from '@/components/ui/campoBusqueda';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 
@@ -38,6 +39,7 @@ const TrailerAdmin = () => {
   // Modales
   const [openConfigModal, setOpenConfigModal] = useState(false);
   const [openTrailerModal, setOpenTrailerModal] = useState(false);
+  const claveEnvio = useRef('');
   const [openColumnModal, setOpenColumnModal] = useState(false); 
   
   // Datos
@@ -99,6 +101,7 @@ const TrailerAdmin = () => {
   const openTrailerEditor = (caja = null) => {
       if (caja) { setTrailerData({ ...caja }); setTrailerDocs({}); } 
       else { setTrailerData({ no_caja: '', no_placa: '', estado_placa: '', no_vin: '', docs: {} }); setTrailerDocs({}); }
+      claveEnvio.current = nuevaClaveEnvio();
       setOpenTrailerModal(true);
   };
 
@@ -107,6 +110,7 @@ const TrailerAdmin = () => {
       setLoading(true);
 
       const fd = new FormData(); fd.append('op', 'saveTrailer');
+      if (!trailerData.caja_id) fd.append('clave_envio', claveEnvio.current);
       ['caja_id', 'no_caja', 'no_placa', 'estado_placa', 'no_vin'].forEach(k => { if (trailerData[k]) fd.append(k, trailerData[k]); });
 
       configFields.forEach(req => {
