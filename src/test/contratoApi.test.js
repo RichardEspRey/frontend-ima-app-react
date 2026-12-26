@@ -4,6 +4,7 @@ import { crearViaje } from "../entities/trip"
 import { crearOrden, crearPendiente } from "../entities/maintenance-point"
 import { guardarProgramacion } from "../entities/schedule"
 import { guardarEmpleado } from "../entities/personal"
+import { TIPO_UNIDAD, guardarUnidad } from "../entities/unit"
 import { guardarCotizacion } from "../entities/quote"
 import { actualizarGasto, capturarGasto } from "../entities/expense"
 import { avisarAConductor, autorizarTicketPago, guardarTarifasConductor, registrarCobrosEtapas } from "../entities/finance"
@@ -224,6 +225,9 @@ describe("altas con clave de envío", () => {
     afinación: (claveEnvio) => registrarAfinacion({ truckId: 1, porcentajeAceite: 40, claveEnvio }),
     empleado: (claveEnvio) => guardarEmpleado({ nombre: "Ana", claveEnvio }),
     cotización: (claveEnvio) => guardarCotizacion({ nombre: "Laredo", claveEnvio }),
+    camión: (claveEnvio) => guardarUnidad({ tipo: TIPO_UNIDAD.CAMION, unidad: { unidad: "1" }, requisitos: [], claveEnvio }),
+    caja: (claveEnvio) => guardarUnidad({ tipo: TIPO_UNIDAD.CAJA, unidad: { no_caja: "1" }, requisitos: [], claveEnvio }),
+    conductor: (claveEnvio) => guardarUnidad({ tipo: TIPO_UNIDAD.CONDUCTOR, unidad: { nombre: "Ana" }, requisitos: [], claveEnvio }),
     programación: (claveEnvio) => guardarProgramacion({ formulario: { destino: "Laredo", salida: "2026-12-27T10:00" }, claveEnvio }),
   }
 
@@ -231,6 +235,12 @@ describe("altas con clave de envío", () => {
     await alta("clave-123")
     expect(enviado().campos.clave_envio).toBe("clave-123")
     await alta()
+    expect(enviado().campos).not.toHaveProperty("clave_envio")
+  })
+
+  it("editar un camión no lleva clave", async () => {
+    await guardarUnidad({ tipo: TIPO_UNIDAD.CAMION, unidad: { truck_id: "4", unidad: "1" }, requisitos: [], claveEnvio: "clave-123" })
+    expect(enviado().campos).toMatchObject({ op: "saveTruck", truck_id: "4" })
     expect(enviado().campos).not.toHaveProperty("clave_envio")
   })
 

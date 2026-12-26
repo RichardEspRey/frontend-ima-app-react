@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { Box, Button, Paper, Stack } from "../../../shared/ui/piezas"
 import {
   Add as AddIcon,
@@ -24,6 +24,7 @@ import {
 } from "../../../entities/unit"
 import { indicePorSujeto, useCalificaciones } from "../../../entities/survey"
 import { useSesion } from "../../../shared/auth"
+import { nuevaClaveEnvio } from "../../../shared/lib/claveEnvio"
 import { AvisoCarga, CampoBusqueda, PageHeader, notify, PantallaEsqueleto, Pestanas } from "../../../shared/ui"
 import { ModalBaja } from "./ModalBaja"
 import { ModalColumnas } from "./ModalColumnas"
@@ -76,6 +77,7 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
   const unidades = data?.unidades ?? VACIO
 
   const guardar = useGuardarUnidad(tipo)
+  const claveEnvio = useRef("")
   const eliminar = useEliminarUnidad(tipo)
   const baja = useDarDeBaja(tipo)
   const crearRequisito = useCrearRequisito(tipo)
@@ -102,6 +104,7 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
   const bajas = unidades.length - activos
 
   const abrirEditor = (unidad = null) => {
+    claveEnvio.current = nuevaClaveEnvio()
     setUnidadEnEdicion(unidad ? { ...unidad } : unidadEnBlanco(tipo))
     setArchivos({})
   }
@@ -111,7 +114,12 @@ export function AdminUnidades({ tipo, onVerCalificacion, onHistorial }) {
     if (falta) return notify.aviso(falta)
 
     try {
-      await guardar.mutateAsync({ unidad: unidadEnEdicion, requisitos, archivos })
+      await guardar.mutateAsync({
+        unidad: unidadEnEdicion,
+        requisitos,
+        archivos,
+        claveEnvio: claveEnvio.current,
+      })
       setUnidadEnEdicion(null)
       setArchivos({})
       notify.exito(`${descriptor.etiquetas.singular} guardado.`)

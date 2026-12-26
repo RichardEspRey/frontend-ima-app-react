@@ -16,7 +16,7 @@ Pruebas: `unidades.test.js`.
 | Endpoint | op | Función |
 |---|---|---|
 | `trucks_v2.php` / `cajas_v2.php` / `drivers_v2.php` | `getInitData` | `obtenerUnidades()` |
-| el del tipo de unidad | `saveTruck` / `saveTrailer` / `saveDriver` | `guardarUnidad()` |
+| el del tipo de unidad | `saveTruck` / `saveTrailer` / `saveDriver` (con `clave_envio` opcional) | `guardarUnidad()` |
 | el del tipo de unidad | `deleteTruck` / `deleteTrailer` / `deleteDriver` | `eliminarUnidad()` |
 | `drivers_v2.php` | `darDeBajaDriver` | `darDeBaja()` |
 | el del tipo de unidad | `addConfig` | `crearRequisito()` |

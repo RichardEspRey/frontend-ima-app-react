@@ -46,13 +46,15 @@ export async function obtenerUnidades({ tipo, signal }) {
  * @param {object} parametros.unidad Los datos del formulario.
  * @param {Array} parametros.requisitos Los requisitos del expediente.
  * @param {object} [parametros.archivos] Los archivos recién escogidos.
+ * @param {string} [parametros.claveEnvio] Identifica el alta, para que un reintento no la duplique.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza el guardado.
  */
-export function guardarUnidad({ tipo, unidad, requisitos, archivos = {} }) {
-  const { endpoint, ops } = descriptorDe(tipo)
+export function guardarUnidad({ tipo, unidad, requisitos, archivos = {}, claveEnvio }) {
+  const { endpoint, ops, campoId } = descriptorDe(tipo)
 
   return post(endpoint, ops.guardar, {
+    ...(unidad?.[campoId] ? {} : { clave_envio: claveEnvio }),
     ...camposParaGuardar(tipo, unidad),
     ...expedienteParaGuardar(requisitos, unidad?.docs, archivos),
   })
