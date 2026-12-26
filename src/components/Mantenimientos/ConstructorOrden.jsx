@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
     Divider, FormControlLabel, Paper, Stack, TextField, Typography
@@ -16,6 +16,7 @@ import {
     DIALOG_TITLE_SX, SECTION_LABEL_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { problemaDeFechas } from '../../utils/fechas';
 
 const servicioDesdePunto = (punto, inspeccion) => ({
@@ -81,6 +82,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
         ...pendientes.map(servicioDesdePendiente),
     ]);
     const [previos, setPrevios] = useState([]);
+    const claveEnvio = useRef(nuevaClaveEnvio());
     const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState(null);
 
@@ -172,6 +174,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                     })),
                 })),
                 usuarioId: usuario?.id,
+                claveEnvio: claveEnvio.current,
             });
 
             const gastosCreados = servicate.reduce((suma, s) => suma + s.gastos.length, 0);

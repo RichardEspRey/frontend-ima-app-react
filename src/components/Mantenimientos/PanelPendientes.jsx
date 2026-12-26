@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     Alert, Box, Button, Checkbox, Chip, FormControlLabel, MenuItem, Paper,
     Stack, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow,
@@ -25,6 +25,7 @@ import {
     PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { contar } from '@/utils/plural';
 
 const LADOS = [
@@ -80,6 +81,7 @@ const PanelPendientes = () => {
     const [elegidos, setElegidos] = useState([]);
     const [apertura, setApertura] = useState(null);
     const [altaAbierta, setAltaAbierta] = useState(false);
+    const claveEnvio = useRef('');
     const [enEdicion, setEnEdicion] = useState(null);
 
     const [filtros, setFiltros] = useState(SIN_FILTROS);
@@ -167,9 +169,14 @@ const PanelPendientes = () => {
         }
     };
 
+    const abrirAlta = () => {
+        claveEnvio.current = nuevaClaveEnvio();
+        setAltaAbierta(true);
+    };
+
     const levantar = async (datos) => {
         try {
-            await crearPendienteManual({ ...datos, usuarioId: usuario?.id });
+            await crearPendienteManual({ ...datos, usuarioId: usuario?.id, claveEnvio: claveEnvio.current });
             setAltaAbierta(false);
             setLado(datos.unidadTipo);
             cargar();
@@ -206,7 +213,7 @@ const PanelPendientes = () => {
                     ))}
                 </ToggleButtonGroup>
 
-                <Button variant="contained" startIcon={<AddIcon />} onClick={() => setAltaAbierta(true)} sx={DARK_BTN_SX}>
+                <Button variant="contained" startIcon={<AddIcon />} onClick={abrirAlta} sx={DARK_BTN_SX}>
                     Levantar pendiente
                 </Button>
             </Stack>

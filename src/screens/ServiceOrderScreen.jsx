@@ -15,6 +15,7 @@ import useFetchInventoryItems from "../hooks/expense_hooks/useFetchInventoryItem
 import useFetchRepairTypes from "../hooks/service_order/useFetchRepairTypes";
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -24,6 +25,7 @@ const money = (v) => new Intl.NumberFormat("es-MX", { style: "currency", currenc
 
 export default function ServiceOrderScreen() {
     const navigate = useNavigate();
+    const claveEnvio = useRef(nuevaClaveEnvio());
 
     // --- Hooks ---
     const { inventoryItems, loading: itemsLoading } = useFetchInventoryItems();
@@ -131,6 +133,7 @@ export default function ServiceOrderScreen() {
 
         const fd = new FormData();
         fd.append("op", "AltaOrden");
+        fd.append("clave_envio", claveEnvio.current);
         fd.append("truck_id", payload.truck_id);
         fd.append("fecha", payload.fecha);
         if(payload.tipo_cambio) fd.append("tipo_cambio", payload.tipo_cambio);
@@ -140,7 +143,7 @@ export default function ServiceOrderScreen() {
             const res = await fetch(`${apiHost}/service_order.php`, { method: "POST", body: fd });
             const json = await res.json();
             if (json.status === "success") {
-                Swal.fire("Orden creada", `Folio: ${json.id_orden}`, "success");
+                Swal.fire(json.ya_existia ? "La orden ya estaba guardada; no se duplicó" : "Orden creada", `Folio: ${json.id_orden}`, "success");
                 navigate('/admin-service-order');
             } else {
                 throw new Error(json.message);

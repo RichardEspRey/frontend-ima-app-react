@@ -54,6 +54,7 @@ import { useEncuestaEvento } from '../../hooks/useEncuestaEvento';
 import { EVENTOS_ENCUESTA, RESULTADO_ENCUESTA } from '../../utils/encuestas';
 import { camposDeLista } from '../../services/viajes';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
 import { LineasCargando } from '@/components/ui/cargando';
@@ -179,6 +180,7 @@ const TripAdmin = () => {
     // Programación de viajes
     const [scheduledTrips, setScheduledTrips] = useState([]);
     const [openScheduleModal, setOpenScheduleModal] = useState(false);
+    const claveProgramacion = useRef('');
     const [scheduleForm, setScheduleForm] = useState(EMPTY_SCHEDULE_FORM);
     const [editingScheduleId, setEditingScheduleId] = useState(null);
     const [programacionData, setProgramacionData] = useState({ trucks: [], drivers: [], cajas: [], cajasExternas: [] });
@@ -532,6 +534,7 @@ const TripAdmin = () => {
     };
 
     const handleOpenScheduleModal = (trip = null) => {
+        claveProgramacion.current = nuevaClaveEnvio();
         if (trip) {
             const cajaValue = trip.caja_externa_id ? `e_${trip.caja_externa_id}` : (trip.caja_id ? `i_${trip.caja_id}` : '');
             setScheduleForm({
@@ -626,6 +629,7 @@ const TripAdmin = () => {
             const formData = new FormData();
             formData.append('op', editingScheduleId !== null ? 'update' : 'insert');
             if (editingScheduleId !== null) formData.append('id', editingScheduleId);
+            else formData.append('clave_envio', claveProgramacion.current);
             formData.append('driver_id', operador_id);
             formData.append('truck_id',  camion_id);
             formData.append('caja_id',         isCajaExterna ? '' : numericCajaId);

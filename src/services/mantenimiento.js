@@ -216,7 +216,7 @@ export const obtenerOrigenesServicio = async () => {
 export const eliminarOrden = ({ idOrden, usuarioId }) =>
     pedirMtto('eliminarOrden', { id_orden: idOrden, id_usuario: usuarioId });
 
-export const crearPendienteManual = ({ unidadTipo, unidadId, descripcion, driverId, fechaReporte, usuarioId }) =>
+export const crearPendienteManual = ({ unidadTipo, unidadId, descripcion, driverId, fechaReporte, usuarioId, claveEnvio }) =>
     pedirMtto('crearPendiente', {
         unidad_tipo: unidadTipo,
         unidad_id: unidadId,
@@ -224,6 +224,7 @@ export const crearPendienteManual = ({ unidadTipo, unidadId, descripcion, driver
         driver_id: driverId || '',
         fecha_reporte: fechaReporte || '',
         id_usuario: usuarioId,
+        clave_envio: claveEnvio,
     });
 
 export const actualizarPendiente = ({ id, driverId, fechaReporte, usuarioId }) =>
@@ -234,7 +235,7 @@ export const actualizarPendiente = ({ id, driverId, fechaReporte, usuarioId }) =
         id_usuario: usuarioId,
     });
 
-export const crearOrden = ({ unidadTipo, unidadId, fecha, tipoCambio, servicios, usuarioId }) =>
+export const crearOrden = ({ unidadTipo, unidadId, fecha, tipoCambio, servicios, usuarioId, claveEnvio }) =>
     pedirMtto('crearOrden', {
         unidad_tipo: unidadTipo,
         unidad_id: unidadId,
@@ -242,6 +243,7 @@ export const crearOrden = ({ unidadTipo, unidadId, fecha, tipoCambio, servicios,
         tipo_cambio: tipoCambio || '',
         servicios: JSON.stringify(servicios),
         id_usuario: usuarioId,
+        clave_envio: claveEnvio,
     });
 
 export const crearOrdenDeGasto = ({ orden, conceptos, idGasto, usuarioId }) =>
