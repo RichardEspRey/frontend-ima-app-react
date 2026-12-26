@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Grid,
     MenuItem, CircularProgress, Autocomplete, Typography, Box, Stack, Paper, Chip, InputAdornment, IconButton, Tooltip
@@ -19,6 +19,7 @@ import {
 } from '../styles/estilosTabla';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { LineasCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -39,6 +40,7 @@ const initialForm = {
 const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDocumentsChanged }) => {
     const [formData, setFormData] = useState(initialForm);
     const [files, setFiles] = useState([]);
+    const claveEnvio = useRef(nuevaClaveEnvio());
     // id_doc del documento guardado que se está eliminando (para el spinner del chip)
     const [deletingDocId, setDeletingDocId] = useState(null);
     const [trucks, setTrucks] = useState([]);
@@ -94,6 +96,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 setReportesList([]);
                 setCurrentReport({ tipo_violacion: '', descripcion: '', comentarios: '' });
             }
+            claveEnvio.current = nuevaClaveEnvio();
             setFiles([]);
             setDeletingDocId(null);
             setTripsOptions(initialTrip ? [initialTrip] : []);
@@ -268,6 +271,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
         const dataToSend = new FormData();
         dataToSend.append('op', 'save');
+        if (!editData) dataToSend.append('clave_envio', claveEnvio.current);
         Object.entries(formData).forEach(([key, value]) => {
             if (key !== 'trip_number_search') {
                 dataToSend.append(key, value === null || value === undefined ? '' : value);

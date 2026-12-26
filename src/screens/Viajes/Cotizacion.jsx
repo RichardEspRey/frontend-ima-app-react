@@ -15,6 +15,7 @@ import {
 } from '../../components/ui/iconos';
 import { avisarFallo } from '../../utils/avisarFallo';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { LineasCargando } from '@/components/ui/cargando';
 
 // ── API base ────────────────────────────────────────────────────────────────
@@ -264,6 +265,7 @@ export default function Cotizacion() {
   const [historialOpen, setHistorialOpen] = useState(false);
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
+  const claveEnvio = useRef("");
   const [previewQuote, setPreviewQuote] = useState(null);
   const [historialLoading, setHistorialLoading] = useState(false);
   const [historialError, setHistorialError] = useState("");
@@ -399,6 +401,7 @@ export default function Cotizacion() {
     fd.append("tarifa",               tarifa        ?? "");
     fd.append("rate",                 rate          ?? "");
     fd.append("paradas_json",         paradasJson);
+    fd.append("clave_envio",          claveEnvio.current);
 
     try {
       const res  = await fetch(`${apiHost}/Cotizaciones.php?op=guardar`, { method: "POST", body: fd });
@@ -506,7 +509,7 @@ export default function Cotizacion() {
           <Button
             variant="contained"
             startIcon={<SaveIcon />}
-            onClick={() => setSaveModalOpen(true)}
+            onClick={() => { claveEnvio.current = nuevaClaveEnvio(); setSaveModalOpen(true); }}
             disableElevation
             sx={{ textTransform: "none", fontWeight: 600, borderRadius: '4px' }}
           >

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
     Paper, Typography, Button, Table, TableHead, TableRow, TableCell,
     TableBody, Stack, IconButton, Dialog, DialogTitle, DialogContent, TextField,
@@ -18,6 +18,7 @@ import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, SECTION_TITLE_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
@@ -46,6 +47,7 @@ export default function PersonalAdmin() {
     const [fallo, setFallo] = useState(false);
     const [open, setOpen] = useState(false);
     const [form, setForm] = useState(FORM_VACIO);
+    const claveEnvio = useRef('');
 
     const fetchPersonal = async () => {
         try {
@@ -72,6 +74,7 @@ export default function PersonalAdmin() {
         const fd = new FormData();
         fd.append('op', form.id ? 'update' : 'add');
         Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+        if (!form.id) fd.append('clave_envio', claveEnvio.current);
 
         try {
             await comprobarGuardado(await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd }));
@@ -95,6 +98,7 @@ export default function PersonalAdmin() {
     };
 
     const openModal = (data = null) => {
+        claveEnvio.current = nuevaClaveEnvio();
         setForm(data || FORM_VACIO);
         setOpen(true);
     };

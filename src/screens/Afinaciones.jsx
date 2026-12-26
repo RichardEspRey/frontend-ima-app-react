@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Box, Typography, Button, Stack } from "@/components/ui/piezas";
 import { PantallaCargando } from '@/components/ui/cargando';
 import { History as HistoryIcon } from '../components/ui/iconos';
@@ -12,6 +12,7 @@ import {
     CorrectOdometerModal, HistoryModal, PhotoModal 
 } from "../components/Afinaciones/AfinacionesModals";
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
@@ -26,7 +27,11 @@ export default function Afinaciones() {
   const [modalConfig, setModalConfig] = useState({ type: null, truck: null });
 
   const closeModal = () => !saving && setModalConfig({ type: null, truck: null });
-  const openModal = (type, truck) => setModalConfig({ type, truck });
+  const claveEnvio = useRef('');
+  const openModal = (type, truck) => {
+    claveEnvio.current = nuevaClaveEnvio();
+    setModalConfig({ type, truck });
+  };
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -71,7 +76,7 @@ export default function Afinaciones() {
 
   const onConfirmReset = (oilPercentage) => {
       if (!oilPercentage || isNaN(oilPercentage) || oilPercentage < 0 || oilPercentage > 100) return Swal.fire('Ingresa un porcentaje de 0 a 100', '', 'warning');
-      handleApiRequest('reset_counter', { truck_id: modalConfig.truck.truck_id, millas_acumuladas: modalConfig.truck.millas_acumuladas, porcentaje_aceite: oilPercentage }, 'El contador se ha reiniciado.');
+      handleApiRequest('reset_counter', { truck_id: modalConfig.truck.truck_id, millas_acumuladas: modalConfig.truck.millas_acumuladas, porcentaje_aceite: oilPercentage, clave_envio: claveEnvio.current }, 'El contador se ha reiniciado.');
   };
 
   const onConfirmManual = (manualMiles) => {
