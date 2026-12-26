@@ -26,6 +26,7 @@ import { CampoNumero } from '../../components/ui/campoNumero';
 import { CampoValidado } from '../../components/ui/campoValidado';
 import { erroresDeCaptura } from '../../utils/erroresDeCaptura';
 import { fechaCorta, fechaISOLocal } from '../../utils/fechas';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { valorNumerico } from '../../utils/numeros';
 import { irAlPrimerError } from '../../utils/primerError';
 import { TIPO_GASTO_MANTENIMIENTO, crearOrdenDeGasto } from '../../services/mantenimiento';
@@ -72,6 +73,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
     const avisoOrden = useRef(null);
     const [intentos, setIntentos] = useState(0);
     const formulario = useRef(null);
+    const claveEnvio = useRef(nuevaClaveEnvio());
 
     useEffect(() => {
         if (intentos > 0) irAlPrimerError(formulario.current);
@@ -109,6 +111,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
         setGastoGuardado(null);
         setErrorOrden(null);
         setIntentos(0);
+        claveEnvio.current = nuevaClaveEnvio();
     }, [setExchangeRate]); 
 
     useEffect(() => {
@@ -280,6 +283,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
         }));
         apiFormData.append('detailsData', JSON.stringify(detailsData));
         if (conOrden && vaEnOrden.every(Boolean)) apiFormData.append('omitir_inventario', '1');
+        apiFormData.append('clave_envio', claveEnvio.current);
         apiFormData.append('op', 'Alta');
 
         try {
@@ -290,7 +294,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
             if (result.status === 'success' && conOrden) {
                 await guardarOrden(result.id_gasto);
             } else if (result.status === 'success') {
-                Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Gasto guardado', showConfirmButton: false, timer: 2000 });
+                Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: result.ya_existia ? 'El gasto ya estaba guardado; no se duplicó' : 'Gasto guardado', showConfirmButton: false, timer: 2000 });
                 onSuccess(); // 🚨 Cierra el modal y refresca la tabla
             } else {
                 throw new Error(result.message);

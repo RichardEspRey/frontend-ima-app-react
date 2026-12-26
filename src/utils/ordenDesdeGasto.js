@@ -1,3 +1,4 @@
+import { nuevaClaveEnvio } from './claveEnvio';
 import { leerNumero } from './numeros';
 
 export const REGISTRO = { NORMAL: 'normal', CON_ORDEN: 'con_orden' };
@@ -9,8 +10,6 @@ export const FUERA_DE_ORDEN = 'fuera';
 export const LARGO_REPARACION = 100;
 export const LARGO_PENDIENTE = 250;
 
-const nuevaClave = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-
 const reparacionBase = () => ({
   pendienteId: null,
   texto: '',
@@ -21,7 +20,7 @@ const reparacionBase = () => ({
   costo_mano_obra: '',
 });
 
-export const reparacionNueva = () => ({ ...reparacionBase(), clave: `nueva-${nuevaClave()}` });
+export const reparacionNueva = () => ({ ...reparacionBase(), clave: `nueva-${nuevaClaveEnvio()}` });
 
 export const reparacionDesdePendiente = (pendiente) => ({
   ...reparacionBase(),
@@ -32,7 +31,7 @@ export const reparacionDesdePendiente = (pendiente) => ({
 });
 
 export const ordenVacia = (fecha) => ({
-  clave: nuevaClave(),
+  clave: nuevaClaveEnvio(),
   unidadTipo: 'camion',
   unidadId: '',
   fecha,

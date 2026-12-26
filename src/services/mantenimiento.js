@@ -311,6 +311,7 @@ export const crearGasto = async ({ gasto, usuarioId }) => {
     // La orden ya no consume del inventario, así que su gasto tampoco lo alimenta: sin
     // esto, cada refacción comprada entraría como stock que nada vuelve a descontar.
     fd.append('omitir_inventario', '1');
+    if (gasto.clave) fd.append('clave_envio', gasto.clave);
     fd.append('op', 'Alta');
 
     const res = await fetch(`${apiHost}/save_expense.php`, { method: 'POST', body: fd });

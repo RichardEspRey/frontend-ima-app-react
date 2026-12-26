@@ -13,6 +13,7 @@ import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategori
 import { useAuthStore } from '../../store/useAuthStore';
 import { MONTOS_DTOPS, formatearMontoDtops, montoDtopsValido, resolverClasificacionDtops } from '../../utils/gastoDtops';
 import { crearGastoDtops } from '../../services/gastoDtops';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { mensajeDeError } from '../../utils/errores';
 import { problemaDeFechas } from '../../utils/fechas';
 
@@ -36,6 +37,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
     const [montoManual, setMontoManual] = useState('');
     const [fecha, setFecha] = useState(format(new Date(), 'yyyy-MM-dd'));
     const [guardando, setGuardando] = useState(false);
+    const [claveEnvio] = useState(nuevaClaveEnvio);
 
     const cargandoCatalogos = cargandoTipos || cargandoCategorias || cargandoSubcategorias;
 
@@ -60,6 +62,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                 archivo,
                 usuarioId: user?.id,
                 clasificacion,
+                claveEnvio,
             });
             Swal.fire({
                 toast: true, position: 'bottom-end', icon: 'success',

@@ -5,9 +5,11 @@ import { DeleteOutline as DeleteOutlineIcon, Add as AddIcon } from '../ui/iconos
 
 import GastoServicio from './GastoServicio';
 import { hoy } from '../../services/mantenimiento';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { CARD_SX, SECTION_LABEL_SX } from '../../styles/estilosTabla';
 
 const gastoEnBlanco = () => ({
+    clave: nuevaClaveEnvio(),
     pais: '',
     fecha_ticket: hoy(),
     fecha_gasto: hoy(),
