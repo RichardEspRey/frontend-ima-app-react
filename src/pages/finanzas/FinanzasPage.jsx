@@ -271,8 +271,8 @@ const FinanzasPage = () => {
         <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg">Administrador de finanzas</h1>
         <Stack direction="row" alignItems="center" spacing={1.5}>
           {dirtyCount > 0 && <Typography variant="body2" color="var(--fg-muted)">{contar(dirtyCount, 'cambio')} sin guardar</Typography>}
-          <Button variant="contained" startIcon={<SaveIcon />} disabled={saving || !dirtyCount} onClick={saveAll}>
-            {saving ? 'Guardando…' : 'Guardar'}
+          <Button variant="contained" startIcon={<SaveIcon />} loading={saving} disabled={!dirtyCount} onClick={saveAll}>
+            Guardar
           </Button>
         </Stack>
       </Stack>

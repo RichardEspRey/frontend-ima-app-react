@@ -2,7 +2,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -189,10 +188,9 @@ export function ModalGastoDtops({ abierto, onCerrar, archivo, viaje, yaExistia =
         <Button
           variant="contained"
           onClick={guardar}
-          disabled={!puedeGuardar || cargandoCatalogos}
-          startIcon={guardando ? <CircularProgress size={18} color="inherit" /> : null}
+          loading={guardando} textoCargando="Registrando…" disabled={!puedeGuardar || cargandoCatalogos}
         >
-          {guardando ? "Registrando…" : "Registrar gasto"}
+          Registrar gasto
         </Button>
       </DialogActions>
     </Dialog>

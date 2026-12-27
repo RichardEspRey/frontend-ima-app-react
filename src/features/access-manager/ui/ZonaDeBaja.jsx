@@ -3,7 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -104,8 +103,8 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
           {bloqueo ? <Typography variant="caption" color={COLOR.APAGADO}>{bloqueo}</Typography> : null}
           <Button
             variant="contained"
-            startIcon={guardando ? <CircularProgress size={16} color="inherit" /> : <PersonAddIcon />}
-            disabled={Boolean(bloqueo) || guardando}
+            startIcon={<PersonAddIcon />}
+            loading={guardando} disabled={Boolean(bloqueo)}
             onClick={reactivar}
             sx={{ ...DARK_BTN_SX, alignSelf: "flex-start" }}
           >
@@ -140,8 +139,8 @@ export function ZonaDeBaja({ actor, usuario, usuarios, onDarDeBaja, onReactivar 
             variant="contained"
             color="error"
             onClick={confirmarBaja}
-            disabled={!motivoValido(motivo) || guardando}
-            startIcon={guardando ? <CircularProgress size={16} color="inherit" /> : <PersonOffIcon />}
+            loading={guardando} disabled={!motivoValido(motivo)}
+            startIcon={<PersonOffIcon />}
             sx={{ textTransform: "none", fontWeight: 600 }}
           >
             Dar de baja

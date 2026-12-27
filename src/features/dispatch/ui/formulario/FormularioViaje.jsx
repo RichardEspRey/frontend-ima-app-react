@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, Typography, Stack, Button, Paper, CircularProgress } from '../../../../shared/ui/piezas';
+import { Box, Typography, Stack, Button, Paper } from '../../../../shared/ui/piezas';
 import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from '../../../../shared/ui/iconos';
 
 import { crearViaje, erroresDeViaje, initialNormalTripDocs, nombreDocumento, useOrigenes } from '../../../../entities/trip';
@@ -18,6 +18,8 @@ import { AvisoFaltan, notify } from '../../../../shared/ui';
 import { useRevision } from '../../../../shared/lib/useRevision';
 import { nuevaClaveEnvio } from '../../../../shared/lib/claveEnvio';
 import { mensajeDeError } from '../../../../shared/api'
+import { ListaViva } from '../../../../shared/ui/ListaViva';
+import { useLlaves } from '../../../../shared/ui/useLlaves';
 
 const VACIO = []
 
@@ -104,8 +106,10 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
     useEffect(() => { setForm('trip_number', tripNumber || ''); }, [tripNumber]);
 
     const addStage = (type) => setEtapas(p => [...p, { ...initialEtapaStateBase, stage_number: p.length + 1, stageType: type }]);
+    const llaves = useLlaves(etapas.length);
     const removeStage = (i) => {
         if (etapas.length === 1) return notify.aviso("Agrega al menos una etapa");
+        llaves.quitar(i);
         setEtapas(p => p.filter((_, index) => index !== i).map((e, index) => ({ ...e, stage_number: index + 1 })));
     };
     const updateStage = (i, f, v) => setEtapas(p => { const c = [...p]; c[i] = { ...c[i], [f]: v }; return c; });
@@ -274,28 +278,30 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
                 </Stack>
             </Paper>
             <Stack spacing={3}>
-                {etapas.map((etapa, index) => (
-                    <TripStageItem 
-                        key={index}
-                        variante={variante}
-                        etapa={etapa} 
-                        index={index} 
-                        errores={errores?.etapas[index]}
-                        removeStage={removeStage} 
-                        updateStage={updateStage}
-                        handleEtapaChange={handleEtapaChange}
-                        addStop={addStop} 
-                        removeStop={removeStop} 
-                        updateStop={updateStop}
-                        openDocModal={openDocModal}
-                        companyOptions={companyOptions}
-                        warehouseOptions={warehouseOptions}
-                        handleCreateCompany={handleCreateCompany}
-                        handleCreateWarehouse={handleCreateWarehouse}
-                        loadingStates={{ companies: loadingCompanies, creatingCompany: isCreatingCompany, warehouses: loadingWarehouses, creatingWarehouse: isCreatingWarehouse }}
-                        origenes={origenes}
-                    />
-                ))}
+                <ListaViva>
+                    {etapas.map((etapa, index) => (
+                        <TripStageItem 
+                            key={llaves.llave(index)}
+                            variante={variante}
+                            etapa={etapa} 
+                            index={index} 
+                            errores={errores?.etapas[index]}
+                            removeStage={removeStage} 
+                            updateStage={updateStage}
+                            handleEtapaChange={handleEtapaChange}
+                            addStop={addStop} 
+                            removeStop={removeStop} 
+                            updateStop={updateStop}
+                            openDocModal={openDocModal}
+                            companyOptions={companyOptions}
+                            warehouseOptions={warehouseOptions}
+                            handleCreateCompany={handleCreateCompany}
+                            handleCreateWarehouse={handleCreateWarehouse}
+                            loadingStates={{ companies: loadingCompanies, creatingCompany: isCreatingCompany, warehouses: loadingWarehouses, creatingWarehouse: isCreatingWarehouse }}
+                            origenes={origenes}
+                        />
+                    ))}
+                </ListaViva>
             </Stack>
 
             <Stack direction="row" spacing={2} justifyContent="center" sx={{ mt: 4 }}>
@@ -306,8 +312,8 @@ export function FormularioViaje({ variante, teamId, tripNumber, countryCode, tri
             <Paper elevation={10} sx={{ position: 'fixed', bottom: 0, left: '250px', right: 0, p: 2, zIndex: 1000, textAlign: 'right', bgcolor: COLOR.BLANCO }}>
                 <Box sx={{ maxWidth: '1600px', mx: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
                     <AvisoFaltan total={faltan} />
-                    <Button variant="contained" size="large" color="success" startIcon={enviando ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={handleSubmit} disabled={enviando} sx={{ px: 6 }}>
-                        {enviando ? "Guardando…" : "GUARDAR VIAJE"}
+                    <Button variant="contained" size="large" color="success" startIcon={<SaveIcon />} onClick={handleSubmit} loading={enviando} sx={{ px: 6 }}>
+                        GUARDAR VIAJE
                     </Button>
                 </Box>
             </Paper>

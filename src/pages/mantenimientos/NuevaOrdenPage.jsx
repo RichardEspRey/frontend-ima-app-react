@@ -19,7 +19,6 @@ import {
   TableHead,
   TableRow,
   Chip,
-  CircularProgress,
   Stack,
   InputAdornment,
 } from "../../shared/ui/piezas";
@@ -34,6 +33,7 @@ import { SelectorBusqueda, notify } from "../../shared/ui";
 import { hoyLocal } from "../../shared/lib/formato";
 import { avisarFallo } from '../../shared/ui'
 import { mensajeDeError } from '../../shared/api'
+import { ListaViva } from "../../shared/ui/ListaViva";
 
 const money = (v) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "USD" }).format(Number(v || 0));
 
@@ -335,39 +335,41 @@ export default function NuevaOrdenPage() {
                                 </Typography>
                             ) : (
                                 <Stack spacing={2}>
-                                    {services.map((s, idx) => (
-                                        <Paper key={s.id} variant="outlined" sx={{ p: 2, position: 'relative', bgcolor: COLOR.LIENZO }}>
-                                            <IconButton aria-label="Eliminar" 
-                                                size="small" 
-                                                color="error" 
-                                                sx={{ position: 'absolute', top: 5, right: 5 }} 
-                                                onClick={() => setServices(prev => prev.filter(x => x.id !== s.id))}
-                                            >
-                                                <DeleteIcon fontSize="small" />
-                                            </IconButton>
+                                    <ListaViva>
+                                        {services.map((s, idx) => (
+                                            <Paper key={s.id} variant="outlined" sx={{ p: 2, position: 'relative', bgcolor: COLOR.LIENZO }}>
+                                                <IconButton aria-label="Eliminar" 
+                                                    size="small" 
+                                                    color="error" 
+                                                    sx={{ position: 'absolute', top: 5, right: 5 }} 
+                                                    onClick={() => setServices(prev => prev.filter(x => x.id !== s.id))}
+                                                >
+                                                    <DeleteIcon fontSize="small" />
+                                                </IconButton>
                                             
-                                            <Typography variant="subtitle2" fontWeight={600}>Servicio #{idx + 1}</Typography>
-                                            <Typography variant="body2" sx={{ mt: 0.5 }}>
-                                                {s.tipo_mantenimiento} — <b>{s.origen_servicio}</b>
-                                            </Typography>
-                                            <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                                                {s.tipo_reparacion_label}
-                                            </Typography>
+                                                <Typography variant="subtitle2" fontWeight={600}>Servicio #{idx + 1}</Typography>
+                                                <Typography variant="body2" sx={{ mt: 0.5 }}>
+                                                    {s.tipo_mantenimiento} — <b>{s.origen_servicio}</b>
+                                                </Typography>
+                                                <Typography variant="body2" color="text.secondary" fontWeight={500}>
+                                                    {s.tipo_reparacion_label}
+                                                </Typography>
                                             
-                                            <Stack direction="row" justifyContent="space-between" mt={1}>
-                                                <Typography variant="caption">Mano de obra:</Typography>
-                                                <Typography variant="caption" fontWeight={600}>{money(s.costo_mano_obra)}</Typography>
-                                            </Stack>
+                                                <Stack direction="row" justifyContent="space-between" mt={1}>
+                                                    <Typography variant="caption">Mano de obra:</Typography>
+                                                    <Typography variant="caption" fontWeight={600}>{money(s.costo_mano_obra)}</Typography>
+                                                </Stack>
                                             
-                                            {s.items.length > 0 && (
-                                                <Box mt={1} pt={1} borderTop="1px dashed var(--line-strong)">
-                                                    <Typography variant="caption" color="text.secondary">
-                                                        {s.items.length} Refacciones/Consumibles
-                                                    </Typography>
-                                                </Box>
-                                            )}
-                                        </Paper>
-                                    ))}
+                                                {s.items.length > 0 && (
+                                                    <Box mt={1} pt={1} borderTop="1px dashed var(--line-strong)">
+                                                        <Typography variant="caption" color="text.secondary">
+                                                            {s.items.length} Refacciones/Consumibles
+                                                        </Typography>
+                                                    </Box>
+                                                )}
+                                            </Paper>
+                                        ))}
+                                    </ListaViva>
                                 </Stack>
                             )}
                         </Box>
@@ -386,11 +388,11 @@ export default function NuevaOrdenPage() {
                             variant="contained" 
                             size="large"
                             sx={{ mt: 3, py: 1.5, fontSize: '1.1rem', fontWeight: 600 }}
-                            disabled={saving || services.length === 0}
+                            loading={saving} disabled={services.length === 0}
                             onClick={enviarOrden}
-                            startIcon={saving ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />}
+                            startIcon={<SaveIcon />}
                         >
-                            {saving ? "Guardando…" : "Guardar orden"}
+                            Guardar orden
                         </Button>
                     </Paper>
                 </Grid>

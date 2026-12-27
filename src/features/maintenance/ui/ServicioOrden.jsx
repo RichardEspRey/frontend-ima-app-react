@@ -14,6 +14,7 @@ import { DeleteOutline as DeleteOutlineIcon, Add as AddIcon } from "../../../sha
 import { CARD_SX, COLOR, SECTION_LABEL_SX } from "../../../shared/ui"
 import { gastoEnBlanco, totalDeGasto } from "../model/orden"
 import { GastoServicio } from "./GastoServicio"
+import { ListaViva } from "../../../shared/ui/ListaViva"
 
 const TIPOS_MANTENIMIENTO = ["Correctivo", "Preventivo"]
 const ORIGENES_SERVICIO = ["Interno", "Externo"]
@@ -143,26 +144,28 @@ export function ServicioOrden({
         </Button>
       </Stack>
 
-      {servicio.gastos.map((gasto, i) => (
-        <GastoServicio
-          key={gasto.clave}
-          gasto={gasto}
-          indice={i}
-          categorias={categorias}
-          onCambiar={(actualizado) =>
-            cambiar(
-              "gastos",
-              servicio.gastos.map((otro, j) => (j === i ? actualizado : otro)),
-            )
-          }
-          onEliminar={() =>
-            cambiar(
-              "gastos",
-              servicio.gastos.filter((_, j) => j !== i),
-            )
-          }
-        />
-      ))}
+      <ListaViva>
+        {servicio.gastos.map((gasto, i) => (
+          <GastoServicio
+            key={gasto.clave}
+            gasto={gasto}
+            indice={i}
+            categorias={categorias}
+            onCambiar={(actualizado) =>
+              cambiar(
+                "gastos",
+                servicio.gastos.map((otro, j) => (j === i ? actualizado : otro)),
+              )
+            }
+            onEliminar={() =>
+              cambiar(
+                "gastos",
+                servicio.gastos.filter((_, j) => j !== i),
+              )
+            }
+          />
+        ))}
+      </ListaViva>
 
       <Stack direction="row" alignItems="baseline" sx={{ mt: 1 }}>
         <Box sx={{ flexGrow: 1 }} />

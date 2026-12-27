@@ -16,6 +16,8 @@ import {
 } from "../../../shared/ui/iconos"
 import { COLOR, SECTION_LABEL_SX } from "../../../shared/ui"
 import { conceptoEnBlanco, totalDeGasto } from "../model/orden"
+import { ListaViva } from "../../../shared/ui/ListaViva"
+import { useLlaves } from "../../../shared/ui/useLlaves"
 
 const PAISES = [
   { valor: "MX", etiqueta: "México" },
@@ -115,6 +117,12 @@ export function GastoServicio({
 
   const esMexico = gasto.pais === "MX"
 
+  const llaves = useLlaves(gasto.conceptos.length)
+  const quitarConcepto = (i) => {
+    llaves.quitar(i)
+    cambiar("conceptos", gasto.conceptos.filter((_, j) => j !== i))
+  }
+
   return (
     <Paper
       elevation={0}
@@ -207,20 +215,17 @@ export function GastoServicio({
         </Button>
       </Stack>
 
-      {gasto.conceptos.map((concepto, i) => (
-        <Concepto
-          key={i}
-          concepto={concepto}
-          categorias={categorias}
-          onCambiar={(cambios) => cambiarConcepto(i, cambios)}
-          onEliminar={() =>
-            cambiar(
-              "conceptos",
-              gasto.conceptos.filter((_, j) => j !== i),
-            )
-          }
-        />
-      ))}
+      <ListaViva>
+        {gasto.conceptos.map((concepto, i) => (
+          <Concepto
+            key={llaves.llave(i)}
+            concepto={concepto}
+            categorias={categorias}
+            onCambiar={(cambios) => cambiarConcepto(i, cambios)}
+            onEliminar={() => quitarConcepto(i)}
+          />
+        ))}
+      </ListaViva>
 
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1.5 }} flexWrap="wrap" useFlexGap>
         <Button component="label" size="small" startIcon={<AttachFileIcon />} sx={{ textTransform: "none" }}>

@@ -68,10 +68,10 @@ export function ModalDatosPendiente({ reparacion, guardando, onCancelar, onGuard
         </Button>
         <Button
           variant="contained"
-          disabled={guardando}
+          loading={guardando}
           onClick={() => onGuardar({ id: reparacion.id, driverId, fechaReporte })}
         >
-          {guardando ? "Guardando…" : "Guardar"}
+          Guardar
         </Button>
       </DialogActions>
     </Dialog>

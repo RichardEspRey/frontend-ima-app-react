@@ -192,8 +192,8 @@ export default function PersonalAdmin() {
                 </DialogContent>
                 <DialogActions sx={DIALOG_ACTIONS_SX}>
                     <Button variant="outlined" onClick={() => setOpen(false)} sx={GHOST_BTN_SX}>Cancelar</Button>
-                    <Button variant="contained" onClick={handleSubmit} disabled={guardar.isPending} sx={DARK_BTN_SX}>
-                        {guardar.isPending ? 'Guardando…' : 'Guardar empleado'}
+                    <Button variant="contained" onClick={handleSubmit} loading={guardar.isPending} sx={DARK_BTN_SX}>
+                        Guardar empleado
                     </Button>
                 </DialogActions>
             </Dialog>

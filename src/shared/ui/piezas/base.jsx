@@ -310,7 +310,7 @@ export const Badge = ({ badgeContent, color = 'error', variant, invisible, max =
     <Pieza como="span" base="ImaBadge-root" {...props}>
       {children}
       {!oculto && (
-        <span className={cn('ImaBadge-badge', `tono-${color}`, variant === 'dot' && 'punto')}>
+        <span key={badgeContent} className={cn('ImaBadge-badge brota', `tono-${color}`, variant === 'dot' && 'punto')}>
           {variant === 'dot' ? null : badgeContent > max ? `${max}+` : badgeContent}
         </span>
       )}

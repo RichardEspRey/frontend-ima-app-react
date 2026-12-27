@@ -3,7 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -206,11 +205,11 @@ export function ReporteTotalModal({ open, onClose }) {
           <Button onClick={cerrar}>Cancelar</Button>
           <Button
             variant="contained"
-            startIcon={cargando ? <CircularProgress size={16} color="inherit" /> : <SearchIcon />}
+            startIcon={<SearchIcon />}
             onClick={consultar}
-            disabled={!valido || cargando}
+            loading={cargando} textoCargando="Consultando…" disabled={!valido}
           >
-            {cargando ? "Consultando…" : "Consultar"}
+            Consultar
           </Button>
         </DialogActions>
       </Dialog>

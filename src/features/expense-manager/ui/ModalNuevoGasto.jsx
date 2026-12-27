@@ -7,7 +7,6 @@ import {
   Stack,
   TextField,
   Button,
-  CircularProgress,
   IconButton,
   Divider,
   Dialog,
@@ -52,6 +51,8 @@ import {
 import { useCrearOrdenDeGasto } from '../model/useCrearOrdenDeGasto';
 import { OrdenDesdeGasto } from './OrdenDesdeGasto';
 import { mensajeDeError } from '../../../shared/api'
+import { ListaViva } from '../../../shared/ui/ListaViva';
+import { palomear } from '../../../shared/ui/animar';
 
 const REGISTROS = [
     { valor: REGISTRO.NORMAL, etiqueta: 'Gasto normal' },
@@ -247,6 +248,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
         setErrorOrden(null);
         try {
             const { id_orden: idOrden } = await crearOrden({ orden, conceptos: conceptosOrden, idGasto, usuarioId: id });
+            await palomear();
             notify.discreto(`Gasto #${idGasto} guardado con la orden #${idOrden}`, 'success');
             onSuccess();
         } catch (err) {
@@ -325,6 +327,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                 await guardarOrden(idGasto);
                 return;
             }
+            await palomear();
             notify.discreto(yaExistia ? 'El gasto ya estaba guardado; no se duplicó' : 'Gasto guardado', 'success');
             onSuccess();
         } catch (err) {
@@ -464,112 +467,114 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                             </Stack>
                             
                             <Stack spacing={2}>
-                                {expenseDetails.map((detail) => {
-                                    const relevantCategories = maintenanceCategories.filter(c => String(c.id_tipo_gasto) === String(detail.expenseType));
-                                    const hasCategories = relevantCategories.length > 0;
-                                    const relevantSubs = subcategories.filter(s => String(s.id_categoria) === String(detail.category));
-                                    const hasSubcategories = relevantSubs.length > 0;
+                                <ListaViva>
+                                    {expenseDetails.map((detail) => {
+                                        const relevantCategories = maintenanceCategories.filter(c => String(c.id_tipo_gasto) === String(detail.expenseType));
+                                        const hasCategories = relevantCategories.length > 0;
+                                        const relevantSubs = subcategories.filter(s => String(s.id_categoria) === String(detail.category));
+                                        const hasSubcategories = relevantSubs.length > 0;
 
-                                    let mdSelectSize = 12;
-                                    if (hasCategories && hasSubcategories) mdSelectSize = 4;
-                                    else if (hasCategories) mdSelectSize = 6;
+                                        let mdSelectSize = 12;
+                                        if (hasCategories && hasSubcategories) mdSelectSize = 4;
+                                        else if (hasCategories) mdSelectSize = 6;
 
-                                    return (
-                                        <Paper key={detail.id} elevation={0} sx={{ p: 2, bgcolor: COLOR.CABECERA, borderRadius: 2, border: `1px solid ${COLOR.BORDE}` }}>
-                                            <Grid container spacing={2} alignItems="flex-start">
+                                        return (
+                                            <Paper key={detail.id} elevation={0} sx={{ p: 2, bgcolor: COLOR.CABECERA, borderRadius: 2, border: `1px solid ${COLOR.BORDE}` }}>
+                                                <Grid container spacing={2} alignItems="flex-start">
                                                 
-                                                <Grid
-                                                    size={{
-                                                        xs: 12,
-                                                        md: mdSelectSize
-                                                    }}>
-                                                    <FieldLabel>Tipo</FieldLabel>
-                                                    <SelectorBusqueda
-                                                        options={expenseTypes} value={expenseTypes.find(t => String(t.value) === String(detail.expenseType)) || null}
-                                                        onChange={opt => handleDetailChange(detail.id, 'expenseType', opt?.value)}
-                                                        isLoading={typesLoading} placeholder="Tipo…"
-                                                    />
-                                                </Grid>
-                                                
-                                                {hasCategories && (
                                                     <Grid
                                                         size={{
                                                             xs: 12,
                                                             md: mdSelectSize
                                                         }}>
-                                                        <FieldLabel>Categoría</FieldLabel>
+                                                        <FieldLabel>Tipo</FieldLabel>
                                                         <SelectorBusqueda
-                                                            options={relevantCategories} value={relevantCategories.find(c => c.value === detail.category) || null}
-                                                            onChange={opt => handleDetailChange(detail.id, 'category', opt?.value)}
-                                                            isLoading={catLoading} placeholder="Categoría…"
+                                                            options={expenseTypes} value={expenseTypes.find(t => String(t.value) === String(detail.expenseType)) || null}
+                                                            onChange={opt => handleDetailChange(detail.id, 'expenseType', opt?.value)}
+                                                            isLoading={typesLoading} placeholder="Tipo…"
                                                         />
                                                     </Grid>
-                                                )}
                                                 
-                                                {hasSubcategories && (
+                                                    {hasCategories && (
+                                                        <Grid
+                                                            size={{
+                                                                xs: 12,
+                                                                md: mdSelectSize
+                                                            }}>
+                                                            <FieldLabel>Categoría</FieldLabel>
+                                                            <SelectorBusqueda
+                                                                options={relevantCategories} value={relevantCategories.find(c => c.value === detail.category) || null}
+                                                                onChange={opt => handleDetailChange(detail.id, 'category', opt?.value)}
+                                                                isLoading={catLoading} placeholder="Categoría…"
+                                                            />
+                                                        </Grid>
+                                                    )}
+                                                
+                                                    {hasSubcategories && (
+                                                        <Grid
+                                                            size={{
+                                                                xs: 12,
+                                                                md: mdSelectSize
+                                                            }}>
+                                                            <CampoValidado etiqueta="Subcategoría" error={errores.renglones[detail.id]?.subcategoria}>
+                                                                <SelectorBusqueda
+                                                                    error={Boolean(errores.renglones[detail.id]?.subcategoria)}
+                                                                    options={relevantSubs} value={relevantSubs.find(s => s.value === detail.subcategory) || null}
+                                                                    onChange={opt => handleDetailChange(detail.id, 'subcategory', opt?.value)}
+                                                                    isDisabled={!detail.category} isLoading={subLoading} placeholder="Subcategoría…"
+                                                                />
+                                                            </CampoValidado>
+                                                        </Grid>
+                                                    )}
+
                                                     <Grid
                                                         size={{
                                                             xs: 12,
-                                                            md: mdSelectSize
+                                                            md: 6
                                                         }}>
-                                                        <CampoValidado etiqueta="Subcategoría" error={errores.renglones[detail.id]?.subcategoria}>
-                                                            <SelectorBusqueda
-                                                                error={Boolean(errores.renglones[detail.id]?.subcategoria)}
-                                                                options={relevantSubs} value={relevantSubs.find(s => s.value === detail.subcategory) || null}
-                                                                onChange={opt => handleDetailChange(detail.id, 'subcategory', opt?.value)}
-                                                                isDisabled={!detail.category} isLoading={subLoading} placeholder="Subcategoría…"
-                                                            />
-                                                        </CampoValidado>
+                                                        <FieldLabel>Descripción</FieldLabel>
+                                                        <TextField fullWidth size="small" value={detail.itemDescription} onChange={e => handleDetailChange(detail.id, 'itemDescription', e.target.value)} InputProps={{ sx: INPUT_SX }} />
                                                     </Grid>
-                                                )}
-
-                                                <Grid
-                                                    size={{
-                                                        xs: 12,
-                                                        md: 6
-                                                    }}>
-                                                    <FieldLabel>Descripción</FieldLabel>
-                                                    <TextField fullWidth size="small" value={detail.itemDescription} onChange={e => handleDetailChange(detail.id, 'itemDescription', e.target.value)} InputProps={{ sx: INPUT_SX }} />
+                                                    <Grid
+                                                        size={{
+                                                            xs: 6,
+                                                            md: 2
+                                                        }}>
+                                                        <CampoNumero etiqueta="Precio Unit." decimales={2} value={detail.price} onChange={valor => handleDetailChange(detail.id, 'price', valor)} InputProps={{ sx: INPUT_SX }} />
+                                                    </Grid>
+                                                    <Grid
+                                                        size={{
+                                                            xs: 6,
+                                                            md: 2
+                                                        }}>
+                                                        <CampoNumero etiqueta="Cant." value={detail.quantity} onChange={valor => handleDetailChange(detail.id, 'quantity', valor)} InputProps={{ sx: INPUT_SX }} />
+                                                    </Grid>
+                                                    <Grid
+                                                        display="flex"
+                                                        justifyContent="flex-end"
+                                                        alignItems="center"
+                                                        sx={{ pt: { md: 2.5 } }}
+                                                        size={{
+                                                            xs: 12,
+                                                            md: 2
+                                                        }}>
+                                                        <Tooltip title="Quitar concepto">
+                                                            <IconButton
+                                                                onClick={() => handleRemoveDetail(detail.id)}
+                                                                sx={{
+                                                                    color: COLOR.PELIGRO, border: `1px solid ${COLOR.PELIGRO_BORDE}`, borderRadius: 1.5,
+                                                                    '&:hover': { bgcolor: COLOR.PELIGRO_SOLIDO, color: COLOR.SOBRE_COLOR, borderColor: COLOR.PELIGRO },
+                                                                }}
+                                                            >
+                                                                <DeleteOutlineIcon fontSize="small" />
+                                                            </IconButton>
+                                                        </Tooltip>
+                                                    </Grid>
                                                 </Grid>
-                                                <Grid
-                                                    size={{
-                                                        xs: 6,
-                                                        md: 2
-                                                    }}>
-                                                    <CampoNumero etiqueta="Precio Unit." decimales={2} value={detail.price} onChange={valor => handleDetailChange(detail.id, 'price', valor)} InputProps={{ sx: INPUT_SX }} />
-                                                </Grid>
-                                                <Grid
-                                                    size={{
-                                                        xs: 6,
-                                                        md: 2
-                                                    }}>
-                                                    <CampoNumero etiqueta="Cant." value={detail.quantity} onChange={valor => handleDetailChange(detail.id, 'quantity', valor)} InputProps={{ sx: INPUT_SX }} />
-                                                </Grid>
-                                                <Grid
-                                                    display="flex"
-                                                    justifyContent="flex-end"
-                                                    alignItems="center"
-                                                    sx={{ pt: { md: 2.5 } }}
-                                                    size={{
-                                                        xs: 12,
-                                                        md: 2
-                                                    }}>
-                                                    <Tooltip title="Quitar concepto">
-                                                        <IconButton
-                                                            onClick={() => handleRemoveDetail(detail.id)}
-                                                            sx={{
-                                                                color: COLOR.PELIGRO, border: `1px solid ${COLOR.PELIGRO_BORDE}`, borderRadius: 1.5,
-                                                                '&:hover': { bgcolor: COLOR.PELIGRO_SOLIDO, color: COLOR.SOBRE_COLOR, borderColor: COLOR.PELIGRO },
-                                                            }}
-                                                        >
-                                                            <DeleteOutlineIcon fontSize="small" />
-                                                        </IconButton>
-                                                    </Tooltip>
-                                                </Grid>
-                                            </Grid>
-                                        </Paper>
-                                    );
-                                })}
+                                            </Paper>
+                                        );
+                                    })}
+                                </ListaViva>
                                 {expenseDetails.length === 0 && (
                                     <Box data-error={errores.campos.conceptos ? '' : undefined} sx={{ py: 6, textAlign: 'center', borderRadius: 2, border: `1px dashed ${errores.campos.conceptos ? COLOR.PELIGRO : COLOR.BORDE_FUERTE}`, bgcolor: COLOR.CABECERA }}>
                                         <ReceiptLongOutlinedIcon sx={{ fontSize: 28, color: COLOR.BORDE_FUERTE }} />
@@ -712,11 +717,11 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
                 <Button
                     variant="contained"
                     onClick={gastoGuardado ? reintentarOrden : handleSaveExpense}
-                    disabled={saving}
-                    startIcon={saving ? <CircularProgress size={18} sx={{ color: COLOR.SOBRE_COLOR }}/> : <SaveIcon/>}
+                    loading={saving}
+                    startIcon={<SaveIcon/>}
                     sx={DARK_BTN_SX}
                 >
-                    {saving ? 'Guardando…' : gastoGuardado ? 'Reintentar orden' : conOrden ? 'Guardar gasto y orden' : 'Guardar gasto'}
+                    {gastoGuardado ? 'Reintentar orden' : conOrden ? 'Guardar gasto y orden' : 'Guardar gasto'}
                 </Button>
             </DialogActions>
         </Dialog>

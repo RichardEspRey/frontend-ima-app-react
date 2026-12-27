@@ -30,6 +30,7 @@ import {
 import { useConstructorOrden } from "../model/useConstructorOrden"
 import { ServicioOrden } from "./ServicioOrden"
 import { contar } from "../../../shared/lib/plural"
+import { ListaViva } from "../../../shared/ui/ListaViva"
 
 /**
  * Lo que la unidad ya traía pendiente, para que no se quede fuera de la orden.
@@ -111,18 +112,20 @@ function ResumenOrden({ orden }) {
           </Typography>
         ) : null}
 
-        {orden.servicios.map((servicio, indice) => (
-          <Stack key={servicio.clave} direction="row" justifyContent="space-between" spacing={1}>
-            <Typography variant="body2" color={COLOR.TEXTO} noWrap sx={{ maxWidth: 180 }}>
-              {indice + 1}. {servicio.tipo_reparacion || "Sin descripción"}
-            </Typography>
-            <Chip
-              size="small"
-              label={servicio.gastos.length ? contar(servicio.gastos.length, "gasto") : "MO"}
-              sx={{ height: 18, fontSize: "0.72rem" }}
-            />
-          </Stack>
-        ))}
+        <ListaViva>
+          {orden.servicios.map((servicio, indice) => (
+            <Stack key={servicio.clave} direction="row" justifyContent="space-between" spacing={1}>
+              <Typography variant="body2" color={COLOR.TEXTO} noWrap sx={{ maxWidth: 180 }}>
+                {indice + 1}. {servicio.tipo_reparacion || "Sin descripción"}
+              </Typography>
+              <Chip
+                size="small"
+                label={servicio.gastos.length ? contar(servicio.gastos.length, "gasto") : "MO"}
+                sx={{ height: 18, fontSize: "0.72rem" }}
+              />
+            </Stack>
+          ))}
+        </ListaViva>
       </Stack>
 
       <Divider />
@@ -259,10 +262,11 @@ export function ConstructorOrden({ apertura, onCerrar, onCreada }) {
           variant="contained"
           startIcon={<SaveIcon />}
           onClick={orden.guardar}
-          disabled={orden.guardando || !orden.puedeGuardar}
+          loading={orden.guardando}
+          disabled={!orden.puedeGuardar}
           sx={DARK_BTN_SX}
         >
-          {orden.guardando ? "Guardando…" : "Guardar orden"}
+          Guardar orden
         </Button>
       </DialogActions>
     </Dialog>

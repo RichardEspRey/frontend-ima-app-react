@@ -64,7 +64,7 @@
 
 .ImaButtonBase-root { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
 
-.ImaButton-root { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 36px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; user-select: none; transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s; }
+.ImaButton-root { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 36px; padding: 0 16px; border: 1px solid transparent; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; user-select: none; transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s; }
 .ImaButton-root.medida-small { min-height: 32px; padding: 0 12px; font-size: 0.7813rem; }
 .ImaButton-root.medida-large { min-height: 40px; padding: 0 20px; font-size: 0.875rem; }
 .ImaButton-root.completo { width: 100%; }
@@ -372,3 +372,31 @@ input:focus-visible + :is(.ImaSwitch-track, .ImaCheckbox-caja) { box-shadow: 0 0
 .aparece-despues { animation: ima-aparece 0.2s 0.15s both, latido 1.4s 0.35s ease-in-out infinite; }
 .aparece-despues .ImaSkeleton-root { animation: none; }
 @keyframes ima-aparece { from { opacity: 0; } }
+
+.saliendo, .saliendo * { pointer-events: none; }
+.saliendo .ImaDialog-container, .saliendo .ImaDrawer-fondo { animation: ima-irse 0.14s ease-in forwards; }
+.saliendo .ImaDialog-paper { animation: ima-bajar 0.14s ease-in forwards; }
+.saliendo .ImaDrawer-paper { animation: ima-salir-lado 0.14s ease-in forwards; }
+.saliendo.ImaSnackbar-root { animation: ima-bajar 0.14s ease-in forwards; }
+.saliendo.ImaModal-root { animation: ima-irse 0.14s ease-in forwards; }
+@keyframes ima-irse { to { opacity: 0; } }
+@keyframes ima-bajar { to { opacity: 0; transform: translateY(6px) scale(0.99); } }
+@keyframes ima-salir-lado { to { opacity: 0; transform: translateX(var(--hacia, 24px)); } }
+.saliendo .lado-left { --hacia: -24px; }
+
+.boton-oculto { display: contents; visibility: hidden; }
+.boton-encima { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: ima-aparecer 0.15s; }
+.boton-encima > svg { width: 18px; height: 18px; }
+.ImaButton-root.en-curso { cursor: progress; }
+
+.palomita { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.palomita.se-dibuja { animation: ima-trazar 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes ima-trazar { from { stroke-dashoffset: 1; } }
+.ImaCheckbox-caja .palomita { stroke-width: 3; stroke-dashoffset: 1; }
+input:checked + .ImaCheckbox-caja .palomita { stroke-dashoffset: 0; transition: stroke-dashoffset 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+
+.ImaTabs-root.sin-linea > .ImaTabs-flexContainer { isolation: isolate; }
+
+.renglon-vivo { display: flow-root; flex-shrink: 0; width: 100%; min-width: 0; }
+.brota { animation: ima-brotar 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes ima-brotar { from { opacity: 0; scale: 0.4; } }

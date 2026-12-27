@@ -5,6 +5,7 @@ import { WarningIcon } from '@phosphor-icons/react/dist/csr/Warning';
 import { WarningCircleIcon } from '@phosphor-icons/react/dist/csr/WarningCircle';
 import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { cn } from '../clases';
+import { ContenidoBoton } from '../palomita';
 import { Tooltip as TooltipBase } from '../controles/tooltip';
 import { Pieza } from './base';
 import { GrupoBotones } from './contextos';
@@ -40,6 +41,7 @@ export const ButtonBase = ({ component, href, disabled, className, ...props }) =
  * @param {object} [props.endIcon] Icono después del texto.
  * @param {boolean} [props.fullWidth] Si ocupa todo el ancho.
  * @param {boolean} [props.disabled] Si está apagado.
+ * @param {string} [props.textoCargando] Lo que oye un lector de pantalla mientras carga.
  * @param {boolean} [props.loading] Si está trabajando.
  * @param {string} [props.className] Clases adicionales.
  * @param {object} props.children Contenido.
@@ -47,7 +49,7 @@ export const ButtonBase = ({ component, href, disabled, className, ...props }) =
  */
 export const Button = ({
   component, href, variant = 'text', color = 'primary', size = 'medium', startIcon, endIcon, fullWidth = false, disabled = false,
-  loading = false, className, children, ...props
+  loading = false, textoCargando, className, children, ...props
 }) => {
   const como = etiquetaBoton(component, href);
   const apagado = disabled || loading;
@@ -59,13 +61,16 @@ export const Button = ({
       type={como === 'button' ? 'button' : undefined}
       disabled={como === 'button' ? apagado : undefined}
       aria-disabled={apagado || undefined}
-      base={cn('ImaButton-root', `ImaButton-${variant}`, `tono-${color}`, `medida-${size}`, fullWidth && 'completo', apagado && 'Ima-disabled')}
+      aria-busy={loading || undefined}
+      base={cn('ImaButton-root', `ImaButton-${variant}`, `tono-${color}`, `medida-${size}`, fullWidth && 'completo', loading ? 'en-curso' : disabled && 'Ima-disabled')}
       className={className}
       {...props}
     >
-      {startIcon && <span className="ImaButton-startIcon">{startIcon}</span>}
-      {children}
-      {endIcon && <span className="ImaButton-endIcon">{endIcon}</span>}
+      <ContenidoBoton cargando={loading} texto={textoCargando}>
+        {startIcon && <span className="ImaButton-startIcon">{startIcon}</span>}
+        {children}
+        {endIcon && <span className="ImaButton-endIcon">{endIcon}</span>}
+      </ContenidoBoton>
     </Pieza>
   );
 };

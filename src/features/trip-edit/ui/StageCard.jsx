@@ -25,6 +25,7 @@ import { urlSegura } from '../../../shared/security';
 import { COLOR } from '../../../shared/ui/tokens';
 import { BotonPlegar, usePlegable, SelectorBusqueda, CampoFecha, CampoNumero } from '../../../shared/ui';
 import { LADO_ESCANEO, ModalLeerDocumento, cambiosDeEtapa } from '../escaneo';
+import { ListaViva } from '../../../shared/ui/ListaViva';
 
 /**
  * El título de una bodega con el botón para llenarla desde un documento.
@@ -291,35 +292,39 @@ const StageCard = ({
                             onSubir={(tipo) => abrirModal(tipo, index)}
                         />
 
-                        {Array.isArray(etapa.stops_in_transit) && etapa.stops_in_transit.length > 0 && (
-                            <Box sx={{ mt: 3, p: 2, bgcolor: COLOR.AVISO_FONDO, borderRadius: 2 }}>
-                                <Typography variant="subtitle2" gutterBottom color="warning.dark">Paradas en ruta ({etapa.stops_in_transit.length})</Typography>
-                                {etapa.stops_in_transit.map((stop, stopIndex) => (
-                                    <Paper key={stop.stop_id || `stop-${stopIndex}`} sx={{ p: 2, mb: 1, position: 'relative' }}>
-                                        <IconButton aria-label="Eliminar" size="small" sx={{ position: 'absolute', top: 5, right: 5 }} onClick={() => eliminarParadaEnRuta(index, stopIndex)} disabled={isFormDisabled}>
-                                            <DeleteIcon fontSize="small" />
-                                        </IconButton>
-                                        <Grid container spacing={2}>
-                                            <Grid size={{ xs: 12, md: 5 }}>
-                                                <TextField fullWidth label={`Destino parada #${stopIndex + 1}`} size="small" placeholder="Ciudad, Estado, Zip"
-                                                    value={stop.location} onChange={(e) => handleStopChange(index, stopIndex, 'location', e.target.value)} disabled={isFormDisabled} />
-                                            </Grid>
-                                            <Grid size={{ xs: 12, sm: 4, md: 2 }}>
-                                                <TextField fullWidth label="Hora entrega" type="time" size="small" InputLabelProps={{ shrink: true }}
-                                                    value={stop.time_of_delivery || ''} onChange={(e) => handleStopChange(index, stopIndex, 'time_of_delivery', e.target.value)} disabled={isFormDisabled} />
-                                            </Grid>
-                                            <Grid size={{ xs: 12, sm: 8, md: 5 }}>
-                                                <ListaDocumentos
-                                                    documentos={[{ id: 'bl_firmado_doc', etiqueta: 'BL firmado', doc: stop.bl_firmado_doc }]}
-                                                    disabled={isFormDisabled}
-                                                    onSubir={(tipo) => abrirModal(tipo, index, stopIndex)}
-                                                />
-                                            </Grid>
-                                        </Grid>
-                                    </Paper>
-                                ))}
-                            </Box>
-                        )}
+                        <ListaViva>
+                            {Array.isArray(etapa.stops_in_transit) && etapa.stops_in_transit.length > 0 && (
+                                <Box key="paradas" sx={{ mt: 3, p: 2, bgcolor: COLOR.AVISO_FONDO, borderRadius: 2 }}>
+                                    <Typography variant="subtitle2" gutterBottom color="warning.dark">Paradas en ruta ({etapa.stops_in_transit.length})</Typography>
+                                    <ListaViva>
+                                        {etapa.stops_in_transit.map((stop, stopIndex) => (
+                                            <Paper key={stop.stop_id || `stop-${stopIndex}`} sx={{ p: 2, mb: 1, position: 'relative' }}>
+                                                <IconButton aria-label="Eliminar" size="small" sx={{ position: 'absolute', top: 5, right: 5 }} onClick={() => eliminarParadaEnRuta(index, stopIndex)} disabled={isFormDisabled}>
+                                                    <DeleteIcon fontSize="small" />
+                                                </IconButton>
+                                                <Grid container spacing={2}>
+                                                    <Grid size={{ xs: 12, md: 5 }}>
+                                                        <TextField fullWidth label={`Destino parada #${stopIndex + 1}`} size="small" placeholder="Ciudad, Estado, Zip"
+                                                            value={stop.location} onChange={(e) => handleStopChange(index, stopIndex, 'location', e.target.value)} disabled={isFormDisabled} />
+                                                    </Grid>
+                                                    <Grid size={{ xs: 12, sm: 4, md: 2 }}>
+                                                        <TextField fullWidth label="Hora entrega" type="time" size="small" InputLabelProps={{ shrink: true }}
+                                                            value={stop.time_of_delivery || ''} onChange={(e) => handleStopChange(index, stopIndex, 'time_of_delivery', e.target.value)} disabled={isFormDisabled} />
+                                                    </Grid>
+                                                    <Grid size={{ xs: 12, sm: 8, md: 5 }}>
+                                                        <ListaDocumentos
+                                                            documentos={[{ id: 'bl_firmado_doc', etiqueta: 'BL firmado', doc: stop.bl_firmado_doc }]}
+                                                            disabled={isFormDisabled}
+                                                            onSubir={(tipo) => abrirModal(tipo, index, stopIndex)}
+                                                        />
+                                                    </Grid>
+                                                </Grid>
+                                            </Paper>
+                                        ))}
+                                    </ListaViva>
+                                </Box>
+                            )}
+                        </ListaViva>
                     </>
                 )}
             </Box>

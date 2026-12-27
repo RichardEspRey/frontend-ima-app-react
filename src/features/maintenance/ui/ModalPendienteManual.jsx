@@ -125,12 +125,12 @@ export function ModalPendienteManual({ unidadTipo: tipoInicial, guardando, onCan
         </Button>
         <Button
           variant="contained"
-          disabled={!unidadId || !descripcion.trim() || guardando}
+          loading={guardando} disabled={!unidadId || !descripcion.trim()}
           onClick={() =>
             onGuardar({ unidadTipo, unidadId, descripcion: descripcion.trim(), driverId, fechaReporte })
           }
         >
-          {guardando ? "Guardando…" : "Levantar"}
+          Levantar
         </Button>
       </DialogActions>
     </Dialog>

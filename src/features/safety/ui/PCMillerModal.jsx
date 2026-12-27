@@ -33,6 +33,7 @@ import { API_BASE } from '../../../shared/config/env';
 import { mensajeDeError } from '../../../shared/api';
 import { eliminarEstadoDeViaje, eliminarMillasDeViaje, guardarEstadosDeViaje, obtenerEstadosDeViaje } from '../../../entities/ifta';
 import { eliminarDocumentoSafety, subirDocumentoSafety } from '../../../entities/safety';
+import { palomear } from '../../../shared/ui/animar';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs';
 
@@ -218,6 +219,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
 
             await guardarEstadosDeViaje({ tripId, estados: rows });
 
+            await palomear();
             onSave?.();
             onClose();
         } catch (e) {
@@ -341,10 +343,10 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                     variant="outlined"
                     color="error"
                     onClick={handleDelete}
-                    disabled={saving || deleting || loading}
-                    startIcon={deleting ? <CircularProgress size={16} color="inherit" /> : <DeleteIcon />}
+                    loading={deleting} textoCargando="Eliminando…" disabled={saving || loading}
+                    startIcon={<DeleteIcon />}
                 >
-                    {deleting ? 'Eliminando…' : pendingFile ? 'Cancelar reemplazo' : 'Eliminar'}
+                    {pendingFile ? 'Cancelar reemplazo' : 'Eliminar'}
                 </Button>
 
                 <Box sx={{ display: 'flex', gap: 1 }}>
@@ -375,10 +377,10 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                     <Button
                         variant="contained"
                         onClick={handleSave}
-                        disabled={saving || loading}
-                        startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
+                        loading={saving} disabled={loading}
+                        startIcon={<SaveIcon />}
                     >
-                        {saving ? 'Guardando…' : activeFile && filename ? 'Reemplazar y guardar' : 'Guardar'}
+                        {activeFile && filename ? 'Reemplazar y guardar' : 'Guardar'}
                     </Button>
                 </Box>
             </DialogActions>

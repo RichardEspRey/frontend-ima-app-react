@@ -8,7 +8,6 @@ import {
   Typography,
   TextField,
   InputAdornment,
-  CircularProgress,
   Table,
   TableBody,
   TableCell,
@@ -78,11 +77,11 @@ const Acciones = ({ onClose, onConfirm, saving, icono, texto }) => (
     <Button
       variant="contained"
       onClick={onConfirm}
-      disabled={saving}
-      startIcon={saving ? <CircularProgress size={18} color="inherit" /> : icono}
+      loading={saving}
+      startIcon={icono}
       sx={DARK_BTN_SX}
     >
-      {saving ? 'Guardando…' : texto}
+      {texto}
     </Button>
   </>
 );

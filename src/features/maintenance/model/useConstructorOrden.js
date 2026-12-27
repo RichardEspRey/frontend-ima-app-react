@@ -19,6 +19,7 @@ import {
   servicioEnBlanco,
   totalDeOrden,
 } from "./orden"
+import { palomear } from "../../../shared/ui/animar"
 
 /**
  * El estado y el guardado de la orden que se arma dentro de la pantalla.
@@ -127,6 +128,7 @@ export function useConstructorOrden(apertura, onCreada) {
       })
 
       const cuantos = conGastos.reduce((suma, servicio) => suma + servicio.gastos.length, 0)
+      await palomear()
       onCreada(resultado.id_orden, cuantos)
     } catch (error) {
       notify.error(error)

@@ -7,7 +7,6 @@ import {
   Button,
   Box,
   Typography,
-  CircularProgress,
   Alert,
 } from '../../../shared/ui/piezas';
 import { CloudUpload as CloudUploadIcon, Delete as DeleteIcon } from '../../../shared/ui/iconos';
@@ -16,6 +15,7 @@ import { COLOR } from '../../../shared/ui/tokens';
 import { API_BASE } from '../../../shared/config/env';
 import { mensajeDeError } from '../../../shared/api';
 import { eliminarDocumentoSafety, subirDocumentoSafety } from '../../../entities/safety';
+import { palomear } from '../../../shared/ui/animar';
 
 /**
  * Vista previa de un documento de cumplimiento, para subirlo, cambiarlo o quitarlo.
@@ -80,6 +80,7 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
         setError(null);
         try {
             await subirDocumentoSafety({ tripId, tipo: docType, archivo: fileToUpload });
+            await palomear();
             onUploadSuccess?.();
             onClose();
         } catch (e) {
@@ -151,10 +152,10 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                     variant="outlined"
                     color="error"
                     onClick={handleDelete}
-                    disabled={uploading || deleting}
-                    startIcon={deleting ? <CircularProgress size={16} color="inherit" /> : <DeleteIcon />}
+                    loading={deleting} textoCargando="Eliminando…" disabled={uploading}
+                    startIcon={<DeleteIcon />}
                 >
-                    {deleting ? 'Eliminando…' : 'Eliminar'}
+                    Eliminar
                 </Button>
 
                 <Box sx={{ display: 'flex', gap: 1 }}>
@@ -185,10 +186,10 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                         <Button
                             variant="contained"
                             onClick={handleUpload}
-                            disabled={uploading}
-                            startIcon={uploading ? <CircularProgress size={16} color="inherit" /> : <CloudUploadIcon />}
+                            loading={uploading} textoCargando="Subiendo…"
+                            startIcon={<CloudUploadIcon />}
                         >
-                            {uploading ? 'Subiendo…' : filename ? 'Reemplazar documento' : 'Subir documento'}
+                            {filename ? 'Reemplazar documento' : 'Subir documento'}
                         </Button>
                     )}
                 </Box>

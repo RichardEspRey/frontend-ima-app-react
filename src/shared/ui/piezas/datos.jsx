@@ -4,6 +4,7 @@ import { ArrowUpIcon } from '@phosphor-icons/react/dist/csr/ArrowUp';
 import { CaretLeftIcon } from '@phosphor-icons/react/dist/csr/CaretLeft';
 import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
 import { cn } from '../clases';
+import { useIndicador } from '../animar';
 import { IconButton } from './acciones';
 import { useDesborde } from '../useDesborde';
 import { Pieza } from './base';
@@ -183,6 +184,7 @@ export const TablePagination = ({
 export const Tabs = ({ value, onChange, variant, TabIndicatorProps, slotProps, centered, className, children, 'aria-label': nombre, ...props }) => {
   const lista = useRef(null);
   const sinLinea = (TabIndicatorProps ?? slotProps?.indicator)?.style?.display === 'none' || (TabIndicatorProps ?? slotProps?.indicator)?.sx?.display === 'none';
+  useIndicador(lista, value, sinLinea ? { capa: '::before' } : { margen: 12 });
   const pestanas = Children.toArray(children).filter(isValidElement);
   const mover = (e) => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;

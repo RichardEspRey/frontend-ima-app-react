@@ -120,8 +120,8 @@ export function NuevoUsuarioDialog({ abierto, onCerrar, conductores = [], soloDr
         <Button onClick={cerrar} sx={GHOST_BTN_SX}>
           Cancelar
         </Button>
-        <Button variant="contained" onClick={guardar} disabled={crear.isPending} sx={DARK_BTN_SX}>
-          {crear.isPending ? "Creando…" : "Crear usuario"}
+        <Button variant="contained" onClick={guardar} loading={crear.isPending} textoCargando="Creando…" sx={DARK_BTN_SX}>
+          Crear usuario
         </Button>
       </DialogActions>
     </Dialog>

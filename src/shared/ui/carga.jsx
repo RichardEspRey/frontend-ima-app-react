@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { useRevelar } from "./animar"
 import { Box, Paper, Skeleton, Stack, TableCell, TableRow } from "./piezas"
 import { BORDE, COLOR, RADIO } from "./tokens"
 
@@ -119,12 +120,14 @@ export const Barra = ({ ancho = "100%", alto = 16 }) => (
  * <TableBody>{cargando && <FilasEsqueleto columnas={6} />}</TableBody>
  */
 export function FilasEsqueleto({ columnas, filas = 5 }) {
+  const nodo = useRef(null)
+  useRevelar(nodo)
   const anchos = ["5em", "3.5em", "6em", "4em", "7em", "4.5em"]
 
   return (
     <>
       {Array.from({ length: filas }, (_, fila) => (
-        <TableRow key={fila} className="latido">
+        <TableRow key={fila} ref={fila === 0 ? nodo : undefined} className="latido">
           {Array.from({ length: columnas }, (_, celda) => (
             <TableCell key={celda} sx={{ py: 2 }}>
               {fila === 0 && celda === 0 && <AnuncioCarga />}
@@ -147,8 +150,11 @@ export function FilasEsqueleto({ columnas, filas = 5 }) {
  * @returns {object} Las tarjetas renderizadas.
  */
 export function TarjetasEsqueleto({ cantidad = 6, alto = 132, conIcono = true }) {
+  const nodo = useRef(null)
+  useRevelar(nodo)
+
   return (
-    <Stack spacing={2}>
+    <Stack ref={nodo} spacing={2}>
       <AnuncioCarga />
       {Array.from({ length: cantidad }, (_, i) => (
         <Paper
@@ -186,8 +192,11 @@ export function TarjetasEsqueleto({ cantidad = 6, alto = 132, conIcono = true })
  * @returns {object} El bloque renderizado.
  */
 export function BloqueEsqueleto({ alto = 350, conTitulo = true }) {
+  const nodo = useRef(null)
+  useRevelar(nodo)
+
   return (
-    <Box className="latido">
+    <Box ref={nodo} className="latido">
       <AnuncioCarga />
       {conTitulo && (
         <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2 }}>
@@ -253,10 +262,12 @@ export function PantallaEsqueleto({ columnas = 5, filas = 6 }) {
  * @returns {object} Los renglones.
  */
 export function LineasEsqueleto({ filas = 4 }) {
+  const nodo = useRef(null)
+  useRevelar(nodo)
   const anchos = ["60%", "80%", "40%", "70%"]
 
   return (
-    <Stack className="aparece-despues" spacing={2} sx={{ py: 1.5 }}>
+    <Stack ref={nodo} className="aparece-despues" spacing={2} sx={{ py: 1.5 }}>
       <AnuncioCarga />
       {Array.from({ length: filas }, (_, fila) => (
         <Stack key={fila} direction="row" spacing={3} alignItems="center">
@@ -278,10 +289,13 @@ export function LineasEsqueleto({ filas = 4 }) {
  * @returns {object} La silueta de la gráfica.
  */
 export function GraficaEsqueleto({ alto }) {
+  const nodo = useRef(null)
+  useRevelar(nodo)
   const alturas = [0.4, 0.6, 0.5, 0.8, 0.65, 0.75, 0.5, 0.6]
 
   return (
     <Stack
+      ref={nodo}
       className="aparece-despues"
       direction="row"
       alignItems="flex-end"

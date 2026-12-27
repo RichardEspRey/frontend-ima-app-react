@@ -14,6 +14,7 @@ import { notify, usePaginacion } from "../../../shared/ui"
 import { SIN_FILTROS_PENDIENTE, filtrarPendientes, hayFiltros as tieneFiltros } from "./filtros"
 import { nuevaClaveEnvio } from "../../../shared/lib/claveEnvio"
 import { contar } from "../../../shared/lib/plural"
+import { usePalomita } from "../../../shared/ui/usePalomita"
 
 /**
  * El estado y las acciones de las reparaciones pendientes.
@@ -40,6 +41,7 @@ export function usePanelPendientes() {
   const descartarMutacion = useDescartarPendientes()
   const levantar = useCrearPendiente()
   const corregir = useActualizarPendiente()
+  const [confirmando, confirmar] = usePalomita()
 
   const conNomenclatura = useMemo(
     () =>
@@ -101,6 +103,7 @@ export function usePanelPendientes() {
   const guardarManual = async (datos) => {
     try {
       await levantar.mutateAsync({ ...datos, usuarioId: usuario?.id, claveEnvio: claveEnvio.current })
+      await confirmar()
       setAltaAbierta(false)
       setLado(datos.unidadTipo)
     } catch (error) {
@@ -111,6 +114,7 @@ export function usePanelPendientes() {
   const guardarDatos = async (datos) => {
     try {
       await corregir.mutateAsync({ ...datos, usuarioId: usuario?.id })
+      await confirmar()
       setEnEdicion(null)
     } catch (error) {
       notify.error(error)
@@ -170,6 +174,6 @@ export function usePanelPendientes() {
     abrirEdicion: (reparacion) => setEnEdicion(reparacion),
     cerrarEdicion: () => setEnEdicion(null),
     guardarDatos,
-    guardando: descartarMutacion.isPending || levantar.isPending || corregir.isPending,
+    guardando: descartarMutacion.isPending || levantar.isPending || corregir.isPending || confirmando,
   }
 }

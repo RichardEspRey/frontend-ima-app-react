@@ -59,7 +59,7 @@ const ConfigRequirementModal = ({ open, onClose, newField, setNewField, onSave, 
             </DialogContent>
             <DialogActions sx={{ px: 3, pb: 2 }}>
                 <Button onClick={onClose} sx={{ color: COLOR.APAGADO, fontWeight: 600 }}>Cancelar</Button>
-                <Button variant="contained" disableElevation onClick={onSave} disabled={guardando} sx={{ bgcolor: COLOR.ACCION, borderRadius: 2, px: 3 }}>{guardando ? 'Guardando…' : 'Crear requisito'}</Button>
+                <Button variant="contained" disableElevation onClick={onSave} loading={guardando} sx={{ bgcolor: COLOR.ACCION, borderRadius: 2, px: 3 }}>Crear requisito</Button>
             </DialogActions>
         </Dialog>
     );

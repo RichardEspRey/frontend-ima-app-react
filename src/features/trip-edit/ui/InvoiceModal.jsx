@@ -296,8 +296,8 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                         <Button onClick={() => setViewMode('form')} color="inherit" startIcon={<ArrowBackIcon />} sx={{ fontWeight: 600 }}>
                             Regresar a editar
                         </Button>
-                        <Button variant="contained" color="success" startIcon={<SaveIcon />} onClick={handleSave} sx={{ fontWeight: 600, px: 3 }} disabled={!isFormValid || saving}>
-                            {saving ? 'Guardando…' : 'Generar invoice'}
+                        <Button variant="contained" color="success" startIcon={<SaveIcon />} onClick={handleSave} sx={{ fontWeight: 600, px: 3 }} loading={saving} disabled={!isFormValid}>
+                            Generar invoice
                         </Button>
                     </>
                 )}

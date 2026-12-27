@@ -28,6 +28,8 @@ import { Collapse } from '../../../shared/ui/piezas';
 import { Td, Tr } from '../../../shared/ui/controles/tabla';
 import { Tooltip } from '../../../shared/ui/controles/tooltip';
 import { cn } from '../../../shared/ui/clases';
+import { Palomita } from '../../../shared/ui/palomita';
+import { useCopiar } from '../../../shared/ui/useCopiar';
 
 dayjs.extend(updateLocale);
 dayjs.extend(isSameOrAfter);
@@ -149,6 +151,7 @@ export const TripRow = ({
     </div>
   );
 
+  const [copiado, copiar] = useCopiar();
   const handleCopyToClipboard = () => {
       const textToCopy = `
 === DETALLES DEL VIAJE ===
@@ -173,7 +176,7 @@ ${trip.caja_externa_id ? `Tipo: Externo\nNúmero de Caja: ${trip.caja_externa_no
 ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
       `.trim();
 
-      navigator.clipboard.writeText(textToCopy).then(() => {
+      copiar(textToCopy).then(() => {
           notify.discreto('Información copiada al portapapeles', 'success');
       }).catch(err => {
           console.error('Error copiando al portapapeles:', err);
@@ -259,7 +262,7 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           <div className="flex items-center justify-end gap-1">
             {isEnRutaTab && (
               <Tooltip texto="Copiar información de ruta">
-                <Boton variant="discreto" size="icono-sm" aria-label="Copiar información de ruta" onClick={handleCopyToClipboard}><CopyIcon /></Boton>
+                <Boton variant="discreto" size="icono-sm" aria-label="Copiar información de ruta" onClick={handleCopyToClipboard}>{copiado ? <Palomita className="se-dibuja text-(--green-700)" /> : <CopyIcon />}</Boton>
               </Tooltip>
             )}
             {showViewButtonCompleted && <Boton size="sm" variant="contorno" onClick={() => onEdit(trip.trip_id)}>Ver</Boton>}

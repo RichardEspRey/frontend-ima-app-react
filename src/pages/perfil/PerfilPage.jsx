@@ -30,6 +30,8 @@ import {
   CARD_SX, CHIP_INFO_SX, CHIP_SX, COLOR, DARK_BTN_SX, GHOST_BTN_SX, CHIP_NEUTRO_SX, PAGE_SHELL_SX, SECTION_LABEL_SX, TINTE,
 } from "../../shared/ui"
 import { useAuthStore } from "../../entities/session"
+import { Palomita } from "../../shared/ui/palomita"
+import { useCopiar } from "../../shared/ui/useCopiar"
 
 const ICONO_SX = { width: 36, height: 36, borderRadius: 2, display: "grid", placeItems: "center", flexShrink: 0 }
 
@@ -90,18 +92,10 @@ const Valor = ({ children, vacio }) => (
 
 const Contrasena = ({ valor }) => {
   const [visible, setVisible] = useState(false)
-  const [copiada, setCopiada] = useState(false)
+  const [copiada, copiar] = useCopiar()
   if (!valor) return <Valor vacio>No disponible</Valor>
 
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(valor)
-      setCopiada(true)
-      setTimeout(() => setCopiada(false), 1500)
-    } catch {
-      setCopiada(false)
-    }
-  }
+  const copiarValor = () => copiar(valor).catch(() => {})
 
   return (
     <Stack direction="row" alignItems="center" spacing={0.5}>
@@ -118,8 +112,8 @@ const Contrasena = ({ valor }) => {
       </Tooltip>
       {visible && (
         <Tooltip title={copiada ? "Copiada" : "Copiar"}>
-          <IconButton size="small" onClick={copiar} aria-label="Copiar contraseña">
-            <ContentCopyIcon sx={{ fontSize: 16 }} />
+          <IconButton size="small" onClick={copiarValor} aria-label="Copiar contraseña">
+            {copiada ? <Palomita className="se-dibuja text-(--green-700)" /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
           </IconButton>
         </Tooltip>
       )}

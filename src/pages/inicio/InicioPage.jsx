@@ -14,6 +14,7 @@ import { Insignia } from '../../shared/ui/controles/insignia';
 import { PestanasLinea } from '../../shared/ui/controles/pestanasLinea';
 import { Collapse, Dialog } from '../../shared/ui/piezas';
 import { TEXTOS } from './textosInicio';
+import { Cifra } from '../../shared/ui/palomita';
 
 const AVISOS_POR_TARJETA = 4;
 const FOCO = 'focus-visible:ring-[3px] focus-visible:ring-anillo';
@@ -104,10 +105,10 @@ const SeccionAvisos = ({ grupo, abierta, onAlternar, abrir }) => {
       >
         <Icono sx={{ fontSize: 20, color: aspecto.texto }} />
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg-2">{grupo.titulo}</span>
-        <span className="text-xs text-fg-subtle">{total} {total === 1 ? 'aviso' : 'avisos'}</span>
+        <span className="text-xs text-fg-subtle"><Cifra>{total}</Cifra> {total === 1 ? 'aviso' : 'avisos'}</span>
         <span className="flex w-14 justify-end">
           {sinLeer > 0 ? (
-            <span title={`${sinLeer} sin leer`} className="flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-accion px-1.5 text-xs font-semibold text-white">{sinLeer}</span>
+            <span key={sinLeer} title={`${sinLeer} sin leer`} className="brota flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-accion px-1.5 text-xs font-semibold text-white">{sinLeer}</span>
           ) : (
             <span className="text-xs text-fg-subtle">Al día</span>
           )}

@@ -10,7 +10,6 @@ import {
   Stack,
   Divider,
   IconButton,
-  CircularProgress,
   Chip,
   Tooltip,
 } from '../../shared/ui/piezas';
@@ -43,6 +42,7 @@ import { mensajeDeError } from '../../shared/api'
 import {
   actualizarGasto, erroresDeEdicion, obtenerGasto, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
 } from '../../entities/expense';
+import { ListaViva } from '../../shared/ui/ListaViva';
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 
@@ -289,11 +289,11 @@ const ExpenseEdit = () => {
           <Button
             variant="contained"
             onClick={handleSubmit}
-            disabled={saving}
-            startIcon={saving ? <CircularProgress size={18} sx={{ color: COLOR.SOBRE_COLOR }} /> : <SaveIcon />}
+            loading={saving}
+            startIcon={<SaveIcon />}
             sx={DARK_BTN_SX}
           >
-            {saving ? 'Guardando…' : 'Guardar cambios'}
+            Guardar cambios
           </Button>
         </Stack>
       </Stack>
@@ -426,146 +426,148 @@ const ExpenseEdit = () => {
               </Box>
             ) : (
               <Stack spacing={2}>
-                {expenseDetails.map((detail, index) => {
-                  const relevantCategories = maintenanceCategories.filter(c => String(c.id_tipo_gasto) === String(detail.expenseType));
-                  const hasCategories = relevantCategories.length > 0;
+                <ListaViva>
+                  {expenseDetails.map((detail, index) => {
+                    const relevantCategories = maintenanceCategories.filter(c => String(c.id_tipo_gasto) === String(detail.expenseType));
+                    const hasCategories = relevantCategories.length > 0;
 
-                  const relevantSubs = subcategories.filter(s => String(s.id_categoria) === String(detail.category));
-                  const hasSubcategories = relevantSubs.length > 0;
+                    const relevantSubs = subcategories.filter(s => String(s.id_categoria) === String(detail.category));
+                    const hasSubcategories = relevantSubs.length > 0;
 
-                  let mdSelectSize = 12;
-                  if (hasCategories && hasSubcategories) mdSelectSize = 4;
-                  else if (hasCategories) mdSelectSize = 6;
+                    let mdSelectSize = 12;
+                    if (hasCategories && hasSubcategories) mdSelectSize = 4;
+                    else if (hasCategories) mdSelectSize = 6;
 
-                  const lineTotal = valorNumerico(detail.price) * valorNumerico(detail.quantity);
+                    const lineTotal = valorNumerico(detail.price) * valorNumerico(detail.quantity);
 
-                  return (
-                    <Paper
-                      key={detail.id}
-                      elevation={0}
-                      sx={{ p: 2.5, borderRadius: 2, border: `1px solid ${COLOR.BORDE}`, bgcolor: COLOR.CABECERA }}
-                    >
-                      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-                        <Stack direction="row" alignItems="center" spacing={1}>
-                          <Box sx={{
-                            width: 22, height: 22, borderRadius: '50%', bgcolor: COLOR.ACCION, color: COLOR.SOBRE_COLOR,
-                            fontSize: '0.7rem', fontWeight: 600,
-                            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                          }}>
-                            {index + 1}
-                          </Box>
-                          <Typography variant="caption" sx={SECTION_LABEL_SX}>Concepto</Typography>
+                    return (
+                      <Paper
+                        key={detail.id}
+                        elevation={0}
+                        sx={{ p: 2.5, borderRadius: 2, border: `1px solid ${COLOR.BORDE}`, bgcolor: COLOR.CABECERA }}
+                      >
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                          <Stack direction="row" alignItems="center" spacing={1}>
+                            <Box sx={{
+                              width: 22, height: 22, borderRadius: '50%', bgcolor: COLOR.ACCION, color: COLOR.SOBRE_COLOR,
+                              fontSize: '0.7rem', fontWeight: 600,
+                              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                            }}>
+                              {index + 1}
+                            </Box>
+                            <Typography variant="caption" sx={SECTION_LABEL_SX}>Concepto</Typography>
+                          </Stack>
+                          <Stack direction="row" alignItems="center" spacing={1}>
+                            <Typography variant="body2" fontWeight={600} color={COLOR.TINTA}>
+                              {money(lineTotal)}
+                            </Typography>
+                            <Tooltip title="Eliminar concepto">
+                              <IconButton
+                                size="small"
+                                onClick={() => handleRemoveDetail(detail.id)}
+                                sx={{ color: COLOR.TENUE, '&:hover': { color: COLOR.PELIGRO, bgcolor: COLOR.PELIGRO_FONDO } }}
+                              >
+                                <DeleteOutlineIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          </Stack>
                         </Stack>
-                        <Stack direction="row" alignItems="center" spacing={1}>
-                          <Typography variant="body2" fontWeight={600} color={COLOR.TINTA}>
-                            {money(lineTotal)}
-                          </Typography>
-                          <Tooltip title="Eliminar concepto">
-                            <IconButton
-                              size="small"
-                              onClick={() => handleRemoveDetail(detail.id)}
-                              sx={{ color: COLOR.TENUE, '&:hover': { color: COLOR.PELIGRO, bgcolor: COLOR.PELIGRO_FONDO } }}
-                            >
-                              <DeleteOutlineIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        </Stack>
-                      </Stack>
 
-                      <Divider sx={{ borderColor: COLOR.BORDE, mb: 2 }} />
+                        <Divider sx={{ borderColor: COLOR.BORDE, mb: 2 }} />
 
-                      <Grid container spacing={2}>
-                        <Grid
-                          size={{
-                            xs: 12,
-                            md: mdSelectSize
-                          }}>
-                          <FieldLabel>Tipo de gasto</FieldLabel>
-                          <SelectorBusqueda 
-                            options={expenseTypes} 
-                            value={expenseTypes.find(t => String(t.value) === String(detail.expenseType)) || null}
-                            onChange={opt => handleDetailChange(detail.id, 'expenseType', opt?.value)}
-                            isLoading={typesLoading}
-                            placeholder="Seleccionar…"
-                          />
-                        </Grid>
+                        <Grid container spacing={2}>
+                          <Grid
+                            size={{
+                              xs: 12,
+                              md: mdSelectSize
+                            }}>
+                            <FieldLabel>Tipo de gasto</FieldLabel>
+                            <SelectorBusqueda 
+                              options={expenseTypes} 
+                              value={expenseTypes.find(t => String(t.value) === String(detail.expenseType)) || null}
+                              onChange={opt => handleDetailChange(detail.id, 'expenseType', opt?.value)}
+                              isLoading={typesLoading}
+                              placeholder="Seleccionar…"
+                            />
+                          </Grid>
                         
-                        {hasCategories && (
+                          {hasCategories && (
+                            <Grid
+                              size={{
+                                xs: 12,
+                                md: mdSelectSize
+                              }}>
+                              <FieldLabel>Categoría</FieldLabel>
+                              <SelectorBusqueda 
+                                options={relevantCategories}
+                                value={relevantCategories.find(c => c.value === detail.category) || null}
+                                onChange={opt => handleDetailChange(detail.id, 'category', opt?.value)}
+                                isLoading={catLoading}
+                                placeholder="Seleccionar…"
+                              />
+                            </Grid>
+                          )}
+
+                          {hasSubcategories && (
+                            <Grid
+                              size={{
+                                xs: 12,
+                                md: mdSelectSize
+                              }}>
+                              <FieldLabel>Subcategoría</FieldLabel>
+                              <SelectorBusqueda 
+                                options={relevantSubs}
+                                value={relevantSubs.find(s => s.value === detail.subcategory) || null}
+                                onChange={opt => handleDetailChange(detail.id, 'subcategory', opt?.value)}
+                                isDisabled={!detail.category}
+                                isLoading={subLoading}
+                                placeholder="Seleccionar…"
+                              />
+                            </Grid>
+                          )}
+
                           <Grid
                             size={{
                               xs: 12,
-                              md: mdSelectSize
+                              md: 8
                             }}>
-                            <FieldLabel>Categoría</FieldLabel>
-                            <SelectorBusqueda 
-                              options={relevantCategories}
-                              value={relevantCategories.find(c => c.value === detail.category) || null}
-                              onChange={opt => handleDetailChange(detail.id, 'category', opt?.value)}
-                              isLoading={catLoading}
-                              placeholder="Seleccionar…"
+                            <FieldLabel>Descripción</FieldLabel>
+                            <TextField
+                              fullWidth size="small" placeholder="Descripción del artículo o servicio"
+                              value={detail.itemDescription}
+                              onChange={e => handleDetailChange(detail.id, 'itemDescription', e.target.value)}
+                              InputProps={{ sx: { borderRadius: 2, bgcolor: COLOR.BLANCO } }}
                             />
                           </Grid>
-                        )}
-
-                        {hasSubcategories && (
                           <Grid
                             size={{
-                              xs: 12,
-                              md: mdSelectSize
+                              xs: 6,
+                              md: 2
                             }}>
-                            <FieldLabel>Subcategoría</FieldLabel>
-                            <SelectorBusqueda 
-                              options={relevantSubs}
-                              value={relevantSubs.find(s => s.value === detail.subcategory) || null}
-                              onChange={opt => handleDetailChange(detail.id, 'subcategory', opt?.value)}
-                              isDisabled={!detail.category}
-                              isLoading={subLoading}
-                              placeholder="Seleccionar…"
+                            <CampoNumero
+                              etiqueta="Precio" decimales={2}
+                              value={detail.price}
+                              onChange={valor => handleDetailChange(detail.id, 'price', valor)}
+                              InputProps={{ sx: { borderRadius: 2, bgcolor: COLOR.BLANCO } }}
                             />
                           </Grid>
-                        )}
-
-                        <Grid
-                          size={{
-                            xs: 12,
-                            md: 8
-                          }}>
-                          <FieldLabel>Descripción</FieldLabel>
-                          <TextField
-                            fullWidth size="small" placeholder="Descripción del artículo o servicio"
-                            value={detail.itemDescription}
-                            onChange={e => handleDetailChange(detail.id, 'itemDescription', e.target.value)}
-                            InputProps={{ sx: { borderRadius: 2, bgcolor: COLOR.BLANCO } }}
-                          />
+                          <Grid
+                            size={{
+                              xs: 6,
+                              md: 2
+                            }}>
+                            <CampoNumero
+                              etiqueta="Cantidad" decimales={0}
+                              value={detail.quantity}
+                              onChange={valor => handleDetailChange(detail.id, 'quantity', valor)}
+                              InputProps={{ sx: { borderRadius: 2, bgcolor: COLOR.BLANCO } }}
+                            />
+                          </Grid>
                         </Grid>
-                        <Grid
-                          size={{
-                            xs: 6,
-                            md: 2
-                          }}>
-                          <CampoNumero
-                            etiqueta="Precio" decimales={2}
-                            value={detail.price}
-                            onChange={valor => handleDetailChange(detail.id, 'price', valor)}
-                            InputProps={{ sx: { borderRadius: 2, bgcolor: COLOR.BLANCO } }}
-                          />
-                        </Grid>
-                        <Grid
-                          size={{
-                            xs: 6,
-                            md: 2
-                          }}>
-                          <CampoNumero
-                            etiqueta="Cantidad" decimales={0}
-                            value={detail.quantity}
-                            onChange={valor => handleDetailChange(detail.id, 'quantity', valor)}
-                            InputProps={{ sx: { borderRadius: 2, bgcolor: COLOR.BLANCO } }}
-                          />
-                        </Grid>
-                      </Grid>
-                    </Paper>
-                  );
-                })}
+                      </Paper>
+                    );
+                  })}
+                </ListaViva>
               </Stack>
             )}
           </Paper>

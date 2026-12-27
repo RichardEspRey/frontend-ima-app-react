@@ -51,6 +51,8 @@ import { notify } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
 import { avisarFallo } from '../../shared/ui'
 import { mensajeDeError } from '../../shared/api'
+import { ListaViva } from "../../shared/ui/ListaViva"
+import { useLlaves } from "../../shared/ui/useLlaves"
 
 const TITULO_SX = { letterSpacing: 0.5 }
 
@@ -114,8 +116,11 @@ export default function CotizadorPage() {
     setCifras((previas) => recalcularTarifa(previas, campo, valor))
 
   const agregarParada = () => setParadas((previas) => [...previas, ubicacionVacia()])
-  const quitarParada = (indice) =>
+  const llaves = useLlaves(paradas.length)
+  const quitarParada = (indice) => {
+    llaves.quitar(indice)
     setParadas((previas) => previas.filter((_, i) => i !== indice))
+  }
   const cambiarParada = (indice, ubicacion) =>
     setParadas((previas) => previas.map((p, i) => (i === indice ? ubicacion : p)))
 
@@ -318,26 +323,28 @@ export default function CotizadorPage() {
               icono={<FmdGoodIcon sx={{ mr: 1, color: "success.main", fontSize: 18 }} />}
             />
 
-            {paradas.map((parada, indice) => (
-              <Stack key={indice} direction="row" spacing={0.5} alignItems="flex-start">
-                <Box sx={{ flex: 1 }}>
-                  <BuscadorUbicacion
-                    etiqueta={`Parada ${indice + 1}`}
-                    placeholder="Ciudad o código postal"
-                    valor={parada}
-                    onChange={(ubicacion) => cambiarParada(indice, ubicacion)}
-                    icono={<PlaceIcon sx={{ mr: 1, color: COLOR.AVISO, fontSize: 18 }} />}
-                  />
-                </Box>
-                <IconButton aria-label="Eliminar"
-                  size="small"
-                  onClick={() => quitarParada(indice)}
-                  sx={{ color: "error.light", mt: 0.5, flexShrink: 0 }}
-                >
-                  <DeleteOutlineIcon fontSize="small" />
-                </IconButton>
-              </Stack>
-            ))}
+            <ListaViva>
+              {paradas.map((parada, indice) => (
+                <Stack key={llaves.llave(indice)} direction="row" spacing={0.5} alignItems="flex-start">
+                  <Box sx={{ flex: 1 }}>
+                    <BuscadorUbicacion
+                      etiqueta={`Parada ${indice + 1}`}
+                      placeholder="Ciudad o código postal"
+                      valor={parada}
+                      onChange={(ubicacion) => cambiarParada(indice, ubicacion)}
+                      icono={<PlaceIcon sx={{ mr: 1, color: COLOR.AVISO, fontSize: 18 }} />}
+                    />
+                  </Box>
+                  <IconButton aria-label="Eliminar"
+                    size="small"
+                    onClick={() => quitarParada(indice)}
+                    sx={{ color: "error.light", mt: 0.5, flexShrink: 0 }}
+                  >
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
+                </Stack>
+              ))}
+            </ListaViva>
 
             <Button
               size="small"
@@ -374,15 +381,13 @@ export default function CotizadorPage() {
 
             <Button
               variant="contained"
-              startIcon={
-                calculando ? <CircularProgress size={16} color="inherit" /> : <SearchIcon />
-              }
+              startIcon={<SearchIcon />}
               onClick={calcular}
-              disabled={calculando}
+              loading={calculando} textoCargando="Calculando…"
               disableElevation
               sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
             >
-              {calculando ? "Calculando…" : "Buscar millas"}
+              Buscar millas
             </Button>
 
             {error && (

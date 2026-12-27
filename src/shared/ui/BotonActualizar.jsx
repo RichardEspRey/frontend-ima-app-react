@@ -28,9 +28,9 @@ export function BotonActualizar({
   sx,
 }) {
   return (
-    <Boton variant="contorno" onClick={onActualizar} cargando={actualizando} className={claseSx(sx)}>
-      {!actualizando && <ArrowsClockwiseIcon />}
-      {actualizando ? "Actualizando…" : etiqueta}
+    <Boton variant="contorno" onClick={onActualizar} cargando={actualizando} textoCargando="Actualizando…" className={claseSx(sx)}>
+      <ArrowsClockwiseIcon />
+      {etiqueta}
     </Boton>
   )
 }

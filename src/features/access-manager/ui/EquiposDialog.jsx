@@ -263,10 +263,10 @@ export function EquiposDialog({ abierto, onCerrar }) {
               <Button
                 variant="contained"
                 onClick={guardarMiembros}
-                disabled={guardar.isPending}
+                loading={guardar.isPending}
                 sx={{ ...DARK_BTN_SX, mt: 1 }}
               >
-                {guardar.isPending ? "Guardando…" : "Guardar miembros"}
+                Guardar miembros
               </Button>
             </>
           )}

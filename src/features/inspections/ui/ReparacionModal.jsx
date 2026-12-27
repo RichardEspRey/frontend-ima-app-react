@@ -447,8 +447,8 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             
             <DialogActions sx={DIALOG_ACTIONS_SX}>
                 <Button variant="outlined" onClick={onClose} disabled={guardando} sx={GHOST_BTN_SX}>Cancelar</Button>
-                <Button onClick={() => conCandado(handleSubmit)} disabled={guardando} variant="contained" sx={DARK_BTN_SX}>
-                    {guardando ? 'Guardando…' : 'Guardar registro'}
+                <Button onClick={() => conCandado(handleSubmit)} loading={guardando} variant="contained" sx={DARK_BTN_SX}>
+                    Guardar registro
                 </Button>
             </DialogActions>
         </Dialog>

@@ -4,6 +4,7 @@ import { Popover } from 'radix-ui';
 import { conservarFoco } from '../../lib/foco';
 import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
 import { cn } from '../clases';
+import { useDespedida } from '../animar';
 import { Pieza } from './base';
 import { ListaOpciones, PanelPlegable } from './contextos';
 
@@ -13,6 +14,7 @@ const Capa = ({ onClose, disableEscapeKeyDown = false, className, children, ...p
   const raiz = useRef(null);
   const abajo = useRef(false);
   const [previo] = useState(() => document.activeElement);
+  useDespedida(raiz);
 
   useEffect(() => {
     const nodo = raiz.current;
@@ -166,6 +168,12 @@ export const Modal = ({ open, onClose, children, ...props }) => {
   );
 };
 
+const AvisoAbajo = ({ children }) => {
+  const raiz = useRef(null);
+  useDespedida(raiz);
+  return <div ref={raiz} className="ImaSnackbar-root" role="status">{children}</div>;
+};
+
 /**
  * Un aviso flotante.
  *
@@ -185,8 +193,7 @@ export const Snackbar = ({ open, autoHideDuration, onClose, message, children })
     const id = setTimeout(() => cerrar.current?.(null, 'timeout'), autoHideDuration);
     return () => clearTimeout(id);
   }, [open, autoHideDuration]);
-  if (!open) return null;
-  return createPortal(<div className="ImaSnackbar-root" role="status">{children || message}</div>, document.body);
+  return open ? createPortal(<AvisoAbajo>{children || message}</AvisoAbajo>, document.body) : null;
 };
 
 const DURACION = 200;

@@ -2,7 +2,6 @@ import { useMemo, useRef, useState, useEffect } from "react";
 import {
   Box,
   Button,
-  CircularProgress,
   Collapse,
   Container,
   Divider,
@@ -35,6 +34,7 @@ import { PantallaEsqueleto,
     PAGE_TITLE_SX, SECTION_LABEL_SX, SelectorBusqueda, notify,
 } from "../../shared/ui";
 import { ChipEstatusOrden, ConceptosDeServicio, ServiciosDeOrden } from "../../features/service-order";
+import { ListaViva } from "../../shared/ui/ListaViva";
 
 const RUTA_ORDENES = "/mantenimiento?pestana=ordenes";
 const RUTA_GASTOS = "/admin-gastos-generales";
@@ -403,16 +403,18 @@ export default function EditarOrdenPage() {
                                 No hay servicios en la orden.
                             </Typography>
                         )}
-                        {services.map((s, idx) => (
-                            <Stack key={s.id_local} direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-                                <Typography variant="body2" color={COLOR.TEXTO} noWrap sx={{ maxWidth: 190 }} title={s.tipo_reparacion}>
-                                    {idx + 1}. {s.tipo_reparacion || 'Sin descripción'}
-                                </Typography>
-                                <Typography variant="body2" fontWeight={600} color={COLOR.TINTA} sx={NUMERO_SX}>
-                                    {moneda((s.costo_mano_obra || 0) + totalDeConceptos(s.detalles))}
-                                </Typography>
-                            </Stack>
-                        ))}
+                        <ListaViva>
+                            {services.map((s, idx) => (
+                                <Stack key={s.id_local} direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                                    <Typography variant="body2" color={COLOR.TEXTO} noWrap sx={{ maxWidth: 190 }} title={s.tipo_reparacion}>
+                                        {idx + 1}. {s.tipo_reparacion || 'Sin descripción'}
+                                    </Typography>
+                                    <Typography variant="body2" fontWeight={600} color={COLOR.TINTA} sx={NUMERO_SX}>
+                                        {moneda((s.costo_mano_obra || 0) + totalDeConceptos(s.detalles))}
+                                    </Typography>
+                                </Stack>
+                            ))}
+                        </ListaViva>
                     </Stack>
 
                     <Divider />
@@ -424,10 +426,10 @@ export default function EditarOrdenPage() {
 
                     <Button
                         fullWidth variant="contained" sx={{ ...DARK_BTN_SX, mt: 3 }}
-                        disabled={saving} onClick={guardarCambios}
-                        startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <SaveIcon />}
+                        loading={saving} onClick={guardarCambios}
+                        startIcon={<SaveIcon />}
                     >
-                        {saving ? "Guardando…" : "Guardar cambios"}
+                        Guardar cambios
                     </Button>
                     <Button fullWidth color="inherit" onClick={() => navigate(rutaDeRegreso)} disabled={saving} sx={{ mt: 1, textTransform: 'none' }}>
                         Cancelar

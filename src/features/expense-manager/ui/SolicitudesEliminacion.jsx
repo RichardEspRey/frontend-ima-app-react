@@ -58,6 +58,7 @@ import {
 } from "../../../shared/ui"
 import { mensajeDeError } from '../../../shared/api'
 import { Paginacion, usePaginacion } from "../../../shared/ui"
+import { palomear } from "../../../shared/ui/animar"
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
 
@@ -124,6 +125,7 @@ function Decision({ solicitud, decision, idUsuario, onClose }) {
     try {
       if (aprobar) await aprobarSolicitud({ solicitud, idUsuario, nota })
       else await resolverSolicitud({ id: solicitud.id, decision: "rechazar", nota })
+      await palomear()
       notify.discreto(aprobar ? `Gasto #${solicitud.id_gasto} eliminado.` : "Solicitud rechazada.", "success")
       onClose()
     } catch (fallo) {
@@ -175,7 +177,7 @@ function Decision({ solicitud, decision, idUsuario, onClose }) {
         <Button
           variant="contained"
           onClick={confirmar}
-          disabled={guardando}
+          loading={guardando}
           sx={{
             textTransform: "none",
             fontWeight: 600,
@@ -185,7 +187,7 @@ function Decision({ solicitud, decision, idUsuario, onClose }) {
             "&:hover": { bgcolor: aprobar ? COLOR.PELIGRO_SOLIDO : COLOR.ACCION_HOVER },
           }}
         >
-          {guardando ? "Guardando…" : aprobar ? "Eliminar" : "Rechazar"}
+          {aprobar ? "Eliminar" : "Rechazar"}
         </Button>
       </DialogActions>
     </Dialog>

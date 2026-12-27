@@ -44,6 +44,7 @@ import {
     buscarViajes, eliminarDocumento, guardarInspeccion, obtenerCamiones, obtenerDescripciones,
 } from '../../../entities/inspection';
 import { nuevaClaveEnvio } from '../../../shared/lib/claveEnvio';
+import { palomear } from '../../../shared/ui/animar';
 
 const initialForm = {
     id_inspeccion: '',
@@ -263,6 +264,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
         try {
             await guardarInspeccion({ inspeccion: formData, reportes: finalReportesList, archivos: files, claveEnvio: editData ? undefined : claveEnvio.current });
+            await palomear();
             notify.discreto('Cambios guardados', 'success');
             onSuccess();
         } catch (error) {
@@ -596,8 +598,8 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 <Button variant="outlined" onClick={onClose} disabled={saving} sx={GHOST_BTN_SX}>
                     Cancelar
                 </Button>
-                <Button type="submit" form="inspectionForm" variant="contained" disabled={saving || loading} sx={DARK_BTN_SX}>
-                    {saving ? 'Guardando…' : 'Guardar inspección'}
+                <Button type="submit" form="inspectionForm" variant="contained" loading={saving} disabled={loading} sx={DARK_BTN_SX}>
+                    Guardar inspección
                 </Button>
             </DialogActions>
         </Dialog>

@@ -28,6 +28,7 @@ import {
 import { iniciales } from '../../../entities/user';
 import { COLOR, INPUT_SX, Pestanas, SECTION_LABEL_SX, describirError } from '../../../shared/ui';
 import { TarjetaKpi } from './TarjetaKpi';
+import { usePalomita } from '../../../shared/ui/usePalomita';
 
 const AVISO_GUARDADO_MS = 3000;
 
@@ -50,7 +51,9 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador }) => {
   const [error, setError] = useState('');
   const [guardado, setGuardado] = useState(false);
   const temporizador = useRef(null);
-  const { mutateAsync, isPending: guardando } = useGuardarMetaKpi();
+  const { mutateAsync, isPending } = useGuardarMetaKpi();
+  const [confirmando, confirmar] = usePalomita();
+  const guardando = isPending || confirmando;
 
   useEffect(() => {
     setBase(kpi.base_fecha || 'regreso');
@@ -78,6 +81,7 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador }) => {
     }
     try {
       await mutateAsync({ kpi: kpi.clave, meta: validada.meta, baseFecha: usaBaseFecha(kpi) ? base : undefined });
+      await confirmar();
       setGuardado(true);
       clearTimeout(temporizador.current);
       temporizador.current = setTimeout(() => setGuardado(false), AVISO_GUARDADO_MS);
@@ -143,10 +147,10 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador }) => {
             size="small"
             variant="contained"
             onClick={guardar}
-            disabled={guardando}
+            loading={guardando}
             sx={{ ...BOTON_SX, bgcolor: COLOR.ACCION, '&:hover': { bgcolor: COLOR.ACCION_HOVER, boxShadow: 'none' } }}
           >
-            {guardando ? 'Guardando…' : 'Guardar'}
+            Guardar
           </Button>
         </Stack>
       )}

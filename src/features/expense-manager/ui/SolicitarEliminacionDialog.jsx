@@ -24,6 +24,7 @@ import {
   notify,
 } from "../../../shared/ui"
 import { mensajeDeError } from '../../../shared/api'
+import { palomear } from "../../../shared/ui/animar"
 
 /**
  * Diálogo para pedir que se elimine un gasto, con el motivo.
@@ -56,6 +57,7 @@ export function SolicitarEliminacionDialog({ gasto, onClose }) {
     try {
       await solicitarEliminacion({ idGasto: gasto.id_gasto, motivo: validado.motivo })
       cliente.invalidateQueries({ queryKey: LLAVE_SOLICITUDES })
+      await palomear()
       notify.discreto("Solicitud enviada a revisión.", "success")
       onClose()
     } catch (fallo) {
@@ -116,7 +118,7 @@ export function SolicitarEliminacionDialog({ gasto, onClose }) {
         <Button
           variant="contained"
           onClick={enviar}
-          disabled={enviando}
+          loading={enviando} textoCargando="Enviando…"
           sx={{
             textTransform: "none",
             fontWeight: 600,
@@ -128,7 +130,7 @@ export function SolicitarEliminacionDialog({ gasto, onClose }) {
             "&:hover": { bgcolor: COLOR.AVISO_SOLIDO },
           }}
         >
-          {enviando ? "Enviando…" : "Enviar solicitud"}
+          Enviar solicitud
         </Button>
       </DialogActions>
     </Dialog>

@@ -88,10 +88,10 @@ export function ModalFianza({ caja, guardando = false, onCancelar, onConfirmar }
         </Button>
         <Button
           variant="contained"
-          disabled={!archivo || !vence || guardando}
+          loading={guardando} textoCargando="Subiendo…" disabled={!archivo || !vence}
           onClick={() => onConfirmar({ archivo, vencimiento: aTextoFecha(vence) })}
         >
-          {guardando ? "Subiendo…" : "Subir fianza"}
+          Subir fianza
         </Button>
       </DialogActions>
     </Dialog>

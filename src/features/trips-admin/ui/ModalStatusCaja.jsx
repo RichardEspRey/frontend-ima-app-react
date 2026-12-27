@@ -96,9 +96,9 @@ export function ModalStatusCaja({
         <Button
           variant="contained"
           onClick={() => onConfirmar(status)}
-          disabled={!status || guardando}
+          loading={guardando} textoCargando="Enviando…" disabled={!status}
         >
-          {guardando ? "Enviando…" : "Enviar"}
+          Enviar
         </Button>
       </DialogActions>
     </Dialog>

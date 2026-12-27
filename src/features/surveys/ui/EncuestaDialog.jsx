@@ -3,7 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -37,6 +36,7 @@ import {
   notify,
 } from "../../../shared/ui"
 import { COLOR } from "../../../shared/ui/tokens"
+import { usePalomita } from "../../../shared/ui/usePalomita"
 
 const MAXIMO_COMENTARIO = 2000
 
@@ -56,6 +56,8 @@ function OpcionesPregunta({ opciones, valor, onElegir }) {
 function Contenido({ encuestas, contextoId, titulo, textoConfirmar, onCancelar, onGuardado }) {
   const [estado, setEstado] = useState({})
   const guardar = useGuardarEncuesta()
+  const [confirmando, palomita] = usePalomita()
+  const guardando = guardar.isPending || confirmando
   const porContestar = faltantes(encuestas, estado)
 
   const confirmar = async () => {
@@ -68,6 +70,7 @@ function Contenido({ encuestas, contextoId, titulo, textoConfirmar, onCancelar, 
           if (!yaRespondida) throw fallo
         }
       }
+      await palomita()
       onGuardado()
     } catch (fallo) {
       notify.error(fallo, "No se guardó la encuesta")
@@ -148,14 +151,13 @@ function Contenido({ encuestas, contextoId, titulo, textoConfirmar, onCancelar, 
         <Typography variant="body2" color={COLOR.APAGADO} sx={{ mr: "auto" }}>
           {porContestar > 0 ? `Por contestar: ${porContestar}` : "Listo para guardar"}
         </Typography>
-        <Button onClick={onCancelar} disabled={guardar.isPending} color="inherit">
+        <Button onClick={onCancelar} disabled={guardando} color="inherit">
           Cancelar
         </Button>
         <Button
           variant="contained"
           onClick={confirmar}
-          disabled={porContestar > 0 || guardar.isPending}
-          startIcon={guardar.isPending ? <CircularProgress size={16} color="inherit" /> : null}
+          loading={guardando} disabled={porContestar > 0}
           sx={DARK_BTN_SX}
         >
           {textoConfirmar}

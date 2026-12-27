@@ -118,8 +118,8 @@ export function ModalFinalizarViaje({
         <Button onClick={onCancelar} disabled={guardando} color="inherit">
           Cancelar
         </Button>
-        <Button variant="contained" onClick={confirmar} disabled={guardando}>
-          {guardando ? "Guardando…" : "Guardar"}
+        <Button variant="contained" onClick={confirmar} loading={guardando}>
+          Guardar
         </Button>
       </DialogActions>
     </Dialog>

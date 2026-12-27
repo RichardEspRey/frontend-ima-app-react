@@ -9,6 +9,7 @@ import { conceptosDeGasto, faltanteDeOrden, ordenVacia } from '../../../entities
 import { useCrearOrdenDeGasto } from '../model/useCrearOrdenDeGasto';
 import { DARK_BTN_SX, GHOST_BTN_SX } from '../estilos';
 import { OrdenDesdeGasto } from './OrdenDesdeGasto';
+import { usePalomita } from '../../../shared/ui/usePalomita';
 
 /**
  * Levanta la orden de servicio de un gasto que ya estaba capturado.
@@ -22,7 +23,8 @@ import { OrdenDesdeGasto } from './OrdenDesdeGasto';
 export const CrearOrdenDeGastoDialog = ({ gasto, ordenes = [], onClose }) => {
     const { usuario } = useSesion();
     const crearOrden = useCrearOrdenDeGasto();
-    const guardando = crearOrden.isPending;
+    const [confirmando, confirmar] = usePalomita();
+    const guardando = crearOrden.isPending || confirmando;
     const [orden, setOrden] = useState(() => ordenVacia(gasto.fecha_gasto));
     const [error, setError] = useState(null);
     const aviso = useRef(null);
@@ -39,6 +41,7 @@ export const CrearOrdenDeGastoDialog = ({ gasto, ordenes = [], onClose }) => {
         setError(null);
         try {
             const { id_orden: idOrden } = await crearOrden.mutateAsync({ orden, conceptos, idGasto: gasto.id_gasto, usuarioId: usuario?.id });
+            await confirmar();
             notify.discreto(`Orden #${idOrden} creada`, 'success');
             onClose();
         } catch (err) {
@@ -67,8 +70,8 @@ export const CrearOrdenDeGastoDialog = ({ gasto, ordenes = [], onClose }) => {
             </DialogContent>
             <DialogActions sx={{ px: 3, py: 2 }}>
                 <Button variant="outlined" onClick={onClose} disabled={guardando} sx={GHOST_BTN_SX}>Cancelar</Button>
-                <Button variant="contained" onClick={guardar} disabled={guardando} sx={DARK_BTN_SX}>
-                    {guardando ? 'Guardando…' : 'Crear orden'}
+                <Button variant="contained" onClick={guardar} loading={guardando} sx={DARK_BTN_SX}>
+                    Crear orden
                 </Button>
             </DialogActions>
         </Dialog>

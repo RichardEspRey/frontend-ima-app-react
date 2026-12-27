@@ -129,7 +129,10 @@ export const TAB_SX = {
   color: COLOR.TEXTO_SUAVE,
   transition: "background-color 0.15s, color 0.15s",
   "&:hover": { color: COLOR.TINTA },
-  "&.Ima-selected": { bgcolor: COLOR.BLANCO, color: COLOR.TINTA, boxShadow: SOMBRA.TARJETA },
+  "&.Ima-selected": { color: COLOR.TINTA },
+  "&.Ima-selected::before": {
+    content: '""', position: "absolute", inset: 0, zIndex: -1, borderRadius: "inherit", bgcolor: COLOR.BLANCO, boxShadow: SOMBRA.TARJETA,
+  },
 }
 
 /** @readonly */

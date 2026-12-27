@@ -53,8 +53,8 @@ const Contenido = ({ unidad, guardando, ejemplo, onCerrar, onRegistrar }) => {
         {modoCambio ? (
           <Stack direction="row" spacing={1}>
             <Button variant="outlined" onClick={terminar} disabled={guardando} sx={GHOST_BTN_SX}>Cancelar</Button>
-            <Button variant="contained" onClick={confirmar} disabled={guardando || seleccion.length === 0} sx={DARK_BTN_SX}>
-              {guardando ? "Registrando…" : "Registrar cambio"}
+            <Button variant="contained" onClick={confirmar} loading={guardando} textoCargando="Registrando…" disabled={seleccion.length === 0} sx={DARK_BTN_SX}>
+              Registrar cambio
             </Button>
           </Stack>
         ) : (

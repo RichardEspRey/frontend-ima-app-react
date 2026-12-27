@@ -5,6 +5,7 @@ import {
 } from '../../../entities/kpi';
 import { COLOR } from '../../../shared/ui';
 import { COLORES_ESTADO_KPI as COLORES } from './coloresKpi';
+import { Cifra } from '../../../shared/ui/palomita';
 
 const ALTO_GRAFICA = 88;
 
@@ -109,7 +110,7 @@ export function TarjetaKpi({ kpi: completo, meses: cuantos }) {
             </Typography>
             <Stack direction="row" alignItems="baseline" spacing={0.75}>
               <Typography sx={{ fontSize: '2rem', fontWeight: 600, color: colorActual.texto, lineHeight: 1, letterSpacing: '-0.01em', fontVariantNumeric: 'proportional-nums' }}>
-                {formatoValor(actual.valor, kpi.decimales)}
+                <Cifra>{formatoValor(actual.valor, kpi.decimales)}</Cifra>
               </Typography>
               <Typography variant="body2" color={COLOR.APAGADO} fontWeight={600}>{kpi.unidad}</Typography>
             </Stack>
