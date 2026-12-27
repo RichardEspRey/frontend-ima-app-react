@@ -3,6 +3,7 @@ export {
   MODULOS,
   moduloDe,
   accionDe,
+  accionDeFila,
   fechaUtcADate,
   horaLocal,
   inicioDelDiaEnUtc,
@@ -14,6 +15,8 @@ export {
   nombreDeUsuario,
   textoDeApp,
 } from "./model/bitacora"
+
+export { RESULTADO, SIGNIFICADO, resultadoDe, explicarResultado, textoDeDato } from "./model/resultado"
 
 export {
   LLAVE_BITACORA,

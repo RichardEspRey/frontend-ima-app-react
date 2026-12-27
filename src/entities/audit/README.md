@@ -8,8 +8,9 @@ y `docs/backend/bitacora.php` (consulta).
 
 - `api/bitacora.js` — `LLAVE_BITACORA`, `obtenerBitacora`, `obtenerDetalleBitacora`, `obtenerFiltrosBitacora`, `useBitacora`, `useDetalleBitacora`, `useFiltrosBitacora` (7)
 - `model/bitacora.js` — `ZONA_BITACORA`, `MODULOS`, `moduloDe`, `accionDe`, `horaLocal`, `rangoEnUtc`, `leerDatos`, `nombreDeUsuario`… (13)
+- `model/resultado.js` — `RESULTADO`, `SIGNIFICADO`, `resultadoDe`, `explicarResultado`, `textoDeDato`: qué significa cada error y qué hacer
 
-Pruebas: `bitacora.test.js`.
+Pruebas: `bitacora.test.js`, `resultado.test.js`.
 
 ## Historial de un registro (2026-12-19)
 

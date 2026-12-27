@@ -7,7 +7,7 @@ describe('etiquetas', () => {
   it('nombra las tablas y columnas como las conoce la oficina', () => {
     expect(etiquetaTabla('trip_stages')).toBe('Etapa');
     expect(etiquetaCampo('comments')).toBe('Comentarios');
-    expect(etiquetaCampo('millas_pcmiller')).toBe('Millas pcmiller');
+    expect(etiquetaCampo('campo_nuevo')).toBe('Campo nuevo');
   });
 });
 
