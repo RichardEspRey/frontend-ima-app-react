@@ -1,34 +1,26 @@
-import { useState, useEffect, useCallback } from 'react';
-
+import { useEffect } from 'react';
 import { postConReintento } from '../../utils/peticionConReintento';
 import { avisarFallo } from '../../utils/avisarFallo';
+import { useListaGuardada } from '../useListaGuardada';
 
-// Este hook ahora trae TODAS las subcategorías de una vez.
+const VACIO = [];
+
+const pedirSubcategorias = async () => {
+    const formData = new FormData();
+    formData.append('op', 'getAllSubcategories');
+    const result = await postConReintento(`${import.meta.env.VITE_API_HOST}/save_expense.php`, formData);
+    if (result.status !== 'success') throw new Error(result.message || 'Error al obtener las subcategorías');
+    return result.data;
+};
+
 const useFetchSubcategories = () => {
-    const apiHost = import.meta.env.VITE_API_HOST;
-    const [subcategories, setSubcategories] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const { datos, cargando, error, recargar } = useListaGuardada('catalogo-subcategorias-gasto', pedirSubcategorias);
 
-    const fetchAllSubcategories = useCallback(async () => {
-            const formData = new FormData();
-            // La operación en PHP debe ser una que traiga todas las subcategorías
-            formData.append('op', 'getAllSubcategories'); 
+    useEffect(() => {
+        if (error) avisarFallo('No se pudieron cargar las subcategorías', error);
+    }, [error]);
 
-            try {
-                const result = await postConReintento(`${apiHost}/save_expense.php`, formData);
-                if (result.status === 'success') {
-                    // Importante: La data de PHP debe incluir el ID de la categoría padre
-                    // para poder filtrar. Ej: { value: 10, label: 'Sub X', id_categoria: 1 }
-                    setSubcategories(result.data);
-                }
-            } catch (error) { avisarFallo('No se pudieron cargar las subcategorías', error); } finally {
-                setLoading(false);
-            }
-    }, [apiHost]);
-
-    useEffect(() => { fetchAllSubcategories(); }, [fetchAllSubcategories]);
-
-    return { subcategories, loading, refetch: fetchAllSubcategories };
+    return { subcategories: datos ?? VACIO, loading: cargando, refetch: recargar };
 };
 
 export default useFetchSubcategories;

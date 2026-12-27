@@ -7,6 +7,7 @@ import { useAuthStore } from './store/useAuthStore';
 import { instalarIdentidad } from './utils/identidadPeticiones';
 import { instalarVigilancia } from './utils/conexion';
 import { borrarCopias, depurarCopias } from './utils/copias';
+import { olvidarListas } from './utils/listasGuardadas';
 import { instalarAvance } from './utils/avanceDeSubida';
 import { configurarRecientes } from './utils/recientes';
 import { instalarErroresGlobales } from './utils/avisarFallo';
@@ -23,6 +24,7 @@ configurarRecientes({ obtenerUsuario: () => useAuthStore.getState().user?.id });
 depurarCopias();
 useAuthStore.subscribe((actual, anterior) => {
   if (anterior.user && !actual.user) borrarCopias();
+  if (anterior.user?.id !== actual.user?.id) olvidarListas();
 });
 instalarErroresGlobales();
 

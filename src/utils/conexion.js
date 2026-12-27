@@ -1,5 +1,6 @@
 import { CAUSA, ErrorServidor, esCancelacion } from './errores';
 import { guardarCopia, leerCopia, llaveDeCopia } from './copias';
+import { marcarListasViejas, puedeCambiarDatos } from './listasGuardadas';
 
 const FALLOS_PARA_AVISAR = 2;
 const ESPERA_MS = 12000;
@@ -82,13 +83,16 @@ export const vigilarFetch = (original, apiHost, { obtenerUsuario = () => null, g
   const llave = llaveDeCopia(url, opciones?.body, obtenerUsuario());
   const buscarCopia = async () => (llave && !opciones?.sinCopia ? leer(llave) : null);
   const contestarCopia = (copia) => {
+    marcarListasViejas();
     anotarCopia(copia.fecha);
     return conJsonSeguro(new Response(copia.texto, { status: 200, headers: { 'Content-Type': 'application/json' } }));
   };
 
+  const cambiaDatos = puedeCambiarDatos(url, opciones?.body);
   let resultado;
   try {
-    resultado = await respuestaOCopia(original(url, opciones), buscarCopia, sinConexion() ? ESPERA_CAIDA_MS : ESPERA_MS);
+    const peticion = original(url, opciones);
+    resultado = await respuestaOCopia(cambiaDatos ? peticion.finally(marcarListasViejas) : peticion, buscarCopia, sinConexion() ? ESPERA_CAIDA_MS : ESPERA_MS);
   } catch (error) {
     if (esCancelacion(error)) throw error;
     anotarFallo();

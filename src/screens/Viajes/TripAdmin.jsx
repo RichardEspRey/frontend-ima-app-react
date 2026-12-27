@@ -56,6 +56,7 @@ import { camposDeLista } from '../../services/viajes';
 import { mensajeDeError } from '../../utils/errores';
 import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { usePaginacion } from '@/hooks/usePaginacion';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
 import { Paginacion } from '@/components/ui/paginacion';
 import { LineasCargando } from '@/components/ui/cargando';
 
@@ -128,6 +129,8 @@ const EMPTY_SCHEDULE_FORM = { operador_id: '', camion_id: '', caja_id: '', compa
 
 
 
+const SIN_VIAJES = [];
+
 const parseJsonSafe = async (response) => {
     const text = await response.text();
     if (!text.trim()) return {};
@@ -155,10 +158,6 @@ const TripAdmin = () => {
     const { pedirEncuesta, dialogoEncuesta } = useEncuestaEvento();
 
     const apiHost = import.meta.env.VITE_API_HOST;
-    const [trips, setTrips] = useState([]);
-    const [totalRows, setTotalRows] = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
 
     const allowedTabs = useMemo(() => {
         if (!userPermissions) return [];
@@ -178,15 +177,12 @@ const TripAdmin = () => {
     }, [filterTrip, filterDriver, filterTruck, filterTrailer, filterCompany, filterOrigin, filterDestination, filterDirection, filterCI]);
 
     // Programación de viajes
-    const [scheduledTrips, setScheduledTrips] = useState([]);
     const [openScheduleModal, setOpenScheduleModal] = useState(false);
     const claveProgramacion = useRef('');
     const [scheduleForm, setScheduleForm] = useState(EMPTY_SCHEDULE_FORM);
     const [editingScheduleId, setEditingScheduleId] = useState(null);
     const [programacionData, setProgramacionData] = useState({ trucks: [], drivers: [], cajas: [], cajasExternas: [] });
     const [loadingProgramacion, setLoadingProgramacion] = useState(false);
-    const [loadingScheduled, setLoadingScheduled] = useState(false);
-    const [falloProgramacion, setFalloProgramacion] = useState(false);
     const [scheduleTrailerType, setScheduleTrailerType] = useState('interna');
     const [isModalCajaExternaOpen, setIsModalCajaExternaOpen] = useState(false);
     const [repairModalTrip, setRepairModalTrip] = useState(null);
@@ -228,37 +224,38 @@ const TripAdmin = () => {
         }
     }, [allowedTabs, tabValue, setEstado]);
 
-    const fetchTrips = useCallback(async () => {
-        setLoading(true);
-        setError(null);
+    const enProgramacion = tabValue === 4;
+    const camposDeViajes = camposDeLista({
+        tabValue, page, rowsPerPage, filterTrip, filterDriver, filterTruck, filterTrailer, filterCompany,
+        filterOrigin, filterDestination, filterDirection, filterCI,
+    }, { id: user?.id, tipo_usuario: user?.tipo_usuario });
 
+    const {
+        datos: listaDeViajes, cargando: loading, actualizando: actualizandoViajes, error, recargar: fetchTrips,
+    } = useListaGuardada(JSON.stringify(['viajes', camposDeViajes]), async () => {
+        const formData = new FormData();
+        Object.entries(camposDeViajes).forEach(([clave, valor]) => formData.append(clave, valor));
+        const response = await fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: formData });
+        const result = await response.json();
+        if (!response.ok || result.status !== 'success') throw new Error(result.message || 'No se pudieron cargar los viajes.');
+        return { trips: result.trips || [], total: result.total || 0 };
+    }, { activa: !enProgramacion });
+    const trips = listaDeViajes?.trips ?? SIN_VIAJES;
+    const totalRows = listaDeViajes?.total ?? 0;
 
-        try {
-            const formData = new FormData();
-            const campos = camposDeLista({
-                tabValue, page, rowsPerPage, filterTrip, filterDriver, filterTruck, filterTrailer, filterCompany,
-                filterOrigin, filterDestination, filterDirection, filterCI,
-            }, { id: user?.id, tipo_usuario: user?.tipo_usuario });
-            Object.entries(campos).forEach(([clave, valor]) => formData.append(clave, valor));
-
-            const response = await fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: formData });
-            const result = await response.json();
-
-            if (response.ok && result.status === "success") {
-                setTrips(result.trips || []);
-                setTotalRows(result.total || 0);
-            } else {
-                throw new Error(result.message || 'No se pudieron cargar los viajes.');
-            }
-        } catch (err) {
-            setError(mensajeDeError(err));
-            setTrips([]);
-        } finally {
-            setLoading(false);
-        }
-    }, [apiHost, page, rowsPerPage, tabValue, filterTrip, filterDriver, filterTruck, filterTrailer, filterCompany, filterOrigin, filterDestination, filterDirection, filterCI]);
-
-    useEffect(() => { if (tabValue !== 4) fetchTrips(); }, [fetchTrips, tabValue]);
+    const {
+        datos: programaciones, cargando: loadingScheduled, actualizando: actualizandoProgramacion,
+        error: errorProgramacion, recargar: fetchScheduledTrips,
+    } = useListaGuardada(`programacion-viajes-${user?.id ?? ''}`, async () => {
+        const formData = new FormData();
+        formData.append('op', 'getAll');
+        const response = await fetch(`${apiHost}/Programacion_viajes.php`, { method: 'POST', body: formData });
+        const result = await response.json();
+        if (!response.ok || result.status !== 'success') throw new Error(result.message || 'No se pudieron cargar las programaciones.');
+        return result.data || [];
+    }, { activa: enProgramacion });
+    const scheduledTrips = programaciones ?? SIN_VIAJES;
+    const falloProgramacion = Boolean(errorProgramacion);
 
     const fetchProgramacionData = useCallback(async () => {
         setLoadingProgramacion(true);
@@ -284,48 +281,24 @@ const TripAdmin = () => {
         }
     }, [apiHost]);
 
-    const fetchScheduledTrips = useCallback(async () => {
-        setLoadingScheduled(true);
-        try {
-            const formData = new FormData();
-            formData.append('op', 'getAll');
-            const response = await fetch(`${apiHost}/Programacion_viajes.php`, { method: 'POST', body: formData });
-            const result = await response.json();
-            if (response.ok && result.status === 'success') {
-                setScheduledTrips(result.data || []);
-                setFalloProgramacion(false);
-            } else {
-                throw new Error(result.message || 'No se pudieron cargar las programaciones.');
-            }
-        } catch (err) {
-            console.error('Error al cargar las programaciones:', err);
-            setFalloProgramacion(true);
-        } finally {
-            setLoadingScheduled(false);
-        }
-    }, [apiHost]);
-
     const actualizarPantalla = useCallback(async () => {
-        const enProgramacion = tabValue === 4;
-
         await Promise.all([
             fetchTrips(),
             refetchCompanies(),
             ...(enProgramacion ? [fetchProgramacionData(), fetchScheduledTrips()] : []),
         ]);
-    }, [tabValue, fetchTrips, refetchCompanies, fetchProgramacionData, fetchScheduledTrips]);
+    }, [enProgramacion, fetchTrips, refetchCompanies, fetchProgramacionData, fetchScheduledTrips]);
 
     useEffect(() => {
         if (tabValue === 4) {
             fetchProgramacionData();
-            fetchScheduledTrips();
         } else {
             setSelectedMapTripId(null);
             setMapRouteCoords(null);
             setMapMarkers(null);
             setMapError('');
         }
-    }, [tabValue, fetchProgramacionData, fetchScheduledTrips]);
+    }, [tabValue, fetchProgramacionData]);
 
     const handleSelectTripRow = async (trip) => {
         if (selectedMapTripId === trip.id) {
@@ -736,7 +709,7 @@ const TripAdmin = () => {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                    <BotonActualizar onActualizar={actualizarPantalla} />
+                    <BotonActualizar onActualizar={actualizarPantalla} ocupado={actualizandoViajes || actualizandoProgramacion} />
                     <Button variant="contorno" onClick={() => navigate('/estatus-cajas')}><PackageIcon />Estatus de cajas</Button>
                     {(isAdmin || userPermissions?.viajes_crear) && (
                         <Button onClick={() => navigate('/CrearViaje')}><PlusIcon weight="bold" />Crear nuevo viaje</Button>
@@ -926,7 +899,7 @@ const TripAdmin = () => {
                         </div>
                     </Collapse>
 
-                    {error && <CargaFallida que="los viajes" cargando={loading} onReintentar={fetchTrips} />}
+                    {error && <CargaFallida que="los viajes" hayDatos={trips.length > 0} cargando={loading} onReintentar={fetchTrips} />}
 
                     <Tabla
                         fijarUltima
