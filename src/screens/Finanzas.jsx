@@ -268,8 +268,8 @@ const Finanzas = () => {
         <Typography variant="h4" component="h1" fontWeight={650} color="text.primary">Administrador de finanzas</Typography>
         <Stack direction="row" alignItems="center" spacing={1.5}>
           {dirtyCount > 0 && <Typography variant="body2" color="var(--fg-muted)">{contar(dirtyCount, 'cambio')} sin guardar</Typography>}
-          <Button variant="contained" startIcon={<SaveIcon />} disabled={saving || !dirtyCount} onClick={saveAll}>
-            {saving ? 'Guardando…' : 'Guardar'}
+          <Button variant="contained" startIcon={<SaveIcon />} loading={saving} disabled={!dirtyCount} onClick={saveAll}>
+            Guardar
           </Button>
         </Stack>
       </Stack>

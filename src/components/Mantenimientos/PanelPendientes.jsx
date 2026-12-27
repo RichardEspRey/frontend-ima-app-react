@@ -27,6 +27,7 @@ import {
 import { mensajeDeError } from '../../utils/errores';
 import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { contar } from '@/utils/plural';
+import { palomear } from '@/components/ui/animar';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camiones', columna: 'Camión' },
@@ -177,6 +178,7 @@ const PanelPendientes = () => {
     const levantar = async (datos) => {
         try {
             await crearPendienteManual({ ...datos, usuarioId: usuario?.id, claveEnvio: claveEnvio.current });
+            await palomear();
             setAltaAbierta(false);
             setLado(datos.unidadTipo);
             cargar();
@@ -188,6 +190,7 @@ const PanelPendientes = () => {
     const guardarDatos = async (datos) => {
         try {
             await actualizarPendiente({ ...datos, usuarioId: usuario?.id });
+            await palomear();
             setEnEdicion(null);
             cargar();
         } catch (err) {

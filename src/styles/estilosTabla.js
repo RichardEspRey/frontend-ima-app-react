@@ -58,7 +58,10 @@ export const TAB_SX = {
   fontWeight: 600, fontSize: '0.8125rem', textTransform: 'none',
   color: 'var(--fg-muted)', transition: 'background-color 0.15s, color 0.15s',
   '&:hover': { color: 'var(--fg)' },
-  '&.Ima-selected': { bgcolor: 'var(--surface)', color: 'var(--fg)', boxShadow: 'var(--sombra-1)' },
+  '&.Ima-selected': { color: 'var(--fg)' },
+  '&.Ima-selected::before': {
+    content: '""', position: 'absolute', inset: 0, zIndex: -1, borderRadius: 'inherit', bgcolor: 'var(--surface)', boxShadow: 'var(--sombra-1)',
+  },
 };
 
 export const CHIP_SX = {

@@ -91,8 +91,8 @@ const Login = () => {
               value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading}
               claseControl="h-11 text-base pl-9"
             />
-            <Button type="submit" size="lg" cargando={loading} className="mt-2 w-full">
-              {loading ? 'Entrando…' : 'Iniciar sesión'}
+            <Button type="submit" size="lg" cargando={loading} textoCargando="Entrando…" className="mt-2 w-full">
+              Iniciar sesión
             </Button>
           </form>
         </div>

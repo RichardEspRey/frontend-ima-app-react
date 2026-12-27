@@ -14,6 +14,7 @@ import {
 import { iniciales } from '../../utils/perfil';
 import { INPUT_SX } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { palomear } from '@/components/ui/animar';
 
 const ETIQUETA_SX = {
   color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem',
@@ -62,6 +63,7 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador, onGuardado }) => 
     try {
       await guardarMetaKpi(kpi.clave, { meta: validada.meta, baseFecha: usaBaseFecha(kpi) ? base : undefined });
       await onGuardado();
+      await palomear();
       Flashy.success(`Se guardó la meta de ${kpi.nombre}.`);
     } catch (err) {
       setError(mensajeDeError(err, 'No se pudo guardar la meta.'));
@@ -133,10 +135,10 @@ const EditorMeta = ({ kpi, puedeEditar, borrador, setBorrador, onGuardado }) => 
             size="small"
             variant="contained"
             onClick={guardar}
-            disabled={guardando}
+            loading={guardando}
             sx={{ ...BOTON_SX, bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)', boxShadow: 'none' } }}
           >
-            {guardando ? 'Guardando…' : 'Guardar'}
+            Guardar
           </Button>
         </Stack>
       )}

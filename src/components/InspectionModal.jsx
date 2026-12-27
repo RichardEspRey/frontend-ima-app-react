@@ -21,6 +21,7 @@ import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
 import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { LineasCargando } from '@/components/ui/cargando';
+import { palomear } from '@/components/ui/animar';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -290,6 +291,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             const result = await res.json();
 
             if (result.status === 'success') {
+                await palomear();
                 Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Cambios guardados', showConfirmButton: false, timer: 2000 });
                 onSuccess();
             } else {
@@ -636,8 +638,8 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 <Button variant="outlined" onClick={onClose} disabled={saving} sx={GHOST_BTN_SX}>
                     Cancelar
                 </Button>
-                <Button type="submit" form="inspectionForm" variant="contained" disabled={saving || loading} sx={DARK_BTN_SX}>
-                    {saving ? 'Guardando…' : 'Guardar inspección'}
+                <Button type="submit" form="inspectionForm" variant="contained" loading={saving} disabled={loading} sx={DARK_BTN_SX}>
+                    Guardar inspección
                 </Button>
             </DialogActions>
         </Dialog>

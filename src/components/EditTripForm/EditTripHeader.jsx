@@ -26,8 +26,8 @@ const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardan
                 <Button variant="discreto" onClick={() => navigate(-1)}>
                     <ArrowLeftIcon />Cancelar
                 </Button>
-                <Button onClick={handleSaveChanges} disabled={guardando || formData.status === 'Completed'}>
-                    <FloppyDiskIcon />{guardando ? 'Guardando…' : 'Guardar'}
+                <Button onClick={handleSaveChanges} cargando={guardando} disabled={formData.status === 'Completed'}>
+                    <FloppyDiskIcon />Guardar
                 </Button>
             </div>
         </header>

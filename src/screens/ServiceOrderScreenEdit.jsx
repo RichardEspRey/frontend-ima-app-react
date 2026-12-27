@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import {
-    Autocomplete, Box, Button, Chip, CircularProgress, Collapse, Divider, FormControlLabel,
+    Autocomplete, Box, Button, Chip, Collapse, Divider, FormControlLabel,
     IconButton, MenuItem, Paper, Stack, Switch, TextField, Typography
 } from "@/components/ui/piezas";
 import { FormularioCargando } from '@/components/ui/cargando';
@@ -22,6 +22,7 @@ import { mensajeDeError } from '../utils/errores';
 import { puedeVerRuta } from '../utils/accesoRutas';
 import { esAdmin } from '../utils/bajaUsuarios';
 import { useAuthStore } from '../store/useAuthStore';
+import { ListaViva } from '@/components/ui/listaViva';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -352,84 +353,86 @@ export default function ServiceOrderScreenEdit() {
                         </Paper>
                     )}
 
-                    {services.map((s, idx) => {
-                        const totalItems = totalConceptos(s.detalles);
-                        return (
-                            <Paper key={s.id_local} elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', mb: 2 }}>
-                                <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1.5 }}>
-                                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                                        <Typography variant="overline" sx={SECTION_LABEL_SX}>Servicio {idx + 1}</Typography>
-                                        {s.punto && (s.punto.origen === 'manual' ? (
-                                            <Chip size="small" label="Pendiente registrado manualmente" sx={CHIP_MANUAL_SX} />
-                                        ) : (
-                                            <Chip
-                                                size="small"
-                                                label={`Inspección · ${s.punto.categoria}${s.punto.viaje ? ` · viaje ${s.punto.viaje}` : ''}`}
-                                                sx={CHIP_INFO_SX}
-                                            />
-                                        ))}
-                                        {s.estatus && <Chip size="small" label={s.estatus} sx={chipEstatus(s.estatus)} />}
+                    <ListaViva>
+                        {services.map((s, idx) => {
+                            const totalItems = totalConceptos(s.detalles);
+                            return (
+                                <Paper key={s.id_local} elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', mb: 2 }}>
+                                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1.5 }}>
+                                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                            <Typography variant="overline" sx={SECTION_LABEL_SX}>Servicio {idx + 1}</Typography>
+                                            {s.punto && (s.punto.origen === 'manual' ? (
+                                                <Chip size="small" label="Pendiente registrado manualmente" sx={CHIP_MANUAL_SX} />
+                                            ) : (
+                                                <Chip
+                                                    size="small"
+                                                    label={`Inspección · ${s.punto.categoria}${s.punto.viaje ? ` · viaje ${s.punto.viaje}` : ''}`}
+                                                    sx={CHIP_INFO_SX}
+                                                />
+                                            ))}
+                                            {s.estatus && <Chip size="small" label={s.estatus} sx={chipEstatus(s.estatus)} />}
+                                        </Stack>
+                                        <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => quitarServicio(s.id_local)}>
+                                            <DeleteOutlineIcon fontSize="small" />
+                                        </IconButton>
                                     </Stack>
-                                    <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => quitarServicio(s.id_local)}>
-                                        <DeleteOutlineIcon fontSize="small" />
-                                    </IconButton>
-                                </Stack>
 
-                                <TextField
-                                    fullWidth size="small" label="Tipo de reparación" multiline maxRows={3}
-                                    value={s.tipo_reparacion || ''}
-                                    onChange={e => actualizarServicio(s.id_local, { tipo_reparacion: e.target.value.slice(0, 100) })}
-                                    inputProps={{ maxLength: 100 }}
-                                    sx={{ mb: 2 }}
-                                />
-
-                                <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
                                     <TextField
-                                        select size="small" label="Mantenimiento" sx={{ minWidth: 150 }}
-                                        value={s.tipo_mantenimiento || ''}
-                                        onChange={e => actualizarServicio(s.id_local, { tipo_mantenimiento: e.target.value })}
-                                    >
-                                        <MenuItem value="Correctivo">Correctivo</MenuItem>
-                                        <MenuItem value="Preventivo">Preventivo</MenuItem>
-                                    </TextField>
-                                    <TextField
-                                        select size="small" label="Mantenimiento realizado" sx={{ minWidth: 190 }}
-                                        value={s.origen_servicio || ''}
-                                        onChange={e => actualizarServicio(s.id_local, { origen_servicio: e.target.value })}
-                                    >
-                                        <MenuItem value="Interno">Interno</MenuItem>
-                                        <MenuItem value="Externo">Externo</MenuItem>
-                                    </TextField>
-                                    <TextField
-                                        size="small" label="Costo mano de obra" type="number" sx={{ minWidth: 170 }}
-                                        value={s.costo_mano_obra || ''}
-                                        onChange={e => actualizarServicio(s.id_local, { costo_mano_obra: Number(e.target.value) || 0 })}
-                                        InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: 'var(--fg-subtle)' }}>$</Typography> }}
+                                        fullWidth size="small" label="Tipo de reparación" multiline maxRows={3}
+                                        value={s.tipo_reparacion || ''}
+                                        onChange={e => actualizarServicio(s.id_local, { tipo_reparacion: e.target.value.slice(0, 100) })}
+                                        inputProps={{ maxLength: 100 }}
+                                        sx={{ mb: 2 }}
                                     />
-                                </Stack>
 
-                                {s.detalles.length > 0 && (
-                                    <>
-                                        <Divider sx={{ my: 2 }} />
-                                        <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                                            Conceptos ({s.detalles.length})
+                                    <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+                                        <TextField
+                                            select size="small" label="Mantenimiento" sx={{ minWidth: 150 }}
+                                            value={s.tipo_mantenimiento || ''}
+                                            onChange={e => actualizarServicio(s.id_local, { tipo_mantenimiento: e.target.value })}
+                                        >
+                                            <MenuItem value="Correctivo">Correctivo</MenuItem>
+                                            <MenuItem value="Preventivo">Preventivo</MenuItem>
+                                        </TextField>
+                                        <TextField
+                                            select size="small" label="Mantenimiento realizado" sx={{ minWidth: 190 }}
+                                            value={s.origen_servicio || ''}
+                                            onChange={e => actualizarServicio(s.id_local, { origen_servicio: e.target.value })}
+                                        >
+                                            <MenuItem value="Interno">Interno</MenuItem>
+                                            <MenuItem value="Externo">Externo</MenuItem>
+                                        </TextField>
+                                        <TextField
+                                            size="small" label="Costo mano de obra" type="number" sx={{ minWidth: 170 }}
+                                            value={s.costo_mano_obra || ''}
+                                            onChange={e => actualizarServicio(s.id_local, { costo_mano_obra: Number(e.target.value) || 0 })}
+                                            InputProps={{ startAdornment: <Typography sx={{ mr: 0.5, color: 'var(--fg-subtle)' }}>$</Typography> }}
+                                        />
+                                    </Stack>
+
+                                    {s.detalles.length > 0 && (
+                                        <>
+                                            <Divider sx={{ my: 2 }} />
+                                            <Typography variant="overline" sx={SECTION_LABEL_SX}>
+                                                Conceptos ({s.detalles.length})
+                                            </Typography>
+                                            <Conceptos detalles={s.detalles} />
+                                        </>
+                                    )}
+
+                                    <Box sx={{ textAlign: 'right', mt: 1.5 }}>
+                                        <Typography variant="caption" color="var(--fg-subtle)" sx={NUMERO_SX}>
+                                            Mano de obra {money(s.costo_mano_obra)}
+                                            {totalItems > 0 && ` · Conceptos ${money(totalItems)}`}
                                         </Typography>
-                                        <Conceptos detalles={s.detalles} />
-                                    </>
-                                )}
-
-                                <Box sx={{ textAlign: 'right', mt: 1.5 }}>
-                                    <Typography variant="caption" color="var(--fg-subtle)" sx={NUMERO_SX}>
-                                        Mano de obra {money(s.costo_mano_obra)}
-                                        {totalItems > 0 && ` · Conceptos ${money(totalItems)}`}
-                                    </Typography>
-                                    <Typography fontWeight={650} color="var(--fg)" sx={NUMERO_SX}>
-                                        {money((s.costo_mano_obra || 0) + totalItems)}
-                                    </Typography>
-                                </Box>
-                            </Paper>
-                        );
-                    })}
+                                        <Typography fontWeight={650} color="var(--fg)" sx={NUMERO_SX}>
+                                            {money((s.costo_mano_obra || 0) + totalItems)}
+                                        </Typography>
+                                    </Box>
+                                </Paper>
+                            );
+                        })}
+                    </ListaViva>
 
                     <Collapse in={nuevoAbierto} unmountOnExit>
                         <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', mb: 2, borderStyle: 'dashed', borderColor: 'var(--line-strong)' }}>
@@ -576,10 +579,10 @@ export default function ServiceOrderScreenEdit() {
 
                     <Button
                         fullWidth variant="contained" sx={{ ...DARK_BTN_SX, mt: 3 }}
-                        disabled={saving} onClick={guardarCambios}
-                        startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <SaveIcon />}
+                        loading={saving} onClick={guardarCambios}
+                        startIcon={<SaveIcon />}
                     >
-                        {saving ? "Guardando…" : "Guardar cambios"}
+                        Guardar cambios
                     </Button>
                     <Button fullWidth color="inherit" onClick={() => navigate(rutaDeRegreso)} disabled={saving} sx={{ mt: 1, textTransform: 'none' }}>
                         Cancelar

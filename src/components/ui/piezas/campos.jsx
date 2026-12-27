@@ -1,10 +1,10 @@
 import { Children, Fragment, cloneElement, isValidElement, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Popover } from 'radix-ui';
 import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
-import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check';
 import { MinusIcon } from '@phosphor-icons/react/dist/csr/Minus';
 import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { cn } from '@/lib/utils';
+import { Palomita } from '../palomita';
 import { Pieza } from './base';
 import { MenuItem, PanelOpciones } from './capas';
 import { CampoContexto, ListaOpciones } from './contextos';
@@ -401,7 +401,7 @@ export const Switch = (props) => <Interruptor clase="ImaSwitch-root" {...props}>
 
 export const Checkbox = (props) => (
   <Interruptor clase="ImaCheckbox-root" {...props}>
-    <span className="ImaCheckbox-caja">{props.indeterminate ? <MinusIcon weight="bold" /> : <CheckIcon weight="bold" />}</span>
+    <span className="ImaCheckbox-caja">{props.indeterminate ? <MinusIcon weight="bold" /> : <Palomita />}</span>
   </Interruptor>
 );
 

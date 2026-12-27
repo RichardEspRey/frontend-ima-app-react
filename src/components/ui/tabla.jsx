@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { useRevelar } from './animar';
 import { useDesborde } from './useDesborde';
 
 export const Tabla = ({ className, pie, fijarUltima = false, children, ...props }) => {
@@ -29,9 +31,11 @@ export const Td = ({ className, ...props }) => (
 
 const ANCHOS = ['w-24', 'w-36', 'w-12', 'w-16', 'w-20', 'w-24', 'w-28', 'w-16'];
 
-export const FilasCargando = ({ columnas, filas = 8 }) =>
-  Array.from({ length: filas }, (_, f) => (
-    <tr key={f} aria-hidden="true" className="latido">
+export const FilasCargando = ({ columnas, filas = 8 }) => {
+  const primera = useRef(null);
+  useRevelar(primera);
+  return Array.from({ length: filas }, (_, f) => (
+    <tr key={f} ref={f === 0 ? primera : undefined} aria-hidden="true" className="latido">
       {Array.from({ length: columnas }, (_, c) => (
         <Td key={c}>
           <div className={cn('h-3 rounded bg-surface-4', c === 0 ? 'w-4' : ANCHOS[(f + c) % ANCHOS.length])} />
@@ -39,6 +43,7 @@ export const FilasCargando = ({ columnas, filas = 8 }) =>
       ))}
     </tr>
   ));
+};
 
 export const FilaVacia = ({ columnas, icono: Icono, titulo, texto, accion }) => (
   <tr>

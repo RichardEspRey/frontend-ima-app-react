@@ -332,7 +332,7 @@ const NotificationBell = () => {
         >
           <BellIcon />
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 left-[19px] flex h-[17px] min-w-[17px] items-center justify-center rounded-[5px] bg-accion px-1 text-2xs font-semibold text-white ring-2 ring-surface">
+            <span key={unreadCount} className="brota absolute -top-0.5 left-[19px] flex h-[17px] min-w-[17px] items-center justify-center rounded-[5px] bg-accion px-1 text-2xs font-semibold text-white ring-2 ring-surface">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}

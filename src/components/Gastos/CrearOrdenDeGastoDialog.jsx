@@ -8,6 +8,7 @@ import { conceptosDeGasto, faltanteDeOrden, ordenVacia } from '../../utils/orden
 import { esGastoMXN } from '../../utils/gastosValores';
 import { mensajeDeError } from '../../utils/errores';
 import { DARK_BTN_SX, GHOST_BTN_SX } from '../../screens/Gastos/estilosGastos';
+import { palomear } from '@/components/ui/animar';
 
 const CrearOrdenDeGastoDialog = ({ gasto, ordenes = [], onClose, onCreada }) => {
     const { user } = useAuthStore();
@@ -29,6 +30,7 @@ const CrearOrdenDeGastoDialog = ({ gasto, ordenes = [], onClose, onCreada }) => 
         setError(null);
         try {
             const { id_orden: idOrden } = await crearOrdenDeGasto({ orden, conceptos, idGasto: gasto.id_gasto, usuarioId: user?.id });
+            await palomear();
             Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: `Orden #${idOrden} creada`, showConfirmButton: false, timer: 2500 });
             onCreada();
         } catch (err) {
@@ -59,8 +61,8 @@ const CrearOrdenDeGastoDialog = ({ gasto, ordenes = [], onClose, onCreada }) => 
             </DialogContent>
             <DialogActions sx={{ px: 3, py: 2 }}>
                 <Button variant="outlined" onClick={onClose} disabled={guardando} sx={GHOST_BTN_SX}>Cancelar</Button>
-                <Button variant="contained" onClick={guardar} disabled={guardando} sx={DARK_BTN_SX}>
-                    {guardando ? 'Guardando…' : 'Crear orden'}
+                <Button variant="contained" onClick={guardar} loading={guardando} sx={DARK_BTN_SX}>
+                    Crear orden
                 </Button>
             </DialogActions>
         </Dialog>

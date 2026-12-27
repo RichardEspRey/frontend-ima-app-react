@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-    Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent,
+    Alert, Box, Button, Dialog, DialogActions, DialogContent,
     DialogTitle, Divider, Stack, TextField, Typography
 } from '@/components/ui/piezas';
 import { ReceiptLongOutlined as ReceiptLongOutlinedIcon } from '../ui/iconos';
@@ -16,6 +16,7 @@ import { crearGastoDtops } from '../../services/gastoDtops';
 import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { mensajeDeError } from '../../utils/errores';
 import { problemaDeFechas } from '../../utils/fechas';
+import { palomear } from '@/components/ui/animar';
 
 const ResumenFila = ({ etiqueta, valor }) => (
     <Stack direction="row" justifyContent="space-between" spacing={2}>
@@ -64,6 +65,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                 clasificacion,
                 claveEnvio,
             });
+            await palomear();
             Swal.fire({
                 toast: true, position: 'bottom-end', icon: 'success',
                 title: `Gasto del DTOPS registrado (${formatearMontoDtops(monto)})`,
@@ -181,10 +183,9 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                 <Button
                     variant="contained"
                     onClick={guardar}
-                    disabled={!puedeGuardar}
-                    startIcon={guardando ? <CircularProgress size={18} color="inherit" /> : null}
+                    loading={guardando} textoCargando="Registrando…" disabled={!puedeGuardar}
                 >
-                    {guardando ? 'Registrando…' : 'Registrar gasto'}
+                    Registrar gasto
                 </Button>
             </DialogActions>
         </Dialog>

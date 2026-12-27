@@ -15,9 +15,9 @@ const BotonActualizar = ({ onActualizar, etiqueta = 'Actualizar' }) => {
     };
 
     return (
-        <Button variant="contorno" onClick={actualizar} cargando={actualizando}>
-            {!actualizando && <ArrowsClockwiseIcon />}
-            {actualizando ? 'Actualizando…' : etiqueta}
+        <Button variant="contorno" onClick={actualizar} cargando={actualizando} textoCargando="Actualizando…">
+            <ArrowsClockwiseIcon />
+            {etiqueta}
         </Button>
     );
 };

@@ -18,6 +18,8 @@ import {
 import { mensajeDeError } from '../../utils/errores';
 import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { problemaDeFechas } from '../../utils/fechas';
+import { ListaViva } from '@/components/ui/listaViva';
+import { palomear } from '@/components/ui/animar';
 
 const servicioDesdePunto = (punto, inspeccion) => ({
     clave: `punto-${punto.clave}`,
@@ -178,6 +180,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
             });
 
             const gastosCreados = servicate.reduce((suma, s) => suma + s.gastos.length, 0);
+            await palomear();
             onCreada(resultado.id_orden, gastosCreados);
         } catch (err) {
             setError(mensajeDeError(err));
@@ -253,16 +256,18 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                             </Alert>
                         )}
 
-                        {servicios.map((servicio, indice) => (
-                            <ServicioOrden
-                                key={servicio.clave}
-                                servicio={servicio}
-                                indice={indice}
-                                categorias={categorias}
-                                onCambiar={(actualizado) => cambiarServicio(servicio.clave, actualizado)}
-                                onEliminar={() => quitarServicio(servicio.clave)}
-                            />
-                        ))}
+                        <ListaViva>
+                            {servicios.map((servicio, indice) => (
+                                <ServicioOrden
+                                    key={servicio.clave}
+                                    servicio={servicio}
+                                    indice={indice}
+                                    categorias={categorias}
+                                    onCambiar={(actualizado) => cambiarServicio(servicio.clave, actualizado)}
+                                    onEliminar={() => quitarServicio(servicio.clave)}
+                                />
+                            ))}
+                        </ListaViva>
 
                         <Button
                             startIcon={<AddIcon />}
@@ -308,10 +313,10 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                     variant="contained"
                     startIcon={<SaveIcon />}
                     onClick={guardar}
-                    disabled={guardando || servicios.length === 0 || sinReparacion || gastoIncompleto}
+                    loading={guardando} disabled={servicios.length === 0 || sinReparacion || gastoIncompleto}
                     sx={DARK_BTN_SX}
                 >
-                    {guardando ? 'Guardando…' : 'Guardar orden'}
+                    Guardar orden
                 </Button>
             </DialogActions>
         </Dialog>

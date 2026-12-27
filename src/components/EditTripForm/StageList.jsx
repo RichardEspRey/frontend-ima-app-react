@@ -3,6 +3,7 @@ import { Typography, Stack, Button } from '@/components/ui/piezas';
 import StageCard from '../trip-form/StageCard'; 
 import { Add as AddIcon } from '../ui/iconos';
 import { avisarFallo } from '../../utils/avisarFallo';
+import { ListaViva } from '@/components/ui/listaViva';
 
 const StageList = ({
     etapas, handleStageChange, eliminarEtapa, agregarParadaEnRuta, eliminarParadaEnRuta,
@@ -23,27 +24,29 @@ const StageList = ({
         <>
             <Typography variant="h6" sx={{ mb: 2, mt: 4, fontWeight: 600 }}>Itinerario (etapas)</Typography>
 
-            {etapas.map((etapa, idx) => (
-                <StageCard
-                    key={etapa.trip_stage_id || `new-stage-${idx}`}
-                    etapa={etapa}
-                    index={idx}
-                    errores={errores?.[idx]}
-                    handleStageChange={handleStageChange}
-                    eliminarEtapa={eliminarEtapa}
-                    agregarParadaEnRuta={agregarParadaEnRuta}
-                    eliminarParadaEnRuta={eliminarParadaEnRuta}
-                    handleStopChange={handleStopChange}
-                    abrirModal={abrirModal}
-                    isFormDisabled={isFormDisabled}
-                    options={options}
-                    creators={creators}
-                    loadingStates={loadingStates}
-                    apiHost={apiHost}
-                    handleOpenInvoiceModal={handleOpenInvoiceModal}
-                    origenes={origenes}
-                />
-            ))}
+            <ListaViva>
+                {etapas.map((etapa, idx) => (
+                    <StageCard
+                        key={etapa.trip_stage_id || `new-stage-${idx}`}
+                        etapa={etapa}
+                        index={idx}
+                        errores={errores?.[idx]}
+                        handleStageChange={handleStageChange}
+                        eliminarEtapa={eliminarEtapa}
+                        agregarParadaEnRuta={agregarParadaEnRuta}
+                        eliminarParadaEnRuta={eliminarParadaEnRuta}
+                        handleStopChange={handleStopChange}
+                        abrirModal={abrirModal}
+                        isFormDisabled={isFormDisabled}
+                        options={options}
+                        creators={creators}
+                        loadingStates={loadingStates}
+                        apiHost={apiHost}
+                        handleOpenInvoiceModal={handleOpenInvoiceModal}
+                        origenes={origenes}
+                    />
+                ))}
+            </ListaViva>
 
             <Stack direction="row" spacing={2} justifyContent="center" sx={{ mt: 4 }}>
                 <Button variant="outlined" startIcon={<AddIcon />} onClick={() => agregarNuevaEtapa('borderCrossing')}>Cruce fronterizo</Button>

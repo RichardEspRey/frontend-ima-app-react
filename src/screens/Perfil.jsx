@@ -19,6 +19,8 @@ import {
   CARD_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, DARK_BTN_SX, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX,
 } from '../styles/estilosTabla';
 import { LineasCargando } from '@/components/ui/cargando';
+import { Palomita } from '@/components/ui/palomita';
+import { useCopiar } from '@/hooks/useCopiar';
 
 const ICONO_SX = {
   width: 36, height: 36, borderRadius: 2, display: 'grid', placeItems: 'center', flexShrink: 0,
@@ -78,11 +80,12 @@ const Valor = ({ children, vacio }) => (
 
 const Contrasena = ({ valor }) => {
   const [visible, setVisible] = useState(false);
+  const [copiado, copiar] = useCopiar();
   if (!valor) return <Valor vacio>No disponible</Valor>;
 
-  const copiar = async () => {
+  const copiarValor = async () => {
     try {
-      await navigator.clipboard.writeText(valor);
+      await copiar(valor);
       toast.success('Contraseña copiada.');
     } catch {
       toast.error('No se pudo copiar.');
@@ -104,8 +107,8 @@ const Contrasena = ({ valor }) => {
       </Tooltip>
       {visible && (
         <Tooltip title="Copiar">
-          <IconButton size="small" onClick={copiar} aria-label="Copiar contraseña">
-            <ContentCopyIcon sx={{ fontSize: 16 }} />
+          <IconButton size="small" onClick={copiarValor} aria-label="Copiar contraseña">
+            {copiado ? <Palomita className="se-dibuja text-(--green-700)" /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
           </IconButton>
         </Tooltip>
       )}

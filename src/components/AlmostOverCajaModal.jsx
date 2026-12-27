@@ -71,13 +71,13 @@ const AlmostOverCajaModal = ({ open, tripNumber, countryCode, saving, onCancel, 
                 <Button
                     variant="contained"
                     onClick={handleConfirm}
-                    disabled={!status || saving}
+                    loading={saving} textoCargando="Enviando…" disabled={!status}
                     sx={{
                         bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: 2, px: 3, textTransform: 'none', boxShadow: 'none',
                         '&:hover': { bgcolor: 'var(--accion-hover)', boxShadow: '0 6px 16px rgba(15,23,42,0.22)' },
                     }}
                 >
-                    {saving ? 'Enviando…' : 'Enviar'}
+                    Enviar
                 </Button>
             </DialogActions>
         </Dialog>

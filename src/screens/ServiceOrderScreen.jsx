@@ -2,8 +2,7 @@ import React, { useMemo, useRef, useState, useEffect } from "react";
 import { 
   Box, Container, Grid, Paper, Typography, TextField, Button, 
   MenuItem, Divider, FormControlLabel, Switch, IconButton, 
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip,
-  CircularProgress, Stack, InputAdornment
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, Stack, InputAdornment
 } from "@/components/ui/piezas";
 import { Delete as DeleteIcon, Save as SaveIcon, AddCircle as AddCircleIcon } from '../components/ui/iconos';
 import { fechaISOLocal } from '../utils/fechas';
@@ -16,6 +15,7 @@ import useFetchRepairTypes from "../hooks/service_order/useFetchRepairTypes";
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
 import { nuevaClaveEnvio } from '../utils/claveEnvio';
+import { ListaViva } from '@/components/ui/listaViva';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -340,39 +340,41 @@ export default function ServiceOrderScreen() {
                                 </Typography>
                             ) : (
                                 <Stack spacing={2}>
-                                    {services.map((s, idx) => (
-                                        <Paper key={s.id} variant="outlined" sx={{ p: 2, position: 'relative', bgcolor: 'var(--surface-2)' }}>
-                                            <IconButton aria-label="Eliminar" 
-                                                size="small" 
-                                                color="error" 
-                                                sx={{ position: 'absolute', top: 5, right: 5 }} 
-                                                onClick={() => setServices(prev => prev.filter(x => x.id !== s.id))}
-                                            >
-                                                <DeleteIcon fontSize="small" />
-                                            </IconButton>
+                                    <ListaViva>
+                                        {services.map((s, idx) => (
+                                            <Paper key={s.id} variant="outlined" sx={{ p: 2, position: 'relative', bgcolor: 'var(--surface-2)' }}>
+                                                <IconButton aria-label="Eliminar" 
+                                                    size="small" 
+                                                    color="error" 
+                                                    sx={{ position: 'absolute', top: 5, right: 5 }} 
+                                                    onClick={() => setServices(prev => prev.filter(x => x.id !== s.id))}
+                                                >
+                                                    <DeleteIcon fontSize="small" />
+                                                </IconButton>
                                             
-                                            <Typography variant="subtitle2" fontWeight={600}>Servicio #{idx + 1}</Typography>
-                                            <Typography variant="body2" sx={{ mt: 0.5 }}>
-                                                {s.tipo_mantenimiento} — <b>{s.origen_servicio}</b>
-                                            </Typography>
-                                            <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                                                {s.tipo_reparacion_label}
-                                            </Typography>
+                                                <Typography variant="subtitle2" fontWeight={600}>Servicio #{idx + 1}</Typography>
+                                                <Typography variant="body2" sx={{ mt: 0.5 }}>
+                                                    {s.tipo_mantenimiento} — <b>{s.origen_servicio}</b>
+                                                </Typography>
+                                                <Typography variant="body2" color="text.secondary" fontWeight={500}>
+                                                    {s.tipo_reparacion_label}
+                                                </Typography>
                                             
-                                            <Stack direction="row" justifyContent="space-between" mt={1}>
-                                                <Typography variant="caption">Mano de obra:</Typography>
-                                                <Typography variant="caption" fontWeight={600}>{money(s.costo_mano_obra)}</Typography>
-                                            </Stack>
+                                                <Stack direction="row" justifyContent="space-between" mt={1}>
+                                                    <Typography variant="caption">Mano de obra:</Typography>
+                                                    <Typography variant="caption" fontWeight={600}>{money(s.costo_mano_obra)}</Typography>
+                                                </Stack>
                                             
-                                            {s.items.length > 0 && (
-                                                <Box mt={1} pt={1} borderTop="1px dashed var(--line-strong)">
-                                                    <Typography variant="caption" color="text.secondary">
-                                                        {s.items.length} Refacciones/Consumibles
-                                                    </Typography>
-                                                </Box>
-                                            )}
-                                        </Paper>
-                                    ))}
+                                                {s.items.length > 0 && (
+                                                    <Box mt={1} pt={1} borderTop="1px dashed var(--line-strong)">
+                                                        <Typography variant="caption" color="text.secondary">
+                                                            {s.items.length} Refacciones/Consumibles
+                                                        </Typography>
+                                                    </Box>
+                                                )}
+                                            </Paper>
+                                        ))}
+                                    </ListaViva>
                                 </Stack>
                             )}
                         </Box>
@@ -390,11 +392,11 @@ export default function ServiceOrderScreen() {
                             fullWidth 
                             variant="contained" 
                             sx={{ mt: 2 }}
-                            disabled={saving || services.length === 0}
+                            loading={saving} disabled={services.length === 0}
                             onClick={enviarOrden}
-                            startIcon={saving ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />}
+                            startIcon={<SaveIcon />}
                         >
-                            {saving ? "Guardando…" : "Guardar orden"}
+                            Guardar orden
                         </Button>
                     </Paper>
                 </Grid>

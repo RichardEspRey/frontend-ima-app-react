@@ -18,6 +18,7 @@ import { mensajeDeError } from '../../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { palomear } from '@/components/ui/animar';
 
 const ESTADO = {
   pendiente: { label: 'Pendiente', sx: CHIP_WARN_SX },
@@ -55,6 +56,7 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
     try {
       if (aprobar) await aprobarSolicitud(solicitud, usuarioId, nota);
       else await resolverSolicitud(solicitud.id, 'rechazar', nota);
+      await palomear();
       toast.success(aprobar ? `Gasto #${solicitud.id_gasto} eliminado.` : 'Solicitud rechazada.');
       onClose();
     } catch (err) {
@@ -100,10 +102,10 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
         <Button
           variant="contained"
           onClick={confirmar}
-          disabled={guardando}
+          loading={guardando}
           sx={aprobar ? { ...BTN_PELIGRO_SX, py: 1.1, px: 3 } : { ...BTN_PELIGRO_SX, py: 1.1, px: 3, bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}
         >
-          {guardando ? 'Guardando…' : aprobar ? 'Eliminar' : 'Rechazar'}
+          {aprobar ? 'Eliminar' : 'Rechazar'}
         </Button>
       </DialogActions>
     </Dialog>

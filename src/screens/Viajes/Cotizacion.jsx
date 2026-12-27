@@ -17,6 +17,8 @@ import { avisarFallo } from '../../utils/avisarFallo';
 import { mensajeDeError } from '../../utils/errores';
 import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { LineasCargando } from '@/components/ui/cargando';
+import { ListaViva } from '@/components/ui/listaViva';
+import { useLlaves } from '@/hooks/useLlaves';
 
 // ── API base ────────────────────────────────────────────────────────────────
 
@@ -304,7 +306,11 @@ export default function Cotizacion() {
 
   // ── Stops management ──────────────────────────────────────────────────────
   const addStop = () => setStops((prev) => [...prev, { ...EMPTY_LOC }]);
-  const removeStop = (i) => setStops((prev) => prev.filter((_, idx) => idx !== i));
+  const llaves = useLlaves(stops.length);
+  const removeStop = (i) => {
+    llaves.quitar(i);
+    setStops((prev) => prev.filter((_, idx) => idx !== i));
+  };
   const updateStop = (i, loc) =>
     setStops((prev) => prev.map((s, idx) => (idx === i ? loc : s)));
 
@@ -539,26 +545,28 @@ export default function Cotizacion() {
               startIcon={<FmdGoodIcon sx={{ mr: 1, color: "success.main", fontSize: 18 }} />}
             />
 
-            {stops.map((stop, i) => (
-              <Stack key={i} direction="row" spacing={0.5} alignItems="flex-start">
-                <Box sx={{ flex: 1 }}>
-                  <LocationAutocomplete
-                    label={`Parada ${i + 1}`}
-                    placeholder="Ciudad o código postal"
-                    value={stop}
-                    onChange={(loc) => updateStop(i, loc)}
-                    startIcon={<PlaceIcon sx={{ mr: 1, color: "var(--amber-500)", fontSize: 18 }} />}
-                  />
-                </Box>
-                <IconButton aria-label="Eliminar"
-                  size="small"
-                  onClick={() => removeStop(i)}
-                  sx={{ color: "error.light", mt: 0.5, flexShrink: 0 }}
-                >
-                  <DeleteOutlineIcon fontSize="small" />
-                </IconButton>
-              </Stack>
-            ))}
+            <ListaViva>
+              {stops.map((stop, i) => (
+                <Stack key={llaves.llave(i)} direction="row" spacing={0.5} alignItems="flex-start">
+                  <Box sx={{ flex: 1 }}>
+                    <LocationAutocomplete
+                      label={`Parada ${i + 1}`}
+                      placeholder="Ciudad o código postal"
+                      value={stop}
+                      onChange={(loc) => updateStop(i, loc)}
+                      startIcon={<PlaceIcon sx={{ mr: 1, color: "var(--amber-500)", fontSize: 18 }} />}
+                    />
+                  </Box>
+                  <IconButton aria-label="Eliminar"
+                    size="small"
+                    onClick={() => removeStop(i)}
+                    sx={{ color: "error.light", mt: 0.5, flexShrink: 0 }}
+                  >
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
+                </Stack>
+              ))}
+            </ListaViva>
 
             <Button
               size="small"
@@ -591,9 +599,10 @@ export default function Cotizacion() {
 
             <Button
               variant="contained"
-              startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <SearchIcon />}
+              startIcon={<SearchIcon />}
               onClick={buscar}
-              disabled={loading}
+              loading={loading}
+              textoCargando="Calculando…"
               disableElevation
               sx={{ textTransform: "none", fontWeight: 600, borderRadius: '4px' }}
             >

@@ -96,8 +96,8 @@ const ModalPendienteManual = ({ unidadTipo: tipoInicial, onCancelar, onGuardar }
 
             <DialogActions sx={{ px: 3, py: 2 }}>
                 <Button onClick={onCancelar} color="inherit" disabled={guardando}>Cancelar</Button>
-                <Button variant="contained" onClick={guardar} disabled={!unidadId || !descripcion.trim() || guardando}>
-                    {guardando ? 'Guardando…' : 'Levantar'}
+                <Button variant="contained" onClick={guardar} loading={guardando} disabled={!unidadId || !descripcion.trim()}>
+                    Levantar
                 </Button>
             </DialogActions>
         </Dialog>

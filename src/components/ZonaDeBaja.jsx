@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-    Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography,
+    Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography,
 } from '@/components/ui/piezas';
 import { PersonOff as PersonOffIcon, PersonAddAlt1 as PersonAddIcon } from './ui/iconos';
 import {
@@ -71,8 +71,8 @@ const ZonaDeBaja = ({ actor, usuario, usuarios, onDarDeBaja, onReactivar }) => {
                     {bloqueo && <Typography variant="caption" color="var(--fg-subtle)">{bloqueo}</Typography>}
                     <Button
                         variant="contained"
-                        startIcon={guardando ? <CircularProgress size={16} color="inherit" /> : <PersonAddIcon />}
-                        disabled={Boolean(bloqueo) || guardando}
+                        startIcon={<PersonAddIcon />}
+                        loading={guardando} disabled={Boolean(bloqueo)}
                         onClick={reactivar}
                         sx={{ bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: 2, textTransform: 'none', boxShadow: 'none', alignSelf: 'flex-start', '&:hover': { bgcolor: 'var(--accion-hover)' } }}
                     >
@@ -105,8 +105,8 @@ const ZonaDeBaja = ({ actor, usuario, usuarios, onDarDeBaja, onReactivar }) => {
                         variant="contained"
                         color="error"
                         onClick={confirmarBaja}
-                        disabled={!motivoValido(motivo) || guardando}
-                        startIcon={guardando ? <CircularProgress size={16} color="inherit" /> : <PersonOffIcon />}
+                        loading={guardando} disabled={!motivoValido(motivo)}
+                        startIcon={<PersonOffIcon />}
                         sx={{ textTransform: 'none', fontWeight: 600 }}
                     >
                         Dar de baja

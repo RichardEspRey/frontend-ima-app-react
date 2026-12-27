@@ -7,6 +7,8 @@ import GastoServicio from './GastoServicio';
 import { hoy } from '../../services/mantenimiento';
 import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { CARD_SX, SECTION_LABEL_SX } from '../../styles/estilosTabla';
+import { ListaViva } from '@/components/ui/listaViva';
+import { useLlaves } from '@/hooks/useLlaves';
 
 const gastoEnBlanco = () => ({
     clave: nuevaClaveEnvio(),
@@ -26,6 +28,12 @@ const gastoEnBlanco = () => ({
  * corregir aquí mismo, que es lo que pidió operaciones.
  */
 const ServicioOrden = ({ servicio, indice, categorias, onCambiar, onEliminar }) => {
+    const llaves = useLlaves(servicio.gastos.length);
+    const quitarGasto = (i) => {
+        llaves.quitar(i);
+        onCambiar({ ...servicio, gastos: servicio.gastos.filter((_, j) => j !== i) });
+    };
+
     const cambiar = (campo, valor) => onCambiar({ ...servicio, [campo]: valor });
 
     const totalGastos = servicio.gastos.reduce((suma, gasto) => suma + gasto.conceptos.reduce(
@@ -109,19 +117,21 @@ const ServicioOrden = ({ servicio, indice, categorias, onCambiar, onEliminar }) 
                 </Typography>
             )}
 
-            {servicio.gastos.map((gasto, i) => (
-                <GastoServicio
-                    key={i}
-                    gasto={gasto}
-                    indice={i}
-                    categorias={categorias}
-                    onCambiar={(actualizado) => onCambiar({
-                        ...servicio,
-                        gastos: servicio.gastos.map((g, j) => (j === i ? actualizado : g)),
-                    })}
-                    onEliminar={() => onCambiar({ ...servicio, gastos: servicio.gastos.filter((_, j) => j !== i) })}
-                />
-            ))}
+            <ListaViva>
+                {servicio.gastos.map((gasto, i) => (
+                    <GastoServicio
+                        key={llaves.llave(i)}
+                        gasto={gasto}
+                        indice={i}
+                        categorias={categorias}
+                        onCambiar={(actualizado) => onCambiar({
+                            ...servicio,
+                            gastos: servicio.gastos.map((g, j) => (j === i ? actualizado : g)),
+                        })}
+                        onEliminar={() => quitarGasto(i)}
+                    />
+                ))}
+            </ListaViva>
 
             <Box sx={{ textAlign: 'right', mt: 1.5 }}>
                 <Typography variant="caption" color="var(--fg-subtle)">

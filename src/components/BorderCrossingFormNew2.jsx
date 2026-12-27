@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography, Stack, Button, Paper, CircularProgress } from '@/components/ui/piezas';
+import { Box, Typography, Stack, Button, Paper } from '@/components/ui/piezas';
 import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from './ui/iconos';
 import Swal from '@/components/ui/dialogo';
 import { abrirGuardando, avisarSubida } from '@/components/ui/avisoGuardando';
@@ -27,6 +27,8 @@ import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { erroresDeViaje } from '../utils/erroresDeViaje';
 import { useRevision } from '../hooks/useRevision';
 import { AvisoFaltan } from './ui/campoValidado';
+import { ListaViva } from '@/components/ui/listaViva';
+import { useLlaves } from '@/hooks/useLlaves';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -105,8 +107,10 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
 
     // Handlers Etapas
     const addStage = (type) => setEtapas(p => [...p, { ...initialEtapaStateBase, stage_number: p.length + 1, stageType: type }]);
+    const llaves = useLlaves(etapas.length);
     const removeStage = (i) => {
         if (etapas.length === 1) return Swal.fire("Agrega al menos una etapa", '', "info");
+        llaves.quitar(i);
         setEtapas(p => p.filter((_, index) => index !== i).map((e, index) => ({ ...e, stage_number: index + 1 })));
     };
     const updateStage = (i, f, v) => setEtapas(p => { const c = [...p]; c[i] = { ...c[i], [f]: v }; return c; });
@@ -315,27 +319,29 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
                 </Stack>
             </Paper>
             <Stack spacing={3}>
-                {etapas.map((etapa, index) => (
-                    <TripStageItem 
-                        key={index}
-                        etapa={etapa} 
-                        index={index} 
-                        errores={errores?.etapas[index]}
-                        removeStage={removeStage} 
-                        updateStage={updateStage}
-                        handleEtapaChange={handleEtapaChange}
-                        addStop={addStop} 
-                        removeStop={removeStop} 
-                        updateStop={updateStop}
-                        openDocModal={openDocModal}
-                        companyOptions={companyOptions}
-                        warehouseOptions={warehouseOptions}
-                        handleCreateCompany={handleCreateCompany}
-                        handleCreateWarehouse={handleCreateWarehouse}
-                        loadingStates={{ companies: loadingCompanies, creatingCompany: isCreatingCompany, warehouses: loadingWarehouses, creatingWarehouse: isCreatingWarehouse }}
-                        origenes={origenes}
-                    />
-                ))}
+                <ListaViva>
+                    {etapas.map((etapa, index) => (
+                        <TripStageItem 
+                            key={llaves.llave(index)}
+                            etapa={etapa} 
+                            index={index} 
+                            errores={errores?.etapas[index]}
+                            removeStage={removeStage} 
+                            updateStage={updateStage}
+                            handleEtapaChange={handleEtapaChange}
+                            addStop={addStop} 
+                            removeStop={removeStop} 
+                            updateStop={updateStop}
+                            openDocModal={openDocModal}
+                            companyOptions={companyOptions}
+                            warehouseOptions={warehouseOptions}
+                            handleCreateCompany={handleCreateCompany}
+                            handleCreateWarehouse={handleCreateWarehouse}
+                            loadingStates={{ companies: loadingCompanies, creatingCompany: isCreatingCompany, warehouses: loadingWarehouses, creatingWarehouse: isCreatingWarehouse }}
+                            origenes={origenes}
+                        />
+                    ))}
+                </ListaViva>
             </Stack>
 
             {/* 3. BOTONES DE ACCIÓN */}
@@ -348,8 +354,8 @@ const BorderCrossingFormNew2 = ({ teamId, tripNumber, countryCode, tripYear, isT
             <Paper elevation={10} sx={{ position: 'fixed', bottom: 0, left: '250px', right: 0, p: 2, zIndex: 1000, textAlign: 'right', bgcolor: 'var(--surface)' }}>
                 <Box sx={{ maxWidth: '1600px', mx: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
                     <AvisoFaltan total={faltan} />
-                    <Button variant="contained" size="large" color="success" startIcon={enviando ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={handleSubmit} disabled={enviando} sx={{ px: 6 }}>
-                        {enviando ? "Guardando…" : "GUARDAR VIAJE"}
+                    <Button variant="contained" size="large" color="success" startIcon={<SaveIcon />} onClick={handleSubmit} loading={enviando} sx={{ px: 6 }}>
+                        GUARDAR VIAJE
                     </Button>
                 </Box>
             </Paper>

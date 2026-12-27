@@ -6,6 +6,7 @@ import { WarningCircleIcon } from '@phosphor-icons/react/dist/csr/WarningCircle'
 import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { cn } from '@/lib/utils';
 import { Tooltip as TooltipBase } from '../tooltip';
+import { ContenidoBoton } from '../palomita';
 import { Pieza } from './base';
 import { GrupoBotones } from './contextos';
 import { useContext } from 'react';
@@ -19,7 +20,7 @@ export const ButtonBase = ({ component, href, disabled, className, ...props }) =
 
 export const Button = ({
   component, href, variant = 'text', color = 'primary', size = 'medium', startIcon, endIcon, fullWidth = false, disabled = false,
-  loading = false, className, children, ...props
+  loading = false, textoCargando, className, children, ...props
 }) => {
   const como = etiquetaBoton(component, href);
   const apagado = disabled || loading;
@@ -31,13 +32,16 @@ export const Button = ({
       type={como === 'button' ? 'button' : undefined}
       disabled={como === 'button' ? apagado : undefined}
       aria-disabled={apagado || undefined}
-      base={cn('ImaButton-root', `ImaButton-${variant}`, `tono-${color}`, `medida-${size}`, fullWidth && 'completo', apagado && 'Ima-disabled')}
+      aria-busy={loading || undefined}
+      base={cn('ImaButton-root', `ImaButton-${variant}`, `tono-${color}`, `medida-${size}`, fullWidth && 'completo', loading ? 'en-curso' : disabled && 'Ima-disabled')}
       className={className}
       {...props}
     >
-      {startIcon && <span className="ImaButton-startIcon">{startIcon}</span>}
-      {children}
-      {endIcon && <span className="ImaButton-endIcon">{endIcon}</span>}
+      <ContenidoBoton cargando={loading} texto={textoCargando}>
+        {startIcon && <span className="ImaButton-startIcon">{startIcon}</span>}
+        {children}
+        {endIcon && <span className="ImaButton-endIcon">{endIcon}</span>}
+      </ContenidoBoton>
     </Pieza>
   );
 };
