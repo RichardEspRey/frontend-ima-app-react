@@ -9,7 +9,9 @@ import { Close as CloseIcon, Search as SearchIcon } from '../components/ui/icono
 import BotonActualizar from '../components/BotonActualizar';
 import { useAuthStore } from '../store/useAuthStore';
 import { detalleBitacora, filtrosBitacora, listarBitacora } from '../services/bitacora';
-import { accionDe, hoyLocal, horaLocal, leerDatos, moduloDe, rangoEnUtc, restarDias, textoDeApp } from '../utils/bitacora';
+import { accionDeFila, hoyLocal, horaLocal, leerDatos, moduloDe, rangoEnUtc, restarDias, textoDeApp } from '../utils/bitacora';
+import { describirCambio, etiquetaCampo } from '../utils/historial';
+import { RESULTADO, SIGNIFICADO, explicarResultado, resultadoDe, textoDeDato } from '../utils/resultadoBitacora';
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX, HEADER_CELL_SX,
   TABLE_CONTAINER_SX, PAGINATION_BOX_SX, PAGINATION_SX, CHIP_SX, CHIP_OK_SX, CHIP_DANGER_SX, CELL_STRONG_SX,
@@ -20,15 +22,16 @@ import { mensajeDeError } from '../utils/errores';
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: 'var(--surface-2)', color: 'var(--fg-muted)', border: '1px solid var(--line)' };
 
-const OPERACION = { I: 'Alta', U: 'Cambio', D: 'Borrado' };
+const CHIPS = {
+  [RESULTADO.CORRECTO]: { label: 'Correcto', sx: CHIP_OK_SX },
+  [RESULTADO.ERROR]: { label: 'Error', sx: CHIP_DANGER_SX },
+  [RESULTADO.SIN_PROBLEMA]: { label: 'Sin problema', sx: CHIP_NEUTRO_SX },
+  [RESULTADO.SIN_DATO]: { label: 'Sin confirmar', sx: CHIP_NEUTRO_SX },
+};
 
 const nombreDeUsuario = (fila) => fila.usuario_nombre || fila.usuario_cuenta || (fila.usuario_id ? `Usuario ${fila.usuario_id}` : '');
 
-const Resultado = ({ valor }) => {
-  if (valor === 'error') return <Chip size="small" label="Error" sx={CHIP_DANGER_SX} />;
-  if (valor === 'success') return <Chip size="small" label="Correcto" sx={CHIP_OK_SX} />;
-  return <Chip size="small" label="Sin dato" sx={CHIP_NEUTRO_SX} />;
-};
+const Resultado = ({ valor }) => <Chip size="small" label={CHIPS[valor].label} sx={CHIPS[valor].sx} />;
 
 const Dato = ({ etiqueta, children }) => (
   <Box sx={{ mb: 1.5 }}>
@@ -54,12 +57,13 @@ const Detalle = ({ id, onCerrar }) => {
 
   const { cargando, error, fila, cambios } = estado;
   const datos = fila ? leerDatos(fila.datos) : [];
+  const explicacion = fila ? explicarResultado(fila) : null;
 
   return (
     <Dialog open={Boolean(id)} onClose={onCerrar} maxWidth="md" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--line)' }}>
         <Typography variant="h6" fontWeight={650} color="var(--fg)">
-          {fila ? accionDe(fila.archivo, fila.op) : 'Detalle'}
+          {fila ? accionDeFila(fila) : 'Detalle'}
         </Typography>
         <IconButton aria-label="Cerrar" size="small" onClick={onCerrar}><CloseIcon fontSize="small" /></IconButton>
       </DialogTitle>
@@ -68,6 +72,17 @@ const Detalle = ({ id, onCerrar }) => {
         {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
         {fila && (
           <Stack spacing={3} sx={{ mt: 2 }}>
+            {explicacion && (
+              <Alert severity={resultadoDe(fila) === RESULTADO.ERROR ? 'error' : 'info'}>
+                <Typography variant="body2" fontWeight={600}>{explicacion.motivo}</Typography>
+                <Typography variant="body2">{explicacion.consejo}</Typography>
+                {fila.mensaje && fila.mensaje !== explicacion.motivo && (
+                  <Typography variant="caption" sx={{ display: 'block', mt: 1, wordBreak: 'break-word' }}>
+                    Mensaje del servidor: {fila.mensaje}
+                  </Typography>
+                )}
+              </Alert>
+            )}
             <Paper elevation={0} sx={CARD_SX}>
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6 }}>
@@ -77,13 +92,8 @@ const Detalle = ({ id, onCerrar }) => {
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Dato etiqueta="Módulo">{moduloDe(fila.archivo)}</Dato>
-                  <Dato etiqueta="Operación">{`${fila.archivo} · ${fila.op}`}</Dato>
-                  <Dato etiqueta="Resultado">
-                    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
-                      <Resultado valor={fila.resultado} />
-                      {fila.mensaje}
-                    </Box>
-                  </Dato>
+                  <Dato etiqueta="Nombre técnico">{`${fila.archivo} · ${fila.op}`}</Dato>
+                  <Dato etiqueta="Resultado"><Resultado valor={resultadoDe(fila)} /></Dato>
                 </Grid>
               </Grid>
             </Paper>
@@ -98,8 +108,8 @@ const Detalle = ({ id, onCerrar }) => {
                     <TableBody>
                       {datos.map(([clave, valor]) => (
                         <TableRow key={clave}>
-                          <TableCell sx={{ ...CELL_MUTED_SX, width: 200, fontWeight: 600, verticalAlign: 'top' }}>{clave}</TableCell>
-                          <TableCell sx={{ ...CELL_SX, wordBreak: 'break-word', fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem' }}>{valor}</TableCell>
+                          <TableCell sx={{ ...CELL_MUTED_SX, width: 200, fontWeight: 600, verticalAlign: 'top' }}>{etiquetaCampo(clave)}</TableCell>
+                          <TableCell sx={{ ...CELL_SX, wordBreak: 'break-word', fontFamily: 'ui-monospace, monospace', fontSize: '0.8rem' }}>{textoDeDato(clave, valor)}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -109,24 +119,26 @@ const Detalle = ({ id, onCerrar }) => {
             </Box>
 
             <Box>
-              <Typography variant="overline" sx={SECTION_LABEL_SX}>Antes y después</Typography>
+              <Typography variant="overline" sx={SECTION_LABEL_SX}>Qué cambió</Typography>
               {cambios.length === 0 ? (
                 <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 1 }}>
-                  Esta acción no registra valores anteriores.
+                  No hay cambios registrados de esta acción.
                 </Typography>
               ) : (
                 <Stack spacing={1} sx={{ mt: 1 }}>
-                  {cambios.map((cambio) => (
+                  {cambios.map((c) => describirCambio(c)).map((cambio) => (
                     <Paper key={cambio.id} elevation={0} sx={CARD_SX}>
-                      <Typography variant="body2" sx={CELL_STRONG_SX}>
-                        {OPERACION[cambio.operacion] || cambio.operacion} · {cambio.tabla} #{cambio.registro_id}
-                      </Typography>
-                      <Typography variant="caption" sx={{ ...CELL_MUTED_SX, fontFamily: 'ui-monospace, monospace', display: 'block', wordBreak: 'break-word' }}>
-                        Antes: {cambio.antes || '—'}
-                      </Typography>
-                      <Typography variant="caption" sx={{ ...CELL_MUTED_SX, fontFamily: 'ui-monospace, monospace', display: 'block', wordBreak: 'break-word' }}>
-                        Después: {cambio.despues || '—'}
-                      </Typography>
+                      <Typography variant="body2" sx={CELL_STRONG_SX}>{cambio.titulo}</Typography>
+                      {cambio.campos.map((c) => (
+                        <Typography key={c.campo} variant="body2" sx={{ ...CELL_MUTED_SX, wordBreak: 'break-word' }}>
+                          {c.etiqueta}: {c.antes} → {c.despues}
+                        </Typography>
+                      ))}
+                      {cambio.datos.map((d) => (
+                        <Typography key={d.campo} variant="body2" sx={{ ...CELL_MUTED_SX, wordBreak: 'break-word' }}>
+                          {d.etiqueta}: {d.valor}
+                        </Typography>
+                      ))}
                     </Paper>
                   ))}
                 </Stack>
@@ -155,6 +167,7 @@ const Bitacora = () => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [abierto, setAbierto] = useState(null);
+  const [ayuda, setAyuda] = useState(false);
   const ultima = useRef(0);
 
   const cambiar = (campo, valor) => {
@@ -271,6 +284,19 @@ const Bitacora = () => {
               slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} /></InputAdornment> } }} />
           </Grid>
         </Grid>
+        <Button size="small" onClick={() => setAyuda((v) => !v)} aria-expanded={ayuda} sx={{ mt: 1.5 }}>
+          ¿Qué significa cada resultado?
+        </Button>
+        {ayuda && (
+          <Stack spacing={1} sx={{ mt: 1 }}>
+            {SIGNIFICADO.map(({ valor, texto: significado }) => (
+              <Box key={valor} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+                <Box sx={{ width: 110, flexShrink: 0 }}><Resultado valor={valor} /></Box>
+                <Typography variant="body2" sx={CELL_SX}>{significado}</Typography>
+              </Box>
+            ))}
+          </Stack>
+        )}
       </Paper>
 
       {error && (
@@ -305,11 +331,16 @@ const Bitacora = () => {
                   <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{horaLocal(fila.fecha_utc)}</TableCell>
                   <TableCell sx={nombreDeUsuario(fila) ? CELL_STRONG_SX : { color: 'var(--fg-subtle)' }}>{nombreDeUsuario(fila) || 'Sin usuario'}</TableCell>
                   <TableCell>
-                    <Typography variant="body2" sx={CELL_SX}>{accionDe(fila.archivo, fila.op)}</Typography>
+                    <Typography variant="body2" sx={CELL_SX}>{accionDeFila(fila)}</Typography>
                     <Typography variant="caption" color="var(--fg-subtle)">{moduloDe(fila.archivo)}</Typography>
+                    {resultadoDe(fila) === RESULTADO.ERROR && (
+                      <Typography variant="caption" sx={{ display: 'block', color: 'var(--red-700)' }}>
+                        {explicarResultado(fila).motivo}
+                      </Typography>
+                    )}
                   </TableCell>
                   <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap' }}>{textoDeApp(fila)}</TableCell>
-                  <TableCell><Resultado valor={fila.resultado} /></TableCell>
+                  <TableCell><Resultado valor={resultadoDe(fila)} /></TableCell>
                 </TableRow>
               ))
             )}
