@@ -27,27 +27,9 @@ import {
 import { COLOR, TINTE } from '../../../shared/ui/tokens';
 import { AvisoCarga, SIN_DATOS, FilasEsqueleto, Paginacion, usePaginacion } from '../../../shared/ui';
 import { obtenerInventario } from '../../../entities/inventory';
+import { Estado, Suelto } from '../../../shared/ui/Estado';
 
 const CATEGORIES = ['Todas', 'Consumibles', 'Refacciones', 'Herramientas'];
-
-const TONO_NEUTRO = { bg: COLOR.LIENZO, texto: COLOR.TEXTO_SUAVE, borde: COLOR.BORDE, acento: COLOR.BORDE_FUERTE };
-
-const tinte = ({ fondo, texto, borde, acento }) => ({ bg: fondo, texto, borde, acento });
-
-const TONOS_CATEGORIA = {
-    Refacciones: tinte(TINTE.INDIGO),
-    Consumibles: tinte(TINTE.TEAL),
-    Herramientas: tinte(TINTE.AMBAR),
-    Basicos: tinte(TINTE.VIOLETA),
-};
-
-const tonoCategoria = (nombre) => TONOS_CATEGORIA[nombre] || TONO_NEUTRO;
-
-const tonoStock = (cantidad) => (
-    cantidad <= 0
-        ? { bg: COLOR.PELIGRO_FONDO, texto: COLOR.PELIGRO, borde: COLOR.PELIGRO_BORDE }
-        : { bg: COLOR.LIENZO, texto: COLOR.TEXTO, borde: COLOR.BORDE }
-);
 
 /**
  * Tabla del inventario de refacciones y consumibles.
@@ -187,31 +169,11 @@ const TablaInventario = () => {
                                         )}
                                     </TableCell>
                                     <TableCell>
-                                        <Chip
-                                            size="small"
-                                            label={item.nombre_categoria || '—'}
-                                            sx={{
-                                                ...CHIP_SX,
-                                                bgcolor: tonoCategoria(item.nombre_categoria).bg,
-                                                color: tonoCategoria(item.nombre_categoria).texto,
-                                                border: `1px solid ${tonoCategoria(item.nombre_categoria).borde}`,
-                                            }}
-                                        />
+                                        <Suelto>{item.nombre_categoria || '—'}</Suelto>
                                     </TableCell>
                                     <TableCell sx={CELL_MUTED_SX}>{item.nombre_subcategoria || '—'}</TableCell>
                                     <TableCell align="center">
-                                        <Box
-                                            component="span"
-                                            sx={{
-                                                display: 'inline-block', minWidth: 44, py: 0.25, borderRadius: 1.5,
-                                                fontWeight: 600, fontSize: '0.78rem',
-                                                bgcolor: tonoStock(Number(item.cantidad_stock) || 0).bg,
-                                                color: tonoStock(Number(item.cantidad_stock) || 0).texto,
-                                                border: `1px solid ${tonoStock(Number(item.cantidad_stock) || 0).borde}`,
-                                            }}
-                                        >
-                                            {item.cantidad_stock}
-                                        </Box>
+                                        {Number(item.cantidad_stock) > 0 ? <Suelto>{item.cantidad_stock}</Suelto> : <Estado forma="error">{item.cantidad_stock}</Estado>}
                                     </TableCell>
                                 </TableRow>
                             ))
@@ -247,11 +209,7 @@ const TablaInventario = () => {
                                     </Typography>
                                 </TableCell>
                                 <TableCell colSpan={2} align="right" sx={{ py: 1.75 }}>
-                                    <Chip
-                                        size="small"
-                                        label={`${agotados} agotado${agotados === 1 ? '' : 's'}`}
-                                        sx={{ ...CHIP_SX, bgcolor: COLOR.PELIGRO_FONDO, color: COLOR.PELIGRO, border: `1px solid ${COLOR.PELIGRO_BORDE}` }}
-                                    />
+                                    <Estado forma={agotados > 0 ? 'error' : 'bien'}>{`${agotados} agotado${agotados === 1 ? '' : 's'}`}</Estado>
                                 </TableCell>
                             </TableRow>
                         </TableFooter>

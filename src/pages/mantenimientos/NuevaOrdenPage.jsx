@@ -34,6 +34,7 @@ import { hoyLocal } from "../../shared/lib/formato";
 import { avisarFallo } from '../../shared/ui'
 import { mensajeDeError } from '../../shared/api'
 import { ListaViva } from "../../shared/ui/ListaViva";
+import { Suelto } from "../../shared/ui/Estado";
 
 const money = (v) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "USD" }).format(Number(v || 0));
 
@@ -292,7 +293,7 @@ export default function NuevaOrdenPage() {
                                                 {pendItems.map(it => (
                                                     <TableRow key={it.uid}>
                                                         <TableCell>{it.descripcion}</TableCell>
-                                                        <TableCell><Chip label={it.tipo} size="small" /></TableCell>
+                                                        <TableCell><Suelto>{it.tipo}</Suelto></TableCell>
                                                         <TableCell align="right">{it.cantidad}</TableCell>
                                                         <TableCell align="right">{money(it.subtotal)}</TableCell>
                                                         <TableCell align="center">

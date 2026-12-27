@@ -31,6 +31,7 @@ import {
 import { COLOR } from "../../../shared/ui/tokens"
 import { moneda } from "../../../shared/lib/formato"
 import { diasEntre, fechaCorta, fechaDeFinalizacion, fechaDePagoValida } from "../../../entities/finance"
+import { Estado, Suelto } from "../../../shared/ui/Estado"
 
 const NUMERO_SX = { fontVariantNumeric: "tabular-nums" }
 
@@ -67,11 +68,10 @@ function Dato({ etiqueta, children }) {
   )
 }
 
-function chipDeDias(dias) {
-  if (dias == null) return CHIP_SX
-  if (dias > 45) return CHIP_DANGER_SX
-  if (dias > 30) return CHIP_WARN_SX
-  return CHIP_OK_SX
+function formaDeDias(dias) {
+  if (dias > 45) return "error"
+  if (dias > 30) return "alerta"
+  return "bien"
 }
 
 function Contenido({ etapa, onConfirmar, onCancelar }) {
@@ -122,11 +122,7 @@ function Contenido({ etapa, onConfirmar, onCancelar }) {
           <Typography variant="body2" sx={{ color: COLOR.TEXTO_SUAVE }}>
             Días de crédito
           </Typography>
-          <Chip
-            size="small"
-            label={dias == null ? "—" : `${dias} ${dias === 1 ? "día" : "días"}`}
-            sx={{ ...chipDeDias(dias), ...NUMERO_SX }}
-          />
+          {dias == null ? <Suelto tenue>—</Suelto> : <Estado forma={formaDeDias(dias)}>{`${dias} ${dias === 1 ? "día" : "días"}`}</Estado>}
         </Stack>
       </DialogContent>
       <DialogActions sx={DIALOG_ACTIONS_SX}>

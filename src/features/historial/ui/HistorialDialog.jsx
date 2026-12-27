@@ -17,8 +17,8 @@ import {
   LineasEsqueleto,
   CHIP_DANGER_SX, CHIP_INFO_SX, CHIP_OK_SX, COLOR, DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX, DIALOG_TITLE_SX, GHOST_BTN_SX, SECTION_LABEL_SX,
 } from '../../../shared/ui';
+import { Estado, Suelto } from '../../../shared/ui/Estado';
 
-const CHIP_OPERACION = { I: CHIP_OK_SX, U: CHIP_INFO_SX, D: CHIP_DANGER_SX };
 const NOMBRE_OPERACION = { I: 'Alta', U: 'Cambio', D: 'Baja' };
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -36,13 +36,15 @@ const diaLargo = (dia) => {
  */
 function Entrada({ e }) {
   const [abierto, setAbierto] = useState(false);
-  const chipSx = e.titulo.startsWith('Eliminó') ? CHIP_DANGER_SX : CHIP_OPERACION[e.operacion];
+  const elimino = e.titulo.startsWith('Eliminó');
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr)', gap: 1.5, py: 1.5, borderTop: `1px solid ${COLOR.RELLENO}`, '&:first-of-type': { borderTop: 'none' } }}>
       <Typography variant="caption" color={COLOR.TENUE} fontWeight={600} sx={{ pt: 0.25, fontVariantNumeric: 'tabular-nums' }}>{e.hora}</Typography>
       <Box sx={{ minWidth: 0 }}>
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-          <Chip size="small" label={e.titulo.startsWith('Eliminó') ? 'Eliminado' : NOMBRE_OPERACION[e.operacion]} sx={chipSx} />
+          {elimino || e.operacion === 'D'
+            ? <Estado forma="cancelado">{elimino ? 'Eliminado' : NOMBRE_OPERACION.D}</Estado>
+            : <Suelto tenue>{NOMBRE_OPERACION[e.operacion]}</Suelto>}
           <Typography variant="body2" fontWeight={600} color={COLOR.TINTA}>{e.titulo}</Typography>
           <Typography variant="caption" color={COLOR.APAGADO}>· {e.autor}</Typography>
         </Stack>

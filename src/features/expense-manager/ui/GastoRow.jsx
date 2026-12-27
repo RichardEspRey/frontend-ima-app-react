@@ -34,6 +34,7 @@ import { money, moneyMXN } from '../estilos';
 import { useAuthStore } from '../../../entities/session';
 import { notify } from '../../../shared/ui';
 import { mensajeDeError } from '../../../shared/api'
+import { Estado, Suelto } from '../../../shared/ui/Estado';
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 const fileName = (path = '') => path.split('/').pop() || '';
@@ -127,7 +128,7 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
               clickable
               label={`Orden #${idOrden}`}
               onClick={() => navigate(`/editar-orden/${idOrden}`)}
-              sx={{ display: 'flex', width: 'fit-content', mt: 0.5, height: 20, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' }}
+              sx={{ display: 'flex', width: 'fit-content', mt: 0.5, height: 20, px: 0, fontSize: '0.75rem', fontWeight: 600, bgcolor: 'transparent', color: 'var(--marca-texto)', '&:hover': { borderColor: 'transparent', textDecoration: 'underline' } }}
             />
           ))}
         </TableCell>
@@ -142,27 +143,13 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
           {gasto.fecha_gasto}
           {solicitudPendiente && (
             <Tooltip title="Solicitud de eliminación en revisión.">
-              <Chip
-                size="small"
-                icon={<HourglassTopIcon sx={{ fontSize: 14 }} />}
-                label="Eliminación solicitada"
-                sx={{ display: 'flex', width: 'fit-content', mt: 0.5, height: 20, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)', '& .ImaChip-icon': { color: 'var(--amber-700)' } }}
-              />
+              <Estado forma="alerta" className="mt-0.5 flex w-fit text-xs">Eliminación solicitada</Estado>
             </Tooltip>
           )}
         </TableCell>
 
         <TableCell>
-          <Chip
-            size="small"
-            label={gasto.pais || '—'}
-            sx={{
-              height: 22, fontSize: '0.7rem', fontWeight: 600, 
-              bgcolor: esMXN ? 'var(--teal-50)' : 'var(--indigo-50)',
-              color: esMXN ? 'var(--teal-700)' : 'var(--indigo-700)',
-              border: `1px solid ${esMXN ? 'var(--teal-200)' : 'var(--indigo-100)'}`,
-            }}
-          />
+          <Suelto>{gasto.pais || '—'}</Suelto>
         </TableCell>
 
         <TableCell align="right">
@@ -308,11 +295,7 @@ const GastoRow = ({ gasto, mxnRate, puedeEliminar = false, onEliminado, puedeSol
 
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
                 <Typography variant="overline" sx={MICRO_LABEL_SX}>Documentos</Typography>
-                <Chip
-                  size="small"
-                  label={tickets.length}
-                  sx={{ height: 18, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--surface-4)', color: 'var(--fg-muted)' }}
-                />
+                <Suelto tenue>{tickets.length}</Suelto>
               </Stack>
 
               {tickets.length === 0 ? (

@@ -19,6 +19,7 @@ import dayjs from "dayjs"
 import { TIPO_PARADA, contarParadas, duracionLegible, useRutaViaje } from "../../../entities/trip"
 import { TILES_BASE } from "../../../shared/config/mapa"
 import { COLOR, COLOR_FIJO, EncuadrarRuta, EstadoError, iconoEtiqueta, iconoPunto } from "../../../shared/ui"
+import { Suelto } from "../../../shared/ui/Estado"
 
 const ICONO_SALIDA = iconoPunto(COLOR_FIJO.EXITO, 20)
 const ICONO_LLEGADA = iconoPunto(COLOR_FIJO.PELIGRO, 20)
@@ -79,7 +80,7 @@ function TablaParadas({ paradas }) {
             <TableRow key={i}>
               <TableCell>{i + 1}</TableCell>
               <TableCell>
-                <Chip size="small" label={ALTO[alto.tipo].nombre} sx={{ bgcolor: ALTO[alto.tipo].color, color: "white" }} />
+                <Suelto><span className="size-2 rounded-full" style={{ backgroundColor: ALTO[alto.tipo].color }} />{ALTO[alto.tipo].nombre}</Suelto>
               </TableCell>
               <TableCell sx={{ whiteSpace: "nowrap" }}>{fecha(alto.llegada)}</TableCell>
               <TableCell sx={{ whiteSpace: "nowrap" }}>{fecha(alto.salida)}</TableCell>

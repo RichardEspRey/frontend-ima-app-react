@@ -22,30 +22,17 @@ import {
   SECTION_LABEL_SX,
   TINTE,
 } from "../../../shared/ui"
+import { Estado, Suelto } from "../../../shared/ui/Estado"
 
 const LARGO_REPARACION = 100
 
 const NUMERO_SX = { fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }
 
-const CHIP_NEUTRO_SX = {
-  ...CHIP_SX,
-  bgcolor: COLOR.LIENZO,
-  color: COLOR.TEXTO_SUAVE,
-  border: `1px solid ${COLOR.BORDE}`,
+const FORMAS_DE_ORDEN = {
+  abierta: { forma: "abierto" },
+  pendiente: { forma: "espera", tono: "ambar" },
+  completado: { forma: "listo" },
 }
-
-const CHIP_MANUAL_SX = {
-  ...CHIP_SX,
-  bgcolor: TINTE.NARANJA.fondo,
-  color: TINTE.NARANJA.texto,
-  border: `1px solid ${TINTE.NARANJA.borde}`,
-}
-
-const CHIP_GASTO_SX = { ...CHIP_OK_SX, height: 20, fontSize: "0.72rem" }
-
-const CHIP_ESTATUS = { abierta: CHIP_WARN_SX, pendiente: CHIP_INFO_SX, completado: CHIP_OK_SX }
-
-const ORIGEN_MANUAL = "Pendiente registrado manualmente"
 
 /**
  * El importe de un concepto: cantidad por costo, o el subtotal que ya traiga.
@@ -56,20 +43,16 @@ const ORIGEN_MANUAL = "Pendiente registrado manualmente"
 const importe = (detalle) => detalle.subtotal ?? detalle.cantidad * detalle.costo
 
 /**
- * El chip del estatus de una orden o de un servicio, con el mismo color que en la lista.
+ * El estatus de una orden o de un servicio, dibujado igual en la lista y en la edición.
  *
  * @param {object} props Propiedades del componente.
  * @param {string} [props.estatus] Abierta, Pendiente o Completado.
- * @returns {object|null} El chip, o nada si no hay estatus.
+ * @returns {object|null} El estado, o nada si no hay estatus.
  */
-export function ChipEstatusOrden({ estatus }) {
+export function EstadoOrden({ estatus }) {
   if (!estatus) return null
   return (
-    <Chip
-      size="small"
-      label={estatus}
-      sx={CHIP_ESTATUS[String(estatus).toLowerCase()] || CHIP_NEUTRO_SX}
-    />
+    <Estado {...(FORMAS_DE_ORDEN[String(estatus).toLowerCase()] ?? { forma: "espera" })}>{estatus}</Estado>
   )
 }
 
@@ -99,7 +82,7 @@ export function ConceptosDeServicio({ detalles, onQuitar }) {
                 {detalle.descripcion || "—"}
               </Typography>
               {detalle.id_gasto ? (
-                <Chip size="small" label={`Gasto #${detalle.id_gasto}`} sx={CHIP_GASTO_SX} />
+                <Suelto tenue className="text-xs">Gasto #{detalle.id_gasto}</Suelto>
               ) : null}
             </Stack>
             <Typography variant="caption" color={COLOR.TENUE} sx={NUMERO_SX}>
@@ -160,13 +143,9 @@ export function ServiciosDeOrden({ servicios, onCambiar, onQuitar }) {
               Servicio {indice + 1}
             </Typography>
             {servicio.origen ? (
-              <Chip
-                size="small"
-                label={servicio.origen}
-                sx={servicio.origen === ORIGEN_MANUAL ? CHIP_MANUAL_SX : CHIP_INFO_SX}
-              />
+              <Suelto tenue>{servicio.origen}</Suelto>
             ) : null}
-            <ChipEstatusOrden estatus={servicio.estatus} />
+            <EstadoOrden estatus={servicio.estatus} />
           </Stack>
           <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => onQuitar(servicio.id_local)}>
             <DeleteOutlineIcon fontSize="small" />

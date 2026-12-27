@@ -29,6 +29,7 @@ import { pesos, useGuardarTrayecto } from "../../../entities/finance"
 import { CHIP_OK_SX, CHIP_SX, CHIP_WARN_SX, COLOR } from "../../../shared/ui"
 import { mensajeDeError } from "../../../shared/api"
 import { Paginacion, usePaginacion } from "../../../shared/ui"
+import { Estado } from "../../../shared/ui/Estado"
 
 const VACIO = { id: "", nombre: "", monto: "", activo: true }
 
@@ -173,15 +174,11 @@ export function CatalogoTrayectos({ open, onClose, trayectos }) {
                         {pesos(trayecto.monto)}
                       </Typography>
                     ) : (
-                      <Chip size="small" label="Sin monto" sx={CHIP_WARN_SX} />
+                      <Estado forma="alerta">Sin monto</Estado>
                     )}
                   </TableCell>
                   <TableCell align="center">
-                    <Chip
-                      size="small"
-                      label={trayecto.activo ? "Activo" : "Inactivo"}
-                      sx={trayecto.activo ? CHIP_OK_SX : CHIP_SX}
-                    />
+                    <Estado forma={trayecto.activo ? "bien" : "cancelado"} tono="gris">{trayecto.activo ? "Activo" : "Inactivo"}</Estado>
                   </TableCell>
                   <TableCell align="right">
                     <Tooltip title="Editar">

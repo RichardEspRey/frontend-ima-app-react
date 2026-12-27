@@ -8,7 +8,8 @@ import {
 } from "../../../entities/autonomy"
 import { soloFecha, decimales } from "../../../shared/lib/formato"
 import { COLOR, DataTable } from "../../../shared/ui"
-import { CHIP_NIVEL, colorTexto } from "./coloresRendimiento"
+import { FORMA_NIVEL, colorTexto } from "./coloresRendimiento"
+import { Estado } from "../../../shared/ui/Estado"
 
 const SIN_DATO = <Typography variant="caption" color={COLOR.TENUE}>—</Typography>
 
@@ -77,11 +78,7 @@ export function TablaAutonomia({ camiones, cargando, error }) {
       render: (camion) => {
         const promedio = promedioMpg(camion)
         return (
-          <Chip
-            size="small"
-            label={`${decimales(promedio)} MPG`}
-            sx={{ ...CHIP_NIVEL[nivelRendimiento(promedio)], minWidth: 84, fontVariantNumeric: "tabular-nums" }}
-          />
+          <Estado forma={FORMA_NIVEL[nivelRendimiento(promedio)]} className="tabular-nums">{decimales(promedio)} MPG</Estado>
         )
       },
     },

@@ -1,1 +1,1 @@
-export { ChipEstatusOrden, ConceptosDeServicio, ServiciosDeOrden } from "./ui/ServiciosDeOrden"
+export { EstadoOrden, ConceptosDeServicio, ServiciosDeOrden } from "./ui/ServiciosDeOrden"

@@ -24,24 +24,14 @@ import {
     CHIP_OK_SX, CHIP_WARN_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, CHIP_SX,
 } from '../../../shared/ui/estilos';
 import { COLOR, TINTE } from '../../../shared/ui/tokens';
+import { Suelto } from '../../../shared/ui/Estado';
+import { EstadoOrden } from './ServiciosDeOrden';
 
 const money = (v) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, currencyDisplay: 'symbol' })
     .format(Number(v || 0));
 
 const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
-
-const ESTATUS = {
-    abierta: { chip: CHIP_WARN_SX },
-    pendiente: { chip: CHIP_INFO_SX },
-    completado: { chip: CHIP_OK_SX },
-};
-
-const CHIP_EXTERNO_SX = {
-    ...CHIP_SX, bgcolor: TINTE.VIOLETA.fondo, color: TINTE.VIOLETA.texto, border: `1px solid ${TINTE.VIOLETA.borde}`,
-};
-
-const MANTENIMIENTO_CHIP = { correctivo: CHIP_WARN_SX, preventivo: CHIP_INFO_SX };
 
 const BORRAR_BTN_SX = { '&:hover': { bgcolor: COLOR.PELIGRO_FONDO, color: COLOR.PELIGRO } };
 
@@ -78,15 +68,7 @@ const totalesDe = (detalles) =>
     }, { mo: 0, items: 0 });
 
 /**
- * El chip de un estatus de orden o servicio.
- *
- * @param {string} valor El estatus.
- * @returns {(object|undefined)} Su aspecto, o nada si no se conoce.
- */
-const estatusDe = (valor) => ESTATUS[String(valor || '').toLowerCase()];
-
-/**
- * El texto del chip de servicios: «2 servicios», o «1 de 4 servicios» cuando
+ * El texto de cuántos servicios hay: «2 servicios», o «1 de 4 servicios» cuando
  * el filtro de reparación dejó fuera algunos.
  *
  * @param {number} visibles Servicios que se muestran.
@@ -128,7 +110,6 @@ const Dato = ({ etiqueta, children }) => (
 const TarjetaServicio = ({ servicio, indice }) => {
     const detalles = servicio?.detalles ?? [];
     const totales = totalesDe(detalles);
-    const estatus = estatusDe(servicio.estatus);
     const origen = servicio.origen_servicio;
 
     return (
@@ -141,7 +122,7 @@ const TarjetaServicio = ({ servicio, indice }) => {
                     <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, lineHeight: 1.4 }}>
                         Servicio {indice + 1}
                     </Typography>
-                    {servicio.estatus && <Chip size="small" label={servicio.estatus} sx={estatus?.chip || CHIP_NEUTRO_SX} />}
+                    {servicio.estatus && <EstadoOrden estatus={servicio.estatus} />}
                 </Stack>
                 <Typography variant="body2" fontWeight={600} color="var(--fg)" sx={{ mb: 1.5 }}>
                     {servicio.tipo_reparacion || 'Sin reparación indicada'}
@@ -149,12 +130,12 @@ const TarjetaServicio = ({ servicio, indice }) => {
                 <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap>
                     <Dato etiqueta="Mantenimiento">
                         {servicio.tipo_mantenimiento
-                            ? <Chip size="small" label={servicio.tipo_mantenimiento} sx={MANTENIMIENTO_CHIP[servicio.tipo_mantenimiento.toLowerCase()] || CHIP_NEUTRO_SX} />
+                            ? <Suelto>{servicio.tipo_mantenimiento}</Suelto>
                             : <Typography variant="body2" color="var(--fg-subtle)">—</Typography>}
                     </Dato>
                     <Dato etiqueta="Mantenimiento realizado">
                         {origen
-                            ? <Chip size="small" label={origen} sx={origen.toLowerCase() === 'externo' ? CHIP_EXTERNO_SX : CHIP_NEUTRO_SX} />
+                            ? <Suelto>{origen}</Suelto>
                             : <Typography variant="body2" color="var(--fg-subtle)">—</Typography>}
                     </Dato>
                     {servicio.fecha_termino && (
@@ -221,7 +202,6 @@ export const FilaOrden = ({ order, onEdit, onDelete }) => {
     const [open, setOpen] = useState(false);
     const servicios = useMemo(() => order?.servicios ?? [], [order]);
     const tipoCambio = Number(order?.tipo_cambio ?? 0) || 0;
-    const estatus = estatusDe(order?.estatus);
     const completada = String(order?.estatus).toLowerCase() === 'completado';
 
     const totalsOrder = useMemo(() => {
@@ -255,15 +235,11 @@ export const FilaOrden = ({ order, onEdit, onDelete }) => {
                 </TableCell>
                 <TableCell>
                     {order.estatus
-                        ? <Chip size="small" label={order.estatus} sx={estatus?.chip || CHIP_NEUTRO_SX} />
+                        ? <EstadoOrden estatus={order.estatus} />
                         : '—'}
                 </TableCell>
                 <TableCell>
-                    <Chip
-                        size="small"
-                        label={etiquetaServicios(servicios.length, order.servicios_totales)}
-                        sx={CHIP_NEUTRO_SX}
-                    />
+                    <Suelto tenue>{etiquetaServicios(servicios.length, order.servicios_totales)}</Suelto>
                 </TableCell>
                 <TableCell sx={{ minWidth: 220, maxWidth: 340 }}>
                     {servicios.length === 0 ? (

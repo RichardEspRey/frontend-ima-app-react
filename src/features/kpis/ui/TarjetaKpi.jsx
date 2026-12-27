@@ -6,6 +6,7 @@ import {
 import { COLOR } from '../../../shared/ui';
 import { COLORES_ESTADO_KPI as COLORES } from './coloresKpi';
 import { Cifra } from '../../../shared/ui/palomita';
+import { Estado } from '../../../shared/ui/Estado';
 
 const ALTO_GRAFICA = 88;
 
@@ -117,11 +118,7 @@ export function TarjetaKpi({ kpi: completo, meses: cuantos }) {
           </Box>
           <Box sx={{ flexGrow: 1 }} />
           <Stack alignItems="flex-end" spacing={0.5}>
-            <Chip
-              size="small"
-              label={colorActual.etiqueta}
-              sx={{ fontWeight: 600, fontSize: '0.72rem', bgcolor: colorActual.fondo, color: colorActual.texto }}
-            />
+            <Estado forma={colorActual.forma} tono={colorActual.tono} className="text-xs">{colorActual.etiqueta}</Estado>
             {anterior && (
               <Typography variant="caption" color={COLOR.APAGADO} whiteSpace="nowrap">
                 {mesCorto(anterior.mes)}:{' '}

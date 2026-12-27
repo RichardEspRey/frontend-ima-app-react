@@ -35,6 +35,7 @@ import { AvisoCarga, SIN_DATOS, FilasEsqueleto,
 } from '../../shared/ui';
 
 import { obtenerHistorial } from '../../entities/tuning';
+import { Estado, Suelto } from '../../shared/ui/Estado';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -185,12 +186,7 @@ export default function AfinacionesHistorialPage() {
                                         {numberFmt(reg.millas_acumuladas)} mi
                                     </TableCell>
                                     <TableCell align="right">
-                                        <Chip
-                                            icon={<OpacityIcon style={{ fontSize: 14 }} />}
-                                            label={`${reg.porcentaje_aceite}%`}
-                                            size="small"
-                                            sx={Number(reg.porcentaje_aceite) < 20 ? CHIP_DANGER_SX : CHIP_NEUTRO_SX}
-                                        />
+                                        {Number(reg.porcentaje_aceite) < 20 ? <Estado forma="error">{reg.porcentaje_aceite}%</Estado> : <Suelto>{reg.porcentaje_aceite}%</Suelto>}
                                     </TableCell>
                                 </TableRow>
                             ))

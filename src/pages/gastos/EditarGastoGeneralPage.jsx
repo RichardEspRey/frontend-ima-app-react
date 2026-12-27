@@ -43,6 +43,7 @@ import {
   actualizarGasto, erroresDeEdicion, obtenerGasto, useFetchCategories, useFetchExchangeRate, useFetchExpenseTypes, useFetchSubcategories,
 } from '../../entities/expense';
 import { ListaViva } from '../../shared/ui/ListaViva';
+import { Suelto } from '../../shared/ui/Estado';
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 
@@ -268,16 +269,7 @@ const ExpenseEdit = () => {
             <Typography variant="h4" component="h1" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">
               Gasto #{id_gasto}
             </Typography>
-            <Chip
-              size="small"
-              label={esMXN ? 'MXN' : 'USD'}
-              sx={{
-                height: 22, fontWeight: 600, fontSize: '0.7rem', 
-                bgcolor: esMXN ? TINTE.TEAL.fondo : TINTE.INDIGO.fondo,
-                color: esMXN ? TINTE.TEAL.texto : TINTE.INDIGO.texto,
-                border: `1px solid ${esMXN ? TINTE.TEAL.borde : TINTE.INDIGO.borde}`,
-              }}
-            />
+            <Suelto className="font-semibold">{esMXN ? 'MXN' : 'USD'}</Suelto>
           </Stack>
         </Box>
 

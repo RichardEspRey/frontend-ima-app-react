@@ -14,6 +14,7 @@ import {
 import { KeyboardArrowDown, KeyboardArrowUp } from '../../../shared/ui/iconos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { LineasEsqueleto } from '../../../shared/ui';
+import { Estado } from '../../../shared/ui/Estado';
 
 function Categoria({ titulo, items = [] }) {
   return (
@@ -54,8 +55,6 @@ export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, h
     const viajeId = row.viaje_id;
     const completed = Number(row.status) === 1;
 
-    const statusColor = completed ? 'success' : 'warning';
-    const statusLabel = completed ? 'Completado' : 'Pendiente';
 
     return (
         <React.Fragment>
@@ -86,7 +85,7 @@ export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, h
                 </TableCell>
                 
                 <TableCell sx={{ whiteSpace: 'nowrap', textAlign: 'center' }}>
-                    <Chip label={statusLabel} color={statusColor} size="small" sx={{ fontWeight: 600 }} />
+                    <Estado forma={completed ? 'listo' : 'espera'} tono={completed ? undefined : 'ambar'}>{completed ? 'Completado' : 'Pendiente'}</Estado>
                 </TableCell>
                 
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>

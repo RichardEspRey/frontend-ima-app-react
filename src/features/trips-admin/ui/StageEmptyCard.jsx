@@ -1,6 +1,7 @@
 import { TruckIcon } from '@phosphor-icons/react/dist/csr/Truck';
 import { Insignia } from '../../../shared/ui/controles/insignia';
 import { Comentarios } from './piezasEtapa';
+import { Suelto } from '../../../shared/ui/Estado';
 
 const Millas = ({ nombre, valor }) => (
   <div className="flex-1 rounded-md bg-surface-2 px-3 py-2.5">
@@ -25,7 +26,7 @@ export const StageEmptyCard = ({ etapa }) => {
     <article className="flex min-w-0 flex-col rounded-lg border border-line bg-surface">
       <header className="flex min-h-[47px] items-center justify-between gap-2 border-b border-line px-4 py-3">
         <h4 className="text-xs font-semibold text-fg-muted">Etapa {etapa.stage_number}</h4>
-        <Insignia><TruckIcon />{isStageOne ? 'Vacío inicial' : 'Etapa vacía'}</Insignia>
+        <Suelto tenue className="text-xs"><TruckIcon />{isStageOne ? 'Vacío inicial' : 'Etapa vacía'}</Suelto>
       </header>
       <div className="flex flex-1 flex-col gap-4 px-4 py-3.5">
         {isStageOne && (

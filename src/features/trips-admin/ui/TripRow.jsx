@@ -20,7 +20,7 @@ import localizedFormat from 'dayjs/plugin/localizedFormat';
 
 import { notify } from '../../../shared/ui';
 import { TripExpandedDetails } from './TripExpandedDetails';
-import { StatusIndicator } from '../../../entities/trip';
+import { EstadoViaje } from '../../../entities/trip';
 import { Insignia } from '../../../shared/ui/controles/insignia';
 import { Boton } from '../../../shared/ui/controles/boton';
 import { Menu, MenuContenido, MenuDisparador, MenuOpcion, MenuSeparador } from '../../../shared/ui/controles/menu';
@@ -30,6 +30,7 @@ import { Tooltip } from '../../../shared/ui/controles/tooltip';
 import { cn } from '../../../shared/ui/clases';
 import { Palomita } from '../../../shared/ui/palomita';
 import { useCopiar } from '../../../shared/ui/useCopiar';
+import { Estado, Suelto } from '../../../shared/ui/Estado';
 
 dayjs.extend(updateLocale);
 dayjs.extend(isSameOrAfter);
@@ -208,7 +209,7 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           <div className="flex items-center gap-2 font-semibold whitespace-nowrap text-fg">
             {trip.trip_number}
             {trip.etapas?.[0]?.stageType === 'emptyMileage' && (
-              <Tooltip texto="Inicia vacío"><Insignia className="h-5 px-1.5 text-2xs">In. V.</Insignia></Tooltip>
+              <Tooltip texto="Inicia vacío"><Suelto tenue className="cursor-help text-xs font-normal">In. V.</Suelto></Tooltip>
             )}
           </div>
         </Td>
@@ -242,19 +243,15 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           <Td>
             {documentosFaltantes > 0 ? (
               <Tooltip texto={documentosFaltantesLista.join(', ')}>
-                <span className="inline-flex cursor-help items-center gap-1.5 font-semibold text-(--estatus-cancelled-texto)">
-                  <WarningIcon weight="fill" className="size-4" />{documentosFaltantes}
-                </span>
+                <Estado forma="error" className="cursor-help tabular-nums">{documentosFaltantes}</Estado>
               </Tooltip>
             ) : (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-(--estatus-completed-texto)">
-                <CheckCircleIcon className="size-4" />0
-              </span>
+              <Estado forma="bien" className="tabular-nums">0</Estado>
             )}
           </Td>
         )}
 
-        <Td><StatusIndicator status={trip.status} /></Td>
+        <Td><EstadoViaje estatus={trip.status || 'In Transit'} /></Td>
 
         {!showDocsColumn && <Td className="whitespace-nowrap" title={returnDateTitle}>{returnDateForDisplay}</Td>}
 

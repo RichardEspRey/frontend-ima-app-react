@@ -5,6 +5,7 @@ import { DocumentCell } from "./DocumentCell"
 import { DOCUMENTOS_REQUERIDOS, NOMBRE_DOCUMENTO, tieneDocumento } from "../../../entities/safety"
 import { archivoDelEvento } from "../../../shared/security"
 import { CHIP_DANGER_SX, COLOR, DataTable } from "../../../shared/ui"
+import { Suelto } from "../../../shared/ui/Estado"
 
 const POR_PAGINA = 50
 
@@ -59,7 +60,7 @@ export function TablaCumplimiento({ viajes, faltantes, mostrarFaltantes, cargand
         <>
           {NOMBRE_DOCUMENTO[tipo]}
           {mostrarFaltantes && faltantes[tipo] > 0 && (
-            <Chip size="small" label={`${faltantes[tipo]} faltan`} sx={{ ...CHIP_DANGER_SX, ml: 1 }} />
+            <Suelto className="ml-2 text-(--estatus-cancelled-texto)">{faltantes[tipo]} faltan</Suelto>
           )}
         </>
       ),

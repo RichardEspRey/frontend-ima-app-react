@@ -33,16 +33,10 @@ import {
 import { usePanelSinFallas } from "../model/usePanelSinFallas"
 import { BarraFiltros } from "./BarraFiltros"
 import { contar } from "../../../shared/lib/plural"
+import { Suelto } from "../../../shared/ui/Estado"
 
 const COLUMNAS = 6
 
-const CHIP_RUBRO_SX = {
-  minWidth: 96,
-  height: 22,
-  fontWeight: 600,
-  bgcolor: COLOR.RELLENO,
-  color: COLOR.TEXTO_SUAVE,
-}
 
 /**
  * Una inspección sin fallas, con lo que escribió el operador al desplegarla.
@@ -109,7 +103,7 @@ function FilaSinFallas({ fila, abierta, onAbrir }) {
               <Stack spacing={0.75}>
                 {fila.reporte.map((renglon, indice) => (
                   <Stack key={indice} direction="row" spacing={1.5} alignItems="center">
-                    <Chip size="small" label={renglon.categoria} sx={CHIP_RUBRO_SX} />
+                    <Suelto className="min-w-24 font-semibold">{renglon.categoria}</Suelto>
                     <Typography variant="body2" color={renglon.texto ? COLOR.TEXTO : COLOR.TENUE}>
                       {renglon.texto || "(vacío)"}
                     </Typography>

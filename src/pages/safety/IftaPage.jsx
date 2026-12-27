@@ -61,6 +61,7 @@ import {
 } from '../../entities/ifta';
 import { avisarFallo } from '../../shared/ui'
 import { Paginacion, usePaginacion } from "../../shared/ui";
+import { Suelto } from '../../shared/ui/Estado';
 
 const fmt = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const fmtDate = (d) => d ? d.split('T')[0] : '—';
@@ -480,13 +481,7 @@ export default function IftaPage() {
                                             <TableCell>
                                                 <Stack direction="row" gap={0.5} flexWrap="wrap">
                                                     {trip.states?.map(st => (
-                                                        <Chip
-                                                            key={st.state}
-                                                            label={`${st.state} · ${fmt(st.total)}`}
-                                                            size="small"
-                                                            variant="outlined"
-                                                            sx={{ fontSize: '0.72rem', height: 22 }}
-                                                        />
+                                                        <Suelto key={st.state}><b className="font-semibold">{st.state}</b>{fmt(st.total)}</Suelto>
                                                     ))}
                                                 </Stack>
                                             </TableCell>
@@ -640,7 +635,7 @@ export default function IftaPage() {
                                                             <IconButton size="small" title="Ver viajes" onClick={() => openStateTrips(row.state)}>
                                                                 <ListAltIcon fontSize="small" />
                                                             </IconButton>
-                                                            <Chip label={row.state} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
+                                                            <Suelto className="font-semibold">{row.state}</Suelto>
                                                         </Stack>
                                                     </TableCell>
                                                     <TableCell align="right">{fmt(row.total)}</TableCell>
@@ -811,11 +806,11 @@ export default function IftaPage() {
                                                             <IconButton size="small" title="Ver detalle" onClick={() => openPeriodoTrips(row)}>
                                                                 <ListAltIcon fontSize="small" />
                                                             </IconButton>
-                                                            <Chip label={row.estado || '—'} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
+                                                            <Suelto className="font-semibold">{row.estado || '—'}</Suelto>
                                                         </Stack>
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Chip label={etiquetaPeriodo(row.periodo)} size="small" variant="outlined" color={row.periodo ? 'primary' : 'default'} sx={{ fontWeight: 600 }} />
+                                                        <Suelto tenue={!row.periodo}>{etiquetaPeriodo(row.periodo)}</Suelto>
                                                     </TableCell>
                                                     <TableCell align="right">{fmtInt(row.galones)}</TableCell>
                                                 </TableRow>
@@ -942,7 +937,7 @@ export default function IftaPage() {
                                                 <Fragment key={g.estado}>
                                                     <TableRow sx={{ bgcolor: COLOR.LIENZO }}>
                                                         <TableCell>
-                                                            <Chip label={g.estado} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
+                                                            <Suelto className="font-semibold">{g.estado}</Suelto>
                                                         </TableCell>
                                                         <TableCell align="right" sx={{ fontWeight: 600 }}>{fmt(g.total)}</TableCell>
                                                         <TableCell align="center" sx={{ fontWeight: 600, color: 'text.secondary' }}>

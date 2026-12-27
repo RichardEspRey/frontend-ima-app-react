@@ -17,6 +17,7 @@ import {
 } from "../../entities/payroll"
 import { COLOR, TINTE } from "../../shared/ui/tokens"
 import { mensajeDeError } from '../../shared/api'
+import { Suelto } from "../../shared/ui/Estado"
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
 
@@ -89,11 +90,7 @@ export default function NominaPage() {
       ordenable: true,
       align: "center",
       render: (p) => (
-        <Chip
-          label={`${p.emps_mx} personas`}
-          size="small"
-          sx={{ ...CHIP_SX, bgcolor: COLOR.EXITO_FONDO, color: COLOR.EXITO, border: `1px solid ${COLOR.EXITO_BORDE}` }}
-        />
+        <Suelto>{p.emps_mx} personas</Suelto>
       ),
     },
     {
@@ -114,11 +111,7 @@ export default function NominaPage() {
       ordenable: true,
       align: "center",
       render: (p) => (
-        <Chip
-          label={`${p.emps_us} personas`}
-          size="small"
-          sx={{ ...CHIP_SX, bgcolor: COLOR.INFO_FONDO, color: COLOR.INFO, border: `1px solid ${COLOR.INFO_BORDE}` }}
-        />
+        <Suelto>{p.emps_us} personas</Suelto>
       ),
     },
     {
@@ -151,7 +144,7 @@ export default function NominaPage() {
             Autorizar pago
           </Button>
         ) : (
-          <Chip label="Cerrado" icon={<LockOutlinedIcon sx={{ fontSize: 14 }} />} size="small" sx={CHIP_NEUTRO_SX} />
+          <Suelto tenue><LockOutlinedIcon />Cerrado</Suelto>
         ),
     },
     {

@@ -29,6 +29,7 @@ import { iniciales } from '../../../entities/user';
 import { COLOR, INPUT_SX, Pestanas, SECTION_LABEL_SX, describirError } from '../../../shared/ui';
 import { TarjetaKpi } from './TarjetaKpi';
 import { usePalomita } from '../../../shared/ui/usePalomita';
+import { Suelto } from '../../../shared/ui/Estado';
 
 const AVISO_GUARDADO_MS = 3000;
 
@@ -275,12 +276,8 @@ export function PanelKpi({ kpi, personas, estaAsignado, ocupadas, puedeEditar, o
     <Paper elevation={0} sx={{ border: `1px solid ${COLOR.BORDE}`, borderRadius: 3, p: { xs: 2, md: 3 } }}>
       <Stack spacing={0.5} sx={{ mb: 2.5 }}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Chip size="small" label={kpi.modulo || 'General'} sx={{ fontWeight: 600, bgcolor: COLOR.RELLENO, color: COLOR.TEXTO_SUAVE, height: 22 }} />
-          <Chip
-            size="small"
-            label={kpi.sentido === SENTIDO.TOPE ? 'Menos es mejor' : 'Más es mejor'}
-            sx={{ fontWeight: 600, bgcolor: COLOR.LIENZO, color: COLOR.APAGADO, height: 22, border: `1px solid ${COLOR.BORDE}` }}
-          />
+          <Suelto tenue>{kpi.modulo || 'General'}</Suelto>
+          <Suelto tenue>{kpi.sentido === SENTIDO.TOPE ? 'Menos es mejor' : 'Más es mejor'}</Suelto>
         </Stack>
         <Typography variant="h5" fontWeight={650} color={COLOR.TINTA} letterSpacing="-0.02em">{kpi.nombre}</Typography>
         {kpi.descripcion && <Typography variant="body2" color={COLOR.APAGADO}>{kpi.descripcion}</Typography>}

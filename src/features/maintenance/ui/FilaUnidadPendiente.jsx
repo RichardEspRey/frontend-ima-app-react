@@ -24,6 +24,7 @@ import {
 } from "../../../entities/maintenance-point"
 import { COLOR, aFecha } from "../../../shared/ui"
 import { soloFecha } from "../../../shared/lib/formato"
+import { Estado, Suelto } from "../../../shared/ui/Estado"
 
 const BOTON_SX = { textTransform: "none", fontWeight: 600, borderRadius: 2 }
 
@@ -64,44 +65,13 @@ function Reparacion({ reparacion, indice, marcada, onAlternar, onEditar }) {
           {indice + 1}. {reparacion.descripcion}
         </Typography>
         {descartada ? (
-          <Chip
-            size="small"
-            label={ETIQUETA_ESTATUS[ESTATUS_PUNTO.DESCARTADO]}
-            sx={{
-              ml: 1,
-              height: 18,
-              fontSize: "0.72rem",
-              fontWeight: 600,
-              bgcolor: COLOR.PELIGRO_FONDO,
-              color: COLOR.PELIGRO,
-            }}
-          />
+          <Estado forma="cancelado" tono="gris" className="ml-2 text-xs">{ETIQUETA_ESTATUS[ESTATUS_PUNTO.DESCARTADO]}</Estado>
         ) : null}
         {reparacion.categoria ? (
-          <Chip
-            size="small"
-            label={reparacion.categoria}
-            sx={{
-              ml: 1,
-              height: 18,
-              fontSize: "0.72rem",
-              bgcolor: COLOR.RELLENO,
-              color: COLOR.TEXTO_SUAVE,
-            }}
-          />
+          <Suelto tenue className="ml-2 text-xs">{reparacion.categoria}</Suelto>
         ) : null}
         {reparacion.origen === "manual" ? (
-          <Chip
-            size="small"
-            label="Manual"
-            sx={{
-              ml: 0.5,
-              height: 18,
-              fontSize: "0.72rem",
-              bgcolor: COLOR.INFO_FONDO,
-              color: COLOR.INFO,
-            }}
-          />
+          <Suelto tenue className="ml-2 text-xs">Manual</Suelto>
         ) : null}
         {reparacion.nomenclatura || reparacion.trip_number ? (
           <Typography variant="caption" color={COLOR.TENUE} sx={{ ml: 1 }}>

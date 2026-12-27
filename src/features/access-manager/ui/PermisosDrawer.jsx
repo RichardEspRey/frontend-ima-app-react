@@ -41,6 +41,7 @@ import {
 } from '../../../shared/ui/iconos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { TarjetasEsqueleto, Pestanas } from '../../../shared/ui';
+import { Suelto } from '../../../shared/ui/Estado';
 
 const COMPACT_GRID_THRESHOLD = 5;
 
@@ -410,14 +411,10 @@ const PermisosDrawer = ({
                             <Typography variant="caption" sx={{ opacity: 0.8 }}>
                                 {user.user}
                             </Typography>
-                            <Stack direction="row" spacing={0.75} mt={0.5}>
-                                <Chip
-                                    label={user.rolVisible ?? user.type}
-                                    size="small"
-                                    sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none' }}
-                                />
+                            <Stack direction="row" spacing={1.5} mt={0.5}>
+                                <Suelto className="text-sm text-white">{user.rolVisible ?? user.type}</Suelto>
                                 {!estaActivo(user) && (
-                                    <Chip label="Dado de baja" size="small" sx={{ bgcolor: COLOR.PELIGRO_BORDE, color: COLOR.PELIGRO, fontWeight: 600, border: 'none' }} />
+                                    <Suelto className="text-sm font-semibold text-white">Dado de baja</Suelto>
                                 )}
                             </Stack>
                         </Box>

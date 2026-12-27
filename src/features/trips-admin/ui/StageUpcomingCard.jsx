@@ -4,6 +4,7 @@ import { Insignia } from '../../../shared/ui/controles/insignia';
 import { VisorDocumentos } from '../../../entities/trip';
 import { useDocumentosDeEtapa } from '../model/useDocumentosDeEtapa';
 import { BlFirmado, Comentarios, Documentos, Recorrido, TarjetaEtapa } from './piezasEtapa';
+import { Suelto } from '../../../shared/ui/Estado';
 
 const fechaDeSalida = (etapa) => {
   if (etapa.date_of_departure) return dayjs(etapa.date_of_departure).format('DD/MM/YYYY');
@@ -27,7 +28,7 @@ export const StageUpcomingCard = ({ etapa }) => {
   return (
     <TarjetaEtapa
       etapa={etapa}
-      derecha={canManageInvoice && etapa.ci_number && <Insignia>CI: {etapa.ci_number}</Insignia>}
+      derecha={canManageInvoice && etapa.ci_number && <Suelto className="text-xs">CI: {etapa.ci_number}</Suelto>}
       insignias={firmados.length > 0 && firmados.map((doc) => (
         <BlFirmado key={doc.id} documento={doc} onVer={ver} />
       ))}

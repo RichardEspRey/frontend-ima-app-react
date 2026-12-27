@@ -18,6 +18,7 @@ import {
 import { COLOR, TINTE } from "../../shared/ui/tokens"
 import { mensajeDeError } from '../../shared/api'
 import { contar } from "../../shared/lib/plural"
+import { Estado, Suelto } from "../../shared/ui/Estado"
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
 
@@ -68,18 +69,14 @@ export default function DetallePagoPage() {
       id: "frecuencia_pago",
       label: "Frecuencia",
       ordenable: true,
-      render: (d) => <Chip label={d.frecuencia_pago} size="small" sx={CHIP_NEUTRO_SX} />,
+      render: (d) => <Suelto>{d.frecuencia_pago}</Suelto>,
     },
     {
       id: "tipo_nomina",
       label: "Divisa / Nómina",
       ordenable: true,
       render: (d) => (
-        <Chip
-          label={d.tipo_nomina === "MX" ? "MXN" : "USD"}
-          size="small"
-          sx={d.tipo_nomina === "MX" ? { ...CHIP_SX, bgcolor: COLOR.EXITO_FONDO, color: COLOR.EXITO, border: `1px solid ${COLOR.EXITO_BORDE}` } : { ...CHIP_SX, bgcolor: COLOR.INFO_FONDO, color: COLOR.INFO, border: `1px solid ${COLOR.INFO_BORDE}` }}
-        />
+        <Suelto>{d.tipo_nomina === "MX" ? "MXN" : "USD"}</Suelto>
       ),
     },
     {
@@ -107,15 +104,13 @@ export default function DetallePagoPage() {
         descripcion={
           <>
             Corte al {periodo.fecha_corte || "sin fecha"} · Estado:
-            <Chip
-              label={periodo.estado}
-              size="small"
-              sx={
-                periodo.estado === ESTADO_PERIODO.AUTORIZADO
-                  ? { ...CHIP_NEUTRO_SX, ml: 1 }
-                  : { ...CHIP_SX, ml: 1, bgcolor: TINTE.AMBAR.fondo, color: TINTE.AMBAR.texto, border: `1px solid ${TINTE.AMBAR.borde}` }
-              }
-            />
+            <Estado
+              forma={periodo.estado === ESTADO_PERIODO.AUTORIZADO ? "listo" : "espera"}
+              tono={periodo.estado === ESTADO_PERIODO.AUTORIZADO ? undefined : "ambar"}
+              className="ml-2"
+            >
+              {periodo.estado}
+            </Estado>
           </>
         }
         acciones={

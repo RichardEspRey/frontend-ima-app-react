@@ -36,12 +36,13 @@ import {
   useGuardarDocumento,
 } from '../../entities/document';
 import { COLOR } from '../../shared/ui/tokens';
+import { Suelto } from '../../shared/ui/Estado';
 
 const TEMA_POR_ESTADO = {
-  [ESTADO_DOCUMENTO.SIN_CAPTURAR]: { status: 'Faltante', color: COLOR.APAGADO, bg: COLOR.LIENZO, border: COLOR.BORDE },
-  [ESTADO_DOCUMENTO.VENCIDO]:      { status: 'Vencido', color: COLOR.PELIGRO, bg: COLOR.PELIGRO_FONDO, border: COLOR.PELIGRO_BORDE },
-  [ESTADO_DOCUMENTO.POR_VENCER]:   { status: 'Por Vencer', color: COLOR.AVISO, bg: COLOR.AVISO_FONDO, border: COLOR.AVISO_BORDE },
-  [ESTADO_DOCUMENTO.VIGENTE]:      { status: 'Vigente', color: COLOR.EXITO, bg: COLOR.EXITO_FONDO, border: 'var(--emerald-300)' },
+  [ESTADO_DOCUMENTO.SIN_CAPTURAR]: { status: 'Faltante', forma: 'espera', color: COLOR.APAGADO, bg: COLOR.LIENZO, border: COLOR.BORDE },
+  [ESTADO_DOCUMENTO.VENCIDO]:      { status: 'Vencido', forma: 'error', color: COLOR.PELIGRO, bg: COLOR.PELIGRO_FONDO, border: COLOR.PELIGRO_BORDE },
+  [ESTADO_DOCUMENTO.POR_VENCER]:   { status: 'Por Vencer', forma: 'alerta', color: COLOR.AVISO, bg: COLOR.AVISO_FONDO, border: COLOR.AVISO_BORDE },
+  [ESTADO_DOCUMENTO.VIGENTE]:      { status: 'Vigente', forma: 'bien', color: COLOR.EXITO, bg: COLOR.EXITO_FONDO, border: 'var(--emerald-300)' },
 };
 
 const ICONO_POR_ESTADO = {
@@ -171,7 +172,7 @@ const DocumentosPage = () => {
       <Stack spacing={5}>
           <Box>
               <Typography variant="h6" fontWeight={600} color={COLOR.TINTA_CLARA} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  Requisitos USA <Chip label={usaReqs.length} size="small" sx={{ bgcolor: COLOR.BORDE, fontWeight: 600 }} />
+                  Requisitos USA <Suelto tenue className="font-normal">{usaReqs.length}</Suelto>
               </Typography>
               <Grid container spacing={3}>
                   {usaReqs.map((req, i) => (
@@ -189,7 +190,7 @@ const DocumentosPage = () => {
 
           <Box>
               <Typography variant="h6" fontWeight={600} color={COLOR.TINTA_CLARA} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  Requisitos MEX <Chip label={mexReqs.length} size="small" sx={{ bgcolor: COLOR.BORDE, fontWeight: 600 }} />
+                  Requisitos MEX <Suelto tenue className="font-normal">{mexReqs.length}</Suelto>
               </Typography>
               <Grid container spacing={3}>
                   {mexReqs.map((req, i) => (

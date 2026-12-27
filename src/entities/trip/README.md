@@ -30,7 +30,7 @@ Los viajes: la lista paginada con sus filtros, las acciones que cambian su estad
 - `ui/EmptyStage.jsx` — `EmptyStage`
 - `ui/IconoArchivo.jsx` — `IconoArchivo`
 - `ui/ListaDocumentos.jsx` — `ListaDocumentos`
-- `ui/TripStatusIndicator.jsx` — `getStatusColor`, `getStatusTonos`, `StatusIndicator`
+- `ui/EstadoViaje.jsx` — `EstadoViaje`
 - `ui/ViajesEnEspera.jsx` — `ViajesEnEspera`
 - `ui/useGuardarViaje.jsx` — `useGuardarViaje`
 - `ui/useRevisarChoques.jsx` — `useRevisarChoques`

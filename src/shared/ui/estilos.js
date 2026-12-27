@@ -187,6 +187,14 @@ export const CHIP_INFO_SX = {
  *
  * @readonly
  */
+export const CHIP_ARCHIVO_SX = {
+  ...CHIP_SX,
+  bgcolor: COLOR.BLANCO,
+  color: COLOR.TEXTO,
+  border: `1px solid ${COLOR.BORDE_FUERTE}`,
+  "& .ImaChip-icon": { color: COLOR.TEXTO_SUAVE },
+}
+
 export const CHIP_NEUTRO_SX = {
   ...CHIP_SX,
   bgcolor: COLOR.LIENZO,

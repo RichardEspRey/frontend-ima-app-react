@@ -17,6 +17,7 @@ import { autorizarTicketPago, obtenerTicketPago } from "../../entities/finance";
 import { mensajeDeError } from "../../shared/api";
 import { useGuardadoUnico } from "../../shared/lib/candado";
 import { PantallaEsqueleto, EstadoError, avisarFallo, notify } from "../../shared/ui";
+import { Suelto } from "../../shared/ui/Estado";
 
 /**
  * Ticket de pago de un viaje, con su desglose por etapa.
@@ -306,8 +307,8 @@ const TicketPagoPage = () => {
                 <Typography variant="body2" color="text.secondary">ID transacción: {trip_id}</Typography>
             </Box>
             <Stack direction="row" spacing={1} flexWrap="wrap" justifyContent="flex-end">
-                <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 650, fontSize: '0.8125rem' }} />
-                <Chip label={`Caja: ${info.caja || 'N/A'}`} color="default" sx={{ fontWeight: 650, fontSize: '0.8125rem' }} />
+                <Suelto className="font-semibold">Trip #{info.trip_number}</Suelto>
+                <Suelto tenue>Caja: {info.caja || 'N/A'}</Suelto>
             </Stack>
         </Stack>
 

@@ -31,6 +31,7 @@ import {
   GHOST_BTN_SX, DARK_BTN_SX, ICON_BTN_SX, CHIP_DANGER_SX,
 } from '../../../shared/ui/estilos';
 import { Paginacion, usePaginacion } from "../../../shared/ui";
+import { Estado } from "../../../shared/ui/Estado";
 
 const numberFmt = (n) => new Intl.NumberFormat('en-US').format(Number(n).toFixed(0));
 
@@ -119,7 +120,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                                             {numberFmt(millas)} <Typography component="span" variant="body2" color="var(--fg-subtle)">/ {numberFmt(limite)} mi</Typography>
                                         </Typography>
                                         <Stack direction="row" alignItems="center" spacing={1}>
-                                            {isCritical && <Chip size="small" label="Requiere mantenimiento" sx={CHIP_DANGER_SX} />}
+                                            {isCritical && <Estado forma="error">Requiere mantenimiento</Estado>}
                                             <Tooltip title="Cambiar límite de afinación">
                                                 <IconButton size="small" onClick={() => onOpenModal('limit', truck)} sx={{ p: 0.5, color: 'var(--fg-subtle)' }}>
                                                     <EditOutlinedIcon sx={{ fontSize: 16 }} />

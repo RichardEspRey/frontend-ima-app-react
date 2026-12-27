@@ -32,6 +32,7 @@ import {
 import { useAuthStore } from "../../entities/session"
 import { Palomita } from "../../shared/ui/palomita"
 import { useCopiar } from "../../shared/ui/useCopiar"
+import { Suelto } from "../../shared/ui/Estado"
 
 const ICONO_SX = { width: 36, height: 36, borderRadius: 2, display: "grid", placeItems: "center", flexShrink: 0 }
 
@@ -272,8 +273,8 @@ export default function PerfilPage() {
             {user?.name || "Sin nombre"}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
-            <Chip size="small" label={rol} sx={CHIP_INFO_SX} />
-            {user?.id && <Chip size="small" label={`ID ${user.id}`} sx={CHIP_NEUTRO_SX} />}
+            <Suelto>{rol}</Suelto>
+            {user?.id && <Suelto tenue>ID {user.id}</Suelto>}
           </Stack>
         </Box>
         <Button

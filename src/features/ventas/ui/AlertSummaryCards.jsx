@@ -1,5 +1,6 @@
 import { Stack } from '../../../shared/ui/piezas';
 import { STATUS_OPTIONS } from '../../../entities/finance';
+import { Estado } from '../../../shared/ui/Estado';
 
 const money = (v) =>
   new Intl.NumberFormat('en-US', { 
@@ -10,11 +11,10 @@ const money = (v) =>
   }).format(Number(v || 0));
 
 
-const SummaryCard = ({ title, data, color, label }) => (
+const SummaryCard = ({ title, data, meta, label }) => (
     <section className="min-w-[220px] flex-1 rounded-lg border border-line bg-surface p-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-fg-2">
-            <span className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
-            {title}
+        <h3 className="text-sm">
+            <Estado forma={meta.forma} tono={meta.tono} className="font-semibold">{title}</Estado>
         </h3>
         <p className="mt-3 flex items-baseline justify-between gap-4 text-fg">
             <span className="text-2xl font-semibold">{data.count || 0}</span>
@@ -45,19 +45,19 @@ export const AlertSummaryCards = ({ globalCounts }) => {
             <SummaryCard 
                 title="Pendientes de cobrar" 
                 data={globalCounts[0]} 
-                color={redMeta.color} 
+                meta={redMeta} 
                 label="Monto total pendiente"
             />
             <SummaryCard 
                 title="Pendientes de pago" 
                 data={globalCounts[1]} 
-                color={orangeMeta.color} 
+                meta={orangeMeta} 
                 label="En proceso de pago/transferencia"
             />
             <SummaryCard 
                 title="Pendientes RTS" 
                 data={globalCounts[2]} 
-                color={yellowMeta.color} 
+                meta={yellowMeta} 
                 label="Documentación o proceso pendiente"
             />
         </Stack>

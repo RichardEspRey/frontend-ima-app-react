@@ -34,7 +34,7 @@ import FieldLabel from '../../../shared/ui/FieldLabel';
 import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
     CARD_SX, SECTION_LABEL_SX, INPUT_SX,
-    GHOST_BTN_SX, DARK_BTN_SX, CHIP_SX,
+    GHOST_BTN_SX, DARK_BTN_SX, CHIP_SX, CHIP_ARCHIVO_SX,
 } from '../../../shared/ui/estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { BloqueEsqueleto, notify } from '../../../shared/ui';
@@ -45,6 +45,7 @@ import {
 } from '../../../entities/inspection';
 import { nuevaClaveEnvio } from '../../../shared/lib/claveEnvio';
 import { palomear } from '../../../shared/ui/animar';
+import { Estado } from '../../../shared/ui/Estado';
 
 const initialForm = {
     id_inspeccion: '',
@@ -290,7 +291,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             <Chip
                                 label={`Viaje: ${formData.trip_number_search || formData.trip_id}`}
                                 size="small"
-                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
+                                sx={CHIP_ARCHIVO_SX}
                                 onDelete={initialTrip ? undefined : () => setEditingTrip(true)}
                                 deleteIcon={initialTrip ? undefined : <EditIcon sx={{ fontSize: 15 }} />}
                             />
@@ -460,12 +461,7 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                 <Paper key={index} variant="outlined" sx={{ p: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: COLOR.LIENZO, borderColor: COLOR.BORDE }}>
                                                     <Box sx={{ width: '100%' }}>
                                                         <Box display="flex" alignItems="center" gap={1} mb={0.5}>
-                                                            <Chip 
-                                                                label={reporte.tipo_violacion} 
-                                                                size="small" 
-                                                                color={reporte.tipo_violacion === 'Warning' ? 'warning' : 'error'} 
-                                                                sx={{ height: 22, fontSize: '0.7rem', fontWeight: 650 }} 
-                                                            />
+                                                            <Estado forma={reporte.tipo_violacion === 'Warning' ? 'alerta' : 'error'}>{reporte.tipo_violacion}</Estado>
                                                             <Typography variant="body2" fontWeight={600}>
                                                                 {reporte.descripcion}
                                                             </Typography>
@@ -524,7 +520,6 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
                                                                 clickable
-                                                                color="success"
                                                                 variant="outlined"
                                                                 size="small"
                                                                 disabled={isDeleting}
@@ -578,7 +573,6 @@ const InspeccionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                         icon={<InsertDriveFileIcon />} 
                                                         label={file.name} 
                                                         onDelete={() => removeFile(index)} 
-                                                        color="error" 
                                                         variant="outlined" 
                                                         size="small"
                                                     />

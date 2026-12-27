@@ -26,6 +26,7 @@ import { ChipCalificacion } from "../../../shared/ui"
 import { EstadoDocumento } from "./EstadoDocumento"
 import { COLOR } from "../../../shared/ui/tokens"
 import { Paginacion, SIN_DATOS } from "../../../shared/ui"
+import { Estado } from "../../../shared/ui/Estado"
 
 const LARGO_MAXIMO_ENCABEZADO = 22
 
@@ -110,13 +111,7 @@ function CeldaFija({ columna, unidad, calificacion, onVerCalificacion }) {
   if (columna.tipo === "estado") {
     const estado = estadoConductor(unidad)
     return (
-      <Chip
-        label={estado}
-        color={estado === ESTADO_CONDUCTOR.ACTIVO ? "success" : "error"}
-        size="small"
-        variant="outlined"
-        sx={{ fontWeight: 600 }}
-      />
+      <Estado forma={estado === ESTADO_CONDUCTOR.ACTIVO ? "bien" : "cancelado"}>{estado}</Estado>
     )
   }
 

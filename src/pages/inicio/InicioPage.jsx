@@ -15,6 +15,7 @@ import { PestanasLinea } from '../../shared/ui/controles/pestanasLinea';
 import { Collapse, Dialog } from '../../shared/ui/piezas';
 import { TEXTOS } from './textosInicio';
 import { Cifra } from '../../shared/ui/palomita';
+import { Suelto } from '../../shared/ui/Estado';
 
 const AVISOS_POR_TARJETA = 4;
 const FOCO = 'focus-visible:ring-[3px] focus-visible:ring-anillo';
@@ -127,9 +128,7 @@ const FamiliaAvisos = ({ familia, abrir }) => {
     <section className="rounded-lg border border-line bg-surface">
       <header className="flex h-12 items-center justify-between gap-3 px-4">
         <h3 className="truncate text-base font-semibold text-fg">{familia.nombre}</h3>
-        <Insignia tono={familia.sinLeer > 0 ? 'marca' : 'neutro'}>
-          {familia.sinLeer > 0 ? `${familia.sinLeer} sin leer` : 'Todo leído'}
-        </Insignia>
+        {familia.sinLeer > 0 ? <Insignia tono="marca">{familia.sinLeer} sin leer</Insignia> : <Suelto tenue className="text-sm">Todo leído</Suelto>}
       </header>
       <ul className="list-none">
         {familia.grupos.map((g) => (

@@ -7,32 +7,13 @@ import { API_BASE } from "../../../shared/config/env"
 import { urlSegura } from "../../../shared/security"
 import { COLOR } from "../../../shared/ui"
 import { contar } from "../../../shared/lib/plural"
+import { Estado } from "../../../shared/ui/Estado"
 
 const ASPECTO = {
-  [ESTADO_DOCUMENTO.FALTANTE]: {
-    etiqueta: "Sin fianza",
-    color: COLOR.APAGADO,
-    fondo: COLOR.RELLENO,
-    borde: COLOR.BORDE,
-  },
-  [ESTADO_DOCUMENTO.VENCIDO]: {
-    etiqueta: "Vencida",
-    color: COLOR.PELIGRO,
-    fondo: COLOR.PELIGRO_FONDO,
-    borde: COLOR.PELIGRO_BORDE,
-  },
-  [ESTADO_DOCUMENTO.POR_VENCER]: {
-    etiqueta: "Vence pronto",
-    color: COLOR.AVISO,
-    fondo: COLOR.AVISO_FONDO,
-    borde: COLOR.AVISO_BORDE,
-  },
-  [ESTADO_DOCUMENTO.VIGENTE]: {
-    etiqueta: "Vigente",
-    color: COLOR.EXITO,
-    fondo: COLOR.EXITO_FONDO,
-    borde: COLOR.EXITO_BORDE,
-  },
+  [ESTADO_DOCUMENTO.FALTANTE]: { etiqueta: "Sin fianza", forma: "espera" },
+  [ESTADO_DOCUMENTO.VENCIDO]: { etiqueta: "Vencida", forma: "error" },
+  [ESTADO_DOCUMENTO.POR_VENCER]: { etiqueta: "Vence pronto", forma: "alerta" },
+  [ESTADO_DOCUMENTO.VIGENTE]: { etiqueta: "Vigente", forma: "bien" },
 }
 
 const explicar = (estado, fecha, dias) => {
@@ -60,16 +41,7 @@ export function CeldaFianza({ fianza, onSubir }) {
   return (
     <Stack direction="row" spacing={0.5} alignItems="center">
       <Tooltip title={explicar(estado, fecha, dias)}>
-        <Chip
-          size="small"
-          label={aspecto.etiqueta}
-          sx={{
-            fontWeight: 600,
-            color: aspecto.color,
-            bgcolor: aspecto.fondo,
-            border: `1px solid ${aspecto.borde}`,
-          }}
-        />
+        <span><Estado forma={aspecto.forma}>{aspecto.etiqueta}</Estado></span>
       </Tooltip>
 
       {fianza?.url_pdf && (

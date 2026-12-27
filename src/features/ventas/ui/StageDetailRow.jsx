@@ -15,6 +15,7 @@ import { useAuthStore } from '../../../entities/session';
 import { AccessTime as AccessTimeIcon } from '../../../shared/ui/iconos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { leerFecha } from '../../../shared/lib/fechas';
+import { Estado, Suelto } from '../../../shared/ui/Estado';
 
 const money = (v) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, currencyDisplay: 'symbol' })
@@ -23,12 +24,7 @@ const money = (v) =>
 const renderStatusValue = (val) => {
     const opt = STATUS_OPTIONS.find(o => o.value === Number(val));
     if (!opt) return <Typography variant="body2" color="text.secondary">Seleccionar status…</Typography>;
-    return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: opt.color }} />
-            <Typography variant="body2" fontWeight={500}>{opt.label}</Typography>
-        </Box>
-    );
+    return <Estado forma={opt.forma} tono={opt.tono}>{opt.label}</Estado>;
 };
 
 /**
@@ -52,7 +48,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
     const isPagada = statusVal === 3; 
     
     let daysCounter = '-';
-    let daysColor = 'default';
+    let diasForma = null;
 
     if (statusVal !== 0 && stage.fecha_inicio_cobro) {
         const start = leerFecha(String(stage.fecha_inicio_cobro).replace(' ', 'T'));
@@ -70,11 +66,10 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
         daysCounter = diffDays === null ? '-' : `${diffDays} días`;
 
         if (isPagada) {
-            daysColor = 'success';
+            diasForma = 'bien';
         } else {
-            if (diffDays > 45) daysColor = 'error'; 
-            else if (diffDays > 30) daysColor = 'warning'; 
-            else daysColor = 'primary'; 
+            if (diffDays > 45) diasForma = 'error';
+            else if (diffDays > 30) diasForma = 'alerta';
         }
     }
 
@@ -149,14 +144,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
 
             <TableCell align="center">
                 {daysCounter !== '-' ? (
-                    <Chip 
-                        icon={!isPagada ? <AccessTimeIcon fontSize="small"/> : null}
-                        label={daysCounter} 
-                        size="small" 
-                        color={daysColor} 
-                        variant={isPagada ? "filled" : "outlined"}
-                        sx={{ fontWeight: 650 }}
-                    />
+                    diasForma ? <Estado forma={diasForma}>{daysCounter}</Estado> : <Suelto>{daysCounter}</Suelto>
                 ) : (
                     <Typography variant="caption" color="text.secondary">—</Typography>
                 )}
@@ -183,10 +171,7 @@ export const StageDetailRow = ({ trip_id, stage, handleStageFieldChange }) => {
                     <MenuItem value=""><em>Seleccionar status…</em></MenuItem>
                     {STATUS_OPTIONS.map(opt => (
                         <MenuItem key={opt.value} value={opt.value}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: opt.color }} />
-                                {opt.label}
-                            </Box>
+                            <Estado forma={opt.forma} tono={opt.tono}>{opt.label}</Estado>
                         </MenuItem>
                     ))}
                 </Select>

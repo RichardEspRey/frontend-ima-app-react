@@ -59,13 +59,14 @@ import {
 import { mensajeDeError } from '../../../shared/api'
 import { Paginacion, usePaginacion } from "../../../shared/ui"
 import { palomear } from "../../../shared/ui/animar"
+import { Estado } from "../../../shared/ui/Estado"
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
 
 const ESTADO = {
-  pendiente: { label: "Pendiente", sx: CHIP_WARN_SX },
-  aprobada: { label: "Aprobada · eliminado", sx: CHIP_OK_SX },
-  rechazada: { label: "Rechazada", sx: CHIP_NEUTRO_SX },
+  pendiente: { texto: "Pendiente", forma: "espera", tono: "ambar" },
+  aprobada: { texto: "Aprobada · eliminado", forma: "listo" },
+  rechazada: { texto: "Rechazada", forma: "cancelado", tono: "gris" },
 }
 
 const PESTANAS = [
@@ -242,7 +243,7 @@ export function SolicitudesEliminacion({ idUsuario }) {
             <Typography variant="body2" sx={CELL_SX} noWrap title={s.gasto?.proveedor || s.gasto?.descripcion || ""}>
               {s.gasto?.proveedor || s.gasto?.descripcion || "—"}
             </Typography>
-            {esPendiente && s.gasto?.eliminado && <Chip size="small" label="Ya no está en la lista" sx={{ ...CHIP_DANGER_SX, mt: 0.5 }} />}
+            {esPendiente && s.gasto?.eliminado && <Estado forma="alerta" className="mt-1 text-xs">Ya no está en la lista</Estado>}
           </TableCell>
           <TableCell align="right">
             <Typography variant="body2" sx={{ ...CELL_STRONG_SX, whiteSpace: "nowrap" }}>
@@ -263,7 +264,7 @@ export function SolicitudesEliminacion({ idUsuario }) {
             </Typography>
           </TableCell>
           <TableCell>
-            <Chip size="small" label={estado.label} sx={estado.sx} />
+            <Estado forma={estado.forma} tono={estado.tono}>{estado.texto}</Estado>
             {!esPendiente && s.nota_revision && (
               <Tooltip title={s.nota_revision}>
                 <Typography variant="caption" sx={{ ...CELL_MUTED_SX, display: "block", mt: 0.5, maxWidth: 200 }} noWrap>

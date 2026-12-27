@@ -33,7 +33,7 @@ import { PantallaEsqueleto,
     CARD_SX, COLOR, DARK_BTN_SX, EstadoError, GHOST_BTN_SX, PAGE_SHELL_SX,
     PAGE_TITLE_SX, SECTION_LABEL_SX, SelectorBusqueda, notify,
 } from "../../shared/ui";
-import { ChipEstatusOrden, ConceptosDeServicio, ServiciosDeOrden } from "../../features/service-order";
+import { EstadoOrden, ConceptosDeServicio, ServiciosDeOrden } from "../../features/service-order";
 import { ListaViva } from "../../shared/ui/ListaViva";
 
 const RUTA_ORDENES = "/mantenimiento?pestana=ordenes";
@@ -253,7 +253,7 @@ export default function EditarOrdenPage() {
                         <Typography variant="h4" component="h1" fontWeight={650} color={COLOR.TINTA}>
                             Orden de servicio #{orderId}
                         </Typography>
-                        <ChipEstatusOrden estatus={estatusOrden} />
+                        <EstadoOrden estatus={estatusOrden} />
                     </Stack>
                     <Typography variant="body2" color={COLOR.APAGADO} sx={{ mt: 0.5 }}>
                         <Box component="strong" sx={{ color: COLOR.TINTA, fontWeight: 600 }}>{unidad}</Box> · Agrega un servicio por cada reparación.

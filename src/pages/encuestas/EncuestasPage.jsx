@@ -61,16 +61,12 @@ import {
 } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
 import { contar } from "../../shared/lib/plural"
+import { Estado } from "../../shared/ui/Estado"
+import { EstadoViaje } from "../../entities/trip"
 
 const PESTANA = { PENDIENTES: "pendientes", RESPONDIDAS: "respondidas", OPERADORES: "operadores" }
 
 const CONTENEDOR_SX = { ...TABLE_CONTAINER_SX, bgcolor: COLOR.BLANCO }
-
-function chipDeEstatus(estatus) {
-  if (estatus === "Almost Over") return CHIP_INFO_SX
-  if (estatus === "Completed") return CHIP_SX
-  return CHIP_WARN_SX
-}
 
 function Vacio({ columnas, children }) {
   return (
@@ -140,7 +136,7 @@ function Pendientes({ catalogo }) {
                   <TableCell sx={CELL_SX}>{f.sujeto}</TableCell>
                   <TableCell sx={CELL_SX}>{f.encuesta}</TableCell>
                   <TableCell>
-                    <Chip size="small" label={f.estatus || "—"} sx={chipDeEstatus(f.estatus)} />
+                    <EstadoViaje estatus={f.estatus} vacio="—" />
                   </TableCell>
                   <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: "nowrap" }}>{String(f.creado || "").slice(0, 10)}</TableCell>
                   <TableCell align="right">
@@ -206,7 +202,7 @@ function FilaRespondida({ fila }) {
                 arrow
                 title={`Falta: ${fila.faltan.join(", ")}. El viaje no se incluye en la calificación hasta contar con ambas encuestas.`}
               >
-                <Chip size="small" label="Incompleto" sx={CHIP_WARN_SX} />
+                <Estado forma="alerta">Incompleto</Estado>
               </Tooltip>
             )}
           </Stack>

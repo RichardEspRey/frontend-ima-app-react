@@ -6,14 +6,15 @@ import { Insignia } from '../../../shared/ui/controles/insignia';
 import { VisorDocumentos } from '../../../entities/trip';
 import { useDocumentosDeEtapa } from '../model/useDocumentosDeEtapa';
 import { BlFirmado, Comentarios, Documentos, Recorrido, TarjetaEtapa } from './piezasEtapa';
+import { Estado, Suelto } from '../../../shared/ui/Estado';
 
 const fecha = (valor) => (valor ? dayjs(valor).format('DD/MM/YY') : '--');
 
 const estadoInvoice = (etapa) => {
-  if (etapa.has_invoice_generado) return { tono: 'exito', texto: 'Invoice generado' };
+  if (etapa.has_invoice_generado) return { forma: 'listo', texto: 'Invoice generado' };
   const completa = etapa.ci_number && etapa.rate_tarifa && etapa.loading_date && etapa.delivery_date
     && etapa.origin && etapa.destination && etapa.invoice_number;
-  return completa ? { tono: 'aviso', texto: 'Listo para invoice' } : { tono: 'error', texto: 'Falta info invoice' };
+  return completa ? { forma: 'casi', texto: 'Listo para invoice' } : { forma: 'alerta', texto: 'Falta info invoice' };
 };
 
 /**
@@ -41,15 +42,15 @@ export const StageNormalCard = ({ etapa, isCompleted }) => {
   return (
     <TarjetaEtapa
       etapa={etapa}
-      derecha={isCompleted && <Insignia tono="exito" className="tabular-nums">Rate: ${rateFinal.toFixed(2)}/mi</Insignia>}
+      derecha={isCompleted && <Suelto className="text-xs font-semibold">Rate: ${rateFinal.toFixed(2)}/mi</Suelto>}
       insignias={hayInsignias && (
         <>
-          {canManageInvoice && etapa.ci_number && <Insignia>CI: {etapa.ci_number}</Insignia>}
+          {canManageInvoice && etapa.ci_number && <Suelto className="text-xs">CI: {etapa.ci_number}</Suelto>}
           {firmados.map((doc) => <BlFirmado key={doc.id} documento={doc} onVer={ver} />)}
           {canManageInvoice && (tieneArchivo ? (
-            <Insignia tono="exito" href={`${API_BASE}/${etapa.invoice_file_path}`}><ReceiptIcon />Ver invoice</Insignia>
+            <Insignia tono="contorno" href={`${API_BASE}/${etapa.invoice_file_path}`}><ReceiptIcon />Ver invoice</Insignia>
           ) : (
-            <Insignia tono={invoice.tono}><ReceiptIcon />{invoice.texto}</Insignia>
+            <Estado forma={invoice.forma} className="text-xs">{invoice.texto}</Estado>
           ))}
         </>
       )}

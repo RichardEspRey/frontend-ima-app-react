@@ -53,6 +53,7 @@ import { OrdenDesdeGasto } from './OrdenDesdeGasto';
 import { mensajeDeError } from '../../../shared/api'
 import { ListaViva } from '../../../shared/ui/ListaViva';
 import { palomear } from '../../../shared/ui/animar';
+import { Suelto } from '../../../shared/ui/Estado';
 
 const REGISTROS = [
     { valor: REGISTRO.NORMAL, etiqueta: 'Gasto normal' },
@@ -639,11 +640,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
 
                             <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
                                 <Typography variant="overline" sx={SECTION_LABEL_SX}>Conceptos</Typography>
-                                <Chip
-                                    size="small"
-                                    label={expenseDetails.length}
-                                    sx={{ height: 18, fontSize: '0.72rem', fontWeight: 600, bgcolor: COLOR.BORDE, color: COLOR.TEXTO_SUAVE }}
-                                />
+                                <Suelto tenue>{expenseDetails.length}</Suelto>
                             </Stack>
 
                             {expenseDetails.length === 0 ? (

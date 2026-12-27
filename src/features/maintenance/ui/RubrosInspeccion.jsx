@@ -6,6 +6,7 @@ import {
   estaResuelto,
 } from "../../../entities/maintenance-point"
 import { COLOR } from "../../../shared/ui"
+import { Estado, Suelto } from "../../../shared/ui/Estado"
 
 const CARD_RUBRO_SX = {
   p: 2,
@@ -16,10 +17,10 @@ const CARD_RUBRO_SX = {
   flex: "1 1 300px",
 }
 
-const COLOR_ESTATUS = {
-  [ESTATUS_PUNTO.EN_PENDIENTES]: { bgcolor: COLOR.INFO_FONDO, color: COLOR.INFO },
-  [ESTATUS_PUNTO.CON_ORDEN]: { bgcolor: COLOR.EXITO_FONDO, color: COLOR.EXITO },
-  [ESTATUS_PUNTO.DESCARTADO]: { bgcolor: COLOR.PELIGRO_FONDO, color: COLOR.PELIGRO },
+const FORMA_ESTATUS = {
+  [ESTATUS_PUNTO.EN_PENDIENTES]: { forma: "espera", tono: "azul" },
+  [ESTATUS_PUNTO.CON_ORDEN]: { forma: "bien" },
+  [ESTATUS_PUNTO.DESCARTADO]: { forma: "cancelado", tono: "gris" },
 }
 
 /**
@@ -67,17 +68,7 @@ function PuntoInspeccion({ punto, marcado, onAlternar }) {
             {punto.texto}
           </Typography>
           {resuelto ? (
-            <Chip
-              size="small"
-              label={etiqueta}
-              sx={{
-                ml: 1,
-                height: 18,
-                fontSize: "0.72rem",
-                fontWeight: 600,
-                ...COLOR_ESTATUS[punto.estatus],
-              }}
-            />
+            <Estado {...FORMA_ESTATUS[punto.estatus]} className="ml-2 text-xs">{etiqueta}</Estado>
           ) : null}
         </Box>
       }
@@ -132,17 +123,7 @@ export function RubrosInspeccion({ puntos, seleccionados, onAlternar, onAlternar
                   {rubro.etiqueta}
                 </Typography>
               </Stack>
-              <Chip
-                size="small"
-                label={abiertos.length > 0 ? abiertos.length : "✓"}
-                sx={{
-                  height: 20,
-                  fontSize: "0.7rem",
-                  fontWeight: 600,
-                  bgcolor: COLOR.RELLENO,
-                  color: COLOR.TEXTO_SUAVE,
-                }}
-              />
+              <Suelto tenue>{abiertos.length > 0 ? abiertos.length : "✓"}</Suelto>
             </Stack>
 
             <Box sx={{ pl: 0.5 }}>

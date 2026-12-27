@@ -20,6 +20,7 @@ import { Typography } from "../../../shared/ui/piezas"
 import { UNIDAD } from "../../../entities/maintenance-point"
 import { LineasEsqueleto, CELL_STRONG_SX, CHIP_INFO_SX, COLOR, DARK_BTN_SX } from "../../../shared/ui"
 import { RubrosInspeccion } from "./RubrosInspeccion"
+import { Suelto } from "../../../shared/ui/Estado"
 
 const BOTON_SX = { textTransform: "none", fontWeight: 600, borderRadius: 2 }
 
@@ -121,7 +122,7 @@ export function FilaInspeccion({ fila, panel }) {
           </Typography>
         </TableCell>
         <TableCell align="center">
-          <Chip size="small" label={fila.por_atender} sx={CHIP_INFO_SX} />
+          <Suelto className="font-semibold">{fila.por_atender}</Suelto>
         </TableCell>
       </TableRow>
 

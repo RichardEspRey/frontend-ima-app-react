@@ -54,21 +54,22 @@ import {
 } from "../../../shared/ui"
 import { useActualizarPantalla } from "../../../shared/api"
 import { COLOR } from "../../../shared/ui/tokens"
+import { Estado, Suelto } from "../../../shared/ui/Estado"
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
 const VER_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: "0.78rem" }
 const NUMERO_SX = { fontVariantNumeric: "tabular-nums" }
 
 /**
- * El estilo de la etiqueta de un contador de pendientes: rojo para lo que falta
- * conciliar con estados, ámbar para Fleet One y neutro para los manuales.
+ * El dibujo de un contador de pendientes: error para lo que falta conciliar con
+ * estados, alerta para Fleet One y ninguno para los manuales.
  *
  * @param {object} columna La columna del descriptor.
- * @returns {object} Los estilos del chip.
+ * @returns {(string|null)} La forma de `Estado`, o `null` si va como dato suelto.
  */
-const estiloDeContador = (columna) => {
-  if (columna.clave === "manual_count") return CHIP_NEUTRO_SX
-  return columna.color === COLOR.PELIGRO ? CHIP_DANGER_SX : CHIP_WARN_SX
+const formaDeContador = (columna) => {
+  if (columna.clave === "manual_count") return null
+  return columna.color === COLOR.PELIGRO ? "error" : "alerta"
 }
 
 const PAISES = [
@@ -120,7 +121,11 @@ function Celda({ columna, fila }) {
     }
     return (
       <Tooltip title={`${cuantos} ${columna.aviso}`}>
-        <Chip label={cuantos} size="small" sx={{ ...estiloDeContador(columna), minWidth: 32, justifyContent: "center" }} />
+        <span>
+          {formaDeContador(columna)
+            ? <Estado forma={formaDeContador(columna)}>{cuantos}</Estado>
+            : <Suelto>{cuantos}</Suelto>}
+        </span>
       </Tooltip>
     )
   }

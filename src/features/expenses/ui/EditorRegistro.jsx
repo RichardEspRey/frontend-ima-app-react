@@ -64,6 +64,7 @@ import {
   notify,
 } from "../../../shared/ui"
 import { mensajeDeError } from '../../../shared/api'
+import { Suelto } from "../../../shared/ui/Estado"
 
 const BOTON_BORRAR_SX = {
   ...GHOST_BTN_SX,
@@ -512,11 +513,9 @@ export function EditorRegistro({ descriptor }) {
             titulo="Tickets y evidencia"
             extra={
               cargandoTickets ? null : (
-                <Chip
-                  size="small"
-                  label={`${evidencias.plan.quedan} ${evidencias.plan.quedan === 1 ? "archivo" : "archivos"}`}
-                  sx={CHIP_NEUTRO_SX}
-                />
+                <Suelto tenue>
+                  {`${evidencias.plan.quedan} ${evidencias.plan.quedan === 1 ? "archivo" : "archivos"}`}
+                </Suelto>
               )
             }
           >

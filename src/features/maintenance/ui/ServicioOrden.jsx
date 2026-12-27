@@ -15,14 +15,12 @@ import { CARD_SX, COLOR, SECTION_LABEL_SX } from "../../../shared/ui"
 import { gastoEnBlanco, totalDeGasto } from "../model/orden"
 import { GastoServicio } from "./GastoServicio"
 import { ListaViva } from "../../../shared/ui/ListaViva"
+import { Suelto } from "../../../shared/ui/Estado"
 
 const TIPOS_MANTENIMIENTO = ["Correctivo", "Preventivo"]
 const ORIGENES_SERVICIO = ["Interno", "Externo"]
 
-const CHIP_ORIGEN = {
-  inspeccion: { bgcolor: COLOR.INFO_FONDO, color: COLOR.INFO },
-  pendiente: { bgcolor: COLOR.AVISO_FONDO, color: COLOR.AVISO },
-}
+const CON_ORIGEN = ["inspeccion", "pendiente"]
 
 /**
  * Un servicio de la orden: una reparación, su mano de obra y sus gastos.
@@ -63,12 +61,8 @@ export function ServicioOrden({
           <Typography variant="overline" sx={SECTION_LABEL_SX}>
             Servicio {indice + 1}
           </Typography>
-          {CHIP_ORIGEN[servicio.origen] ? (
-            <Chip
-              size="small"
-              label={etiquetaOrigen}
-              sx={{ height: 20, fontSize: "0.72rem", ...CHIP_ORIGEN[servicio.origen] }}
-            />
+          {CON_ORIGEN.includes(servicio.origen) ? (
+            <Suelto tenue>{etiquetaOrigen}</Suelto>
           ) : null}
         </Stack>
 

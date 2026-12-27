@@ -9,6 +9,7 @@ gasto, un viaje o un empleado. Si un componente necesita saberlo, va en `feature
 |---|---|
 | `DataTable` | Tabla con columnas declarativas, orden por columna y los tres estados (cargando, error, vacío). Sustituye el patrón copiado en **45 archivos**. |
 | `PageHeader` | Sección, título, descripción y acciones. Estaba copiado con variaciones en casi todas las pantallas. |
+| `Estado` | Un estado: el dibujo (un círculo que se llena, palomita, alerta, error) y texto normal, sin pastilla. `Suelto` es para el dato que no es un estado (moneda, categoría, conteo). |
 | `StatCard` | Tarjeta de cifra: etiqueta, número grande y nota al pie. |
 | `ErrorBoundary` | Aísla el fallo de una pantalla para que no deje la app en blanco. Se monta **por página** en el layout; `general` envuelve la app entera en `main.jsx` y `oculto` envuelve lo accesorio (la campana). |
 | `avisarFallo` | Aviso discreto para lo que no cargó. Un `catch` nunca se queda solo en la consola. |

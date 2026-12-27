@@ -39,6 +39,7 @@ import {
   SECTION_TITLE_SX,
 } from "../../../shared/ui"
 import { COLOR } from "../../../shared/ui/tokens"
+import { Estado, Suelto } from "../../../shared/ui/Estado"
 
 const NUMERO_SX = { fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }
 
@@ -69,11 +70,7 @@ function ListaEvaluaciones({ perfil }) {
               </Typography>
             </TableCell>
             <TableCell>
-              <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                {e.encuestas.map((nombre) => (
-                  <Chip key={nombre} size="small" label={nombre} sx={CHIP_SX} />
-                ))}
-              </Stack>
+              <Suelto className="whitespace-normal">{e.encuestas.join(", ")}</Suelto>
             </TableCell>
             <TableCell align="right" sx={{ ...CELL_SX, ...NUMERO_SX }}>
               {formatoCalificacion(e.obtenidos)} / {formatoCalificacion(e.posibles)}
@@ -168,16 +165,12 @@ function ListaIncompletas({ incompletas }) {
                   </Typography>
                 </TableCell>
                 <TableCell>
-                  <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                    {e.encuestas.map((nombre) => (
-                      <Chip key={nombre} size="small" label={nombre} sx={CHIP_SX} />
-                    ))}
-                  </Stack>
+                  <Suelto className="whitespace-normal">{e.encuestas.join(", ")}</Suelto>
                 </TableCell>
                 <TableCell>
                   <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
                     {e.faltan.map((nombre) => (
-                      <Chip key={nombre} size="small" label={nombre} variant="outlined" color="warning" />
+                      <Estado key={nombre} forma="alerta">{nombre}</Estado>
                     ))}
                   </Stack>
                 </TableCell>

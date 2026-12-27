@@ -35,6 +35,7 @@ import { NuevoUsuarioDialog } from "../../features/access-manager/ui/NuevoUsuari
 import PermisosDrawer from "../../features/access-manager/ui/PermisosDrawer"
 import { COLOR } from "../../shared/ui/tokens"
 import { mensajeDeError } from '../../shared/api'
+import { Suelto } from '../../shared/ui/Estado'
 
 const PESTANAS_ACCESOS = [
   { id: "personal", etiqueta: "Personal", incluye: (u, esConductor) => estaActivo(u) && !esConductor(u) },
@@ -164,7 +165,7 @@ export default function AccesosPage() {
       label: "Rol",
       ordenable: true,
       valor: (u) => u.rolVisible,
-      render: (u) => <Chip label={u.rolVisible} size="small" variant="outlined" sx={CHIP_SX} />,
+      render: (u) => <Suelto>{u.rolVisible}</Suelto>,
     },
     ...(verBajas
       ? [

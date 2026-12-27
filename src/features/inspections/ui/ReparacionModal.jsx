@@ -31,7 +31,7 @@ import FieldLabel from '../../../shared/ui/FieldLabel';
 import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
     CARD_SX, SECTION_LABEL_SX, INPUT_SX,
-    GHOST_BTN_SX, DARK_BTN_SX, CHIP_SX,
+    GHOST_BTN_SX, DARK_BTN_SX, CHIP_SX, CHIP_ARCHIVO_SX,
 } from '../../../shared/ui/estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { notify } from '../../../shared/ui';
@@ -197,7 +197,7 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             <Chip
                                 label={`Viaje: ${formData.formatted_trip || formData.trip_id}`}
                                 size="small"
-                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
+                                sx={CHIP_ARCHIVO_SX}
                                 onDelete={initialTrip ? undefined : () => setEditingTrip(true)}
                                 deleteIcon={initialTrip ? undefined : <EditIcon sx={{ fontSize: 15 }} />}
                             />
@@ -371,7 +371,6 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         clickable
-                                                        color="success"
                                                         variant="outlined"
                                                         size="small"
                                                         disabled={isDeleting}
@@ -432,7 +431,6 @@ const ReparacionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                 icon={<PictureAsPdfIcon />} 
                                                 label={file.name} 
                                                 onDelete={() => removeFile(index)} 
-                                                color="error" 
                                                 variant="outlined" 
                                                 size="small" 
                                             />

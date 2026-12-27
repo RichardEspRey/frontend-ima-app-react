@@ -7,6 +7,7 @@ import {
 
 import { ESTADO_PARADA, ETIQUETA_PARADA, avanceParadas } from "../../../entities/tracking"
 import { COLOR } from "../../../shared/ui/tokens"
+import { Suelto } from "../../../shared/ui/Estado"
 
 const ICONO = {
   [ESTADO_PARADA.COMPLETADA]: CheckCircleIcon,
@@ -70,18 +71,7 @@ export function ParadasEtapa({ paradas = [], cargando }) {
             >
               {parada.location}
             </Typography>
-            <Chip
-              label={etiqueta.texto}
-              size="small"
-              sx={{
-                height: 16,
-                fontSize: "0.58rem",
-                fontWeight: 600,
-                px: 0.3,
-                bgcolor: etiqueta.fondo,
-                color: etiqueta.color,
-              }}
-            />
+            <Suelto tenue className="text-xs">{etiqueta.texto}</Suelto>
           </Stack>
         )
       })}

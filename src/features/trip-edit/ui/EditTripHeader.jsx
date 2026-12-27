@@ -1,6 +1,6 @@
 import { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import { FloppyDiskIcon } from '@phosphor-icons/react/dist/csr/FloppyDisk';
-import { StatusIndicator } from '../../../entities/trip';
+import { EstadoViaje } from '../../../entities/trip';
 import { AvisoFaltan } from '../../../shared/ui';
 import { Boton } from '../../../shared/ui/controles/boton';
 
@@ -32,7 +32,7 @@ const EditTripHeader = ({ formData, tripId, handleSaveChanges, navigate, guardan
             <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
                     <h1 className="m-0 truncate text-lg leading-6 font-semibold text-fg">Viaje {formData.trip_number || tripId}</h1>
-                    {formData.status && <StatusIndicator status={formData.status} />}
+                    {formData.status && <EstadoViaje estatus={formData.status} className="text-sm" />}
                 </div>
                 <p className="m-0 mt-0.5 truncate text-[13px] leading-5 text-fg-muted">{datos.join(' · ')}</p>
             </div>

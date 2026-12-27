@@ -35,13 +35,13 @@ import {
   Paginacion, SECTION_LABEL_SX, SIN_DATOS, TABLE_CONTAINER_SX,
 } from "../../shared/ui"
 import { useAuthStore } from "../../entities/session"
+import { Estado } from "../../shared/ui/Estado"
 
-const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` }
-const CHIPS = {
-  [RESULTADO.CORRECTO]: { label: "Correcto", sx: CHIP_OK_SX },
-  [RESULTADO.ERROR]: { label: "Error", sx: CHIP_DANGER_SX },
-  [RESULTADO.SIN_PROBLEMA]: { label: "Sin problema", sx: CHIP_NEUTRO_SX },
-  [RESULTADO.SIN_DATO]: { label: "Sin confirmar", sx: CHIP_NEUTRO_SX },
+const RESULTADOS = {
+  [RESULTADO.CORRECTO]: { texto: "Correcto", forma: "bien" },
+  [RESULTADO.ERROR]: { texto: "Error", forma: "error" },
+  [RESULTADO.SIN_PROBLEMA]: { texto: "Sin problema", forma: "bien" },
+  [RESULTADO.SIN_DATO]: { texto: "Sin confirmar", forma: "espera" },
 }
 const MONO_SX = { fontFamily: "ui-monospace, monospace", wordBreak: "break-word" }
 
@@ -50,11 +50,11 @@ const MONO_SX = { fontFamily: "ui-monospace, monospace", wordBreak: "break-word"
  *
  * @param {object} props Propiedades del componente.
  * @param {string} props.valor Uno de `RESULTADO`.
- * @returns {object} El chip.
+ * @returns {object} El resultado.
  */
 function Resultado({ valor }) {
-  const { label, sx } = CHIPS[valor]
-  return <Chip size="small" label={label} sx={sx} />
+  const { forma, texto } = RESULTADOS[valor]
+  return <Estado forma={forma}>{texto}</Estado>
 }
 
 /**

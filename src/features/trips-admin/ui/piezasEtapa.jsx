@@ -5,6 +5,7 @@ import { ClockIcon } from '@phosphor-icons/react/dist/csr/Clock';
 import { FileTextIcon } from '@phosphor-icons/react/dist/csr/FileText';
 import { Insignia } from '../../../shared/ui/controles/insignia';
 import { cn } from '../../../shared/ui/clases';
+import { Suelto } from '../../../shared/ui/Estado';
 
 /**
  * La hora sin segundos.
@@ -15,17 +16,17 @@ import { cn } from '../../../shared/ui/clases';
 export const formatTime = (timeStr) => (timeStr ? timeStr.substring(0, 5) : '');
 
 /**
- * La dirección del viaje: Going Up en verde, Going Down en ámbar.
+ * La dirección del viaje: la flecha dice hacia dónde va.
  *
  * @param {object} props Propiedades del componente.
  * @param {string} props.direccion La dirección.
- * @returns {(object|null)} La insignia.
+ * @returns {(object|null)} La dirección.
  */
 export const Direccion = ({ direccion }) => {
   if (!direccion) return null;
   const sube = direccion === 'Going Up';
   const Flecha = sube ? ArrowUpIcon : ArrowDownIcon;
-  return <Insignia tono={sube ? 'exito' : 'aviso'}><Flecha weight="bold" />{direccion}</Insignia>;
+  return <Suelto className="text-xs font-medium"><Flecha weight="bold" />{direccion}</Suelto>;
 };
 
 /**
@@ -37,7 +38,7 @@ export const Direccion = ({ direccion }) => {
  * @returns {object} La insignia.
  */
 export const BlFirmado = ({ documento, onVer }) => (
-  <Insignia tono="marca" aria-label={`Ver ${documento.etiqueta}`} onClick={() => onVer(documento.id)}>
+  <Insignia tono="contorno" aria-label={`Ver ${documento.etiqueta}`} onClick={() => onVer(documento.id)}>
     <FileTextIcon />BL firmado
   </Insignia>
 );
@@ -66,7 +67,7 @@ export const TarjetaEtapa = ({ etapa, derecha, insignias, children }) => (
         <BuildingsIcon className="mt-px size-[18px] shrink-0 text-fg-subtle" />
         {etapa.nombre_compania || 'Compañía sin nombre'}
       </p>
-      {insignias && <div className="flex flex-wrap gap-1.5">{insignias}</div>}
+      {insignias && <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">{insignias}</div>}
     </header>
     <div className="flex flex-1 flex-col gap-4 px-4 py-3.5">{children}</div>
   </article>

@@ -24,12 +24,13 @@ import { fechaCorta } from '../../../shared/lib/fechas';
 import RoadRepairModal from '../../../features/inspections/ui/ReparacionModal';
 import {
     HEADER_ROW_SX, HEADER_CELL_SX,
-    TABLE_CONTAINER_SX, DARK_BTN_SX, CHIP_SX, CHIP_DANGER_SX, ICON_BTN_SX,
+    TABLE_CONTAINER_SX, DARK_BTN_SX, CHIP_SX, CHIP_ARCHIVO_SX, CHIP_DANGER_SX, ICON_BTN_SX,
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../../../shared/ui/estilos';
 import { COLOR } from '../../../shared/ui/tokens';
 import { AvisoCarga, SIN_DATOS, FilasEsqueleto, usePaginacion, Paginacion } from '../../../shared/ui';
 import { obtenerReparaciones } from '../../../entities/roadside-repair';
+import { Suelto } from '../../../shared/ui/Estado';
 
 const money = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val || 0);
 
@@ -119,11 +120,7 @@ const TablaReparaciones = () => {
                                     <TableCell sx={CELL_STRONG_SX}>{row.nombre_camion}</TableCell>
                                     <TableCell>
                                         {row.formatted_trip ? (
-                                            <Chip
-                                                label={row.formatted_trip}
-                                                size="small"
-                                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
-                                            />
+                                            <Suelto className="font-semibold">{row.formatted_trip}</Suelto>
                                         ) : (
                                             <Typography variant="caption" color={COLOR.TENUE}>No asociado</Typography>
                                         )}
@@ -147,7 +144,7 @@ const TablaReparaciones = () => {
                                                         rel="noopener noreferrer"
                                                         clickable
                                                         size="small"
-                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .ImaChip-icon': { color: COLOR.PELIGRO } }}
+                                                        sx={{ ...CHIP_ARCHIVO_SX, maxWidth: 160 }}
                                                     />
                                                 ))}
                                             </Stack>

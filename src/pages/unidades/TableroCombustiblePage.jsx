@@ -28,6 +28,7 @@ import {
 import { AvisoCarga, PageHeader, SIN_DATOS, notify, TarjetasEsqueleto } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
 import { Paginacion, usePaginacion } from "../../shared/ui"
+import { Suelto } from "../../shared/ui/Estado"
 
 /**
  * Tablero de combustible: niveles, autonomía y estatus de cada unidad.
@@ -70,7 +71,7 @@ export default function TableroCombustiblePage() {
         titulo="Tablero de combustible"
         acciones={
           <Stack direction="row" spacing={2} alignItems="center">
-            <Chip label="Tiempo real" color="success" size="small" variant="outlined" />
+            <Suelto tenue>Tiempo real</Suelto>
             <TextField
               select
               label="Filtrar por estatus"

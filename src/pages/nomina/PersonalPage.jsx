@@ -33,6 +33,7 @@ import {
 import { COLOR } from '../../shared/ui/tokens';
 import { mensajeDeError } from '../../shared/api'
 import { nuevaClaveEnvio } from '../../shared/lib/claveEnvio';
+import { Suelto } from '../../shared/ui/Estado';
 
 const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: COLOR.LIENZO, color: COLOR.TEXTO_SUAVE, border: `1px solid ${COLOR.BORDE}` };
 
@@ -100,16 +101,12 @@ export default function PersonalAdmin() {
         },
         {
             id: 'frecuencia_pago', label: 'Frecuencia', ordenable: true,
-            render: (e) => <Chip label={e.frecuencia_pago} size="small" sx={CHIP_NEUTRO_SX} />,
+            render: (e) => <Suelto>{e.frecuencia_pago}</Suelto>,
         },
         {
             id: 'tipo_nomina', label: 'Divisa / Nómina', ordenable: true, align: 'center',
             render: (e) => (
-                <Chip
-                    label={e.tipo_nomina === 'MX' ? 'Pesos (MXN)' : 'Dólares (USD)'}
-                    size="small"
-                    sx={e.tipo_nomina === 'MX' ? { ...CHIP_SX, bgcolor: COLOR.EXITO_FONDO, color: COLOR.EXITO, border: `1px solid ${COLOR.EXITO_BORDE}` } : { ...CHIP_SX, bgcolor: COLOR.INFO_FONDO, color: COLOR.INFO, border: `1px solid ${COLOR.INFO_BORDE}` }}
-                />
+                <Suelto>{e.tipo_nomina === 'MX' ? 'Pesos (MXN)' : 'Dólares (USD)'}</Suelto>
             ),
         },
         {

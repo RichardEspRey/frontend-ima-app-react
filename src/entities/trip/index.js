@@ -85,7 +85,7 @@ export { leerNomenclaturas, guardarNomenclaturas } from "./model/nomenclaturasGu
 export { etapasParaAlta, archivosParaAlta, crearViaje, generarInvoiceDeEtapa } from "./api/alta"
 export { default as EtapaVacia } from "./ui/EmptyStage"
 export { ListaDocumentos } from "./ui/ListaDocumentos"
-export { StatusIndicator } from "./ui/TripStatusIndicator"
+export { EstadoViaje } from "./ui/EstadoViaje"
 export { useGuardarViaje } from "./ui/useGuardarViaje"
 export { ViajesEnEspera } from "./ui/ViajesEnEspera"
 export { VisorDocumentos } from "./ui/VisorDocumentos"

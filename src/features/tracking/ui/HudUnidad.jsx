@@ -25,13 +25,14 @@ import {
 import {
   FuelGauge,
   CAPACIDAD_POR_OMISION,
-  colorEstado,
   lecturaTanqueSospechosa,
   porcentajeTanque,
   tramoActivo,
 } from "../../../entities/tracking"
 import { ParadasEtapa } from "./ParadasEtapa"
 import { COLOR } from "../../../shared/ui/tokens"
+import { Estado } from "../../../shared/ui/Estado"
+import { EstadoViaje } from "../../../entities/trip"
 
 const POSICION = { position: "absolute", top: { xs: 10, md: 20 }, right: { xs: 10, md: 20 }, zIndex: 1000 }
 
@@ -182,17 +183,7 @@ export function HudUnidad({
             {unidad.trip_number ? `Viaje: #${unidad.trip_number}` : "Unidad libre"}
           </Typography>
           {unidad.trip_number && (
-            <Chip
-              label={unidad.status}
-              size="small"
-              sx={{
-                height: 20,
-                fontSize: "0.72rem",
-                fontWeight: 650,
-                color: "white",
-                bgcolor: colorEstado(unidad.status),
-              }}
-            />
+            <EstadoViaje estatus={unidad.status} className="text-xs" />
           )}
         </Stack>
 
@@ -203,11 +194,7 @@ export function HudUnidad({
                 Etapa {unidad.current_stage_number}
               </Typography>
               {unidad.current_stop && (
-                <Chip
-                  label="En ruta a parada"
-                  size="small"
-                  sx={{ height: 18, fontSize: "0.72rem", bgcolor: COLOR.AVISO_SOLIDO, color: "white", fontWeight: 650 }}
-                />
+                <Estado forma="mitad" className="text-xs">En ruta a parada</Estado>
               )}
             </Stack>
 

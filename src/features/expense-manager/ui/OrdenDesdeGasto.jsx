@@ -14,6 +14,7 @@ import {
 import { CampoNumero, Selector } from '../../../shared/ui';
 import { COLOR } from '../../../shared/ui/tokens';
 import { CARD_SX, SECTION_LABEL_SX, money, moneyMXN } from '../estilos';
+import { Suelto } from '../../../shared/ui/Estado';
 
 const RECUADRO_SX = { p: 2, bgcolor: COLOR.CABECERA, borderRadius: 2, border: `1px solid ${COLOR.BORDE}` };
 
@@ -33,7 +34,7 @@ const ReparacionDeOrden = ({ reparacion, indice, puedeSeguir, disabled, onCambia
             <Stack direction="row" spacing={1} alignItems="center">
                 <Typography variant="overline" sx={SECTION_LABEL_SX}>Reparación {indice + 1}</Typography>
                 {reparacion.pendienteId && (
-                    <Chip size="small" label="De pendientes" sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'var(--orange-50)', color: 'var(--orange-700)' }} />
+                    <Suelto tenue>De pendientes</Suelto>
                 )}
             </Stack>
             <IconButton aria-label="Quitar reparación" size="small" color="error" onClick={onQuitar} disabled={disabled}>

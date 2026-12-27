@@ -20,7 +20,6 @@ import { ArrowBack as ArrowBackIcon, Download as DownloadIcon } from "../../shar
 import { useNavigate, useParams } from "react-router-dom"
 
 import {
-  colorEstadoViaje,
   dieselDeResumen,
   etapasDeResumen,
   etiquetaTipoEtapa,
@@ -32,6 +31,8 @@ import { CLASE_NO_IMPRIMIR, exportarElementoAPdf } from "../../shared/lib/pdf"
 import { decimales, fechaHora, moneda, soloFecha, soloHora } from "../../shared/lib/formato"
 import { PantallaEsqueleto, notify } from "../../shared/ui"
 import { COLOR } from "../../shared/ui/tokens"
+import { Suelto } from "../../shared/ui/Estado"
+import { EstadoViaje } from "../../entities/trip"
 
 const FILA_RESUMEN = { border: "none", borderBottom: `1px solid ${COLOR.RELLENO}`, py: 1.2 }
 
@@ -245,7 +246,6 @@ export default function ResumenViajePage() {
   const cargas = dieselDeResumen(resumen)
   const gastos = gastosDeResumen(resumen)
   const totales = totalesViaje(resumen)
-  const colorEstado = colorEstadoViaje(viaje.status)
 
   return (
     <Paper
@@ -294,21 +294,8 @@ export default function ResumenViajePage() {
             </Typography>
           </Box>
           <Stack direction="row" spacing={1.5} alignItems="center">
-            <Chip
-              label={fechaHora(viaje.creation_date)}
-              size="small"
-              sx={{ bgcolor: COLOR.BLANCO, border: `1px solid ${COLOR.BORDE}`, color: COLOR.TEXTO_SUAVE, fontWeight: 600 }}
-            />
-            <Chip
-              label={viaje.status || "—"}
-              size="small"
-              sx={{
-                bgcolor: COLOR.BLANCO,
-                color: colorEstado,
-                fontWeight: 600,
-                border: `1px solid ${COLOR.BORDE_FUERTE}`,
-              }}
-            />
+            <Suelto tenue>{fechaHora(viaje.creation_date)}</Suelto>
+            <EstadoViaje estatus={viaje.status} vacio="—" />
           </Stack>
         </Box>
 

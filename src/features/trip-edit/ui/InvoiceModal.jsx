@@ -25,6 +25,7 @@ import { aTextoFecha, avisarFallo, notify } from '../../../shared/ui'
 import { mensajeDeError } from '../../../shared/api'
 import { guardarDatosDeFactura, obtenerCompanias } from '../../../entities/company'
 import { generarInvoiceDeEtapa } from '../../../entities/trip'
+import { Suelto } from '../../../shared/ui/Estado';
 
 const buildRouteDescription = (stageData) => {
     const origin = stageData?.origin || 'Origen';
@@ -170,7 +171,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                 <Typography variant="h6" fontWeight={650}>
                     {viewMode === 'form' ? `Datos del invoice - etapa ${stageData?.stage_number}` : 'Vista previa del documento'}
                 </Typography>
-                <Chip label={tripData?.trip_number ? `Viaje: #${tripData.trip_number}` : ''} sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }} />
+                <Suelto className="text-sm text-white">{tripData?.trip_number ? `Viaje #${tripData.trip_number}` : ''}</Suelto>
             </DialogTitle>
             
             <DialogContent dividers sx={{ bgcolor: COLOR.RELLENO, p: viewMode === 'form' ? 3 : 0 }}>

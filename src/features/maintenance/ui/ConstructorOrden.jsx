@@ -31,6 +31,7 @@ import { useConstructorOrden } from "../model/useConstructorOrden"
 import { ServicioOrden } from "./ServicioOrden"
 import { contar } from "../../../shared/lib/plural"
 import { ListaViva } from "../../../shared/ui/ListaViva"
+import { Suelto } from "../../../shared/ui/Estado"
 
 /**
  * Lo que la unidad ya traía pendiente, para que no se quede fuera de la orden.
@@ -118,11 +119,7 @@ function ResumenOrden({ orden }) {
               <Typography variant="body2" color={COLOR.TEXTO} noWrap sx={{ maxWidth: 180 }}>
                 {indice + 1}. {servicio.tipo_reparacion || "Sin descripción"}
               </Typography>
-              <Chip
-                size="small"
-                label={servicio.gastos.length ? contar(servicio.gastos.length, "gasto") : "MO"}
-                sx={{ height: 18, fontSize: "0.72rem" }}
-              />
+              <Suelto tenue className="text-xs">{servicio.gastos.length ? contar(servicio.gastos.length, "gasto") : "MO"}</Suelto>
             </Stack>
           ))}
         </ListaViva>

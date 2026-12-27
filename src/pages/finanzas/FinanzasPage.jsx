@@ -52,6 +52,7 @@ import { coincideViaje } from '../../entities/trip';
 import { avisarFallo } from '../../shared/ui'
 import { mensajeDeError } from '../../shared/api'
 import { contar } from '../../shared/lib/plural'
+import { Estado } from '../../shared/ui/Estado';
 
 const STATUS_PAID = 3;
 
@@ -378,10 +379,7 @@ const FinanzasPage = () => {
                     <MenuItem value="All">Todos los estatus</MenuItem>
                     {STATUS_OPTIONS.filter((opt) => opt.value !== null).map((opt) => (
                         <MenuItem key={opt.value} value={opt.value}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: opt.color }} />
-                                {opt.label}
-                            </Box>
+                            <Estado forma={opt.forma} tono={opt.tono}>{opt.label}</Estado>
                         </MenuItem>
                     ))}
                 </TextField>

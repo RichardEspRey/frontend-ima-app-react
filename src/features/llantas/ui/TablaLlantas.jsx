@@ -5,15 +5,16 @@ import {
 } from "../../../shared/ui"
 import { TireRepairOutlined as LlantaIcon } from "../../../shared/ui/iconos"
 import { Button, Chip } from "../../../shared/ui/piezas"
+import { Estado } from "../../../shared/ui/Estado"
 
 const NUMERO_SX = { fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }
 const BOTON_FILA_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: "0.78rem" }
 
-const CHIPS = {
-  [ESTADO_LLANTA.EN_RANGO]: { sx: CHIP_OK_SX, texto: () => "En rango" },
-  [ESTADO_LLANTA.PROXIMA]: { sx: CHIP_WARN_SX, texto: (n) => contar(n, "próxima a cambio", "próximas a cambio") },
-  [ESTADO_LLANTA.POR_CAMBIAR]: { sx: CHIP_DANGER_SX, texto: (n) => `${n} por cambiar` },
-  [ESTADO_LLANTA.SIN_REGISTRO]: { sx: CHIP_NEUTRO_SX, texto: (n) => `${n} sin registro` },
+const ESTADOS = {
+  [ESTADO_LLANTA.EN_RANGO]: { forma: "bien", texto: () => "En rango" },
+  [ESTADO_LLANTA.PROXIMA]: { forma: "alerta", texto: (n) => contar(n, "próxima a cambio", "próximas a cambio") },
+  [ESTADO_LLANTA.POR_CAMBIAR]: { forma: "error", texto: (n) => `${n} por cambiar` },
+  [ESTADO_LLANTA.SIN_REGISTRO]: { forma: "espera", texto: (n) => `${n} sin registro` },
 }
 
 const columnasDe = (onVerEsquema) => [
@@ -25,7 +26,7 @@ const columnasDe = (onVerEsquema) => [
   {
     id: "estado",
     label: "Estado de las llantas",
-    render: (fila) => <Chip label={CHIPS[fila.estado].texto(fila.cantidad)} sx={CHIPS[fila.estado].sx} />,
+    render: (fila) => <Estado forma={ESTADOS[fila.estado].forma}>{ESTADOS[fila.estado].texto(fila.cantidad)}</Estado>,
   },
   {
     id: "acciones",

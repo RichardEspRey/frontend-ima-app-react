@@ -44,6 +44,7 @@ import {
 } from "../../../shared/ui"
 import { COLOR } from "../../../shared/ui/tokens"
 import { Paginacion, usePaginacion } from "../../../shared/ui"
+import { Suelto } from "../../../shared/ui/Estado"
 
 const EDITAR_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: "0.78rem" }
 const NUMERO_SX = { fontVariantNumeric: "tabular-nums" }
@@ -104,7 +105,7 @@ function Celda({ columna, registro, onFuenteMargen }) {
   if (columna.tipo === "origen") {
     const manual = esManual(registro)
     return (
-      <Chip label={manual ? "Manual" : "Automático"} size="small" sx={manual ? CHIP_WARN_SX : CHIP_INFO_SX} />
+      <Suelto>{manual ? "Manual" : "Automático"}</Suelto>
     )
   }
 
