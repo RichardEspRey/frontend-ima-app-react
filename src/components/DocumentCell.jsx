@@ -8,24 +8,15 @@ import {
 } from './ui/iconos';
 
 import { CHIP_OK_SX, CHIP_DANGER_SX, ICON_BTN_SX } from '../styles/estilosTabla';
+import { Estado } from '@/components/ui/estado';
 
 export const DocumentCell = ({ isUploaded, docName, onUpload, onView }) => {
     return (
         <Stack direction="row" alignItems="center" spacing={1.5}>
             {isUploaded ? (
-                <Chip
-                    icon={<CheckCircleIcon sx={{ fontSize: 14 }} />}
-                    label="Subido"
-                    size="small"
-                    sx={{ ...CHIP_OK_SX, minWidth: 92, '& .ImaChip-icon': { color: 'var(--green-700)', ml: 0.75 } }}
-                />
+                <Estado forma="bien" className="min-w-[92px]">Subido</Estado>
             ) : (
-                <Chip
-                    icon={<ErrorOutlineIcon sx={{ fontSize: 14 }} />}
-                    label="Falta"
-                    size="small"
-                    sx={{ ...CHIP_DANGER_SX, minWidth: 92, '& .ImaChip-icon': { color: 'var(--red-700)', ml: 0.75 } }}
-                />
+                <Estado forma="espera" tono="rojo" className="min-w-[92px]">Falta</Estado>
             )}
 
             <Box sx={{ display: 'flex', gap: 0.5 }}>

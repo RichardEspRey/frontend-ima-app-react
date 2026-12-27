@@ -21,6 +21,7 @@ import {
 import { LineasCargando } from '@/components/ui/cargando';
 import { Palomita } from '@/components/ui/palomita';
 import { useCopiar } from '@/hooks/useCopiar';
+import { Suelto } from '@/components/ui/estado';
 
 const ICONO_SX = {
   width: 36, height: 36, borderRadius: 2, display: 'grid', placeItems: 'center', flexShrink: 0,
@@ -272,8 +273,8 @@ const Perfil = () => {
             {user?.name || 'Sin nombre'}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
-            <Chip size="small" label={rol} sx={CHIP_INFO_SX} />
-            {user?.id && <Chip size="small" label={`ID ${user.id}`} sx={CHIP_NEUTRO_SX} />}
+            <Suelto>{rol}</Suelto>
+            {user?.id && <Suelto tenue>ID {user.id}</Suelto>}
           </Stack>
         </Box>
         <Button

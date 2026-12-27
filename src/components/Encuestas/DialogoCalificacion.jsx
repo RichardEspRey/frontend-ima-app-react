@@ -15,6 +15,7 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { LineasCargando } from '@/components/ui/cargando';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 const ListaEvaluaciones = ({ perfil }) => (
   <Table size="small">
@@ -34,9 +35,7 @@ const ListaEvaluaciones = ({ perfil }) => (
             <Typography variant="caption" sx={CELL_MUTED_SX}>{fechaUtcLocal(e.fecha)}</Typography>
           </TableCell>
           <TableCell>
-            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-              {e.encuestas.map(n => <Chip key={n} size="small" label={n} sx={CHIP_NEUTRO_SX} />)}
-            </Stack>
+            <Suelto className="whitespace-normal">{e.encuestas.join(', ')}</Suelto>
           </TableCell>
           <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' }}>
             {formatoCalificacion(e.obtenidos)} / {formatoCalificacion(e.posibles)}
@@ -109,13 +108,11 @@ const ListaIncompletas = ({ incompletas }) => (
                 <Typography variant="caption" sx={CELL_MUTED_SX}>{fechaUtcLocal(e.fecha)}</Typography>
               </TableCell>
               <TableCell>
-                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                  {e.encuestas.map(n => <Chip key={n} size="small" label={n} sx={CHIP_NEUTRO_SX} />)}
-                </Stack>
+                <Suelto className="whitespace-normal">{e.encuestas.join(', ')}</Suelto>
               </TableCell>
               <TableCell>
                 <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                  {e.faltan.map(n => <Chip key={n} size="small" label={n} variant="outlined" color="warning" />)}
+                  {e.faltan.map(n => <Estado key={n} forma="alerta">{n}</Estado>)}
                 </Stack>
               </TableCell>
               <TableCell align="right" sx={{ ...CELL_MUTED_SX, fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' }}>

@@ -1,6 +1,7 @@
 import { TableCell, TableRow, Stack, Tooltip, Chip } from '@/components/ui/piezas';
 import { CheckCircle as CheckCircleIcon, Cancel as CancelIcon } from './ui/iconos';
 import { valorMostrado } from '../utils/margenColumnas';
+import { Estado } from '@/components/ui/estado';
 
 const money = (v) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, currencyDisplay: 'symbol' })
@@ -78,13 +79,7 @@ export const MargenRow = ({ trip, enMillas = false }) => {
             </TableCell>
 
             <TableCell align="center">
-                <Chip
-                    label={isCompleted ? "Completado" : "Pendiente"}
-                    color={isCompleted ? "success" : "warning"}
-                    size="small"
-                    variant={isCompleted ? "filled" : "outlined"}
-                    sx={{ fontWeight: 600, minWidth: 90 }}
-                />
+                <Estado forma={isCompleted ? 'listo' : 'espera'} tono={isCompleted ? undefined : 'ambar'}>{isCompleted ? 'Completado' : 'Pendiente'}</Estado>
             </TableCell>
 
             <TableCell

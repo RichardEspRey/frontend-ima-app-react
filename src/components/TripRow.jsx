@@ -20,7 +20,6 @@ import localizedFormat from 'dayjs/plugin/localizedFormat';
 import Swal from '@/components/ui/dialogo';
 
 import { TripExpandedDetails } from './TripRow/TripExpandedDetails';
-import { StatusIndicator } from './TripStatusIndicator';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Collapse } from '@/components/ui/piezas';
@@ -30,6 +29,7 @@ import { Tooltip } from './ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Palomita } from '@/components/ui/palomita';
 import { useCopiar } from '@/hooks/useCopiar';
+import { Estado, EstadoViaje, Suelto } from '@/components/ui/estado';
 
 dayjs.extend(updateLocale);
 dayjs.extend(isSameOrAfter);
@@ -179,7 +179,7 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           <div className="flex items-center gap-2 font-semibold whitespace-nowrap text-fg">
             {trip.trip_number}
             {trip.etapas?.[0]?.stageType === 'emptyMileage' && (
-              <Tooltip texto="Inicia vacío"><Badge className="h-5 px-1.5 text-2xs">In. V.</Badge></Tooltip>
+              <Tooltip texto="Inicia vacío"><Suelto tenue className="cursor-help text-xs font-normal">In. V.</Suelto></Tooltip>
             )}
           </div>
         </Td>
@@ -213,19 +213,15 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           <Td>
             {documentosFaltantes > 0 ? (
               <Tooltip texto={documentosFaltantesLista.join(', ')}>
-                <span className="inline-flex cursor-help items-center gap-1.5 font-semibold text-(--estatus-cancelled-texto)">
-                  <WarningIcon weight="fill" className="size-4" />{documentosFaltantes}
-                </span>
+                <Estado forma="error" className="cursor-help tabular-nums">{documentosFaltantes}</Estado>
               </Tooltip>
             ) : (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-(--estatus-completed-texto)">
-                <CheckCircleIcon className="size-4" />0
-              </span>
+              <Estado forma="bien" className="tabular-nums">0</Estado>
             )}
           </Td>
         )}
 
-        <Td><StatusIndicator status={trip.status} /></Td>
+        <Td><EstadoViaje estatus={trip.status || 'In Transit'} /></Td>
 
         {!showDocsColumn && <Td className="whitespace-nowrap" title={returnDateTitle}>{returnDateForDisplay}</Td>}
 

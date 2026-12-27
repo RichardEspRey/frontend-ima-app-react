@@ -1,36 +1,39 @@
-import { Chip, Tooltip } from '@/components/ui/piezas';
+import { Tooltip } from '@/components/ui/piezas';
 import { StarRounded as StarRoundedIcon } from '../ui/iconos';
 import { formatoCalificacion, nivelCalificacion, BASE_CALIFICACION } from '../../utils/encuestas';
+import { cn } from '@/lib/utils';
 
 const COLORES = {
-  excelente: { bg: 'var(--green-50)', fg: 'var(--green-700)', borde: 'var(--green-200)' },
-  bien: { bg: 'var(--lime-50)', fg: 'var(--lime-700)', borde: 'var(--lime-200)' },
-  regular: { bg: 'var(--yellow-50)', fg: 'var(--yellow-700)', borde: 'var(--amber-200)' },
-  mal: { bg: 'var(--red-50)', fg: 'var(--red-700)', borde: 'var(--red-200)' },
-  sin: { bg: 'var(--surface-2)', fg: 'var(--fg-subtle)', borde: 'var(--line)' },
+  excelente: 'var(--estatus-completed)',
+  bien: 'var(--estatus-completed)',
+  regular: 'var(--estatus-in-transit)',
+  mal: 'var(--estatus-cancelled)',
+  sin: 'var(--fg-faint)',
 };
 
 const CalificacionChip = ({ calificacion, evaluaciones, base = BASE_CALIFICACION, onClick }) => {
-  const c = COLORES[nivelCalificacion(calificacion, base)];
   const hay = calificacion !== null && calificacion !== undefined;
   const clicable = Boolean(onClick) && hay;
+  const Pieza = clicable ? 'button' : 'span';
 
-  const chip = (
-    <Chip
-      size="small"
-      icon={<StarRoundedIcon sx={{ color: `${c.fg} !important`, fontSize: 18 }} />}
-      label={hay ? `${formatoCalificacion(calificacion)}${evaluaciones ? ` (${evaluaciones})` : ''}` : 'Sin calificar'}
+  const nota = (
+    <Pieza
+      type={clicable ? 'button' : undefined}
       onClick={clicable ? onClick : undefined}
-      sx={{
-        bgcolor: c.bg, color: c.fg, border: `1px solid ${c.borde}`, fontWeight: 600, fontVariantNumeric: 'lining-nums',
-        cursor: clicable ? 'pointer' : 'default',
-        '&:hover': clicable ? { filter: 'brightness(0.96)' } : undefined,
-      }}
-    />
+      className={cn(
+        'inline-flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums',
+        hay ? 'text-fg' : 'text-fg-muted',
+        clicable && 'cursor-pointer underline-offset-4 hover:underline'
+      )}
+    >
+      <StarRoundedIcon sx={{ color: COLORES[nivelCalificacion(calificacion, base)], fontSize: 18 }} />
+      {hay ? formatoCalificacion(calificacion) : 'Sin calificar'}
+      {hay && Boolean(evaluaciones) && <span className="font-normal text-fg-muted">({evaluaciones})</span>}
+    </Pieza>
   );
 
-  if (!clicable) return chip;
-  return <Tooltip arrow title={`Calificación sobre ${base}${evaluaciones ? ` · últimas ${evaluaciones} evaluaciones` : ''}. Clic para ver el detalle.`}>{chip}</Tooltip>;
+  if (!clicable) return nota;
+  return <Tooltip arrow title={`Calificación sobre ${base}${evaluaciones ? ` · últimas ${evaluaciones} evaluaciones` : ''}. Clic para ver el detalle.`}>{nota}</Tooltip>;
 };
 
 export default CalificacionChip;

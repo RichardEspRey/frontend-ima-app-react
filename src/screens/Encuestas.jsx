@@ -25,12 +25,9 @@ import { mensajeDeError } from '../utils/errores';
 import { contar } from '@/utils/plural';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { FilasCargando, LineasCargando } from '@/components/ui/cargando';
+import { Estado, EstadoViaje } from '@/components/ui/estado';
 
 const PESTANAS = { PENDIENTES: 0, RESPONDIDAS: 1, CONDUCTORES: 2 };
-
-const ChipEstatus = ({ estatus }) => (
-  <Chip size="small" label={estatus || '—'} sx={estatus === 'Completed' ? CHIP_NEUTRO_SX : estatus === 'Almost Over' ? CHIP_INFO_SX : CHIP_WARN_SX} />
-);
 
 const Vacio = ({ colSpan, texto }) => (
   <TableRow>
@@ -103,7 +100,7 @@ const Pendientes = ({ catalogo, onRespondida }) => {
                 <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{f.contexto}</TableCell>
                 <TableCell sx={CELL_SX}>{f.sujeto}</TableCell>
                 <TableCell sx={CELL_SX}>{f.encuesta}</TableCell>
-                <TableCell><ChipEstatus estatus={f.estatus} /></TableCell>
+                <TableCell><EstadoViaje estatus={f.estatus} vacio="—" /></TableCell>
                 <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap' }}>{String(f.creado || '').slice(0, 10)}</TableCell>
                 <TableCell align="right">
                   {f.puede_responder ? (
@@ -172,7 +169,7 @@ const FilaRespondida = ({ fila }) => {
             <CalificacionChip calificacion={fila.calificacion} />
             {fila.completa === false && (
               <Tooltip arrow title={`Falta: ${fila.faltan.join(', ')}. El viaje no se incluye en la calificación hasta contar con ambas encuestas.`}>
-                <Chip size="small" label="Incompleto" sx={CHIP_WARN_SX} />
+                <Estado forma="alerta">Incompleto</Estado>
               </Tooltip>
             )}
           </Stack>

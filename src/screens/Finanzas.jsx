@@ -24,6 +24,7 @@ import { mensajeDeError } from '../utils/errores';
 import { contar } from '@/utils/plural';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { useAvisoSinGuardar } from '../hooks/useAvisoSinGuardar';
+import { Estado } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -372,10 +373,7 @@ const Finanzas = () => {
                     <MenuItem value="All">Todos los estatus</MenuItem>
                     {STATUS_OPTIONS.filter((opt) => opt.value !== null).map((opt) => (
                         <MenuItem key={opt.value} value={opt.value}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: opt.color }} />
-                                {opt.label}
-                            </Box>
+                            <Estado forma={opt.forma} tono={opt.tono}>{opt.label}</Estado>
                         </MenuItem>
                     ))}
                 </TextField>

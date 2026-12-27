@@ -29,6 +29,7 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { contar } from '@/utils/plural';
+import { Suelto } from '@/components/ui/estado';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camión' },
@@ -361,11 +362,7 @@ const PanelInspecciones = () => {
                                         </Typography>
                                     </TableCell>
                                     <TableCell align="center">
-                                        <Chip
-                                            size="small"
-                                            label={fila.por_atender}
-                                            sx={{ height: 22, fontWeight: 600, bgcolor: 'var(--blue-50)', color: 'var(--blue-700)', border: '1px solid var(--blue-200)' }}
-                                        />
+                                        <Suelto className="font-semibold">{fila.por_atender}</Suelto>
                                     </TableCell>
                                 </TableRow>
 

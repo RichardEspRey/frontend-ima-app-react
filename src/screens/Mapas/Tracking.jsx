@@ -22,6 +22,7 @@ import truckIcon from "../../assets/images/icons/truck.png";
 import FuelGauge from "../../components/FuelGauge";
 import TankConfigModal from "../../components/TankConfigModal";
 import { sondear } from "../../utils/sondeo";
+import { Estado, EstadoViaje, Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -422,15 +423,6 @@ export default function Tracking() {
     setPing2SearchResults([]);
   };
 
-  const getStatusColor = (status) => {
-    const s = (status || '').toLowerCase();
-    if (s === 'completed') return '#64748b';
-    if (s === 'almost over') return '#3b82f6';
-    if (s === 'in transit') return '#10b981';
-    if (s === 'up coming') return '#f59e0b';
-    return '#0f172a';
-  };
-
   const btnBase = {
     border: "none", borderRadius: "6px", cursor: "pointer",
     padding: "6px 10px", fontSize: "12px", fontWeight: 650,
@@ -713,7 +705,7 @@ export default function Tracking() {
                     {selected.trip_number ? `Viaje: #${selected.trip_number}` : 'Unidad libre'}
                   </Typography>
                   {selected.trip_number && (
-                    <Chip label={selected.status} size="small" sx={{ height: 20, fontSize: '0.72rem', fontWeight: 650, color: 'white', bgcolor: getStatusColor(selected.status) }} />
+                    <EstadoViaje estatus={selected.status} className="text-xs" />
                   )}
                 </Stack>
 
@@ -724,7 +716,7 @@ export default function Tracking() {
                           Etapa {selected.current_stage_number}
                        </Typography>
                        {selected.current_stop && (
-                          <Chip label="En ruta a parada" size="small" sx={{ height: 18, fontSize: '0.72rem', bgcolor: '#f59e0b', color: 'white', fontWeight: 650 }} />
+                          <Estado forma="mitad" className="text-xs">En ruta a parada</Estado>
                        )}
                     </Stack>
                     {/* El backend solo manda la parada inmediata pendiente (current_stop).
@@ -772,15 +764,7 @@ export default function Tracking() {
                                         >
                                             {stop.location}
                                         </Typography>
-                                        <Chip
-                                            label={isCompleted ? 'Completada' : isCurrent ? 'En curso' : 'Pendiente'}
-                                            size="small"
-                                            sx={{
-                                                height: 16, fontSize: '0.58rem', fontWeight: 600, px: 0.3,
-                                                bgcolor: isCompleted ? 'var(--green-100)' : isCurrent ? 'var(--amber-100)' : 'var(--surface-3)',
-                                                color: isCompleted ? 'var(--green-600)' : isCurrent ? 'var(--amber-700)' : 'var(--fg-subtle)',
-                                            }}
-                                        />
+                                        <Suelto tenue className="text-xs">{isCompleted ? 'Completada' : isCurrent ? 'En curso' : 'Pendiente'}</Suelto>
                                     </Stack>
                                 );
                             })}

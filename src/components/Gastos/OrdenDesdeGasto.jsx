@@ -13,6 +13,7 @@ import {
     pendientesDeUnidad, reparacionDesdePendiente, reparacionNueva, totalDeOrden,
 } from '../../utils/ordenDesdeGasto';
 import { CARD_SX, SECTION_LABEL_SX, money, moneyMXN } from '../../screens/Gastos/estilosGastos';
+import { Suelto } from '@/components/ui/estado';
 
 const RECUADRO_SX = { p: 2, bgcolor: 'var(--surface-2)', borderRadius: 2, border: '1px solid var(--line)' };
 
@@ -22,7 +23,7 @@ const ReparacionDeOrden = ({ reparacion, indice, puedeSeguir, disabled, onCambia
             <Stack direction="row" spacing={1} alignItems="center">
                 <Typography variant="overline" sx={SECTION_LABEL_SX}>Reparación {indice + 1}</Typography>
                 {reparacion.pendienteId && (
-                    <Chip size="small" label="De pendientes" sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'var(--orange-50)', color: 'var(--orange-700)' }} />
+                    <Suelto tenue>De pendientes</Suelto>
                 )}
             </Stack>
             <IconButton aria-label="Quitar reparación" size="small" color="error" onClick={onQuitar} disabled={disabled}>

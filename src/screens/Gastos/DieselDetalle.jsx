@@ -15,7 +15,7 @@ import {
   InsertDriveFile as InsertDriveFileIcon, EditOutlined as EditOutlinedIcon,
 } from '../../components/ui/iconos';
 import { ResumenRegistro } from '../../components/EditorRegistro';
-import {
+import { CHIP_ARCHIVO_SX,
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX, HEADER_CELL_SX,
     TABLE_CONTAINER_SX, CHIP_WARN_SX, CHIP_INFO_SX, CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, GHOST_BTN_SX, DARK_BTN_SX,
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, INPUT_SX,
@@ -37,6 +37,7 @@ import { AvisoFaltan } from '@/components/ui/campoValidado';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -277,9 +278,9 @@ const DieselDetalle = () => {
                         <TableCell sx={CELL_MUTED_SX}>{paginas.desde + idx + 1}</TableCell>
                         <TableCell>
                             {row.is_manual ? (
-                                <Chip size="small" icon={<AdminPanelSettingsIcon sx={{ fontSize: 14 }} />} label={`Manual: ${row.created_by || 'Admin'}`} sx={{ ...CHIP_WARN_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
+                                <Suelto><AdminPanelSettingsIcon />Manual: {row.created_by || 'Admin'}</Suelto>
                             ) : (
-                                <Chip size="small" icon={<PersonIcon sx={{ fontSize: 14 }} />} label="App móvil" sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
+                                <Suelto tenue><PersonIcon />App móvil</Suelto>
                             )}
                         </TableCell>
                         <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
@@ -398,7 +399,7 @@ const DieselDetalle = () => {
                                                   label={file.name}
                                                   onDelete={() => removeManualFile(index)}
                                                   size="small"
-                                                  sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }}
+                                                  sx={CHIP_ARCHIVO_SX}
                                               />
                                           ))}
                                       </Stack>

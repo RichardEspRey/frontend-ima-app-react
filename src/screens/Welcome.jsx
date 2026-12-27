@@ -19,6 +19,7 @@ import { MESES_EN_INICIO } from '../utils/kpis';
 import { cn } from '@/lib/utils';
 import { mensajeDeError } from '../utils/errores';
 import { Cifra } from '@/components/ui/palomita';
+import { Suelto } from '@/components/ui/estado';
 
 const AVISOS_POR_TARJETA = 4;
 const FOCO = 'focus-visible:ring-[3px] focus-visible:ring-anillo';
@@ -131,9 +132,7 @@ const FamiliaAvisos = ({ familia, abrir }) => {
     <section className="rounded-lg border border-line bg-surface">
       <header className="flex h-12 items-center justify-between gap-3 px-4">
         <h3 className="truncate text-base font-semibold text-fg">{familia.nombre}</h3>
-        <Badge tono={familia.sinLeer > 0 ? 'marca' : 'neutro'}>
-          {familia.sinLeer > 0 ? `${familia.sinLeer} sin leer` : 'Todo leído'}
-        </Badge>
+        {familia.sinLeer > 0 ? <Badge tono="marca">{familia.sinLeer} sin leer</Badge> : <Suelto tenue className="text-sm">Todo leído</Suelto>}
       </header>
       <ul className="list-none">
         {familia.grupos.map((g) => (

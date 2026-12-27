@@ -15,6 +15,7 @@ import { iniciales } from '../../utils/perfil';
 import { INPUT_SX } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { palomear } from '@/components/ui/animar';
+import { Suelto } from '@/components/ui/estado';
 
 const ETIQUETA_SX = {
   color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem',
@@ -237,12 +238,8 @@ const PanelKpi = ({ kpi, personas, asignados, guardando, puedeEditar, onCambiar,
     <Paper elevation={0} sx={{ border: '1px solid var(--line)', borderRadius: '8px', p: { xs: 2, md: 3 } }}>
       <Stack spacing={0.5} sx={{ mb: 2.5 }}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Chip size="small" label={kpi.modulo || 'General'} sx={{ fontWeight: 600, bgcolor: 'var(--surface-3)', color: 'var(--fg-muted)', height: 22 }} />
-          <Chip
-            size="small"
-            label={kpi.sentido === SENTIDO.TOPE ? 'Menos es mejor' : 'Más es mejor'}
-            sx={{ fontWeight: 600, bgcolor: 'var(--surface-2)', color: 'var(--fg-subtle)', height: 22, border: '1px solid var(--line)' }}
-          />
+          <Suelto tenue>{kpi.modulo || 'General'}</Suelto>
+          <Suelto tenue>{kpi.sentido === SENTIDO.TOPE ? 'Menos es mejor' : 'Más es mejor'}</Suelto>
         </Stack>
         <Typography variant="h5" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">{kpi.nombre}</Typography>
         {kpi.descripcion && <Typography variant="body2" color="var(--fg-subtle)">{kpi.descripcion}</Typography>}

@@ -11,6 +11,7 @@ import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
 import { TarjetasCargando } from '@/components/ui/cargando';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -98,7 +99,7 @@ export default function EstatusUnidades() {
                         <Typography variant="h4" fontWeight={600}>
                             Tablero de combustible
                         </Typography>
-                        <Chip label="Tiempo real" color="success" size="small" variant="outlined" />
+                        <Suelto tenue>Tiempo real</Suelto>
                     </Stack>
                 </Box>
 

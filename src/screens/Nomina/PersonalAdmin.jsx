@@ -23,6 +23,7 @@ import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
 import { FilasCargando } from '@/components/ui/cargando';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -147,9 +148,9 @@ export default function PersonalAdmin() {
                                     <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 600, color: 'var(--fg)' }}>
                                         {monto(p.sueldo, mx)}
                                     </TableCell>
-                                    <TableCell><Chip size="small" label={p.frecuencia_pago} sx={CHIP_NEUTRO_SX} /></TableCell>
+                                    <TableCell><Suelto>{p.frecuencia_pago}</Suelto></TableCell>
                                     <TableCell align="center">
-                                        <Chip size="small" label={mx ? 'Pesos (MXN)' : 'Dólares (USD)'} sx={mx ? CHIP_OK_SX : CHIP_INFO_SX} />
+                                        <Suelto>{mx ? 'Pesos (MXN)' : 'Dólares (USD)'}</Suelto>
                                     </TableCell>
                                     <TableCell align="center">
                                         <Stack direction="row" spacing={1} justifyContent="center">

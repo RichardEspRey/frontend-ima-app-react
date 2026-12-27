@@ -9,6 +9,7 @@ import InvoicePreview from './InvoicePreview';
 import { invalidarCatalogo } from '../utils/catalogos';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -181,7 +182,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                 <Typography variant="h6" fontWeight="bold">
                     {viewMode === 'form' ? `Datos del invoice - etapa ${stageData?.stage_number}` : 'Vista previa del documento'}
                 </Typography>
-                {tripData?.trip_number && <Chip size="small" label={`Viaje #${tripData.trip_number}`} />}
+                {tripData?.trip_number && <Suelto tenue className="text-sm">Viaje #{tripData.trip_number}</Suelto>}
             </DialogTitle>
             
             <DialogContent dividers sx={{ bgcolor: 'var(--surface-2)', p: viewMode === 'form' ? 3 : 0 }}>

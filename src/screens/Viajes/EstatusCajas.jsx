@@ -21,6 +21,7 @@ import { HEADER_ROW_SX, HEADER_CELL_SX } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { Estado } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -94,20 +95,12 @@ const SelectorEstatus = ({ valor, opciones, vacio, ancho, deshabilitado, onCambi
 const celdaVacia = <Typography variant="body2" color="var(--fg-subtle)">—</Typography>;
 
 const ChipFianza = ({ fianza }) => {
-    if (!fianza?.fecha_vencimiento) return <Chip size="small" label="Sin fianza" sx={{ bgcolor: 'var(--surface-3)', color: 'var(--fg-subtle)', fontWeight: 600 }} />;
+    if (!fianza?.fecha_vencimiento) return <Estado>Sin fianza</Estado>;
 
     const vencida = fianza.estado === 'Vencida';
     return (
         <Tooltip title={`Vence el ${fianza.fecha_vencimiento}`}>
-            <Chip
-                size="small"
-                label={vencida ? 'Vencida' : 'Activa'}
-                sx={{
-                    fontWeight: 600,
-                    bgcolor: vencida ? 'var(--red-50)' : 'var(--green-50)',
-                    color: vencida ? 'var(--red-700)' : 'var(--green-700)',
-                }}
-            />
+            <Estado forma={vencida ? 'error' : 'bien'}>{vencida ? 'Vencida' : 'Activa'}</Estado>
         </Tooltip>
     );
 };

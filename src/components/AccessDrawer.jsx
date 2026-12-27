@@ -26,6 +26,7 @@ import {
     Search as SearchIcon
 } from './ui/iconos';
 import { LineasCargando } from '@/components/ui/cargando';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 // A partir de cuántos permisos "hoja" seguidos se usa la cuadrícula compacta en vez de filas.
 const COMPACT_GRID_THRESHOLD = 5;
@@ -380,14 +381,10 @@ const AccessDrawer = ({
                             <Typography variant="caption" sx={{ opacity: 0.8 }}>
                                 {user.user}
                             </Typography>
-                            <Stack direction="row" spacing={0.75} mt={0.5}>
-                                <Chip
-                                    label={nombreDeRol(user.type)}
-                                    size="small"
-                                    sx={{ bgcolor: 'var(--surface-3)', color: 'var(--fg-2)', border: 'none' }}
-                                />
+                            <Stack direction="row" spacing={1.5} mt={0.5}>
+                                <Suelto tenue className="text-sm">{nombreDeRol(user.type)}</Suelto>
                                 {!estaActivo(user) && (
-                                    <Chip label="Dado de baja" size="small" sx={{ bgcolor: 'var(--red-200)', color: 'var(--red-800)', fontWeight: 600, border: 'none' }} />
+                                    <Estado forma="cancelado" className="text-sm">Dado de baja</Estado>
                                 )}
                             </Stack>
                         </Box>

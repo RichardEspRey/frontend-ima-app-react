@@ -28,6 +28,7 @@ import { mensajeDeError } from '../../utils/errores';
 import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { contar } from '@/utils/plural';
 import { palomear } from '@/components/ui/animar';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camiones', columna: 'Camión' },
@@ -317,13 +318,13 @@ const PanelPendientes = () => {
                                                         {indice + 1}. {reparacion.descripcion}
                                                     </Typography>
                                                     {esDescartada(reparacion) && (
-                                                        <Chip size="small" label={ETIQUETA_ESTATUS[ESTATUS_PUNTO.DESCARTADO]} sx={{ ml: 1, height: 18, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--red-50)', color: 'var(--red-700)' }} />
+                                                        <Estado forma="cancelado" tono="gris" className="ml-2 text-xs">{ETIQUETA_ESTATUS[ESTATUS_PUNTO.DESCARTADO]}</Estado>
                                                     )}
                                                     {reparacion.categoria && (
-                                                        <Chip size="small" label={reparacion.categoria} sx={{ ml: 1, height: 18, fontSize: '0.72rem', bgcolor: 'var(--surface-3)', color: 'var(--fg-muted)' }} />
+                                                        <Suelto tenue className="ml-2 text-xs">{reparacion.categoria}</Suelto>
                                                     )}
                                                     {reparacion.origen === 'manual' && (
-                                                        <Chip size="small" label="Manual" sx={{ ml: 0.5, height: 18, fontSize: '0.72rem', bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' }} />
+                                                        <Suelto tenue className="ml-2 text-xs">Manual</Suelto>
                                                     )}
                                                     {(reparacion.nomenclatura || reparacion.trip_number) && (
                                                         <Typography variant="caption" color="var(--fg-subtle)" sx={{ ml: 1 }}>

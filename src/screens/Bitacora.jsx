@@ -19,19 +19,18 @@ import {
 } from '../styles/estilosTabla';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { Estado } from '@/components/ui/estado';
 
-const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: 'var(--surface-2)', color: 'var(--fg-muted)', border: '1px solid var(--line)' };
-
-const CHIPS = {
-  [RESULTADO.CORRECTO]: { label: 'Correcto', sx: CHIP_OK_SX },
-  [RESULTADO.ERROR]: { label: 'Error', sx: CHIP_DANGER_SX },
-  [RESULTADO.SIN_PROBLEMA]: { label: 'Sin problema', sx: CHIP_NEUTRO_SX },
-  [RESULTADO.SIN_DATO]: { label: 'Sin confirmar', sx: CHIP_NEUTRO_SX },
+const RESULTADOS = {
+  [RESULTADO.CORRECTO]: { forma: 'bien', texto: 'Correcto' },
+  [RESULTADO.ERROR]: { forma: 'error', texto: 'Error' },
+  [RESULTADO.SIN_PROBLEMA]: { forma: 'bien', texto: 'Sin problema' },
+  [RESULTADO.SIN_DATO]: { forma: 'espera', texto: 'Sin confirmar' },
 };
 
 const nombreDeUsuario = (fila) => fila.usuario_nombre || fila.usuario_cuenta || (fila.usuario_id ? `Usuario ${fila.usuario_id}` : '');
 
-const Resultado = ({ valor }) => <Chip size="small" label={CHIPS[valor].label} sx={CHIPS[valor].sx} />;
+const Resultado = ({ valor }) => <Estado forma={RESULTADOS[valor].forma}>{RESULTADOS[valor].texto}</Estado>;
 
 const Dato = ({ etiqueta, children }) => (
   <Box sx={{ mb: 1.5 }}>

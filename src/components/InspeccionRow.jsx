@@ -5,6 +5,7 @@ import {
 } from '@/components/ui/piezas';
 import { KeyboardArrowDown, KeyboardArrowUp } from './ui/iconos';
 import { LineasCargando } from '@/components/ui/cargando';
+import { Estado } from '@/components/ui/estado';
 
 function Categoria({ titulo, items = [] }) {
   return (
@@ -32,10 +33,6 @@ function Categoria({ titulo, items = [] }) {
 export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, handleFinalizar }) => {
     const viajeId = row.viaje_id;
     const completed = Number(row.status) === 1;
-
-    // Colores para el chip de estado
-    const statusColor = completed ? 'success' : 'warning';
-    const statusLabel = completed ? 'Completado' : 'Pendiente';
 
     return (
         <React.Fragment>
@@ -69,7 +66,7 @@ export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, h
                 
                 {/* Status Chip */}
                 <TableCell sx={{ whiteSpace: 'nowrap', textAlign: 'center' }}>
-                    <Chip label={statusLabel} color={statusColor} size="small" sx={{ fontWeight: 600 }} />
+                    <Estado forma={completed ? 'listo' : 'espera'} tono={completed ? undefined : 'ambar'}>{completed ? 'Completado' : 'Pendiente'}</Estado>
                 </TableCell>
                 
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>

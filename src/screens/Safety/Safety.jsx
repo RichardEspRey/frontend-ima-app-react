@@ -20,6 +20,7 @@ import {
 import RoadRepairsAdmin from "../RoadRepairsAdmin.jsx";
 import InspectionsAdmin from "../InspectionsAdmin.jsx";
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -233,19 +234,19 @@ export default function Safety() {
                     <TableCell sx={HEADER_CELL_SX}>
                       Libro electrónico
                       {tabValue === 0 && missingCounts.libro > 0 && (
-                        <Chip size="small" label={`${missingCounts.libro} faltan`} sx={{ ...CHIP_DANGER_SX, ml: 1 }} />
+                        <Suelto className="ml-2 text-(--estatus-cancelled-texto)">{missingCounts.libro} faltan</Suelto>
                       )}
                     </TableCell>
                     <TableCell sx={HEADER_CELL_SX}>
                       Reporte Diesel
                       {tabValue === 0 && missingCounts.diesel > 0 && (
-                        <Chip size="small" label={`${missingCounts.diesel} faltan`} sx={{ ...CHIP_DANGER_SX, ml: 1 }} />
+                        <Suelto className="ml-2 text-(--estatus-cancelled-texto)">{missingCounts.diesel} faltan</Suelto>
                       )}
                     </TableCell>
                     <TableCell sx={HEADER_CELL_SX}>
                       Reporte PC Miller
                       {tabValue === 0 && missingCounts.pcmiller > 0 && (
-                        <Chip size="small" label={`${missingCounts.pcmiller} faltan`} sx={{ ...CHIP_DANGER_SX, ml: 1 }} />
+                        <Suelto className="ml-2 text-(--estatus-cancelled-texto)">{missingCounts.pcmiller} faltan</Suelto>
                       )}
                     </TableCell>
                   </TableRow>

@@ -5,6 +5,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { format, parseISO } from 'date-fns';
 import { mensajeDeError } from '../../utils/errores';
+import { Suelto } from '@/components/ui/estado';
 
 const dotIcon = (color, size) => L.divIcon({
     className: '',
@@ -160,8 +161,7 @@ const TripRouteSummary = ({ tripId, apiHost }) => {
                                     <TableRow key={i}>
                                         <TableCell>{i + 1}</TableCell>
                                         <TableCell>
-                                            <Chip size="small" label={p.tipo === 'estacionamiento' ? 'Estacionamiento' : 'Parada'}
-                                                sx={{ bgcolor: p.tipo === 'estacionamiento' ? '#1e40af' : '#e53935', color: 'white' }} />
+                                            <Suelto><span className="size-2 rounded-full" style={{ backgroundColor: p.tipo === 'estacionamiento' ? '#1e40af' : '#e53935' }} />{p.tipo === 'estacionamiento' ? 'Estacionamiento' : 'Parada'}</Suelto>
                                         </TableCell>
                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{fmtFecha(p.llegada)}</TableCell>
                                         <TableCell sx={{ whiteSpace: 'nowrap' }}>{fmtFecha(p.salida)}</TableCell>

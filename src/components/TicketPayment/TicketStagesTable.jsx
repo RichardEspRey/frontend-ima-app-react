@@ -1,4 +1,5 @@
 import { Typography, Table, TableHead, TableBody, TableRow, TableCell, Chip, TextField } from "@/components/ui/piezas";
+import { Suelto } from '@/components/ui/estado';
 
 const TicketStagesTable = ({ stages, ajustes, handleAjuste, getDestino }) => {
   return (
@@ -29,13 +30,7 @@ const TicketStagesTable = ({ stages, ajustes, handleAjuste, getDestino }) => {
                   </Typography>
                 </TableCell>
                 <TableCell>
-                  <Chip 
-                      label={isEmtpy ? "Vacía" : "Normal"} 
-                      size="small" 
-                      color={isEmtpy ? "default" : "primary"} 
-                      variant="outlined"
-                      sx={{ height: 20, fontSize: '0.7rem' }}
-                  />
+                  <Suelto tenue={isEmtpy}>{isEmtpy ? 'Vacía' : 'Normal'}</Suelto>
                 </TableCell>
                 <TableCell align="right" >{Number(s.millas_pcmiller).toFixed(2)}</TableCell>
                 

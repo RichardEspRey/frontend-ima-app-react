@@ -23,6 +23,7 @@ import { puedeVerRuta } from '../utils/accesoRutas';
 import { esAdmin } from '../utils/bajaUsuarios';
 import { useAuthStore } from '../store/useAuthStore';
 import { ListaViva } from '@/components/ui/listaViva';
+import { EstadoOrden, Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -32,14 +33,6 @@ const RUTA_GASTOS = '/admin-gastos-generales';
 const money = (v) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(v || 0));
 
 const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
-
-const CHIP_ESTATUS = { abierta: CHIP_WARN_SX, pendiente: CHIP_INFO_SX, completado: CHIP_OK_SX };
-
-const CHIP_MANUAL_SX = { ...CHIP_SX, bgcolor: 'var(--orange-50)', color: 'var(--orange-700)', border: '1px solid var(--orange-200)' };
-
-const CHIP_GASTO_SX = { ...CHIP_SX, height: 20, fontSize: '0.72rem', bgcolor: 'var(--green-50)', color: 'var(--green-700)', border: '1px solid var(--green-200)' };
-
-const chipEstatus = (estatus) => CHIP_ESTATUS[String(estatus || '').toLowerCase()] || CHIP_NEUTRO_SX;
 
 const subtotal = (d) => d.subtotal ?? d.cantidad * d.costo;
 
@@ -54,7 +47,7 @@ const Conceptos = ({ detalles, onQuitar }) => (
                         <Typography variant="body2" fontWeight={600} color="var(--fg-2)" noWrap title={d.descripcion}>
                             {d.descripcion || '—'}
                         </Typography>
-                        {d.id_gasto && <Chip size="small" label={`Gasto #${d.id_gasto}`} sx={CHIP_GASTO_SX} />}
+                        {d.id_gasto && <Suelto tenue className="text-xs">Gasto #{d.id_gasto}</Suelto>}
                     </Stack>
                     <Typography variant="caption" color="var(--fg-subtle)" sx={NUMERO_SX}>
                         {d.tipo_detalle}{d.categoria ? ` · ${d.categoria}` : ''} · {d.cantidad} × {money(d.costo)}
@@ -305,7 +298,7 @@ export default function ServiceOrderScreenEdit() {
                         <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)">
                             Orden de servicio #{orderId}
                         </Typography>
-                        {estatusOrden && <Chip size="small" label={estatusOrden} sx={chipEstatus(estatusOrden)} />}
+                        {estatusOrden && <EstadoOrden estatus={estatusOrden} />}
                     </Stack>
                     <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                         Agrega un servicio por cada reparación.
@@ -362,15 +355,11 @@ export default function ServiceOrderScreenEdit() {
                                         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                                             <Typography variant="overline" sx={SECTION_LABEL_SX}>Servicio {idx + 1}</Typography>
                                             {s.punto && (s.punto.origen === 'manual' ? (
-                                                <Chip size="small" label="Pendiente registrado manualmente" sx={CHIP_MANUAL_SX} />
+                                                <Suelto tenue>Pendiente registrado manualmente</Suelto>
                                             ) : (
-                                                <Chip
-                                                    size="small"
-                                                    label={`Inspección · ${s.punto.categoria}${s.punto.viaje ? ` · viaje ${s.punto.viaje}` : ''}`}
-                                                    sx={CHIP_INFO_SX}
-                                                />
+                                                <Suelto tenue>{`Inspección · ${s.punto.categoria}${s.punto.viaje ? ` · viaje ${s.punto.viaje}` : ''}`}</Suelto>
                                             ))}
-                                            {s.estatus && <Chip size="small" label={s.estatus} sx={chipEstatus(s.estatus)} />}
+                                            {s.estatus && <EstadoOrden estatus={s.estatus} />}
                                         </Stack>
                                         <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => quitarServicio(s.id_local)}>
                                             <DeleteOutlineIcon fontSize="small" />

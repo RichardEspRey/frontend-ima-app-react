@@ -20,6 +20,7 @@ import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { problemaDeFechas } from '../../utils/fechas';
 import { ListaViva } from '@/components/ui/listaViva';
 import { palomear } from '@/components/ui/animar';
+import { Suelto } from '@/components/ui/estado';
 
 const servicioDesdePunto = (punto, inspeccion) => ({
     clave: `punto-${punto.clave}`,
@@ -292,7 +293,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                                     <Typography variant="body2" color="var(--fg-2)" noWrap sx={{ maxWidth: 180 }}>
                                         {indice + 1}. {servicio.tipo_reparacion || 'Sin descripción'}
                                     </Typography>
-                                    <Chip size="small" label={servicio.gastos.length ? `${servicio.gastos.length} gasto(s)` : 'MO'} sx={{ height: 18, fontSize: '0.72rem' }} />
+                                    <Suelto tenue className="text-xs">{servicio.gastos.length ? `${servicio.gastos.length} gasto(s)` : 'MO'}</Suelto>
                                 </Stack>
                             ))}
                         </Stack>

@@ -24,6 +24,7 @@ import {
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { Suelto } from '@/components/ui/estado';
 
 const ADMIN_TYPES = new Set(["admin"]);
 
@@ -537,7 +538,7 @@ const ProfileAccessManager = () => {
                                     <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                                         <Box display="flex" alignItems="center" gap={1}>
                                             <Typography variant="h6" fontWeight={650}>Integrantes</Typography>
-                                            <Chip label={`${teamMembers.length} asignados`} size="small" color="primary" />
+                                            <Suelto tenue>{teamMembers.length} asignados</Suelto>
                                         </Box>
                                         <Button variant="contained" color="success" size="small" onClick={handleSaveTeamMembers} sx={{ fontWeight: 650 }}>Guardar cambios</Button>
                                     </Box>

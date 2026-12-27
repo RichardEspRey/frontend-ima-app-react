@@ -13,6 +13,7 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { contar } from '@/utils/plural';
+import { Suelto } from '@/components/ui/estado';
 
 const SIN_FILTROS = { viaje: '', operador: '', camion: '', caja: '', desde: '', hasta: '' };
 
@@ -194,15 +195,7 @@ const PanelSinFallas = () => {
                                                     <Stack spacing={0.75}>
                                                         {fila.reporte.map((renglon, indice) => (
                                                             <Stack key={indice} direction="row" spacing={1.5} alignItems="center">
-                                                                <Chip
-                                                                    size="small"
-                                                                    label={renglon.categoria}
-                                                                    sx={{
-                                                                        minWidth: 96, height: 22, fontWeight: 600, bgcolor: 'var(--surface)',
-                                                                        color: COLOR_INSPECCION[renglon.unidad_tipo] || COLOR_INSPECCION[UNIDAD.CAMION],
-                                                                        border: `1px solid ${COLOR_INSPECCION[renglon.unidad_tipo] || COLOR_INSPECCION[UNIDAD.CAMION]}`,
-                                                                    }}
-                                                                />
+                                                                <Suelto className="min-w-24 font-semibold">{renglon.categoria}</Suelto>
                                                                 <Typography variant="body2" color="var(--fg-2)">
                                                                     {renglon.texto || <em style={{ color: 'var(--fg-subtle)' }}>(vacío)</em>}
                                                                 </Typography>

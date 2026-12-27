@@ -38,6 +38,7 @@ import {
 import { mensajeDeError } from '../../utils/errores';
 import { ListaViva } from '@/components/ui/listaViva';
 import { palomear } from '@/components/ui/animar';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -627,11 +628,7 @@ const ExpenseModal = ({ open, onClose, onSuccess, puedeSeguirPendiente = false }
 
                             <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
                                 <Typography variant="overline" sx={SECTION_LABEL_SX}>Conceptos</Typography>
-                                <Chip
-                                    size="small"
-                                    label={expenseDetails.length}
-                                    sx={{ height: 18, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--surface-4)', color: 'var(--fg-muted)' }}
-                                />
+                                <Suelto tenue>{expenseDetails.length}</Suelto>
                             </Stack>
 
                             {expenseDetails.length === 0 ? (

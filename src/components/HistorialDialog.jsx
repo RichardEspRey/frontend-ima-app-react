@@ -10,8 +10,8 @@ import {
 } from '../styles/estilosTabla';
 import { mensajeDeError } from '../utils/errores';
 import { LineasCargando } from '@/components/ui/cargando';
+import { Estado, Suelto } from '@/components/ui/estado';
 
-const CHIP_OPERACION = { I: CHIP_OK_SX, U: CHIP_INFO_SX, D: CHIP_DANGER_SX };
 const NOMBRE_OPERACION = { I: 'Alta', U: 'Cambio', D: 'Baja' };
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -22,13 +22,15 @@ const diaLargo = (dia) => {
 
 const Entrada = ({ e }) => {
   const [abierto, setAbierto] = useState(false);
-  const chipSx = e.titulo.startsWith('Eliminó') ? CHIP_DANGER_SX : CHIP_OPERACION[e.operacion];
+  const elimino = e.titulo.startsWith('Eliminó');
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr)', gap: 1.5, py: 1.5, borderTop: '1px solid var(--line)', '&:first-of-type': { borderTop: 'none' } }}>
       <Typography variant="caption" color="var(--fg-subtle)" fontWeight={600} sx={{ pt: 0.25, fontVariantNumeric: 'lining-nums' }}>{e.hora}</Typography>
       <Box sx={{ minWidth: 0 }}>
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-          <Chip size="small" label={e.titulo.startsWith('Eliminó') ? 'Eliminado' : NOMBRE_OPERACION[e.operacion]} sx={chipSx} />
+          {elimino || e.operacion === 'D'
+            ? <Estado forma="cancelado">{elimino ? 'Eliminado' : NOMBRE_OPERACION.D}</Estado>
+            : <Suelto tenue>{NOMBRE_OPERACION[e.operacion]}</Suelto>}
           <Typography variant="body2" fontWeight={600} color="var(--fg)">{e.titulo}</Typography>
           <Typography variant="caption" color="var(--fg-subtle)">· {e.autor}</Typography>
         </Stack>

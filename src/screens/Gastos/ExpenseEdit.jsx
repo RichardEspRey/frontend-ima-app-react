@@ -35,6 +35,7 @@ import { useRevision } from '../../hooks/useRevision';
 import { CampoNumero } from '@/components/ui/campoNumero';
 import { AvisoFaltan, CampoValidado } from '@/components/ui/campoValidado';
 import { ListaViva } from '@/components/ui/listaViva';
+import { Suelto } from '@/components/ui/estado';
 
 // La app móvil puede subir el "ticket" como PDF escaneado en vez de imagen
 // (ej. archivos "scan_*.pdf"), no solo JPG/PNG. Un <img> no puede mostrar un PDF.
@@ -275,16 +276,7 @@ const ExpenseEdit = () => {
             <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
               Gasto #{id_gasto}
             </Typography>
-            <Chip
-              size="small"
-              label={esMXN ? 'MXN' : 'USD'}
-              sx={{
-                height: 22, fontWeight: 600, fontSize: '0.7rem', 
-                bgcolor: esMXN ? 'var(--teal-50)' : 'var(--indigo-50)',
-                color: esMXN ? 'var(--teal-700)' : 'var(--indigo-700)',
-                border: `1px solid ${esMXN ? 'var(--teal-200)' : 'var(--indigo-100)'}`,
-              }}
-            />
+            <Suelto className="font-semibold">{esMXN ? 'MXN' : 'USD'}</Suelto>
           </Stack>
         </Box>
 

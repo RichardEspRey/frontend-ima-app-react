@@ -89,6 +89,11 @@ export const CHIP_NEUTRO_SX = {
   ...CHIP_SX, bgcolor: 'var(--surface-2)', color: 'var(--fg-muted)', border: '1px solid var(--line)',
 };
 
+export const CHIP_ARCHIVO_SX = {
+  ...CHIP_SX, bgcolor: 'var(--surface)', color: 'var(--fg-2)', border: '1px solid var(--line-strong)',
+  '& .ImaChip-icon': { color: 'var(--fg-muted)' },
+};
+
 export const ICON_BTN_SX = {
   border: '1px solid var(--line)', bgcolor: 'var(--surface)', color: 'var(--fg-muted)',
   '&:hover': { bgcolor: 'var(--surface-2)', borderColor: 'var(--line-strong)' },

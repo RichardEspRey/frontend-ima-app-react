@@ -11,8 +11,8 @@ import { ArrowBack as ArrowBackIcon, Download as DownloadIcon } from '../compone
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getStatusTonos } from '../components/TripStatusIndicator';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { EstadoViaje, Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -138,7 +138,6 @@ export default function ResumenTrip() {
   const stages = Array.isArray(summary.stages) ? summary.stages : [];
   const dieselItems = Array.isArray(summary.diesel?.items) ? summary.diesel.items : [];
   const expenseItems = Array.isArray(summary.expenses?.items) ? summary.expenses.items : [];
-  const tonosEstatus = getStatusTonos(header.status);
 
   return (
     <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, m: 2, borderRadius: '8px', border: '1px solid var(--line)', bgcolor: 'var(--surface)' }}>
@@ -167,16 +166,8 @@ export default function ResumenTrip() {
             <Typography variant="body2" color="var(--fg-subtle)">{header.nombre || 'Sin nombre de viaje'}</Typography>
           </Box>
           <Stack direction="row" spacing={1.5} alignItems="center">
-            <Chip
-              label={fmtDate(header.creation_date)}
-              size="small"
-              sx={{ bgcolor: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--fg-muted)', fontWeight: 600 }}
-            />
-            <Chip
-              label={header.status || '—'}
-              size="small"
-              sx={{ bgcolor: tonosEstatus.fondo, color: tonosEstatus.texto, fontWeight: 600, border: `1px solid ${tonosEstatus.punto}` }}
-            />
+            <Suelto tenue>{fmtDate(header.creation_date)}</Suelto>
+            <EstadoViaje estatus={header.status} vacio="—" />
           </Stack>
         </Box>
 

@@ -10,6 +10,7 @@ import { Security as SecurityIcon } from '../components/ui/iconos';
 
 import { useAuthStore } from '../store/useAuthStore';
 import { PantallaCargando } from '@/components/ui/cargando';
+import { Suelto } from '@/components/ui/estado';
 
 const getSectionsToManage = () => {
   return menuItemsConfig;
@@ -156,7 +157,7 @@ const ProfileAccessManager = () => {
                         Gestor de accesos
                     </Typography>
                 </Box>
-                <Chip label="Administrador" color="error" variant="outlined" sx={{ fontWeight: 600, borderRadius: 2 }} />
+                <Suelto tenue>Administrador</Suelto>
             </Stack>
 
             {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>{error}</Alert>}

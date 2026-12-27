@@ -16,6 +16,7 @@ import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
 import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { ListaViva } from '@/components/ui/listaViva';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -300,7 +301,7 @@ export default function ServiceOrderScreen() {
                                                 {pendItems.map(it => (
                                                     <TableRow key={it.uid}>
                                                         <TableCell>{it.descripcion}</TableCell>
-                                                        <TableCell><Chip label={it.tipo} size="small" /></TableCell>
+                                                        <TableCell><Suelto>{it.tipo}</Suelto></TableCell>
                                                         <TableCell align="right">{it.cantidad}</TableCell>
                                                         <TableCell align="right">{money(it.subtotal)}</TableCell>
                                                         <TableCell align="center">

@@ -12,16 +12,17 @@ import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
 import { FilasCargando } from '@/components/ui/cargando';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
 
 const RENDIMIENTO = {
-  bueno: { chip: CHIP_OK_SX, texto: 'var(--green-700)' },
-  regular: { chip: CHIP_WARN_SX, texto: 'var(--amber-700)' },
-  malo: { chip: CHIP_DANGER_SX, texto: 'var(--red-700)' },
-  sinDato: { chip: CHIP_NEUTRO_SX, texto: 'var(--fg-subtle)' },
+  bueno: { forma: 'bien', texto: 'var(--green-700)' },
+  regular: { forma: 'alerta', texto: 'var(--amber-700)' },
+  malo: { forma: 'error', texto: 'var(--red-700)' },
+  sinDato: { forma: 'espera', texto: 'var(--fg-subtle)' },
 };
 
 const rendimientoDe = (mpg) => {
@@ -80,10 +81,10 @@ export default function Autonomia() {
           </Typography>
         </Box>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Chip size="small" label={`${trucks.length} unidades`} sx={CHIP_NEUTRO_SX} />
-          <Chip size="small" label="< 4.5 bajo" sx={CHIP_DANGER_SX} />
-          <Chip size="small" label="4.5 – 5.5 regular" sx={CHIP_WARN_SX} />
-          <Chip size="small" label="> 5.5 bueno" sx={CHIP_OK_SX} />
+          <Suelto tenue>{trucks.length} unidades</Suelto>
+          <Estado forma="error">{'< 4.5 bajo'}</Estado>
+          <Estado forma="alerta">4.5 – 5.5 regular</Estado>
+          <Estado forma="bien">{'> 5.5 bueno'}</Estado>
         </Stack>
       </Stack>
 
@@ -148,7 +149,7 @@ export default function Autonomia() {
                     ))}
 
                     <TableCell align="center" sx={{ bgcolor: 'var(--surface-2)' }}>
-                      <Chip size="small" label={`${truck.promedio.toFixed(2)} MPG`} sx={{ ...promedio.chip, minWidth: 84, ...NUMERO_SX }} />
+                      <Estado forma={promedio.forma} className="tabular-nums">{truck.promedio.toFixed(2)} MPG</Estado>
                     </TableCell>
                   </TableRow>
                 );

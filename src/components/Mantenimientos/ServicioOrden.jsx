@@ -9,6 +9,7 @@ import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { CARD_SX, SECTION_LABEL_SX } from '../../styles/estilosTabla';
 import { ListaViva } from '@/components/ui/listaViva';
 import { useLlaves } from '@/hooks/useLlaves';
+import { Suelto } from '@/components/ui/estado';
 
 const gastoEnBlanco = () => ({
     clave: nuevaClaveEnvio(),
@@ -46,10 +47,10 @@ const ServicioOrden = ({ servicio, indice, categorias, onCambiar, onEliminar }) 
                 <Stack direction="row" spacing={1} alignItems="center">
                     <Typography variant="overline" sx={SECTION_LABEL_SX}>Servicio {indice + 1}</Typography>
                     {servicio.origen === 'inspeccion' && (
-                        <Chip size="small" label={servicio.categoria || 'Inspección'} sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' }} />
+                        <Suelto tenue>{servicio.categoria || 'Inspección'}</Suelto>
                     )}
                     {servicio.origen === 'pendiente' && (
-                        <Chip size="small" label="Pendiente previo" sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'var(--orange-50)', color: 'var(--orange-700)' }} />
+                        <Suelto tenue>Pendiente previo</Suelto>
                     )}
                 </Stack>
 

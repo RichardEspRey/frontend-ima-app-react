@@ -7,6 +7,7 @@ import {
 } from '../styles/estilosTabla';
 import { hoyLocal, fechaDePagoValida, fechaDeFinalizacion, fechaCorta, diasEntre } from '../utils/ventas';
 import { money } from '../utils/financeHelpers';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 const NUMERO_SX = { fontVariantNumeric: 'lining-nums' };
 
@@ -17,10 +18,10 @@ const Dato = ({ etiqueta, children }) => (
   </Box>
 );
 
-const chipDeDias = (dias) => {
-  if (dias > 45) return CHIP_DANGER_SX;
-  if (dias > 30) return CHIP_WARN_SX;
-  return CHIP_OK_SX;
+const formaDeDias = (dias) => {
+  if (dias > 45) return 'error';
+  if (dias > 30) return 'alerta';
+  return 'bien';
 };
 
 const Contenido = ({ etapa, onConfirmar, onCancelar }) => {
@@ -63,11 +64,7 @@ const Contenido = ({ etapa, onConfirmar, onCancelar }) => {
 
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mt: 0.5 }}>
           <Typography variant="body2" color="var(--fg-muted)">Días de crédito</Typography>
-          <Chip
-            size="small"
-            label={dias == null ? '—' : `${dias} ${dias === 1 ? 'día' : 'días'}`}
-            sx={{ ...(dias == null ? CHIP_NEUTRO_SX : chipDeDias(dias)), ...NUMERO_SX }}
-          />
+          {dias == null ? <Suelto tenue>—</Suelto> : <Estado forma={formaDeDias(dias)}>{`${dias} ${dias === 1 ? 'día' : 'días'}`}</Estado>}
         </Stack>
       </DialogContent>
       <DialogActions sx={DIALOG_ACTIONS_SX}>

@@ -6,6 +6,7 @@ import {
   History as HistoryIcon,
 } from '../ui/iconos';
 import CalificacionChip from '../Encuestas/CalificacionChip';
+import { Estado } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -94,13 +95,7 @@ const DriverTable = ({ filteredDrivers, visibleConfigFields, page, setPage, rows
                                 <TableCell>{driver.driver_id}</TableCell>
                                 <TableCell sx={{ fontWeight: 600, color: 'var(--fg)' }}>{driver.nombre}</TableCell>
                                 <TableCell>
-                                    <Chip 
-                                        label={(driver.estado || 'Activo')} 
-                                        color={(driver.estado || 'Activo') === 'Activo' ? 'success' : 'error'}
-                                        size="small" 
-                                        variant="outlined" 
-                                        sx={{ fontWeight: 600 }}
-                                    />
+                                    <Estado forma={(driver.estado || 'Activo') === 'Activo' ? 'bien' : 'cancelado'}>{driver.estado || 'Activo'}</Estado>
                                 </TableCell>
                                 <TableCell>
                                     <CalificacionChip

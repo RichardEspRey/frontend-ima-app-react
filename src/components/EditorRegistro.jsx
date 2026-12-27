@@ -12,6 +12,7 @@ import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, CARD_SX, SECTION_LABEL_SX, DARK_BTN_SX, GHOST_BTN_SX, CHIP_SX,
 } from '../styles/estilosTabla';
 import { FormularioCargando } from '@/components/ui/cargando';
+import { Suelto } from '@/components/ui/estado';
 
 const BOTON_BORRAR_SX = {
   ...GHOST_BTN_SX,
@@ -20,7 +21,6 @@ const BOTON_BORRAR_SX = {
   '&:hover': { bgcolor: 'var(--red-50)', borderColor: 'var(--red-300)' },
 };
 
-const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: 'var(--surface-2)', color: 'var(--fg-muted)', border: '1px solid var(--line)' };
 
 const ES_IMAGEN = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
@@ -140,7 +140,7 @@ export const EvidenciasEditables = ({ tickets, quitados, nuevos, onQuitar, onRes
   return (
     <TarjetaEditor
       titulo="Tickets y evidencia"
-      extra={<Chip size="small" label={`${quedan} ${quedan === 1 ? 'archivo' : 'archivos'}`} sx={CHIP_NEUTRO_SX} />}
+      extra={<Suelto tenue>{`${quedan} ${quedan === 1 ? 'archivo' : 'archivos'}`}</Suelto>}
     >
       <PhotoProvider>
         <Grid container spacing={1.5}>

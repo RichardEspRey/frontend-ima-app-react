@@ -19,11 +19,12 @@ import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
 import { palomear } from '@/components/ui/animar';
+import { Estado } from '@/components/ui/estado';
 
 const ESTADO = {
-  pendiente: { label: 'Pendiente', sx: CHIP_WARN_SX },
-  aprobada: { label: 'Aprobada · eliminado', sx: CHIP_OK_SX },
-  rechazada: { label: 'Rechazada', sx: CHIP_NEUTRO_SX },
+  pendiente: { texto: 'Pendiente', forma: 'espera', tono: 'ambar' },
+  aprobada: { texto: 'Aprobada · eliminado', forma: 'listo' },
+  rechazada: { texto: 'Rechazada', forma: 'cancelado', tono: 'gris' },
 };
 
 const PESTANAS = [
@@ -195,7 +196,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
                         {s.gasto?.proveedor || s.gasto?.descripcion || '—'}
                       </Typography>
                       {esPendiente && s.gasto?.eliminado && (
-                        <Chip size="small" label="Ya no está en la lista" sx={{ ...CHIP_DANGER_SX, mt: 0.5 }} />
+                        <Estado forma="alerta" className="mt-1 text-xs">Ya no está en la lista</Estado>
                       )}
                     </TableCell>
                     <TableCell align="right">
@@ -209,7 +210,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
                       <Typography variant="caption" sx={CELL_MUTED_SX}>{horaCorta(s.solicitado_en)}</Typography>
                     </TableCell>
                     <TableCell>
-                      <Chip size="small" label={estado.label} sx={estado.sx} />
+                      <Estado forma={estado.forma} tono={estado.tono}>{estado.texto}</Estado>
                       {!esPendiente && s.nota_revision && (
                         <Tooltip title={s.nota_revision}>
                           <Typography variant="caption" sx={{ ...CELL_MUTED_SX, display: 'block', mt: 0.5, maxWidth: 200 }} noWrap>

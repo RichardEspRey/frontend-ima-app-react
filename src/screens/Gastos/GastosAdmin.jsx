@@ -16,6 +16,7 @@ import {
 } from '../../styles/estilosTabla';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
+import { Suelto } from '@/components/ui/estado';
 
 const PILDORAS_SX = { minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } };
 const VER_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
@@ -175,7 +176,7 @@ const GastosAdmin = () => {
                   </TableCell>
                   <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
                   <TableCell align="right">
-                    <Chip size="small" label={row.registros} sx={{ ...CHIP_NEUTRO_SX, minWidth: 32 }} />
+                    <Suelto>{row.registros}</Suelto>
                   </TableCell>
                   <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>
                     {money(row.monto)}

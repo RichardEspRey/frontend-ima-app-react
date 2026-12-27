@@ -19,6 +19,7 @@ import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
 import { Paginacion } from '@/components/ui/paginacion';
 import { FilasCargando } from '@/components/ui/cargando';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -130,13 +131,13 @@ export default function PagosAdministrativos() {
                                         </Typography>
                                     </TableCell>
                                     <TableCell align="center">
-                                        <Chip size="small" label={`${w.emps_mx} personas`} sx={CHIP_OK_SX} />
+                                        <Suelto>{w.emps_mx} personas</Suelto>
                                     </TableCell>
                                     <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 600, color: 'var(--fg)' }}>
                                         {pesos(w.total_mx)} <Typography component="span" variant="caption" color="var(--fg-subtle)">MXN</Typography>
                                     </TableCell>
                                     <TableCell align="center">
-                                        <Chip size="small" label={`${w.emps_us} personas`} sx={CHIP_INFO_SX} />
+                                        <Suelto>{w.emps_us} personas</Suelto>
                                     </TableCell>
                                     <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 600, color: 'var(--fg)' }}>
                                         {dolares(w.total_us)} <Typography component="span" variant="caption" color="var(--fg-subtle)">USD</Typography>
@@ -147,7 +148,7 @@ export default function PagosAdministrativos() {
                                                 Autorizar pago
                                             </Button>
                                         ) : (
-                                            <Chip size="small" icon={<LockOutlinedIcon sx={{ fontSize: 14 }} />} label="Cerrado" sx={CHIP_NEUTRO_SX} />
+                                            <Suelto tenue><LockOutlinedIcon />Cerrado</Suelto>
                                         )}
                                     </TableCell>
                                     <TableCell align="center">

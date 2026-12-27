@@ -11,16 +11,13 @@ import { fechaCorta, finalizacionDeViaje } from '../utils/ventas';
 
 import { useAuthStore } from '../store/useAuthStore';
 import { contar } from '@/utils/plural';
+import { Estado } from '@/components/ui/estado';
 
 const StatusChip = ({ value }) => {
   const meta = STATUS_OPTIONS.find(o => o.value === Number(value));
-  if (!meta) return <Chip size="small" label="Desconocido" />;
+  if (!meta) return <Estado>Desconocido</Estado>;
   return (
-    <Chip
-      label={meta.label}
-      size="small"
-      sx={{ bgcolor: meta.solido, color: meta.texto, fontWeight: 600 }}
-    />
+    <Estado forma={meta.forma} tono={meta.tono}>{meta.label}</Estado>
   );
 };
 
@@ -29,12 +26,7 @@ const AlertBadge = ({ count, statusValue, tooltip }) => {
     const meta = STATUS_OPTIONS.find(o => o.value === statusValue);
     return (
         <Tooltip title={tooltip}>
-            <span
-                className="inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1.5 text-xs font-semibold"
-                style={{ backgroundColor: meta.solido, color: meta.texto }}
-            >
-                {count}
-            </span>
+            <Estado forma={meta.forma} tono={meta.tono} className="cursor-help gap-1 tabular-nums">{count}</Estado>
         </Tooltip>
     );
 };
