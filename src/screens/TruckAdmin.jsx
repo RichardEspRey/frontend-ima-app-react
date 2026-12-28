@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { Box, Typography, TextField, Button, Stack, Paper } from '@/components/ui/piezas';
 import { PantallaCargando } from '@/components/ui/cargando';
 
@@ -16,16 +16,25 @@ import { mensajeDeError } from '../utils/errores';
 import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { CampoBusqueda } from '@/components/ui/campoBusqueda';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'trucks_v2.php';
+const SIN_CAMIONES = [];
+const SIN_REQUISITOS = [];
+
+const pedirCamiones = async () => {
+  const fd = new FormData();
+  fd.append('op', 'getInitData');
+  const res = await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.status !== 'success') throw new Error(data.message || 'No se pudieron cargar los camiones.');
+  return { requisitos: data.requisitos || [], trucks: data.trucks || [] };
+};
 
 const TruckAdmin = () => {
   // Estados Globales
-  const [loading, setLoading] = useState(true);
-  const [fallo, setFallo] = useState(false);
-  const [trucks, setTrucks] = useState([]);
-  const [configFields, setConfigFields] = useState([]);
+  const [guardando, setGuardando] = useState(false);
   
   // Búsquedas
   const [searchUnidad, setSearchUnidad] = useState('');
@@ -49,23 +58,12 @@ const TruckAdmin = () => {
   const { user } = useAuthStore();
   const isAdmin = user?.tipo_usuario?.toLowerCase() === 'admin';
   
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-        const fd = new FormData();
-        fd.append('op', 'getInitData');
-        const res = await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
-        const data = await res.json();
-        if (data.status === 'success') {
-            setConfigFields(data.requisitos || []);
-            setTrucks(data.trucks || []);
-            setFallo(false);
-        } else setFallo(true);
-    } catch (error) { console.error('Error al cargar los camiones:', error); setFallo(true); }
-    finally { setLoading(false); }
-  }, []);
-
-  useEffect(() => { fetchData(); }, [fetchData]);
+  const {
+    datos, cargando: loading, error, recargar: fetchData, ajustar,
+  } = useListaGuardada(`camiones-${user?.id ?? ''}`, pedirCamiones);
+  const trucks = datos?.trucks ?? SIN_CAMIONES;
+  const configFields = datos?.requisitos ?? SIN_REQUISITOS;
+  const fallo = Boolean(error);
 
   // ==========================================
   // CONTROLADORES LÓGICOS
@@ -86,7 +84,11 @@ const TruckAdmin = () => {
           const res = await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
           const result = await res.json();
           if (result.status !== 'success') throw new Error(result.message || 'No se pudo actualizar la columna.');
-          setConfigFields(prev => prev.map(f => f.key_name === key_name ? { ...f, oculto_en_tabla: nextOculto } : f));
+          ajustar(previos => previos && {
+              ...previos,
+              requisitos: previos.requisitos.map(f => f.key_name === key_name ? { ...f, oculto_en_tabla: nextOculto } : f),
+          });
+          fetchData();
       } catch (e) {
           Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error');
       }
@@ -126,7 +128,7 @@ const TruckAdmin = () => {
 
   const handleSaveTruck = async () => {
       if (!truckData.unidad) return Swal.fire('Falta la unidad', 'El número es obligatorio.', 'warning');
-      setLoading(true);
+      setGuardando(true);
 
       const fd = new FormData(); fd.append('op', 'saveTruck');
       if (!truckData.truck_id) fd.append('clave_envio', claveEnvio.current);
@@ -145,7 +147,8 @@ const TruckAdmin = () => {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenTruckModal(false); fetchData();
           Swal.fire('Camión actualizado', '', 'success');
-      } catch(e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); setLoading(false); }
+      } catch(e) { Swal.fire('No se guardó', mensajeDeError(e), 'error');
+      } finally { setGuardando(false); }
   };
 
   const deleteTruck = async (truck_id) => {
@@ -229,7 +232,7 @@ const TruckAdmin = () => {
       <TruckMasterFormModal 
           open={openTruckModal} onClose={() => setOpenTruckModal(false)}
           truckData={truckData} setTruckData={setTruckData} truckDocs={truckDocs} setTruckDocs={setTruckDocs}
-          configFields={configFields} categories={categories} handleSaveTruck={handleSaveTruck} loading={loading}
+          configFields={configFields} categories={categories} handleSaveTruck={handleSaveTruck} loading={guardando}
       />
     </Box>
   );

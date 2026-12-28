@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
     Alert, Box, Button, Checkbox, Chip, FormControlLabel, MenuItem, Paper,
     Stack, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow,
@@ -29,6 +29,7 @@ import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { contar } from '@/utils/plural';
 import { palomear } from '@/components/ui/animar';
 import { Estado, Suelto } from '@/components/ui/estado';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camiones', columna: 'Camión' },
@@ -42,6 +43,8 @@ const ORIGENES = [
 ];
 
 const SIN_FILTROS = { unidad: '', texto: '', origen: '' };
+
+const SIN_FILAS = [];
 
 const esDescartada = (reparacion) => reparacion.estatus === ESTATUS_PUNTO.DESCARTADO;
 
@@ -77,9 +80,11 @@ const PanelPendientes = () => {
     const usuario = useAuthStore(estado => estado.user);
 
     const [lado, setLado] = useState(UNIDAD.CAMION);
-    const [pendientes, setPendientes] = useState([]);
-    const [cargando, setCargando] = useState(true);
-    const [error, setError] = useState(null);
+    const { datos, cargando, error: fallo, recargar: cargar, ajustar } = useListaGuardada(
+        `reparaciones-pendientes-${lado}-${usuario?.id ?? ''}`, () => obtenerPendientes(lado),
+    );
+    const pendientes = datos ?? SIN_FILAS;
+    const error = fallo && `${mensajeDeError(fallo)}${datos ? ' Lo que ves puede estar atrasado.' : ''}`;
     const [elegidos, setElegidos] = useState([]);
     const [apertura, setApertura] = useState(null);
     const [altaAbierta, setAltaAbierta] = useState(false);
@@ -89,21 +94,6 @@ const PanelPendientes = () => {
     const [filtros, setFiltros] = useState(SIN_FILTROS);
     const [pagina, setPagina] = useState(0);
     const [porPagina, setPorPagina] = useState(10);
-
-    const cargar = useCallback(async () => {
-        setCargando(true);
-        setError(null);
-        try {
-            setPendientes(await obtenerPendientes(lado));
-            setElegidos([]);
-        } catch (err) {
-            setError(mensajeDeError(err));
-        } finally {
-            setCargando(false);
-        }
-    }, [lado]);
-
-    useEffect(() => { cargar(); }, [cargar]);
 
     const filtrados = useMemo(() => pendientes.filter(pendiente => {
         const unidad = String((lado === UNIDAD.CAJA ? pendiente.no_caja : pendiente.no_camion) || '');
@@ -149,7 +139,7 @@ const PanelPendientes = () => {
             : prev.filter(id => !ids.includes(id)));
     };
 
-    const elegidosDe = (unidad) => unidad.reparaciones.filter(r => elegidos.includes(r.id));
+    const elegidosDe = (unidad) => unidad.reparaciones.filter(r => elegidos.includes(r.id) && !esDescartada(r));
 
     const descartar = async (unidad) => {
         const seleccion = elegidosDe(unidad);
@@ -165,6 +155,9 @@ const PanelPendientes = () => {
 
         try {
             await descartarPendientes({ ids: seleccion.map(r => r.id), usuarioId: usuario?.id });
+            const descartadas = new Set(seleccion.map(r => r.id));
+            ajustar(previas => previas?.map(r => descartadas.has(r.id) ? { ...r, estatus: ESTATUS_PUNTO.DESCARTADO } : r));
+            setElegidos([]);
             cargar();
         } catch (err) {
             Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
@@ -182,6 +175,7 @@ const PanelPendientes = () => {
             await palomear();
             setAltaAbierta(false);
             setLado(datos.unidadTipo);
+            setElegidos([]);
             cargar();
         } catch (err) {
             Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
@@ -206,7 +200,7 @@ const PanelPendientes = () => {
             <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} sx={{ mb: 2 }}>
                 <ToggleButtonGroup
                     exclusive size="small" value={lado}
-                    onChange={(_evento, valor) => { if (valor) { setLado(valor); setPagina(0); } }}
+                    onChange={(_evento, valor) => { if (valor) { setLado(valor); setElegidos([]); setPagina(0); } }}
                 >
                     {LADOS.map(l => (
                         <ToggleButton
@@ -403,7 +397,10 @@ const PanelPendientes = () => {
                     apertura={apertura}
                     onCerrar={() => setApertura(null)}
                     onCreada={(idOrden, gastos) => {
+                        const usadas = new Set(apertura.pendientes.map(r => r.id));
                         setApertura(null);
+                        ajustar(previas => previas?.filter(r => !usadas.has(r.id)));
+                        setElegidos([]);
                         cargar();
                         Swal.fire(
                             'Orden creada',

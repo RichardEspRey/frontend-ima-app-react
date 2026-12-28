@@ -29,6 +29,21 @@ describe('conCache', () => {
     expect(pedir).toHaveBeenCalledTimes(2);
   });
 
+  it('invalidar con una petición en camino descarta la respuesta vieja', async () => {
+    const pendientes = [];
+    const pedir = vi.fn(() => new Promise((resolver) => { pendientes.push(resolver); }));
+    const obtener = conCache(pedir, { vigenciaMs: 1000 });
+    const vieja = obtener();
+    obtener.invalidar();
+    const nueva = obtener();
+    pendientes[1](['nueva']);
+    expect(await nueva).toEqual(['nueva']);
+    pendientes[0](['vieja']);
+    await vieja;
+    expect(await obtener()).toEqual(['nueva']);
+    expect(pedir).toHaveBeenCalledTimes(2);
+  });
+
   it('invalidar fuerza la siguiente petición', async () => {
     const pedir = vi.fn().mockResolvedValue(['a']);
     const obtener = conCache(pedir, { vigenciaMs: 1000 });

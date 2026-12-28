@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { Box, Typography, TextField, Button, Stack, Paper } from '@/components/ui/piezas';
 import { PantallaCargando } from '@/components/ui/cargando';
 
@@ -16,16 +16,25 @@ import { mensajeDeError } from '../utils/errores';
 import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { CampoBusqueda } from '@/components/ui/campoBusqueda';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'cajas_v2.php';
+const SIN_CAJAS = [];
+const SIN_REQUISITOS = [];
+
+const pedirCajas = async () => {
+  const fd = new FormData();
+  fd.append('op', 'getInitData');
+  const res = await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.status !== 'success') throw new Error(data.message || 'No se pudieron cargar las cajas.');
+  return { requisitos: data.requisitos || [], cajas: data.cajas || [] };
+};
 
 const TrailerAdmin = () => {
   // Estados Globales
-  const [loading, setLoading] = useState(true);
-  const [fallo, setFallo] = useState(false);
-  const [cajas, setCajas] = useState([]);
-  const [configFields, setConfigFields] = useState([]);
+  const [guardando, setGuardando] = useState(false);
   
   // Búsquedas
   const [searchCaja, setSearchCaja] = useState('');
@@ -50,23 +59,12 @@ const TrailerAdmin = () => {
   const { user } = useAuthStore();
   const isAdmin = user?.tipo_usuario?.toLowerCase() === 'admin';
   
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-        const fd = new FormData();
-        fd.append('op', 'getInitData');
-        const res = await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
-        const data = await res.json();
-        if (data.status === 'success') {
-            setConfigFields(data.requisitos || []);
-            setCajas(data.cajas || []);
-            setFallo(false);
-        } else setFallo(true);
-    } catch (error) { console.error('Error al cargar las cajas:', error); setFallo(true); }
-    finally { setLoading(false); }
-  }, []);
-
-  useEffect(() => { fetchData(); }, [fetchData]);
+  const {
+    datos, cargando: loading, error, recargar: fetchData,
+  } = useListaGuardada(`cajas-${user?.id ?? ''}`, pedirCajas);
+  const cajas = datos?.cajas ?? SIN_CAJAS;
+  const configFields = datos?.requisitos ?? SIN_REQUISITOS;
+  const fallo = Boolean(error);
 
   // ==========================================
   // CONTROLADORES LÓGICOS
@@ -107,7 +105,7 @@ const TrailerAdmin = () => {
 
   const handleSaveTrailer = async () => {
       if (!trailerData.no_caja) return Swal.fire('Falta el número', 'El número de caja es obligatorio.', 'warning');
-      setLoading(true);
+      setGuardando(true);
 
       const fd = new FormData(); fd.append('op', 'saveTrailer');
       if (!trailerData.caja_id) fd.append('clave_envio', claveEnvio.current);
@@ -126,7 +124,8 @@ const TrailerAdmin = () => {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenTrailerModal(false); fetchData();
           Swal.fire('Caja actualizada', '', 'success');
-      } catch(e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); setLoading(false); }
+      } catch(e) { Swal.fire('No se guardó', mensajeDeError(e), 'error');
+      } finally { setGuardando(false); }
   };
 
   const deleteTrailer = async (caja_id) => {
@@ -210,7 +209,7 @@ const TrailerAdmin = () => {
       <TrailerMasterFormModal 
           open={openTrailerModal} onClose={() => setOpenTrailerModal(false)}
           trailerData={trailerData} setTrailerData={setTrailerData} trailerDocs={trailerDocs} setTrailerDocs={setTrailerDocs}
-          configFields={configFields} categories={categories} handleSaveTrailer={handleSaveTrailer} loading={loading}
+          configFields={configFields} categories={categories} handleSaveTrailer={handleSaveTrailer} loading={guardando}
       />
     </Box>
   );

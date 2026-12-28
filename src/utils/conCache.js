@@ -6,21 +6,25 @@ export function conCache(pedir, { vigenciaMs }) {
   const obtener = () => {
     if (Date.now() < venceEn) return Promise.resolve(valor);
     if (!enVuelo) {
-      enVuelo = pedir()
+      const actual = pedir()
         .then((resultado) => {
-          valor = resultado;
-          venceEn = Date.now() + vigenciaMs;
+          if (enVuelo === actual) {
+            valor = resultado;
+            venceEn = Date.now() + vigenciaMs;
+          }
           return resultado;
         })
         .finally(() => {
-          enVuelo = null;
+          if (enVuelo === actual) enVuelo = null;
         });
+      enVuelo = actual;
     }
     return enVuelo;
   };
 
   obtener.invalidar = () => {
     venceEn = 0;
+    enVuelo = null;
   };
 
   return obtener;
