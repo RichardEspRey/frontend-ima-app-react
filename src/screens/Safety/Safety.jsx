@@ -203,16 +203,17 @@ export default function Safety() {
 
       {tabValue === 0 && (
         <>
-          <ToggleButtonGroup
-            exclusive
-            size="small"
-            value={completos ? 'completos' : 'pendientes'}
-            onChange={(_evento, valor) => { if (valor) { setCompletos(valor === 'completos'); setPage(0); } }}
-            sx={{ mb: 2 }}
-          >
-            <ToggleButton value="pendientes">Pendientes</ToggleButton>
-            <ToggleButton value="completos">Completos</ToggleButton>
-          </ToggleButtonGroup>
+          <Box sx={{ mb: 2 }}>
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={completos ? 'completos' : 'pendientes'}
+              onChange={(_evento, valor) => { if (valor) { setCompletos(valor === 'completos'); setPage(0); } }}
+            >
+              <ToggleButton value="pendientes">Pendientes</ToggleButton>
+              <ToggleButton value="completos">Completos</ToggleButton>
+            </ToggleButtonGroup>
+          </Box>
 
           <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
             <Box>
