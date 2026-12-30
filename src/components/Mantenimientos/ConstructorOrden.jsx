@@ -77,13 +77,14 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
         () => (maintenanceCategories || []).filter(c => String(c.id_tipo_gasto) === TIPO_GASTO_MANTENIMIENTO),
         [maintenanceCategories],
     );
-    const { inspeccion, lado, puntos = [], pendientes = [], unidadId, etiquetaUnidad } = apertura;
+    const { inspeccion, lado, puntos = [], pendientes = [], unidadId, etiquetaUnidad, manual = false } = apertura;
 
     const [fecha, setFecha] = useState(hoy());
     const [tipoCambio, setTipoCambio] = useState('');
     const [servicios, setServicios] = useState(() => [
         ...puntos.map(punto => servicioDesdePunto(punto, inspeccion)),
         ...pendientes.map(servicioDesdePendiente),
+        ...(manual ? [servicioEnBlanco()] : []),
     ]);
     const [previos, setPrevios] = useState([]);
     const claveEnvio = useRef(nuevaClaveEnvio());
@@ -198,7 +199,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                         Agrega un servicio por cada reparación.
                         {inspeccion?.nomenclatura || inspeccion?.trip_number
                             ? ` Del viaje ${inspeccion.nomenclatura || inspeccion.trip_number}.`
-                            : ' De las reparaciones pendientes.'}
+                            : !manual && ' De las reparaciones pendientes.'}
                     </Typography>
                 </Box>
                 <Button onClick={onCerrar} disabled={guardando} startIcon={<CloseIcon />} color="inherit" sx={{ textTransform: 'none' }}>

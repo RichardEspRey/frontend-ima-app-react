@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
     Button, TablePagination, TextField, Box, Typography, 
@@ -55,7 +55,7 @@ const pedirOrdenes = async () => {
     return conOrigenes(result.data, origenes);
 };
 
-const ServiceOrderAdmin = () => {
+const ServiceOrderAdmin = ({ version = 0 }) => {
     const navigate = useNavigate();
     const usuario = useAuthStore(estado => estado.user);
     
@@ -65,6 +65,8 @@ const ServiceOrderAdmin = () => {
     } = useListaGuardada(`ordenes-servicio-${usuario?.id ?? ''}`, pedirOrdenes);
     const orders = datos ?? SIN_ORDENES;
     const fallo = Boolean(errorOrdenes);
+
+    useEffect(() => { if (version > 0) fetchOrders(); }, [version, fetchOrders]);
 
     // --- ESTADOS DE FILTROS ---
     const [filterId, setFilterId] = useState(''); // <--- NUEVO

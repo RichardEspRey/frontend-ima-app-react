@@ -29,6 +29,8 @@ export const MargenRow = ({ trip, enMillas = false }) => {
 
             <TableCell sx={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{trip.trip_number}</TableCell>
 
+            <TableCell>{trip.camion || '—'}</TableCell>
+
             <TableCell>{trip.brokerGoingUp || '—'}</TableCell>
 
             <TableCell>

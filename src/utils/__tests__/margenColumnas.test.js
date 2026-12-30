@@ -90,4 +90,8 @@ describe('opcionesUnicas', () => {
   it('lista sin repetidos ni vacíos, en orden', () => {
     expect(opcionesUnicas([{ e: 'GA' }, { e: '' }, { e: 'OK' }, { e: 'GA' }], 'e')).toEqual(['GA', 'OK']);
   });
+
+  it('ordena las unidades como números', () => {
+    expect(opcionesUnicas([{ c: '10' }, { c: '2' }, { c: '' }, { c: '1' }], 'c')).toEqual(['1', '2', '10']);
+  });
 });

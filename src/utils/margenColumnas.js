@@ -50,4 +50,4 @@ export const siguienteOrden = (actual, campo) => {
 };
 
 export const opcionesUnicas = (viajes, campo) =>
-  [...new Set(viajes.map(v => v[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  [...new Set(viajes.map(v => v[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
