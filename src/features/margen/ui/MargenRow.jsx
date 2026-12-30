@@ -11,7 +11,7 @@ const money = (v) =>
 const millas = (v) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(v);
 
 /**
- * Un renglón de Margen: broker y estado del Going Up, millas y los montos del viaje.
+ * Un renglón de Margen: camión, broker y estado del Going Up, millas y los montos del viaje.
  *
  * @param {object} props Las propiedades.
  * @param {object} props.trip El viaje ya calculado por `MargenPage`.
@@ -37,6 +37,8 @@ export const MargenRow = ({ trip, enMillas = false }) => {
         <TableRow hover>
             
             <TableCell sx={{ fontWeight: 500, whiteSpace: 'nowrap' }}>{trip.trip_number}</TableCell>
+
+            <TableCell>{trip.camion || '—'}</TableCell>
 
             <TableCell>{trip.brokerGoingUp || '—'}</TableCell>
 

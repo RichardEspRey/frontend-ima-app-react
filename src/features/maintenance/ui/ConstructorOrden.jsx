@@ -175,7 +175,7 @@ export function ConstructorOrden({ apertura, onCerrar, onCreada }) {
             Agrega un servicio por cada reparación.
             {orden.inspeccion?.nomenclatura || orden.inspeccion?.trip_number
               ? ` Del viaje ${orden.inspeccion.nomenclatura || orden.inspeccion.trip_number}.`
-              : " De las reparaciones pendientes."}
+              : !orden.manual && " De las reparaciones pendientes."}
           </Typography>
         </Box>
         <Button

@@ -24,13 +24,13 @@ import { palomear } from "../../../shared/ui/animar"
 /**
  * El estado y el guardado de la orden que se arma dentro de la pantalla.
  *
- * @param {object} apertura Con qué se abrió: puntos de una inspección o pendientes.
+ * @param {object} apertura Con qué se abrió: puntos de una inspección, pendientes o `manual`, que empieza con un servicio en blanco.
  * @param {Function} onCreada Se llama con `(idOrden, cuantosGastos)` al terminar.
  * @returns {object} Lo que el diálogo necesita pintar y disparar.
  */
 export function useConstructorOrden(apertura, onCreada) {
   const { usuario } = useSesion()
-  const { inspeccion, lado, puntos = [], pendientes = [], unidadId, etiquetaUnidad } = apertura
+  const { inspeccion, lado, puntos = [], pendientes = [], unidadId, etiquetaUnidad, manual = false } = apertura
 
   const { data: categorias } = useCatalogoGastos(CATALOGO_GASTOS.CATEGORIAS)
   const crearOrden = useCrearOrdenMtto()
@@ -42,6 +42,7 @@ export function useConstructorOrden(apertura, onCreada) {
   const [servicios, setServicios] = useState(() => [
     ...puntos.map((punto) => servicioDesdePunto(punto, inspeccion)),
     ...pendientes.map(servicioDesdePendiente),
+    ...(manual ? [servicioEnBlanco()] : []),
   ])
 
   const categoriasMtto = useMemo(
@@ -139,6 +140,7 @@ export function useConstructorOrden(apertura, onCreada) {
 
   return {
     lado,
+    manual,
     inspeccion,
     etiquetaUnidad,
     unidadId,

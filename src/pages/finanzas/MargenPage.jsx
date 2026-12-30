@@ -52,6 +52,7 @@ const MargenPage = () => {
 
   const [filtroEstado, setFiltroEstado] = useState(null);
   const [filtroBroker, setFiltroBroker] = useState(null);
+  const [filtroCamion, setFiltroCamion] = useState(null);
   const [orden, setOrden] = useState(SIN_ORDEN);
   const [enMillas, setEnMillas] = useState(false);
 
@@ -85,6 +86,7 @@ const MargenPage = () => {
       return {
         ...t,
         trip_id: Number(t.trip_id),
+        camion: String(t.camion ?? ''),
         total_rate: totalTarifa, 
         diesel: totalDiesel,
         driver_pay: driverPay,
@@ -123,6 +125,7 @@ const MargenPage = () => {
 
   const opcionesEstado = useMemo(() => opcionesUnicas(viajesDeLaPestana, 'estadoGoingUp'), [viajesDeLaPestana]);
   const opcionesBroker = useMemo(() => opcionesUnicas(viajesDeLaPestana, 'brokerGoingUp'), [viajesDeLaPestana]);
+  const opcionesCamion = useMemo(() => opcionesUnicas(viajesDeLaPestana, 'camion'), [viajesDeLaPestana]);
 
   const filtered = useMemo(() => {
     let result = viajesDeLaPestana;
@@ -133,16 +136,18 @@ const MargenPage = () => {
     }
     if (filtroEstado) result = result.filter(t => t.estadoGoingUp === filtroEstado);
     if (filtroBroker) result = result.filter(t => t.brokerGoingUp === filtroBroker);
+    if (filtroCamion) result = result.filter(t => t.camion === filtroCamion);
 
     return ordenarViajes(result, orden, enMillas);
-  }, [viajesDeLaPestana, search, filtroEstado, filtroBroker, orden, enMillas]);
+  }, [viajesDeLaPestana, search, filtroEstado, filtroBroker, filtroCamion, orden, enMillas]);
 
-  const hayFiltros = Boolean(search.trim() || filtroEstado || filtroBroker || orden.campo);
+  const hayFiltros = Boolean(search.trim() || filtroEstado || filtroBroker || filtroCamion || orden.campo);
 
   const limpiarFiltros = () => {
     setSearch('');
     setFiltroEstado(null);
     setFiltroBroker(null);
+    setFiltroCamion(null);
     setOrden(SIN_ORDEN);
     setPage(0);
   };
@@ -153,7 +158,7 @@ const MargenPage = () => {
   
   if (loading || ventas.isLoading) {
       return (
-          <PantallaEsqueleto columnas={9} />
+          <PantallaEsqueleto columnas={10} />
       );
   }
 
@@ -180,7 +185,7 @@ const MargenPage = () => {
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
         <Pestanas
             valor={tabValue}
-            onChange={(valor) => { setTabValue(valor); setFiltroEstado(null); setFiltroBroker(null); setPage(0); }}
+            onChange={(valor) => { setTabValue(valor); setFiltroEstado(null); setFiltroBroker(null); setFiltroCamion(null); setPage(0); }}
             pestanas={[{ etiqueta: 'Pendientes' }, { etiqueta: 'Completados' }]}
         />
       </Box>
@@ -209,6 +214,14 @@ const MargenPage = () => {
           onChange={(e, v) => { setFiltroBroker(v); setPage(0); }}
           renderInput={(params) => <TextField {...params} label="Broker (Going Up)" />}
           sx={{ width: 260 }}
+        />
+        <Autocomplete
+          size="small"
+          options={opcionesCamion}
+          value={filtroCamion}
+          onChange={(e, v) => { setFiltroCamion(v); setPage(0); }}
+          renderInput={(params) => <TextField {...params} label="Camión" />}
+          sx={{ width: 140 }}
         />
         <Button
           variant="text"
@@ -255,6 +268,7 @@ const MargenPage = () => {
             <TableHead>
               <TableRow>
                 <TableCell sx={{ fontWeight: 600 }}>Trip #</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Camión</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>Broker (Going Up)</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>Estado (Going Up)</TableCell>
                 <TableCell sx={{ fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>Millas prácticas</TableCell>
@@ -276,7 +290,7 @@ const MargenPage = () => {
               ))}
               {filtered.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={9} align="center"> 
+                    <TableCell colSpan={10} align="center"> 
                       <Typography color="text.secondary" sx={{ py: 3 }}>
                         {fallo && trips.length === 0 ? SIN_DATOS : 'No hay viajes en esta pestaña.'}
                       </Typography>

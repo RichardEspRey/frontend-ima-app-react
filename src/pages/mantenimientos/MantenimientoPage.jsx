@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Box, Typography } from "../../shared/ui/piezas";
-import { PanelInspecciones, PanelPendientes } from "../../features/maintenance";
+import { Box, Stack, Typography } from "../../shared/ui/piezas";
+import { NuevaOrdenManual, PanelInspecciones, PanelPendientes } from "../../features/maintenance";
 import TablaOrdenes from "../../features/service-order/ui/TablaOrdenes.jsx";
 import {
   COLOR,
@@ -35,20 +36,26 @@ const MantenimientoPage = () => {
   const pestana = PESTANAS.some((p) => p.id === pedida)
     ? pedida
     : PESTANAS[0].id;
+  const [version, setVersion] = useState(0);
   const setPestana = (valor) =>
     setParametros({ pestana: valor }, { replace: true });
 
   return (
     <Box sx={PAGE_SHELL_SX}>
-      <Typography
-        variant="h4"
-        component="h1"
-        fontWeight={650}
-        color={COLOR.TINTA}
-        sx={PAGE_TITLE_SX}
-      >
-        Correctivos
-      </Typography>
+      <Stack direction="row" justifyContent="space-between" alignItems="flex-end" flexWrap="wrap" gap={2}>
+        <Typography
+          variant="h4"
+          component="h1"
+          fontWeight={650}
+          color={COLOR.TINTA}
+          sx={PAGE_TITLE_SX}
+        >
+          Correctivos
+        </Typography>
+        {pestana === "ordenes" ? (
+          <NuevaOrdenManual onCreada={() => setVersion((previa) => previa + 1)} />
+        ) : null}
+      </Stack>
 
       <Pestanas
         valor={pestana}
@@ -59,7 +66,7 @@ const MantenimientoPage = () => {
 
       {pestana === "inspecciones" ? <PanelInspecciones /> : null}
       {pestana === "pendientes" ? <PanelPendientes /> : null}
-      {pestana === "ordenes" ? <TablaOrdenes /> : null}
+      {pestana === "ordenes" ? <TablaOrdenes version={version} /> : null}
     </Box>
   );
 };

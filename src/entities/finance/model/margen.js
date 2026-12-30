@@ -180,12 +180,12 @@ export function siguienteOrden(actual, campo) {
 }
 
 /**
- * Los valores distintos de un campo, sin vacíos y en orden alfabético.
+ * Los valores distintos de un campo, sin vacíos y en orden; los números, como números.
  *
  * @param {Array.<object>} viajes Los viajes.
  * @param {string} campo El campo.
  * @returns {Array.<string>} Las opciones para un filtro.
  */
 export function opcionesUnicas(viajes, campo) {
-  return [...new Set(viajes.map((v) => v[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+  return [...new Set(viajes.map((v) => v[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }))
 }

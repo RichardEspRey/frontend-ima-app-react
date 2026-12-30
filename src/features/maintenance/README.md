@@ -17,6 +17,7 @@ La pantalla Correctivos (antes Reparaciones): inspecciones por lado, reparacione
 - `ui/GastoServicio.jsx` — `GastoServicio`
 - `ui/GastosServicio.jsx` — `GastosServicio`
 - `ui/ModalPendienteManual.jsx` — `ModalPendienteManual`
+- `ui/NuevaOrdenManual.jsx` — `NuevaOrdenManual`: el botón de la pestaña Órdenes de servicio; se elige la unidad y abre `ConstructorOrden`
 - `ui/PanelInspecciones.jsx` — `PanelInspecciones`
 - `ui/PanelPendientes.jsx` — `PanelPendientes`
 - `ui/RubrosInspeccion.jsx` — `RubrosInspeccion`

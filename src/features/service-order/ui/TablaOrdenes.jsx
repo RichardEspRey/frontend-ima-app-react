@@ -52,9 +52,11 @@ dayjs.extend(isSameOrBefore);
  * servicios ya anidados desde la API, así que expandir una fila no dispara otra
  * petición.
  *
+ * @param {object} props Propiedades del componente.
+ * @param {number} [props.version] Al cambiar, la tabla vuelve a pedir las órdenes.
  * @returns {object} La tabla renderizada.
  */
-const TablaOrdenes = () => {
+const TablaOrdenes = ({ version = 0 }) => {
     const navigate = useNavigate();
     const { usuario } = useSesion();
     const eliminar = useEliminarOrden();
@@ -96,7 +98,7 @@ const TablaOrdenes = () => {
 
     useEffect(() => {
         fetchOrders();
-    }, [fetchOrders]);
+    }, [fetchOrders, version]);
     
     const handleDeleteOrder = async (order) => {
         const confirmado = await notify.confirmar({
