@@ -11,9 +11,9 @@ import {
   TableCell,
   TableBody,
   CircularProgress,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import Swal from "sweetalert2";
+} from "@/components/ui/piezas";
+import { Close as CloseIcon } from './ui/iconos';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -23,7 +23,7 @@ const modalStyle = {
   left: "50%",
   transform: "translate(-50%, -50%)",
   width: "600px",
-  bgcolor: "white",
+  bgcolor: "var(--surface)",
   boxShadow: 24,
   p: 3,
   borderRadius: "10px",
@@ -33,6 +33,7 @@ const modalStyle = {
 
 const GastosModal = ({ open, onClose, tripId }) => {
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [gastos, setGastos] = useState([]);
 
   const fetchGastos = useCallback(async () => {
@@ -49,6 +50,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
       });
 
       const json = await res.json();
+      setFallo(false);
 
       if (json.status === "success") {
         setGastos(json.id);
@@ -57,7 +59,8 @@ const GastosModal = ({ open, onClose, tripId }) => {
       }
 
     } catch (err) {
-      Swal.fire("Error", "No se pudo cargar la información.", "error");
+      setGastos([]);
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -73,11 +76,11 @@ const GastosModal = ({ open, onClose, tripId }) => {
 
         {/* Header */}
         <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
-          <Typography variant="h6" fontWeight={700}>
-            Gastos del Viaje
+          <Typography variant="h6" fontWeight={600}>
+            Gastos del viaje
           </Typography>
 
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Cerrar" onClick={onClose}>
             <CloseIcon />
           </IconButton>
         </Box>
@@ -87,6 +90,8 @@ const GastosModal = ({ open, onClose, tripId }) => {
           <Box sx={{ textAlign: "center", py: 3 }}>
             <CircularProgress />
           </Box>
+        ) : fallo ? (
+          <CargaFallida que="los gastos" onReintentar={fetchGastos} />
         ) : gastos.length === 0 ? (
           <Typography>No hay registros de gastos.</Typography>
         ) : (

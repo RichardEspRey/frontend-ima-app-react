@@ -54,5 +54,5 @@
     color: var(--text-color-light); 
     font-size: 15px;
     font-weight: 500;
-    font-family: "Roboto", "Segoe UI", Arial, sans-serif; 
+    font-family: inherit; 
 }

@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import { Box, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Stack, Tab, Tabs, Typography } from '@/components/ui/piezas';
 import PanelInspecciones from '../../components/Mantenimientos/PanelInspecciones';
 import PanelPendientes from '../../components/Mantenimientos/PanelPendientes';
 import ServiceOrderAdmin from '../ServiceOrderAdmin.jsx';
@@ -27,11 +27,8 @@ const Mantenimiento = () => {
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimientos</Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
                         Reparaciones
-                    </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-                        De lo que reportó el operador a la orden de servicio, sin salir de aquí.
                     </Typography>
                 </Box>
             </Stack>

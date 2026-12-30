@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   TablePagination, TextField, Box, Typography, CircularProgress, Button
-} from '@mui/material';
+} from '@/components/ui/piezas';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -13,6 +14,7 @@ const money = (v) =>
 const ResiduosTrips = () => {
   const [rows, setRows] = useState([]);      // [{ trip_id, trip_number, status, creation_date, nombre, rate_tarifa, diesel, gastos }]
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -29,7 +31,7 @@ const ResiduosTrips = () => {
       const json = await res.json();
 
       if (json.status === 'success' && Array.isArray(json.data)) {
-        // normaliza tipos y calcula utilidad
+        setFallo(false);
         const norm = json.data.map((t) => {
           const rate = Number(t.rate_tarifa ?? 0);
           const diesel = Number(t.diesel ?? 0);
@@ -49,11 +51,11 @@ const ResiduosTrips = () => {
         setRows(norm);
       } else {
         console.error(json.message || 'Respuesta no exitosa');
-        setRows([]);
+        setFallo(true);
       }
     } catch (e) {
       console.error('Error cargando residuo_trip:', e);
-      setRows([]);
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -72,7 +74,7 @@ const ResiduosTrips = () => {
   return (
     <Paper sx={{ m: 2, p: 2 }}>
       <Box sx={{ display: 'flex', gap: 1, justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h4">Residuo Trips</Typography>
+        <Typography variant="h4" component="h1">Residuos de viajes</Typography>
         <Box sx={{ display: 'flex', gap: 1 }}>
           <TextField
             size="small"
@@ -83,6 +85,8 @@ const ResiduosTrips = () => {
           <Button variant="outlined" onClick={fetchResiduoTrips}>Recargar</Button>
         </Box>
       </Box>
+
+      {fallo && <CargaFallida que="los residuos de viajes" hayDatos={rows.length > 0} cargando={loading} onReintentar={fetchResiduoTrips} />}
 
       <TableContainer>
         <Table stickyHeader size="small">
@@ -112,7 +116,7 @@ const ResiduosTrips = () => {
             ) : pageRows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} align="center">
-                  <Typography color="text.secondary" sx={{ py: 3 }}>Sin registros.</Typography>
+                  <Typography color="text.secondary" sx={{ py: 3 }}>{fallo && rows.length === 0 ? 'Sin datos por mostrar.' : 'Sin registros.'}</Typography>
                 </TableCell>
               </TableRow>
             ) : (

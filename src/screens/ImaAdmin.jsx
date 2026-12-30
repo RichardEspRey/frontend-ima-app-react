@@ -2,19 +2,19 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
     Box, Typography, Paper, Grid,
     TextField, Button, Stack, CircularProgress,
-} from '@mui/material';
+} from '@/components/ui/piezas';
 
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import WarningIcon from '@mui/icons-material/Warning';
-import ErrorIcon from '@mui/icons-material/Error';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import {
+  CheckCircle as CheckCircleIcon, Warning as WarningIcon, Error as ErrorIcon, HelpOutline as HelpOutlineIcon,
+} from '../components/ui/iconos';
 
 import ModalArchivo from '../components/ModalArchivoEditor.jsx';
 import { Tooltip } from 'react-tooltip';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import DocumentCard from '../components/DocumentCard';
+import { avisarFallo } from '../utils/avisarFallo';
 
 
 const ImaAdmin = () => {
@@ -73,9 +73,7 @@ const ImaAdmin = () => {
 
         setDocumentos(nuevosDocumentos);
       }
-    } catch (error) {
-      console.error('Error al obtener los documentos:', error);
-    } finally {
+    } catch (error) { avisarFallo('No se pudieron cargar los documentos', error); } finally {
         setLoading(false);
     }
   }, [apiHost]);
@@ -155,30 +153,30 @@ const ImaAdmin = () => {
       return (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', p: 3 }}>
               <CircularProgress /> 
-              <Typography ml={2}>Cargando documentos corporativos...</Typography> 
+              <Typography ml={2}>Cargando documentos corporativos…</Typography> 
           </Box>
       );
   }
 
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
-        Documents Administrator IMA EXPRESS LCC
+    <Box>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
+        Administrador de documentos IMA EXPRESS LLC
       </Typography>
       
       <Stack direction="row" spacing={2} justifyContent="flex-end" sx={{ mb: 3 }}>
-        <Button variant="contained" onClick={fetchDocs} size="small">Refrescar Estatus</Button>
+        <Button variant="contained" onClick={fetchDocs} size="small">Refrescar estatus</Button>
       </Stack>
 
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid #ccc' }}>
-        <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mb: 3, borderBottom: '1px solid #eee', pb: 1 }}>
-             Estatus General de Documentos
+      <Paper variant="outlined" sx={{ p: 3 }}>
+        <Typography variant="h6" fontWeight={600} gutterBottom sx={{ mb: 3, borderBottom: '1px solid var(--line)', pb: 1 }}>
+             Estatus general de documentos
         </Typography>
 
         <Grid container spacing={3}>
             {documentKeys.map(key => (
-                <Grid item xs={12} sm={6} md={3} lg={2} key={key}>
+                <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2 }} key={key}>
                     <DocumentCard
                         docKey={key}
                         documento={documentos}

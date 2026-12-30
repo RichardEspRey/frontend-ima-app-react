@@ -18,17 +18,14 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from "@mui/material";
-import LocalShippingIcon from "@mui/icons-material/LocalShipping";
-import BuildIcon from "@mui/icons-material/Build";
-import LocalGasStationIcon from "@mui/icons-material/LocalGasStation";
-import EventAvailableIcon from "@mui/icons-material/EventAvailable";
-import DescriptionIcon from "@mui/icons-material/Description";
-import FactCheckIcon from "@mui/icons-material/FactCheck";
-import EventBusyIcon from "@mui/icons-material/EventBusy";
-import HourglassTopIcon from "@mui/icons-material/HourglassTop";
-import SummarizeIcon from "@mui/icons-material/Summarize";
-import SearchIcon from "@mui/icons-material/Search";
+} from "@/components/ui/piezas";
+import {
+  LocalShipping as LocalShippingIcon, Build as BuildIcon, LocalGasStation as LocalGasStationIcon,
+  EventAvailable as EventAvailableIcon, Description as DescriptionIcon, FactCheck as FactCheckIcon,
+  EventBusy as EventBusyIcon, HourglassTop as HourglassTopIcon, Summarize as SummarizeIcon,
+  ChatBubbleOutline as ChatBubbleOutlineIcon, DeleteSweepOutlined as DeleteSweepOutlinedIcon,
+  TaskAlt as TaskAltIcon, Search as SearchIcon,
+} from '../components/ui/iconos';
 import Flashy from "@pablotheblink/flashyjs";
 import { useAuthStore } from "../store/useAuthStore";
 import {
@@ -40,6 +37,7 @@ import {
 import { suscriptoresDe } from "../services/avisos";
 import { CATEGORIA, buscarPersonas, nombreDePersona, personasDeListas } from "../utils/avisos";
 import { PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, INPUT_SX, TABLE_CONTAINER_SX } from "../styles/estilosTabla";
+import { mensajeDeError } from '../utils/errores';
 
 const ADMIN_TYPES = new Set(["admin"]);
 
@@ -55,15 +53,19 @@ const pedirNotificaciones = async (op, campos = {}) => {
   return Array.isArray(data.users) ? data.users : [];
 };
 
-const VIAJES = { icono: LocalShippingIcon, color: "#1d4ed8", fondo: "#e0e9fd" };
-const PROGRAMACION = { icono: EventAvailableIcon, color: "#15803d", fondo: "#dcfce7" };
-const DOCUMENTOS = { icono: DescriptionIcon, color: "#6d28d9", fondo: "#ede9fe" };
-const TALLER = { icono: BuildIcon, color: "#ea580c", fondo: "#ffedd5" };
-const DIESEL = { icono: LocalGasStationIcon, color: "#b45309", fondo: "#fef3c7" };
-const SAFETY = { icono: FactCheckIcon, color: "#0f766e", fondo: "#ccfbf1" };
-const VENCIDO = { icono: EventBusyIcon, color: "#b91c1c", fondo: "#fee2e2" };
-const POR_VENCER = { icono: HourglassTopIcon, color: "#b45309", fondo: "#fef3c7" };
-const SEMANAL = { icono: SummarizeIcon, color: "#334155", fondo: "#e2e8f0" };
+const VIAJES = { icono: LocalShippingIcon, color: "var(--blue-700)", fondo: "var(--c-e0e9fd)" };
+const PROGRAMACION = { icono: EventAvailableIcon, color: "var(--green-700)", fondo: "var(--green-100)" };
+const DOCUMENTOS = { icono: DescriptionIcon, color: "var(--violet-700)", fondo: "var(--violet-100)" };
+const TALLER = { icono: BuildIcon, color: "var(--orange-600)", fondo: "var(--orange-100)" };
+const DIESEL = { icono: LocalGasStationIcon, color: "var(--amber-700)", fondo: "var(--amber-100)" };
+const SAFETY = { icono: FactCheckIcon, color: "var(--teal-700)", fondo: "var(--teal-100)" };
+const VENCIDO = { icono: EventBusyIcon, color: "var(--red-700)", fondo: "var(--red-100)" };
+const POR_VENCER = { icono: HourglassTopIcon, color: "var(--amber-700)", fondo: "var(--amber-100)" };
+const SEMANAL = { icono: SummarizeIcon, color: "var(--fg-2)", fondo: "var(--surface-4)" };
+const COMENTARIO = { icono: ChatBubbleOutlineIcon, color: "var(--sky-700)", fondo: "var(--sky-100)" };
+const SIN_DIESEL = { icono: LocalGasStationIcon, color: "var(--red-700)", fondo: "var(--red-100)" };
+const SOLICITUD_GASTO = { icono: DeleteSweepOutlinedIcon, color: "var(--amber-700)", fondo: "var(--amber-50)" };
+const SOLICITUD_RESUELTA = { icono: TaskAltIcon, color: "var(--fg-2)", fondo: "var(--surface-3)" };
 
 const deSafety = (categoria, nombre, corto, ejemplo) => ({
   id: categoria,
@@ -82,11 +84,11 @@ const SECCIONES = [
     categorias: [
       {
         id: "bl",
-        nombre: "BL Firmado",
+        nombre: "BL firmado",
         corto: "BL firmado",
-        descripcion: "Cuando se sube el BL firmado de un viaje.",
+        descripcion: "Al subir el BL firmado de un viaje.",
         ...VIAJES,
-        ejemplo: { titulo: "BL Firmado", subtitulo: "243-US-88T2-26" },
+        ejemplo: { titulo: "BL firmado", subtitulo: "243-US-88T2-26" },
         obtenerSuscriptores: () => pedirNotificaciones("getSubscribers"),
         obtenerDisponibles: () => pedirNotificaciones("getAvailableUsers"),
         suscribir: ({ userId }) => pedirNotificaciones("subscribe", { user_id: userId }),
@@ -96,7 +98,7 @@ const SECCIONES = [
         id: CATEGORIA.VIAJE_PROGRAMADO,
         nombre: "Viaje programado",
         corto: "Programado",
-        descripcion: "Cuando se agrega un viaje a la pestaña Programación de Viajes.",
+        descripcion: "Al agregar un viaje a Programación de Viajes.",
         ...PROGRAMACION,
         ejemplo: { titulo: "Viaje programado", subtitulo: "PALOS GARZA HUB · Camión 10 · Luis Mellado" },
         ...suscriptoresDe(CATEGORIA.VIAJE_PROGRAMADO),
@@ -105,7 +107,7 @@ const SECCIONES = [
         id: CATEGORIA.VIAJE_DESPACHO,
         nombre: "Viaje en despacho",
         corto: "En despacho",
-        descripcion: "Cuando un viaje entra a Despacho. Dice qué documentos le faltan.",
+        descripcion: "Cuando un viaje entra a Despacho. Incluye los documentos faltantes.",
         ...VIAJES,
         ejemplo: { titulo: "Viaje en despacho 266-US-26", subtitulo: "Faltan 1: ORDEN RETIRO" },
         ...suscriptoresDe(CATEGORIA.VIAJE_DESPACHO),
@@ -114,10 +116,19 @@ const SECCIONES = [
         id: CATEGORIA.VIAJE_DOCUMENTOS,
         nombre: "Documentos en despacho",
         corto: "Documentos",
-        descripcion: "Cuando se agregan documentos a un viaje en Despacho. Los que entran juntos van en un solo aviso, con los que siguen faltando.",
+        descripcion: "Al agregar documentos a un viaje en Despacho. Incluye los documentos que siguen faltando.",
         ...DOCUMENTOS,
         ejemplo: { titulo: "2 documentos agregados 264-US-26", subtitulo: "MANIFIESTO, QR MANIFESTO" },
         ...suscriptoresDe(CATEGORIA.VIAJE_DOCUMENTOS),
+      },
+      {
+        id: CATEGORIA.VIAJE_COMENTARIO,
+        nombre: "Comentario de viaje",
+        corto: "Comentarios",
+        descripcion: "Al agregar o modificar el comentario de una etapa. No incluye los propios.",
+        ...COMENTARIO,
+        ejemplo: { titulo: "Comentario nuevo 651-US-26 · Etapa 3", subtitulo: "«Hora de descarga: 9:00-16:00»" },
+        ...suscriptoresDe(CATEGORIA.VIAJE_COMENTARIO),
       },
     ],
   },
@@ -129,7 +140,7 @@ const SECCIONES = [
         id: "inspecciones",
         nombre: "Inspecciones",
         corto: "Con fallas",
-        descripcion: "Cuando un operador manda una inspección con algo que reparar. Camión y caja avisan por separado.",
+        descripcion: "Al recibir una inspección con fallas. Camión y caja generan avisos separados.",
         ...TALLER,
         ejemplo: { titulo: "Nueva inspección 238-US-26", subtitulo: "Camión 11 · Alberto Cruz Galindo" },
         obtenerSuscriptores: obtenerSuscriptoresInspeccion,
@@ -141,7 +152,7 @@ const SECCIONES = [
         id: CATEGORIA.SIN_FALLAS,
         nombre: "Inspecciones sin fallas",
         corto: "Sin fallas",
-        descripcion: "Cuando un operador manda una inspección sin nada que reparar, con o sin caja.",
+        descripcion: "Al recibir una inspección sin fallas.",
         ...TALLER,
         ejemplo: { titulo: "Inspección sin fallas 257-US-26", subtitulo: "Camión 12 · Jose Luis Valdes" },
         ...suscriptoresDe(CATEGORIA.SIN_FALLAS),
@@ -150,10 +161,34 @@ const SECCIONES = [
         id: CATEGORIA.SIN_INSPECCION,
         nombre: "Viajes sin inspección",
         corto: "Sin inspección",
-        descripcion: "Cuando un operador junta más de un viaje sin inspección. Vuelve a avisar cada vez que suma otro.",
+        descripcion: "Cuando un operador acumula más de un viaje sin inspección, y con cada viaje adicional.",
         ...TALLER,
         ejemplo: { titulo: "Viajes sin inspección", subtitulo: "Alejandro Zablah Ruiz · 5 viajes" },
         ...suscriptoresDe(CATEGORIA.SIN_INSPECCION),
+      },
+    ],
+  },
+  {
+    id: "gastos",
+    nombre: "Gastos",
+    categorias: [
+      {
+        id: CATEGORIA.GASTO_ELIMINACION,
+        nombre: "Solicitud para eliminar un gasto",
+        corto: "Solicitudes",
+        descripcion: "Al solicitar la eliminación de un gasto. Requiere ser administrador o tener el permiso «Eliminar gastos».",
+        ...SOLICITUD_GASTO,
+        ejemplo: { titulo: "Solicitud para eliminar el gasto #1702", subtitulo: "AutoZone · 2026-12-17 · 125.50 USD" },
+        ...suscriptoresDe(CATEGORIA.GASTO_ELIMINACION),
+      },
+      {
+        id: CATEGORIA.GASTO_ELIMINACION_RESUELTA,
+        nombre: "Respuesta a mi solicitud",
+        corto: "Respuestas",
+        descripcion: "Al aprobar o rechazar una solicitud propia para eliminar un gasto.",
+        ...SOLICITUD_RESUELTA,
+        ejemplo: { titulo: "Se eliminó el gasto #1702", subtitulo: "Tu solicitud se aprobó" },
+        ...suscriptoresDe(CATEGORIA.GASTO_ELIMINACION_RESUELTA),
       },
     ],
   },
@@ -179,6 +214,15 @@ const SECCIONES = [
         ejemplo: { titulo: "Fleet One pending", subtitulo: "89 tickets pendientes en 32 viajes" },
         ...suscriptoresDe(CATEGORIA.DIESEL_FLEETONE),
       },
+      {
+        id: CATEGORIA.VIAJE_SIN_DIESEL,
+        nombre: "Viaje sin diesel",
+        corto: "Sin diesel",
+        descripcion: "Cuando un viaje de Estados Unidos pasa a Almost Over sin cargas de diesel. Se retira al capturar una carga.",
+        ...SIN_DIESEL,
+        ejemplo: { titulo: "Viaje sin diesel 287-US-108T2-26", subtitulo: "Camión 10 · Luis Enrique Mellado" },
+        ...suscriptoresDe(CATEGORIA.VIAJE_SIN_DIESEL),
+      },
     ],
   },
   {
@@ -198,7 +242,7 @@ const SECCIONES = [
         id: CATEGORIA.DOC_POR_VENCER,
         nombre: "Documento por vencer",
         corto: "Por vencer",
-        descripcion: "Cuando a un documento de IMA, Conductores, Camiones o Cajas le falta un mes para vencer. Dice el módulo, el documento y la fecha. No avisa de documentos que no se han subido.",
+        descripcion: "Un mes antes del vencimiento de un documento de IMA, Conductores, Camiones o Cajas. No incluye documentos sin cargar.",
         ...POR_VENCER,
         ejemplo: { titulo: "Documento por vencer · Fianza", subtitulo: "Cajas · Caja 104" },
         ...suscriptoresDe(CATEGORIA.DOC_POR_VENCER),
@@ -207,16 +251,16 @@ const SECCIONES = [
         id: CATEGORIA.DOC_VENCIDO,
         nombre: "Documento vencido",
         corto: "Vencido",
-        descripcion: "Al día siguiente de que vence un documento de IMA, Conductores, Camiones o Cajas. Dice el módulo, el documento y la fecha. No avisa de documentos que no se han subido.",
+        descripcion: "Al día siguiente del vencimiento de un documento de IMA, Conductores, Camiones o Cajas. No incluye documentos sin cargar.",
         ...VENCIDO,
-        ejemplo: { titulo: "Documento vencido · Licencia (Documento PDF)", subtitulo: "Conductores · Alberto Cruz Galindo" },
+        ejemplo: { titulo: "Documento vencido · Licencia (documento PDF)", subtitulo: "Conductores · Alberto Cruz Galindo" },
         ...suscriptoresDe(CATEGORIA.DOC_VENCIDO),
       },
       {
         id: CATEGORIA.DOC_SEMANAL,
         nombre: "Resumen semanal de documentos",
         corto: "Semanal",
-        descripcion: "Cada lunes a las 10:00, con cuántos documentos están vencidos y por vencer en IMA, Conductores, Camiones y Cajas.",
+        descripcion: "Cada lunes a las 10:00, con el total de documentos vencidos y por vencer.",
         ...SEMANAL,
         ejemplo: { titulo: "Resumen semanal de documentos", subtitulo: "56 vencidos · 8 por vencer" },
         ...suscriptoresDe(CATEGORIA.DOC_SEMANAL),
@@ -228,7 +272,7 @@ const SECCIONES = [
 const CATEGORIAS = SECCIONES.flatMap((seccion) => seccion.categorias);
 const CON_CANDIDATOS = CATEGORIAS.filter((c) => ["bl", "inspecciones", CATEGORIA.DIESEL_STATE].includes(c.id));
 
-const BORDE = "1px solid #e2e8f0";
+const BORDE = "1px solid var(--line)";
 const ANCHO_PERSONA = 240;
 const TODOS = "todos";
 
@@ -240,7 +284,7 @@ const Encabezado = ({ categoria, total, primera }) => {
         arrow
         title={
           <Box sx={{ p: 0.5 }}>
-            <Typography variant="caption" fontWeight={800} sx={{ display: "block" }}>
+            <Typography variant="caption" fontWeight={650} sx={{ display: "block" }}>
               {categoria.nombre}
             </Typography>
             <Typography variant="caption" sx={{ display: "block", mb: 0.75 }}>
@@ -256,10 +300,10 @@ const Encabezado = ({ categoria, total, primera }) => {
           <Avatar sx={{ bgcolor: categoria.fondo, color: categoria.color, width: 30, height: 30 }}>
             <Icono sx={{ fontSize: 17 }} />
           </Avatar>
-          <Typography variant="caption" fontWeight={700} color="#0f172a" sx={{ lineHeight: 1.15 }}>
+          <Typography variant="caption" fontWeight={600} color="var(--fg)" sx={{ lineHeight: 1.15 }}>
             {categoria.corto}
           </Typography>
-          <Typography variant="caption" color="#94a3b8" sx={{ lineHeight: 1 }}>
+          <Typography variant="caption" color="var(--fg-subtle)" sx={{ lineHeight: 1 }}>
             {total} {total === 1 ? "persona" : "personas"}
           </Typography>
         </Box>
@@ -335,7 +379,7 @@ const NotificationsManager = () => {
       else await categoria.suscribir({ userId: persona.id, usuarioId: user.id });
     } catch (err) {
       poner(estaba);
-      Flashy.error(err.message || `No se pudo cambiar ${categoria.nombre} para ${nombreDePersona(persona)}.`);
+      Flashy.error(mensajeDeError(err, `No se pudo cambiar ${categoria.nombre} para ${nombreDePersona(persona)}.`));
     } finally {
       setGuardando((previas) => {
         const siguientes = new Set(previas);
@@ -348,7 +392,7 @@ const NotificationsManager = () => {
   if (!esAdmin) {
     return (
       <Box sx={PAGE_SHELL_SX}>
-        <Alert severity="error">Acceso denegado. Solo administradores pueden ver esta sección.</Alert>
+        <Alert severity="error">No tienes permiso para ver esta sección.</Alert>
       </Box>
     );
   }
@@ -358,11 +402,11 @@ const NotificationsManager = () => {
       <Box sx={{ mb: 3, display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: 2 }}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Configuración</Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" sx={PAGE_TITLE_SX}>
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
             Notificaciones
           </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-            Enciende o apaga cada aviso por persona. El cambio se guarda al momento.
+          <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
+            Avisos que recibe cada persona. Los cambios se guardan automáticamente.
           </Typography>
         </Box>
         <TextField
@@ -370,7 +414,7 @@ const NotificationsManager = () => {
           placeholder="Buscar persona"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          sx={{ width: 260, bgcolor: "#fff" }}
+          sx={{ width: 260, bgcolor: "var(--surface)" }}
           slotProps={{
             input: {
               sx: INPUT_SX,
@@ -393,12 +437,12 @@ const NotificationsManager = () => {
               label={`${seccion.nombre} · ${seccion.categorias.length}`}
               onClick={() => setModulo(seccion.id)}
               sx={{
-                fontWeight: 700,
-                bgcolor: activo ? "#0f172a" : "#fff",
-                color: activo ? "#fff" : "#475569",
+                fontWeight: 600,
+                bgcolor: activo ? "var(--accion)" : "var(--surface)",
+                color: activo ? "#fff" : "var(--fg-muted)",
                 border: "1px solid",
-                borderColor: activo ? "#0f172a" : "#e2e8f0",
-                "&:hover": { bgcolor: activo ? "#0f172a" : "#f1f5f9" },
+                borderColor: activo ? "var(--marca-texto)" : "var(--line)",
+                "&:hover": { bgcolor: activo ? "var(--accion)" : "var(--surface-3)" },
               }}
             />
           );
@@ -422,9 +466,9 @@ const NotificationsManager = () => {
               <TableRow>
                 <TableCell
                   rowSpan={2}
-                  sx={{ position: "sticky", left: 0, zIndex: 4, bgcolor: "#fff", minWidth: ANCHO_PERSONA, borderBottom: BORDE, verticalAlign: "bottom" }}
+                  sx={{ position: "sticky", left: 0, zIndex: 4, bgcolor: "var(--surface)", minWidth: ANCHO_PERSONA, borderBottom: BORDE, verticalAlign: "bottom" }}
                 >
-                  <Typography variant="caption" fontWeight={700} color="#94a3b8" sx={{ textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                  <Typography variant="caption" fontWeight={600} color="var(--fg-subtle)">
                     Persona
                   </Typography>
                 </TableCell>
@@ -433,9 +477,9 @@ const NotificationsManager = () => {
                     key={seccion.id}
                     align="center"
                     colSpan={seccion.categorias.length}
-                    sx={{ borderLeft: BORDE, borderBottom: "none", bgcolor: "#fafbfc", py: 0.75 }}
+                    sx={{ borderLeft: BORDE, borderBottom: "none", bgcolor: "var(--surface-2)", py: 0.75 }}
                   >
-                    <Typography variant="caption" fontWeight={800} color="#475569" sx={{ textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                    <Typography variant="caption" fontWeight={650} color="var(--fg-muted)">
                       {seccion.nombre}
                     </Typography>
                   </TableCell>
@@ -457,19 +501,21 @@ const NotificationsManager = () => {
             <TableBody>
               {visibles.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={columnas + 1} align="center" sx={{ py: 5, color: "#94a3b8" }}>
-                    Nadie coincide con la búsqueda.
+                  <TableCell colSpan={columnas + 1} sx={{ py: 5, color: "var(--fg-subtle)" }}>
+                    <Box component="span" sx={{ position: "sticky", left: 16 }}>
+                      {busqueda ? `Nadie coincide con «${busqueda}».` : fallidas.length > 0 ? "Sin datos por mostrar." : "No hay personas para mostrar."}
+                    </Box>
                   </TableCell>
                 </TableRow>
               )}
               {visibles.map((persona) => (
                 <TableRow key={persona.id} hover>
-                  <TableCell sx={{ position: "sticky", left: 0, zIndex: 1, bgcolor: "#fff", minWidth: ANCHO_PERSONA }}>
-                    <Typography variant="body2" fontWeight={700} color="#0f172a" noWrap>
+                  <TableCell sx={{ position: "sticky", left: 0, zIndex: 1, bgcolor: "var(--surface)", minWidth: ANCHO_PERSONA }}>
+                    <Typography variant="body2" fontWeight={600} color="var(--fg)" noWrap>
                       {nombreDePersona(persona)}
                     </Typography>
                     {persona.user && persona.user !== nombreDePersona(persona) && (
-                      <Typography variant="caption" color="#94a3b8" noWrap sx={{ display: "block" }}>
+                      <Typography variant="caption" color="var(--fg-subtle)" noWrap sx={{ display: "block" }}>
                         {persona.user}
                       </Typography>
                     )}

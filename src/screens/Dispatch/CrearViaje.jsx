@@ -3,19 +3,16 @@ import {
   Box, Typography, Paper, TextField, Stack, Tabs, Tab, MenuItem,
   Checkbox, FormControlLabel, Container, Grid, Divider, Alert,
   Button, IconButton
-} from "@mui/material";
+} from "@/components/ui/piezas";
 
 // Iconos
-import LocalShippingIcon from "@mui/icons-material/LocalShipping";
-import LanguageIcon from "@mui/icons-material/Language";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import NumbersIcon from "@mui/icons-material/Numbers";
-import GroupIcon from "@mui/icons-material/Group";
+import {
+  LocalShipping as LocalShippingIcon, Language as LanguageIcon, CalendarToday as CalendarTodayIcon,
+  Numbers as NumbersIcon, Group as GroupIcon, ArrowBack as ArrowBackIcon, Close as CloseIcon,
+} from '../../components/ui/iconos';
 
 import { useNavigate, useLocation } from "react-router-dom";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import CloseIcon from "@mui/icons-material/Close";
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 
 // Componentes Hijos
 import TripFormUSA from "../../components/TripFormUSA";
@@ -23,6 +20,7 @@ import TripFormMX from "../../components/TripFormMX";
 import BorderCrossingFormNew2 from "../../components/BorderCrossingFormNew2";
 import useFetchCompanies from "../../hooks/useFetchCompanies";
 import useFetchWarehouses from "../../hooks/useFetchWarehouses";
+import { avisarFallo } from '../../utils/avisarFallo';
 
 const CrearViaje = () => {
   const navigate = useNavigate();
@@ -103,7 +101,7 @@ const CrearViaje = () => {
       .then((data) => {
         if (data.status === "success") setTeams(data.data);
       })
-      .catch((err) => console.error("Error cargando equipos:", err));
+      .catch((err) => avisarFallo('No se pudieron cargar los equipos', err));
   }, [apiHost]);
 
   // Obtener siguiente número de viaje
@@ -147,10 +145,10 @@ const CrearViaje = () => {
         const res = await fetch(`${apiHost}/Programacion_viajes.php`, { method: "POST", body: fd });
         const result = await res.json().catch(() => ({}));
         if (!(res.ok && result.status === "success")) {
-          Swal.fire("Aviso", "El viaje se creó, pero no se pudo eliminar la programación aprobada. Elimínala manualmente desde el tab de Programación.", "warning");
+          Swal.fire("Viaje creado; la programación no se eliminó", "Elimínala en la pestaña Programación de Viajes.", "warning");
         }
       } catch {
-        Swal.fire("Aviso", "El viaje se creó, pero no se pudo eliminar la programación aprobada. Elimínala manualmente desde el tab de Programación.", "warning");
+        Swal.fire("Viaje creado; la programación no se eliminó", "Elimínala en la pestaña Programación de Viajes.", "warning");
       }
       setPresetTrip(null);
     }
@@ -197,23 +195,20 @@ const CrearViaje = () => {
   };
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
+    <Container maxWidth={false} disableGutters sx={{ pb: 4 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} sx={{ mb: 4 }} spacing={2}>
         <Box>
-          <Typography variant="h4" fontWeight={800} color="primary.main" gutterBottom>
-            Crear Nuevo Viaje
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Configura los parámetros iniciales y selecciona el tipo de operación.
+          <Typography variant="h4" component="h1" color="text.primary" gutterBottom>
+            Crear nuevo viaje
           </Typography>
         </Box>
         <Button 
             variant="outlined" 
             startIcon={<ArrowBackIcon />} 
             onClick={() => navigate('/admin-trips')}
-            sx={{ fontWeight: 600, bgcolor: 'white', borderColor: '#cbd5e1', color: '#475569' }}
+            sx={{ fontWeight: 600, bgcolor: 'var(--surface)', borderColor: 'var(--line-strong)', color: 'var(--fg-muted)' }}
         >
-            Volver a Viajes
+            Volver a viajes
         </Button>
       </Stack>
 
@@ -222,7 +217,7 @@ const CrearViaje = () => {
           severity="info"
           sx={{ mb: 3 }}
           action={
-            <IconButton size="small" onClick={() => setPresetTrip(null)}>
+            <IconButton aria-label="Cerrar" size="small" onClick={() => setPresetTrip(null)}>
               <CloseIcon fontSize="small" />
             </IconButton>
           }
@@ -234,32 +229,32 @@ const CrearViaje = () => {
       )}
 
       {/* Panel de Configuración */}
-      <Paper elevation={3} sx={{ p: 3, mb: 4, borderRadius: 3 }}>
-        <Typography variant="h6" fontWeight={700} gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <LocalShippingIcon color="primary" /> Configuración General
+      <Paper variant="outlined" sx={{ p: 3, mb: 4, borderRadius: '8px' }}>
+        <Typography variant="h6" fontWeight={600} gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <LocalShippingIcon color="primary" /> Configuración general
         </Typography>
         <Divider sx={{ mb: 3 }} />
 
         <Grid container spacing={3} alignItems="flex-start">
           
-          <Grid item xs={12} md={3}>
-            <TextField select label="País Base" value={pais} onChange={(e) => setPais(e.target.value)} fullWidth size="small" InputProps={{ startAdornment: <LanguageIcon fontSize="small" sx={{ mr: 1 }} /> }}>
+          <Grid size={{ xs: 12, md: 3 }}>
+            <TextField select label="País base" value={pais} onChange={(e) => setPais(e.target.value)} fullWidth size="small" InputProps={{ startAdornment: <LanguageIcon fontSize="small" sx={{ mr: 1 }} /> }}>
               <MenuItem value="MX">México (MX)</MenuItem>
               <MenuItem value="US">Estados Unidos (US)</MenuItem>
             </TextField>
           </Grid>
 
-          <Grid item xs={12} md={2}>
+          <Grid size={{ xs: 12, md: 2 }}>
             <TextField label="Año" type="number" value={anio} onChange={(e) => setAnio(Number(e.target.value))} fullWidth size="small" InputProps={{ startAdornment: <CalendarTodayIcon fontSize="small" sx={{ mr: 1 }} /> }} />
           </Grid>
 
-          <Grid item xs={12} md={4}>
-            <TextField label="Trip Number" value={tripNumber} fullWidth size="small" disabled helperText={pais && tripNumber ? `ID Final: ${pais}${tripYear2Digits}-${tripNumber}` : "Seleccione país y año"} InputProps={{ startAdornment: <NumbersIcon fontSize="small" sx={{ mr: 1 }} /> }} />
+          <Grid size={{ xs: 12, md: 4 }}>
+            <TextField label="Trip Number" value={tripNumber} fullWidth size="small" disabled helperText={pais && tripNumber ? `ID final: ${pais}${tripYear2Digits}-${tripNumber}` : "Selecciona país y año"} InputProps={{ startAdornment: <NumbersIcon fontSize="small" sx={{ mr: 1 }} /> }} />
           </Grid>
 
-          <Grid item xs={12} md={3}>
-            <TextField select label="Asignar a Equipo" value={selectedTeam} onChange={(e) => setSelectedTeam(e.target.value)} fullWidth size="small" sx={{ minWidth: '150px' }} InputProps={{ startAdornment: <GroupIcon fontSize="small" sx={{ mr: 1 }} /> }}>
-              <MenuItem value=""><em>-- Visible para todos --</em></MenuItem>
+          <Grid size={{ xs: 12, md: 3 }}>
+            <TextField select label="Asignar a equipo" value={selectedTeam} onChange={(e) => setSelectedTeam(e.target.value)} fullWidth size="small" sx={{ minWidth: '150px' }} InputProps={{ startAdornment: <GroupIcon fontSize="small" sx={{ mr: 1 }} /> }}>
+              <MenuItem value=""><em>Visible para todos</em></MenuItem>
               {teams.map((t) => (
                 <MenuItem key={t.team_id} value={t.team_id}>{t.name}</MenuItem>
               ))}
@@ -267,16 +262,16 @@ const CrearViaje = () => {
           </Grid>
 
           {/* ====== TRANSNACIONAL ====== */}
-          <Grid item xs={12}>
-            <Paper variant="outlined" sx={{ p: 2, bgcolor: "#f8f9fa", borderRadius: 2 }}>
+          <Grid size={{ xs: 12 }}>
+            <Paper variant="outlined" sx={{ p: 2, bgcolor: "var(--surface-2)", borderRadius: 2 }}>
               <Stack spacing={1}>
                 <FormControlLabel control={<Checkbox checked={viajeTransnacional} onChange={handleTransnationalChange} />} label="Viaje transnacional" />
                 {viajeTransnacional && (
                   <Box sx={{ pl: 3 }}>
                     <FormControlLabel control={<Checkbox checked={isContinuation} onChange={handleContinuationChange} size="small" />} label={`Continuación (${oppositeCountry})`} />
                     {isContinuation && (
-                      <TextField select label={`Vincular con Viaje ${oppositeCountry}`} value={selectedTransnational} onChange={handleTransnationalTripChange} fullWidth size="small" margin="dense">
-                        <MenuItem value="">-- Seleccione --</MenuItem>
+                      <TextField select label={`Vincular con viaje ${oppositeCountry}`} value={selectedTransnational} onChange={handleTransnationalTripChange} fullWidth size="small" margin="dense">
+                        <MenuItem value="">Seleccionar</MenuItem>
                         {transnationalTrips.map((t) => (
                           <MenuItem key={t.transnational_number ?? t.trip_id ?? `${t.trip_number}-${t.trip_year}`} value={t.transnational_number ?? t.trip_number}>
                             {t.trip_number && t.country_code && t.transnational_number ? `${t.trip_number}-${t.country_code}-${t.transnational_number}T${t.movement_number}-${t.trip_year}` : (t.trip_number ?? "Viaje")}
@@ -296,8 +291,8 @@ const CrearViaje = () => {
       {/* Tabs */}
       <Paper sx={{ mb: 3 }}>
         <Tabs value={activeForm} onChange={(e, val) => setActiveForm(val)}>
-          {pais === "US" && <Tab label="Cruce Fronterizo (Transfer)" />}
-          <Tab label="Viaje Normal (Carretera)" />
+          {pais === "US" && <Tab label="Cruce fronterizo (Transfer)" />}
+          <Tab label="Viaje normal (carretera)" />
         </Tabs>
       </Paper>
 

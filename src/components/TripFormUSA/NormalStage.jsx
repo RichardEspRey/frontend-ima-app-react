@@ -1,7 +1,6 @@
 import React from 'react';
-import { Grid, Typography, Paper, Stack, TextField, Divider, Box, Autocomplete } from '@mui/material';
-import FlagIcon from '@mui/icons-material/Flag';
-import PlaceIcon from '@mui/icons-material/Place'; 
+import { Grid, Typography, Paper, Stack, TextField, Divider, Box, Autocomplete } from '@/components/ui/piezas';
+import { Flag as FlagIcon, Place as PlaceIcon } from '../ui/iconos';
 import { format } from 'date-fns';
 import SelectWrapper from '../../components/SelectWrapper'; 
 import StopsSection from './StopsSection';
@@ -18,22 +17,22 @@ const NormalStage = ({
     return (
         <Grid container spacing={3}>
             {/* Compañía */}
-            <Grid item xs={12} md={4}>
-                <Typography variant="caption" fontWeight={700}>Compañía</Typography>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <Typography variant="caption" fontWeight={600}>Compañía</Typography>
                 <SelectWrapper
                     label="Company:" isCreatable
                     value={companyOptions.find(c => c.value === etapa.company_id) || null}
                     onChange={(selected) => handleEtapaChange(index, 'company_id', selected ? selected.value : '')}
                     onCreateOption={(inputValue) => handleCreateCompany(inputValue, index)}
-                    options={companyOptions} placeholder="Seleccionar o Crear Compañía"
+                    options={companyOptions} placeholder="Seleccionar o crear compañía"
                     isLoading={loadingStates.companies || loadingStates.creatingCompany}
                     formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`}
                 />
             </Grid>
 
             {/* ORIGEN */}
-            <Grid item xs={12} md={4}>
-                <Paper variant="outlined" sx={{ p: 2, height: '100%', bgcolor: '#f5f5f5' }}>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <Paper variant="outlined" sx={{ p: 2, height: '100%', bgcolor: 'var(--surface-3)' }}>
                     <Typography variant="subtitle2" color="primary" sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                         <PlaceIcon fontSize="small" /> ORIGEN
                     </Typography>
@@ -56,10 +55,10 @@ const NormalStage = ({
                             renderInput={(params) => (
                                 <TextField 
                                     {...params} 
-                                    label="Ciudad Origen" 
+                                    label="Ciudad origen" 
                                     size="small" 
                                     fullWidth 
-                                    placeholder="Ej: Laredo, TX"
+                                    placeholder="Ej. Laredo, TX"
                                     onChange={(e) => updateStage(index, 'origin', e.target.value)}
                                 />
                             )}
@@ -74,7 +73,7 @@ const NormalStage = ({
                                 onChange={e => updateStage(index, 'zip_code_origin', e.target.value)} 
                             />
                             <TextField 
-                                label="Fecha de Salida" 
+                                label="Fecha de salida" 
                                 type="date" 
                                 InputLabelProps={{ shrink: true }} 
                                 size="small" 
@@ -88,7 +87,7 @@ const NormalStage = ({
             </Grid>
 
             {/* DESTINO */}
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
                 <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
                     <Typography variant="subtitle2" color="error" sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                         <FlagIcon fontSize="small" /> DESTINO
@@ -101,7 +100,7 @@ const NormalStage = ({
                                 value={warehouseOptions.find(w => w.value === etapa.warehouse_destination_id) || null}
                                 onChange={(selected) => handleEtapaChange(index, 'warehouse_destination_id', selected ? selected.value : '')}
                                 onCreateOption={(inputValue) => handleCreateWarehouse(inputValue, index, 'warehouse_destination_id')}
-                                options={warehouseOptions} placeholder="Seleccionar o Crear Bodega Destino"
+                                options={warehouseOptions} placeholder="Seleccionar o crear bodega destino"
                                 isLoading={loadingStates.warehouses || loadingStates.creatingWarehouse}
                                 formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`}
                             />
@@ -112,8 +111,8 @@ const NormalStage = ({
                         </Stack>
                         
                         <Stack direction="row" spacing={1}>
-                            <TextField label="Fecha Entrega" type="date" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.delivery_date ? format(etapa.delivery_date, 'yyyy-MM-dd') : ''} onChange={e => updateStage(index, 'delivery_date', e.target.value ? new Date(e.target.value + 'T12:00:00') : null)} />
-                            <TextField label="Hora Entrega" type="time" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.time_of_delivery || ''} onChange={e => updateStage(index, 'time_of_delivery', e.target.value)} />
+                            <TextField label="Fecha entrega" type="date" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.delivery_date ? format(etapa.delivery_date, 'yyyy-MM-dd') : ''} onChange={e => updateStage(index, 'delivery_date', e.target.value ? new Date(e.target.value + 'T12:00:00') : null)} />
+                            <TextField label="Hora entrega" type="time" InputLabelProps={{ shrink: true }} size="small" fullWidth value={etapa.time_of_delivery || ''} onChange={e => updateStage(index, 'time_of_delivery', e.target.value)} />
                         </Stack>
 
                     </Stack>
@@ -122,13 +121,13 @@ const NormalStage = ({
 
             <StopsSection stops={etapa.stops_in_transit} stageIndex={index} updateStop={updateStop} removeStop={removeStop} openDocModal={openDocModal} />
 
-            <Grid item xs={12}><Divider /></Grid>
+            <Grid size={{ xs: 12 }}><Divider /></Grid>
             
-            <Grid item xs={12}>
-                <Typography variant="subtitle2" fontWeight={700}>Documentación</Typography>
+            <Grid size={{ xs: 12 }}>
+                <Typography variant="subtitle2" fontWeight={600}>Documentación</Typography>
                 <Grid container spacing={2} sx={{ mt: 1 }}>
                     {['ima_invoice', 'ci', 'bl', 'bl_firmado', 'qr_manifesto'].map(docKey => (
-                        <Grid item xs={6} sm={3} key={docKey}>
+                        <Grid size={{ xs: 6, sm: 3 }} key={docKey}>
                             <DocButton label={docKey.toUpperCase().replace('_', ' ')} doc={etapa.documentos[docKey]} onClick={() => openDocModal(index, docKey)} />
                         </Grid>
                     ))}

@@ -38,3 +38,8 @@ export const filtrosBitacora = async () => {
     archivos: Array.isArray(data.archivos) ? data.archivos : [],
   };
 };
+
+export const historialDe = async (entidad, id) => {
+  const data = await pedir('historial', { entidad, id });
+  return { cambios: Array.isArray(data.cambios) ? data.cambios : [], recortado: Boolean(data.recortado) };
+};

@@ -2,10 +2,10 @@ import React, { useMemo, useState } from 'react';
 import {
     Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent,
     DialogTitle, Divider, Stack, TextField, Typography
-} from '@mui/material';
-import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+} from '@/components/ui/piezas';
+import { ReceiptLongOutlined as ReceiptLongOutlinedIcon } from '../ui/iconos';
 import { format } from 'date-fns';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import useFetchExpenseTypes from '../../hooks/expense_hooks/useFetchExpenseTypes';
 import useFetchCategories from '../../hooks/expense_hooks/useFetchCategories';
@@ -13,6 +13,7 @@ import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategori
 import { useAuthStore } from '../../store/useAuthStore';
 import { MONTOS_DTOPS, formatearMontoDtops, montoDtopsValido, resolverClasificacionDtops } from '../../utils/gastoDtops';
 import { crearGastoDtops } from '../../services/gastoDtops';
+import { mensajeDeError } from '../../utils/errores';
 
 const ResumenFila = ({ etiqueta, valor }) => (
     <Stack direction="row" justifyContent="space-between" spacing={2}>
@@ -58,13 +59,13 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                 clasificacion,
             });
             Swal.fire({
-                toast: true, position: 'top-end', icon: 'success',
+                toast: true, position: 'bottom-end', icon: 'success',
                 title: `Gasto del DTOPS registrado (${formatearMontoDtops(monto)})`,
                 showConfirmButton: false, timer: 2500
             });
             onClose();
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
         } finally {
             setGuardando(false);
         }
@@ -76,9 +77,9 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                 <Stack direction="row" spacing={1.5} alignItems="center">
                     <ReceiptLongOutlinedIcon color="primary" />
                     <Box>
-                        <Typography variant="h6" fontWeight={800}>Gasto del DTOPS</Typography>
+                        <Typography variant="h6" fontWeight={650}>Gasto del DTOPS</Typography>
                         <Typography variant="body2" color="text.secondary">
-                            Se registra en Expense Manager con este documento como ticket.
+                            Se registra en el Administrador de gastos con este documento como ticket.
                         </Typography>
                     </Box>
                 </Stack>
@@ -88,32 +89,31 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                 <Stack spacing={2.5}>
                     {yaExistia && (
                         <Alert severity="warning">
-                            Esta etapa ya tenía un DTOPS guardado. Si continúas se registrará otro gasto además del anterior.
+                            Esta etapa ya tiene un DTOPS. Si continúas, se registrará un gasto adicional.
                         </Alert>
                     )}
 
                     {!cargandoCatalogos && !clasificacion && (
                         <Alert severity="error">
-                            No se encontró la subcategoría «Dtops» en el catálogo de gastos. Revisa el catálogo o
-                            registra el gasto a mano en Expense Manager.
+                            No se encontró la subcategoría «Dtops» en el catálogo de gastos. Revisa el catálogo o registra el gasto en el Administrador de gastos.
                         </Alert>
                     )}
 
                     {!tripNumber && (
                         <Alert severity="error">
-                            El viaje no tiene número asignado todavía, y ese número es la descripción del gasto.
+                            El viaje no tiene número asignado y se requiere para la descripción del gasto.
                         </Alert>
                     )}
 
                     <Box>
-                        <Typography variant="subtitle2" fontWeight={700} gutterBottom>Monto (USD)</Typography>
+                        <Typography variant="subtitle2" fontWeight={600} gutterBottom>Monto (USD)</Typography>
                         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                             {MONTOS_DTOPS.map(valor => (
                                 <Button
                                     key={valor}
                                     variant={montoPredeterminado === valor ? 'contained' : 'outlined'}
                                     onClick={() => setMontoPredeterminado(valor)}
-                                    sx={{ fontWeight: 700, minWidth: 110 }}
+                                    sx={{ fontWeight: 600, minWidth: 110 }}
                                 >
                                     ${valor.toFixed(2)}
                                 </Button>
@@ -122,7 +122,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                                 variant={montoPredeterminado === null ? 'contained' : 'outlined'}
                                 color="secondary"
                                 onClick={() => setMontoPredeterminado(null)}
-                                sx={{ fontWeight: 700, minWidth: 110 }}
+                                sx={{ fontWeight: 600, minWidth: 110 }}
                             >
                                 Otro monto
                             </Button>
@@ -138,7 +138,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                                 value={montoManual}
                                 onChange={e => setMontoManual(e.target.value)}
                                 error={montoManual !== '' && !montoValido}
-                                helperText={montoManual !== '' && !montoValido ? 'Debe ser un número mayor a 0' : ' '}
+                                helperText={montoManual !== '' && !montoValido ? 'Ingresa un número mayor a 0' : ' '}
                                 inputProps={{ min: 0, step: '0.01' }}
                                 sx={{ mt: 2 }}
                             />
@@ -158,7 +158,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                     <Divider />
 
                     <Stack spacing={1}>
-                        <Typography variant="subtitle2" fontWeight={700}>Se guarda así</Typography>
+                        <Typography variant="subtitle2" fontWeight={600}>Se guarda así</Typography>
                         <ResumenFila etiqueta="País" valor="Estados Unidos" />
                         <ResumenFila etiqueta="Moneda" valor="USD" />
                         <ResumenFila etiqueta="Descripción" valor={tripNumber} />

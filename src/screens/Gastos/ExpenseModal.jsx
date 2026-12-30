@@ -3,32 +3,31 @@ import {
     Box, Paper, Typography, Grid, Stack, TextField, Button, 
     CircularProgress, IconButton, Divider, Dialog, DialogTitle, 
     DialogContent, DialogActions, Chip, Tooltip
-} from '@mui/material'; 
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import AddIcon from '@mui/icons-material/Add';
-import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
-import SaveIcon from '@mui/icons-material/Save';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import CloseIcon from '@mui/icons-material/Close';
+} from '@/components/ui/piezas'; 
+import {
+  DeleteOutline as DeleteOutlineIcon, Add as AddIcon, ReceiptLongOutlined as ReceiptLongOutlinedIcon,
+  Save as SaveIcon, AttachFile as AttachFileIcon, Close as CloseIcon,
+} from '../../components/ui/iconos';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import Select from 'react-select';
 
 import ModalArchivo from '../../components/ModalArchivo';
 
-import useFetchInventoryItems from '../../hooks/expense_hooks/useFetchInventoryItems';
 import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategories';
 import useFetchCategories from '../../hooks/expense_hooks/useFetchCategories';
 import useFetchExpenseTypes from '../../hooks/expense_hooks/useFetchExpenseTypes';
 import useFetchExchangeRate from '../../hooks/useFetchExchangeRate';
 import { useAuthStore } from '../../store/useAuthStore';
 import FieldLabel from '../../components/Gastos/FieldLabel';
+import { fechaISOLocal } from '../../utils/fechas';
 import { TIPO_GASTO_MANTENIMIENTO } from '../../services/mantenimiento';
 import {
     SECTION_LABEL_SX, CARD_SX, DARK_BTN_SX, GHOST_BTN_SX, INPUT_SX,
     customSelectStyles, DATEPICKER_CSS, money,
 } from './estilosGastos';
+import { mensajeDeError } from '../../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -98,7 +97,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                 updated.category = null;
                 updated.subcategory = null;
             }
-            if (field === 'category' && !esMantenimiento(d.expenseType)) {
+            if (field === 'category') {
                 const propias = subcategories.filter(sub => String(sub.id_categoria) === String(value));
                 updated.subcategory = propias.length === 1 ? propias[0].value : null;
             }
@@ -160,7 +159,16 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         e.preventDefault();
         
         if (!country || expenseDetails.length === 0) {
-            return Swal.fire('Faltan datos', 'Selecciona país y agrega al menos un detalle', 'warning');
+            return Swal.fire('Campos obligatorios', 'Selecciona el país y agrega al menos un concepto', 'warning');
+        }
+
+        if (!fechaISOLocal(expenseDate) || !fechaISOLocal(ticketDate)) {
+            return Swal.fire('Falta la fecha', 'Selecciona la fecha del ticket y la fecha contable.', 'warning');
+        }
+
+        const sinSubcategoria = expenseDetails.some(d => esMantenimiento(d.expenseType) && d.category && !d.subcategory);
+        if (sinSubcategoria) {
+            return Swal.fire('Falta la subcategoría', 'Los conceptos de Mantenimiento requieren una subcategoría.', 'warning');
         }
 
         setSaving(true);
@@ -172,8 +180,8 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
         if (files.ticketJpg) apiFormData.append('ticket_jpg_file', files.ticketJpg);
 
         const generalData = {
-            fecha_gasto: expenseDate.toISOString().split('T')[0],
-            fecha_ticket: ticketDate.toISOString().split('T')[0],
+            fecha_gasto: fechaISOLocal(expenseDate),
+            fecha_ticket: fechaISOLocal(ticketDate),
             pais: country?.value,
             moneda: isMX ? 'MXN' : 'USD',
             monto_total: totalAmount,
@@ -190,7 +198,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             cantidad_articulo: detail.quantity,
             precio_unitario: detail.price,
             id_categoria_mantenimiento: detail.category || null,
-            id_subcategoria_mantenimiento: esMantenimiento(detail.expenseType) ? null : (detail.subcategory || null),
+            id_subcategoria_mantenimiento: detail.subcategory || null,
         }));
         apiFormData.append('detailsData', JSON.stringify(detailsData));
         apiFormData.append('op', 'Alta');
@@ -200,13 +208,13 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             const result = await res.json();
             
             if (result.status === 'success') {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Gasto guardado', showConfirmButton: false, timer: 2000 });
+                Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Gasto guardado', showConfirmButton: false, timer: 2000 });
                 onSuccess(); // 🚨 Cierra el modal y refresca la tabla
             } else {
                 throw new Error(result.message);
             }
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
         } finally {
             setSaving(false);
         }
@@ -221,30 +229,27 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
             maxWidth="lg"
             fullWidth
             scroll="paper"
-            PaperProps={{ sx: { borderRadius: 3, overflow: 'hidden' } }}
+            PaperProps={{ sx: { borderRadius: '8px', overflow: 'hidden' } }}
         >
             <style>{DATEPICKER_CSS}</style>
 
-            <DialogTitle sx={{ bgcolor: '#fff', borderBottom: '1px solid #e2e8f0', px: { xs: 2, md: 4 }, py: 2.5 }}>
+            <DialogTitle sx={{ bgcolor: 'var(--surface)', borderBottom: '1px solid var(--line)', px: { xs: 2, md: 4 }, py: 2.5 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                     <Box>
-                        <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, letterSpacing: '0.12em', fontSize: '0.7rem', lineHeight: 1 }}>
+                        <Typography variant="overline" sx={{ display: 'none' }}>
                             Gastos · Nuevo
                         </Typography>
-                        <Typography variant="h5" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
-                            Nuevo Gasto
-                        </Typography>
-                        <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-                            Captura los datos generales, los conceptos y adjunta los documentos.
+                        <Typography variant="h5" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={{ mt: 0.25 }}>
+                            Nuevo gasto
                         </Typography>
                     </Box>
-                    <IconButton onClick={onClose} sx={{ color: '#64748b' }} disabled={saving}>
+                    <IconButton aria-label="Cerrar" onClick={onClose} sx={{ color: 'var(--fg-subtle)' }} disabled={saving}>
                         <CloseIcon />
                     </IconButton>
                 </Stack>
             </DialogTitle>
 
-            <DialogContent sx={{ bgcolor: '#f8fafc', p: { xs: 2, md: 4 } }}>
+            <DialogContent sx={{ bgcolor: 'var(--surface-2)', p: { xs: 2, md: 4 } }}>
                 <Grid container spacing={3}>
                     <Grid
                         size={{
@@ -253,7 +258,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                         }}>
                         
                         <Paper sx={{ ...CARD_SX, mb: 3 }} elevation={0}>
-                            <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos Generales</Typography>
+                            <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos generales</Typography>
                             <Grid container spacing={2} sx={{ mt: 0.25 }}>
                                 <Grid
                                     size={{
@@ -271,7 +276,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Fecha de Ticket</FieldLabel>
+                                    <FieldLabel>Fecha de ticket</FieldLabel>
                                     <DatePicker
                                         selected={ticketDate} onChange={setTicketDate}
                                         dateFormat="dd/MM/yyyy" placeholderText="Seleccionar fecha"
@@ -285,7 +290,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Fecha Contable</FieldLabel>
+                                    <FieldLabel>Fecha contable</FieldLabel>
                                     <DatePicker
                                         selected={expenseDate} onChange={setExpenseDate}
                                         dateFormat="dd/MM/yyyy"
@@ -300,7 +305,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Monto Original ({country?.value === 'MX' ? 'MXN' : 'USD'})</FieldLabel>
+                                    <FieldLabel>Monto original ({country?.value === 'MX' ? 'MXN' : 'USD'})</FieldLabel>
                                     <TextField fullWidth type="number" size="small" value={originalAmount} onChange={e => setOriginalAmount(e.target.value)} InputProps={{ sx: INPUT_SX }} />
                                 </Grid>
                                 {country?.value === 'MX' && (
@@ -309,7 +314,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                             xs: 12,
                                             md: 4
                                         }}>
-                                        <FieldLabel>Tipo de Cambio</FieldLabel>
+                                        <FieldLabel>Tipo de cambio</FieldLabel>
                                         <TextField fullWidth type="number" size="small" value={exchangeRate} onChange={e => setExchangeRate(e.target.value)} InputProps={{ sx: INPUT_SX }} />
                                     </Grid>
                                 )}
@@ -318,8 +323,8 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                         xs: 12,
                                         md: 4
                                     }}>
-                                    <FieldLabel>Total Calculado (USD)</FieldLabel>
-                                    <TextField fullWidth value={money(totalAmount)} size="small" InputProps={{ readOnly: true, sx: { ...INPUT_SX, bgcolor: '#f8fafc' } }} />
+                                    <FieldLabel>Total calculado (USD)</FieldLabel>
+                                    <TextField fullWidth value={money(totalAmount)} size="small" InputProps={{ readOnly: true, sx: { ...INPUT_SX, bgcolor: 'var(--surface-2)' } }} />
                                 </Grid>
                             </Grid>
                         </Paper>
@@ -328,7 +333,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                                 <Box>
                                     <Typography variant="overline" sx={SECTION_LABEL_SX}>Conceptos</Typography>
-                                    <Typography variant="body2" color="#64748b">
+                                    <Typography variant="body2" color="var(--fg-subtle)">
                                         {expenseDetails.length} concepto{expenseDetails.length === 1 ? '' : 's'} en este gasto
                                     </Typography>
                                 </Box>
@@ -341,9 +346,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                 {expenseDetails.map((detail) => {
                                     const relevantCategories = maintenanceCategories.filter(c => String(c.id_tipo_gasto) === String(detail.expenseType));
                                     const hasCategories = relevantCategories.length > 0;
-                                    const relevantSubs = esMantenimiento(detail.expenseType)
-                                        ? []
-                                        : subcategories.filter(s => String(s.id_categoria) === String(detail.category));
+                                    const relevantSubs = subcategories.filter(s => String(s.id_categoria) === String(detail.category));
                                     const hasSubcategories = relevantSubs.length > 0;
 
                                     let mdSelectSize = 12;
@@ -351,7 +354,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                     else if (hasCategories) mdSelectSize = 6;
 
                                     return (
-                                        <Paper key={detail.id} elevation={0} sx={{ p: 2, bgcolor: '#fafbfc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+                                        <Paper key={detail.id} elevation={0} sx={{ p: 2, bgcolor: 'var(--surface-2)', borderRadius: 2, border: '1px solid var(--line)' }}>
                                             <Grid container spacing={2} alignItems="center">
                                                 
                                                 <Grid
@@ -433,8 +436,8 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                                         <IconButton
                                                             onClick={() => handleRemoveDetail(detail.id)}
                                                             sx={{
-                                                                color: '#b91c1c', border: '1px solid #fecaca', borderRadius: 1.5,
-                                                                '&:hover': { bgcolor: '#b91c1c', color: '#fff', borderColor: '#b91c1c' },
+                                                                color: 'var(--red-700)', border: '1px solid var(--red-200)', borderRadius: '4px',
+                                                                '&:hover': { bgcolor: '#b91c1c', color: '#fff', borderColor: 'var(--red-700)' },
                                                             }}
                                                         >
                                                             <DeleteOutlineIcon fontSize="small" />
@@ -446,12 +449,12 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                                     );
                                 })}
                                 {expenseDetails.length === 0 && (
-                                    <Box sx={{ py: 6, textAlign: 'center', borderRadius: 2, border: '1px dashed #cbd5e1', bgcolor: '#fafbfc' }}>
-                                        <ReceiptLongOutlinedIcon sx={{ fontSize: 28, color: '#cbd5e1' }} />
-                                        <Typography variant="body2" color="#64748b" fontWeight={600} sx={{ mt: 1 }}>
+                                    <Box sx={{ py: 6, textAlign: 'center', borderRadius: 2, border: '1px dashed var(--line-strong)', bgcolor: 'var(--surface-2)' }}>
+                                        <ReceiptLongOutlinedIcon sx={{ fontSize: 28, color: 'var(--fg-faint)' }} />
+                                        <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600} sx={{ mt: 1 }}>
                                             Este gasto no tiene conceptos.
                                         </Typography>
-                                        <Typography variant="caption" color="#94a3b8">Agrega al menos uno antes de guardar.</Typography>
+                                        <Typography variant="caption" color="var(--fg-subtle)">Agrega al menos uno para guardar.</Typography>
                                     </Box>
                                 )}
                             </Stack>
@@ -468,45 +471,45 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
 
                             <Stack spacing={1} sx={{ mt: 1 }}>
                                 <Stack direction="row" justifyContent="space-between">
-                                    <Typography variant="body2" color="#64748b">País</Typography>
-                                    <Typography variant="body2" color="#334155" fontWeight={600}>{country?.label || '—'}</Typography>
+                                    <Typography variant="body2" color="var(--fg-subtle)">País</Typography>
+                                    <Typography variant="body2" color="var(--fg-2)" fontWeight={600}>{country?.label || '—'}</Typography>
                                 </Stack>
                                 <Stack direction="row" justifyContent="space-between">
-                                    <Typography variant="body2" color="#64748b">Fecha de ticket</Typography>
-                                    <Typography variant="body2" color="#334155" fontWeight={600}>{ticketDate.toLocaleDateString()}</Typography>
+                                    <Typography variant="body2" color="var(--fg-subtle)">Fecha de ticket</Typography>
+                                    <Typography variant="body2" color="var(--fg-2)" fontWeight={600}>{ticketDate.toLocaleDateString()}</Typography>
                                 </Stack>
                             </Stack>
 
-                            <Divider sx={{ my: 2, borderColor: '#f1f5f9' }} />
+                            <Divider sx={{ my: 2, borderColor: 'var(--line)' }} />
 
-                            <Typography variant="caption" sx={{ color: '#94a3b8', fontWeight: 700, letterSpacing: '0.06em' }}>
+                            <Typography variant="caption" sx={{ color: 'var(--fg-subtle)', fontWeight: 600, }}>
                                 TOTAL (USD)
                             </Typography>
-                            <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em">
+                            <Typography variant="h4" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
                                 {money(totalAmount)}
                             </Typography>
 
-                            <Divider sx={{ my: 2, borderColor: '#f1f5f9' }} />
+                            <Divider sx={{ my: 2, borderColor: 'var(--line)' }} />
 
                             <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
                                 <Typography variant="overline" sx={SECTION_LABEL_SX}>Conceptos</Typography>
                                 <Chip
                                     size="small"
                                     label={expenseDetails.length}
-                                    sx={{ height: 18, fontSize: '0.68rem', fontWeight: 700, bgcolor: '#e2e8f0', color: '#475569' }}
+                                    sx={{ height: 18, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--surface-4)', color: 'var(--fg-muted)' }}
                                 />
                             </Stack>
 
                             {expenseDetails.length === 0 ? (
-                                <Typography variant="body2" color="#94a3b8">Sin conceptos todavía.</Typography>
+                                <Typography variant="body2" color="var(--fg-subtle)">Sin conceptos.</Typography>
                             ) : (
                                 <Stack spacing={0.75}>
                                     {expenseDetails.map((d, i) => (
                                         <Stack key={d.id || i} direction="row" justifyContent="space-between" spacing={1}>
-                                            <Typography variant="body2" color="#334155" noWrap sx={{ maxWidth: 170 }}>
+                                            <Typography variant="body2" color="var(--fg-2)" noWrap sx={{ maxWidth: 170 }}>
                                                 {d.itemDescription || 'Concepto'}
                                             </Typography>
-                                            <Typography variant="body2" color="#64748b">×{d.quantity || 0}</Typography>
+                                            <Typography variant="body2" color="var(--fg-subtle)">×{d.quantity || 0}</Typography>
                                         </Stack>
                                     ))}
                                 </Stack>
@@ -518,25 +521,25 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                             <Stack spacing={2}>
                                 <Stack spacing={1}>
                                     {files.facturasPdf.map((f, i) => (
-                                        <Paper key={`${f.name}-${f.lastModified}-${i}`} elevation={0} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: '#fafbfc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
-                                            <Typography variant="caption" fontWeight={600} color="#334155" noWrap sx={{ maxWidth: 180 }} title={f.name}>{f.name}</Typography>
-                                            <IconButton size="small" onClick={() => handleRemoveFactura(i)} sx={{ color: '#b91c1c' }}><DeleteOutlineIcon fontSize="small"/></IconButton>
+                                        <Paper key={`${f.name}-${f.lastModified}-${i}`} elevation={0} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 2 }}>
+                                            <Typography variant="caption" fontWeight={600} color="var(--fg-2)" noWrap sx={{ maxWidth: 180 }} title={f.name}>{f.name}</Typography>
+                                            <IconButton aria-label="Eliminar" size="small" onClick={() => handleRemoveFactura(i)} sx={{ color: 'var(--red-700)' }}><DeleteOutlineIcon fontSize="small"/></IconButton>
                                         </Paper>
                                     ))}
                                     <Button variant="outlined" component="label" fullWidth startIcon={<AttachFileIcon/>} sx={GHOST_BTN_SX}>
-                                        {files.facturasPdf.length ? 'Agregar otra factura (PDF)' : 'Adjuntar Facturas (PDF)'}
+                                        {files.facturasPdf.length ? 'Agregar otra factura (PDF)' : 'Adjuntar facturas (PDF)'}
                                         <input hidden type="file" accept="application/pdf" multiple onChange={handleAddFacturas} />
                                     </Button>
                                 </Stack>
 
                                 {files.ticketJpg ? (
-                                    <Paper elevation={0} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: '#fafbfc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
-                                        <Typography variant="caption" fontWeight={600} color="#334155" noWrap sx={{ maxWidth: 180 }}>{files.ticketJpg.name}</Typography>
-                                        <IconButton size="small" onClick={() => handleRemoveFile('ticketJpg')} sx={{ color: '#b91c1c' }}><DeleteOutlineIcon fontSize="small"/></IconButton>
+                                    <Paper elevation={0} sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 2 }}>
+                                        <Typography variant="caption" fontWeight={600} color="var(--fg-2)" noWrap sx={{ maxWidth: 180 }}>{files.ticketJpg.name}</Typography>
+                                        <IconButton aria-label="Eliminar" size="small" onClick={() => handleRemoveFile('ticketJpg')} sx={{ color: 'var(--red-700)' }}><DeleteOutlineIcon fontSize="small"/></IconButton>
                                     </Paper>
                                 ) : (
                                     <Button variant="outlined" fullWidth startIcon={<AttachFileIcon/>} onClick={() => setModalState({ isOpen: true, fileType: 'ticketJpg' })} sx={GHOST_BTN_SX}>
-                                        Adjuntar Ticket (IMG)
+                                        Adjuntar ticket (IMG)
                                     </Button>
                                 )}
                             </Stack>
@@ -548,14 +551,14 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                     isOpen={modalState.isOpen}
                     onClose={() => setModalState({ isOpen: false, fileType: null })}
                     onSave={handleSaveFromModal}
-                    title="Adjuntar Ticket de Gasto"
-                    saveButtonText="Seleccionar Archivo"
+                    title="Adjuntar ticket de gasto"
+                    saveButtonText="Seleccionar archivo"
                     accept="image/*"
                     mostrarFechaVencimiento={false}
                 />
             </DialogContent>
 
-            <DialogActions sx={{ px: { xs: 2, md: 4 }, py: 2.5, bgcolor: '#fff', borderTop: '1px solid #e2e8f0', gap: 1 }}>
+            <DialogActions sx={{ px: { xs: 2, md: 4 }, py: 2.5, bgcolor: 'var(--surface)', borderTop: '1px solid var(--line)', gap: 1 }}>
                 <Button variant="outlined" onClick={onClose} disabled={saving} sx={GHOST_BTN_SX}>
                     Cancelar
                 </Button>
@@ -566,7 +569,7 @@ const ExpenseModal = ({ open, onClose, onSuccess }) => {
                     startIcon={saving ? <CircularProgress size={18} sx={{ color: '#fff' }}/> : <SaveIcon/>}
                     sx={DARK_BTN_SX}
                 >
-                    {saving ? 'Guardando…' : 'Guardar Gasto'}
+                    {saving ? 'Guardando…' : 'Guardar gasto'}
                 </Button>
             </DialogActions>
         </Dialog>

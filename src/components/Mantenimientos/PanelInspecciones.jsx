@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
     Alert, Box, Button, Chip, CircularProgress, Collapse, IconButton, Paper, Stack, Tab,
     Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Tabs,
     TextField, ToggleButton, ToggleButtonGroup, Typography
-} from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
-import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
-import BlockOutlinedIcon from '@mui/icons-material/BlockOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+} from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
+import {
+  KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
+  BuildOutlined as BuildOutlinedIcon, ScheduleOutlined as ScheduleOutlinedIcon,
+  BlockOutlined as BlockOutlinedIcon, CheckCircleOutline as CheckCircleOutlineIcon,
+} from '../ui/iconos';
 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 import BarraFiltros from './BarraFiltros';
 import ConstructorOrden from './ConstructorOrden';
@@ -27,6 +27,8 @@ import {
     TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABS_WRAPPER_SX, TAB_SX, DARK_BTN_SX,
     PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
+import { contar } from '@/utils/plural';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camión' },
@@ -68,7 +70,7 @@ const PanelInspecciones = () => {
         try {
             setFilas(await obtenerInspeccionesDeLado(lado));
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setCargando(false);
         }
@@ -148,7 +150,7 @@ const PanelInspecciones = () => {
             const puntos = await obtenerPuntos(viajeId, lado);
             setDetalles(prev => ({ ...prev, [viajeId]: puntos }));
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setCargandoDetalle(false);
         }
@@ -194,17 +196,17 @@ const PanelInspecciones = () => {
             await resolverPuntos({ items, estatus, usuarioId: usuario?.id });
             await recargarPuntos();
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
         }
     };
 
     const descartar = async () => {
         const confirmacion = await Swal.fire({
-            title: `¿Descartar ${elegidos.length} punto(s)?`,
-            text: 'No entran a ninguna orden ni quedan pendientes: se guardan como descartados.',
+            title: `¿Descartar ${contar(elegidos.length, 'punto')}?`,
+            text: 'Quedarán como descartados y no podrán agregarse a una orden.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Sí, descartar',
+            confirmButtonText: 'Descartar',
             cancelButtonText: 'Cancelar',
         });
         if (confirmacion.isConfirmed) resolver(ESTATUS_PUNTO.DESCARTADO);
@@ -221,7 +223,7 @@ const PanelInspecciones = () => {
             setAbierta(null);
             cargar();
         } catch (err) {
-            Swal.fire('Falta resolver puntos', err.message, 'warning');
+            Swal.fire('Falta resolver puntos', mensajeDeError(err), 'warning');
         }
     };
 
@@ -240,17 +242,11 @@ const PanelInspecciones = () => {
                     onChange={(_evento, valor) => {
                         if (valor) { setLado(valor); setSeleccionados([]); setPagina(0); setAbierta(null); }
                     }}
-                    sx={{ bgcolor: '#f1f5f9', borderRadius: 2.5, p: 0.5, gap: 0.5 }}
                 >
                     {LADOS.map(l => (
                         <ToggleButton
                             key={l.id}
                             value={l.id}
-                            sx={{
-                                border: 'none', borderRadius: '8px !important', px: 3, py: 0.75,
-                                fontWeight: 600, textTransform: 'none', color: '#64748b',
-                                '&.Mui-selected': { bgcolor: '#0f172a', color: 'white', '&:hover': { bgcolor: '#1e293b' } },
-                            }}
                         >
                             {l.etiqueta}
                         </ToggleButton>
@@ -258,7 +254,7 @@ const PanelInspecciones = () => {
                 </ToggleButtonGroup>
                 )}
 
-                <Box sx={TABS_WRAPPER_SX}>
+                <Box sx={{ ...TABS_WRAPPER_SX, mb: 0 }}>
                     <Tabs
                         value={pestana}
                         onChange={(_evento, valor) => { setPestana(valor); setPagina(0); setAbierta(null); }}
@@ -282,30 +278,30 @@ const PanelInspecciones = () => {
             <BarraFiltros
                 hayFiltros={hayFiltros}
                 onLimpiar={limpiarFiltros}
-                resumen={`${filtradas.length} inspección(es)`}
+                resumen={contar(filtradas.length, 'inspección', 'inspecciones')}
             >
                 <TextField
                     size="small" label="Viaje" placeholder="221 o 221-US"
-                    sx={{ width: 170 }} value={filtros.viaje}
+                    sx={{ width: 140 }} value={filtros.viaje}
                     onChange={(evento) => cambiarFiltro('viaje', evento.target.value)}
                 />
                 <TextField
-                    size="small" label="Operador" sx={{ width: 200 }} value={filtros.operador}
+                    size="small" label="Operador" placeholder="Nombre" sx={{ width: 180 }} value={filtros.operador}
                     onChange={(evento) => cambiarFiltro('operador', evento.target.value)}
                 />
                 <TextField
                     size="small" label={lado === UNIDAD.CAJA ? 'Caja (exacto)' : 'Camión (exacto)'}
-                    sx={{ width: 150 }} value={filtros.unidad}
+                    placeholder="Ej. 101" sx={{ width: 140 }} value={filtros.unidad}
                     onChange={(evento) => cambiarFiltro('unidad', evento.target.value)}
                 />
                 <TextField
                     size="small" type="date" label="Desde" InputLabelProps={{ shrink: true }}
-                    sx={{ width: 160 }} value={filtros.desde}
+                    sx={{ width: 155 }} value={filtros.desde}
                     onChange={(evento) => cambiarFiltro('desde', evento.target.value)}
                 />
                 <TextField
                     size="small" type="date" label="Hasta" InputLabelProps={{ shrink: true }}
-                    sx={{ width: 160 }} value={filtros.hasta}
+                    sx={{ width: 155 }} value={filtros.hasta}
                     onChange={(evento) => cambiarFiltro('hasta', evento.target.value)}
                 />
             </BarraFiltros>
@@ -314,7 +310,7 @@ const PanelInspecciones = () => {
                 <Table>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
-                            <TableCell sx={{ ...HEADER_CELL_SX, width: 50 }} />
+                            <TableCell sx={{ ...HEADER_CELL_SX, width: 44 }} />
                             <TableCell sx={HEADER_CELL_SX}>Viaje</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Operador</TableCell>
@@ -325,12 +321,12 @@ const PanelInspecciones = () => {
 
                     <TableBody>
                         {cargando && (
-                            <TableRow><TableCell colSpan={6} align="center" sx={{ py: 6 }}><CircularProgress size={28} /></TableCell></TableRow>
+                            <FilasCargando columnas={6} />
                         )}
 
                         {!cargando && visibles.length === 0 && !error && (
                             <TableRow>
-                                <TableCell colSpan={6} align="center" sx={{ py: 6, color: '#64748b' }}>
+                                <TableCell colSpan={6} align="center" sx={{ py: 6, color: 'var(--fg-subtle)' }}>
                                     {hayFiltros
                                         ? 'Ninguna inspección coincide con los filtros.'
                                         : `No hay inspecciones con puntos de ${lado === UNIDAD.CAJA ? 'caja' : 'camión'} en esta pestaña.`}
@@ -339,28 +335,28 @@ const PanelInspecciones = () => {
                         )}
 
                         {!cargando && visibles.map(fila => (
-                            <>
-                                <TableRow key={fila.viaje_id} hover>
+                            <Fragment key={fila.viaje_id}>
+                                <TableRow hover>
                                     <TableCell>
-                                        <IconButton size="small" onClick={() => abrir(fila)}>
+                                        <IconButton size="small" aria-label="Ver puntos" aria-expanded={abierta === fila.viaje_id} onClick={() => abrir(fila)}>
                                             {abierta === fila.viaje_id ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                                         </IconButton>
                                     </TableCell>
                                     <TableCell>
-                                        <Typography fontWeight={800} color="#0f172a">
+                                        <Typography fontWeight={650} color="var(--fg)">
                                             {fila.nomenclatura || fila.trip_number}
                                         </Typography>
                                     </TableCell>
                                     <TableCell>
-                                        <Typography variant="body2" color="#475569">
+                                        <Typography variant="body2" color="var(--fg-muted)">
                                             {(fila.fecha_creacion || '').slice(0, 10) || '—'}
                                         </Typography>
                                     </TableCell>
                                     <TableCell>
-                                        <Typography variant="body2" color="#334155">{fila.operador}</Typography>
+                                        <Typography variant="body2" color="var(--fg-2)">{fila.operador}</Typography>
                                     </TableCell>
                                     <TableCell>
-                                        <Typography variant="body2" fontWeight={700} color="#334155">
+                                        <Typography variant="body2" fontWeight={600} color="var(--fg-2)">
                                             {lado === UNIDAD.CAJA ? (fila.no_caja || '—') : (fila.no_camion || '—')}
                                         </Typography>
                                     </TableCell>
@@ -368,15 +364,15 @@ const PanelInspecciones = () => {
                                         <Chip
                                             size="small"
                                             label={fila.por_atender}
-                                            sx={{ height: 22, fontWeight: 700, bgcolor: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe' }}
+                                            sx={{ height: 22, fontWeight: 600, bgcolor: 'var(--blue-50)', color: 'var(--blue-700)', border: '1px solid var(--blue-200)' }}
                                         />
                                     </TableCell>
                                 </TableRow>
 
-                                <TableRow key={`${fila.viaje_id}-detalle`}>
-                                    <TableCell colSpan={6} sx={{ py: 0, borderBottom: abierta === fila.viaje_id ? '1px solid #e2e8f0' : 'none' }}>
+                                <TableRow>
+                                    <TableCell colSpan={6} sx={{ p: 0, borderBottom: abierta === fila.viaje_id ? '1px solid var(--line)' : 'none' }}>
                                         <Collapse in={abierta === fila.viaje_id} timeout="auto" unmountOnExit>
-                                            <Box sx={{ py: 2.5, bgcolor: '#f8fafc', px: 2, borderRadius: 2, my: 1.5 }}>
+                                            <Box sx={{ pl: 7, pr: 3, py: 2.5, bgcolor: 'var(--surface-2)', borderTop: '1px solid var(--line)' }}>
                                                 {cargandoDetalle && <CircularProgress size={22} />}
 
                                                 {!cargandoDetalle && (
@@ -410,7 +406,6 @@ const PanelInspecciones = () => {
                                                                     startIcon={<ScheduleOutlinedIcon />}
                                                                     disabled={elegidos.length === 0}
                                                                     onClick={() => resolver(ESTATUS_PUNTO.EN_PENDIENTES)}
-                                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
                                                                 >
                                                                     Mandar a pendientes
                                                                 </Button>
@@ -420,7 +415,6 @@ const PanelInspecciones = () => {
                                                                     startIcon={<BlockOutlinedIcon />}
                                                                     disabled={elegidos.length === 0}
                                                                     onClick={descartar}
-                                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
                                                                 >
                                                                     Descartar
                                                                 </Button>
@@ -433,7 +427,6 @@ const PanelInspecciones = () => {
                                                                     startIcon={<CheckCircleOutlineIcon />}
                                                                     disabled={sinResolver > 0}
                                                                     onClick={cerrarLado}
-                                                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
                                                                 >
                                                                     {sinResolver > 0
                                                                         ? `Faltan ${sinResolver} por resolver`
@@ -447,7 +440,7 @@ const PanelInspecciones = () => {
                                         </Collapse>
                                     </TableCell>
                                 </TableRow>
-                            </>
+                            </Fragment>
                         ))}
                     </TableBody>
                 </Table>
@@ -482,7 +475,7 @@ const PanelInspecciones = () => {
                         Swal.fire(
                             'Orden creada',
                             gastos > 0
-                                ? `Se levantó la orden #${idOrden} y su gasto quedó en el Administrador de Gastos.`
+                                ? `Se levantó la orden #${idOrden} y su gasto quedó en el Administrador de gastos.`
                                 : `Se levantó la orden #${idOrden}.`,
                             'success',
                         );

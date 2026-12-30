@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Paper, Typography, Grid, ToggleButton, ToggleButtonGroup, TextField, Button } from '@mui/material';
+import { Box, Paper, Typography, Grid, ToggleButton, ToggleButtonGroup, TextField, Button } from '@/components/ui/piezas';
 import Select from 'react-select';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -18,13 +18,13 @@ const GeneralTripInfo = ({
     setIsModalCajaExternaOpen
 }) => {
     return (
-        <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" color="primary" gutterBottom fontWeight={600}>
-                Información General
+        <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
+            <Typography variant="h6" color="text.primary" gutterBottom fontWeight={600}>
+                Información general
             </Typography>
 
             <Grid container spacing={2} alignItems="flex-end"> 
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                     <ToggleButtonGroup
                         color="primary"
                         value={tripMode}
@@ -33,32 +33,32 @@ const GeneralTripInfo = ({
                         disabled={isFormDisabled}
                         size="small"
                     >
-                        <ToggleButton value="individual">Viaje Individual</ToggleButton>
-                        <ToggleButton value="team">Viaje en Equipo</ToggleButton>
+                        <ToggleButton value="individual">Viaje individual</ToggleButton>
+                        <ToggleButton value="team">Viaje en equipo</ToggleButton>
                     </ToggleButtonGroup>
                 </Grid>
 
-                <Grid item xs={12} md={4}>
+                <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Trip Number
                     </Typography>
                     <TextField
                         fullWidth
-                        placeholder="Ingrese número..."
+                        placeholder="Ingrese número…"
                         value={formData.trip_number}
                         onChange={(e) => handleFormChange('trip_number', e.target.value)}
                         disabled={isFormDisabled}
                         variant="outlined"
                         size="small"
                         sx={{ 
-                            '& .MuiInputBase-root': { backgroundColor: '#fff' } 
+                            '& .ImaInputBase-root': { backgroundColor: 'var(--surface)' } 
                         }}
                     />
                 </Grid>
 
-                <Grid item xs={12} md={4}>
+                <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
-                        Fecha de Regreso
+                        Fecha de regreso
                     </Typography>
                     <div className="custom-datepicker-wrapper">
                         <DatePicker
@@ -73,9 +73,9 @@ const GeneralTripInfo = ({
                     </div>
                 </Grid>
 
-                <Grid item xs={12} md={4}>
+                <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
-                        Driver Principal
+                        Driver principal
                     </Typography>
                     <Select
                         value={formData.driver_id ? { value: formData.driver_id, label: formData.driver_nombre || `ID: ${formData.driver_id}` } : null}
@@ -88,13 +88,13 @@ const GeneralTripInfo = ({
                         isLoading={loadingStates.drivers}
                         styles={selectStyles}
                         isDisabled={isFormDisabled}
-                        placeholder="Seleccionar..."
+                        placeholder="Seleccionar…"
                         isClearable
                     />
                 </Grid>
 
                 {tripMode === 'team' && (
-                    <Grid item xs={12} md={4}>
+                    <Grid size={{ xs: 12, md: 4 }}>
                         <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                             Segundo Driver
                         </Typography>
@@ -108,13 +108,13 @@ const GeneralTripInfo = ({
                             isLoading={loadingStates.drivers}
                             styles={selectStyles}
                             isDisabled={isFormDisabled}
-                            placeholder="Seleccionar..."
+                            placeholder="Seleccionar…"
                             isClearable
                         />
                     </Grid>
                 )}
 
-                <Grid item xs={12} md={4}>
+                <Grid size={{ xs: 12, md: 4 }}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Camión (Truck)
                     </Typography>
@@ -129,16 +129,16 @@ const GeneralTripInfo = ({
                         isLoading={loadingStates.trucks}
                         styles={selectStyles}
                         isDisabled={isFormDisabled}
-                        placeholder="Seleccionar..."
+                        placeholder="Seleccionar…"
                         isClearable
                     />
                 </Grid>
             </Grid>
 
-            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed #e0e0e0' }}>
-                <Typography variant="subtitle2" gutterBottom>Configuración de Caja (Trailer)</Typography>
+            <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed var(--line)' }}>
+                <Typography variant="subtitle2" gutterBottom>Configuración de caja (Trailer)</Typography>
                 <Grid container spacing={2} alignItems="center">
-                    <Grid item>
+                    <Grid>
                         <ToggleButtonGroup
                             value={trailerType}
                             exclusive
@@ -151,7 +151,7 @@ const GeneralTripInfo = ({
                         </ToggleButtonGroup>
                     </Grid>
                     
-                    <Grid item xs={12} md={6}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         {trailerType === 'interna' ? (
                             <Select
                                 value={formData.caja_id ? { value: formData.caja_id, label: formData.caja_no_caja || `ID: ${formData.caja_id}` } : null}
@@ -163,7 +163,7 @@ const GeneralTripInfo = ({
                                 isLoading={loadingStates.trailers}
                                 styles={selectStyles}
                                 isDisabled={isFormDisabled}
-                                placeholder="Seleccionar Caja Interna"
+                                placeholder="Seleccionar caja interna"
                                 isClearable
                             />
                         ) : (
@@ -179,7 +179,7 @@ const GeneralTripInfo = ({
                                         isLoading={loadingStates.externalTrailers}
                                         styles={selectStyles}
                                         isDisabled={isFormDisabled}
-                                        placeholder="Seleccionar Caja Externa"
+                                        placeholder="Seleccionar caja externa"
                                         isClearable
                                     />
                                 </Box>

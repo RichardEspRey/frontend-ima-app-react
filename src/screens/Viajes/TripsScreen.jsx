@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import '../css/TripScreen.css';
+import '@/styles/formularioClasico.css';
 import BorderCrossingForm from '../../components/BorderCrossingForm';
 import TripForm from '../../components/TripForm';
 

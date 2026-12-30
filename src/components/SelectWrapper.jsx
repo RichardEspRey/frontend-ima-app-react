@@ -1,27 +1,29 @@
 import React from 'react';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
-import { InputLabel, Box, Typography } from '@mui/material';
+import { InputLabel, Box, Typography } from '@/components/ui/piezas';
 
 const selectStyles = {
+    dropdownIndicator: (base) => ({ ...base, padding: 7 }),
+    clearIndicator: (base) => ({ ...base, padding: 7 }),
     control: (provided) => ({
         ...provided,
-        padding: '4px',
-        borderRadius: '5px',
-        border: '1px solid #ccc',
-        fontSize: '16px',
-        minHeight: '40px',
+        padding: 0,
+        borderRadius: '6px',
+        border: '1px solid var(--line-strong)',
+        fontSize: '0.8125rem',
+        minHeight: 36,
     }),
     menu: (provided) => ({
         ...provided,
         zIndex: 9999,
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)',
     }),
     option: (provided, state) => ({
         ...provided,
-        backgroundColor: state.isSelected ? '#3C48E1' : state.isFocused ? '#f0f0f0' : null,
-        color: state.isSelected ? 'white' : '#333',
+        backgroundColor: state.isSelected ? 'var(--accion)' : state.isFocused ? 'var(--surface-3)' : null,
+        color: state.isSelected ? 'white' : 'var(--fg)',
     }),
 };
 
@@ -30,7 +32,7 @@ const SelectWrapper = ({ label, isCreatable, value, onChange, onCreateOption, op
 
     return (
         <Box sx={{ mb: 2 }}>
-            <InputLabel sx={{ fontWeight: 600, mb: 0.5, fontSize: '0.9rem', color: 'text.primary' }}>{label}</InputLabel>
+            <InputLabel sx={{ fontWeight: 600, mb: 0.5, fontSize: '0.75rem', color: 'text.secondary' }}>{label}</InputLabel>
             <Component
                 value={value}
                 onChange={onChange}

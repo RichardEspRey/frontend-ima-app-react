@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
-import { Box, Typography, CircularProgress, Alert, Container } from '@mui/material';
+import Swal from '@/components/ui/dialogo';
+import { Box, Typography, Alert, Container } from '@/components/ui/piezas';
+import { FormularioCargando } from '@/components/ui/cargando';
 import { format, parseISO } from 'date-fns';
 
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
@@ -12,14 +13,17 @@ import useFetchCompanies from '../hooks/useFetchCompanies';
 import useFetchWarehouses from '../hooks/useFetchWarehouses';
 import GeneralTripInfo from '../components/trip-form/GeneralTripInfo';
 import { initialBorderCrossingDocs, NORMAL_TRIP_DOCS_BY_COUNTRY, getDocumentUrl, normalizeDocType } from '../utils/tripFormConstants';
-import './css/EditTripForm.css';
+import '@/styles/formularioClasico.css';
 
+import useGuardadoUnico from '../hooks/useGuardadoUnico';
+import { comprobarGuardado } from '../utils/comprobarGuardado';
 import EditTripHeader from '../components/EditTripForm/EditTripHeader';
 import StageList from '../components/EditTripForm/StageList';
 import ModalsContainer from '../components/EditTripForm/ModalsContainer';
 import { esDtopsConGasto } from '../utils/gastoDtops';
 import InvoiceModal from '../components/InvoiceModal';
 import TripRouteSummary from '../components/EditTripForm/TripRouteSummary';
+import { mensajeDeError } from '../utils/errores';
 
 const EditTripForm = () => {
     const apiHost = import.meta.env.VITE_API_HOST;
@@ -30,6 +34,7 @@ const EditTripForm = () => {
     const [initialTripData, setInitialTripData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const { guardando, conCandado } = useGuardadoUnico();
     const [isCreatingCompany, setIsCreatingCompany] = useState(false);
     const [isCreatingWarehouse, setIsCreatingWarehouse] = useState(false);
     const [tripMode, setTripMode] = useState('individual');
@@ -125,8 +130,8 @@ const EditTripForm = () => {
                     });
                     setEtapas(processedEtapas);
 
-                } else { throw new Error(result.message || 'Error al cargar viaje'); }
-            } catch (err) { setError(err.message); Swal.fire('Error', err.message, 'error'); }
+                } else { throw new Error(result.message || 'No se pudo cargar el viaje'); }
+            } catch (err) { setError(mensajeDeError(err)); Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error'); }
             finally { setLoading(false); }
         };
         fetchTripDetails();
@@ -167,12 +172,12 @@ const EditTripForm = () => {
     const handleOpenInvoiceModal = (stageIndex) => {
         // Validar estatus
         if (!['In Transit', 'Almost Over', 'Completed'].includes(formData.status)) {
-            Swal.fire('No permitido', 'Los Invoices solo se pueden generar para viajes En Ruta o Finalizados.', 'warning');
+            Swal.fire('No permitido', 'Los invoices solo pueden generarse en viajes En Ruta o Finalizados.', 'warning');
             return;
         }
         const stage = etapas[stageIndex];
         if (String(stage.trip_stage_id).startsWith('new')) {
-            Swal.fire('Guarda el viaje primero', 'Esta etapa aún no está guardada en el servidor. Guarda el viaje antes de generar su invoice.', 'warning');
+            Swal.fire('Guarda el viaje', 'Guarda el viaje antes de generar el invoice de esta etapa.', 'warning');
             return;
         }
         setSelectedStageForInvoice(stage);
@@ -203,9 +208,9 @@ const EditTripForm = () => {
                 const label = entity.nombre_compania || entity.nombre_almacen;
                 refetch();
                 if (stageIdx === null) handleFormChange(fieldKey, id); else handleStageChange(stageIdx, fieldKey, id);
-                Swal.fire('Éxito', `Creado: ${label}`, 'success'); return { value: id, label: label };
+                Swal.fire(`Creado: ${label}`, '', 'success'); return { value: id, label: label };
             } else { throw new Error(result.message); }
-        } catch (e) { Swal.fire('Error', e.message, 'error'); } finally { setter(false); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error'); } finally { setter(false); }
     };
 
     // --- MODAL & DOCS ---
@@ -260,7 +265,7 @@ const EditTripForm = () => {
     };
 
     const eliminarParadaEnRuta = (stageIdx, stopIdx) => {
-        Swal.fire({ title: '¿Eliminar Parada?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No' }).then(r => {
+        Swal.fire({ title: '¿Eliminar parada?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' }).then(r => {
             if (r.isConfirmed) setEtapas(prev => { const copy = [...prev]; copy[stageIdx].stops_in_transit = copy[stageIdx].stops_in_transit.filter((_, i) => i !== stopIdx); return copy; });
         });
     };
@@ -275,15 +280,15 @@ const EditTripForm = () => {
     };
 
     const eliminarEtapa = (index) => {
-        if (etapas.length <= 1) return Swal.fire('Error', 'Debe haber al menos una etapa', 'warning');
-        Swal.fire({ title: '¿Eliminar Etapa?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí', cancelButtonText: 'No' }).then(r => {
+        if (etapas.length <= 1) return Swal.fire('El viaje debe tener al menos una etapa', '', 'warning');
+        Swal.fire({ title: '¿Eliminar etapa?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' }).then(r => {
             if (r.isConfirmed) setEtapas(prev => prev.filter((_, i) => i !== index).map((e, i) => ({ ...e, stage_number: i + 1 })));
         });
     };
 
     // --- SAVE LOGIC ---
     const handleSaveChanges = async () => {
-        if (!formData.driver_id || !formData.truck_id) return Swal.fire('Error', 'Driver y Truck obligatorios', 'warning');
+        if (!formData.driver_id || !formData.truck_id) return Swal.fire('Selecciona operador y camión', '', 'warning');
 
         const fd = new FormData(); fd.append('op', 'Update'); fd.append('trip_id', tripId);
         fd.append('trip_number', formData.trip_number || ''); fd.append('return_date', formData.return_date ? format(formData.return_date, 'yyyy-MM-dd') : '');
@@ -329,14 +334,17 @@ const EditTripForm = () => {
             const res = await fetch(`${apiHost}/new_trips.php`, { method: 'POST', body: fd });
             const result = await res.json();
             if (result.status === 'success') {
+                let invoicesGuardados = true;
                 try {
                     const invoicesPayload = etapas.map(e => ({ stage_number: e.stage_number, invoice_number: e.invoice_number }));
                     const fdInv = new FormData(); fdInv.append('op', 'update_invoices'); fdInv.append('trip_id', tripId); fdInv.append('invoices', JSON.stringify(invoicesPayload));
-                    await fetch(`${apiHost}/update_invoices.php`, { method: 'POST', body: fdInv });
-                } catch (invErr) { console.warn("Error guardando invoices:", invErr); }
-                Swal.fire('Guardado', result.message, 'success'); navigate('/admin-trips');
+                    await comprobarGuardado(await fetch(`${apiHost}/update_invoices.php`, { method: 'POST', body: fdInv }));
+                } catch (invErr) { invoicesGuardados = false; console.warn("Error guardando invoices:", invErr); }
+                if (invoicesGuardados) Swal.fire('Cambios guardados', result.message, 'success');
+                else Swal.fire('Invoices sin guardar', 'El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.', 'warning');
+                navigate('/admin-trips');
             } else { throw new Error(result.message); }
-        } catch (e) { Swal.fire('Error', e.message, 'error'); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error'); }
     };
 
     const handleSaveExternalCaja = async (cajaData) => {
@@ -346,9 +354,9 @@ const EditTripForm = () => {
             const r = await res.json();
             if (r.status === 'success') {
                 handleFormChange('caja_externa_id', r.caja.caja_externa_id); handleFormChange('caja_externa_no_caja', r.caja.no_caja);
-                handleFormChange('caja_id', ''); refetchExternalTrailers(); setIsModalCajaExternaOpen(false); Swal.fire('Éxito', 'Caja creada', 'success');
+                handleFormChange('caja_id', ''); refetchExternalTrailers(); setIsModalCajaExternaOpen(false); Swal.fire('Caja creada', '', 'success');
             } else { throw new Error(r.message); }
-        } catch (e) { Swal.fire('Error', e.message, 'error'); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error'); }
     };
 
     const options = {
@@ -358,16 +366,17 @@ const EditTripForm = () => {
         warehouses: useMemo(() => activeWarehouses.map(w => ({ value: w.warehouse_id, label: w.nombre_almacen })), [activeWarehouses])
     };
 
-    if (loading) return <Box display="flex" justifyContent="center" mt={10}><CircularProgress /></Box>;
+    if (loading) return <FormularioCargando />;
     if (error) return <Alert severity="error">{error}</Alert>;
 
     return (
-        <Container maxWidth="xl" sx={{ py: 3, pb: 10 }}>
+        <Container maxWidth={false} disableGutters sx={{ pb: 10 }}>
             {/* Header Limpio */}
             <EditTripHeader 
                 formData={formData} 
                 tripId={tripId} 
-                handleSaveChanges={handleSaveChanges} 
+                handleSaveChanges={() => conCandado(handleSaveChanges)}
+                guardando={guardando}
                 navigate={navigate} 
             />
 

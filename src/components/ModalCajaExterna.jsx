@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import './css/ModalCajaExterna.css';
 
 const ModalCajaExterna = ({ isOpen, onClose, onSave }) => {
@@ -14,7 +14,7 @@ const ModalCajaExterna = ({ isOpen, onClose, onSave }) => {
 
     const handleSave = () => {
         if (!noCaja.trim() || !noVin.trim()) {
-            Swal.fire('Campos Requeridos', 'El Número de Caja y el VIN son obligatorios.', 'warning');
+            Swal.fire('Campos obligatorios', 'El número de caja y el VIN son obligatorios.', 'warning');
             return;
         }
         onSave({ no_caja: noCaja, no_vin: noVin, modelo, anio, placas, estado });
@@ -27,10 +27,10 @@ const ModalCajaExterna = ({ isOpen, onClose, onSave }) => {
     return (
         <div className="modal-overlay-caja" onClick={onClose}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                <h2>Registrar Nueva Caja Externa</h2>
+                <h2>Registrar nueva caja externa</h2>
                 <div className="input-columns-modal">
                     <div className="column">
-                        <label>Número de Caja *</label>
+                        <label>Número de caja *</label>
                         <input value={noCaja} onChange={(e) => setNoCaja(e.target.value)} className="form-input" />
                     </div>
                     <div className="column">

@@ -6,9 +6,12 @@ import {
     Tabs, Tab, CircularProgress, Collapse,
     Button, FormControl, InputLabel, Select, MenuItem, Divider,
     InputAdornment, Autocomplete
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
-import { permisosMovilesPara } from '../utils/usuarios';
+import ZonaDeBaja from './ZonaDeBaja';
+import { estaActivo } from '../utils/bajaUsuarios';
+import { arbolMovil, permisosMovilesPara } from '../utils/usuarios';
+import { nombreDeRol } from '../utils/perfil';
 import {
     Close as CloseIcon,
     Computer as ComputerIcon,
@@ -21,7 +24,7 @@ import {
     SubdirectoryArrowRight as SubIcon,
     ExpandLess, ExpandMore,
     Search as SearchIcon
-} from '@mui/icons-material';
+} from './ui/iconos';
 
 // A partir de cuántos permisos "hoja" seguidos se usa la cuadrícula compacta en vez de filas.
 const COMPACT_GRID_THRESHOLD = 5;
@@ -64,8 +67,8 @@ const CountBadge = ({ enabled, total }) => (
         label={`${enabled}/${total}`}
         size="small"
         sx={{
-            height: 18, fontSize: '0.65rem', fontWeight: 700, ml: 1,
-            bgcolor: enabled > 0 ? 'primary.main' : '#e0e0e0',
+            height: 18, fontSize: '0.72rem', fontWeight: 600, ml: 1,
+            bgcolor: enabled > 0 ? 'primary.main' : 'var(--surface-4)',
             color: enabled > 0 ? '#fff' : 'text.secondary'
         }}
     />
@@ -73,7 +76,7 @@ const CountBadge = ({ enabled, total }) => (
 
 // Toggle compacto para permisos "hoja" dentro de un grupo: se puede togglear
 // haciendo clic en cualquier parte del chip, no solo en el switch.
-const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isParentAllowed }) => {
+const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isParentAllowed, plataforma = 'Desktop' }) => {
     const featureData = desktopFeaturesMap[node.featureKey || node.name];
     const existInDB = !!featureData;
     const isAllowed = existInDB && Number(featureData.enabled) === 1;
@@ -81,17 +84,17 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
 
     return (
         <Box
-            onClick={() => !disabled && onToggleFeature(userId, featureData.feature_id, 'Desktop', !isAllowed)}
+            onClick={() => !disabled && onToggleFeature(userId, featureData.feature_id, plataforma, !isAllowed)}
             sx={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1,
                 minWidth: 168, maxWidth: 240, flex: '1 1 168px',
                 px: 1.25, py: 0.5, borderRadius: 2,
-                border: '1px solid', borderColor: isAllowed ? '#1976d2' : '#e0e0e0',
-                bgcolor: isAllowed ? 'rgba(25, 118, 210, 0.06)' : '#fff',
+                border: '1px solid', borderColor: isAllowed ? 'var(--marca-texto)' : 'var(--line)',
+                bgcolor: isAllowed ? 'rgba(25, 118, 210, 0.06)' : 'var(--surface)',
                 cursor: disabled ? 'default' : 'pointer',
                 opacity: disabled ? 0.55 : 1,
                 transition: 'all 0.15s',
-                '&:hover': disabled ? {} : { borderColor: '#1976d2', bgcolor: 'rgba(25, 118, 210, 0.1)' },
+                '&:hover': disabled ? {} : { borderColor: 'var(--marca-texto)', bgcolor: 'rgba(25, 118, 210, 0.1)' },
             }}
         >
             <Box sx={{ minWidth: 0 }}>
@@ -100,7 +103,7 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
                     fontWeight={isAllowed ? 700 : 500}
                     color={isAllowed ? 'primary.main' : 'text.primary'}
                     sx={{ lineHeight: 1.2, wordBreak: 'break-word', display: 'block' }}
-                    title={!existInDB ? 'Falta dar de alta en BD' : undefined}
+                    title={!existInDB ? 'Permiso sin registrar en el servidor' : undefined}
                 >
                     {node.name}{!existInDB && ' ⚠'}
                 </Typography>
@@ -108,7 +111,7 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
                     <Typography
                         variant="caption"
                         color="text.secondary"
-                        sx={{ lineHeight: 1.2, fontSize: '0.65rem', display: 'block' }}
+                        sx={{ lineHeight: 1.2, fontSize: '0.72rem', display: 'block' }}
                     >
                         No tiene permiso
                     </Typography>
@@ -119,25 +122,25 @@ const PermissionChip = ({ node, desktopFeaturesMap, onToggleFeature, userId, isP
                 checked={isAllowed}
                 disabled={disabled}
                 onClick={(e) => e.stopPropagation()}
-                onChange={(e) => existInDB && onToggleFeature(userId, featureData.feature_id, 'Desktop', e.target.checked)}
+                onChange={(e) => existInDB && onToggleFeature(userId, featureData.feature_id, plataforma, e.target.checked)}
                 color="primary"
             />
         </Box>
     );
 };
 
-const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, userId, expandedSections, toggleSection, searchTerm, isParentAllowed = true }) => {
+const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, userId, expandedSections, toggleSection, searchTerm, isParentAllowed = true, plataforma = 'Desktop' }) => {
     if (node.isGroupLabel) {
         const { enabled, total } = countLeafFeatures(node, desktopFeaturesMap);
         const allLeaf = node.subItems.every(child => !(child.subItems && child.subItems.length > 0));
 
         return (
             <React.Fragment>
-                <ListItem sx={{ pl: 2 + (level * 4), py: 0.5, bgcolor: '#eef2f6' }}>
+                <ListItem sx={{ pl: 2 + (level * 4), py: 0.5, bgcolor: 'var(--surface-3)' }}>
                     <ListItemText
                         primary={
                             <Stack direction="row" alignItems="center">
-                                <Typography variant="overline" fontWeight={700} color="text.secondary" sx={{ fontSize: '0.68rem', letterSpacing: 0.4 }}>
+                                <Typography variant="overline" fontWeight={600} color="text.secondary" sx={{ fontSize: '0.72rem' }}>
                                     {node.name}
                                 </Typography>
                                 <CountBadge enabled={enabled} total={total} />
@@ -155,6 +158,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                                 onToggleFeature={onToggleFeature}
                                 userId={userId}
                                 isParentAllowed={isParentAllowed}
+                                plataforma={plataforma}
                             />
                         ))}
                     </Box>
@@ -171,6 +175,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                             toggleSection={toggleSection}
                             searchTerm={searchTerm}
                             isParentAllowed={isParentAllowed}
+                            plataforma={plataforma}
                         />
                     ))
                 )}
@@ -206,7 +211,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                     py: 1,
                     cursor: hasSubItems ? 'pointer' : 'default',
                     bgcolor: isAllowed ? 'rgba(25, 118, 210, 0.04)' : 'transparent',
-                    borderLeft: isAllowed ? '4px solid #1976d2' : '4px solid transparent',
+                    borderLeft: 'none',
                     opacity: existInDB && isParentAllowed ? 1 : 0.6,
                     transition: 'all 0.2s'
                 }}
@@ -230,7 +235,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                             </Stack>
                         ) : node.name
                     }
-                    secondary={!existInDB ? "⚠ Falta dar de alta en BD" : (isRoot && hasSubItems ? "Desplegar opciones" : (!node.route ? "Control de Pestaña/Vista" : "Acceso a pantalla"))}
+                    secondary={!existInDB ? "Permiso sin registrar en el servidor" : (isRoot && hasSubItems ? "Desplegar opciones" : (node.description || (!node.route ? "Control de pestaña/vista" : "Acceso a pantalla")))}
                     primaryTypographyProps={hasSubItems ? undefined : { fontWeight: isRoot ? 500 : 400, variant: isRoot ? 'body1' : 'body2' }}
                     secondaryTypographyProps={{ variant: 'caption', color: !existInDB ? 'error.main' : 'textSecondary' }}
                 />
@@ -241,12 +246,12 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                     checked={isAllowed}
                     disabled={!existInDB || !isParentAllowed}
                     onClick={(e) => e.stopPropagation()} 
-                    onChange={(e) => existInDB && onToggleFeature(userId, featureData.feature_id, 'Desktop', e.target.checked)}
+                    onChange={(e) => existInDB && onToggleFeature(userId, featureData.feature_id, plataforma, e.target.checked)}
                     color="primary"
                 />
 
                 {hasSubItems && (
-                    <IconButton size="small" sx={{ ml: 1 }}>
+                    <IconButton aria-label={isExpanded ? 'Ocultar detalle' : 'Ver detalle'} aria-expanded={Boolean(isExpanded)} size="small" sx={{ ml: 1 }}>
                         {isExpanded ? <ExpandLess /> : <ExpandMore />}
                     </IconButton>
                 )}
@@ -255,7 +260,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
             {hasSubItems && (
                 <Collapse in={isExpanded} timeout="auto" unmountOnExit>
                     {useCompactGrid ? (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, pl: 2 + ((level + 1) * 4), pr: 2, pt: 1, pb: 1.5, bgcolor: isRoot ? '#fafafa' : 'transparent' }}>
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, pl: 2 + ((level + 1) * 4), pr: 2, pt: 1, pb: 1.5, bgcolor: isRoot ? 'var(--surface-2)' : 'transparent' }}>
                             {displaySubItems.map(child => (
                                 <PermissionChip
                                     key={child.featureKey || child.name}
@@ -264,11 +269,12 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                                     onToggleFeature={onToggleFeature}
                                     userId={userId}
                                     isParentAllowed={effectiveAllowed}
+                                    plataforma={plataforma}
                                 />
                             ))}
                         </Box>
                     ) : (
-                        <List component="div" disablePadding sx={{ bgcolor: isRoot ? '#fafafa' : 'transparent' }}>
+                        <List component="div" disablePadding sx={{ bgcolor: isRoot ? 'var(--surface-2)' : 'transparent' }}>
                             {displaySubItems.map(child => (
                                 <PermissionNode
                                     key={child.featureKey || child.name}
@@ -281,6 +287,7 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
                                     toggleSection={toggleSection}
                                     searchTerm={searchTerm}
                                     isParentAllowed={effectiveAllowed}
+                                    plataforma={plataforma}
                                 />
                             ))}
                         </List>
@@ -291,74 +298,14 @@ const PermissionNode = ({ node, level, desktopFeaturesMap, onToggleFeature, user
     );
 };
 
-const FeatureSection = ({ features, userId, onToggleFeature }) => {
-    const grouped = useMemo(() => {
-        if (!features || !features.length) return {};
-        return features.reduce((acc, f) => {
-            const mod = f.module || 'General';
-            if (!acc[mod]) acc[mod] = [];
-            acc[mod].push(f);
-            return acc;
-        }, {});
-    }, [features]);
-
-    if (!features || features.length === 0) {
-        return (
-            <Box sx={{ p: 4, textAlign: 'center' }}>
-                <Typography color="text.secondary" variant="body2">
-                    No hay funcionalidades disponibles.
-                </Typography>
-            </Box>
-        );
-    }
-
-    return (
-        <List sx={{ width: '100%' }}>
-            {Object.entries(grouped).map(([module, feats]) => (
-                <React.Fragment key={module}>
-                    <ListItem sx={{ bgcolor: 'action.hover', py: 0.5 }}>
-                        <ListItemText
-                            primary={module}
-                            primaryTypographyProps={{ variant: 'overline', fontWeight: 'bold', color: 'text.secondary' }}
-                        />
-                    </ListItem>
-                    {feats.map(f => (
-                        <ListItem
-                            key={f.feature_id}
-                            divider
-                            sx={{
-                                borderLeft: Number(f.enabled) === 1 ? '4px solid #1976d2' : '4px solid transparent',
-                                bgcolor: Number(f.enabled) === 1 ? 'rgba(25, 118, 210, 0.04)' : 'transparent',
-                                transition: 'all 0.2s'
-                            }}
-                        >
-                            <ListItemText
-                                primary={f.name}
-                                secondary={f.description || f.feature_key}
-                                primaryTypographyProps={{ fontWeight: 500 }}
-                                secondaryTypographyProps={{ variant: 'caption' }}
-                            />
-                            <Switch
-                                edge="end"
-                                checked={Number(f.enabled) === 1}
-                                onChange={(e) => onToggleFeature(userId, f.feature_id, f.plataform, e.target.checked)}
-                                color="primary"
-                            />
-                        </ListItem>
-                    ))}
-                </React.Fragment>
-            ))}
-        </List>
-    );
-};
-
 const AccessDrawer = ({
     open, handleClose, user, sectionsToManage,
     featuresDesktop, featuresMobile, featuresLoading, onToggleFeature,
-    onUpdateUser, soloDrivers = false
+    onUpdateUser, soloDrivers = false,
+    actor, usuarios = [], onDarDeBaja, onReactivar,
 }) => {
     const [activeTab, setActiveTab] = useState('datos');
-    const [form, setForm] = useState({ name: '', user: '', pass: '', type: '', active: '1', driver_id: '' });
+    const [form, setForm] = useState({ name: '', user: '', pass: '', type: '', active: '1', driver_id: '', correo: '', fecha_ingreso: '' });
     const [showPass, setShowPass] = useState(false);
     const { activeDrivers } = useFetchActiveDrivers();
 
@@ -367,7 +314,7 @@ const AccessDrawer = ({
 
     useEffect(() => {
         if (user) {
-            setForm({ name: user.name || '', user: user.user || '', pass: user.pass || '', type: user.type || '', active: user.active ?? '1', driver_id: user.driver_id || '' });
+            setForm({ name: user.name || '', user: user.user || '', pass: user.pass || '', type: user.type || '', active: user.active ?? '1', driver_id: user.driver_id || '', correo: user.correo || '', fecha_ingreso: String(user.fecha_ingreso || '').slice(0, 10) });
         }
     }, [user]);
 
@@ -380,6 +327,14 @@ const AccessDrawer = ({
         featuresDesktop.forEach(f => { map[f.feature_key] = f; });
         return map;
     }, [featuresDesktop]);
+
+    const mobileFeaturesMap = useMemo(() => {
+        const map = {};
+        featuresMobile.forEach(f => { map[f.feature_key] = f; });
+        return map;
+    }, [featuresMobile]);
+
+    const mobileSections = useMemo(() => arbolMovil(permisosMovilesPara(featuresMobile, user?.type)), [featuresMobile, user?.type]);
 
     const filteredDesktopSections = useMemo(() => {
         if (!sectionsToManage) return [];
@@ -411,10 +366,10 @@ const AccessDrawer = ({
                 sx: { width: { xs: '100%', sm: 450 }, padding: 0, display: 'flex', flexDirection: 'column' }
             }}
         >
-            <Box sx={{ p: 3, bgcolor: '#0f172a', color: 'white', flexShrink: 0 }}>
+            <Box sx={{ p: 3, bgcolor: 'var(--surface)', color: 'var(--fg)', borderBottom: '1px solid var(--line)', flexShrink: 0 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                     <Stack direction="row" spacing={2} alignItems="center">
-                        <Avatar sx={{ bgcolor: 'rgba(255,255,255,0.12)', color: 'white', fontWeight: 'bold' }}>
+                        <Avatar sx={{ bgcolor: 'var(--accion-suave)', color: 'var(--marca-texto)', fontWeight: 650 }}>
                             {getInitials(user.name)}
                         </Avatar>
                         <Box>
@@ -424,16 +379,19 @@ const AccessDrawer = ({
                             <Typography variant="caption" sx={{ opacity: 0.8 }}>
                                 {user.user}
                             </Typography>
-                            <Box mt={0.5}>
+                            <Stack direction="row" spacing={0.75} mt={0.5}>
                                 <Chip
-                                    label={user.type}
+                                    label={nombreDeRol(user.type)}
                                     size="small"
-                                    sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', border: 'none' }}
+                                    sx={{ bgcolor: 'var(--surface-3)', color: 'var(--fg-2)', border: 'none' }}
                                 />
-                            </Box>
+                                {!estaActivo(user) && (
+                                    <Chip label="Dado de baja" size="small" sx={{ bgcolor: 'var(--red-200)', color: 'var(--red-800)', fontWeight: 600, border: 'none' }} />
+                                )}
+                            </Stack>
                         </Box>
                     </Stack>
-                    <IconButton onClick={handleClose} sx={{ color: 'white' }}>
+                    <IconButton aria-label="Cerrar" onClick={handleClose} sx={{ color: 'var(--fg-subtle)' }}>
                         <CloseIcon />
                     </IconButton>
                 </Stack>
@@ -450,7 +408,7 @@ const AccessDrawer = ({
             <Box sx={{ flex: 1, overflowY: 'auto' }}>
                 {pestana === 'datos' && (
                     <Box sx={{ p: 3 }}>
-                        <Typography variant="overline" color="text.secondary" fontWeight="bold">
+                        <Typography variant="overline" color="text.secondary" fontWeight={650}>
                             Información del usuario
                         </Typography>
                         <Divider sx={{ mb: 3, mt: 0.5 }} />
@@ -458,15 +416,21 @@ const AccessDrawer = ({
                         <Stack spacing={2.5}>
                             <TextField label="Nombre" value={form.name} onChange={handleFormChange('name')} fullWidth size="small" />
                             <TextField label="Usuario" value={form.user} onChange={handleFormChange('user')} fullWidth size="small" />
+                            {!esOperador && (
+                                <>
+                                    <TextField label="Correo de la empresa" type="email" value={form.correo} onChange={handleFormChange('correo')} fullWidth size="small" placeholder="nombre@imaexpress.com" />
+                                    <TextField label="Fecha de entrada" type="date" value={form.fecha_ingreso} onChange={handleFormChange('fecha_ingreso')} fullWidth size="small" slotProps={{ inputLabel: { shrink: true } }} />
+                                </>
+                            )}
                             <TextField
-                                label="Contraseña" type={showPass ? 'text' : 'password'} value={form.pass} onChange={handleFormChange('pass')} fullWidth size="small" placeholder="Dejar vacío para no cambiar" helperText="Solo completa si deseas cambiar la contraseña"
-                                InputProps={{ endAdornment: (<InputAdornment position="end"><IconButton onClick={() => setShowPass(prev => !prev)} edge="end" size="small">{showPass ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}</IconButton></InputAdornment>) }}
+                                label="Contraseña" type={showPass ? 'text' : 'password'} value={form.pass} onChange={handleFormChange('pass')} fullWidth size="small" placeholder="Sin cambios" helperText="Deja el campo vacío para conservar la contraseña actual"
+                                InputProps={{ endAdornment: (<InputAdornment position="end"><IconButton aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick={() => setShowPass(prev => !prev)} edge="end" size="small">{showPass ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}</IconButton></InputAdornment>) }}
                             />
                             <FormControl fullWidth size="small">
                                 <InputLabel>Tipo</InputLabel>
                                 <Select value={form.type} label="Tipo" onChange={handleFormChange('type')} disabled={soloDrivers}>
-                                    {!soloDrivers && <MenuItem value="Administrativo">Administrativo</MenuItem>}
-                                    <MenuItem value="Driver">Driver</MenuItem>
+                                    {!soloDrivers && <MenuItem value="Administrativo">Usuario</MenuItem>}
+                                    <MenuItem value="Driver">Operador</MenuItem>
                                 </Select>
                             </FormControl>
                             {form.type === 'Driver' && (
@@ -482,17 +446,11 @@ const AccessDrawer = ({
                                     )}
                                 />
                             )}
-                            <FormControl fullWidth size="small">
-                                <InputLabel>Estado</InputLabel>
-                                <Select value={String(form.active)} label="Estado" onChange={handleFormChange('active')}>
-                                    <MenuItem value="1">Activo</MenuItem>
-                                    <MenuItem value="0">Inactivo</MenuItem>
-                                </Select>
-                            </FormControl>
-                            <Button variant="contained" startIcon={<SaveIcon />} onClick={() => onUpdateUser(user.id, form)} fullWidth sx={{ bgcolor: '#0f172a', fontWeight: 700, borderRadius: 2, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: '#1e293b' } }}>
+                            <Button variant="contained" startIcon={<SaveIcon />} onClick={() => onUpdateUser(user.id, form)} fullWidth sx={{ bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: 2, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'var(--accion-hover)' } }}>
                                 Guardar
                             </Button>
                         </Stack>
+                        <ZonaDeBaja actor={actor} usuario={user} usuarios={usuarios} onDarDeBaja={onDarDeBaja} onReactivar={onReactivar} />
                     </Box>
                 )}
 
@@ -500,13 +458,13 @@ const AccessDrawer = ({
                     featuresLoading ? <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}><CircularProgress /></Box> : (
                         <Box sx={{ p: 2 }}>
                             <TextField
-                                fullWidth placeholder="Buscar permiso..." variant="outlined" size="small"
+                                fullWidth placeholder="Buscar permiso…" variant="outlined" size="small"
                                 value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
                                 InputProps={{ startAdornment: <SearchIcon color="action" sx={{ mr: 1 }} /> }}
                                 sx={{ mb: 2 }}
                             />
-                            <Typography variant="overline" color="text.secondary" fontWeight="bold">
-                                Configuración de Accesos
+                            <Typography variant="overline" color="text.secondary" fontWeight={650}>
+                                Configuración de accesos
                             </Typography>
                             <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
                                 {filteredDesktopSections.map((section) => (
@@ -524,7 +482,27 @@ const AccessDrawer = ({
                 {pestana === 'mobile' && (
                     featuresLoading
                         ? <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}><CircularProgress /></Box>
-                        : <FeatureSection features={permisosMovilesPara(featuresMobile, user.type)} userId={user.id} onToggleFeature={onToggleFeature} />
+                        : mobileSections.length === 0 ? (
+                            <Box sx={{ p: 4, textAlign: 'center' }}>
+                                <Typography color="text.secondary" variant="body2">No hay funcionalidades disponibles.</Typography>
+                            </Box>
+                        ) : (
+                            <Box sx={{ p: 2 }}>
+                                <Typography variant="overline" color="text.secondary" fontWeight={650}>
+                                    Configuración de accesos
+                                </Typography>
+                                <List sx={{ width: '100%', bgcolor: 'background.paper' }}>
+                                    {mobileSections.map((section) => (
+                                        <PermissionNode
+                                            key={section.featureKey || section.name} node={section} level={0}
+                                            desktopFeaturesMap={mobileFeaturesMap} onToggleFeature={onToggleFeature} userId={user.id}
+                                            expandedSections={expandedSections} toggleSection={toggleSection} searchTerm=""
+                                            plataforma="Mobile"
+                                        />
+                                    ))}
+                                </List>
+                            </Box>
+                        )
                 )}
             </Box>
         </Drawer>

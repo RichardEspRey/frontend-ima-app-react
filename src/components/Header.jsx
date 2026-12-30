@@ -1,66 +1,104 @@
-import React from "react";
-import { Box, Avatar, Typography, Stack, Paper } from "@mui/material";
-import { useAuthStore } from "../store/useAuthStore";
-import NotificationBell from "./NotificationBell";
+import { Fragment } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
+import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
+import { SignOutIcon } from '@phosphor-icons/react/dist/csr/SignOut';
+import { UserIcon } from '@phosphor-icons/react/dist/csr/User';
+import { useAuthStore } from '../store/useAuthStore';
+import { iniciales, nombreDeRol } from '../utils/perfil';
+import { migasDe } from '../utils/migas';
+import { cn } from '@/lib/utils';
+import BuscadorPantallas from './BuscadorPantallas';
+import NotificationBell from './NotificationBell';
+import ErrorBoundary from './ErrorBoundary';
+import SelectorTema from './SelectorTema';
+import { Menu, MenuContenido, MenuDisparador, MenuOpcion, MenuSeparador } from './ui/menu';
 
-const Header = () => {
-  const { user } = useAuthStore();
-
-  const userName = user?.name || "Cargando...";
-  const userRole = user?.tipo_usuario || "Usuario";
-  const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : "?";
+const Migas = () => {
+  const { pathname } = useLocation();
+  const migas = migasDe(pathname);
 
   return (
-    <Paper 
-      square
-      elevation={0}
-      sx={{ 
-        height: 70, 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'flex-end', 
-        px: 4, 
-        bgcolor: '#ffffff',
-        borderBottom: '1px solid #e2e8f0',
-        zIndex: 10
-      }}
-    >
-      <Stack direction="row" spacing={2} alignItems="center">
+    <nav aria-label="Ubicación" className="flex min-w-0 items-center gap-1.5 text-sm">
+      {migas.map((miga, i) => {
+        const ultima = i === migas.length - 1;
+        return (
+          <Fragment key={miga.nombre}>
+            {i > 0 && <CaretRightIcon className="size-3 shrink-0 text-fg-faint" />}
+            {miga.ruta && !ultima ? (
+              <Link
+                to={miga.ruta}
+                data-slot="miga"
+                className="truncate rounded font-medium text-fg-subtle transition-colors hover:text-marca-texto focus-visible:ring-[3px] focus-visible:ring-anillo"
+              >
+                {miga.nombre}
+              </Link>
+            ) : (
+              <span aria-current={ultima ? 'page' : undefined} className={cn('truncate', ultima ? 'font-semibold text-fg' : 'font-medium text-fg-subtle')}>
+                {miga.nombre}
+              </span>
+            )}
+          </Fragment>
+        );
+      })}
+    </nav>
+  );
+};
 
-        <NotificationBell />
+const Avatar = ({ nombre, className }) => (
+  <span className={cn('flex shrink-0 items-center justify-center rounded-lg bg-accion-suave font-semibold text-marca-texto', className)}>
+    {iniciales(nombre)}
+  </span>
+);
 
-        <Stack direction="row" spacing={2} alignItems="center" sx={{ cursor: 'pointer' }}>
+const Header = () => {
+  const { user, logout } = useAuthStore();
+  const navigate = useNavigate();
+  const rol = nombreDeRol(user?.tipo_usuario);
 
-        <Box sx={{ textAlign: 'right' }}>
-          <Typography variant="subtitle2" fontWeight={800} color="#0f172a" lineHeight={1.2}>
-            {userName}
-          </Typography>
-          <Typography variant="caption" color="#64748b" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            {userRole}
-          </Typography>
-        </Box>
+  return (
+    <header className="z-10 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-surface px-4 lg:px-7">
+      <Migas />
 
-        <Avatar 
-          sx={{ 
-            background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
-            color: 'white', 
-            fontWeight: 800,
-            width: 40,
-            height: 40,
-            boxShadow: '0 2px 4px rgba(15, 23, 42, 0.2)',
-            transition: 'all 0.2s',
-            '&:hover': {
-              transform: 'scale(1.05)',
-              boxShadow: '0 4px 8px rgba(59, 130, 246, 0.3)' 
-            }
-          }}
-        >
-          {userInitial}
-        </Avatar>
+      <div className="flex shrink-0 items-center gap-1">
+        <BuscadorPantallas />
+        <SelectorTema />
+        <ErrorBoundary oculto>
+          <NotificationBell />
+        </ErrorBoundary>
+        <span className="mx-2 h-6 w-px bg-line" />
 
-        </Stack>
-      </Stack>
-    </Paper>
+        <Menu>
+          <MenuDisparador>
+            <button
+              type="button"
+              data-slot="cuenta"
+              aria-label="Abrir menú de la cuenta"
+              className="group flex h-10 items-center gap-2.5 rounded-lg pr-2 pl-1 text-left transition-colors duration-150 hover:bg-surface-3 focus-visible:ring-[3px] focus-visible:ring-anillo data-[state=open]:bg-surface-3"
+            >
+              <Avatar nombre={user?.name} className="size-8 text-xs" />
+              <span className="hidden flex-col sm:flex">
+                <span className="text-sm leading-4 font-semibold text-fg">{user?.name || 'Cargando…'}</span>
+                <span className="text-xs leading-4 text-fg-subtle">{rol}</span>
+              </span>
+              <CaretDownIcon className="size-3 text-fg-subtle transition-transform duration-200 group-data-[state=open]:rotate-180" />
+            </button>
+          </MenuDisparador>
+          <MenuContenido className="w-64">
+            <div className="flex items-center gap-3 px-2.5 py-2.5">
+              <Avatar nombre={user?.name} className="size-10 text-base" />
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold text-fg">{user?.name}</p>
+                <p className="truncate text-xs text-fg-subtle">{user?.username || rol}</p>
+              </div>
+            </div>
+            <MenuSeparador />
+            <MenuOpcion icono={UserIcon} onSelect={() => navigate('/perfil')}>Ver mi perfil</MenuOpcion>
+            <MenuOpcion icono={SignOutIcon} peligro onSelect={logout}>Cerrar sesión</MenuOpcion>
+          </MenuContenido>
+        </Menu>
+      </div>
+    </header>
   );
 };
 

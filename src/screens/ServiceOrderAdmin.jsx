@@ -1,13 +1,13 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-    Button, TablePagination, TextField, Box, Typography, CircularProgress,
+    Button, TablePagination, TextField, Box, Typography, 
     Stack, Grid, FormControl, InputLabel, Select, MenuItem, IconButton, Autocomplete, Tooltip
-} from '@mui/material';
+} from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
+import Swal from '@/components/ui/dialogo';
+import { Refresh as RefreshIcon, DeleteSweep as DeleteSweepIcon } from '../components/ui/iconos';
 
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -25,6 +25,9 @@ import {
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CARD_SX,
     SECTION_LABEL_SX, PAGINATION_BOX_SX, PAGINATION_SX, GHOST_BTN_SX, ICON_BTN_SX,
 } from '../styles/estilosTabla';
+import { mensajeDeError } from '../utils/errores';
+import { contar } from '@/utils/plural';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -38,6 +41,7 @@ const ServiceOrderAdmin = () => {
     // --- ESTADOS DE DATOS ---
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(false);
 
     // --- ESTADOS DE FILTROS ---
     const [filterId, setFilterId] = useState(''); // <--- NUEVO
@@ -70,12 +74,13 @@ const ServiceOrderAdmin = () => {
             const result = await response.json();
             if (result.status === 'success' && Array.isArray(result.data)) {
                 setOrders(conOrigenes(result.data, origenes));
+                setFallo(false);
             } else {
-                setOrders([]);
+                setFallo(true);
             }
         } catch (error) {
             console.error('Error al cargar las órdenes de servicio:', error);
-            setOrders([]);
+            setFallo(true);
         } finally {
             setLoading(false);
         }
@@ -89,23 +94,22 @@ const ServiceOrderAdmin = () => {
         const unidad = order.nombre_camion || (order.nombre_caja ? `caja ${order.nombre_caja}` : 'sin unidad');
         const confirmacion = await Swal.fire({
             title: `¿Eliminar la orden #${order.id_orden}?`,
-            html: `Se borra la orden de ${unidad} con sus ${order.servicios_totales ?? (order.servicios || []).length} servicio(s).<br/>`
-                + 'Las reparaciones que atendía regresan a pendientes. Si generó un gasto, '
-                + 'ese se queda en el Administrador de Gastos.',
+            html: `Se eliminará la orden de ${unidad} con ${contar(order.servicios_totales ?? (order.servicios || []).length, 'servicio')}.<br/>`
+                + 'Sus reparaciones regresan a pendientes. El gasto generado, si existe, se conserva.',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Sí, eliminar',
+            confirmButtonText: 'Eliminar',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#dc2626',
+            confirmButtonColor: '#c62828',
         });
         if (!confirmacion.isConfirmed) return;
 
         try {
             await eliminarOrden({ idOrden: order.id_orden, usuarioId: usuario?.id });
-            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Orden #${order.id_orden} eliminada`, showConfirmButton: false, timer: 2000 });
+            Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: `Orden #${order.id_orden} eliminada`, showConfirmButton: false, timer: 2000 });
             fetchOrders();
         } catch (error) {
-            Swal.fire('Error', error.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(error), 'error');
         }
     };
 
@@ -167,16 +171,13 @@ const ServiceOrderAdmin = () => {
 
     return (
         <Box>
-            <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-                <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                    Filtros de Búsqueda
-                </Typography>
+            <Paper elevation={0} sx={{ ...CARD_SX, mb: 2, p: 2 }}>
                 
-                <Grid container spacing={2} alignItems="center">
+                <Grid container spacing={2} alignItems="flex-end">
                     
                     <Grid size={{ xs: 6, sm: 4, md: 1.5 }}>
                         <TextField
-                            label="ID Orden"
+                            label="ID orden"
                             placeholder="#"
                             variant="outlined"
                             size="small"
@@ -189,7 +190,7 @@ const ServiceOrderAdmin = () => {
                     <Grid size={{ xs: 6, sm: 4, md: 1.5 }}>
                         <TextField
                             label="Unidad (Exacto)"
-                            placeholder="Ej: 101"
+                            placeholder="Ej. 101"
                             variant="outlined"
                             size="small"
                             fullWidth
@@ -238,7 +239,7 @@ const ServiceOrderAdmin = () => {
                             onInputChange={(_, valor) => { setFilterRepair(valor); setPage(0); }}
                             noOptionsText="Ninguna reparación coincide"
                             renderInput={(params) => (
-                                <TextField {...params} label="Tipo Reparación" placeholder="Escribe una palabra, ej: frenos" />
+                                <TextField {...params} label="Tipo reparación" placeholder="Ej. frenos" />
                             )}
                         />
                     </Grid>
@@ -252,8 +253,7 @@ const ServiceOrderAdmin = () => {
                                 startDate={startDate}
                                 endDate={endDate}
                                 placeholderText="Desde"
-                                dateFormat="dd/MM/yyyy"
-                                className="form-input-datepicker" 
+                                dateFormat="dd/MM/yyyy" 
                                 isClearable
                                 customInput={<TextField size="small" fullWidth label="Desde" />}
                             />
@@ -266,7 +266,6 @@ const ServiceOrderAdmin = () => {
                                 minDate={startDate}
                                 placeholderText="Hasta"
                                 dateFormat="dd/MM/yyyy"
-                                className="form-input-datepicker"
                                 isClearable
                                 customInput={<TextField size="small" fullWidth label="Hasta" />}
                             />
@@ -274,16 +273,11 @@ const ServiceOrderAdmin = () => {
                     </Grid>
 
                     <Grid size={{ xs: 12, md: 'grow' }} display="flex" justifyContent="flex-end" gap={1}>
-                        <Tooltip title="Limpiar filtros">
-                            <IconButton onClick={clearFilters} sx={{ ...ICON_BTN_SX, borderRadius: 2 }}>
-                                <DeleteSweepIcon fontSize="small" />
-                            </IconButton>
-                        </Tooltip>
+                        <Button onClick={clearFilters}>Limpiar</Button>
                         <Button
                             variant="outlined"
                             onClick={fetchOrders}
                             startIcon={<RefreshIcon />}
-                            sx={{ ...GHOST_BTN_SX, py: 0.75 }}
                         >
                             Refrescar
                         </Button>
@@ -292,7 +286,9 @@ const ServiceOrderAdmin = () => {
                 </Grid>
             </Paper>
 
-            <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+            {fallo && <CargaFallida que="las órdenes de servicio" hayDatos={orders.length > 0} cargando={loading} onReintentar={fetchOrders} />}
+
+            <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small" sx={{ minWidth: 1300 }}>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
@@ -307,26 +303,20 @@ const ServiceOrderAdmin = () => {
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Refacciones</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>T. cambio</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Total</TableCell>
-                            <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Acciones</TableCell>
+                            <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Acciones</TableCell>
                         </TableRow>
                     </TableHead>
 
                     <TableBody>
                         {loading ? (
-                            <TableRow>
-                                <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
-                                    <CircularProgress size={24} />
-                                </TableCell>
-                            </TableRow>
+                            <FilasCargando columnas={12} />
                         ) : filteredOrders.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
-                                    <Typography variant="body2" color="#64748b" fontWeight={600}>
-                                        No se encontraron órdenes.
+                                    <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
+                                        {fallo && orders.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron órdenes.'}
                                     </Typography>
-                                    <Typography variant="caption" color="#94a3b8">
-                                        Ajusta los filtros o crea una nueva orden.
-                                    </Typography>
+                                    {!(fallo && orders.length === 0) && <Typography variant="caption" color="var(--fg-subtle)">Ajusta los filtros o crea una orden.</Typography>}
                                 </TableCell>
                             </TableRow>
                         ) : (

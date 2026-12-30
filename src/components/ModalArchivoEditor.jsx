@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import './css/ModalArchivo.css';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 
 const ModalArchivoEditor = ({ isOpen, onClose, onSave, nombreCampo, valorActual, endpoint,tipo, mostrarFechaVencimiento = true }) => {
 
@@ -35,7 +35,7 @@ useEffect(() => {
       setArchivo(file);
       setPreviewUrl(URL.createObjectURL(file));
     } else {
-      alert('Por favor selecciona un archivo PDF válido.');
+      Swal.fire('Selecciona un archivo PDF válido', '', 'warning');
     }
   };
 
@@ -45,13 +45,13 @@ const handleGuardar = () => {
     Swal.fire({
       icon: 'warning',
       title: 'No se puede guardar',
-      text: 'Debes seleccionar un archivo PDF diferente para actualizar.',
+      text: 'Selecciona un archivo PDF diferente.',
     });
     return;
   }
 
   Swal.fire({
-    title: "¿Estás seguro de actualizar el documento?",
+    title: "¿Actualizar el documento?",
     showDenyButton: true,
     confirmButtonText: "Guardar",
     denyButtonText: `No guardar`
@@ -75,23 +75,21 @@ const handleGuardar = () => {
         if (result.status === 'success') {
           Swal.fire({
             icon: 'success',
-            title: 'Éxito',
-            text: 'El documento fue actualizado correctamente',
-          });
+            title: "Documento actualizado",
+            });
           onClose();
         } else {
           Swal.fire({
             icon: 'error',
-            title: 'Error',
-            text: 'No se pudo guardar el documento',
-          });
+            title: "No se pudo guardar el documento",
+            });
         }
       } catch (error) {
         console.error('Error al enviar el documento:', error);
         Swal.fire({
           icon: 'error',
-          title: 'Error de red',
-          text: 'Hubo un problema al conectarse con el servidor',
+          title: 'No se pudo conectar con el servidor',
+          text: 'No se pudo conectar con el servidor.',
         });
       }
     } else if (result.isDenied) {
@@ -133,7 +131,7 @@ const handleGuardar = () => {
 
         <div className="dropzone">
           <label className="drop-text">
-            <div>Deje aquí sus archivos PDF's para cargarlos</div>
+            <div>Arrastra aquí el archivo PDF</div>
           </label>
           <button type='button' className="browse-button" onClick={handleBrowseClick}>Browse file</button> 
           <input

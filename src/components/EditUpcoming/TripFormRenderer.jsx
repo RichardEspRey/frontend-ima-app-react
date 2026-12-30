@@ -1,4 +1,4 @@
-import { Box, Paper, Tabs, Tab, Alert } from '@mui/material';
+import { Box, Paper, Tabs, Tab, Alert } from '@/components/ui/piezas';
 
 import TripFormUSA from '../TripFormUSA'; 
 import TripFormMX from '../TripFormMX'; 
@@ -18,8 +18,8 @@ const TripFormRenderer = ({
             {/* Pestañas de Navegación */}
             <Paper sx={{ mb: 3 }}>
                 <Tabs value={activeForm} onChange={handleTabChange}>
-                    {pais === "US" && <Tab label="Cruce Fronterizo (Transfer)" />}
-                    <Tab label="Viaje Normal (Carretera)" />
+                    {pais === "US" && <Tab label="Cruce fronterizo (Transfer)" />}
+                    <Tab label="Viaje normal (carretera)" />
                 </Tabs>
             </Paper>
 

@@ -1,13 +1,20 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import { Box } from '@mui/material';
+import React, { Suspense, useCallback, useEffect, useRef } from 'react';
+import { Box } from '@/components/ui/piezas';
 import { toast } from 'react-toastify';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
+import AvisoSinConexion from '../components/AvisoSinConexion';
+import ErrorBoundary from '../components/ErrorBoundary';
+import { AvisoNovedades } from '../components/DialogoNovedades';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { useAuthStore } from '../store/useAuthStore';
 import notiSound from '../assets/sounds/update.mp3';
 import { sondear, EVENTO_NOTIFICACIONES_NUEVAS } from '../utils/sondeo';
+import { ENTRADA_PANTALLA_SX } from '../styles/transiciones';
+import { PantallaCargando } from '../components/ui/cargando';
+import { precargarPantallas } from '../navigation/pantallas';
+import { migasDe } from '../utils/migas';
 
 const PERMISOS_MS = 15 * 1000;
 const PERMISOS_MINIMO_MS = 3 * 1000;
@@ -17,6 +24,13 @@ const NOTIFICACIONES_OCULTA_MS = 60 * 1000;
 const DashboardLayout = () => {
   const { user, fetchPermissions } = useAuthStore();
   const { pathname } = useLocation();
+
+  useEffect(() => { precargarPantallas(); }, []);
+
+  useEffect(() => {
+    const nombre = migasDe(pathname).at(-1)?.nombre;
+    document.title = nombre ? `${nombre} · IMA Express` : 'IMA Express';
+  }, [pathname]);
 
   const ultimaConsultaPermisos = useRef(0);
   const refrescarPermisos = useCallback(() => {
@@ -68,10 +82,10 @@ const DashboardLayout = () => {
         if (data.status !== 'success' || !Array.isArray(data.notifications) || data.notifications.length === 0) return;
 
         data.notifications.forEach((n) => {
-          toast.info(n.Mensaje, { position: 'top-right' });
+          toast.info(n.Mensaje, { position: 'bottom-right' });
         });
 
-        new Audio(notiSound).play();
+        new Audio(notiSound).play().catch(() => {});
         window.dispatchEvent(new Event(EVENTO_NOTIFICACIONES_NUEVAS));
       } catch (error) {
         console.error('[Notifications] Error al consultar notificaciones:', error);
@@ -85,32 +99,26 @@ const DashboardLayout = () => {
   }, [user?.id]);
 
   return (
-    <Box 
-      sx={{ 
-        display: 'flex', 
-        height: '100vh', 
-        bgcolor: '#f8fafc',
-        overflow: 'hidden',
-        fontFamily: '"Roboto", "Segoe UI", Arial, sans-serif'
-      }}
-    >
+    <div className="flex h-screen overflow-hidden bg-bg">
       <Sidebar />
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      {user?.id && <AvisoNovedades key={user.id} usuarioId={user.id} />}
+      <div className="flex min-w-0 flex-1 flex-col">
         <Header />
-        <Box 
-          sx={{ 
-            flex: 1, 
-            overflowY: 'auto', 
-            p: { xs: 2, md: 4 }, 
-            '&::-webkit-scrollbar': { width: '8px' },
-            '&::-webkit-scrollbar-thumb': { bgcolor: '#cbd5e1', borderRadius: '4px' },
-            '&::-webkit-scrollbar-track': { bgcolor: 'transparent' }
-          }}
+        <AvisoSinConexion />
+        <Box
+          component="main"
+          key={pathname}
+          className="flex-1 overflow-y-auto px-4 py-5 lg:px-7 lg:py-6"
+          sx={ENTRADA_PANTALLA_SX}
         >
-          <Outlet />
+          <ErrorBoundary clave={pathname}>
+            <Suspense fallback={<PantallaCargando />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </Box>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };
 

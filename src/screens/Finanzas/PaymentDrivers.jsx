@@ -3,17 +3,15 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   TablePagination, TextField, Box, Typography, CircularProgress, Chip, Button,
   Stack, Tooltip, IconButton, InputAdornment, Tabs, Tab, Alert, MenuItem
-} from "@mui/material";
+} from "@/components/ui/piezas";
+import { FilasCargando } from '@/components/ui/cargando';
 
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import PaidIcon from '@mui/icons-material/Paid';
-import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
-import SearchIcon from '@mui/icons-material/Search';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import RouteIcon from '@mui/icons-material/Route';
-import TaskAltIcon from '@mui/icons-material/TaskAlt';
+import {
+  Visibility as VisibilityIcon, Paid as PaidIcon, AssignmentInd as AssignmentIndIcon, Search as SearchIcon,
+  LocalShipping as LocalShippingIcon, Route as RouteIcon, TaskAlt as TaskAltIcon,
+} from '../../components/ui/iconos';
 
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 import { useNavigate } from 'react-router-dom';
 import CatalogoTrayectos from '../../components/PagosMx/CatalogoTrayectos';
 import BotonActualizar from '../../components/BotonActualizar';
@@ -28,6 +26,9 @@ import {
   PAIS, autorizarPagoPorTrayecto, crearTrayectosSinMonto, obtenerDatosPagos, obtenerTrayectos, pesos, sugerirTrayecto,
   trayectosPorCrear
 } from '../../services/pagosMx';
+import { avisarFallo } from '../../utils/avisarFallo';
+import { mensajeDeError } from '../../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -38,9 +39,9 @@ const money = (v) =>
     minimumFractionDigits: 2,
   }).format(Number(v || 0));
 
-const CHIP_AVISO_SX = { ...CHIP_SX, bgcolor: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' };
-const CHIP_INFO_SX = { ...CHIP_SX, bgcolor: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe' };
-const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: '#f8fafc', color: '#475569', border: '1px solid #e2e8f0' };
+const CHIP_AVISO_SX = { ...CHIP_SX, bgcolor: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)' };
+const CHIP_INFO_SX = { ...CHIP_SX, bgcolor: 'var(--blue-50)', color: 'var(--blue-700)', border: '1px solid var(--blue-200)' };
+const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: 'var(--surface-2)', color: 'var(--fg-muted)', border: '1px solid var(--line)' };
 
 const ESTATUS_PAGO = {
   0: { label: 'Pendiente de autorización', sx: CHIP_AVISO_SX },
@@ -63,12 +64,13 @@ const StatusTrip = ({ value }) => (
   <Chip label={value || 'Desconocido'} size="small" sx={ESTATUS_VIAJE[String(value)] || CHIP_NEUTRO_SX} />
 );
 
-const ACCION_BTN_SX = { textTransform: 'none', borderRadius: 2, px: 2, py: 0.5, minWidth: 96, fontSize: '0.75rem', fontWeight: 700, boxShadow: 'none' };
+const ACCION_BTN_SX = { textTransform: 'none', borderRadius: 2, px: 2, py: 0.5, minWidth: 96, fontSize: '0.75rem', fontWeight: 600, boxShadow: 'none' };
 
 const PaymentDrivers = () => {
   const navigate = useNavigate();
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -98,7 +100,7 @@ const PaymentDrivers = () => {
       setTrayectosListos(true);
       setErrorTrayectos(null);
     } catch (err) {
-      setErrorTrayectos(err.message);
+      setErrorTrayectos(mensajeDeError(err));
     }
   }, []);
 
@@ -117,6 +119,7 @@ const PaymentDrivers = () => {
       const json = await res.json();
 
       if (json.status === "success" && Array.isArray(json.data)) {
+        setFallo(false);
         const rawData = json.data.map((t) => ({
           trip_id: Number(t.trip_id),
           trip_number: t.trip_number,
@@ -144,12 +147,11 @@ const PaymentDrivers = () => {
         setTrips(uniqueNorm);
 
       } else {
-        setTrips([]);
+        setFallo(true);
       }
     } catch (err) {
       console.error("Error cargando pagos:", err);
-      Swal.fire("Error", "No se pudo cargar la información.", "error");
-      setTrips([]);
+            setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -166,13 +168,13 @@ const PaymentDrivers = () => {
 
   const handleFinalizarPago = async (tripId, driverId, nomenclatura) => {
     Swal.fire({
-        title: '¿Finalizar Pago?',
-        text: "Se marcará este viaje como PAGADO.",
+        title: '¿Marcar como pagado?',
+        text: "El viaje quedará como pagado.",
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#2e7d32',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'Sí, pagar',
+        confirmButtonText: 'Marcar como pagado',
         cancelButtonText: 'Cancelar'
     }).then(async (result) => {
         if (result.isConfirmed) {
@@ -191,15 +193,15 @@ const PaymentDrivers = () => {
                   fdPush.append("title", "Pago realizado");
                   fdPush.append("body", `Se registró el pago de tu viaje ${nomenclatura}.`);
 
-                  fetch(`${apiHost}/Mobile.php`, { method: "POST", body: fdPush }).catch(() => {});
+                  fetch(`${apiHost}/Mobile.php`, { method: "POST", body: fdPush }).catch((err) => avisarFallo('El pago se guardó, pero no se pudo avisar al operador', err));
 
-                  Swal.fire("Éxito", "Pago actualizado correctamente", "success");
+                  Swal.fire('Pago actualizado', '', "success");
                   fetchPayments();
                 } else {
-                  Swal.fire("Error", "No se pudo actualizar el pago", "error");
+                  Swal.fire('No se pudo actualizar el pago', '', "error");
                 }
               } catch {
-                Swal.fire("Error", "Error de conexión", "error");
+                Swal.fire('No se pudo conectar con el servidor', '', "error");
               }
         }
     })
@@ -242,11 +244,11 @@ const PaymentDrivers = () => {
   const handleAutorizarTrayecto = async (t, trayecto) => {
     const confirmacion = await Swal.fire({
       title: '¿Autorizar pago?',
-      html: `<p><b>${t.nomenclatura}</b> · ${t.nombre}</p><p>Trayecto: <b>${trayecto.nombre}</b></p><h3 style="color:#2e7d32">${pesos(trayecto.monto)}</h3>`,
+      html: `<p><b>${t.nomenclatura}</b> · ${t.nombre}</p><p>Trayecto: <b>${trayecto.nombre}</b></p><h3 style="color:var(--c-2e7d32)">${pesos(trayecto.monto)}</h3>`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#2e7d32',
-      confirmButtonText: 'Sí, autorizar',
+      confirmButtonText: 'Autorizar',
       cancelButtonText: 'Cancelar',
     });
     if (!confirmacion.isConfirmed) return;
@@ -262,7 +264,7 @@ const PaymentDrivers = () => {
       });
       await Promise.all([fetchPayments(), cargarTrayectos()]);
     } catch (err) {
-      Swal.fire("Error", err.message, "error");
+      Swal.fire('No se pudo completar la operación', mensajeDeError(err), "error");
     } finally {
       setAutorizando(null);
     }
@@ -305,7 +307,7 @@ const PaymentDrivers = () => {
     return (
       <Box sx={PAGE_SHELL_SX}>
         <Alert severity="info">
-          No tienes permiso para ver los pagos de US ni de MX. Pídele a un administrador que te active la pestaña que te corresponde en el Gestor de accesos.
+          No tienes permiso para ver pagos de US ni de MX. Solicítalo a un administrador.
         </Alert>
       </Box>
     );
@@ -316,11 +318,8 @@ const PaymentDrivers = () => {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Pagos</Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-            Pago a Operadores
-          </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-            Autorización y pago de viajes por operador, separados por país.
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+            Pago a operadores
           </Typography>
         </Box>
         <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
@@ -330,7 +329,7 @@ const PaymentDrivers = () => {
             </Button>
           )}
           <Button variant="outlined" startIcon={<AssignmentIndIcon />} onClick={() => navigate(`/millasDriversTable`)} sx={GHOST_BTN_SX}>
-            Administrar Drivers
+            Administrar drivers
           </Button>
           <BotonActualizar onActualizar={actualizar} />
         </Stack>
@@ -342,7 +341,7 @@ const PaymentDrivers = () => {
             value={pais}
             onChange={(_e, valor) => { setPais(valor); setPage(0); }}
             TabIndicatorProps={{ sx: { display: 'none' } }}
-            sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
+            sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
           >
             {paises.map((codigo) => (
               <Tab key={codigo} value={codigo} disableRipple sx={TAB_SX} label={`Viajes ${codigo} · ${conteoPais[codigo]}`} />
@@ -355,7 +354,7 @@ const PaymentDrivers = () => {
             value={tabValue}
             onChange={handleTabChange}
             TabIndicatorProps={{ sx: { display: 'none' } }}
-            sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
+            sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
           >
             <Tab disableRipple sx={TAB_SX} label={`Pendientes de pago · ${conteoEstado.pendientes}`} />
             <Tab disableRipple sx={TAB_SX} label={`Historial pagados · ${conteoEstado.pagados}`} />
@@ -364,26 +363,27 @@ const PaymentDrivers = () => {
       </Stack>
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de Búsqueda</Typography>
-        <Box sx={{ mt: 1.5 }}>
+        <Box>
           <TextField
             size="small"
-            placeholder="Buscar por viaje u operador..."
+            placeholder="Buscar por viaje u operador…"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
             slotProps={{
               input: {
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
+                    <SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
                   </InputAdornment>
                 ),
-                sx: { bgcolor: 'white', minWidth: 320 },
+                sx: { bgcolor: 'var(--surface)', minWidth: 320 },
               },
             }}
           />
         </Box>
       </Paper>
+
+      {fallo && <CargaFallida que="los pagos" hayDatos={trips.length > 0} cargando={loading} onReintentar={fetchPayments} />}
 
       {errorTrayectos && (
         <Alert severity="warning" sx={{ mb: 2 }} action={<Button onClick={cargarTrayectos}>Reintentar</Button>}>
@@ -393,12 +393,12 @@ const PaymentDrivers = () => {
 
       {esMx && tabValue === 0 && trayectos.some((x) => x.activo && x.monto <= 0) && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          Hay trayectos sin monto: {trayectos.filter((x) => x.activo && x.monto <= 0).map((x) => x.nombre).join(', ')}. Ponles su monto en «Trayectos MX» para poder autorizar esos viajes.
+          Hay trayectos sin monto: {trayectos.filter((x) => x.activo && x.monto <= 0).map((x) => x.nombre).join(', ')}. Captura su monto en «Trayectos MX» para autorizar esos viajes.
         </Alert>
       )}
 
       {/* Tabla de Resultados */}
-      <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+      <TableContainer fijarUltima component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -413,26 +413,22 @@ const PaymentDrivers = () => {
               ) : (
                 <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Millas</TableCell>
               )}
-              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Monto Pago</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Estatus Pago</TableCell>
-              <TableCell sx={HEADER_CELL_SX}>Estatus Viaje</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Monto pago</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Estatus pago</TableCell>
+              <TableCell sx={HEADER_CELL_SX}>Estatus viaje</TableCell>
               <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Acciones</TableCell>
             </TableRow>
           </TableHead>
 
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
-                  <CircularProgress size={28} />
-                </TableCell>
-              </TableRow>
+              <FilasCargando columnas={columnas} />
             ) : pageTrips.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columnas} align="center" sx={{ py: 6 }}>
-                  <Typography color="#94a3b8" variant="body2">
-                      {tabValue === 0 
-                        ? "No hay pagos pendientes por procesar." 
+                  <Typography color="var(--fg-subtle)" variant="body2">
+                      {fallo && trips.length === 0 ? 'Sin datos por mostrar.' : tabValue === 0 
+                        ? "No hay pagos pendientes." 
                         : "No se encontraron pagos en el historial."}
                   </Typography>
                 </TableCell>
@@ -454,7 +450,7 @@ const PaymentDrivers = () => {
                     </TableCell>
                     <TableCell>
                         <Stack direction="row" alignItems="center" spacing={1}>
-                            <LocalShippingIcon sx={{ fontSize: 16, color: '#94a3b8' }} />
+                            <LocalShippingIcon sx={{ fontSize: 16, color: 'var(--fg-subtle)' }} />
                             <Typography variant="body2" sx={CELL_SX}>{t.nombre}</Typography>
                         </Stack>
                     </TableCell>
@@ -478,7 +474,7 @@ const PaymentDrivers = () => {
                               onChange={(e) => setElegidos((prev) => ({ ...prev, [uniqueKey]: e.target.value }))}
                               helperText={sugerido ? 'Sugerido por el recorrido' : ' '}
                               SelectProps={{ displayEmpty: true }}
-                              FormHelperTextProps={{ sx: { m: 0, mt: 0.25, fontSize: '0.68rem' } }}
+                              FormHelperTextProps={{ sx: { m: 0, mt: 0.25, fontSize: '0.72rem' } }}
                             >
                               <MenuItem value="" disabled>Elegir trayecto</MenuItem>
                               {trayectos.filter((x) => x.activo).map((x) => (
@@ -495,26 +491,26 @@ const PaymentDrivers = () => {
                         </TableCell>
                       </>
                     ) : (
-                      <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{t.total_millas_cortas}</TableCell>
+                      <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{t.total_millas_cortas}</TableCell>
                     )}
 
                     <TableCell align="right">
                       {esMx ? (
                         isPendiente ? (
-                          <Typography fontWeight={700} color={trayecto?.monto > 0 ? "success.main" : "text.secondary"}>
+                          <Typography fontWeight={600} color={trayecto?.monto > 0 ? "success.main" : "text.secondary"}>
                             {trayecto?.monto > 0 ? pesos(trayecto.monto) : "---"}
                           </Typography>
                         ) : t.asignacion ? (
-                          <Typography fontWeight={700} color="success.main">{pesos(t.asignacion.monto)}</Typography>
+                          <Typography fontWeight={600} color="success.main">{pesos(t.asignacion.monto)}</Typography>
                         ) : (
                           <Tooltip title="Pagado antes de los trayectos, por millas">
-                            <Typography fontWeight={700} color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
+                            <Typography fontWeight={600} color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
                               {t.Pago_driver ? `${money(t.Pago_driver)} USD` : "---"}
                             </Typography>
                           </Tooltip>
                         )
                       ) : (
-                        <Typography fontWeight={700} color="success.main">
+                        <Typography fontWeight={600} color="success.main">
                             {t.Pago_driver ? money(t.Pago_driver) : "---"}
                         </Typography>
                       )}
@@ -531,7 +527,7 @@ const PaymentDrivers = () => {
                     <TableCell align="center">
                       <Stack direction="row" spacing={1} justifyContent="center">
                         {esMx && isPendiente && (
-                          <Tooltip title={!trayecto ? "Elige el trayecto" : trayecto.monto <= 0 ? "El trayecto no tiene monto" : "Autorizar pago"}>
+                          <Tooltip title={!trayecto ? "Selecciona el trayecto" : trayecto.monto <= 0 ? "El trayecto no tiene monto" : "Autorizar pago"}>
                             <span>
                               <Button
                                 variant="outlined"
@@ -549,9 +545,9 @@ const PaymentDrivers = () => {
                         )}
 
                         {!esMx && (
-                        <Tooltip title="Ver Ticket">
+                        <Tooltip title="Ver ticket">
                           <span>
-                              <IconButton
+                              <IconButton aria-label="Ver ticket"
                                   size="small"
                                   onClick={() => navigate(`/ticketPayment/${t.trip_id}`, { state: { driver_id: t.driver_id } })}
                                   sx={ICON_BTN_SX}
@@ -563,7 +559,7 @@ const PaymentDrivers = () => {
                         )}
 
                         {tabValue === 0 && (!esMx || isAutorizado) && (
-                            <Tooltip title={!isAutorizado ? "Requiere Autorización" : "Finalizar Pago"}>
+                            <Tooltip title={!isAutorizado ? "Requiere autorización" : "Finalizar pago"}>
                                 <span>
                                 <Button
                                     variant="contained"

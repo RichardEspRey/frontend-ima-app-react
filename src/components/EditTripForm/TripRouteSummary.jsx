@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Box, Typography, Paper, Stack, Button, CircularProgress, Alert, Table, TableHead, TableBody, TableRow, TableCell, TableContainer, Chip } from '@mui/material';
+import { Box, Typography, Paper, Stack, Button, CircularProgress, Alert, Table, TableHead, TableBody, TableRow, TableCell, TableContainer, Chip } from '@/components/ui/piezas';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { format, parseISO } from 'date-fns';
+import { mensajeDeError } from '../../utils/errores';
 
 const dotIcon = (color, size) => L.divIcon({
     className: '',
@@ -58,10 +59,10 @@ const TripRouteSummary = ({ tripId, apiHost }) => {
                 fd.append('trip_id', tripId);
                 const res = await fetch(`${apiHost}/new_trips.php`, { method: 'POST', body: fd });
                 const result = await res.json();
-                if (!res.ok || result.status !== 'success') throw new Error(result.message || 'Error al obtener la ruta');
+                if (!res.ok || result.status !== 'success') throw new Error(result.message || 'No se pudo cargar la ruta');
                 if (!cancelado) setData(result);
             } catch (err) {
-                if (!cancelado) setError(err.message);
+                if (!cancelado) setError(mensajeDeError(err));
             } finally {
                 if (!cancelado) setLoading(false);
             }
@@ -79,7 +80,7 @@ const TripRouteSummary = ({ tripId, apiHost }) => {
             return (
                 <Stack direction="row" spacing={2} alignItems="center" sx={{ py: 3 }}>
                     <CircularProgress size={24} />
-                    <Typography color="text.secondary">Consultando la ruta en Wialon. La primera vez puede tardar hasta un minuto…</Typography>
+                    <Typography color="text.secondary">Consultando la ruta en Wialon. Puede tardar hasta un minuto…</Typography>
                 </Stack>
             );
         }
@@ -180,7 +181,7 @@ const TripRouteSummary = ({ tripId, apiHost }) => {
 
     return (
         <Paper sx={{ p: 2, mt: 3 }}>
-            <Typography variant="h6" fontWeight={700}>Resumen del viaje</Typography>
+            <Typography variant="h6" fontWeight={600}>Resumen del viaje</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                 {data ? `Del ${fmtFecha(data.fecha_inicio)} al ${fmtFecha(data.fecha_fin)}${data.unidad ? ` · Unidad ${data.unidad}` : ''}` : 'Ruta según Wialon'}
             </Typography>

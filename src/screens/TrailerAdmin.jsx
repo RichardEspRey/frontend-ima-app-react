@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Box, Typography, TextField, Button, Stack, CircularProgress, Paper } from '@mui/material';
+import { Box, Typography, TextField, Button, Stack, Paper } from '@/components/ui/piezas';
+import { PantallaCargando } from '@/components/ui/cargando';
 
-import AddIcon from '@mui/icons-material/Add';
-import SettingsIcon from '@mui/icons-material/Settings';
-import ViewColumnIcon from '@mui/icons-material/ViewColumn'; 
-import Swal from 'sweetalert2';
+import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
+import { comprobarGuardado } from '../utils/comprobarGuardado';
+import Swal from '@/components/ui/dialogo';
 
 import TrailerTable from '../components/TrailerAdmin/TrailerTable';
 import ColumnConfigModal from '../components/TrailerAdmin/ColumnConfigModal';
@@ -12,6 +12,9 @@ import RequirementConfigModal from '../components/TrailerAdmin/RequirementConfig
 import TrailerMasterFormModal from '../components/TrailerAdmin/TrailerMasterFormModal';
 
 import { useAuthStore } from '../store/useAuthStore';
+import { mensajeDeError } from '../utils/errores';
+import { CampoBusqueda } from '@/components/ui/campoBusqueda';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'cajas_v2.php';
@@ -19,6 +22,7 @@ const API_ENDPOINT = 'cajas_v2.php';
 const TrailerAdmin = () => {
   // Estados Globales
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [cajas, setCajas] = useState([]);
   const [configFields, setConfigFields] = useState([]);
   
@@ -54,8 +58,9 @@ const TrailerAdmin = () => {
         if (data.status === 'success') {
             setConfigFields(data.requisitos || []);
             setCajas(data.cajas || []);
-        }
-    } catch (error) { console.error(error); }
+            setFallo(false);
+        } else setFallo(true);
+    } catch (error) { console.error('Error al cargar las cajas:', error); setFallo(true); }
     finally { setLoading(false); }
   }, []);
 
@@ -72,18 +77,23 @@ const TrailerAdmin = () => {
       fd.append('op', 'addConfig');
       Object.keys(newField).forEach(k => fd.append(k, k === 'tiene_vencimiento' ? (newField[k] ? 1 : 0) : newField[k]));
       
-      await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
-      setOpenConfigModal(false);
-      setNewField({ label: '', categoria: 'USA', tipo: 'file', tiene_vencimiento: true });
-      fetchData();
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Requisito Creado', showConfirmButton: false, timer: 2000 });
+      try {
+          await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
+          setOpenConfigModal(false);
+          setNewField({ label: '', categoria: 'USA', tipo: 'file', tiene_vencimiento: true });
+          fetchData();
+          Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Requisito creado', showConfirmButton: false, timer: 2000 });
+      } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
   };
 
   const handleDeleteField = async (key_name, label) => {
-      const { isConfirmed } = await Swal.fire({ title: `¿Eliminar "${label}"?`, text: 'Históricos seguros en BD.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí, eliminar', confirmButtonColor: '#d33' });
+      const { isConfirmed } = await Swal.fire({ title: `¿Eliminar "${label}"?`, text: 'Dejará de mostrarse en la tabla. Los datos capturados se conservan.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' });
       if (!isConfirmed) return;
       const fd = new FormData(); fd.append('op', 'deleteConfig'); fd.append('key_name', key_name);
-      await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }); fetchData();
+      try {
+          await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
+          fetchData();
+      } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
   };
 
   const openTrailerEditor = (caja = null) => {
@@ -93,7 +103,7 @@ const TrailerAdmin = () => {
   };
 
   const handleSaveTrailer = async () => {
-      if (!trailerData.no_caja) return Swal.fire('Falta Número', 'El número de caja es obligatorio.', 'warning');
+      if (!trailerData.no_caja) return Swal.fire('Falta el número', 'El número de caja es obligatorio.', 'warning');
       setLoading(true);
 
       const fd = new FormData(); fd.append('op', 'saveTrailer');
@@ -109,17 +119,20 @@ const TrailerAdmin = () => {
       });
 
       try {
-          await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
+          await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenTrailerModal(false); fetchData();
-          Swal.fire('Guardado', 'Caja actualizada.', 'success');
-      } catch(e) { Swal.fire('Error', 'Conecta el backend.', 'error'); setLoading(false); }
+          Swal.fire('Caja actualizada', '', 'success');
+      } catch(e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); setLoading(false); }
   };
 
   const deleteTrailer = async (caja_id) => {
-      const { isConfirmed } = await Swal.fire({ title: '¿Eliminar Caja?', icon: 'error', showCancelButton: true });
+      const { isConfirmed } = await Swal.fire({ title: '¿Eliminar caja?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Eliminar', confirmButtonColor: '#c62828', cancelButtonText: 'Cancelar' });
       if (!isConfirmed) return;
       const fd = new FormData(); fd.append('op', 'deleteTrailer'); fd.append('caja_id', caja_id);
-      await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }); fetchData();
+      try {
+          await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
+          fetchData();
+      } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
   };
 
   // ==========================================
@@ -136,17 +149,16 @@ const TrailerAdmin = () => {
   const categories = [...new Set(configFields.map(f => f.categoria))];
   const visibleConfigFields = configFields.filter(req => !hiddenColumns.includes(req.key_name));
 
-  if (loading && cajas.length === 0) return <Box p={5} display="flex" justifyContent="center"><CircularProgress /></Box>;
+  if (loading && cajas.length === 0) return <PantallaCargando />;
 
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, minHeight: '100vh', bgcolor: '#f8fafc' }}>
+    <Box sx={{ p: 0 }}>
       <style>{`.swal2-container { z-index: 2000 !important; }`}</style>
 
       {/* HEADER */}
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} spacing={2}>
         <Box>
-            <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em">Administrador de Cajas</Typography>
-            <Typography variant="subtitle1" color="#64748b">Gestión centralizada de remolques y cumplimiento documental.</Typography>
+            <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">Administrador de cajas</Typography>
         </Box>
         <Stack direction="row" spacing={2}>
             {isAdmin && (
@@ -159,19 +171,22 @@ const TrailerAdmin = () => {
                     </Button>
                 </>
             )}
-            <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => openTrailerEditor(null)} sx={{ bgcolor: '#0f172a', '&:hover': { bgcolor: '#334155' } }}>Alta Caja</Button>
+            <Button variant="contained" disableElevation startIcon={<AddIcon />} onClick={() => openTrailerEditor(null)} sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}>Nueva caja</Button>
         </Stack>
       </Stack>
 
       {/* FILTROS BÚSQUEDA */}
-      <Paper elevation={0} sx={{ p: 2, mb: 3, border: '1px solid #e2e8f0', borderRadius: 3 }}>
+      <Paper elevation={0} sx={{ p: 2, mb: 3, border: '1px solid var(--line)', borderRadius: '8px' }}>
           <Stack direction="row" spacing={2}>
-              <TextField label="Buscar por No. Caja" size="small" variant="outlined" value={searchCaja} onChange={(e) => { setSearchCaja(e.target.value); setPage(0); }} sx={{ width: 250 }} />
-              <TextField label="Buscar por Placa" size="small" variant="outlined" value={searchPlaca} onChange={(e) => { setSearchPlaca(e.target.value); setPage(0); }} sx={{ width: 250 }} />
+              <CampoBusqueda etiqueta="Buscar por no. de caja" valor={searchCaja} onCambio={(texto) => { setSearchCaja(texto); setPage(0); }} />
+              <CampoBusqueda etiqueta="Buscar por placa" valor={searchPlaca} onCambio={(texto) => { setSearchPlaca(texto); setPage(0); }} />
           </Stack>
       </Paper>
 
-      <TrailerTable 
+      {fallo && <CargaFallida que="las cajas" hayDatos={cajas.length > 0} cargando={loading} onReintentar={fetchData} />}
+
+      <TrailerTable
+        fallo={fallo && cajas.length === 0}
           filteredCajas={filteredCajas} visibleConfigFields={visibleConfigFields} 
           page={page} setPage={setPage} rowsPerPage={rowsPerPage} setRowsPerPage={setRowsPerPage} 
           openTrailerEditor={openTrailerEditor} deleteTrailer={deleteTrailer} 

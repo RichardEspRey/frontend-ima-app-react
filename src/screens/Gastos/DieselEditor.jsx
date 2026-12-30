@@ -1,9 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Grid, TextField, InputAdornment } from '@mui/material';
-import Swal from 'sweetalert2';
-import { CargandoEditor, EditorShell, ResumenRegistro, TarjetaEditor, TicketsGaleria } from '../../components/EditorRegistro';
+import { Grid, TextField, InputAdornment } from '@/components/ui/piezas';
+import Swal from '@/components/ui/dialogo';
+import { CargandoEditor, EditorShell, EvidenciasEditables, ResumenRegistro, TarjetaEditor } from '../../components/EditorRegistro';
+import { textoDeCambios } from '../../utils/evidencias';
+import { TIPO_EVIDENCIA, aplicarCambiosDeEvidencia } from '../../services/evidencias';
+import { useEvidenciasEditables } from '../../hooks/useEvidenciasEditables';
 import { INPUT_SX } from '../../styles/estilosTabla';
+import { avisarFallo } from '../../utils/avisarFallo';
+import { mensajeDeError } from '../../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -26,16 +31,17 @@ const DieselEditor = () => {
   const { id, trip_id } = useParams();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const evidencias = useEvidenciasEditables(tickets);
 
   const [formData, setFormData] = useState({
     id: '',
     trip_id: '',
     nombre: '',
-    estado: '', 
+    estado: '',
     odometro: '',
     galones: '',
     monto: '',
-    fleetone: '', 
+    fleetone: '',
     trip_number: '',
     periodo: ''
   });
@@ -65,15 +71,15 @@ const DieselEditor = () => {
       const montoNum = Number(formData.monto);
 
       if (!Number.isFinite(odometroNum) || odometroNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Odómetro inválido", text: "Debe ser un número mayor a 0." });
+        Swal.fire({ icon: "warning", title: "Odómetro inválido", text: "Ingresa un número mayor a 0." });
         return;
       }
       if (!Number.isFinite(galonesNum) || galonesNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Galones inválidos", text: "Debe ser un número mayor a 0." });
+        Swal.fire({ icon: "warning", title: "Galones inválidos", text: "Ingresa un número mayor a 0." });
         return;
       }
       if (!Number.isFinite(montoNum) || montoNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Monto inválido", text: "Debe ser un número mayor a 0." });
+        Swal.fire({ icon: "warning", title: "Monto inválido", text: "Ingresa un número mayor a 0." });
         return;
       }
 
@@ -100,10 +106,24 @@ const DieselEditor = () => {
       const result = await response.json();
 
       if (result.status === "success" && result.row?.[0]?.resp == 1) {
+        const { plan } = evidencias;
+        if (plan.hayCambios) {
+          try {
+            await aplicarCambiosDeEvidencia({ tipo: TIPO_EVIDENCIA.DIESEL, registroId: formData.id, tripId: formData.trip_id, plan });
+          } catch (errorEvidencia) {
+            await Swal.fire({
+              icon: "warning",
+              title: "Datos guardados, evidencia incompleta",
+              text: `Los datos se guardaron, pero no se pudo procesar ${textoDeCambios(plan)}: ${mensajeDeError(errorEvidencia)} Verifica la evidencia.`,
+            });
+            evidencias.reiniciar();
+            fetchAllData();
+            return;
+          }
+        }
         await Swal.fire({
           icon: "success",
-          title: "¡Éxito!",
-          text: "Cambios realizados con éxito.",
+          title: "Cambios guardados",
           timer: 1500,
           showConfirmButton: false
         });
@@ -114,7 +134,7 @@ const DieselEditor = () => {
 
     } catch (error) {
       console.error("Error al enviar los datos:", error);
-      Swal.fire("Error", "Error al conectar con el servidor", "error");
+      Swal.fire('No se pudo conectar con el servidor', '', "error");
     }
   };
 
@@ -125,9 +145,9 @@ const DieselEditor = () => {
       text: 'Esta acción no se puede deshacer.',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#d32f2f',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Sí, eliminar',
+      confirmButtonColor: '#c62828',
+      cancelButtonColor: 'var(--accion)',
+      confirmButtonText: 'Eliminar',
       cancelButtonText: 'Cancelar',
     });
 
@@ -145,14 +165,14 @@ const DieselEditor = () => {
       Swal.close();
 
       if (data.status === 'success') {
-        await Swal.fire({ icon: 'success', title: 'Eliminado', text: 'Registro eliminado correctamente.', timer: 1500, showConfirmButton: false });
+        await Swal.fire({ icon: 'success', title: "Registro eliminado", timer: 1500, showConfirmButton: false });
         navigate(trip_id ? `/detalle-diesel/${trip_id}` : '/admin-diesel');
       } else {
         throw new Error(data.message || 'No se pudo eliminar el registro');
       }
     } catch (err) {
       Swal.close();
-      Swal.fire({ icon: 'error', title: 'Error', text: err?.message || 'Ocurrió un problema al eliminar.' });
+      Swal.fire({ icon: 'error', title: "No se pudo completar la operación", text: mensajeDeError(err, 'No se pudo eliminar el registro.') });
     }
   };
 
@@ -212,9 +232,7 @@ const DieselEditor = () => {
             setTickets([]);
         }
 
-    } catch (error) {
-        console.error('Error cargando datos:', error);
-    } finally {
+    } catch (error) { avisarFallo('No se pudo cargar el registro de diesel', error); } finally {
         setLoading(false);
     }
   }, [apiHost, id, trip_id]);
@@ -228,8 +246,7 @@ const DieselEditor = () => {
   return (
     <EditorShell
       seccion="Gastos · Diesel"
-      titulo="Diesel Log Editor"
-      descripcion="Corrige los datos de esta carga. Los tickets que subió el operador están a la derecha."
+      titulo="Editar carga de diesel"
       onCancelar={cancelar}
       onEliminar={eliminar}
       onGuardar={actualizar}
@@ -250,10 +267,10 @@ const DieselEditor = () => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   {...campo}
-                  label="State"
+                  label="Estado"
                   value={formData.estado}
                   onChange={(e) => handleInputChange('estado', e.target.value)}
-                  placeholder="e.g. TX, NM"
+                  placeholder="Ej. TX, NM"
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -269,7 +286,7 @@ const DieselEditor = () => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   {...campo}
-                  label="Odometer"
+                  label="Odómetro"
                   type="number"
                   value={formData.odometro}
                   onChange={(e) => handleInputChange('odometro', e.target.value)}
@@ -279,7 +296,7 @@ const DieselEditor = () => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   {...campo}
-                  label="Gallons"
+                  label="Galones"
                   type="number"
                   value={formData.galones}
                   onChange={(e) => handleInputChange('galones', e.target.value)}
@@ -289,7 +306,7 @@ const DieselEditor = () => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   {...campo}
-                  label="Total Cost"
+                  label="Costo total"
                   type="number"
                   value={formData.monto}
                   onChange={(e) => handleInputChange('monto', e.target.value)}
@@ -302,7 +319,7 @@ const DieselEditor = () => {
                   label="Periodo"
                   value={formData.periodo}
                   onChange={(e) => handleInputChange('periodo', e.target.value)}
-                  placeholder="Ej. Q1, Q2..."
+                  placeholder="Ej. Q1, Q2…"
                 />
               </Grid>
             </Grid>
@@ -310,7 +327,7 @@ const DieselEditor = () => {
         </Grid>
 
         <Grid size={{ xs: 12, md: 6 }}>
-          <TicketsGaleria tickets={tickets} />
+          <EvidenciasEditables {...evidencias.galeria} />
         </Grid>
       </Grid>
     </EditorShell>

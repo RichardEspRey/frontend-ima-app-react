@@ -1,23 +1,24 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Paper, Table, TableHead, TableRow, TableCell, TableBody,
-  TextField, Box, Typography, Button, InputAdornment, Stack,
-  CircularProgress, Container
-} from "@mui/material";
-import Swal from "sweetalert2";
+  TextField, Box, Typography, Button, InputAdornment, Stack, Container
+} from "@/components/ui/piezas";
+import { PantallaCargando } from '@/components/ui/cargando';
+import Swal from '@/components/ui/dialogo';
 import { useNavigate } from 'react-router-dom';
 
-import SaveIcon from '@mui/icons-material/Save';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import SearchIcon from '@mui/icons-material/Search';
-import PersonIcon from '@mui/icons-material/Person';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import {
+  Save as SaveIcon, ArrowBack as ArrowBackIcon, Search as SearchIcon, Person as PersonIcon,
+  AttachMoney as AttachMoneyIcon,
+} from '../../components/ui/iconos';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const MillasDriversTable = () => {
   const navigate = useNavigate();
   const apiHost = import.meta.env.VITE_API_HOST;
 
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [rates, setRates] = useState([]);
   const [search, setSearch] = useState("");
 
@@ -37,10 +38,11 @@ const MillasDriversTable = () => {
           rate: d.valor_milla ?? ""
         }));
         setRates(formatted);
-      }
+        setFallo(false);
+      } else setFallo(true);
     } catch (err) {
       console.error("Error cargando millas:", err);
-      Swal.fire("Error", "No se pudo cargar la lista de conductores", "error");
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -70,7 +72,7 @@ const MillasDriversTable = () => {
     fd.append("op", "I_update_millasDriverBulk");
     fd.append("items", JSON.stringify(payload));
 
-    Swal.fire({ title: "Guardando...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: "Guardando…", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
     try {
       const res = await fetch(`${apiHost}/formularios.php`, {
@@ -80,12 +82,12 @@ const MillasDriversTable = () => {
       const json = await res.json();
 
       if (json.status === "success") {
-        Swal.fire({ icon: "success", title: "¡Guardado!", text: "Tarifas actualizadas correctamente.", timer: 1500, showConfirmButton: false });
+        Swal.fire({ icon: "success", title: "Tarifas actualizadas", timer: 1500, showConfirmButton: false });
       } else {
-        Swal.fire("Error", json.message || "Error desconocido", "error");
+        Swal.fire('No se pudo completar la operación', json.message || "Ocurrió un error inesperado", "error");
       }
     } catch (err) {
-      Swal.fire("Error", "No se pudo conectar al servidor.", "error");
+      Swal.fire('No se pudo conectar con el servidor', '', "error");
     }
   };
 
@@ -95,26 +97,17 @@ const MillasDriversTable = () => {
     return rates.filter(r => r.name.toLowerCase().includes(q));
   }, [rates, search]);
 
-  if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
+  if (loading) return <PantallaCargando />;
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth={false} disableGutters sx={{ pb: 4 }}>
       
-      <Paper elevation={2} sx={{ p: 3, mb: 3, borderRadius: 2 }}>
+      <Paper variant="outlined" sx={{ p: 3, mb: 3, borderRadius: 2 }}>
         <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems="center" spacing={2}>
           
           <Box>
-            <Typography variant="h5" fontWeight={700} color="primary">
-              Tarifas por Conductor
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Configura el pago por milla para cada operador activo.
+            <Typography variant="h5" component="h1" fontWeight={600} color="text.primary">
+              Tarifas por conductor
             </Typography>
           </Box>
 
@@ -131,8 +124,9 @@ const MillasDriversTable = () => {
                 color="primary" 
                 startIcon={<SaveIcon />} 
                 onClick={handleSave}
+                disabled={rates.length === 0}
             >
-              Guardar Cambios
+              Guardar cambios
             </Button>
           </Stack>
 
@@ -142,7 +136,7 @@ const MillasDriversTable = () => {
             <TextField
                 fullWidth
                 size="small"
-                placeholder="Buscar conductor por nombre..."
+                placeholder="Buscar conductor por nombre…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 InputProps={{
@@ -157,13 +151,15 @@ const MillasDriversTable = () => {
         </Box>
       </Paper>
 
+      {fallo && <CargaFallida que="las tarifas" hayDatos={rates.length > 0} onReintentar={fetchMillas} />}
+
       <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
         <Table>
-          <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+          <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 700, color: '#555', width: 80 }}>#</TableCell>
-              <TableCell sx={{ fontWeight: 700, color: '#555' }}>Nombre del Operador</TableCell>
-              <TableCell sx={{ fontWeight: 700, color: '#555', width: 200 }} align="center">
+              <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', width: 80 }}>#</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Nombre del operador</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', width: 200 }} align="center">
                 Tarifa ($/milla)
               </TableCell>
             </TableRow>
@@ -173,7 +169,7 @@ const MillasDriversTable = () => {
             {filteredRates.length === 0 ? (
                 <TableRow>
                     <TableCell colSpan={3} align="center" sx={{ py: 4 }}>
-                        <Typography color="text.secondary">No se encontraron conductores.</Typography>
+                        <Typography color="text.secondary">{fallo && rates.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron conductores.'}</Typography>
                     </TableCell>
                 </TableRow>
             ) : (
@@ -200,7 +196,7 @@ const MillasDriversTable = () => {
                             onChange={e => handleChange(d.driver_id, e.target.value)}
                             placeholder="0.00"
                             InputProps={{
-                                startAdornment: <InputAdornment position="start"><Typography fontSize={14} fontWeight={700}>$</Typography></InputAdornment>,
+                                startAdornment: <InputAdornment position="start"><Typography fontSize={14} fontWeight={600}>$</Typography></InputAdornment>,
                             }}
                             sx={{ 
                                 width: "140px",
@@ -222,9 +218,10 @@ const MillasDriversTable = () => {
             color="primary" 
             startIcon={<SaveIcon />} 
             onClick={handleSave}
-            sx={{ px: 4, borderRadius: 3 }}
+            disabled={rates.length === 0}
+            sx={{ px: 4, borderRadius: '8px' }}
         >
-            Guardar Todo
+            Guardar todo
         </Button>
       </Box>
 

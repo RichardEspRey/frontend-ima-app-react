@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-  TablePagination, TextField, Box, Typography, CircularProgress, Stack, Button,
+  TablePagination, TextField, Box, Typography, Stack, Button,
   Tabs, Tab, Collapse, TableSortLabel, Autocomplete, Switch, FormControlLabel, Tooltip
-} from '@mui/material';
-import InsertChartOutlinedIcon from '@mui/icons-material/InsertChartOutlined';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import FilterAltOffOutlinedIcon from '@mui/icons-material/FilterAltOffOutlined';
-import Swal from 'sweetalert2';
+} from '@/components/ui/piezas';
+import { PantallaCargando } from '@/components/ui/cargando';
+import {
+  InsertChartOutlined as InsertChartOutlinedIcon, ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon,
+  FilterAltOffOutlined as FilterAltOffOutlinedIcon,
+} from '../components/ui/iconos';
+import Swal from '@/components/ui/dialogo';
 
 import { MargenRow } from '../components/MargenRow';
 import { MargenCharts } from '../components/Margen/MargenCharts';
 import {
   datosGoingUp, millasPracticasTotales, ordenarViajes, siguienteOrden, opcionesUnicas,
 } from '../utils/margenColumnas';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -23,6 +25,7 @@ const SIN_ORDEN = { campo: null, dir: 'desc' };
 const MargenScreen = () => {
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -86,20 +89,19 @@ const MargenScreen = () => {
         ]);
 
         if (json.status === 'success' && Array.isArray(json.data) && jsonVentas.status === 'success' && Array.isArray(jsonVentas.data)) {
-            const ventasPorViaje = new Map(jsonVentas.data.map(v => [Number(v.trip_id), v]));
+            setFallo(false);
+      const ventasPorViaje = new Map(jsonVentas.data.map(v => [Number(v.trip_id), v]));
             setTrips(json.data.map(t => {
                 const venta = ventasPorViaje.get(Number(t.trip_id));
                 return { ...t, total_rate: venta?.total_tarifa, etapas: venta?.stages || [] };
             }));
         } else {
-             setTrips([]);
-             Swal.fire('Error de API', 'No se pudieron cargar los datos financieros.', 'error');
+             setFallo(true);
         }
 
     } catch (error) {
         console.error('Error cargando datos de margen:', error);
-        Swal.fire('Error de Conexión', 'Fallo al comunicarse con el servidor.', 'error');
-        setTrips([]);
+        setFallo(true);
     } finally {
         setLoading(false);
     }
@@ -145,14 +147,7 @@ const MargenScreen = () => {
   const handlePageChange = (e, newPage) => setPage(newPage);
   const handleChangeRowsPerPage = (e) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); };
 
-  if (loading) {
-      return (
-          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', p: 3 }}>
-              <CircularProgress />
-              <Typography ml={2}>Calculando márgenes de viajes...</Typography>
-          </Box>
-      );
-  }
+  if (loading) return <PantallaCargando />;
 
   const sufijo = enMillas ? ' / mi' : '';
 
@@ -169,9 +164,9 @@ const MargenScreen = () => {
   );
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 1 }}>
-        Reporte de Margen de Utilidad
+    <Box>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 1 }}>
+        Margen de utilidad
       </Typography>
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
@@ -186,10 +181,11 @@ const MargenScreen = () => {
         </Tabs>
       </Box>
 
-      <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: 'wrap', rowGap: 2 }} alignItems="center">
+      <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: 'wrap', rowGap: 2 }} alignItems="flex-end">
         <TextField
           size="small"
-          label="Buscar Trip number"
+          label="Trip Number"
+          placeholder="Ej. 1041"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(0); }}
           sx={{ width: 240 }}
@@ -226,26 +222,28 @@ const MargenScreen = () => {
             label={<Typography variant="body2" fontWeight={600}>{enMillas ? 'Por milla' : 'Totales'}</Typography>}
           />
         </Tooltip>
-        <Button variant="contained" onClick={fetchMarginData} size="small">Refrescar Datos</Button>
+        <Button variant="contained" onClick={fetchMarginData} size="small">Refrescar datos</Button>
         <Button
           variant="outlined"
           size="small"
           startIcon={<InsertChartOutlinedIcon />}
           endIcon={showCharts ? <ExpandLessIcon /> : <ExpandMoreIcon />}
           onClick={() => setShowCharts(p => !p)}
-          sx={{ bgcolor: 'white', borderColor: '#cbd5e1', color: '#334155', fontWeight: 600, textTransform: 'none' }}
+          sx={{ bgcolor: 'var(--surface)', borderColor: 'var(--line-strong)', color: 'var(--fg-2)', fontWeight: 600, textTransform: 'none' }}
         >
-          Gráficas de Margen
+          Gráficas de margen
         </Button>
       </Stack>
 
-      <Collapse in={showCharts}>
-        <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid #e2e8f0', mb: 3 }} elevation={0}>
+      {fallo && <CargaFallida que="los márgenes" hayDatos={trips.length > 0} cargando={loading} onReintentar={fetchMarginData} />}
+
+      <Collapse in={showCharts && !(fallo && trips.length === 0)}>
+        <Paper sx={{ p: 3, borderRadius: 2, border: '1px solid var(--line)', mb: 3 }} elevation={0}>
           <MargenCharts trips={calculatedTrips} loading={loading} />
         </Paper>
       </Collapse>
 
-      <Paper elevation={1}>
+      <Paper variant="outlined">
         <TableContainer component={Paper} variant="outlined" sx={{ overflowX: 'auto' }}>
           <Table stickyHeader size="small" sx={{ minWidth: 1100 }}>
             <TableHead>
@@ -258,7 +256,7 @@ const MargenScreen = () => {
                 {encabezadoMonto('diesel', 'Costo Diesel')}
                 {encabezadoMonto('driver_pay', 'Pago Driver')}
                 <TableCell sx={{ fontWeight: 600, textAlign: 'center' }}>Estatus</TableCell>
-                {encabezadoMonto('totalMargin', 'Margen Total (USD)', { fontWeight: 700, bgcolor: '#f0f0f0' })}
+                {encabezadoMonto('totalMargin', 'Margen total (USD)', { fontWeight: 600, bgcolor: 'var(--surface-3)' })}
               </TableRow>
             </TableHead>
 
@@ -274,7 +272,7 @@ const MargenScreen = () => {
                   <TableRow>
                     <TableCell colSpan={9} align="center">
                       <Typography color="text.secondary" sx={{ py: 3 }}>
-                        No hay viajes que mostrar en esta pestaña.
+                        {fallo && trips.length === 0 ? 'Sin datos por mostrar.' : 'No hay viajes en esta pestaña.'}
                       </Typography>
                     </TableCell>
                   </TableRow>

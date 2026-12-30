@@ -1,7 +1,7 @@
 /* Estructura principal de la pantalla */
 .service-order-container {
     padding: 20px;
-    font-family: Arial, sans-serif;
+    font-family: inherit;
 }
 
 /* La rejilla principal con 3 columnas */
@@ -21,7 +21,7 @@
 .form-group label {
     margin-bottom: 8px;
     font-weight: bold;
-    color: #333;
+    color: var(--fg);
 }
 
 
@@ -37,13 +37,13 @@
 }
 
 .details-table th, .details-table td {
-    border: 1px solid #ddd;
+    border: 1px solid var(--line-strong);
     padding: 10px;
     text-align: left;
 }
 
 .details-table th {
-    background-color: #f2f2f2;
+    background-color: var(--surface-3);
 }
 
 /* Estilos para los botones */
@@ -53,7 +53,7 @@
     border-radius: 5px;
     cursor: pointer;
     font-size: 16px;
-    background-color: #007bff;
+    background-color: var(--accion);
     color: white;
 }
 
@@ -73,7 +73,7 @@
 } 
 
 .back-button {
-    background-color: #6c757d; /* Un color gris neutro */
+    background-color: var(--fg-subtle); /* Un color gris neutro */
     color: white;
     border: none;
     border-radius: 5px;
@@ -84,7 +84,7 @@
 }
 
 .back-button:hover {
-    background-color: #5a6268;
+    background-color: var(--fg-subtle);
 }
 
 
@@ -93,10 +93,10 @@
     
     margin-right: 0;
     padding: 20px;
-    background-color: #f8f9fa; 
-    border: 1px solid #dee2e6; 
+    background-color: var(--surface-2); 
+    border: 1px solid var(--line); 
     border-radius: 8px;
-    font-family: sans-serif;
+    font-family: inherit;
 }
 
 
@@ -109,17 +109,17 @@
 
 
 .total-label {
-    color: #495057; 
+    color: var(--fg-muted); 
 }
 
 
 .total-value {
     font-weight: bold;
-    color: #212529; 
+    color: var(--fg); 
 }
 
 .grand-total {
-    border-top: 2px solid #adb5bd; 
+    border-top: 2px solid var(--line-strong); 
     padding-top: 15px;
     margin-top: 15px;
     font-size: 20px; 
@@ -127,9 +127,9 @@
 }
 
 .grand-total .total-label {
-    color: #212529; 
+    color: var(--fg); 
 }
 
 .grand-total .total-value {
-    color: #007bff; 
+    color: var(--marca-texto); 
 }

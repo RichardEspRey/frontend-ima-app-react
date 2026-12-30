@@ -3,12 +3,13 @@ import {
     Paper, Typography, Button, Table, TableHead, TableRow, TableCell,
     TableBody, Stack, IconButton, Dialog, DialogTitle, DialogContent, TextField,
     MenuItem, DialogActions, Box, TableContainer, Chip, Grid, Tooltip, CircularProgress,
-} from '@mui/material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import AddIcon from '@mui/icons-material/Add';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import Swal from 'sweetalert2';
+} from '@/components/ui/piezas';
+import {
+  EditOutlined as EditOutlinedIcon, DeleteOutline as DeleteOutlineIcon, Add as AddIcon,
+  ArrowBack as ArrowBackIcon,
+} from '../../components/ui/iconos';
+import { comprobarGuardado } from '../../utils/comprobarGuardado';
+import Swal from '@/components/ui/dialogo';
 import { useNavigate } from 'react-router-dom';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
@@ -16,14 +17,16 @@ import {
     CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_INFO_SX,
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, SECTION_TITLE_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
-const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
+const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
 
 const BORRAR_BTN_SX = {
-    ...ICON_BTN_SX, borderRadius: 2, color: '#b91c1c', borderColor: '#fecaca',
-    '&:hover': { bgcolor: '#fef2f2', borderColor: '#fca5a5' },
+    ...ICON_BTN_SX, borderRadius: 2, color: 'var(--red-700)', borderColor: 'var(--red-200)',
+    '&:hover': { bgcolor: 'var(--red-50)', borderColor: 'var(--red-300)' },
 };
 
 const EDITAR_BTN_SX = { ...ICON_BTN_SX, borderRadius: 2 };
@@ -37,6 +40,7 @@ export default function PersonalAdmin() {
     const navigate = useNavigate();
     const [personal, setPersonal] = useState([]);
     const [cargando, setCargando] = useState(true);
+    const [fallo, setFallo] = useState(false);
     const [open, setOpen] = useState(false);
     const [form, setForm] = useState(FORM_VACIO);
 
@@ -45,7 +49,13 @@ export default function PersonalAdmin() {
             const fd = new FormData(); fd.append('op', 'getAll');
             const res = await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd });
             const json = await res.json();
-            if (json.status === 'success') setPersonal(json.data);
+            if (json.status === 'success') {
+                setPersonal(json.data);
+                setFallo(false);
+            } else setFallo(true);
+        } catch (error) {
+            console.error('Error al cargar los empleados:', error);
+            setFallo(true);
         } finally {
             setCargando(false);
         }
@@ -54,26 +64,30 @@ export default function PersonalAdmin() {
     useEffect(() => { fetchPersonal(); }, []);
 
     const handleSubmit = async () => {
-        if (!form.nombre || !form.sueldo) return Swal.fire('Atención', 'Nombre y sueldo son obligatorios', 'warning');
+        if (!form.nombre || !form.sueldo) return Swal.fire('Nombre y sueldo son obligatorios', '', 'warning');
 
         const fd = new FormData();
         fd.append('op', form.id ? 'update' : 'add');
         Object.entries(form).forEach(([k, v]) => fd.append(k, v));
 
-        await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd });
-        Swal.fire('Éxito', 'Guardado correctamente', 'success');
-        setOpen(false); fetchPersonal();
+        try {
+            await comprobarGuardado(await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd }));
+            Swal.fire('Cambios guardados', '', 'success');
+            setOpen(false); fetchPersonal();
+        } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
     };
 
     const handleDelete = async (id) => {
         const confirm = await Swal.fire({
-            title: '¿Eliminar empleado?', text: 'El historial de pagos previos se mantendrá intacto.', icon: 'warning',
-            showCancelButton: true, confirmButtonText: 'Sí, eliminar', cancelButtonText: 'Cancelar', confirmButtonColor: '#b91c1c',
+            title: '¿Eliminar empleado?', text: 'El historial de pagos se conserva.', icon: 'warning',
+            showCancelButton: true, confirmButtonText: 'Eliminar', cancelButtonText: 'Cancelar', confirmButtonColor: '#c62828',
         });
         if (confirm.isConfirmed) {
             const fd = new FormData(); fd.append('op', 'delete'); fd.append('id', id);
-            await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd });
-            fetchPersonal();
+            try {
+                await comprobarGuardado(await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd }));
+                fetchPersonal();
+            } catch (e) { Swal.fire('No se eliminó', mensajeDeError(e), 'error'); }
         }
     };
 
@@ -87,11 +101,8 @@ export default function PersonalAdmin() {
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Finanzas · Nómina</Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-                        Catálogo de Personal
-                    </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-                        Gestiona los empleados, sus sueldos y la divisa de su nómina.
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                        Catálogo de personal
                     </Typography>
                 </Box>
                 <Stack direction="row" spacing={1.5}>
@@ -99,12 +110,14 @@ export default function PersonalAdmin() {
                         Volver a Nómina
                     </Button>
                     <Button variant="contained" startIcon={<AddIcon />} onClick={() => openModal()} sx={DARK_BTN_SX}>
-                        Agregar Empleado
+                        Agregar empleado
                     </Button>
                 </Stack>
             </Stack>
 
-            <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+            {fallo && <CargaFallida que="los empleados" hayDatos={personal.length > 0} cargando={cargando} onReintentar={fetchPersonal} />}
+
+            <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small" sx={{ minWidth: 760 }}>
                     <TableHead>
                         <TableRow sx={HEADER_ROW_SX}>
@@ -123,7 +136,7 @@ export default function PersonalAdmin() {
                                 <TableRow key={p.id} hover>
                                     <TableCell sx={CELL_STRONG_SX}>{p.nombre}</TableCell>
                                     <TableCell sx={CELL_MUTED_SX}>{p.puesto || '—'}</TableCell>
-                                    <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 700, color: '#0f172a' }}>
+                                    <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 600, color: 'var(--fg)' }}>
                                         {monto(p.sueldo, mx)}
                                     </TableCell>
                                     <TableCell><Chip size="small" label={p.frecuencia_pago} sx={CHIP_NEUTRO_SX} /></TableCell>
@@ -152,7 +165,7 @@ export default function PersonalAdmin() {
                                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                                     {cargando
                                         ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="#94a3b8">No hay personal registrado activo.</Typography>}
+                                        : <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay personal registrado activo.'}</Typography>}
                                 </TableCell>
                             </TableRow>
                         )}
@@ -163,28 +176,28 @@ export default function PersonalAdmin() {
             <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
                 <DialogTitle sx={DIALOG_TITLE_SX}>
                     <Typography variant="h6" sx={SECTION_TITLE_SX}>
-                        {form.id ? 'Editar Empleado' : 'Agregar Nuevo Empleado'}
+                        {form.id ? 'Editar empleado' : 'Agregar nuevo empleado'}
                     </Typography>
                 </DialogTitle>
                 <DialogContent sx={DIALOG_CONTENT_SX}>
                     <Grid container spacing={2} sx={{ mt: 0.5 }}>
                         <Grid size={12}>
-                            <TextField label="Nombre completo" value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} fullWidth sx={{ bgcolor: '#fff' }} />
+                            <TextField label="Nombre completo" value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }} />
                         </Grid>
                         <Grid size={12}>
-                            <TextField label="Puesto (Ej. Mecánico, Velador, Limpieza)" value={form.puesto} onChange={e => setForm({ ...form, puesto: e.target.value })} fullWidth sx={{ bgcolor: '#fff' }} />
+                            <TextField label="Puesto (Ej. Mecánico, Velador, Limpieza)" value={form.puesto} onChange={e => setForm({ ...form, puesto: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }} />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
-                            <TextField label="Sueldo a pagar" type="number" value={form.sueldo} onChange={e => setForm({ ...form, sueldo: e.target.value })} fullWidth sx={{ bgcolor: '#fff' }} />
+                            <TextField label="Sueldo a pagar" type="number" value={form.sueldo} onChange={e => setForm({ ...form, sueldo: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }} />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 6 }}>
-                            <TextField select label="Nómina (Divisa)" value={form.tipo_nomina} onChange={e => setForm({ ...form, tipo_nomina: e.target.value })} fullWidth sx={{ bgcolor: '#fff' }}>
+                            <TextField select label="Nómina (Divisa)" value={form.tipo_nomina} onChange={e => setForm({ ...form, tipo_nomina: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }}>
                                 <MenuItem value="MX">Pesos (MXN)</MenuItem>
                                 <MenuItem value="US">Dólares (USD)</MenuItem>
                             </TextField>
                         </Grid>
                         <Grid size={12}>
-                            <TextField select label="Frecuencia de Pago" value={form.frecuencia_pago} onChange={e => setForm({ ...form, frecuencia_pago: e.target.value })} fullWidth sx={{ bgcolor: '#fff' }}>
+                            <TextField select label="Frecuencia de pago" value={form.frecuencia_pago} onChange={e => setForm({ ...form, frecuencia_pago: e.target.value })} fullWidth sx={{ bgcolor: 'var(--surface)' }}>
                                 <MenuItem value="Semanal">Semanal</MenuItem>
                                 <MenuItem value="Quincenal">Quincenal</MenuItem>
                                 <MenuItem value="Mensual">Mensual</MenuItem>
@@ -194,7 +207,7 @@ export default function PersonalAdmin() {
                 </DialogContent>
                 <DialogActions sx={DIALOG_ACTIONS_SX}>
                     <Button variant="outlined" onClick={() => setOpen(false)} sx={GHOST_BTN_SX}>Cancelar</Button>
-                    <Button variant="contained" onClick={handleSubmit} sx={DARK_BTN_SX}>Guardar Empleado</Button>
+                    <Button variant="contained" onClick={handleSubmit} sx={DARK_BTN_SX}>Guardar empleado</Button>
                 </DialogActions>
             </Dialog>
         </Box>

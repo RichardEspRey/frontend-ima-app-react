@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ModalArchivo from './ModalArchivo';
-import './css/BorderCrossingForm.css';
+import '@/styles/formularioClasico.css';
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
 import useFetchActiveTrucks from '../hooks/useFetchActiveTrucks';
 import useFetchActiveTrailers from '../hooks/useFetchActiveTrailers';
@@ -11,9 +11,10 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import CreatableSelect from 'react-select/creatable';
 import Select from 'react-select';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { format } from 'date-fns';
 import ModalCajaExterna from './ModalCajaExterna';
+import { mensajeDeError } from '../utils/errores';
 
 
 const initialBorderCrossingDocs = {
@@ -27,13 +28,15 @@ const initialNormalTripDocs = {
 };
 
 const selectStyles = {
+    dropdownIndicator: (base) => ({ ...base, padding: 7 }),
+    clearIndicator: (base) => ({ ...base, padding: 7 }),
     control: (provided) => ({
         ...provided,
         padding: '4px',
         borderRadius: '5px',
-        border: '1px solid #ccc',
+        border: '1px solid var(--line-strong)',
         fontSize: '16px',
-        minHeight: '40px',
+        minHeight: 36,
     }),
 };
 
@@ -141,14 +144,14 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
 
                 setCompanyOptions(prevOptions => [...prevOptions, newOption]);
                 handleEtapaChange(stageIndex, 'company_id', newOption.value);
-                Swal.fire('¡Éxito!', `Compañía "${inputValue}" creada y seleccionada.`, 'success');
+                Swal.fire(`Compañía "${inputValue}" creada y seleccionada`, '', 'success');
             } else {
-                Swal.fire('Error', `No se pudo crear la compañía: ${result.message || 'Error desconocido del servidor.'}`, 'error');
+                Swal.fire('No se pudo crear la compañía', result.message || 'Ocurrió un error inesperado en el servidor.', 'error');
             }
 
         } catch (error) {
             console.error("Error creando compañía:", error);
-            Swal.fire('Error', 'Error de conexión al crear la compañía.', 'error');
+            Swal.fire('No se pudo crear la compañía', 'Revisa tu conexión.', 'error');
         } finally {
             setIsCreatingCompany(false);
         }
@@ -174,14 +177,14 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                 const newOption = { value: result.warehouse.warehouse_id, label: result.warehouse.nombre_almacen };
                 setWarehouseOptions(prevOptions => [...prevOptions, newOption]);
                 handleEtapaChange(stageIndex, warehouseFieldKey, newOption.value);
-                Swal.fire('¡Éxito!', `Bodega "${inputValue}" creada y seleccionada.`, 'success');
+                Swal.fire(`Bodega "${inputValue}" creada y seleccionada`, '', 'success');
             } else {
-                Swal.fire('Error', `No se pudo crear la bodega: ${result.message || 'Error desconocido del servidor.'}`, 'error');
+                Swal.fire('No se pudo crear la bodega', result.message || 'Ocurrió un error inesperado en el servidor.', 'error');
             }
 
         } catch (error) {
             console.error("Error creando bodega:", error);
-            Swal.fire('Error', 'Error de conexión al crear la bodega.', 'error');
+            Swal.fire('No se pudo crear la bodega', 'Revisa tu conexión.', 'error');
         } finally {
             setIsCreatingWarehouse(false);
         }
@@ -329,10 +332,11 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
 
     const eliminarEtapa = (index) => {
 
-        if (etapas.length <= 1) { Swal.fire('Info', 'Debe haber al menos una etapa.', 'info'); return; }
+        if (etapas.length <= 1) { Swal.fire('El viaje debe tener al menos una etapa', '', 'info'); return; }
         Swal.fire({
-            title: `¿Eliminar Etapa ${etapas[index].stage_number}?`, icon: 'warning',
-            showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'Sí, eliminar'
+            title: `¿Eliminar etapa ${etapas[index].stage_number}?`, icon: 'warning',
+            showCancelButton: true, confirmButtonColor: '#c62828', confirmButtonText: 'Eliminar',
+            cancelButtonText: 'Cancelar',
         }).then((result) => {
             if (result.isConfirmed) {
                 setEtapas(prev => prev.filter((_, i) => i !== index).map((e, i) => ({ ...e, stage_number: i + 1 })));
@@ -349,14 +353,14 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
     const handleSubmit = async (event) => {
         event.preventDefault();
         if (!formData.driver_id || !formData.truck_id) {
-            Swal.fire('Campos incompletos', 'Por favor, seleccione Driver y Truck.', 'warning');
+            Swal.fire('Campos obligatorios', 'Selecciona operador y camión.', 'warning');
             return;
         }
         // Validar campos obligatorios de cada etapa
         for (let i = 0; i < etapas.length; i++) {
             const etapa = etapas[i];
             if (!etapa.company_id || !etapa.travel_direction || !etapa.warehouse_origin_id || !etapa.warehouse_destination_id || !etapa.origin || !etapa.destination) {
-                Swal.fire('Campos incompletos', `Por favor, complete los campos obligatorios (Company, Direction, Warehouses, Origin, Destination) de la Etapa ${etapa.stage_number}.`, 'warning');
+                Swal.fire('Campos obligatorios', `Completa los campos obligatorios (Company, Direction, Warehouses, Origin, Destination) de la Etapa ${etapa.stage_number}.`, 'warning');
                 return;
             }
         }
@@ -423,8 +427,8 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
             if (response.ok && result.status === "success") {
                 Swal.fire({
                     icon: 'success',
-                    title: '¡Éxito!',
-                    text: result.message || 'Viaje y etapas guardados correctamente.',
+                    title: "Cambios guardados",
+                    text: result.message || 'Viaje guardado',
                     timer: 2500,
                     showConfirmButton: false
                 });
@@ -435,7 +439,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
             } else {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Error al Guardar',
+                    title: 'No se pudo guardar',
                     text: result.error || result.message || 'No se pudo guardar la información. Verifica los datos e intenta de nuevo.',
                 });
 
@@ -444,8 +448,8 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
             console.error('Error en fetch o procesando respuesta:', error);
             Swal.fire({
                 icon: 'error',
-                title: 'Error de Conexión',
-                text: 'No se pudo comunicar con el servidor. Verifica tu conexión o contacta al administrador. Detalles: ' + error.message,
+                title: 'No se pudo conectar con el servidor',
+                text: mensajeDeError(error),
             });
 
         }
@@ -466,17 +470,17 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
             });
             const result = await response.json();
             if (result.status === 'success' && result.caja) {
-                Swal.fire('¡Éxito!', 'Caja externa registrada y asignada al viaje.', 'success');
+                Swal.fire('Caja externa registrada y asignada al viaje', '', 'success');
                 setForm('caja_externa_id', result.caja.caja_externa_id);
                 setForm('caja_id', '');
                 refetchExternalTrailers();
                 setIsModalCajaExternaOpen(false);
             } else {
-                Swal.fire('Error', `No se pudo registrar la caja: ${result.message || 'Error desconocido del servidor.'}`, 'error');
+                Swal.fire('No se pudo registrar la caja', result.message || 'Ocurrió un error inesperado en el servidor.', 'error');
             }
         } catch (error) {
             console.error('Error en la llamada fetch:', error);
-            Swal.fire('Error de Conexión', `No se pudo comunicar con el servidor: ${error.message}`, 'error');
+            Swal.fire('No se pudo conectar con el servidor', mensajeDeError(error), 'error');
         }
     };
 
@@ -525,7 +529,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
             {/* <style>{`
                 .trip-mode-selector, .trailer-type-selector {
                     display: flex;
-                    border: 1px solid #ccc;
+                    border: 1px solid var(--line-strong);
                     border-radius: 5px;
                     overflow: hidden;
                     width: 100%;
@@ -534,33 +538,33 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                     flex-grow: 1;
                     padding: 10px;
                     border: none;
-                    background-color: #f0f0f0;
+                    background-color: var(--surface-3);
                     cursor: pointer;
                     transition: background-color 0.2s;
                     font-size: 16px;
                 }
                 .trip-mode-selector button:not(:last-child), .trailer-type-selector button:not(:last-child) {
-                    border-right: 1px solid #ccc;
+                    border-right: 1px solid var(--line-strong);
                 }
                 .trip-mode-selector button.active, .trailer-type-selector button.active {
-                    background-color: #007bff;
+                    background-color: var(--accion);
                     color: white;
                 }
             `}</style> */}
             <div className="form-actions">
                 <button type="button" className="cancel-button" onClick={resetForm}>Cancelar</button>
-                <button type="submit" className="accept-button">Guardar Viaje</button>
+                <button type="submit" className="accept-button">Guardar viaje</button>
             </div>
             <div className="form-section">
-                <legend className="card-label">Información General del Viaje</legend>
+                <legend className="card-label">Información general del viaje</legend>
 
                 {/* Fila 1: Selector de Modo de Viaje */}
                 <div className="input-columns">
                     <div className="column">
-                        <label>Tipo de Viaje:</label>
+                        <label>Tipo de viaje:</label>
                         <div className="trip-mode-selector">
-                            <button type="button" className={tripMode === 'individual' ? 'active' : ''} onClick={() => handleTripModeChange('individual')}>Viaje Individual</button>
-                            <button type="button" className={tripMode === 'team' ? 'active' : ''} onClick={() => handleTripModeChange('team')}>Viaje en Equipo</button>
+                            <button type="button" className={tripMode === 'individual' ? 'active' : ''} onClick={() => handleTripModeChange('individual')}>Viaje individual</button>
+                            <button type="button" className={tripMode === 'team' ? 'active' : ''} onClick={() => handleTripModeChange('team')}>Viaje en equipo</button>
                         </div>
                     </div>
                 </div>
@@ -574,13 +578,13 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                             selected={formData.return_date}
                             onChange={(date) => setForm('return_date', date)}
                             dateFormat="dd/MM/yyyy"
-                            placeholderText="Fecha de Regreso"
+                            placeholderText="Fecha de regreso"
                             className="form-input date-picker-full-width"
                             isClearable
                         />
                     </div>
                     <div className="column">
-                        <label htmlFor="driver_id">Driver Principal:</label>
+                        <label htmlFor="driver_id">Driver principal:</label>
                         <Select
                             id="driver_id" name="driver_id"
                             value={activeDrivers.find(d => d.driver_id === formData.driver_id) ? { value: formData.driver_id, label: activeDrivers.find(d => d.driver_id === formData.driver_id).nombre } : null}
@@ -590,7 +594,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                             isLoading={loadingDrivers} isDisabled={loadingDrivers || !!errorDrivers}
                             styles={selectStyles} isClearable
                         />
-                        {errorDrivers && <p className="error-text">Error cargando drivers</p>}
+                        {errorDrivers && <p className="error-text">No se pudieron cargar los operadores</p>}
                     </div>
                     {tripMode === 'team' && (
                         <div className="column">
@@ -617,7 +621,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                             isLoading={loadingTrucks} isDisabled={loadingTrucks || !!errorTrucks}
                             styles={selectStyles} isClearable
                         />
-                        {errorTrucks && <p className="error-text">Error cargando trucks</p>}
+                        {errorTrucks && <p className="error-text">No se pudieron cargar los camiones</p>}
                     </div>
                 </div>
 
@@ -626,14 +630,14 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                     <div className="column">
                         <label>Tipo de Trailer:</label>
                         <div className="trailer-type-selector">
-                            <button type="button" className={trailerType === 'interna' ? 'active' : ''} onClick={() => handleTrailerTypeChange('interna')}>Caja Interna</button>
-                            <button type="button" className={trailerType === 'externa' ? 'active' : ''} onClick={() => handleTrailerTypeChange('externa')}>Caja Externa</button>
+                            <button type="button" className={trailerType === 'interna' ? 'active' : ''} onClick={() => handleTrailerTypeChange('interna')}>Caja interna</button>
+                            <button type="button" className={trailerType === 'externa' ? 'active' : ''} onClick={() => handleTrailerTypeChange('externa')}>Caja externa</button>
                         </div>
                     </div>
                     <div className="column">
                         {trailerType === 'interna' && (
                             <>
-                                <label>Trailer (Caja Interna):</label>
+                                <label>Trailer (caja interna):</label>
                                 <Select
                                     id="caja_id" name="caja_id"
                                     value={activeTrailers.find(c => c.caja_id === formData.caja_id) ? { value: formData.caja_id, label: activeTrailers.find(c => c.caja_id === formData.caja_id).no_caja } : null}
@@ -648,7 +652,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                         {trailerType === 'externa' && (
                             <div style={{ display: 'flex', alignItems: 'flex-end', gap: '10px' }}>
                                 <div style={{ flexGrow: 1 }}>
-                                    <label>Trailer (Caja Externa):</label>
+                                    <label>Trailer (caja externa):</label>
                                     <Select
                                         id='caja_externa_id' name='caja_externa_id'
                                         value={activeExternalTrailers.find(c => c.caja_externa_id === formData.caja_externa_id) ? { value: formData.caja_externa_id, label: activeExternalTrailers.find(c => c.caja_externa_id === formData.caja_externa_id).no_caja } : null}
@@ -659,7 +663,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                         styles={selectStyles} isClearable
                                     />
                                 </div>
-                                <button type='button' onClick={() => setIsModalCajaExternaOpen(true)} className="accept-button" style={{ height: '48px', flexShrink: 0, padding: '0 15px' }} title="Registrar Nueva Caja Externa">+</button>
+                                <button type='button' onClick={() => setIsModalCajaExternaOpen(true)} className="accept-button" style={{ height: '48px', flexShrink: 0, padding: '0 15px' }} title="Registrar nueva caja externa">+</button>
                             </div>
                         )}
                     </div>
@@ -673,12 +677,12 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
             {etapas.map((etapa, index) => (
                 <div key={index} className="etapa-container form-section">
                     <div className="card-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginTop: '10px', marginBottom: '10px' }}>
-                        <span>{`Etapa ${etapa.stage_number} (${etapa.stageType === 'borderCrossing' ? 'Cruce Fronterizo' : 'Viaje Normal'})`}</span>
+                        <span>{`Etapa ${etapa.stage_number} (${etapa.stageType === 'borderCrossing' ? 'Cruce fronterizo' : 'Viaje normal'})`}</span>
                         {etapas.length > 0 && (
-                            <button type="button" className="delete-button" onClick={() => eliminarEtapa(index)} title="Eliminar Etapa">&#x2716;</button>
+                            <button type="button" className="delete-button" onClick={() => eliminarEtapa(index)} title="Eliminar etapa">&#x2716;</button>
                         )}
                     </div>
-                    <legend className="card-label">Origen / Destino</legend>
+                    <legend className="card-label">Origen / destino</legend>
                     <div className="input-columns">
                         <div className="column">
                             <label htmlFor={`company_id-${index}`}>Company:</label>
@@ -687,7 +691,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                 value={companyOptions.find(c => c.value === etapa.company_id) || null}
                                 onChange={(selected) => handleEtapaChange(index, 'company_id', selected ? selected.value : '')}
                                 onCreateOption={(inputValue) => handleCreateCompany(inputValue, index)}
-                                options={companyOptions} placeholder="Seleccionar o Crear Compañía"
+                                options={companyOptions} placeholder="Seleccionar o crear compañía"
                                 isLoading={loadingCompanies || isCreatingCompany} styles={selectStyles}
                                 formatCreateLabel={(inputValue) => `Crear nueva compañía: "${inputValue}"`}
                             />
@@ -699,7 +703,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                 value={etapa.travel_direction ? { value: etapa.travel_direction, label: etapa.travel_direction } : null}
                                 onChange={(selected) => handleEtapaChange(index, 'travel_direction', selected ? selected.value : '')}
                                 options={[{ value: 'Going Up', label: 'Going Up' }, { value: 'Going Down', label: 'Going Down' }]}
-                                placeholder="Seleccionar Dirección" styles={selectStyles} isClearable
+                                placeholder="Seleccionar dirección" styles={selectStyles} isClearable
                             />
                         </div>
                         <div className="column">
@@ -720,7 +724,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                 value={warehouseOptions.find(w => w.value === etapa.warehouse_origin_id) || null}
                                 onChange={(selected) => handleEtapaChange(index, 'warehouse_origin_id', selected ? selected.value : '')}
                                 onCreateOption={(inputValue) => handleCreateWarehouse(inputValue, index, 'warehouse_origin_id')}
-                                options={warehouseOptions} placeholder="Seleccionar o Crear Bodega Origen"
+                                options={warehouseOptions} placeholder="Seleccionar o crear bodega origen"
                                 isLoading={loadingWarehouses || isCreatingWarehouse} styles={selectStyles}
                                 formatCreateLabel={(inputValue) => `Crear nueva bodega: "${inputValue}"`}
                             />
@@ -732,7 +736,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                 value={warehouseOptions.find(w => w.value === etapa.warehouse_destination_id) || null}
                                 onChange={(selected) => handleEtapaChange(index, 'warehouse_destination_id', selected ? selected.value : '')}
                                 onCreateOption={(inputValue) => handleCreateWarehouse(inputValue, index, 'warehouse_destination_id')}
-                                options={warehouseOptions} placeholder="Seleccionar o Crear Bodega Destino"
+                                options={warehouseOptions} placeholder="Seleccionar o crear bodega destino"
                                 isLoading={loadingWarehouses || isCreatingWarehouse} styles={selectStyles}
                                 formatCreateLabel={(inputValue) => `Crear nueva bodega: "${inputValue}"`}
                             />
@@ -745,7 +749,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                 type="text" id={`origin-${index}`} name={`origin-${index}`}
                                 value={etapa.origin}
                                 onChange={(e) => handleEtapaChange(index, 'origin', e.target.value)}
-                                placeholder="Ciudad/Estado Origen" className="form-input"
+                                placeholder="Ciudad/estado origen" className="form-input"
                             />
                         </div>
                         <div className="column">
@@ -754,7 +758,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                 type="text" id={`destination-${index}`} name={`destination-${index}`}
                                 value={etapa.destination}
                                 onChange={(e) => handleEtapaChange(index, 'destination', e.target.value)}
-                                placeholder="Ciudad/Estado Destino" className="form-input"
+                                placeholder="Ciudad/estado destino" className="form-input"
                             />
                         </div>
                     </div>
@@ -784,7 +788,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                             <DatePicker
                                 selected={etapa.loading_date}
                                 onChange={(date) => handleEtapaChange(index, 'loading_date', date)}
-                                dateFormat="dd/MM/yyyy" placeholderText="Fecha Carga"
+                                dateFormat="dd/MM/yyyy" placeholderText="Fecha carga"
                                 className="form-input date-picker-full-width" isClearable
                             />
                         </div>
@@ -793,7 +797,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                             <DatePicker
                                 selected={etapa.delivery_date}
                                 onChange={(date) => handleEtapaChange(index, 'delivery_date', date)}
-                                dateFormat="dd/MM/yyyy" placeholderText="Fecha Entrega"
+                                dateFormat="dd/MM/yyyy" placeholderText="Fecha entrega"
                                 className="form-input date-picker-full-width" isClearable
                             />
                         </div>
@@ -805,7 +809,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                 type="number" id={`rate_tarifa-${index}`} name={`rate_tarifa-${index}`}
                                 value={etapa.rate_tarifa}
                                 onChange={(e) => handleEtapaChange(index, 'rate_tarifa', e.target.value)}
-                                placeholder="Ej: 1500.50" className="form-input"
+                                placeholder="Ej. 1500.50" className="form-input"
                             />
                         </div>
                         <div className="column">
@@ -814,7 +818,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                 type="number" id={`millas_pcmiller-${index}`} name={`millas_pcmiller-${index}`}
                                 value={etapa.millas_pcmiller}
                                 onChange={(e) => handleEtapaChange(index, 'millas_pcmiller', e.target.value)}
-                                placeholder="Ej: 850" className="form-input"
+                                placeholder="Ej. 850" className="form-input"
                             />
                         </div>
                     </div>
@@ -836,13 +840,13 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                 type="number" id={`millas_pcmiller_practicas-${index}`} name={`millas_pcmiller_practicas-${index}`}
                                 value={etapa.millas_pcmiller_practicas}
                                 onChange={(e) => handleEtapaChange(index, 'millas_pcmiller_practicas', e.target.value)}
-                                placeholder="Ej: 850" className="form-input"
+                                placeholder="Ej. 850" className="form-input"
                             />
                         </div>
                     </div>
                     {etapa.stageType === 'borderCrossing' && (
                         <div className="subsection">
-                            <legend className="card-label">Documentos de Etapa {etapa.stage_number}</legend>
+                            <legend className="card-label">Documentos de etapa {etapa.stage_number}</legend>
                             <div className="input-columns" >
                                 <div className="column">
                                     <div className="column">
@@ -876,7 +880,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                     </div>
 
                                     <div className="column">
-                                        <label htmlFor={`time_of_delivery-${index}`} style={{ marginTop: '10px' }}>Cita Entrega:</label>
+                                        <label htmlFor={`time_of_delivery-${index}`} style={{ marginTop: '10px' }}>Cita entrega:</label>
                                         <input
                                             type="time"
                                             id={`time_of_delivery-${index}`}
@@ -899,7 +903,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                         {etapa.documentos?.orden_retiro && (<p className="doc-info"><i>{etapa.documentos.orden_retiro.fileName}</i></p>)}
                                     </div>
                                     <div className="column">
-                                        <label htmlFor={`bl_firmado-${index}`}>BL Firmado:</label>
+                                        <label htmlFor={`bl_firmado-${index}`}>BL firmado:</label>
                                         <button type="button" className="upload-button" onClick={() => abrirModal('bl_firmado', index)}>Subir</button>
                                         {etapa.documentos?.bl_firmado && (<p className="doc-info"><i>{etapa.documentos.bl_firmado.fileName}</i></p>)}
                                     </div>
@@ -909,7 +913,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                     )}
                     {etapa.stageType === 'normalTrip' && (
                         <div className="subsection">
-                            <legend className="card-label">Documentos de Etapa {etapa.stage_number}</legend>
+                            <legend className="card-label">Documentos de etapa {etapa.stage_number}</legend>
                             <div className="input-columns">
                                 <div className="column">
                                     <div className="column">
@@ -923,7 +927,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                         {etapa.documentos?.ci && (<p className="doc-info"><i>{etapa.documentos.ci.fileName}</i></p>)}
                                     </div>
                                     <div className="column">
-                                        <label htmlFor={`cita_entrega-${index}`}>Cita Entrega:</label>
+                                        <label htmlFor={`cita_entrega-${index}`}>Cita entrega:</label>
                                         <button type="button" className="upload-button" onClick={() => abrirModal('cita_entrega', index)}>Subir</button>
                                         {etapa.documentos?.cita_entrega && (<p className="doc-info"><i>{etapa.documentos.cita_entrega.fileName}</i></p>)}
                                     </div>
@@ -935,7 +939,7 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
                                         {etapa.documentos?.bl && (<p className="doc-info"><i>{etapa.documentos.bl.fileName}</i></p>)}
                                     </div>
                                     <div className="column">
-                                        <label htmlFor={`bl_firmado-${index}`}>BL Firmado:</label>
+                                        <label htmlFor={`bl_firmado-${index}`}>BL firmado:</label>
                                         <button type="button" className="upload-button" onClick={() => abrirModal('bl_firmado', index)}>Subir</button>
                                         {etapa.documentos?.bl_firmado && (<p className="doc-info"><i>{etapa.documentos.bl_firmado.fileName}</i></p>)}
                                     </div>
@@ -948,10 +952,10 @@ const BorderCrossingForm = ({ tripNumber, onSuccess }) => {
             <br />
             <div className="add-stage-buttons-container">
                 <button type="button" onClick={() => agregarNuevaEtapa('borderCrossing')} className="add-stage-button">
-                    + Añadir Etapa Cruce
+                    + Añadir etapa cruce
                 </button>
                 <button type="button" onClick={() => agregarNuevaEtapa('normalTrip')} className="add-stage-button">
-                    + Añadir Etapa Normal
+                    + Añadir etapa normal
                 </button>
             </div>
             {modalAbierto && (

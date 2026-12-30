@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
-import { Box, Paper, Typography, Grid, IconButton, Button, TextField, Chip, Divider, Stack } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
-import DownloadIcon from '@mui/icons-material/Download';
-import DocumentScannerIcon from '@mui/icons-material/DocumentScanner';
+import { Box, Paper, Typography, Grid, IconButton, Button, TextField, Chip, Divider, Stack } from '@/components/ui/piezas';
+import {
+  Delete as DeleteIcon, AddCircleOutline as AddCircleOutlineIcon, UploadFile as UploadFileIcon,
+  Download as DownloadIcon, DocumentScanner as DocumentScannerIcon, Receipt as ReceiptIcon,
+} from '../ui/iconos';
 import DocumentScanModal from '../DocumentScanModal';
 import EmptyStage from '../TripFormUSA/EmptyStage';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
 import DatePicker from 'react-datepicker';
 import { selectStyles, getDocumentUrl } from '../../utils/tripFormConstants';
-import ReceiptIcon from '@mui/icons-material/Receipt';
 import { useAuthStore } from '../../store/useAuthStore';
 
 const DocButton = ({ label, doc, onClick, disabled, apiHost }) => (
@@ -26,11 +24,11 @@ const DocButton = ({ label, doc, onClick, disabled, apiHost }) => (
             fullWidth
             sx={{ textTransform: 'none', justifyContent: 'flex-start' }}
         >
-            Subir/Ver
+            Subir/ver
         </Button>
         {doc && (
             <Typography variant="caption" display="block" sx={{ mt: 0.5, fontStyle: 'italic', wordBreak: 'break-all' }}>
-                <a href={getDocumentUrl(doc, apiHost)} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: '#1976d2' }}>
+                <a href={getDocumentUrl(doc, apiHost)} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'var(--marca-texto)' }}>
                     {doc.fileName}
                 </a>
                 {doc.vencimiento && ` (V: ${doc.vencimiento})`}
@@ -90,18 +88,18 @@ const StageCard = ({
 
     const getHeaderInfo = () => {
         switch (etapa.stageType) {
-            case 'borderCrossing': return { label: 'Cruce Fronterizo', color: '#ff9800' };
-            case 'emptyMileage': return { label: 'Etapa Vacía', color: '#9e9e9e' };
-            default: return { label: 'Viaje Normal', color: '#2196f3' };
+            case 'borderCrossing': return { label: 'Cruce fronterizo', color: 'var(--c-ff9800)' };
+            case 'emptyMileage': return { label: 'Etapa vacía', color: 'var(--fg-subtle)' };
+            default: return { label: 'Viaje normal', color: 'var(--c-2196f3)' };
         }
     };
     const headerInfo = getHeaderInfo();
 
     return (
-        <Paper elevation={3} sx={{ mb: 3, overflow: 'hidden', borderLeft: `6px solid ${headerInfo.color}` }}>
-            <Box sx={{ p: 2, bgcolor: '#f8f9fa', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee' }}>
+        <Paper elevation={0} sx={{ mb: 3, overflow: 'hidden', border: '1px solid var(--line)' }}>
+            <Box sx={{ p: 2, bgcolor: 'var(--surface-2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--line)' }}>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                    <Chip label={index + 1} size="small" style={{ backgroundColor: headerInfo.color, color: '#fff', fontWeight: 'bold' }} />
+                    <Chip label={index + 1} size="small" style={{ backgroundColor: headerInfo.color, color: '#fff', fontWeight: 650 }} />
                     <Typography variant="subtitle1" fontWeight={600}>
                         {headerInfo.label}
                     </Typography>
@@ -114,7 +112,7 @@ const StageCard = ({
                             color="primary"
                             variant="outlined"
                             onClick={() => handleOpenInvoiceModal(index)}
-                            sx={{ mr: 1, bgcolor: 'white' }}
+                            sx={{ mr: 1, bgcolor: 'var(--surface)' }}
                         >
                             Invoice
                         </Button>
@@ -131,7 +129,7 @@ const StageCard = ({
                             Parada
                         </Button>
                     )}
-                    <IconButton size="small" color="error" onClick={() => eliminarEtapa(index)} disabled={isFormDisabled}>
+                    <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => eliminarEtapa(index)} disabled={isFormDisabled}>
                         <DeleteIcon />
                     </IconButton>
                 </Box>
@@ -143,7 +141,7 @@ const StageCard = ({
                 ) : (
                     <>
                         <Grid container spacing={2} mb={3}>
-                            <Grid item xs={12} md={4}>
+                            <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography variant="caption" color="textSecondary">Compañía</Typography>
                                 <CreatableSelect
                                     value={options.companies.find(opt => opt.value === etapa.company_id) || null}
@@ -153,31 +151,31 @@ const StageCard = ({
                                     isLoading={loadingStates.companies}
                                     isDisabled={isFormDisabled}
                                     styles={selectStyles}
-                                    placeholder="Seleccionar/Crear..."
+                                    placeholder="Seleccionar/crear…"
                                     formatCreateLabel={(v) => `Crear "${v}"`}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={4}>
-                                <Typography variant="caption" color="textSecondary">Dirección Viaje</Typography>
+                            <Grid size={{ xs: 12, md: 4 }}>
+                                <Typography variant="caption" color="textSecondary">Dirección viaje</Typography>
                                 <Select
                                     value={etapa.travel_direction ? { value: etapa.travel_direction, label: etapa.travel_direction } : null}
                                     onChange={(sel) => handleStageChange(index, 'travel_direction', sel?.value || '')}
                                     options={[{ value: 'Going Up', label: 'Going Up' }, { value: 'Going Down', label: 'Going Down' }]}
                                     isDisabled={isFormDisabled}
                                     styles={selectStyles}
-                                    placeholder="Seleccionar..."
+                                    placeholder="Seleccionar…"
                                 />
                             </Grid>
                             {canManageInvoice && (
-                                <Grid item xs={12} md={4}>
+                                <Grid size={{ xs: 12, md: 4 }}>
                                     <TextField fullWidth label="CI Number" size="small"
                                         value={etapa.ci_number} onChange={(e) => handleStageChange(index, 'ci_number', e.target.value)} disabled={isFormDisabled}
                                         sx={{ mt: 2.5 }} />
                                 </Grid>
                             )}
 
-                            <Grid item xs={12} md={6}>
-                                <SectionHeader label="Bodega Origen" onScan={() => setScanTarget('origin')} disabled={isFormDisabled} />
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                <SectionHeader label="Bodega origen" onScan={() => setScanTarget('origin')} disabled={isFormDisabled} />
                                 <CreatableSelect
                                     value={options.warehouses.find(opt => opt.value === etapa.warehouse_origin_id) || null}
                                     onChange={(sel) => handleStageChange(index, 'warehouse_origin_id', sel?.value || '')}
@@ -186,20 +184,21 @@ const StageCard = ({
                                     isLoading={loadingStates.warehouses}
                                     isDisabled={isFormDisabled}
                                     styles={selectStyles}
-                                    placeholder="Seleccionar/Crear..."
+                                    placeholder="Seleccionar/crear…"
                                 />
-                                <TextField fullWidth placeholder="Ciudad/Estado Origen" size="small" margin="dense"
+                                <TextField fullWidth placeholder="Ciudad/estado origen" size="small" margin="dense"
                                     value={etapa.origin} onChange={(e) => handleStageChange(index, 'origin', e.target.value)} disabled={isFormDisabled} />
                                 <TextField fullWidth placeholder="Zip Code Origen" size="small" margin="dense"
                                     value={etapa.zip_code_origin} onChange={(e) => handleStageChange(index, 'zip_code_origin', e.target.value)} disabled={isFormDisabled} />
                                 <Box mt={1}>
+                                    <Typography variant="caption" color="textSecondary" display="block">Fecha de carga</Typography>
                                     <DatePicker selected={etapa.loading_date} onChange={(date) => handleStageChange(index, 'loading_date', date)}
-                                        dateFormat="dd/MM/yyyy" placeholderText="Fecha Carga" className="form-input" disabled={isFormDisabled} />
+                                        dateFormat="dd/MM/yyyy" placeholderText="Fecha carga" className="form-input" disabled={isFormDisabled} />
                                 </Box>
                             </Grid>
 
-                            <Grid item xs={12} md={6}>
-                                <SectionHeader label="Bodega Destino" onScan={() => setScanTarget('destination')} disabled={isFormDisabled} />
+                            <Grid size={{ xs: 12, md: 6 }}>
+                                <SectionHeader label="Bodega destino" onScan={() => setScanTarget('destination')} disabled={isFormDisabled} />
                                 <CreatableSelect
                                     value={options.warehouses.find(opt => opt.value === etapa.warehouse_destination_id) || null}
                                     onChange={(sel) => handleStageChange(index, 'warehouse_destination_id', sel?.value || '')}
@@ -208,26 +207,27 @@ const StageCard = ({
                                     isLoading={loadingStates.warehouses}
                                     isDisabled={isFormDisabled}
                                     styles={selectStyles}
-                                    placeholder="Seleccionar/Crear..."
+                                    placeholder="Seleccionar/crear…"
                                 />
-                                <TextField fullWidth placeholder="Ciudad/Estado Destino" size="small" margin="dense"
+                                <TextField fullWidth placeholder="Ciudad/estado destino" size="small" margin="dense"
                                     value={etapa.destination} onChange={(e) => handleStageChange(index, 'destination', e.target.value)} disabled={isFormDisabled} />
                                 <TextField fullWidth placeholder="Zip Code Destino" size="small" margin="dense"
                                     value={etapa.zip_code_destination} onChange={(e) => handleStageChange(index, 'zip_code_destination', e.target.value)} disabled={isFormDisabled} />
                                 <Box mt={1}>
+                                    <Typography variant="caption" color="textSecondary" display="block">Fecha de entrega</Typography>
                                     <DatePicker selected={etapa.delivery_date} onChange={(date) => handleStageChange(index, 'delivery_date', date)}
-                                        dateFormat="dd/MM/yyyy" placeholderText="Fecha Entrega" className="form-input" disabled={isFormDisabled} />
+                                        dateFormat="dd/MM/yyyy" placeholderText="Fecha entrega" className="form-input" disabled={isFormDisabled} />
                                 </Box>
                             </Grid>
 
                             {canManageInvoice && (
-                                <Grid item xs={6} md={3}>
+                                <Grid size={{ xs: 6, md: 3 }}>
                                     <TextField fullWidth label="Tarifa (Rate)" type="number" size="small"
                                         value={etapa.rate_tarifa} onChange={(e) => handleStageChange(index, 'rate_tarifa', e.target.value)} disabled={isFormDisabled} />
                                 </Grid>
                             )}
                             {canManageInvoice && (
-                                <Grid item xs={6} md={3}>
+                                <Grid size={{ xs: 6, md: 3 }}>
                                     <TextField
                                         fullWidth
                                         label="Invoice Number"
@@ -238,17 +238,17 @@ const StageCard = ({
                                     />
                                 </Grid>
                             )}
-                            <Grid item xs={6} md={3}>
-                                <TextField fullWidth label="Millas Cortas" type="number" size="small"
+                            <Grid size={{ xs: 6, md: 3 }}>
+                                <TextField fullWidth label="Millas cortas" type="number" size="small"
                                     value={etapa.millas_pcmiller} onChange={(e) => handleStageChange(index, 'millas_pcmiller', e.target.value)} disabled={isFormDisabled} />
                             </Grid>
-                            <Grid item xs={6} md={3}>
-                                <TextField fullWidth label="Millas Prácticas" type="number" size="small"
+                            <Grid size={{ xs: 6, md: 3 }}>
+                                <TextField fullWidth label="Millas prácticas" type="number" size="small"
                                     value={etapa.millas_pcmiller_practicas} onChange={(e) => handleStageChange(index, 'millas_pcmiller_practicas', e.target.value)} disabled={isFormDisabled} />
                             </Grid>
                             {canManageInvoice && (
-                                <Grid item xs={12} sm={6}>
-                                    <Typography variant="caption" display="block" fontWeight={500}>Invoice Generado (PDF)</Typography>
+                                <Grid size={{ xs: 12, sm: 6 }}>
+                                    <Typography variant="caption" display="block" fontWeight={500}>Invoice generado (PDF)</Typography>
                                     <Button
                                         variant="outlined"
                                         size="small"
@@ -262,11 +262,11 @@ const StageCard = ({
                                         fullWidth
                                         sx={{ textTransform: 'none', justifyContent: 'flex-start' }}
                                     >
-                                        {etapa.invoice_file_path ? 'Ver / Descargar Invoice' : 'Invoice no generado aún'}
+                                        {etapa.invoice_file_path ? 'Ver invoice' : 'Invoice no generado aún'}
                                     </Button>
                                 </Grid>
                             )}
-                            <Grid item xs={12}>
+                            <Grid size={{ xs: 12 }}>
                                 <TextField fullWidth label="Comentarios" multiline size="small"
                                     value={etapa.comments} onChange={(e) => handleStageChange(index, 'comments', e.target.value)} disabled={isFormDisabled}  
                                     minRows={4}
@@ -289,7 +289,7 @@ const StageCard = ({
                                         const shouldDisable = isFormDisabled || (isNormalTrip && !isAllowedInNormal);
 
                                         return (
-                                            <Grid item xs={6} sm={4} md={3} key={docKey}>
+                                            <Grid size={{ xs: 6, sm: 4, md: 3 }} key={docKey}>
                                                 <DocButton
                                                     label={docKey.replace(/_/g, ' ').toUpperCase()}
                                                     doc={docValue}
@@ -302,10 +302,10 @@ const StageCard = ({
                                     })}
 
                                     {(etapa.stageType === 'borderCrossing'|| etapa.stageType === 'normalTrip') && (
-                                        <Grid item xs={12} sm={4} md={3}>
+                                        <Grid size={{ xs: 12, sm: 4, md: 3 }}>
                                             <TextField
                                                 fullWidth
-                                                label="Cita Entrega"
+                                                label="Cita entrega"
                                                 type="time"
                                                 size="small"
                                                 InputLabelProps={{ shrink: true }}
@@ -321,24 +321,24 @@ const StageCard = ({
                         </Grid>
 
                         {Array.isArray(etapa.stops_in_transit) && etapa.stops_in_transit.length > 0 && (
-                            <Box sx={{ mt: 3, p: 2, bgcolor: '#fff3e0', borderRadius: 2 }}>
-                                <Typography variant="subtitle2" gutterBottom color="warning.dark">Paradas en Ruta ({etapa.stops_in_transit.length})</Typography>
+                            <Box sx={{ mt: 3, p: 2, bgcolor: 'var(--c-fff3e0)', borderRadius: 2 }}>
+                                <Typography variant="subtitle2" gutterBottom color="warning.dark">Paradas en ruta ({etapa.stops_in_transit.length})</Typography>
                                 {etapa.stops_in_transit.map((stop, stopIndex) => (
                                     <Paper key={stop.stop_id || `stop-${stopIndex}`} sx={{ p: 2, mb: 1, position: 'relative' }}>
-                                        <IconButton size="small" sx={{ position: 'absolute', top: 5, right: 5 }} onClick={() => eliminarParadaEnRuta(index, stopIndex)} disabled={isFormDisabled}>
+                                        <IconButton aria-label="Eliminar" size="small" sx={{ position: 'absolute', top: 5, right: 5 }} onClick={() => eliminarParadaEnRuta(index, stopIndex)} disabled={isFormDisabled}>
                                             <DeleteIcon fontSize="small" />
                                         </IconButton>
                                         <Grid container spacing={2}>
-                                            <Grid item xs={12} sm={6}>
-                                                <TextField fullWidth label={`Destino Parada #${stopIndex + 1}`} size="small" placeholder="Ciudad, Estado, Zip"
+                                            <Grid size={{ xs: 12, sm: 6 }}>
+                                                <TextField fullWidth label={`Destino parada #${stopIndex + 1}`} size="small" placeholder="Ciudad, Estado, Zip"
                                                     value={stop.location} onChange={(e) => handleStopChange(index, stopIndex, 'location', e.target.value)} disabled={isFormDisabled} />
                                             </Grid>
-                                            <Grid item xs={6} sm={3}>
-                                                <TextField fullWidth label="Hora Entrega" type="time" size="small" InputLabelProps={{ shrink: true }}
+                                            <Grid size={{ xs: 6, sm: 3 }}>
+                                                <TextField fullWidth label="Hora entrega" type="time" size="small" InputLabelProps={{ shrink: true }}
                                                     value={stop.time_of_delivery || ''} onChange={(e) => handleStopChange(index, stopIndex, 'time_of_delivery', e.target.value)} disabled={isFormDisabled} />
                                             </Grid>
-                                            <Grid item xs={6} sm={3}>
-                                                <DocButton label="BL Firmado (Parada)" doc={stop.bl_firmado_doc} onClick={() => abrirModal('bl_firmado_doc', index, stopIndex)} disabled={isFormDisabled} apiHost={apiHost} />
+                                            <Grid size={{ xs: 6, sm: 3 }}>
+                                                <DocButton label="BL firmado (parada)" doc={stop.bl_firmado_doc} onClick={() => abrirModal('bl_firmado_doc', index, stopIndex)} disabled={isFormDisabled} apiHost={apiHost} />
                                             </Grid>
                                         </Grid>
                                     </Paper>

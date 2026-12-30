@@ -1,3 +1,4 @@
+import Swal from '@/components/ui/dialogo';
 import React, { useState, useEffect } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -21,7 +22,7 @@ const InfoGeneral = ({ isOpen, onClose, onSave, nombreCampo, valorActual }) => {
       setArchivo(file);
       setPreviewUrl(URL.createObjectURL(file));
     } else {
-      alert('Por favor selecciona un archivo PDF válido.');
+      Swal.fire('Selecciona un archivo PDF válido', '', 'warning');
     }
   };
 
@@ -34,7 +35,7 @@ const InfoGeneral = ({ isOpen, onClose, onSave, nombreCampo, valorActual }) => {
       });
       onClose();
     } else {
-      alert('Selecciona un archivo y una fecha');
+      Swal.fire('Selecciona un archivo y una fecha', '', 'warning');
     }
   };
 
@@ -58,7 +59,7 @@ const InfoGeneral = ({ isOpen, onClose, onSave, nombreCampo, valorActual }) => {
 
         <div className="dropzone">
           <label className="drop-text">
-          <div>Deje aquí sus archivos para cargarlos</div>
+          <div>Arrastra aquí el archivo</div>
           
             <input type="file" onChange={handleArchivoChange} style={{ display: 'none' }} accept="application/pdf" />
             <button className="browse-button">Browse file</button>

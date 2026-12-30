@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    Alert, Box, Button, Chip, CircularProgress, Paper, Stack, Table, TableBody, TableCell,
+    Alert, Box, Button, Chip, Paper, Stack, Table, TableBody, TableCell,
     TableContainer, TableHead, TablePagination, TableRow, TextField, Typography
-} from '@mui/material';
-import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
+} from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
+import { ReportProblemOutlined as ReportProblemOutlinedIcon } from '../ui/iconos';
 
 import BarraFiltros from './BarraFiltros';
 import { obtenerViajesSinInspeccion } from '../../services/mantenimiento';
@@ -11,6 +12,8 @@ import {
     CARD_SX, SECTION_LABEL_SX, TABLE_CONTAINER_SX, HEADER_ROW_SX, HEADER_CELL_SX,
     PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
+import { contar } from '@/utils/plural';
 
 const SIN_FILTROS = { viaje: '', operador: '', camion: '', desde: '', hasta: '' };
 
@@ -32,7 +35,7 @@ const PanelSinInspeccion = () => {
         try {
             setFilas(await obtenerViajesSinInspeccion());
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setCargando(false);
         }
@@ -80,8 +83,7 @@ const PanelSinInspeccion = () => {
     return (
         <Box>
             <Alert severity="warning" icon={<ReportProblemOutlinedIcon />} sx={{ mb: 2, borderRadius: 2 }}>
-                Viajes terminados de los que el operador no mandó la inspección final. Cuentan desde que
-                existe la inspección en la app móvil; los viajes que todavía no terminan no aparecen.
+                Viajes terminados sin inspección final, desde que está disponible en la app móvil. No incluye viajes en curso.
             </Alert>
 
             {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button onClick={cargar}>Reintentar</Button>}>{error}</Alert>}
@@ -89,7 +91,7 @@ const PanelSinInspeccion = () => {
             <BarraFiltros
                 hayFiltros={hayFiltros}
                 onLimpiar={() => { setFiltros(SIN_FILTROS); setPagina(0); }}
-                resumen={`${filtradas.length} viaje(s) sin inspección`}
+                resumen={`${contar(filtradas.length, 'viaje')} sin inspección`}
             >
                 <TextField
                     size="small" label="Viaje" placeholder="221 o 221-US"
@@ -117,7 +119,7 @@ const PanelSinInspeccion = () => {
             </BarraFiltros>
 
             {!cargando && porOperador.length > 0 && (
-                <Paper elevation={0} sx={{ ...CARD_SX, mb: 2.5, bgcolor: 'white' }}>
+                <Paper elevation={0} sx={{ ...CARD_SX, mb: 2.5, bgcolor: 'var(--surface)' }}>
                     <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, display: 'block', mb: 1.5 }}>
                         Por operador
                     </Typography>
@@ -130,11 +132,11 @@ const PanelSinInspeccion = () => {
                                     label={`${nombre} · ${total}`}
                                     onClick={() => cambiarFiltro('operador', elegido ? '' : nombre)}
                                     sx={{
-                                        fontWeight: 700,
-                                        bgcolor: elegido ? '#0f172a' : '#fffbeb',
-                                        color: elegido ? 'white' : '#b45309',
-                                        border: `1px solid ${elegido ? '#0f172a' : '#fde68a'}`,
-                                        '&:hover': { bgcolor: elegido ? '#1e293b' : '#fef3c7' },
+                                        fontWeight: 600,
+                                        bgcolor: elegido ? 'var(--accion)' : 'var(--amber-50)',
+                                        color: elegido ? 'white' : 'var(--amber-700)',
+                                        border: `1px solid ${elegido ? 'var(--fg)' : 'var(--amber-200)'}`,
+                                        '&:hover': { bgcolor: elegido ? 'var(--accion-hover)' : 'var(--amber-100)' },
                                     }}
                                 />
                             );
@@ -158,12 +160,12 @@ const PanelSinInspeccion = () => {
 
                     <TableBody>
                         {cargando && (
-                            <TableRow><TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6 }}><CircularProgress size={28} /></TableCell></TableRow>
+                            <FilasCargando columnas={COLUMNAS} />
                         )}
 
                         {!cargando && visibles.length === 0 && !error && (
                             <TableRow>
-                                <TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6, color: '#64748b' }}>
+                                <TableCell colSpan={COLUMNAS} align="center" sx={{ py: 6, color: 'var(--fg-subtle)' }}>
                                     {hayFiltros
                                         ? 'Ningún viaje coincide con los filtros.'
                                         : 'Todos los viajes terminados tienen su inspección.'}
@@ -174,31 +176,31 @@ const PanelSinInspeccion = () => {
                         {!cargando && visibles.map(fila => (
                             <TableRow key={fila.viaje_id} hover>
                                 <TableCell>
-                                    <Typography fontWeight={800} color="#0f172a">
+                                    <Typography fontWeight={650} color="var(--fg)">
                                         {fila.nomenclatura || fila.trip_number}
                                     </Typography>
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" color="#475569">
+                                    <Typography variant="body2" color="var(--fg-muted)">
                                         {(fila.creation_date || '').slice(0, 10) || '—'}
                                     </Typography>
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" color="#475569">
+                                    <Typography variant="body2" color="var(--fg-muted)">
                                         {(fila.return_date || '').slice(0, 10) || '—'}
                                     </Typography>
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" color="#334155">{fila.operador || '—'}</Typography>
+                                    <Typography variant="body2" color="var(--fg-2)">{fila.operador || '—'}</Typography>
                                     {fila.operador_2 && (
-                                        <Typography variant="caption" color="#64748b">{fila.operador_2}</Typography>
+                                        <Typography variant="caption" color="var(--fg-subtle)">{fila.operador_2}</Typography>
                                     )}
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" fontWeight={700} color="#334155">{fila.no_camion || '—'}</Typography>
+                                    <Typography variant="body2" fontWeight={600} color="var(--fg-2)">{fila.no_camion || '—'}</Typography>
                                 </TableCell>
                                 <TableCell>
-                                    <Typography variant="body2" fontWeight={700} color="#334155">{fila.no_caja || '—'}</Typography>
+                                    <Typography variant="body2" fontWeight={600} color="var(--fg-2)">{fila.no_caja || '—'}</Typography>
                                 </TableCell>
                             </TableRow>
                         ))}

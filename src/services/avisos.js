@@ -1,4 +1,6 @@
 import {
+  avisosDeComentarios,
+  avisosSinDiesel,
   avisosDeDespacho,
   avisosDeDiesel,
   avisosDeDocumentos,
@@ -14,6 +16,9 @@ import {
   resumenSemanalDeDocumentos,
 } from '../utils/avisos';
 import { obtenerInspeccionesSinFallas, obtenerViajesSinInspeccion } from './mantenimiento';
+
+import { listarSolicitudes, misSolicitudes } from './solicitudesGastos';
+import { avisosDeMisSolicitudes, avisosDeSolicitudesPendientes } from '../utils/solicitudesGastos';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -127,3 +132,18 @@ export const consultarAvisosDeDespacho = async (usuario) => {
   guardar(llave, { base, avisos: deDocumentos });
   return [...avisosDeDespacho(viajes), ...deDocumentos];
 };
+
+export const consultarAvisosDeComentarios = async (usuarioId) => {
+  const data = await pedirAvisos('getComentariosViaje');
+  return avisosDeComentarios(Array.isArray(data.comentarios) ? data.comentarios : [], { usuarioId });
+};
+
+export const consultarAvisosSinDiesel = async () => {
+  const data = await pedirAvisos('getViajesSinDiesel');
+  return avisosSinDiesel(Array.isArray(data.viajes) ? data.viajes : []);
+};
+
+export const consultarAvisosDeSolicitudesGastos = async (usuarioId) =>
+  avisosDeSolicitudesPendientes(await listarSolicitudes('pendiente'), { usuarioId });
+
+export const consultarAvisosDeMisSolicitudesGastos = async () => avisosDeMisSolicitudes(await misSolicitudes());

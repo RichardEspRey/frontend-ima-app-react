@@ -1,9 +1,10 @@
 import { useState, useCallback } from 'react';
-import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress } from '@mui/material'; 
+import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress } from '@/components/ui/piezas'; 
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivo.jsx'; 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import TruckInput from '../components/TruckInput';
+import { mensajeDeError } from '../utils/errores';
 
 
 const TruckScreen = () => {
@@ -65,7 +66,7 @@ const TruckScreen = () => {
       if (result.status === "success") {
         return result.id;
       } else {
-        throw new Error(`Error al guardar datos básicos: ${result.message || 'Error desconocido'}`);
+        throw new Error(`Error al guardar datos básicos: ${result.message || 'Ocurrió un error inesperado'}`);
       }
     } catch (error) {
       console.error('Error al enviar los datos:', error);
@@ -104,19 +105,13 @@ const TruckScreen = () => {
 
 
   const handleSubmit = async () => { /* ... */
-    let timerInterval;
-    const start = Date.now();
 
     Swal.fire({
       title: 'Procesando…',
-      html: 'Tiempo transcurrido: <b>0</b> ms',
       allowOutsideClick: false,
       didOpen: () => {
         Swal.showLoading();
-        const b = Swal.getPopup().querySelector('b');
-        timerInterval = setInterval(() => { if (b) b.textContent = `${Date.now() - start}`; }, 100);
       },
-      willClose: () => clearInterval(timerInterval),
     });
 
     try {
@@ -129,8 +124,8 @@ const TruckScreen = () => {
 
       await Swal.fire({
         icon: docsSuccess ? 'success' : 'warning',
-        title: docsSuccess ? 'Éxito' : 'Registro Parcial',
-        text: docsSuccess ? 'Camión dado de alta!' : 'Camión registrado, pero algunos documentos fallaron.',
+        title: docsSuccess ? 'Registro guardado' : 'Documentos incompletos',
+        text: docsSuccess ? 'Camión registrado' : 'Camión registrado, pero algunos documentos fallaron.',
       });
 
       // Limpieza (Reset)
@@ -141,8 +136,8 @@ const TruckScreen = () => {
       Swal.close();
       Swal.fire({
         icon: 'error',
-        title: 'Error',
-        text: err?.message || 'Ocurrió un problema al guardar.',
+        title: "No se pudo completar la operación",
+        text: mensajeDeError(err, 'No se pudo guardar.'),
       });
     }
   };
@@ -155,25 +150,25 @@ const TruckScreen = () => {
 
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
 
       {/* Título Principal */}
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
-        Alta de Camión
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
+        Alta de camión
       </Typography>
       
       {/* Contenedor principal del formulario */}
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid #ccc' }}>
+      <Paper variant="outlined" sx={{ p: 3 }}>
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
-          <Button variant="outlined" color="error" onClick={cancelar}>Cancelar</Button>
+          <Button variant="outlined" color="inherit" onClick={cancelar}>Cancelar</Button>
           <Button variant="contained" color="primary" onClick={handleSubmit}>Guardar</Button>
         </Stack>
 
         <Grid container spacing={4}>
           
-            <Grid item xs={12} md={4} 
+            <Grid size={{ xs: 12, md: 4 }} 
                 // 🚨 AÑADIMOS ESTOS ESTILOS PARA FORZAR LA FLEXIBILIDAD Y MINIMIZAR EL ANCHO 🚨
                 sx={{ 
                     display: 'flex', 
@@ -182,8 +177,8 @@ const TruckScreen = () => {
                     px: 2 /* Asegura padding lateral */
                 }}
             >
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
-                    Registros Generales
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
+                    Registros generales
                 </Typography>
                 
                 {/* Aseguramos que los TextFields usen 100% de ese espacio flexible */}
@@ -195,8 +190,8 @@ const TruckScreen = () => {
                 <TextField label="Numero de VIN" fullWidth size="small" sx={{ mb: 2 }} value={formData.Numero} onChange={(e) => handleInputChange('Numero', e.target.value)} />
             </Grid>
               
-            <Grid item xs={12} md={4}>
-               <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+            <Grid size={{ xs: 12, md: 4 }}>
+               <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Registros USA
                 </Typography>
 
@@ -213,8 +208,8 @@ const TruckScreen = () => {
                 <TextField label="Laredo TAG" fullWidth size="small" sx={{ mb: 2, mt: 2 }} value={formData.Tag} onChange={(e) => handleInputChange('Tag', e.target.value)} />
             </Grid>
             
-            <Grid item xs={12} md={4}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+            <Grid size={{ xs: 12, md: 4 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     Registros MEX
                 </Typography>
                 

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Typography, Stack, Button } from '@mui/material';
+import { Typography, Stack, Button } from '@/components/ui/piezas';
 import StageCard from '../trip-form/StageCard'; 
+import { Add as AddIcon } from '../ui/iconos';
+import { avisarFallo } from '../../utils/avisarFallo';
 
 const StageList = ({
     etapas, handleStageChange, eliminarEtapa, agregarParadaEnRuta, eliminarParadaEnRuta,
@@ -14,12 +16,12 @@ const StageList = ({
         fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: fd })
             .then((res) => res.json())
             .then((data) => { if (data.status === 'success') setOrigenes(data.data); })
-            .catch((err) => console.error('Error cargando orígenes:', err));
+            .catch((err) => avisarFallo('No se pudieron cargar los orígenes', err));
     }, [apiHost]);
 
     return (
         <>
-            <Typography variant="h6" sx={{ mb: 2, mt: 4, fontWeight: 600 }}>Itinerario (Etapas)</Typography>
+            <Typography variant="h6" sx={{ mb: 2, mt: 4, fontWeight: 600 }}>Itinerario (etapas)</Typography>
 
             {etapas.map((etapa, idx) => (
                 <StageCard
@@ -43,9 +45,9 @@ const StageList = ({
             ))}
 
             <Stack direction="row" spacing={2} justifyContent="center" sx={{ mt: 4 }}>
-                <Button variant="contained" color="warning" onClick={() => agregarNuevaEtapa('borderCrossing')}>+ Cruce Fronterizo</Button>
-                <Button variant="contained" color="primary" onClick={() => agregarNuevaEtapa('normalTrip')}>+ Viaje Normal</Button>
-                <Button variant="contained" color="secondary" onClick={() => agregarNuevaEtapa('emptyMileage')}>+ Etapa Vacía</Button>
+                <Button variant="outlined" startIcon={<AddIcon />} onClick={() => agregarNuevaEtapa('borderCrossing')}>Cruce fronterizo</Button>
+                <Button variant="outlined" startIcon={<AddIcon />} onClick={() => agregarNuevaEtapa('normalTrip')}>Viaje normal</Button>
+                <Button variant="outlined" startIcon={<AddIcon />} onClick={() => agregarNuevaEtapa('emptyMileage')}>Etapa vacía</Button>
             </Stack>
         </>
     );

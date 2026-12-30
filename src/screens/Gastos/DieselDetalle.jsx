@@ -2,19 +2,18 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-    Button, Box, Typography, Stack, CircularProgress, Chip,
+    Button, Box, Typography, Stack, Chip,
     Dialog, DialogTitle, DialogContent, DialogActions, Grid, TextField, InputAdornment,
     Switch, Tooltip
-} from '@mui/material';
+} from '@/components/ui/piezas';
+import { PantallaCargando } from '@/components/ui/cargando';
 
 // Íconos
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import AddCircleIcon from '@mui/icons-material/AddCircle';
-import PersonIcon from '@mui/icons-material/Person';
-import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import {
+  ArrowBack as ArrowBackIcon, AddCircle as AddCircleIcon, Person as PersonIcon,
+  AdminPanelSettings as AdminPanelSettingsIcon, CloudUpload as CloudUploadIcon,
+  InsertDriveFile as InsertDriveFileIcon, EditOutlined as EditOutlinedIcon,
+} from '../../components/ui/iconos';
 import { ResumenRegistro } from '../../components/EditorRegistro';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX, HEADER_CELL_SX,
@@ -25,10 +24,12 @@ import {
 const EDITAR_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 const CAMPO = { InputProps: { sx: INPUT_SX }, InputLabelProps: { shrink: true } };
 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import dayjs from 'dayjs';
 
 import { useAuthStore } from '../../store/useAuthStore';
+import { mensajeDeError } from '../../utils/errores';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -42,7 +43,7 @@ const money = (v) =>
 
 const formatCellData = (val) => {
     if (val === null || val === undefined || val === '' || val === '0' || val === '0.00' || val === 0) {
-        return <span style={{ color: '#ccc' }}>—</span>;
+        return <span style={{ color: 'var(--fg-subtle)' }}>—</span>;
     }
     return val;
 };
@@ -55,6 +56,7 @@ const DieselDetalle = () => {
 
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(true); 
+  const [fallo, setFallo] = useState(false);
 
   const [openAddModal, setOpenAddModal] = useState(false);
   const [manualFiles, setManualFiles] = useState([]);
@@ -75,6 +77,7 @@ const DieselDetalle = () => {
       const response = await fetch(`${apiHost}/formularios.php`, { method: 'POST', body: formDataToSend });
       const data = await response.json();
       
+      setFallo(false);      
       if (data.status === 'success') {
         const formatted = data.id.map(t => ({
           trip_number: t.trip_number,
@@ -96,7 +99,7 @@ const DieselDetalle = () => {
 
         setRegistros(formatted);
       }
-    } catch (error) { console.error('Error al obtener diesel:', error); } finally { setLoading(false); }
+    } catch (error) { console.error('Error al cargar los registros:', error); setFallo(true); } finally { setLoading(false); }
   }, [apiHost, tripId]);
 
   useEffect(() => { fetchDiesel(); }, [fetchDiesel]);
@@ -119,7 +122,7 @@ const DieselDetalle = () => {
     } catch (error) {
       console.error('Error al cambiar la fuente del diesel:', error);
       setRegistros(prev => prev.map(r => r.id === row.id ? { ...r, usar_fleetone: row.usar_fleetone } : r));
-      Swal.fire('Error', 'No se pudo cambiar de dónde toma Margen el costo de este registro.', 'error');
+      Swal.fire('No se pudo cambiar la fuente de costo de este registro', '', 'error');
     } finally {
       setGuardandoFuente(prev => ({ ...prev, [row.id]: false }));
     }
@@ -155,11 +158,11 @@ const DieselDetalle = () => {
 
   const handleSaveManual = async () => {
       if (!manualForm.odometro || !manualForm.galones || !manualForm.monto) {
-          return Swal.fire('Campos requeridos', 'Odómetro, Galones y Monto son necesarios.', 'warning');
+          return Swal.fire('Campos obligatorios', 'Odómetro, galones y monto son obligatorios.', 'warning');
       }
 
       handleCloseModal();
-      Swal.fire({ title: 'Guardando registro...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: 'Guardando registro…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
       try {
           const fd = new FormData();
@@ -182,23 +185,17 @@ const DieselDetalle = () => {
           Swal.close();
 
           if (result.status === 'success') {
-              Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Registro manual añadido', showConfirmButton: false, timer: 2000 });
+              Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Registro manual añadido', showConfirmButton: false, timer: 2000 });
               fetchDiesel();
           } else {
               throw new Error(result.message);
           }
       } catch (error) {
-          Swal.fire('Error', error.message, 'error');
+          Swal.fire('No se pudo completar la operación', mensajeDeError(error), 'error');
       }
   };
 
-  if (loading) {
-      return (
-          <Box sx={{ ...PAGE_SHELL_SX, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <CircularProgress size={28} />
-          </Box>
-      );
-  }
+  if (loading) return <PantallaCargando />;
 
   const totalMonto = registros.reduce((suma, row) => suma + Number(row.monto || 0), 0);
   const totalGalones = registros.reduce((suma, row) => suma + Number(row.galones || 0), 0);
@@ -208,77 +205,77 @@ const DieselDetalle = () => {
           <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
               <Box>
                 <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Gastos · Diesel</Typography>
-                <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-                    Diesel Detail
+                <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    Cargas de diesel
                 </Typography>
-                <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
+                <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5 }}>
                     Cargas de combustible del viaje #{registros[0]?.trip_number || tripId}.
                 </Typography>
               </Box>
               <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
                   <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={cancelar} sx={GHOST_BTN_SX}>
-                    Return
+                    Volver
                   </Button>
                   <Button variant="contained" startIcon={<AddCircleIcon />} onClick={() => setOpenAddModal(true)} sx={DARK_BTN_SX}>
-                    Añadir Registro Manual
+                    Añadir registro manual
                   </Button>
               </Stack>
           </Stack>
 
-          <ResumenRegistro
+          {fallo && <CargaFallida que="las cargas de diesel" hayDatos={registros.length > 0} cargando={loading} onReintentar={fetchDiesel} />}
+
+          {!(fallo && registros.length === 0) && <ResumenRegistro
             datos={[
               { etiqueta: 'Viaje', valor: registros[0]?.trip_number || tripId },
               { etiqueta: 'Registros', valor: String(registros.length) },
               { etiqueta: 'Galones', valor: `${totalGalones.toFixed(2)} gal` },
               { etiqueta: 'Total', valor: money(totalMonto), destacado: true },
             ]}
-          />
+          />}
 
-          <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
-            <Table sx={{ minWidth: 900 }} aria-label="diesel detail table" size="small">
+          <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+            <Table sx={{ '& .ImaTableCell-root': { px: 1 } }} aria-label="Cargas de diesel del viaje" size="small">
               <TableHead>
                 <TableRow sx={HEADER_ROW_SX}>
                   <TableCell sx={HEADER_CELL_SX}>No.</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>Origen</TableCell>
-                  <TableCell sx={HEADER_CELL_SX}>Trip</TableCell>
-                  <TableCell sx={HEADER_CELL_SX}>Last update</TableCell>
-                  <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Odometer</TableCell>
+                  <TableCell sx={HEADER_CELL_SX}>Actualizado</TableCell>
+                  <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Odómetro</TableCell>
                   <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Gal.</TableCell>
                   <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Total ($)</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>Registrado por</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>State</TableCell>
                   <TableCell sx={HEADER_CELL_SX}>Fleet One</TableCell>
                   <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Margen usa</TableCell>
-                  <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Actions</TableCell>
+                  <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'center' }}>Acciones</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {registros.length === 0 ? (
                     <TableRow>
-                        <TableCell colSpan={12} align="center" sx={{ py: 6 }}>
-                            <Typography color="#94a3b8" variant="body2">No hay registros para este viaje.</Typography>
+                        <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
+                            <Typography color="var(--fg-subtle)" variant="body2">{fallo ? 'Sin datos por mostrar.' : 'No hay registros para este viaje.'}</Typography>
                         </TableCell>
                     </TableRow>
                 ) : (
                     registros.map((row, idx) => (
-                    <TableRow key={row.id} hover sx={{ bgcolor: row.is_manual ? '#fffdf5' : 'inherit' }}>
+                    <TableRow key={row.id} hover sx={{ bgcolor: row.is_manual ? 'var(--surface-2)' : 'inherit' }}>
                         <TableCell sx={CELL_MUTED_SX}>{idx + 1}</TableCell>
                         <TableCell>
                             {row.is_manual ? (
-                                <Chip size="small" icon={<AdminPanelSettingsIcon sx={{ fontSize: 14 }} />} label={`Manual: ${row.created_by || 'Admin'}`} sx={{ ...CHIP_WARN_SX, '& .MuiChip-icon': { color: 'inherit' } }} />
+                                <Chip size="small" icon={<AdminPanelSettingsIcon sx={{ fontSize: 14 }} />} label={`Manual: ${row.created_by || 'Admin'}`} sx={{ ...CHIP_WARN_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
                             ) : (
-                                <Chip size="small" icon={<PersonIcon sx={{ fontSize: 14 }} />} label="App Móvil" sx={{ ...CHIP_INFO_SX, '& .MuiChip-icon': { color: 'inherit' } }} />
+                                <Chip size="small" icon={<PersonIcon sx={{ fontSize: 14 }} />} label="App móvil" sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
                             )}
                         </TableCell>
-                        <TableCell sx={CELL_STRONG_SX}>{row.trip_number}</TableCell>
-                        <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{row.odometro} mi</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{row.galones} gal</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                        <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.odometro}{'\u00a0'}mi</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.galones}{'\u00a0'}gal</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>
                             {money(row.monto)}
                         </TableCell>
                         <TableCell>
-                            <Typography variant="body2" fontWeight={row.is_manual ? 400 : 600} color={row.is_manual ? '#64748b' : '#334155'}>
+                            <Typography variant="body2" fontWeight={row.is_manual ? 400 : 600} color={row.is_manual ? 'var(--fg-subtle)' : 'var(--fg-2)'}>
                                 {row.nombre || '—'}
                             </Typography>
                         </TableCell>
@@ -292,6 +289,7 @@ const DieselDetalle = () => {
                                         checked={row.usar_fleetone}
                                         disabled={!!guardandoFuente[row.id]}
                                         onChange={() => handleToggleFuente(row)}
+                                        slotProps={{ input: { 'aria-label': `Usar Fleet One en Margen, registro ${idx + 1}` } }}
                                     />
                                     <Typography variant="body2" sx={{ ...CELL_SX, minWidth: 60, textAlign: 'left' }}>
                                         {row.usar_fleetone ? 'Fleet One' : 'Total'}
@@ -301,7 +299,7 @@ const DieselDetalle = () => {
                         </TableCell>
                         <TableCell align="center">
                             <Button variant="outlined" size="small" startIcon={<EditOutlinedIcon sx={{ fontSize: 16 }} />} onClick={() => handleVer(row.id, row.trip_id)} sx={EDITAR_BTN_SX}>
-                                Edit
+                                Editar
                             </Button>
                         </TableCell>
                     </TableRow>
@@ -314,17 +312,17 @@ const DieselDetalle = () => {
           <Dialog open={openAddModal} onClose={handleCloseModal} maxWidth="md" fullWidth scroll="paper" PaperProps={{ sx: DIALOG_PAPER_SX }}>
               <DialogTitle sx={DIALOG_TITLE_SX}>
                   <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, display: 'block' }}>Gastos · Diesel</Typography>
-                  <Typography variant="h6" component="span" fontWeight={800} color="#0f172a">
-                      Nuevo Registro Manual (A destiempo)
+                  <Typography variant="h6" component="span" fontWeight={650} color="var(--fg)">
+                      Nuevo registro manual
                   </Typography>
               </DialogTitle>
               <DialogContent sx={DIALOG_CONTENT_SX}>
                   <Grid container spacing={3}>
                       <Grid size={{ xs: 12, md: 6 }}>
                           <Paper elevation={0} sx={{ ...CARD_SX, height: '100%' }}>
-                              <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos del Ticket</Typography>
-                              <Typography variant="body2" color="#64748b" sx={{ mt: 0.5, mb: 2.5 }}>
-                                  Este registro se marcará como insertado manualmente por tu usuario.
+                              <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos del ticket</Typography>
+                              <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5, mb: 2.5 }}>
+                                  El registro quedará marcado como captura manual a tu nombre.
                               </Typography>
                               <Grid container spacing={2}>
                                   <Grid size={12}>
@@ -337,7 +335,7 @@ const DieselDetalle = () => {
                                       <TextField {...CAMPO} fullWidth size="small" label="Galones *" name="galones" type="number" value={manualForm.galones} onChange={handleManualFormChange} InputProps={{ sx: INPUT_SX, endAdornment: <InputAdornment position="end">gal</InputAdornment> }} />
                                   </Grid>
                                   <Grid size={12}>
-                                      <TextField {...CAMPO} fullWidth size="small" label="Monto Total *" name="monto" type="number" value={manualForm.monto} onChange={handleManualFormChange} InputProps={{ sx: INPUT_SX, startAdornment: <InputAdornment position="start">$</InputAdornment> }} />
+                                      <TextField {...CAMPO} fullWidth size="small" label="Monto total *" name="monto" type="number" value={manualForm.monto} onChange={handleManualFormChange} InputProps={{ sx: INPUT_SX, startAdornment: <InputAdornment position="start">$</InputAdornment> }} />
                                   </Grid>
                                   <Grid size={{ xs: 12, sm: 6 }}>
                                       <TextField {...CAMPO} fullWidth size="small" label="Estado (State)" name="estado" value={manualForm.estado} onChange={handleManualFormChange} placeholder="Ej. TX" />
@@ -354,19 +352,19 @@ const DieselDetalle = () => {
 
                       <Grid size={{ xs: 12, md: 6 }}>
                           <Paper elevation={0} sx={{ ...CARD_SX, height: '100%' }}>
-                              <Typography variant="overline" sx={SECTION_LABEL_SX}>Evidencia (Tickets)</Typography>
+                              <Typography variant="overline" sx={SECTION_LABEL_SX}>Evidencia (tickets)</Typography>
                               <Box sx={{
                                   mt: 1.5,
                                   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                                  width: '100%', border: '2px dashed #cbd5e1', bgcolor: '#f8fafc',
+                                  width: '100%', border: '2px dashed var(--line-strong)', bgcolor: 'var(--surface-2)',
                                   py: 4, px: 2, textAlign: 'center', borderRadius: 2,
-                                  cursor: 'pointer', transition: '0.2s', '&:hover': { bgcolor: '#f1f5f9', borderColor: '#94a3b8' }
+                                  cursor: 'pointer', transition: '0.2s', '&:hover': { bgcolor: 'var(--surface-3)', borderColor: 'var(--line-strong)' }
                               }} component="label">
-                                  <CloudUploadIcon sx={{ fontSize: 36, color: '#64748b', mb: 1 }} />
-                                  <Typography variant="body2" fontWeight={700} color="#0f172a">
-                                      Seleccionar Tickets (PDF/IMG)
+                                  <CloudUploadIcon sx={{ fontSize: 36, color: 'var(--fg-subtle)', mb: 1 }} />
+                                  <Typography variant="body2" fontWeight={600} color="var(--fg)">
+                                      Seleccionar tickets (PDF/IMG)
                                   </Typography>
-                                  <Typography variant="caption" color="#94a3b8" sx={{ display: 'block', mt: 0.5 }}>
+                                  <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mt: 0.5 }}>
                                       Puedes subir múltiples archivos
                                   </Typography>
                                   <input type="file" hidden multiple accept=".pdf,.jpg,.jpeg,.png" onChange={handleManualFileChange} />
@@ -374,7 +372,7 @@ const DieselDetalle = () => {
 
                               {manualFiles.length > 0 && (
                                   <Box sx={{ mt: 3 }}>
-                                      <Typography variant="caption" fontWeight={600} color="#64748b" sx={{ display: 'block', mb: 1 }}>
+                                      <Typography variant="caption" fontWeight={600} color="var(--fg-subtle)" sx={{ display: 'block', mb: 1 }}>
                                           Archivos adjuntos ({manualFiles.length}):
                                       </Typography>
                                       <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
@@ -385,7 +383,7 @@ const DieselDetalle = () => {
                                                   label={file.name}
                                                   onDelete={() => removeManualFile(index)}
                                                   size="small"
-                                                  sx={{ ...CHIP_INFO_SX, '& .MuiChip-icon': { color: 'inherit' } }}
+                                                  sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }}
                                               />
                                           ))}
                                       </Stack>
@@ -398,7 +396,7 @@ const DieselDetalle = () => {
               <DialogActions sx={DIALOG_ACTIONS_SX}>
                   <Button onClick={handleCloseModal} variant="outlined" sx={GHOST_BTN_SX}>Cancelar</Button>
                   <Button onClick={handleSaveManual} variant="contained" disableElevation sx={DARK_BTN_SX}>
-                      Guardar Registro
+                      Guardar registro
                   </Button>
               </DialogActions>
           </Dialog>

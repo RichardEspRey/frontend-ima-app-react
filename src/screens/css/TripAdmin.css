@@ -9,7 +9,7 @@
 
 .small-input {
     padding: 10px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--line-strong);
     border-radius: 5px;
     width: 300px;;
 }
@@ -36,7 +36,7 @@
 
 .form-input-datepicker {
     padding: 7.5px 14px; 
-    border: 1px solid #ccc; /* Border gris claro de MUI Outline */
+    border: 1px solid var(--line-strong); /* Border gris claro de MUI Outline */
     border-radius: 4px; 
     width: 100%; /* Ocupa todo el ancho de la Grid item */
     font-size: 1rem;
@@ -46,7 +46,7 @@
 }
 
 .form-input-datepicker:focus {
-    border-color: #1976d2; /* Azul primario de MUI al enfocar */
-    box-shadow: 0 0 0 1px #1976d2;
+    border-color: var(--marca-texto); /* Azul primario de MUI al enfocar */
+    box-shadow: 0 0 0 1px var(--marca-texto);
     outline: none;
 }

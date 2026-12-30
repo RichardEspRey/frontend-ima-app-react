@@ -2,11 +2,12 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
   Box, Paper, Typography, Stack,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Chip, CircularProgress, Tabs, Tab, TextField, InputAdornment, TablePagination
-} from "@mui/material";
+  Chip, Tabs, Tab, TextField, InputAdornment, TablePagination
+} from "@/components/ui/piezas";
+import { FilasCargando } from '@/components/ui/cargando';
 
-import Swal from "sweetalert2";
-import SearchIcon from '@mui/icons-material/Search';
+import Swal from '@/components/ui/dialogo';
+import { Search as SearchIcon } from '../../components/ui/iconos';
 
 import { DocumentCell } from "../../components/DocumentCell.jsx";
 import { PCMillerModal } from "../../components/PCMillerModal.jsx";
@@ -18,6 +19,7 @@ import {
 } from "../../styles/estilosTabla";
 import RoadRepairsAdmin from "../RoadRepairsAdmin.jsx";
 import InspectionsAdmin from "../InspectionsAdmin.jsx";
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -30,6 +32,7 @@ const DOC_NAMES = {
 export default function Safety() {
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [tabValue, setTabValue] = useState(0);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
@@ -51,10 +54,11 @@ export default function Safety() {
       const json = await res.json();
       if (json.status === "success") {
         setTrips(json.data);
-      }
+        setFallo(false);
+      } else setFallo(true);
     } catch (err) {
       console.error(err);
-      Swal.fire("Error", "No se pudo cargar la información de Safety.", "error");
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -173,11 +177,8 @@ export default function Safety() {
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
             Safety · Cumplimiento
           </Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-            Safety &amp; Cumplimiento
-          </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-            Control de documentos para viajes completados.
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+            Safety
           </Typography>
         </Box>
       </Stack>
@@ -190,40 +191,39 @@ export default function Safety() {
           scrollButtons="auto"
           allowScrollButtonsMobile
           TabIndicatorProps={{ sx: { display: 'none' } }}
-          sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
+          sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
         >
-          <Tab label="Pendientes de Documentación" disableRipple sx={TAB_SX} />
-          <Tab label="Cumplimiento Completo" disableRipple sx={TAB_SX} />
-          <Tab label="Reparaciones en Ruta" disableRipple sx={TAB_SX} />
-          <Tab label="Inspecciones Operativas" disableRipple sx={TAB_SX} />
+          <Tab label="Pendientes de documentación" disableRipple sx={TAB_SX} />
+          <Tab label="Cumplimiento completo" disableRipple sx={TAB_SX} />
+          <Tab label="Reparaciones en ruta" disableRipple sx={TAB_SX} />
+          <Tab label="Inspecciones operativas" disableRipple sx={TAB_SX} />
         </Tabs>
       </Box>
 
       {(tabValue === 0 || tabValue === 1) && (
         <>
           <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-            <Typography variant="overline" sx={SECTION_LABEL_SX}>
-              Filtros de Búsqueda
-            </Typography>
-            <Box sx={{ mt: 1.5 }}>
+            <Box>
               <TextField
                 size="small"
-                placeholder="Buscar por Trip #..."
+                placeholder="Buscar por Trip #"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(0); }}
                 slotProps={{
                   input: {
                     startAdornment: (
                       <InputAdornment position="start">
-                        <SearchIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
+                        <SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
                       </InputAdornment>
                     ),
-                    sx: { bgcolor: 'white', minWidth: 300 }
+                    sx: { bgcolor: 'var(--surface)', minWidth: 300 }
                   }
                 }}
               />
             </Box>
           </Paper>
+
+          {fallo && <CargaFallida que="los viajes" hayDatos={trips.length > 0} cargando={loading} onReintentar={fetchSafetyTrips} />}
 
           <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
             <Table size="small">
@@ -231,7 +231,7 @@ export default function Safety() {
                   <TableRow sx={HEADER_ROW_SX}>
                     <TableCell sx={{ ...HEADER_CELL_SX, width: '15%' }}>Trip #</TableCell>
                     <TableCell sx={HEADER_CELL_SX}>
-                      Libro Electrónico
+                      Libro electrónico
                       {tabValue === 0 && missingCounts.libro > 0 && (
                         <Chip size="small" label={`${missingCounts.libro} faltan`} sx={{ ...CHIP_DANGER_SX, ml: 1 }} />
                       )}
@@ -253,31 +253,25 @@ export default function Safety() {
 
                 <TableBody>
                   {loading ? (
-                    <TableRow>
-                      <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                        <CircularProgress size={24} />
-                      </TableCell>
-                    </TableRow>
+                    <FilasCargando columnas={4} />
                   ) : pageData.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                        <Typography variant="body2" color="#64748b" fontWeight={600}>
-                          No se encontraron viajes.
+                        <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
+                          {fallo && trips.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron viajes.'}
                         </Typography>
-                        <Typography variant="caption" color="#94a3b8">
-                          Ajusta la búsqueda o revisa otra pestaña.
-                        </Typography>
+                        {!(fallo && trips.length === 0) && <Typography variant="caption" color="var(--fg-subtle)">Ajusta la búsqueda o revisa otra pestaña.</Typography>}
                       </TableCell>
                     </TableRow>
                   ) : (
                     pageData.map((row) => (
                       <TableRow key={row.trip_id} hover>
                         <TableCell>
-                          <Typography variant="body2" fontWeight={700} color="#0f172a">
+                          <Typography variant="body2" fontWeight={600} color="var(--fg)">
                             {row.trip_number}
                           </Typography>
                           {row.driver_nombre && (
-                            <Typography variant="caption" display="block" color="#64748b">
+                            <Typography variant="caption" display="block" color="var(--fg-subtle)">
                               {row.driver_nombre}
                             </Typography>
                           )}

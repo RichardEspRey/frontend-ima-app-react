@@ -1,7 +1,6 @@
 import React from 'react';
-import { Box, Typography, Paper, Stack, IconButton, Chip, Button } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { Box, Typography, Paper, Stack, IconButton, Chip, Button } from '@/components/ui/piezas';
+import { Delete as DeleteIcon, AddCircleOutline as AddCircleOutlineIcon } from '../ui/iconos';
 
 import EmptyStage from './EmptyStage';
 import NormalStage from './NormalStage';
@@ -11,16 +10,16 @@ const TripStageItem = (props) => {
     const isEmpty = etapa.stageType === 'emptyMileage';
 
     return (
-        <Paper elevation={2} sx={{ overflow: 'hidden', borderLeft: `6px solid ${isEmpty ? '#757575' : '#1976d2'}` }}>
+        <Paper elevation={0} sx={{ overflow: 'hidden', border: '1px solid var(--line)' }}>
             
-            <Box sx={{ bgcolor: isEmpty ? '#eeeeee' : '#e3f2fd', px: 2, py: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Box sx={{ bgcolor: isEmpty ? 'var(--surface-4)' : 'var(--c-e3f2fd)', px: 2, py: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Stack direction="row" spacing={1} alignItems="center">
-                    <Chip label={`#${index + 1}`} size="small" sx={{ bgcolor: isEmpty ? '#757575' : '#1976d2', color: 'white', fontWeight: 'bold' }} />
-                    <Typography variant="subtitle1" fontWeight={700}>{isEmpty ? 'Etapa Vacía' : 'Viaje Normal'}</Typography>
+                    <Chip label={`#${index + 1}`} size="small" sx={{ bgcolor: isEmpty ? 'var(--fg-subtle)' : 'var(--accion)', color: 'white', fontWeight: 650 }} />
+                    <Typography variant="subtitle1" fontWeight={600}>{isEmpty ? 'Etapa vacía' : 'Viaje normal'}</Typography>
                 </Stack>
                 <Box>
                     {!isEmpty && <Button size="small" startIcon={<AddCircleOutlineIcon />} onClick={() => addStop(index)} sx={{ mr: 1 }}>Parada</Button>}
-                    <IconButton size="small" color="error" onClick={() => removeStage(index)}>
+                    <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => removeStage(index)}>
                         <DeleteIcon />
                     </IconButton>
                 </Box>

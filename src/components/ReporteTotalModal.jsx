@@ -3,18 +3,19 @@ import {
     Dialog, DialogTitle, DialogContent, DialogActions, Button, Box,
     Table, TableBody, TableCell, TableRow, Typography, Stack, TextField,
     CircularProgress, Alert,
-} from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+} from '@/components/ui/piezas';
+import {
+  Search as SearchIcon, ArrowBack as ArrowBackIcon, KeyboardArrowRight as KeyboardArrowRightIcon,
+  KeyboardArrowDown as KeyboardArrowDownIcon,
+} from './ui/iconos';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 // ── Estilos del estado de resultados ─────────────────────────────────────────
-const COLOR_HEADER = '#b8cce4';
-const COLOR_FILA_A = '#dbe5f1';
-const COLOR_FILA_B = '#c5d6ea';
+const COLOR_HEADER = 'var(--c-b8cce4)';
+const COLOR_FILA_A = 'var(--surface-4)';
+const COLOR_FILA_B = 'var(--c-c5d6ea)';
 
 const money = (v) =>
     new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -47,7 +48,7 @@ function Fila({ concepto, detalle, total, bold, sangria, zebra, expandible, abie
         py: 0.4,
         px: 1,
         fontSize: '0.85rem',
-        fontWeight: bold ? 700 : 400,
+        fontWeight: bold ? 650 : 400,
         borderBottom: '1px solid #fff',
         bgcolor: zebra ? COLOR_FILA_B : COLOR_FILA_A,
     };
@@ -113,7 +114,7 @@ export default function ReporteTotalModal({ open, onClose }) {
             setConsultado({ desde, hasta });
         } catch (e) {
             console.error('Error al obtener el reporte total', e);
-            setError(e.message || 'No se pudo generar el reporte.');
+            setError(mensajeDeError(e, 'No se pudo generar el reporte.'));
         } finally {
             setCargando(false);
         }
@@ -215,7 +216,7 @@ export default function ReporteTotalModal({ open, onClose }) {
     if (!consultado) {
         return (
             <Dialog open={open} onClose={cerrar} maxWidth="xs" fullWidth>
-                <DialogTitle sx={{ fontWeight: 700 }}>Reporte total</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 600 }}>Reporte total</DialogTitle>
                 <DialogContent dividers>
                     <Stack spacing={2.5} sx={{ pt: 1 }}>
                         <TextField
@@ -257,19 +258,19 @@ export default function ReporteTotalModal({ open, onClose }) {
     // Paso 2: el reporte
     return (
         <Dialog open={open} onClose={cerrar} maxWidth="md" fullWidth>
-            <DialogTitle sx={{ fontWeight: 700 }}>Reporte total</DialogTitle>
+            <DialogTitle sx={{ fontWeight: 600 }}>Reporte total</DialogTitle>
 
             <DialogContent dividers>
                 <Box sx={{ maxWidth: 640, mx: 'auto' }}>
                     {/* Encabezado */}
                     <Box sx={{ bgcolor: COLOR_HEADER, textAlign: 'center', py: 0.75 }}>
-                        <Typography fontWeight={700} fontSize="0.95rem">IMA Express</Typography>
-                        <Typography fontWeight={700} fontSize="0.9rem">
-                            Estado de Resultados del {fechaLarga(consultado.desde)} al {fechaLarga(consultado.hasta)}
+                        <Typography fontWeight={600} fontSize="0.95rem">IMA Express</Typography>
+                        <Typography fontWeight={600} fontSize="0.9rem">
+                            Estado de resultados del {fechaLarga(consultado.desde)} al {fechaLarga(consultado.hasta)}
                         </Typography>
                     </Box>
                     <Box sx={{ bgcolor: COLOR_FILA_A, textAlign: 'center', py: 0.25, borderTop: '1px solid #fff' }}>
-                        <Typography fontSize="0.85rem">Estado de Resultados Analítico</Typography>
+                        <Typography fontSize="0.85rem">Estado de resultados analítico</Typography>
                     </Box>
 
                     <Table size="small">
@@ -277,18 +278,18 @@ export default function ReporteTotalModal({ open, onClose }) {
                             <Separador />
 
                             {/* Ventas */}
-                            <Fila concepto="Ventas Totales" total={reporte.ventas_totales} bold />
+                            <Fila concepto="Ventas totales" total={reporte.ventas_totales} bold />
 
                             <Separador />
 
                             {/* Gastos de operación */}
-                            <Fila concepto="Gastos de Operación" bold zebra />
+                            <Fila concepto="Gastos de operación" bold zebra />
                             {renderGastos(reporte.gastos_operacion, totalGastosOperacion)}
 
                             <Separador />
 
                             {/* Gastos de administración */}
-                            <Fila concepto="Gastos de Administración" bold zebra />
+                            <Fila concepto="Gastos de administración" bold zebra />
                             {renderAdministracion()}
 
                             <Separador />

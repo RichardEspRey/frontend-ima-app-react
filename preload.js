@@ -9,10 +9,14 @@ const escuchar = (canal, callback) => {
 contextBridge.exposeInMainWorld('electron', {
   checkForUpdates: () => ipcRenderer.send('check-for-updates'),
   descargarUpdate: () => ipcRenderer.send('download-update'),
-  onUpdateAvailable: (callback) => escuchar('update_available', callback),
-  onUpdateProgress: (callback) => escuchar('update_progress', callback),
+  instalarUpdate: () => ipcRenderer.send('install-update'),
+  estadoUpdate: () => ipcRenderer.invoke('update-state'),
+  onUpdateState: (callback) => escuchar('update_state', callback),
   // Usado por la ventana de "Zoom personalizado" (electron.cjs)
   zoomPersonalizado: (percent) => ipcRenderer.send('zoom-personalizado', percent),
+  zoomActual: () => ipcRenderer.invoke('zoom-actual'),
+  zoomDeUsuario: (id) => ipcRenderer.send('zoom-usuario', id),
+  onZoomChange: (callback) => escuchar('zoom_changed', callback),
 });
 
 // Bloquea el zoom con Ctrl/Cmd + rueda del mouse (Chromium lo maneja a nivel de

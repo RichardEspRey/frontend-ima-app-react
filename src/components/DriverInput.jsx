@@ -1,4 +1,4 @@
-import { Box, Typography, Stack, Button, InputLabel, Paper } from '@mui/material';
+import { Box, Typography, Stack, Button, InputLabel, Paper } from '@/components/ui/piezas';
 
 /**
  * Componente para subir y visualizar el estado de un documento de conductor.
@@ -29,7 +29,7 @@ const DriverInput = ({ label, documentKey, documentos, abrirModal, handleClear }
                     size="small"
                     sx={{ minWidth: '130px' }}
                 >
-                    Subir Documento
+                    Subir documento
                 </Button>
                 
                 {doc ? (
@@ -41,7 +41,7 @@ const DriverInput = ({ label, documentKey, documentos, abrirModal, handleClear }
                             display: 'flex', 
                             alignItems: 'center', 
                             justifyContent: 'space-between',
-                            bgcolor: '#f5f5f5'
+                            bgcolor: 'var(--surface-3)'
                         }}
                     >
                         {/* Nombre del archivo y vencimiento */}
@@ -59,7 +59,7 @@ const DriverInput = ({ label, documentKey, documentos, abrirModal, handleClear }
                         </Button>
                     </Paper>
                 ) : (
-                    <Typography variant="body2" color="text.secondary">Sin Archivo</Typography>
+                    <Typography variant="body2" color="text.secondary">Sin archivo</Typography>
                 )}
             </Stack>
         </Box>

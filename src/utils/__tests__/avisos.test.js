@@ -21,6 +21,9 @@ import {
   avisosDeVencimientos,
   corteSemanal,
   resumenSemanalDeDocumentos,
+  avisosDeComentarios,
+  fechaUtcALocal,
+  avisosSinDiesel,
 } from '../avisos';
 
 describe('corteDiario', () => {
@@ -314,7 +317,7 @@ describe('avisosDeSafety', () => {
       corte
     );
     expect(avisos.map((a) => [a.id, a.subtitulo])).toEqual([
-      ['safety_libro-2026-11-17', '1 viaje sin Libro Electrónico'],
+      ['safety_libro-2026-11-17', '1 viaje sin Libro electrónico'],
       ['safety_diesel-2026-11-17', '2 viajes sin Reporte Diesel'],
       ['safety_pcmiller-2026-11-17', '1 viaje sin Reporte PC Miller'],
     ]);
@@ -433,5 +436,90 @@ describe('avisos de documentos', () => {
   it('los avisos de documentos van por defecto a quien ve algún módulo de IMA Manager', () => {
     const con = categoriasPorDefecto({ puede: (p) => p === 'ima_cajas', recibeInspecciones: false });
     expect([...con]).toEqual([CATEGORIA.DOC_POR_VENCER, CATEGORIA.DOC_VENCIDO, CATEGORIA.DOC_SEMANAL]);
+  });
+});
+
+describe('avisos de comentarios de viaje', () => {
+  const base = {
+    id: '901', fecha_utc: '2026-12-17 20:53:28', trip_id: '651', stage_id: '2517', stage_number: '3',
+    comentario: 'Hora de descarga: 9:00-16:00', anterior: '', nuevo: true, usuario_id: '15', autor: 'Israel',
+    app: 'Desktop', nomenclatura: '651-US-26',
+  };
+
+  it('arma el aviso con el viaje, la etapa, el comentario y quién lo puso', () => {
+    const [aviso] = avisosDeComentarios([base], { usuarioId: '14' });
+    expect(aviso).toMatchObject({
+      id: 'comentario-901',
+      categoria: CATEGORIA.VIAJE_COMENTARIO,
+      tipo: 'comentario',
+      titulo: 'Comentario nuevo 651-US-26 · Etapa 3',
+      subtitulo: '«Hora de descarga: 9:00-16:00»',
+      detalle: 'Israel',
+      destino: { ruta: '/edit-trip/651' },
+    });
+  });
+
+  it('la hora sale en la de la oficina, no en UTC', () => {
+    expect(fechaUtcALocal('2026-12-17 20:53:28')).toBe('2026-12-17 14:53:28');
+    expect(avisosDeComentarios([base])[0].created_at).toBe('2026-12-17 14:53:28');
+  });
+
+  it('un cambio dice qué decía antes', () => {
+    const [aviso] = avisosDeComentarios([{ ...base, nuevo: false, anterior: 'arrive', comentario: 'bison' }]);
+    expect(aviso.titulo).toBe('Comentario cambiado 651-US-26 · Etapa 3');
+    expect(aviso.detalle).toBe('Israel · Antes: «arrive»');
+  });
+
+  it('no avisa a quien escribió el comentario', () => {
+    expect(avisosDeComentarios([base], { usuarioId: '15' })).toEqual([]);
+  });
+
+  it('sin usuario dice si vino del celular', () => {
+    expect(avisosDeComentarios([{ ...base, autor: null, usuario_id: null, app: 'Movil' }])[0].detalle).toBe('Desde el celular');
+    expect(avisosDeComentarios([{ ...base, autor: null, usuario_id: null, app: null }])[0].detalle).toBe('Sin usuario');
+  });
+
+  it('recorta los comentarios largos', () => {
+    const [aviso] = avisosDeComentarios([{ ...base, comentario: 'a'.repeat(300) }]);
+    expect(aviso.subtitulo.length).toBeLessThanOrEqual(142);
+    expect(aviso.subtitulo.endsWith('…»')).toBe(true);
+  });
+
+  it('lo recibe por omisión quien tiene el Administrador de viajes', () => {
+    const conPermiso = categoriasPorDefecto({ puede: (p) => p === 'viajes_admin', recibeInspecciones: false });
+    expect(conPermiso.has(CATEGORIA.VIAJE_COMENTARIO)).toBe(true);
+    const sinPermiso = categoriasPorDefecto({ puede: () => false, recibeInspecciones: false });
+    expect(sinPermiso.has(CATEGORIA.VIAJE_COMENTARIO)).toBe(false);
+  });
+});
+
+describe('avisos de viajes sin diesel', () => {
+  const viaje = {
+    trip_id: '645', nomenclatura: '287-US-108T2-26', status: 'Almost Over', operador: 'Luis Enrique Mellado',
+    camion: '10', fecha_utc: '2026-12-12 14:14:11', autor: 'Blanca',
+  };
+
+  it('dice qué viaje, con qué camión y operador, y lleva a su diesel', () => {
+    expect(avisosSinDiesel([viaje])[0]).toMatchObject({
+      id: 'sin-diesel-645',
+      categoria: CATEGORIA.VIAJE_SIN_DIESEL,
+      tipo: 'sin_diesel',
+      titulo: 'Viaje sin diesel 287-US-108T2-26',
+      subtitulo: 'Camión 10 · Luis Enrique Mellado',
+      detalle: 'Pasó a Almost Over sin ninguna carga de diesel · Blanca',
+      created_at: '2026-12-12 08:14:11',
+      destino: { ruta: '/detalle-diesel/645' },
+    });
+  });
+
+  it('sin camión ni operador lo dice', () => {
+    expect(avisosSinDiesel([{ ...viaje, camion: null, operador: null, autor: null }])[0]).toMatchObject({
+      subtitulo: 'Sin camión ni operador',
+      detalle: 'Pasó a Almost Over sin ninguna carga de diesel',
+    });
+  });
+
+  it('lo recibe por omisión quien entra a Gastos diesel', () => {
+    expect(categoriasPorDefecto({ puede: (p) => p === 'gastos_diesel', recibeInspecciones: false }).has(CATEGORIA.VIAJE_SIN_DIESEL)).toBe(true);
   });
 });

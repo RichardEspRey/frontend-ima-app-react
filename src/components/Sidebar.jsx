@@ -1,77 +1,131 @@
-import React, { useCallback, useEffect, useMemo, useState, useContext } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { 
-    Box, Stack, Tooltip, List, ListItem, ListItemButton, 
-    ListItemIcon, ListItemText, Collapse, Typography, LinearProgress, Avatar,
-    Button, IconButton, Divider
-} from '@mui/material'; 
-import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
-import { 
-    MdDashboard, MdCarRental, MdLocalShipping, MdDirectionsBus, MdLocalGasStation, 
-    MdAttachMoney, MdExitToApp, MdList, MdAssignment, MdTrendingUp, MdBarChart, 
-    MdSecurity, MdChevronLeft, MdViewSidebar, MdViewCompact, MdHistory
-} from 'react-icons/md'; 
-import { GrMapLocation } from "react-icons/gr";
+import { ArrowLineLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLineLeft';
+import { ArrowLineRightIcon } from '@phosphor-icons/react/dist/csr/ArrowLineRight';
+import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
+import { ChartBarIcon } from '@phosphor-icons/react/dist/csr/ChartBar';
+import { ChartLineUpIcon } from '@phosphor-icons/react/dist/csr/ChartLineUp';
+import { ChatTextIcon } from '@phosphor-icons/react/dist/csr/ChatText';
+import { ClockCounterClockwiseIcon } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise';
+import { CurrencyDollarIcon } from '@phosphor-icons/react/dist/csr/CurrencyDollar';
+import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/csr/DownloadSimple';
+import { FolderOpenIcon } from '@phosphor-icons/react/dist/csr/FolderOpen';
+import { HouseIcon } from '@phosphor-icons/react/dist/csr/House';
+import { ListIcon } from '@phosphor-icons/react/dist/csr/List';
+import { MapTrifoldIcon } from '@phosphor-icons/react/dist/csr/MapTrifold';
+import { ReceiptIcon } from '@phosphor-icons/react/dist/csr/Receipt';
+import { ShieldCheckIcon } from '@phosphor-icons/react/dist/csr/ShieldCheck';
+import { SignOutIcon } from '@phosphor-icons/react/dist/csr/SignOut';
+import { TruckIcon } from '@phosphor-icons/react/dist/csr/Truck';
+import { UserGearIcon } from '@phosphor-icons/react/dist/csr/UserGear';
+import { WrenchIcon } from '@phosphor-icons/react/dist/csr/Wrench';
 
 import logo from '../assets/images/logo_white.png';
-import iconUpdate from '../assets/images/icons/update.png';
 
-import { UpdateContext } from '../App';
+import { botonDeActualizacion, ejecutarActualizacion, hayActualizacion, useActualizacion } from '../utils/actualizacion';
 import { COLOR_INSPECCION, UNIDAD, obtenerInspeccionesPorAtender } from '../services/mantenimiento';
-import { GESTOR_ACCESOS_DRIVERS, menuItemsConfig } from '../config/menuConfig';
+import { menuPara, rutaDeMenu } from '../utils/menuPermitido';
+import { Collapse } from './ui/piezas';
+import { pintarOnda } from './ui/onda';
+import { useDesborde } from './ui/useDesborde';
 import { useAuthStore } from '../store/useAuthStore';
 import {
     useSidebarStore,
     SIDEBAR_WIDTH_EXPANDED,
     SIDEBAR_WIDTH_COLLAPSED,
 } from '../store/useSidebarStore';
+import { cn } from '@/lib/utils';
+import { Tooltip } from './ui/tooltip';
 
 const iconMap = {
-    'Inicio': MdDashboard,
-    'IMA Manager': MdAssignment,
-    'IMA': MdAssignment,
-    'Conductores': MdCarRental,
-    'Camiones': MdDirectionsBus,
-    'Cajas': MdDirectionsBus,
-    'Gastos': MdLocalGasStation,
-    'Mantenimientos': MdList,
-    'Viajes': MdLocalShipping,
-    'Finanzas': MdAttachMoney,
-    'Reports': MdBarChart,
-    'Safety': MdSecurity,
-    'Mapa': GrMapLocation,
-    'Gestor de Acceso': MdList,
-    'Bitácora': MdHistory,
-    'Estatus de Unidades': MdTrendingUp,
+    'Inicio': HouseIcon,
+    'Mapa': MapTrifoldIcon,
+    'Reports': ChartBarIcon,
+    'IMA Manager': FolderOpenIcon,
+    'Gastos': ReceiptIcon,
+    'Mantenimientos': WrenchIcon,
+    'Viajes': TruckIcon,
+    'Safety': ShieldCheckIcon,
+    'Finanzas': CurrencyDollarIcon,
+    'Encuestas': ChatTextIcon,
+    'Bitácora': ClockCounterClockwiseIcon,
+    'Gestor de KPIs': ChartLineUpIcon,
+    'Gestor de accesos': UserGearIcon,
 };
 
 const ADMIN_TYPES = new Set(["admin"]);
-const MANAGEMENT_ITEM = { name: 'Gestor de Acceso', route: '/access-manager' };
-const SOLO_CON_PERMISO = new Set(['bitacora_ver', 'encuestas_ver']);
-const menuItems = [ ...menuItemsConfig, MANAGEMENT_ITEM ];
 
-const labelSx = (visible) => ({
-    opacity: visible ? 1 : 0,
-    maxWidth: visible ? 220 : 0,
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    transition: 'opacity 0.2s ease, max-width 0.25s ease',
-    m: 0,
-});
+const FOCO = 'focus-visible:ring-2 focus-visible:ring-sidebar-marca focus-visible:ring-inset';
+const FILA = `relative flex w-full items-center overflow-hidden rounded-md text-sm font-medium transition-colors duration-150 ${FOCO}`;
+
+const insigniasVisibles = (counts) =>
+    (counts?.insignias ?? [
+        { valor: counts?.red ?? 0, color: '#ef4444', titulo: 'Vencidos' },
+        { valor: counts?.yellow ?? 0, color: '#f59e0b', titulo: 'Por Vencer' },
+    ]).filter((insignia) => insignia.valor > 0);
+
+const Insignias = ({ counts }) => {
+    const insignias = insigniasVisibles(counts);
+    if (insignias.length === 0) return null;
+    return (
+        <span className="ml-auto flex shrink-0 items-center gap-1">
+            {insignias.map((insignia) => (
+                <Tooltip key={insignia.titulo} texto={insignia.titulo} lado="right">
+                    <span className="flex h-5 min-w-5 items-center justify-center gap-1 rounded-[5px] bg-sidebar-3 px-1.5 text-2xs font-semibold text-sidebar-fg-fuerte">
+                        <span className="size-1.5 rounded-full" style={{ backgroundColor: insignia.color }} />
+                        {insignia.valor}
+                    </span>
+                </Tooltip>
+            ))}
+        </span>
+    );
+};
+
+const InsigniaResumida = ({ counts }) => {
+    const insignias = insigniasVisibles(counts);
+    if (insignias.length < 2) return <Insignias counts={counts} />;
+    const total = insignias.reduce((suma, insignia) => suma + insignia.valor, 0);
+    return (
+        <Tooltip texto={insignias.map((insignia) => `${insignia.titulo}: ${insignia.valor}`).join(' · ')} lado="right">
+            <span className="ml-auto flex h-5 shrink-0 items-center gap-1 rounded-[5px] bg-sidebar-3 px-1.5 text-2xs font-semibold text-sidebar-fg-fuerte">
+                <span className="flex gap-0.5">
+                    {insignias.map((insignia) => <span key={insignia.titulo} className="size-1.5 rounded-full" style={{ backgroundColor: insignia.color }} />)}
+                </span>
+                {total}
+            </span>
+        </Tooltip>
+    );
+};
+
+const PuntoAviso = ({ counts }) => {
+    const insignias = insigniasVisibles(counts);
+    if (insignias.length === 0) return null;
+    return (
+        <span
+            className="absolute top-1.5 right-2.5 size-2 rounded-full ring-2 ring-sidebar"
+            style={{ backgroundColor: insignias[0].color }}
+        />
+    );
+};
 
 const Sidebar = () => {
   const apiHost = import.meta.env.VITE_API_HOST;
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
+  const rutaActual = rutaDeMenu(currentPath);
 
   const { user, logout, userPermissions } = useAuthStore();
   const { mode, setMode } = useSidebarStore();
-  const { updateDisponible } = useContext(UpdateContext);
-  const [progress, setProgress] = useState(0);
+  const actualizacion = useActualizacion();
+  const descargando = actualizacion.fase === 'descargando';
+  const botonActualizar = botonDeActualizacion(actualizacion);
+  const textoActualizar = actualizacion.fase === 'disponible' ? 'Actualizar' : botonActualizar.texto;
   const [isHovered, setIsHovered] = useState(false);
   
-  const [openMenus, setOpenMenus] = useState({});
+  const [seccionAbierta, setSeccionAbierta] = useState(null);
+  const [actualCerrada, setActualCerrada] = useState(false);
+  const lista = useDesborde({ vertical: true });
   const [notificaciones, setNotificaciones] = useState({});
   const [subnotificaciones, setSubnotificaciones] = useState({});
 
@@ -81,48 +135,23 @@ const Sidebar = () => {
 
   const tipoUsuario = String(user?.tipo_usuario || user?.type || '').trim().toLowerCase();
 
-  useEffect(() => {
-    if (!window?.electron?.onUpdateProgress) return undefined;
-    const baja = window.electron.onUpdateProgress(setProgress);
-    return typeof baja === 'function' ? baja : undefined;
-  }, []);
+  const isAdmin = ADMIN_TYPES.has(tipoUsuario);
+  const menuFiltrado = useMemo(() => menuPara({ esAdmin: isAdmin, permisos: userPermissions }), [isAdmin, userPermissions]);
+  const seccionActual = menuFiltrado.find((item) => item.subItems?.some((sub) => sub.route === rutaActual))?.name ?? null;
 
   useEffect(() => {
-      menuItems.forEach(item => {
-          if (item.subItems?.some(sub => sub.route === currentPath)) {
-              setOpenMenus(prev => ({ ...prev, [item.name]: true }));
-          }
-      });
+    setSeccionAbierta(null);
+    setActualCerrada(false);
   }, [currentPath]);
 
-  const isAdmin = ADMIN_TYPES.has(tipoUsuario);
+  const mostrarActual = useCallback(() => {
+    const actual = lista.current?.querySelector('[aria-current="page"]');
+    if (actual && !actual.closest('[inert]')) actual.scrollIntoView?.({ block: 'nearest' });
+  }, [lista]);
 
-  const isSectionAllowed = useCallback((item, visibleSubs = true) => {
-      if (item.name === MANAGEMENT_ITEM.name) return isAdmin || userPermissions[GESTOR_ACCESOS_DRIVERS.featureKey] === true;
-      if (SOLO_CON_PERMISO.has(item.featureKey)) return userPermissions[item.featureKey] === true;
-      if (isAdmin) return true;
-      const dynamicPermission = userPermissions[item.featureKey ?? item.name];
-      if (dynamicPermission !== undefined) return dynamicPermission;
-      if (item.subItems && item.subItems.length > 0) return visibleSubs;
-      return false;
-  }, [isAdmin, userPermissions]);
-
-  const menuFiltrado = useMemo(() => {
-      return menuItems.reduce((acc, item) => {
-          if (item.hideInSidebar) return acc;
-          if (Array.isArray(item.subItems) && item.subItems.length > 0) {
-              const visibleSubs = item.subItems.filter((subItem) => {
-                  if (subItem.hideInSidebar) return false;
-                  if (isAdmin) return true;
-                  return userPermissions[subItem.featureKey ?? subItem.name] === true;
-              });
-              if (visibleSubs.length > 0 && isSectionAllowed(item, true)) acc.push({ ...item, subItems: visibleSubs });
-              return acc;
-          }
-          if (isSectionAllowed(item)) acc.push(item);
-          return acc;
-      }, []);
-  }, [isAdmin, isSectionAllowed, userPermissions]);
+  useEffect(() => {
+    mostrarActual();
+  }, [mostrarActual, rutaActual, seccionActual, seccionAbierta, isVisuallyExpanded]);
 
   const fetchdocs = useCallback(async () => {
     try {
@@ -174,7 +203,12 @@ const Sidebar = () => {
     return () => clearInterval(interval);
   }, [fetchdocs, fetchInspecciones]);
 
-  const toggleMenu = (name) => setOpenMenus(prev => ({ ...prev, [name]: !prev[name] }));
+  const estaAbierta = (nombre) => (nombre === seccionActual ? !actualCerrada : nombre === seccionAbierta);
+
+  const toggleMenu = (nombre) => {
+    if (nombre === seccionActual) setActualCerrada((cerrada) => !cerrada);
+    else setSeccionAbierta((abierta) => (abierta === nombre ? null : nombre));
+  };
 
   const handleMenuClick = (item, hasSubs) => {
     if (hasSubs) {
@@ -185,328 +219,174 @@ const Sidebar = () => {
     if (item.route) navigate(item.route);
   };
 
-  const NotificationBadges = ({ counts, compact }) => {
-      const { red = 0, yellow = 0 } = counts || {};
-      const insignias = (counts?.insignias ?? [
-        { valor: red, color: '#ef4444', titulo: 'Vencidos' },
-        { valor: yellow, color: '#f59e0b', titulo: 'Por Vencer' },
-      ]).filter(insignia => insignia.valor > 0);
-      if (insignias.length === 0) return null;
-
-      if (compact) {
-        const total = insignias.reduce((suma, insignia) => suma + insignia.valor, 0);
-        return (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: 4,
-              right: 4,
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              bgcolor: insignias[0].color,
-              border: '2px solid #0f172a',
-            }}
-            title={`${total} alerta(s)`}
-          />
-        );
-      }
-
-      return (
-          <Stack direction="row" spacing={0.5} alignItems="center" pl={1} sx={labelSx(isVisuallyExpanded)}>
-              {insignias.map(insignia => (
-                  <Tooltip key={insignia.titulo} title={insignia.titulo} placement="right">
-                      <Avatar sx={{ width: 22, height: 22, bgcolor: insignia.color, fontSize: '0.75rem', fontWeight: 800 }}>{insignia.valor}</Avatar>
-                  </Tooltip>
-              ))}
-          </Stack>
-      );
-  };
-
-  const menuItemButtonSx = (isActive) => ({
-    borderRadius: 2,
-    justifyContent: isVisuallyExpanded ? 'flex-start' : 'center',
-    px: isVisuallyExpanded ? 2 : 1,
-    bgcolor: isActive ? '#3b82f6' : 'transparent',
-    color: isActive ? '#ffffff' : '#94a3b8',
-    transition: 'all 0.2s',
-    '&:hover': { bgcolor: isActive ? '#2563eb' : 'rgba(255,255,255,0.05)', color: '#fff' },
-  });
+  const flotante = !isPinnedExpanded && isHovered;
 
   return (
-    <Box
-      sx={{
-        width: railWidth,
-        flexShrink: 0,
-        height: '100vh',
-        position: 'relative',
-        transition: 'width 0.25s ease',
-      }}
-    >
-      <Box
+    <div className="relative h-screen shrink-0 transition-[width] duration-200 ease-salida" style={{ width: railWidth }}>
+      <aside
+        onPointerDown={pintarOnda}
         onMouseEnter={() => !isPinnedExpanded && setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        sx={{
-          width: isVisuallyExpanded ? SIDEBAR_WIDTH_EXPANDED : SIDEBAR_WIDTH_COLLAPSED,
-          height: '100vh',
-          bgcolor: '#0f172a',
-          color: '#cbd5e1',
-          display: 'flex',
-          flexDirection: 'column',
-          borderRight: '1px solid #1e293b',
-          position: !isPinnedExpanded && isHovered ? 'absolute' : 'relative',
-          left: 0,
-          top: 0,
-          zIndex: !isPinnedExpanded && isHovered ? 1200 : 20,
-          boxShadow: !isPinnedExpanded && isHovered ? '6px 0 28px rgba(0,0,0,0.4)' : 'none',
-          transition: 'width 0.25s ease, box-shadow 0.25s ease',
-          overflow: 'hidden',
-        }}
+        className={cn(
+          'absolute inset-y-0 left-0 flex flex-col overflow-hidden border-r border-sidebar-line bg-sidebar text-sidebar-fg transition-[width,box-shadow] duration-200 ease-salida',
+          flotante ? 'z-[1200] shadow-3' : 'z-20'
+        )}
+        style={{ width: isVisuallyExpanded ? SIDEBAR_WIDTH_EXPANDED : SIDEBAR_WIDTH_COLLAPSED }}
       >
-        {/* LOGO */}
-        <Box
-          sx={{
-            py: isVisuallyExpanded ? 2.5 : 1.5,
-            px: isVisuallyExpanded ? 3 : 1,
-            pb: isVisuallyExpanded ? 2 : 1,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: isVisuallyExpanded ? 88 : 56,
-            transition: 'padding 0.25s ease, min-height 0.25s ease',
-          }}
-        >
-          <Box
-            component="img"
-            src={logo}
-            alt="Logo IMA"
-            sx={{
-              width: isVisuallyExpanded ? '75%' : 40,
-              maxWidth: isVisuallyExpanded ? 200 : 40,
-              height: 'auto',
-              objectFit: 'contain',
-              opacity: 0.95,
-              transition: 'width 0.25s ease, max-width 0.25s ease',
-            }}
-          />
-        </Box>
+        <div className={cn('flex h-[72px] shrink-0 items-center', isVisuallyExpanded ? 'px-5' : 'justify-center px-2')}>
+          <img src={logo} alt="IMA Express" className={cn('object-contain', isVisuallyExpanded ? 'h-10' : 'w-10')} />
+        </div>
 
-        {/* LISTA DE MENÚS */}
-        <Box
-          sx={{
-            flexGrow: 1,
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            p: isVisuallyExpanded ? 1.5 : 0.75,
-            '&::-webkit-scrollbar': { width: '4px' },
-            '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(255,255,255,0.1)', borderRadius: '4px' },
-          }}
+        <nav
+          ref={lista}
+          aria-label="Menú principal"
+          className="flex-1 scroll-py-8 overflow-x-hidden overflow-y-auto px-2.5 pt-1 data-hay-mas:[mask-image:linear-gradient(to_bottom,#000_calc(100%-14px),transparent)] [scrollbar-width:none]"
         >
-          <List disablePadding>
+          <ul className="flex list-none flex-col gap-0.5 pb-6">
             {menuFiltrado.map((item) => {
               const hasSubs = !!(item.subItems && item.subItems.length > 0);
-              const isOpen = openMenus[item.name]; 
-              const IconComponent = iconMap[item.name] || MdList;
-              const isActive = currentPath === item.route;
+              const isOpen = estaAbierta(item.name);
+              const Icono = iconMap[item.name] || ListIcon;
+              const contieneActual = hasSubs && item.name === seccionActual;
+              const isActive = rutaActual === item.route;
+              const resaltado = isActive || (contieneActual && !(isOpen && isVisuallyExpanded));
 
-              const menuButton = (
-                <ListItemButton
+              const boton = (
+                <button
+                  type="button"
+                  data-slot="menu-lateral"
                   onClick={() => handleMenuClick(item, hasSubs)}
-                  sx={menuItemButtonSx(isActive)}
-                >
-                  <ListItemIcon
-                    sx={{
-                      minWidth: isVisuallyExpanded ? 40 : 0,
-                      mr: isVisuallyExpanded ? 0 : 0,
-                      justifyContent: 'center',
-                      color: isActive ? '#ffffff' : 'inherit',
-                      position: 'relative',
-                    }}
-                  >
-                    <IconComponent size={20} />
-                    {!isVisuallyExpanded && (
-                      <NotificationBadges counts={notificaciones[item.name]} compact />
-                    )}
-                  </ListItemIcon>
-
-                  <ListItemText
-                    primary={item.name}
-                    primaryTypographyProps={{ fontWeight: isActive ? 700 : 500, fontSize: '0.9rem' }}
-                    sx={labelSx(isVisuallyExpanded)}
-                  />
-                  {isVisuallyExpanded && <NotificationBadges counts={notificaciones[item.name]} />}
-
-                  {hasSubs && isVisuallyExpanded && (
-                    <Box sx={{ ml: 1, display: 'flex', alignItems: 'center', opacity: 0.7, ...labelSx(true) }}>
-                      {isOpen ? <FaChevronUp size={10} /> : <FaChevronDown size={10} />}
-                    </Box>
+                  aria-current={isActive ? 'page' : undefined}
+                  aria-expanded={hasSubs ? isOpen && isVisuallyExpanded : undefined}
+                  aria-label={isVisuallyExpanded ? undefined : item.name}
+                  className={cn(
+                    FILA, 'relative h-9 gap-2',
+                    isVisuallyExpanded ? 'px-2.5' : 'justify-center',
+                    resaltado
+                      ? 'bg-sidebar-3 text-sidebar-fg-fuerte'
+                      : 'hover:bg-sidebar-2 hover:text-sidebar-fg-fuerte',
+                    contieneActual && !resaltado && 'text-sidebar-fg-fuerte'
                   )}
-                </ListItemButton>
+                >
+                  <Icono
+                    weight={isActive || contieneActual ? 'fill' : 'regular'}
+                    className={cn('size-[19px] shrink-0', isVisuallyExpanded && 'mr-1', (isActive || contieneActual) && 'text-sidebar-marca')}
+                  />
+                  {isVisuallyExpanded ? (
+                    <>
+                      <span className="truncate">{item.name}</span>
+                      {!(hasSubs && isOpen) && <InsigniaResumida counts={notificaciones[item.name]} />}
+                      {hasSubs && (
+                        <CaretDownIcon
+                          className={cn(
+                            'size-3 shrink-0 text-sidebar-fg-tenue transition-transform duration-200 ease-salida',
+                            (isOpen || insigniasVisibles(notificaciones[item.name]).length === 0) && 'ml-auto',
+                            isOpen && 'rotate-180'
+                          )}
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <PuntoAviso counts={notificaciones[item.name]} />
+                  )}
+                </button>
               );
 
               return (
-                <React.Fragment key={item.name}>
-                  <ListItem disablePadding sx={{ mb: 0.5 }}>
-                    {isVisuallyExpanded ? (
-                      menuButton
-                    ) : (
-                      <Tooltip title={item.name} placement="right" arrow>
-                        {menuButton}
-                      </Tooltip>
-                    )}
-                  </ListItem>
+                <li key={item.name}>
+                  {isVisuallyExpanded ? boton : <Tooltip texto={item.name} lado="right">{boton}</Tooltip>}
 
                   {hasSubs && isVisuallyExpanded && (
-                    <Collapse in={isOpen} timeout="auto" unmountOnExit>
-                      <List component="div" disablePadding sx={{ pl: 2.5, mb: 1, position: 'relative' }}>
-                        <Box sx={{ position: 'absolute', left: 20, top: 0, bottom: 10, width: '1px', bgcolor: 'rgba(255,255,255,0.1)' }} />
-                        
+                    <Collapse
+                      in={isOpen}
+                      onTransitionEnd={(e) => { if (isOpen && contieneActual && e.target === e.currentTarget) mostrarActual(); }}
+                      className="duration-[240ms]! ease-[cubic-bezier(0.4,0,0.2,1)]! [&>*]:overflow-clip!"
+                    >
+                      <ul className="mt-0.5 mb-1.5 ml-[19px] flex list-none flex-col gap-px border-l border-sidebar-line pl-3">
                         {item.subItems.map((subItem) => {
-                            const isSubActive = currentPath === subItem.route;
-                            return (
-                                <ListItemButton 
-                                    key={subItem.name} 
-                                    onClick={() => subItem.route && navigate(subItem.route)}
-                                    sx={{ 
-                                        borderRadius: 2, py: 0.8, my: 0.2,
-                                        color: isSubActive ? '#fff' : '#94a3b8',
-                                        bgcolor: isSubActive ? 'rgba(255,255,255,0.05)' : 'transparent',
-                                        '&:hover': { bgcolor: 'rgba(255,255,255,0.1)', color: '#fff' }
-                                    }}
-                                >
-                                    <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: isSubActive ? '#3b82f6' : 'transparent', border: isSubActive ? 'none' : '1px solid #64748b', mr: 2, zIndex: 2 }} />
-                                    <ListItemText primary={subItem.name} primaryTypographyProps={{ fontSize: '0.85rem', fontWeight: isSubActive ? 600 : 400 }} />
-                                    <NotificationBadges counts={subnotificaciones[subItem.name]} />
-                                </ListItemButton>
-                            );
+                          const isSubActive = rutaActual === subItem.route;
+                          return (
+                            <li key={subItem.name}>
+                              <button
+                                type="button"
+                                data-slot="menu-lateral"
+                                onClick={() => subItem.route && navigate(subItem.route)}
+                                aria-current={isSubActive ? 'page' : undefined}
+                                className={cn(
+                                  FILA, 'h-8 gap-2 px-2.5 text-left',
+                                  isSubActive
+                                    ? 'bg-sidebar-3 text-sidebar-fg-fuerte'
+                                    : 'hover:bg-sidebar-2 hover:text-sidebar-fg-fuerte'
+                                )}
+                              >
+                                <span className="truncate">{subItem.name}</span>
+                                <Insignias counts={subnotificaciones[subItem.name]} />
+                              </button>
+                            </li>
+                          );
                         })}
-                      </List>
+                      </ul>
                     </Collapse>
                   )}
-                </React.Fragment>
+                </li>
               );
             })}
-          </List>
-        </Box>
+          </ul>
+        </nav>
 
-        {/* CONTROLES + SECCIÓN INFERIOR */}
-        <Box sx={{ p: isVisuallyExpanded ? 2 : 1, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-          
-          <Stack
-            direction={isVisuallyExpanded ? 'row' : 'column'}
-            spacing={0.5}
-            alignItems="center"
-            justifyContent="center"
-            sx={{ mb: 1.5 }}
-          >
-            <Tooltip title="Barra expandida fija" placement="right" arrow>
-              <IconButton
-                size="small"
-                onClick={() => setMode('expanded')}
-                aria-label="Barra expandida fija"
-                sx={{
-                  color: isPinnedExpanded ? '#3b82f6' : '#64748b',
-                  bgcolor: isPinnedExpanded ? 'rgba(59,130,246,0.15)' : 'transparent',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.08)', color: '#fff' },
-                }}
+        <div className="flex shrink-0 flex-col gap-0.5 border-t border-sidebar-line p-2.5">
+          {hayActualizacion(actualizacion) && (
+            <Tooltip texto={isVisuallyExpanded ? '' : textoActualizar} lado="right">
+              <button
+                type="button"
+                data-slot="menu-lateral"
+                onClick={() => ejecutarActualizacion(botonActualizar.accion)}
+                disabled={descargando}
+                aria-label={textoActualizar}
+                className={cn(
+                  FILA, 'mb-1 h-9 gap-3 bg-[#16803c] font-semibold text-white hover:bg-[#12692f] disabled:cursor-progress disabled:bg-sidebar-3 disabled:text-sidebar-fg',
+                  isVisuallyExpanded ? 'px-2.5' : 'justify-center'
+                )}
               >
-                <MdViewSidebar size={20} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Solo iconos (expandir al pasar el mouse)" placement="right" arrow>
-              <IconButton
-                size="small"
-                onClick={() => setMode('collapsed')}
-                aria-label="Modo compacto"
-                sx={{
-                  color: !isPinnedExpanded ? '#3b82f6' : '#64748b',
-                  bgcolor: !isPinnedExpanded ? 'rgba(59,130,246,0.15)' : 'transparent',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.08)', color: '#fff' },
-                }}
-              >
-                <MdViewCompact size={20} />
-              </IconButton>
-            </Tooltip>
-            {isVisuallyExpanded && (
-              <Tooltip title={isPinnedExpanded ? 'Cambiar a modo compacto' : 'Fijar expandido'} placement="top">
-                <IconButton
-                  size="small"
-                  onClick={() => setMode(isPinnedExpanded ? 'collapsed' : 'expanded')}
-                  sx={{ color: '#94a3b8', ml: isPinnedExpanded ? 'auto' : 0, '&:hover': { color: '#fff' } }}
-                >
-                  <MdChevronLeft
-                    size={20}
-                    style={{
-                      transform: isPinnedExpanded ? 'rotate(0deg)' : 'rotate(180deg)',
-                      transition: 'transform 0.2s',
-                    }}
-                  />
-                </IconButton>
-              </Tooltip>
-            )}
-          </Stack>
-
-          {isVisuallyExpanded && (
-            <Typography variant="caption" sx={{ display: 'block', textAlign: 'center', color: '#64748b', mb: 1.5, px: 0.5 }}>
-              {isPinnedExpanded ? 'Barra fija expandida' : 'Pasa el mouse para expandir'}
-            </Typography>
-          )}
-
-          <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)', mb: 1.5 }} />
-
-          {updateDisponible && isVisuallyExpanded && (
-              <Box sx={{ mb: 2 }}>
-                  <Button fullWidth variant="contained" color="success" startIcon={<img src={iconUpdate} width={16} alt="update" style={{ filter: 'invert(1)' }}/>} onClick={() => window.electron?.descargarUpdate()} disabled={progress > 0 && progress < 100} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
-                      Actualizar
-                  </Button>
-                  {progress > 0 && progress < 100 && (
-                      <Box sx={{ mt: 1 }}>
-                          <Typography variant="caption" color="text.secondary">Descargando... {Math.floor(progress)}%</Typography>
-                          <LinearProgress variant="determinate" value={progress} color="success" sx={{ height: 6, borderRadius: 3, mt: 0.5 }} />
-                      </Box>
-                  )}
-              </Box>
-          )}
-
-          {updateDisponible && !isVisuallyExpanded && (
-            <Tooltip title="Actualizar aplicación" placement="right">
-              <IconButton
-                color="success"
-                onClick={() => window.electron?.descargarUpdate()}
-                disabled={progress > 0 && progress < 100}
-                sx={{ mb: 1, width: '100%' }}
-              >
-                <img src={iconUpdate} width={20} alt="update" style={{ filter: 'invert(1)' }} />
-              </IconButton>
+                <DownloadSimpleIcon className="size-[19px] shrink-0" />
+                {isVisuallyExpanded && textoActualizar}
+              </button>
             </Tooltip>
           )}
-
-          {isVisuallyExpanded ? (
-            <ListItemButton onClick={logout} sx={{ borderRadius: 2, color: '#fca5a5', transition: '0.2s', '&:hover': { bgcolor: '#ef4444', color: '#fff' } }}>
-              <ListItemIcon sx={{ minWidth: 40, color: 'inherit' }}><MdExitToApp size={22} /></ListItemIcon>
-              <ListItemText primary="Cerrar Sesión" primaryTypographyProps={{ fontWeight: 700, fontSize: '0.9rem' }} />
-            </ListItemButton>
-          ) : (
-            <Tooltip title="Cerrar Sesión" placement="right" arrow>
-              <ListItemButton
-                onClick={logout}
-                sx={{
-                  borderRadius: 2,
-                  color: '#fca5a5',
-                  justifyContent: 'center',
-                  minWidth: 0,
-                  '&:hover': { bgcolor: '#ef4444', color: '#fff' },
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 0, justifyContent: 'center', color: 'inherit' }}>
-                  <MdExitToApp size={22} />
-                </ListItemIcon>
-              </ListItemButton>
-            </Tooltip>
+          {descargando && isVisuallyExpanded && (
+            <div className="mb-1 h-1 overflow-hidden rounded-full bg-sidebar-3">
+              <div className="h-full rounded-full bg-[#22c55e] transition-[width]" style={{ width: `${actualizacion.porcentaje}%` }} />
+            </div>
           )}
-        </Box>
-      </Box>
-    </Box>
+
+          <Tooltip texto={isVisuallyExpanded ? '' : 'Dejar el menú abierto'} lado="right">
+            <button
+              type="button"
+              data-slot="menu-lateral"
+              onClick={() => { setMode(isPinnedExpanded ? 'collapsed' : 'expanded'); setIsHovered(false); }}
+              aria-label={isPinnedExpanded ? 'Mostrar solo íconos' : 'Dejar el menú abierto'}
+              className={cn(FILA, 'h-9 gap-3 hover:bg-sidebar-2 hover:text-sidebar-fg-fuerte', isVisuallyExpanded ? 'px-2.5' : 'justify-center')}
+            >
+              {isPinnedExpanded ? <ArrowLineLeftIcon className="size-[19px] shrink-0" /> : <ArrowLineRightIcon className="size-[19px] shrink-0" />}
+              {isVisuallyExpanded && <span className="truncate">{isPinnedExpanded ? 'Solo íconos' : 'Dejar abierto'}</span>}
+            </button>
+          </Tooltip>
+
+          <Tooltip texto={isVisuallyExpanded ? '' : 'Cerrar sesión'} lado="right">
+            <button
+              type="button"
+              data-slot="menu-lateral"
+              onClick={logout}
+              aria-label="Cerrar sesión"
+              className={cn(FILA, 'h-9 gap-3 hover:bg-[#3a1a22] hover:text-[#ffb3ae]', isVisuallyExpanded ? 'px-2.5' : 'justify-center')}
+            >
+              <SignOutIcon className="size-[19px] shrink-0" />
+              {isVisuallyExpanded && <span className="truncate">Cerrar sesión</span>}
+            </button>
+          </Tooltip>
+        </div>
+      </aside>
+    </div>
   );
 };
 

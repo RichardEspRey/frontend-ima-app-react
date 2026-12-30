@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
     TextField, Button, Grid, Typography, Divider, Box, Chip, Paper, Autocomplete
-} from '@mui/material';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import SaveIcon from '@mui/icons-material/Save';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import Swal from 'sweetalert2';
+} from '@/components/ui/piezas';
+import { PictureAsPdf as PictureAsPdfIcon, Save as SaveIcon, ArrowBack as ArrowBackIcon } from './ui/iconos';
+import Swal from '@/components/ui/dialogo';
 import InvoicePreview from './InvoicePreview';
 import { invalidarCatalogo } from '../utils/catalogos';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -60,7 +60,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
             .then(data => {
                 if (data.status === 'success' && Array.isArray(data.companies)) setCompanyOptions(data.companies);
             })
-            .catch(err => console.error('No se pudieron cargar las empresas:', err))
+            .catch((err) => avisarFallo('No se pudieron cargar las empresas', err))
             .finally(() => setLoadingCompanies(false));
     }, [isOpen]);
 
@@ -157,9 +157,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                     fdCompany.append('direccion', invoiceForm.client_address);
                     await fetch(`${apiHost}/companies.php`, { method: 'POST', body: fdCompany });
                     invalidarCatalogo('companies.php');
-                } catch (companyErr) {
-                    console.error('No se pudo guardar la información de facturación de la empresa:', companyErr);
-                }
+                } catch (companyErr) { avisarFallo('El invoice se guardó, pero no los datos de facturación de la empresa', companyErr); }
             }
 
             onSaveInvoice?.({
@@ -169,9 +167,9 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
             });
 
             onClose();
-            await Swal.fire('Éxito', 'Invoice generado y guardado correctamente.', 'success');
+            await Swal.fire('Invoice generado', '', 'success');
         } catch (e) {
-            Swal.fire('Error', e.message, 'error');
+            Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error');
         } finally {
             setSaving(false);
         }
@@ -179,36 +177,36 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
 
     return (
         <Dialog open={isOpen} onClose={onClose} maxWidth="md" fullWidth>
-            <DialogTitle sx={{ bgcolor: '#0f172a', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="h6" fontWeight="bold">
-                    {viewMode === 'form' ? `Datos del Invoice - Etapa ${stageData?.stage_number}` : 'Vista Previa del Documento'}
+                    {viewMode === 'form' ? `Datos del invoice - etapa ${stageData?.stage_number}` : 'Vista previa del documento'}
                 </Typography>
-                <Chip label={tripData?.trip_number ? `Viaje: #${tripData.trip_number}` : ''} sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }} />
+                {tripData?.trip_number && <Chip size="small" label={`Viaje #${tripData.trip_number}`} />}
             </DialogTitle>
             
-            <DialogContent dividers sx={{ bgcolor: '#f1f5f9', p: viewMode === 'form' ? 3 : 0 }}>
+            <DialogContent dividers sx={{ bgcolor: 'var(--surface-2)', p: viewMode === 'form' ? 3 : 0 }}>
                 
                 {/* === VISTA 1: FORMULARIO === */}
                 {viewMode === 'form' && (
                     <Grid container spacing={3}>
-                        <Grid item xs={12}>
+                        <Grid size={{ xs: 12 }}>
                             <Paper elevation={0} sx={{ p: 2, border: '1px solid #e2e8f0' }}>
                                 <Grid container spacing={2}>
-                                    <Grid item xs={12} sm={6}>
-                                        <TextField fullWidth size="small" label="Número de Invoice" name="pdf_number" value={invoiceForm.pdf_number} onChange={handleChange} />
+                                    <Grid size={{ xs: 12, sm: 6 }}>
+                                        <TextField fullWidth size="small" label="Número de invoice" name="pdf_number" value={invoiceForm.pdf_number} onChange={handleChange} />
                                     </Grid>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
                                         <TextField fullWidth size="small" label="Fecha" name="save_date" value={invoiceForm.save_date} onChange={handleChange} />
                                     </Grid>
                                 </Grid>
                             </Paper>
                         </Grid>
 
-                        <Grid item xs={12}>
+                        <Grid size={{ xs: 12 }}>
                             <Paper elevation={0} sx={{ p: 2, border: '1px solid #e2e8f0' }}>
                                 <Typography variant="caption" fontWeight={700} color="textSecondary" mb={1} display="block">DATOS DEL CLIENTE</Typography>
                                 <Grid container spacing={2}>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
                                         <Autocomplete
                                             freeSolo
                                             fullWidth
@@ -228,14 +226,14 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                                                 <TextField
                                                     {...params}
                                                     size="small"
-                                                    label="Nombre del Cliente"
-                                                    placeholder="Escribe o elige una empresa ya conocida..."
-                                                    helperText="Si la empresa no está en la lista, escríbela y guárdala junto con la dirección; la próxima vez se autocompleta."
+                                                    label="Nombre del cliente"
+                                                    placeholder="Selecciona o escribe una empresa"
+                                                    helperText="Las empresas nuevas se guardan con su dirección para uso posterior."
                                                 />
                                             )}
                                         />
                                     </Grid>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
                                         <TextField
                                             fullWidth
                                             size="small"
@@ -251,36 +249,36 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                             </Paper>
                         </Grid>
 
-                        <Grid item xs={12}>
+                        <Grid size={{ xs: 12 }}>
                             <Paper elevation={0} sx={{ p: 2, border: '1px solid #e2e8f0' }}>
                                 <Typography variant="caption" fontWeight={700} color="textSecondary" mb={1} display="block">DATOS DEL FLETE</Typography>
                                 <Grid container spacing={2}>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
                                         <TextField fullWidth size="small" label="Conductor" name="driver_name" value={invoiceForm.driver_name} onChange={handleChange} />
                                     </Grid>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
                                         <TextField fullWidth size="small" label="CI Number" name="ci_number" value={invoiceForm.ci_number} onChange={handleChange} />
                                     </Grid>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
                                         <TextField fullWidth size="small" label="Pick Up Date" type="date" InputLabelProps={{ shrink: true }} name="pickup_date" value={invoiceForm.pickup_date} onChange={handleChange} />
                                     </Grid>
-                                    <Grid item xs={12} sm={6}>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
                                         <TextField fullWidth size="small" label="Delivery Date" type="date" InputLabelProps={{ shrink: true }} name="delivery_date" value={invoiceForm.delivery_date} onChange={handleChange} />
                                     </Grid>
-                                    <Grid item xs={12} sm={8}>
+                                    <Grid size={{ xs: 12, sm: 8 }}>
                                         <TextField
                                             fullWidth
                                             size="small"
-                                            label="Descripción (Ruta)"
+                                            label="Descripción (ruta)"
                                             name="description"
                                             value={invoiceForm.description}
                                             onChange={handleChange}
                                             multiline
                                             minRows={2}
-                                            helperText="Una parada por línea (Origen -> Parada 1 -> ... -> Destino). Se genera automático si la etapa tiene paradas adicionales."
+                                            helperText="Una parada por línea. Se genera automáticamente si la etapa tiene paradas adicionales."
                                         />
                                     </Grid>
-                                    <Grid item xs={12} sm={4}>
+                                    <Grid size={{ xs: 12, sm: 4 }}>
                                         <TextField fullWidth size="small" label="Tarifa (Rate)" name="rate" type="number" value={invoiceForm.rate} onChange={handleChange} />
                                     </Grid>
                                 </Grid>
@@ -298,21 +296,21 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
 
             </DialogContent>
             
-            <DialogActions sx={{ p: 2, bgcolor: '#f8fafc', borderTop: '1px solid #e2e8f0', justifyContent: 'space-between' }}>
+            <DialogActions sx={{ p: 2, borderTop: '1px solid var(--line)', justifyContent: 'space-between' }}>
                 {viewMode === 'form' ? (
                     <>
                         <Button onClick={onClose} color="inherit" sx={{ fontWeight: 600 }}>Cancelar</Button>
                         <Button variant="contained" color="primary" startIcon={<PictureAsPdfIcon />} onClick={() => setViewMode('preview')} sx={{ fontWeight: 700, px: 3 }}>
-                            Ver Preview del Invoice
+                            Vista previa del invoice
                         </Button>
                     </>
                 ) : (
                     <>
                         <Button onClick={() => setViewMode('form')} color="inherit" startIcon={<ArrowBackIcon />} sx={{ fontWeight: 600 }}>
-                            Regresar a Editar
+                            Regresar a editar
                         </Button>
                         <Button variant="contained" color="success" startIcon={<SaveIcon />} onClick={handleSave} sx={{ fontWeight: 700, px: 3 }} disabled={!isFormValid || saving}>
-                            {saving ? 'Guardando...' : 'Generar y Guardar Invoice'}
+                            {saving ? 'Guardando…' : 'Generar invoice'}
                         </Button>
                     </>
                 )}

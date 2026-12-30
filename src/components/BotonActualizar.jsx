@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { Button, CircularProgress } from '@mui/material';
-import RefreshIcon from '@mui/icons-material/Refresh';
+import { useState } from 'react';
+import { ArrowsClockwiseIcon } from '@phosphor-icons/react/dist/csr/ArrowsClockwise';
+import { Button } from './ui/button';
 
-const BotonActualizar = ({ onActualizar, etiqueta = 'Actualizar', sx }) => {
+const BotonActualizar = ({ onActualizar, etiqueta = 'Actualizar' }) => {
     const [actualizando, setActualizando] = useState(false);
 
     const actualizar = async () => {
@@ -15,20 +15,8 @@ const BotonActualizar = ({ onActualizar, etiqueta = 'Actualizar', sx }) => {
     };
 
     return (
-        <Button
-            variant="outlined"
-            onClick={actualizar}
-            disabled={actualizando}
-            startIcon={actualizando
-                ? <CircularProgress size={16} color="inherit" />
-                : <RefreshIcon />}
-            sx={{
-                borderColor: '#cbd5e1', color: '#334155', bgcolor: 'white', fontWeight: 700,
-                borderRadius: 2, px: 3, py: 1.1, textTransform: 'none', boxShadow: 'none',
-                '&:hover': { borderColor: '#94a3b8', bgcolor: '#f8fafc' },
-                ...sx,
-            }}
-        >
+        <Button variant="contorno" onClick={actualizar} cargando={actualizando}>
+            {!actualizando && <ArrowsClockwiseIcon />}
             {actualizando ? 'Actualizando…' : etiqueta}
         </Button>
     );

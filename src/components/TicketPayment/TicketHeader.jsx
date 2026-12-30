@@ -1,20 +1,18 @@
-import { Stack, Button } from "@mui/material";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import PrintIcon from '@mui/icons-material/Print';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import { Stack, Button } from "@/components/ui/piezas";
+import { ArrowBack as ArrowBackIcon, Print as PrintIcon, CheckCircle as CheckCircleIcon } from '../ui/iconos';
 
 const TicketHeader = ({ onBack, onPrint, onAuthorize }) => {
   return (
     <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-      <Button startIcon={<ArrowBackIcon />} onClick={onBack} sx={{ color: 'text.secondary' }}>
-          Volver a Pagos
+      <Button variant="outlined" color="inherit" startIcon={<ArrowBackIcon />} onClick={onBack}>
+          Volver a pagos
       </Button>
       <Stack direction="row" spacing={2}>
           <Button variant="outlined" startIcon={<PrintIcon />} onClick={onPrint}>
               Imprimir PDF
           </Button>
           <Button variant="contained" color="success" startIcon={<CheckCircleIcon />} onClick={onAuthorize}>
-              Autorizar Pago
+              Autorizar pago
           </Button>
       </Stack>
     </Stack>

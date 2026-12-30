@@ -1,17 +1,18 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
 import {
-  Box, Paper, Typography, Stack, Chip, CircularProgress,
+  Box, Paper, Typography, Stack, Chip,
   Grid, Card, CardContent,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Button
-} from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import DownloadIcon from '@mui/icons-material/Download';
+} from '@/components/ui/piezas';
+import { FormularioCargando } from '@/components/ui/cargando';
+import { ArrowBack as ArrowBackIcon, Download as DownloadIcon } from '../components/ui/iconos';
 
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getStatusColor } from '../components/TripStatusIndicator';
+import { getStatusTonos } from '../components/TripStatusIndicator';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -25,7 +26,7 @@ const money = (v, c = 'USD') =>
 const stageTypeLabel = (t) => {
   const k = String(t || '').toLowerCase();
   if (k === 'bordercrossing') return 'Cruce';
-  if (k === 'emptymileage') return 'Etapa de Millaje Vacío';
+  if (k === 'emptymileage') return 'Etapa de millaje vacío';
   if (k === 'normaltrip') return 'Normal';
   return t || '—';
 };
@@ -34,22 +35,18 @@ const fmtDate = (d) => (d ? new Date(d).toLocaleString('es-MX') : '—');
 const fmtDateOnly = (d) => (d ? new Date(d).toLocaleDateString('es-MX') : '—');
 const fmtTime = (t) => (t ? t.slice(0, 5) : null);
 
-// Barra de acento + título, mismo lenguaje visual que el resto del rediseño
-// de la app (Reports.jsx, etc.), para separar las secciones del resumen.
-const SectionTitle = ({ color, children }) => (
-  <Stack direction="row" alignItems="center" spacing={1.2} sx={{ mb: 1.5, mt: 3.5 }}>
-    <Box sx={{ width: 4, height: 22, bgcolor: color, borderRadius: 1 }} />
-    <Typography variant="subtitle1" fontWeight={800} color="#0f172a">{children}</Typography>
-  </Stack>
+const SectionTitle = ({ children }) => (
+  <Typography variant="subtitle1" component="h2" fontWeight={650} color="var(--fg)" sx={{ mb: 1.5, mt: 4 }}>{children}</Typography>
 );
 
-const summaryRowSx = { border: 'none', borderBottom: '1px solid #f1f5f9', py: 1.2 };
+const summaryRowSx = { border: 'none', borderBottom: '1px solid var(--line)', py: 1.2 };
 
 export default function ResumenTrip() {
   const navigate = useNavigate();
   const { tripId } = useParams();
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const printRef = useRef();
 
   const fetchSummary = async (id) => {
@@ -65,13 +62,16 @@ export default function ResumenTrip() {
 
       if (json.status === 'success' && json.data) {
         setSummary(json.data);
+        setFallo(false);
       } else {
         console.error(json.message || 'Respuesta no exitosa.');
         setSummary(null);
+        setFallo(true);
       }
     } catch (e) {
       console.error('Error cargando trip_summary:', e);
       setSummary(null);
+        setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -99,7 +99,10 @@ export default function ResumenTrip() {
   elementsToHide.forEach(el => el.style.display = 'none');
 
   const element = printRef.current;
-  const canvas = await html2canvas(element, { scale: 2, useCORS: true, logging: false });
+  const canvas = await html2canvas(element, {
+    scale: 2, useCORS: true, logging: false,
+    onclone: (copia) => copia.documentElement.setAttribute('data-theme', 'light'),
+  });
   const imgData = canvas.toDataURL('image/jpeg', 1.0);
 
   const pdf = new jsPDF('p', 'mm', 'a4');
@@ -120,63 +123,65 @@ export default function ResumenTrip() {
   elementsToHide.forEach(el => el.style.display = '');
 };
 
-  if (loading || !summary) {
+  if (fallo && !loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
-        <CircularProgress />
-        <Typography ml={2}>Cargando resumen del viaje...</Typography>
+      <Box sx={{ p: 3 }}>
+        <CargaFallida que="los datos del viaje" onReintentar={() => fetchSummary(tripId)} />
+        <Button variant="outlined" onClick={() => navigate(-1)}>Volver</Button>
       </Box>
     );
   }
+
+  if (loading || !summary) return <FormularioCargando />;
 
   const header = summary.trip || {};
   const stages = Array.isArray(summary.stages) ? summary.stages : [];
   const dieselItems = Array.isArray(summary.diesel?.items) ? summary.diesel.items : [];
   const expenseItems = Array.isArray(summary.expenses?.items) ? summary.expenses.items : [];
-  const statusColor = getStatusColor(header.status);
+  const tonosEstatus = getStatusTonos(header.status);
 
   return (
-    <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, m: 2, borderRadius: 3, border: '1px solid #e2e8f0', bgcolor: '#fff' }}>
+    <Paper elevation={0} sx={{ p: { xs: 2, md: 3 }, m: 2, borderRadius: '8px', border: '1px solid var(--line)', bgcolor: 'var(--surface)' }}>
       <Box sx={{ mb: 2 }} className="no-print">
         <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
           onClick={() => navigate(-1)}
           color="inherit"
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1.5, borderColor: '#cbd5e1', color: '#334155' }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '4px', borderColor: 'var(--line-strong)', color: 'var(--fg-2)' }}
         >
-          Volver a TripAdmin
+          Volver a viajes
         </Button>
       </Box>
 
       <div ref={printRef}>
         {/* ENCABEZADO */}
         <Box sx={{
-          p: 2.5, borderRadius: 2, border: '1px solid #e2e8f0', bgcolor: '#f8fafc',
+          p: 2.5, borderRadius: 2, border: '1px solid var(--line)', bgcolor: 'var(--surface-2)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 1
         }}>
           <Box>
-            <Typography variant="h5" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
+            <Typography variant="h5" component="h1" fontWeight={650} color="var(--fg)" sx={{ lineHeight: 1.2 }}>
               {header.trip_number || '—'}
             </Typography>
-            <Typography variant="body2" color="#64748b">{header.nombre || 'Sin nombre de viaje'}</Typography>
+            <Typography variant="body2" color="var(--fg-subtle)">{header.nombre || 'Sin nombre de viaje'}</Typography>
           </Box>
           <Stack direction="row" spacing={1.5} alignItems="center">
             <Chip
               label={fmtDate(header.creation_date)}
               size="small"
-              sx={{ bgcolor: '#fff', border: '1px solid #e2e8f0', color: '#475569', fontWeight: 600 }}
+              sx={{ bgcolor: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--fg-muted)', fontWeight: 600 }}
             />
             <Chip
               label={header.status || '—'}
               size="small"
-              sx={{ bgcolor: `${statusColor}1a`, color: statusColor, fontWeight: 700, border: `1px solid ${statusColor}55` }}
+              sx={{ bgcolor: tonosEstatus.fondo, color: tonosEstatus.texto, fontWeight: 600, border: `1px solid ${tonosEstatus.punto}` }}
             />
           </Stack>
         </Box>
 
         {/* ETAPAS */}
-        <SectionTitle color="#2563eb">Detalles de Etapas y Documentos</SectionTitle>
+        <SectionTitle>Detalles de etapas y documentos</SectionTitle>
         <Grid container spacing={2}>
           {stages.map((s) => {
             const isEmpty = String(s.stageType || '').toLowerCase() === 'emptymileage';
@@ -187,40 +192,43 @@ export default function ResumenTrip() {
             const pickupText = (s.loading_date || s.delivery_date || s.time_of_delivery)
               ? `Carga: ${fmtDateOnly(s.loading_date)} • Entrega: ${fmtDateOnly(s.delivery_date)}${fmtTime(s.time_of_delivery) ? ` - ${fmtTime(s.time_of_delivery)} hrs` : ''}`
               : '';
-            const directionColor = s.travel_direction === 'Going Up' ? '#16a34a' : (s.travel_direction === 'Going Down' ? '#d97706' : '#cbd5e1');
+            const directionColor = s.travel_direction === 'Going Up' ? 'var(--green-600)' : (s.travel_direction === 'Going Down' ? 'var(--amber-600)' : 'var(--line-strong)');
 
             return (
-              <Grid key={s.trip_stage_id} item xs={12} md={4}>
-                <Card variant="outlined" sx={{ height: '100%', borderRadius: 2, borderColor: '#e2e8f0', borderLeft: `3px solid ${directionColor}` }}>
+              <Grid size={{ xs: 12, md: 4 }} key={s.trip_stage_id}>
+                <Card variant="outlined" sx={{ height: '100%', borderRadius: 2, borderColor: 'var(--line)' }}>
                   <CardContent sx={{ p: 2 }}>
-                    <Typography variant="subtitle2" fontWeight={800} color="#0f172a">{title}</Typography>
-                    {subtitle && <Typography variant="body2" color="#64748b" sx={{ mb: 1.2 }}>{subtitle}</Typography>}
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      <Box component="span" sx={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, bgcolor: directionColor }} />
+                      <Typography variant="subtitle2" fontWeight={650} color="var(--fg)">{title}</Typography>
+                    </Stack>
+                    {subtitle && <Typography variant="body2" color="var(--fg-subtle)" sx={{ mb: 1.2 }}>{subtitle}</Typography>}
 
                     {!isEmpty && (
-                      <Box sx={{ bgcolor: '#f1f5f9', borderRadius: 1.5, p: 1.4, mb: 1.2 }}>
+                      <Box sx={{ bgcolor: 'var(--surface-3)', borderRadius: '4px', p: 1.4, mb: 1.2 }}>
                         <Stack spacing={0.4}>
-                          <Typography variant="caption" sx={{ fontSize: '0.72rem', color: '#334155' }}><strong>Compañía:</strong> {s.nombre_compania || '—'}</Typography>
-                          <Typography variant="caption" sx={{ fontSize: '0.72rem', color: '#334155' }}><strong>Bodega Origen:</strong> {s.warehouse_origin_name || '—'}</Typography>
-                          <Typography variant="caption" sx={{ fontSize: '0.72rem', color: '#334155' }}><strong>Bodega Destino:</strong> {s.warehouse_destination_name || '—'}</Typography>
-                          <Typography variant="caption" sx={{ fontSize: '0.72rem', color: '#334155' }}><strong>Millas:</strong> {s.millas_pcmiller ?? s.millas_pcmiller_practicas ?? '—'}</Typography>
+                          <Typography variant="caption" sx={{ fontSize: '0.72rem', color: 'var(--fg-2)' }}><strong>Compañía:</strong> {s.nombre_compania || '—'}</Typography>
+                          <Typography variant="caption" sx={{ fontSize: '0.72rem', color: 'var(--fg-2)' }}><strong>Bodega origen:</strong> {s.warehouse_origin_name || '—'}</Typography>
+                          <Typography variant="caption" sx={{ fontSize: '0.72rem', color: 'var(--fg-2)' }}><strong>Bodega destino:</strong> {s.warehouse_destination_name || '—'}</Typography>
+                          <Typography variant="caption" sx={{ fontSize: '0.72rem', color: 'var(--fg-2)' }}><strong>Millas:</strong> {s.millas_pcmiller ?? s.millas_pcmiller_practicas ?? '—'}</Typography>
                         </Stack>
                       </Box>
                     )}
 
-                    {s.ci_number && <Typography variant="caption" color="#94a3b8" sx={{ display: 'block', mb: 0.5 }}>CI: {s.ci_number}</Typography>}
-                    {pickupText && <Typography variant="caption" color="#94a3b8" sx={{ display: 'block', mb: 1 }}>{pickupText}</Typography>}
+                    {s.ci_number && <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mb: 0.5 }}>CI: {s.ci_number}</Typography>}
+                    {pickupText && <Typography variant="caption" color="var(--fg-subtle)" sx={{ display: 'block', mb: 1 }}>{pickupText}</Typography>}
 
                     {!isEmpty ? (
-                      <Box sx={{ display: 'inline-block', bgcolor: '#f0fdf4', border: '1px solid #16a34a33', borderRadius: 1, px: 1.2, py: 0.5 }}>
-                        <Typography variant="body2" fontWeight={800} color="#16a34a" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                      <Box sx={{ display: 'inline-block', bgcolor: 'var(--green-50)', border: '1px solid var(--green-200)', borderRadius: 1, px: 1.2, py: 0.5 }}>
+                        <Typography variant="body2" fontWeight={650} color="var(--green-600)" sx={{ fontVariantNumeric: 'lining-nums' }}>
                           Rate: {money(s.rate_tarifa || 0, 'USD')}
                         </Typography>
                       </Box>
                     ) : (
-                      <Box sx={{ bgcolor: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 1.5, p: 1.2 }}>
-                        <Typography variant="subtitle2" fontWeight={700} color="#1d4ed8">{title}</Typography>
-                        <Typography variant="body2" color="#1e3a8a">Millas PC*Miler: {s.millas_pcmiller ?? '—'}</Typography>
-                        <Typography variant="body2" color="#1e3a8a">Millas Prácticas: {s.millas_pcmiller_practicas ?? '—'}</Typography>
+                      <Box sx={{ bgcolor: 'var(--blue-50)', border: '1px solid var(--blue-200)', borderRadius: '4px', p: 1.2 }}>
+                        <Typography variant="subtitle2" fontWeight={600} color="var(--blue-700)">{title}</Typography>
+                        <Typography variant="body2" color="var(--blue-900)">Millas PC*Miler: {s.millas_pcmiller ?? '—'}</Typography>
+                        <Typography variant="body2" color="var(--blue-900)">Millas prácticas: {s.millas_pcmiller_practicas ?? '—'}</Typography>
                       </Box>
                     )}
                   </CardContent>
@@ -231,18 +239,18 @@ export default function ResumenTrip() {
         </Grid>
 
         {/* DIESEL */}
-        <SectionTitle color="#d97706">Diesel</SectionTitle>
-        <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden', borderColor: '#e2e8f0' }}>
+        <SectionTitle>Diesel</SectionTitle>
+        <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden', borderColor: 'var(--line)' }}>
           <Table size="small">
-            <TableHead sx={{ bgcolor: '#f1f5f9' }}>
+            <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>No</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Trip number</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Fecha</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Odómetro</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Galones</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569', textAlign: 'right' }}>Monto</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Driver</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>No</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Trip number</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Fecha</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Odómetro</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Galones</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', textAlign: 'right' }}>Monto</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Driver</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -253,29 +261,29 @@ export default function ResumenTrip() {
                   <TableCell>{fmtDate(r.fecha)}</TableCell>
                   <TableCell>{r.odometro || '—'}</TableCell>
                   <TableCell>{Number(r.galones ?? 0).toFixed(2)} gal</TableCell>
-                  <TableCell sx={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{money(r.monto || 0, 'USD')}</TableCell>
+                  <TableCell sx={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>{money(r.monto || 0, 'USD')}</TableCell>
                   <TableCell>{r.nombre || '—'}</TableCell>
                 </TableRow>
               ))}
               {dieselItems.length === 0 && (
-                <TableRow><TableCell colSpan={7} align="center" sx={{ py: 3, color: '#94a3b8', fontStyle: 'italic' }}>Sin registros</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} align="center" sx={{ py: 3, color: 'var(--fg-subtle)', fontStyle: 'italic' }}>Sin registros</TableCell></TableRow>
               )}
             </TableBody>
           </Table>
         </TableContainer>
 
         {/* GASTOS VIAJE */}
-        <SectionTitle color="#dc2626">Gastos viaje</SectionTitle>
-        <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden', borderColor: '#e2e8f0' }}>
+        <SectionTitle>Gastos viaje</SectionTitle>
+        <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden', borderColor: 'var(--line)' }}>
           <Table size="small">
-            <TableHead sx={{ bgcolor: '#f1f5f9' }}>
+            <TableHead sx={{ bgcolor: 'var(--surface-3)' }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>No</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Trip number</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Fecha</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Tipo de gasto</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569', textAlign: 'right' }}>Monto</TableCell>
-                <TableCell sx={{ fontWeight: 700, color: '#475569' }}>Driver</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>No</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Trip number</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Fecha</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Tipo de gasto</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)', textAlign: 'right' }}>Monto</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg-muted)' }}>Driver</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -285,55 +293,49 @@ export default function ResumenTrip() {
                   <TableCell>{header.trip_number || '—'}</TableCell>
                   <TableCell>{fmtDate(r.fecha)}</TableCell>
                   <TableCell>{r.tipo_gasto || '—'}</TableCell>
-                  <TableCell sx={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{money(r.monto || 0, 'USD')}</TableCell>
+                  <TableCell sx={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>{money(r.monto || 0, 'USD')}</TableCell>
                   <TableCell>{r.nombre || '—'}</TableCell>
                 </TableRow>
               ))}
               {expenseItems.length === 0 && (
-                <TableRow><TableCell colSpan={6} align="center" sx={{ py: 3, color: '#94a3b8', fontStyle: 'italic' }}>Sin registros</TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} align="center" sx={{ py: 3, color: 'var(--fg-subtle)', fontStyle: 'italic' }}>Sin registros</TableCell></TableRow>
               )}
             </TableBody>
           </Table>
         </TableContainer>
 
         {/* TRIP SUMMARY */}
-        <SectionTitle color="#0f172a">Trip Summary</SectionTitle>
-        <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2, borderColor: '#e2e8f0' }}>
+        <SectionTitle>Resumen del viaje</SectionTitle>
+        <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2, borderColor: 'var(--line)' }}>
           <Table size="small">
             <TableBody>
               <TableRow>
-                <TableCell sx={{ ...summaryRowSx, fontWeight: 700, width: 360, color: '#0f172a' }}>
-                  Total invoice (suma de los rates de las etapas del viaje)
+                <TableCell sx={{ ...summaryRowSx, fontWeight: 600, width: 360, color: 'var(--fg)' }}>
+                  Total invoice (suma de las tarifas de las etapas)
                 </TableCell>
-                <TableCell sx={{ ...summaryRowSx, fontWeight: 800, color: '#0f172a', fontVariantNumeric: 'tabular-nums' }}>
+                <TableCell sx={{ ...summaryRowSx, fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'lining-nums' }}>
                   {money(totals.invoice, 'USD')}
                 </TableCell>
-                <TableCell sx={{ ...summaryRowSx, color: '#94a3b8', fontStyle: 'italic', fontSize: '0.75rem' }}>
-                  Dato de la Base de datos (totales.rate)
-                </TableCell>
               </TableRow>
 
               <TableRow>
-                <TableCell sx={{ ...summaryRowSx, fontWeight: 700, color: '#0f172a' }}>Diesel (suma de las cargas de diesel del viaje)</TableCell>
-                <TableCell sx={{ ...summaryRowSx, fontWeight: 800, color: '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{money(totals.diesel, 'USD')}</TableCell>
-                <TableCell sx={{ ...summaryRowSx, color: '#94a3b8', fontStyle: 'italic', fontSize: '0.75rem' }}>Dato de la Base de datos</TableCell>
+                <TableCell sx={{ ...summaryRowSx, fontWeight: 600, color: 'var(--fg)' }}>Diesel (suma de las cargas del viaje)</TableCell>
+                <TableCell sx={{ ...summaryRowSx, fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'lining-nums' }}>{money(totals.diesel, 'USD')}</TableCell>
               </TableRow>
 
               <TableRow>
-                <TableCell sx={{ ...summaryRowSx, fontWeight: 700, color: '#0f172a' }}>Driver Pay (Pagos Autorizados)</TableCell>
-                <TableCell sx={{ ...summaryRowSx, fontWeight: 800, color: '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{money(totals.driverPay, 'USD')}</TableCell>
-                <TableCell sx={{ ...summaryRowSx, color: '#94a3b8', fontStyle: 'italic', fontSize: '0.75rem' }}>Dato de la Base de datos</TableCell>
+                <TableCell sx={{ ...summaryRowSx, fontWeight: 600, color: 'var(--fg)' }}>Pago al operador (autorizado)</TableCell>
+                <TableCell sx={{ ...summaryRowSx, fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'lining-nums' }}>{money(totals.driverPay, 'USD')}</TableCell>
               </TableRow>
 
               <TableRow>
-                <TableCell sx={{ fontWeight: 700, color: '#0f172a', border: 'none', py: 1.2 }}>Expenses (suma de los gastos misc del viaje)</TableCell>
-                <TableCell sx={{ fontWeight: 800, color: '#0f172a', border: 'none', py: 1.2, fontVariantNumeric: 'tabular-nums' }}>{money(totals.expenses, 'USD')}</TableCell>
-                <TableCell sx={{ color: '#94a3b8', fontStyle: 'italic', fontSize: '0.75rem', border: 'none', py: 1.2 }}>Dato de la Base de datos</TableCell>
+                <TableCell sx={{ fontWeight: 600, color: 'var(--fg)', border: 'none', py: 1.2 }}>Gastos del viaje</TableCell>
+                <TableCell sx={{ fontWeight: 650, color: 'var(--fg)', border: 'none', py: 1.2, fontVariantNumeric: 'lining-nums' }}>{money(totals.expenses, 'USD')}</TableCell>
               </TableRow>
 
-              {/* <TableRow sx={{ bgcolor: '#f1f8e9' }}>
-                 <TableCell sx={{ fontWeight: 700 }}>Utilidad Estimada</TableCell>
-                 <TableCell sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{money(totals.total, 'USD')}</TableCell>
+              {/* <TableRow sx={{ bgcolor: 'var(--c-f1f8e9)' }}>
+                 <TableCell sx={{ fontWeight: 600 }}>Utilidad Estimada</TableCell>
+                 <TableCell sx={{ fontWeight: 600, fontSize: '1.1rem' }}>{money(totals.total, 'USD')}</TableCell>
                  <TableCell>Calculado</TableCell>
               </TableRow> */}
 
@@ -347,7 +349,7 @@ export default function ResumenTrip() {
           variant="contained"
           startIcon={<DownloadIcon />}
           onClick={generatePDF}
-          sx={{ bgcolor: '#0f172a', fontWeight: 700, borderRadius: 1.5, textTransform: 'none', px: 3, '&:hover': { bgcolor: '#1e293b' } }}
+          sx={{ bgcolor: 'var(--accion)', fontWeight: 600, borderRadius: '4px', textTransform: 'none', px: 3, '&:hover': { bgcolor: 'var(--accion-hover)' } }}
         >
           Descargar PDF
         </Button>

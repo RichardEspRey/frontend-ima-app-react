@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import {
     Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer,
-    TableHead, TableRow, IconButton, CircularProgress, Chip, Stack
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
+    TableHead, TableRow, IconButton, Chip, Stack
+} from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
+import { Add as AddIcon, Edit as EditIcon, PictureAsPdf as PictureAsPdfIcon } from '../components/ui/iconos';
 import { fechaCorta } from '../utils/fechas';
-import EditIcon from '@mui/icons-material/Edit';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import InspectionModal from '../components/InspectionModal';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX,
     TABLE_CONTAINER_SX, DARK_BTN_SX, CHIP_SX, CHIP_DANGER_SX, ICON_BTN_SX,
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../styles/estilosTabla';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -21,6 +21,7 @@ const formatMoney = (val) => new Intl.NumberFormat('en-US', { style: 'currency',
 const InspectionsAdmin = ({ embedded = false }) => {
     const [inspections, setInspections] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedInspection, setSelectedInspection] = useState(null);
 
@@ -33,10 +34,9 @@ const InspectionsAdmin = ({ embedded = false }) => {
             const data = await res.json();
             if (data.status === 'success') {
                 setInspections(data.data);
-            }
-        } catch (error) {
-            console.error(error);
-        } finally {
+                setFallo(false);
+            } else setFallo(true);
+        } catch (error) { console.error('Error al cargar las inspecciones:', error); setFallo(true); } finally {
             setLoading(false);
         }
     };
@@ -71,17 +71,16 @@ const InspectionsAdmin = ({ embedded = false }) => {
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
                         Safety · Inspecciones
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
                         Inspecciones
-                    </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-                        Registro y control de inspecciones operativas.
                     </Typography>
                 </Box>
                 <Button variant="contained" startIcon={<AddIcon />} onClick={() => handleOpenModal()} sx={DARK_BTN_SX}>
-                    Agregar Inspección
+                    Agregar inspección
                 </Button>
             </Stack>
+
+            {fallo && <CargaFallida que="las inspecciones" hayDatos={inspections.length > 0} cargando={loading} onReintentar={fetchInspections} />}
 
             <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small">
@@ -90,8 +89,8 @@ const InspectionsAdmin = ({ embedded = false }) => {
                             <TableCell sx={HEADER_CELL_SX}>Folio</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Camión</TableCell>
-                            <TableCell sx={HEADER_CELL_SX}>Viaje Asociado</TableCell>
-                            <TableCell sx={HEADER_CELL_SX}>Tipo de Violación</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Viaje asociado</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Tipo de violación</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Descripción</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Multa IMA</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Multa Driver</TableCell>
@@ -102,19 +101,12 @@ const InspectionsAdmin = ({ embedded = false }) => {
                     </TableHead>
                     <TableBody>
                         {loading ? (
-                            <TableRow>
-                                <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
-                                    <CircularProgress size={24} />
-                                </TableCell>
-                            </TableRow>
+                            <FilasCargando columnas={11} />
                         ) : inspections.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
-                                    <Typography variant="body2" color="#64748b" fontWeight={600}>
-                                        No hay inspecciones registradas.
-                                    </Typography>
-                                    <Typography variant="caption" color="#94a3b8">
-                                        Agrega la primera con el botón de arriba.
+                                    <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
+                                        {fallo ? 'Sin datos por mostrar.' : 'No hay inspecciones registradas.'}
                                     </Typography>
                                 </TableCell>
                             </TableRow>
@@ -129,10 +121,10 @@ const InspectionsAdmin = ({ embedded = false }) => {
                                             <Chip
                                                 label={row.formatted_trip}
                                                 size="small"
-                                                sx={{ ...CHIP_SX, bgcolor: '#eef2ff', color: '#4338ca', border: '1px solid #e0e7ff' }}
+                                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
                                             />
                                         ) : (
-                                            <Typography variant="caption" color="#94a3b8">N/A</Typography>
+                                            <Typography variant="caption" color="var(--fg-subtle)">N/A</Typography>
                                         )}
                                     </TableCell>
                                     <TableCell>
@@ -141,13 +133,13 @@ const InspectionsAdmin = ({ embedded = false }) => {
                                             size="small"
                                             sx={row.tipo_violacion === 'Out of services'
                                                 ? CHIP_DANGER_SX
-                                                : { ...CHIP_SX, bgcolor: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' }}
+                                                : { ...CHIP_SX, bgcolor: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)' }}
                                         />
                                     </TableCell>
                                     <TableCell sx={CELL_MUTED_SX}>{row.descripcion}</TableCell>
                                     <TableCell align="right" sx={CELL_MUTED_SX}>{formatMoney(row.multa_ima)}</TableCell>
                                     <TableCell align="right" sx={CELL_MUTED_SX}>{formatMoney(row.multa_driver)}</TableCell>
-                                    <TableCell align="right" sx={{ fontWeight: 800, color: '#0f172a' }}>
+                                    <TableCell align="right" sx={{ fontWeight: 650, color: 'var(--fg)' }}>
                                         {formatMoney(row.total)}
                                     </TableCell>
                                     <TableCell>
@@ -164,16 +156,16 @@ const InspectionsAdmin = ({ embedded = false }) => {
                                                         rel="noopener noreferrer"
                                                         clickable
                                                         size="small"
-                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .MuiChip-icon': { color: '#b91c1c' } }}
+                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .ImaChip-icon': { color: 'var(--red-700)' } }}
                                                     />
                                                 ))}
                                             </Stack>
                                         ) : (
-                                            <Typography variant="caption" color="#94a3b8">Sin documentos</Typography>
+                                            <Typography variant="caption" color="var(--fg-subtle)">Sin documentos</Typography>
                                         )}
                                     </TableCell>
                                     <TableCell align="center">
-                                        <IconButton size="small" onClick={() => handleOpenModal(row)} sx={ICON_BTN_SX}>
+                                        <IconButton aria-label="Editar" size="small" onClick={() => handleOpenModal(row)} sx={ICON_BTN_SX}>
                                             <EditIcon fontSize="small" />
                                         </IconButton>
                                     </TableCell>

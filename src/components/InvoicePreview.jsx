@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography } from '@mui/material';
+import { Box, Typography } from '@/components/ui/piezas';
 
 import templateBg from '../assets/images/invoice_template.png'; 
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Box, Tabs, Tab, Typography, Stack, Button, Alert } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
+import { Box, Tabs, Tab, Typography, Stack, Button, Alert } from '@/components/ui/piezas';
+import { Add as AddIcon } from '../../components/ui/iconos';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '../../store/useAuthStore';
@@ -14,7 +14,7 @@ import StockAdmin from '../StockAdmin.jsx';
 const ADMIN_TYPES = new Set(['admin']);
 
 const TABS_CONFIG = [
-    { id: 'ordenes', label: 'Órdenes de Servicio', permission: 'mant_ordenes_servicio', Component: ServiceOrderAdmin },
+    { id: 'ordenes', label: 'Órdenes de servicio', permission: 'mant_ordenes_servicio', Component: ServiceOrderAdmin },
     { id: 'inventario', label: 'Inventario', permission: 'mant_inventario', Component: StockAdmin },
 ];
 
@@ -53,11 +53,8 @@ const AdminOrdenesServicio = () => {
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
                         Mantenimientos · Administración
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-                        Administrador de Órdenes de Servicio
-                    </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-                        Órdenes de servicio del taller e inventario de refacciones y consumibles.
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                        Administrador de órdenes de servicio
                     </Typography>
                 </Box>
 
@@ -68,13 +65,13 @@ const AdminOrdenesServicio = () => {
                         onClick={() => navigate('/new-service-order')}
                         sx={DARK_BTN_SX}
                     >
-                        Crear Nueva Orden
+                        Crear nueva orden
                     </Button>
                 )}
             </Stack>
 
             {allowedTabs.length === 0 ? (
-                <Alert severity="warning">No tienes privilegios de lectura en este módulo.</Alert>
+                <Alert severity="warning">No tienes permiso para ver esta sección.</Alert>
             ) : (
                 <>
                     {allowedTabs.length > 1 && (
@@ -86,7 +83,7 @@ const AdminOrdenesServicio = () => {
                                 scrollButtons="auto"
                                 allowScrollButtonsMobile
                                 TabIndicatorProps={{ sx: { display: 'none' } }}
-                                sx={{ minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } }}
+                                sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
                             >
                                 {allowedTabs.map(tab => (
                                     <Tab key={tab.id} label={tab.label} value={tab.id} disableRipple sx={TAB_SX} />

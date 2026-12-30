@@ -2,9 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
     Button, Box, Typography, CircularProgress, Alert
-} from '@mui/material';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import DeleteIcon from '@mui/icons-material/Delete';
+} from '@/components/ui/piezas';
+import { CloudUpload as CloudUploadIcon, Delete as DeleteIcon } from './ui/iconos';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -72,10 +71,10 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                 onUploadSuccess?.();
                 onClose();
             } else {
-                setError(json.message || 'Error al subir el documento.');
+                setError(json.message || 'No se pudo subir el documento.');
             }
         } catch {
-            setError('Error de conexión al subir el documento.');
+            setError('No se pudo subir el documento. Revisa tu conexión.');
         } finally {
             setUploading(false);
         }
@@ -107,10 +106,10 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                 onDeleteSuccess?.();
                 onClose();
             } else {
-                setError(json.message || 'Error al eliminar el documento.');
+                setError(json.message || 'No se pudo eliminar el documento.');
             }
         } catch {
-            setError('Error de conexión al eliminar.');
+            setError('No se pudo eliminar. Revisa tu conexión.');
         } finally {
             setDeleting(false);
         }
@@ -124,7 +123,7 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
             fullWidth
             slotProps={{ paper: { sx: { height: '85vh', display: 'flex', flexDirection: 'column' } } }}
         >
-            <DialogTitle sx={{ fontWeight: 700, borderBottom: '1px solid #e0e0e0', pb: 1.5 }}>
+            <DialogTitle sx={{ fontWeight: 600, borderBottom: '1px solid var(--line)', pb: 1.5 }}>
                 Vista previa — {docName}
             </DialogTitle>
 
@@ -135,7 +134,7 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                     </Alert>
                 )}
 
-                <Box sx={{ flex: 1, border: '1px solid #e0e0e0', borderRadius: 1, overflow: 'hidden', bgcolor: '#f5f5f5' }}>
+                <Box sx={{ flex: 1, border: '1px solid var(--line)', borderRadius: 1, overflow: 'hidden', bgcolor: 'var(--surface-3)' }}>
                     {displayUrl ? (
                         isPdf ? (
                             <iframe src={displayUrl} width="100%" height="100%" style={{ border: 'none', display: 'block' }} title={docName} />
@@ -150,7 +149,7 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                 </Box>
             </DialogContent>
 
-            <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid #e0e0e0', justifyContent: 'space-between' }}>
+            <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid var(--line)', justifyContent: 'space-between' }}>
                 {/* Left: Delete */}
                 <Button
                     variant="outlined"
@@ -159,7 +158,7 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                     disabled={uploading || deleting}
                     startIcon={deleting ? <CircularProgress size={16} color="inherit" /> : <DeleteIcon />}
                 >
-                    {deleting ? 'Eliminando...' : 'Eliminar'}
+                    {deleting ? 'Eliminando…' : 'Eliminar'}
                 </Button>
 
                 {/* Right: Cancel + action */}
@@ -196,7 +195,7 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                             disabled={uploading}
                             startIcon={uploading ? <CircularProgress size={16} color="inherit" /> : <CloudUploadIcon />}
                         >
-                            {uploading ? 'Subiendo...' : filename ? 'Reemplazar documento' : 'Subir documento'}
+                            {uploading ? 'Subiendo…' : filename ? 'Reemplazar documento' : 'Subir documento'}
                         </Button>
                     )}
                 </Box>

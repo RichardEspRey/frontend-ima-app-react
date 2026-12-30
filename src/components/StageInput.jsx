@@ -1,5 +1,5 @@
-import { Box, Typography, Stack, Button, InputLabel, Paper } from '@mui/material';
-import { RemoveCircleOutline } from '@mui/icons-material';
+import { Box, Typography, Stack, Button, InputLabel, Paper } from '@/components/ui/piezas';
+import { RemoveCircleOutline } from './ui/iconos';
 
 const StageInput = ({ label, docType, stageIndex, documentos, abrirModal }) => {
     const docData = documentos[docType];
@@ -26,7 +26,7 @@ const StageInput = ({ label, docType, stageIndex, documentos, abrirModal }) => {
                             flexGrow: 1, 
                             display: 'flex', 
                             alignItems: 'center', 
-                            bgcolor: '#e3f2fd'
+                            bgcolor: 'var(--c-e3f2fd)'
                         }}
                     >
                         <Typography variant="body2" color="primary" sx={{ flexGrow: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -35,7 +35,7 @@ const StageInput = ({ label, docType, stageIndex, documentos, abrirModal }) => {
                         </Typography>
                     </Paper>
                 ) : (
-                    <Typography variant="body2" color="text.secondary">Sin Archivo</Typography>
+                    <Typography variant="body2" color="text.secondary">Sin archivo</Typography>
                 )}
             </Stack>
         </Box>

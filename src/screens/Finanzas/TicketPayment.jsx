@@ -1,11 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
-import { Box, Paper, Typography, Divider, Grid, Stack, Chip, TextField } from "@mui/material";
+import { Box, Paper, Typography, Divider, Grid, Stack, Chip, TextField } from "@/components/ui/piezas";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import RouteIcon from '@mui/icons-material/Route';
+import { Route as RouteIcon } from '../../components/ui/iconos';
 
 // Componentes modulares
 import TicketHeader from "../../components/TicketPayment/TicketHeader";
@@ -14,6 +14,8 @@ import TicketStagesTable from "../../components/TicketPayment/TicketStagesTable"
 import TicketDeductions from "../../components/TicketPayment/TicketDeductions";
 import TicketSummary from "../../components/TicketPayment/TicketSummary";
 import GastosModal from "../../components/GastosModal";
+import PantallaDeError from "../../components/PantallaDeError";
+import { avisarFallo } from '../../utils/avisarFallo';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -46,9 +48,9 @@ const TicketPayment = () => {
       const res = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fd });
       const json = await res.json();
 
-      if (json.status === "success") {
+      if (json.status === "success" && json.data?.info_viaje) {
         setInfo(json.data.info_viaje);
-        setStages(json.data.stages);
+        setStages(json.data.stages ?? []);
         setCustomRate(Number(json.data.info_viaje.valor_milla || 0));
 
         const savedAjustes = {};
@@ -71,7 +73,7 @@ const TicketPayment = () => {
             if (jsonGastos.status === "success" && Array.isArray(jsonGastos.id)) {
                 gastosCalculados = jsonGastos.id.reduce((sum, g) => sum + Number(g.monto || 0), 0);
             }
-        } catch (err) { console.error("Error al precargar gastos:", err); }
+        } catch (err) { avisarFallo('No se pudieron cargar los gastos del viaje; revisa el total antes de autorizar', err); }
 
         if (json.data.saved_data) {
             const valA1 = Number(json.data.saved_data.anticipo_1 || 0);
@@ -93,11 +95,11 @@ const TicketPayment = () => {
             setGastos(gastosCalculados);
         }
       } else {
-        Swal.fire("Error", "No se pudieron cargar los datos del ticket.", "error");
+        Swal.fire('No se pudieron cargar los datos del ticket', '', "error");
       }
     } catch (err) {
       console.error(err);
-      Swal.fire("Error", "No se pudo conectar al servidor.", "error");
+      Swal.fire('No se pudo conectar con el servidor', '', "error");
     } finally {
       setLoading(false);
     }
@@ -126,7 +128,7 @@ const TicketPayment = () => {
 
   const AutorizarPago = async () => {
     Swal.fire({
-        title: '¿Autorizar Pago?',
+        title: '¿Autorizar pago?',
         html: `
             <div style="text-align:left; font-size: 0.9em;">
                 <p>Tarifa: <b>$${Number(customRate).toFixed(2)}</b></p>
@@ -134,12 +136,13 @@ const TicketPayment = () => {
                 <p>Total Anticipos: <b>$${totalAvances.toFixed(2)}</b></p>
                 <p>Gastos: <b>$${Number(gastos).toFixed(2)}</b></p>
             </div>
-            <h3 style="margin-top:10px; color:#2e7d32">Total: $${totalPagar.toFixed(2)}</h3>
+            <h3 style="margin-top:10px; color:var(--c-2e7d32)">Total: $${totalPagar.toFixed(2)}</h3>
         `,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#2e7d32',
-        confirmButtonText: 'Sí, Guardar y Autorizar'
+        confirmButtonText: 'Guardar y autorizar',
+        cancelButtonText: 'Cancelar',
     }).then(async (result) => {
         if(result.isConfirmed) {
             try {
@@ -160,12 +163,12 @@ const TicketPayment = () => {
                 const res = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fd });
                 const json = await res.json();
                 if (json.status === "success") {
-                  Swal.fire("¡Éxito!", "Pago Autorizado y datos guardados.", "success");
+                  Swal.fire('Pago autorizado', '', "success");
                   navigate(`/paymentDrivers`);
                 } else {
-                  Swal.fire("Error", json.message || "Error al autorizar pago.", "error");
+                  Swal.fire('No se pudo completar la operación', json.message || "No se pudo autorizar el pago.", "error");
                 }
-              } catch (err) { Swal.fire("Error", "No se pudo procesar la solicitud.", "error"); }
+              } catch (err) { Swal.fire('No se pudo procesar la solicitud', '', "error"); }
         }
     });
   };
@@ -222,7 +225,7 @@ const TicketPayment = () => {
 
     autoTable(doc, {
         startY: 75,
-        head: [['Destino (Zip / Ciudad)', 'Tipo Etapa', 'Millas']],
+        head: [['Destino (Zip / Ciudad)', 'Tipo etapa', 'Millas']],
         body: tableData,
         theme: 'striped',
         headStyles: { fillColor: [38, 50, 56], textColor: 255, fontStyle: 'bold' },
@@ -289,10 +292,22 @@ const TicketPayment = () => {
     doc.save(`Ticket_Pago_${info?.trip_number || trip_id}.pdf`);
   };
 
-  if (loading) return <Box p={5} textAlign="center"><Typography>Cargando información del ticket...</Typography></Box>;
+  if (loading) return <Box p={5} textAlign="center"><Typography>Cargando información del ticket…</Typography></Box>;
+
+  if (!info) {
+    return (
+      <PantallaDeError
+        titulo="No se pudo cargar el pago"
+        mensaje="No se recibieron los datos del viaje. Intenta de nuevo."
+        onReintentar={() => { setLoading(true); fetchTicket(); }}
+        onInicio={() => navigate(-1)}
+        textoInicio="Volver"
+      />
+    );
+  }
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, margin: '0 auto' }}>
+    <Box sx={{ maxWidth: 1200, margin: '0 auto' }}>
       
       <TicketHeader 
         onBack={() => navigate(`/paymentDrivers`)} 
@@ -300,17 +315,17 @@ const TicketPayment = () => {
         onAuthorize={AutorizarPago} 
       />
 
-      <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2.5, lg: 4 } }}>
         
-        <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3} pb={2} borderBottom="1px solid #eee">
+        <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={3} pb={2} borderBottom="1px solid var(--line)">
             <Box>
-                <Typography variant="h4" fontWeight={800} color="primary.main">Ticket de Pago</Typography>
-                <Typography variant="body2" color="text.secondary">ID Transacción: {trip_id}</Typography>
+                <Typography variant="h4" component="h1" fontWeight={650} color="text.primary">Ticket de pago</Typography>
+                <Typography variant="body2" color="text.secondary">ID transacción: {trip_id}</Typography>
             </Box>
-            <Box textAlign="right">
-                <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 'bold', fontSize: '1rem', px: 1 }} />
-                <Chip label={`Caja: ${info.caja || 'N/A'}`} color="default" sx={{ fontWeight: 'bold', fontSize: '0.9rem' }} />
-            </Box>
+            <Stack direction="row" spacing={1} flexWrap="wrap" justifyContent="flex-end">
+                <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 650, fontSize: '0.8125rem' }} />
+                <Chip label={`Caja: ${info.caja || 'N/A'}`} color="default" sx={{ fontWeight: 650, fontSize: '0.8125rem' }} />
+            </Stack>
         </Stack>
 
         <TicketInfoCards 
@@ -330,7 +345,7 @@ const TicketPayment = () => {
         <Divider sx={{ mb: 4 }} />
 
         <Grid container spacing={4}>
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
                 <TicketDeductions 
                     avances={avances}
                     handleAvanceChange={handleAvanceChange}
@@ -343,57 +358,34 @@ const TicketPayment = () => {
                 />
             </Grid>
 
-            <Grid item xs={12} md={6}>
-                <Grid container spacing={3}> 
-
-                    <Grid item xs={12} sm={6}>
-                        <TicketSummary 
-                            totalMillasAjustadas={totalMillasAjustadas}
-                            customRate={customRate}
-                            gastos={gastos}
-                            totalAvances={totalAvances}
-                            totalPagar={totalPagar}
-                        />
-                    </Grid>
-                    
-                    <Grid item xs={12} sm={6}>
-                        <Stack spacing={2} sx={{ height: '100%' }}>
-                            <Paper elevation={0} sx={{ p: 2, bgcolor: '#f8f9fa', border: '1px dashed #cfd8dc', borderRadius: 2 }}>
-                                <Typography variant="caption" fontWeight={700} color="text.secondary" gutterBottom sx={{ textTransform: 'uppercase', mb: 1.5, display: 'block' }}>
-                                    Notas Internas
-                                </Typography>
-                                <TextField
-                                    fullWidth
-                                    multiline
-                                    minRows={3} 
-                                    placeholder="Comentarios para administración..."
-                                    value={comentarios}
-                                    onChange={(e) => setComentarios(e.target.value)}
-                                    variant="outlined"
-                                    sx={{ bgcolor: '#fff' }}
-                                />
-                            </Paper>
-
-                            {/* Caja de Comentarios para el Operador (PDF) */}
-                            <Paper elevation={0} sx={{ p: 2, bgcolor: '#e3f2fd', border: '1px solid #90caf9', borderRadius: 2 }}>
-                                <Typography variant="caption" fontWeight={800} color="info.main" gutterBottom sx={{ textTransform: 'uppercase', mb: 1.5, display: 'block' }}>
-                                    Comentarios
-                                </Typography>
-                                <TextField
-                                    fullWidth
-                                    multiline
-                                    minRows={3} 
-                                    placeholder="Escribe algo que el operador deba leer en su ticket..."
-                                    value={comentariosOperador}
-                                    onChange={(e) => setComentariosOperador(e.target.value)}
-                                    variant="outlined"
-                                    sx={{ bgcolor: '#fff' }}
-                                />
-                            </Paper>
-                        </Stack>
-                    </Grid>
-                    
-                </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+                <Stack spacing={2}>
+                    <TicketSummary
+                        totalMillasAjustadas={totalMillasAjustadas}
+                        customRate={customRate}
+                        gastos={gastos}
+                        totalAvances={totalAvances}
+                        totalPagar={totalPagar}
+                    />
+                    <TextField
+                        fullWidth
+                        multiline
+                        minRows={3}
+                        label="Notas internas"
+                        placeholder="Comentarios para administración"
+                        value={comentarios}
+                        onChange={(e) => setComentarios(e.target.value)}
+                    />
+                    <TextField
+                        fullWidth
+                        multiline
+                        minRows={3}
+                        label="Comentarios para el operador"
+                        placeholder="Aparecen en su ticket"
+                        value={comentariosOperador}
+                        onChange={(e) => setComentariosOperador(e.target.value)}
+                    />
+                </Stack>
             </Grid>
         </Grid>
       </Paper>

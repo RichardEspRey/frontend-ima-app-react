@@ -1,14 +1,13 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import {
   Box, Paper, Typography, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, Button, CircularProgress, 
+  TableContainer, TableHead, TableRow, Button,  
   Stack, TextField, TablePagination, Chip, IconButton, Grid, Tooltip
-} from "@mui/material";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
-import OpacityIcon from '@mui/icons-material/Opacity';
+} from "@/components/ui/piezas";
+import { FilasCargando } from '@/components/ui/cargando';
+import { ArrowBack as ArrowBackIcon, DeleteSweep as DeleteSweepIcon, Opacity as OpacityIcon } from '../components/ui/iconos';
 import { useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import Swal from '@/components/ui/dialogo';
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX, HEADER_CELL_SX,
   TABLE_CONTAINER_SX, PAGINATION_BOX_SX, PAGINATION_SX, CELL_STRONG_SX, CELL_MUTED_SX,
@@ -20,6 +19,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import dayjs from 'dayjs';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -28,13 +28,14 @@ const apiHost = import.meta.env.VITE_API_HOST;
 
 const numberFmt = (n) => new Intl.NumberFormat('en-US').format(Number(n).toFixed(0));
 
-const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
+const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
 
 export default function AfinacionesHistory() {
   const navigate = useNavigate();
 
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fallo, setFallo] = useState(false);
 
   const [truckFilter, setTruckFilter] = useState('');
   const [startDate, setStartDate] = useState(null);
@@ -53,12 +54,13 @@ export default function AfinacionesHistory() {
 
       if (json.status === 'success') {
         setHistory(json.data);
+        setFallo(false);
       } else {
-        setHistory([]);
+        setFallo(true);
       }
     } catch (err) {
       console.error("Error cargando historial:", err);
-      Swal.fire('Error', 'No se pudo cargar el historial', 'error');
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -95,11 +97,8 @@ export default function AfinacionesHistory() {
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Afinaciones</Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-            Historial de Afinaciones
-          </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-            Cada reinicio de contador con las millas al corte y el aceite restante.
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+            Historial de afinaciones
           </Typography>
         </Box>
         <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)} sx={GHOST_BTN_SX}>
@@ -108,16 +107,15 @@ export default function AfinacionesHistory() {
       </Stack>
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de Búsqueda</Typography>
         <Grid container spacing={2} alignItems="center" sx={{ mt: 0.5 }}>
             <Grid size={{ xs: 12, sm: 3 }}>
                 <TextField 
-                    label="Buscar Camión" 
+                    label="Buscar camión" 
                     size="small" 
                     fullWidth 
                     value={truckFilter}
                     onChange={(e) => { setTruckFilter(e.target.value); setPage(0); }}
-                    placeholder="Ej: 101"
+                    placeholder="Ej. 101"
                 />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -126,16 +124,14 @@ export default function AfinacionesHistory() {
                         selected={startDate}
                         onChange={(date) => { setStartDate(date); setPage(0); }}
                         selectsStart startDate={startDate} endDate={endDate}
-                        placeholderText="Fecha Inicio" dateFormat="dd/MM/yyyy"
-                        className="form-input-datepicker" isClearable 
+                        placeholderText="Fecha inicio" dateFormat="dd/MM/yyyy" isClearable 
                         customInput={<TextField size="small" fullWidth label="Desde" />}
                     />
                     <DatePicker
                         selected={endDate}
                         onChange={(date) => { setEndDate(date); setPage(0); }}
                         selectsEnd startDate={startDate} endDate={endDate} minDate={startDate}
-                        placeholderText="Fecha Fin" dateFormat="dd/MM/yyyy"
-                        className="form-input-datepicker" isClearable 
+                        placeholderText="Fecha fin" dateFormat="dd/MM/yyyy" isClearable 
                         customInput={<TextField size="small" fullWidth label="Hasta" />}
                     />
                 </Stack>
@@ -150,6 +146,8 @@ export default function AfinacionesHistory() {
         </Grid>
       </Paper>
 
+      {fallo && <CargaFallida que="los registros del historial" hayDatos={history.length > 0} cargando={loading} onReintentar={fetchHistory} />}
+
       <TableContainer component={Paper} elevation={0} sx={{ ...TABLE_CONTAINER_SX, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
             <Table size="small">
                 <TableHead>
@@ -162,11 +160,11 @@ export default function AfinacionesHistory() {
                 </TableHead>
                 <TableBody>
                     {loading ? (
-                        <TableRow><TableCell colSpan={4} align="center" sx={{ py: 6 }}><CircularProgress size={24} /></TableCell></TableRow>
+                        <FilasCargando columnas={4} />
                     ) : filteredData.length === 0 ? (
                         <TableRow>
                             <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                                <Typography variant="body2" color="#94a3b8">No se encontraron registros con estos filtros.</Typography>
+                                <Typography variant="body2" color="var(--fg-subtle)">{fallo && history.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron registros con estos filtros.'}</Typography>
                             </TableCell>
                         </TableRow>
                     ) : (

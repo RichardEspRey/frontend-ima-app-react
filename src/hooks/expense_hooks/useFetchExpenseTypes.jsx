@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 
 import { postConReintento } from '../../utils/peticionConReintento';
+import { mensajeDeError } from '../../utils/errores';
 
 const useFetchExpenseTypes = () => {
     const apiHost = import.meta.env.VITE_API_HOST;
@@ -22,7 +23,7 @@ const useFetchExpenseTypes = () => {
                     throw new Error(result.message || 'Error fetching expense types');
                 }
             } catch (err) {
-                setError(err.message);
+                setError(mensajeDeError(err));
             } finally {
                 setLoading(false);
             }

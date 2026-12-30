@@ -3,9 +3,13 @@ import { toast } from 'react-toastify';
 import { useAuthStore } from '../store/useAuthStore';
 import { sondear } from '../utils/sondeo';
 import {
+  consultarAvisosDeComentarios,
   consultarAvisosDeDespacho,
   consultarAvisosDeMantenimiento,
   consultarAvisosDeProgramacion,
+  consultarAvisosSinDiesel,
+  consultarAvisosDeMisSolicitudesGastos,
+  consultarAvisosDeSolicitudesGastos,
   crearConsultaDeDiesel,
   crearConsultaDeDocumentos,
   crearConsultaDeSafety,
@@ -37,7 +41,7 @@ const useFuente = ({ activa, consultar, permitidas, visibleMs, ocultoMs }) => {
         if (conocidas.current) {
           const nuevas = lista.filter((a) => !conocidas.current.has(a.id));
           nuevas.forEach((a) =>
-            toast.info([a.titulo, a.subtitulo].filter(Boolean).join(' · '), { position: 'top-right' })
+            toast.info([a.titulo, a.subtitulo].filter(Boolean).join(' · '), { position: 'bottom-right' })
           );
           if (nuevas.length > 0) new Audio(notiSound).play().catch(() => {});
         }
@@ -95,6 +99,7 @@ export function useAvisosDerivados({ recibeInspecciones }) {
   const consultarSafety = useMemo(() => (usuarioId ? crearConsultaDeSafety() : null), [usuarioId]);
   const consultarDocumentos = useMemo(() => (usuarioId ? crearConsultaDeDocumentos() : null), [usuarioId]);
   const consultarProgramacion = useCallback(() => consultarAvisosDeProgramacion(usuarioId), [usuarioId]);
+  const consultarComentarios = useCallback(() => consultarAvisosDeComentarios(usuarioId), [usuarioId]);
   const consultarDespacho = useCallback(
     () => consultarAvisosDeDespacho({ id: usuarioId, tipo_usuario: tipoUsuario }),
     [usuarioId, tipoUsuario]
@@ -143,8 +148,43 @@ export function useAvisosDerivados({ recibeInspecciones }) {
     ocultoMs: VIAJES_OCULTA_MS,
   });
 
+  const comentarios = useFuente({
+    activa: recibe(CATEGORIA.VIAJE_COMENTARIO),
+    consultar: consultarComentarios,
+    permitidas: categorias,
+    visibleMs: VIAJES_MS,
+    ocultoMs: VIAJES_OCULTA_MS,
+  });
+
+  const sinDiesel = useFuente({
+    activa: recibe(CATEGORIA.VIAJE_SIN_DIESEL),
+    consultar: consultarAvisosSinDiesel,
+    permitidas: categorias,
+    visibleMs: VIAJES_MS,
+    ocultoMs: VIAJES_OCULTA_MS,
+  });
+
+  const consultarSolicitudesGastos = useCallback(() => consultarAvisosDeSolicitudesGastos(usuarioId), [usuarioId]);
+  const solicitudesGastos = useFuente({
+    activa: recibe(CATEGORIA.GASTO_ELIMINACION),
+    consultar: consultarSolicitudesGastos,
+    permitidas: categorias,
+    visibleMs: VIAJES_MS,
+    ocultoMs: VIAJES_OCULTA_MS,
+  });
+  const misSolicitudesGastos = useFuente({
+    activa: recibe(CATEGORIA.GASTO_ELIMINACION_RESUELTA),
+    consultar: consultarAvisosDeMisSolicitudesGastos,
+    permitidas: categorias,
+    visibleMs: VIAJES_MS,
+    ocultoMs: VIAJES_OCULTA_MS,
+  });
+
   return useMemo(
-    () => [...diesel, ...safety, ...documentos, ...mantenimiento, ...programacion, ...despacho],
-    [diesel, safety, documentos, mantenimiento, programacion, despacho]
+    () => [
+      ...diesel, ...safety, ...documentos, ...mantenimiento, ...programacion, ...despacho, ...comentarios, ...sinDiesel,
+      ...solicitudesGastos, ...misSolicitudesGastos,
+    ],
+    [diesel, safety, documentos, mantenimiento, programacion, despacho, comentarios, sinDiesel, solicitudesGastos, misSolicitudesGastos]
   );
 }

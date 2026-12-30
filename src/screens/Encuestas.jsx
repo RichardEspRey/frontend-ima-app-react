@@ -2,12 +2,12 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Box, Typography, Stack, Tabs, Tab, Table, TableHead, TableRow, TableCell, TableBody, TableContainer,
   TablePagination, Button, Chip, Autocomplete, TextField, IconButton, Collapse, CircularProgress, Alert, Tooltip,
-} from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import Swal from 'sweetalert2';
+} from '@/components/ui/piezas';
+import {
+  KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
+  RateReviewOutlined as RateReviewOutlinedIcon, Refresh as RefreshIcon,
+} from '../components/ui/iconos';
+import Swal from '@/components/ui/dialogo';
 
 import EncuestaDialog from '../components/Encuestas/EncuestaDialog';
 import CalificacionChip from '../components/Encuestas/CalificacionChip';
@@ -21,6 +21,9 @@ import {
   HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, PAGINATION_BOX_SX, PAGINATION_SX,
   CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, CHIP_NEUTRO_SX, CHIP_INFO_SX, CHIP_WARN_SX, GHOST_BTN_SX,
 } from '../styles/estilosTabla';
+import { mensajeDeError } from '../utils/errores';
+import { contar } from '@/utils/plural';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const PESTANAS = { PENDIENTES: 0, RESPONDIDAS: 1, CONDUCTORES: 2 };
 
@@ -30,13 +33,14 @@ const ChipEstatus = ({ estatus }) => (
 
 const Vacio = ({ colSpan, texto }) => (
   <TableRow>
-    <TableCell colSpan={colSpan} align="center" sx={{ py: 5, color: '#94a3b8' }}>{texto}</TableCell>
+    <TableCell colSpan={colSpan} align="center" sx={{ py: 5, color: 'var(--fg-subtle)' }}>{texto}</TableCell>
   </TableRow>
 );
 
 const Pendientes = ({ catalogo, onRespondida }) => {
   const [filas, setFilas] = useState([]);
   const [cargando, setCargando] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [filtroEncuesta, setFiltroEncuesta] = useState(null);
   const [respondiendo, setRespondiendo] = useState(null);
   const [page, setPage] = useState(0);
@@ -44,8 +48,8 @@ const Pendientes = ({ catalogo, onRespondida }) => {
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    try { setFilas(await obtenerPendientes()); }
-    catch (err) { Swal.fire('Error', err.message, 'error'); setFilas([]); }
+    try { setFilas(await obtenerPendientes()); setFallo(false); }
+    catch (err) { console.error('Error al cargar las encuestas pendientes:', err); setFallo(true); }
     finally { setCargando(false); }
   }, []);
 
@@ -60,21 +64,23 @@ const Pendientes = ({ catalogo, onRespondida }) => {
 
   return (
     <>
-      <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1.5 }}>
+      <Stack direction="row" spacing={2} alignItems="flex-end" sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1.5 }}>
         <Autocomplete
           size="small"
           options={catalogo.filter(generaPendientes)}
           getOptionLabel={(e) => e.nombre}
           value={filtroEncuesta}
           onChange={(e, v) => { setFiltroEncuesta(v); setPage(0); }}
-          renderInput={(params) => <TextField {...params} label="Encuesta" />}
+          renderInput={(params) => <TextField {...params} label="Encuesta" placeholder="Todas" />}
           sx={{ width: 240 }}
         />
         <Button variant="outlined" startIcon={<RefreshIcon />} onClick={cargar} sx={GHOST_BTN_SX}>Actualizar</Button>
-        <Typography variant="body2" color="#64748b">{visibles.length} pendiente(s)</Typography>
+        <Typography variant="body2" color="var(--fg-subtle)" sx={{ lineHeight: '36px' }}>{contar(visibles.length, 'pendiente')}</Typography>
       </Stack>
 
-      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: '#fff', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+      {fallo && <CargaFallida que="las encuestas pendientes" hayDatos={filas.length > 0} cargando={cargando} onReintentar={cargar} />}
+
+      <TableContainer fijarUltima sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -90,7 +96,7 @@ const Pendientes = ({ catalogo, onRespondida }) => {
             {cargando ? (
               <Vacio colSpan={6} texto={<CircularProgress size={24} />} />
             ) : visibles.length === 0 ? (
-              <Vacio colSpan={6} texto="No hay encuestas pendientes." />
+              <Vacio colSpan={6} texto={fallo && filas.length === 0 ? 'Sin datos por mostrar.' : 'No hay encuestas pendientes.'} />
             ) : visibles.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map(f => (
               <TableRow key={`${f.encuesta_id}:${f.contexto_id}:${f.sujeto_id}`} hover>
                 <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{f.contexto}</TableCell>
@@ -102,12 +108,12 @@ const Pendientes = ({ catalogo, onRespondida }) => {
                   {f.puede_responder ? (
                     <Button size="small" variant="contained" disableElevation startIcon={<RateReviewOutlinedIcon />}
                       onClick={() => setRespondiendo(f)}
-                      sx={{ bgcolor: '#0f172a', '&:hover': { bgcolor: '#334155' }, textTransform: 'none', fontWeight: 700 }}>
+                      sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' }, textTransform: 'none', fontWeight: 600 }}>
                       Responder
                     </Button>
                   ) : (
-                    <Tooltip title="Pídele a alguien con permiso para responder esta encuesta, o que te lo den en el Gestor de accesos.">
-                      <Typography variant="caption" color="#94a3b8">Sin permiso para responder</Typography>
+                    <Tooltip title="Responder esta encuesta requiere un permiso del Gestor de accesos.">
+                      <Typography variant="caption" color="var(--fg-subtle)">Sin permiso para responder</Typography>
                     </Tooltip>
                   )}
                 </TableCell>
@@ -147,7 +153,7 @@ const FilaRespondida = ({ fila }) => {
     setAbierta(abrir);
     if (abrir && valores === null) {
       try { setValores(await obtenerDetalle(fila.id)); }
-      catch (err) { setValores([]); Swal.fire('Error', err.message, 'error'); }
+      catch (err) { setValores([]); Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error'); }
     }
   };
 
@@ -155,7 +161,7 @@ const FilaRespondida = ({ fila }) => {
     <Fragment>
       <TableRow hover>
         <TableCell padding="checkbox">
-          <IconButton size="small" onClick={alternar}>{abierta ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}</IconButton>
+          <IconButton aria-label={abierta ? 'Ocultar detalle' : 'Ver detalle'} aria-expanded={Boolean(abierta)} size="small" onClick={alternar}>{abierta ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}</IconButton>
         </TableCell>
         <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{fila.contexto ?? `#${fila.contexto_id}`}</TableCell>
         <TableCell sx={CELL_SX}>{fila.sujeto ?? `#${fila.sujeto_id}`}</TableCell>
@@ -164,7 +170,7 @@ const FilaRespondida = ({ fila }) => {
           <Stack direction="row" spacing={1} alignItems="center">
             <CalificacionChip calificacion={fila.calificacion} />
             {fila.completa === false && (
-              <Tooltip arrow title={`Falta: ${fila.faltan.join(', ')}. Este viaje no cuenta para la calificación del operador hasta que tenga las dos encuestas.`}>
+              <Tooltip arrow title={`Falta: ${fila.faltan.join(', ')}. El viaje no se incluye en la calificación hasta contar con ambas encuestas.`}>
                 <Chip size="small" label="Incompleto" sx={CHIP_WARN_SX} />
               </Tooltip>
             )}
@@ -181,14 +187,14 @@ const FilaRespondida = ({ fila }) => {
                 <Stack spacing={1}>
                   {valores.map(v => (
                     <Stack key={v.pregunta_id} direction="row" spacing={2} alignItems="baseline">
-                      <Typography variant="caption" fontWeight={700} color="#64748b" sx={{ minWidth: 140, textTransform: 'uppercase' }}>{v.categoria}</Typography>
-                      <Typography variant="body2" color="#334155" sx={{ flex: 1 }}>{v.texto}</Typography>
-                      <Typography variant="body2" fontWeight={700} color="#0f172a" sx={{ whiteSpace: 'nowrap' }}>{v.etiqueta} ({v.valor})</Typography>
-                      <Typography variant="caption" color="#64748b" sx={{ whiteSpace: 'nowrap', minWidth: 70, textAlign: 'right' }}>{formatoCalificacion(v.obtenidos)} / {formatoCalificacion(v.posibles)} pts</Typography>
+                      <Typography variant="caption" fontWeight={600} color="var(--fg-subtle)" sx={{ minWidth: 140 }}>{v.categoria}</Typography>
+                      <Typography variant="body2" color="var(--fg-2)" sx={{ flex: 1 }}>{v.texto}</Typography>
+                      <Typography variant="body2" fontWeight={600} color="var(--fg)" sx={{ whiteSpace: 'nowrap' }}>{v.etiqueta} ({v.valor})</Typography>
+                      <Typography variant="caption" color="var(--fg-subtle)" sx={{ whiteSpace: 'nowrap', minWidth: 70, textAlign: 'right' }}>{formatoCalificacion(v.obtenidos)} / {formatoCalificacion(v.posibles)} pts</Typography>
                     </Stack>
                   ))}
                   {fila.comentario && (
-                    <Typography variant="body2" color="#475569" sx={{ pt: 1, fontStyle: 'italic' }}>«{fila.comentario}»</Typography>
+                    <Typography variant="body2" color="var(--fg-muted)" sx={{ pt: 1, fontStyle: 'italic' }}>«{fila.comentario}»</Typography>
                   )}
                 </Stack>
               )}
@@ -204,20 +210,23 @@ const Respondidas = ({ catalogo, conductores, version }) => {
   const [filas, setFilas] = useState([]);
   const [total, setTotal] = useState(0);
   const [cargando, setCargando] = useState(true);
+  const [fallo, setFallo] = useState(false);
   const [filtroEncuesta, setFiltroEncuesta] = useState(null);
   const [filtroConductor, setFiltroConductor] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
 
+  const [intento, setIntento] = useState(0);
+
   useEffect(() => {
     let vigente = true;
     setCargando(true);
     obtenerRespondidas({ pagina: page, porPagina: rowsPerPage, encuestaId: filtroEncuesta?.id, sujetoId: filtroConductor?.sujeto_id })
-      .then(r => { if (vigente) { setFilas(r.respuestas); setTotal(r.total); } })
-      .catch(err => { if (vigente) { setFilas([]); setTotal(0); Swal.fire('Error', err.message, 'error'); } })
+      .then(r => { if (vigente) { setFilas(r.respuestas); setTotal(r.total); setFallo(false); } })
+      .catch(err => { if (vigente) { console.error('Error al cargar las encuestas respondidas:', err); setFilas([]); setTotal(0); setFallo(true); } })
       .finally(() => { if (vigente) setCargando(false); });
     return () => { vigente = false; };
-  }, [page, rowsPerPage, filtroEncuesta, filtroConductor, version]);
+  }, [page, rowsPerPage, filtroEncuesta, filtroConductor, version, intento]);
 
   return (
     <>
@@ -225,7 +234,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
         <Autocomplete
           size="small" options={catalogo} getOptionLabel={(e) => e.nombre} value={filtroEncuesta}
           onChange={(e, v) => { setFiltroEncuesta(v); setPage(0); }}
-          renderInput={(params) => <TextField {...params} label="Encuesta" />} sx={{ width: 240 }}
+          renderInput={(params) => <TextField {...params} label="Encuesta" placeholder="Todas" />} sx={{ width: 240 }}
         />
         <Autocomplete
           size="small" options={conductores} getOptionLabel={(c) => c.sujeto || `#${c.sujeto_id}`} value={filtroConductor}
@@ -235,7 +244,9 @@ const Respondidas = ({ catalogo, conductores, version }) => {
         />
       </Stack>
 
-      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: '#fff', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
+      {fallo && <CargaFallida que="las encuestas respondidas" cargando={cargando} onReintentar={() => setIntento((n) => n + 1)} />}
+
+      <TableContainer fijarUltima sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -250,7 +261,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
           </TableHead>
           <TableBody>
             {cargando ? <Vacio colSpan={7} texto={<CircularProgress size={24} />} />
-              : filas.length === 0 ? <Vacio colSpan={7} texto="Todavía no hay encuestas respondidas." />
+              : filas.length === 0 ? <Vacio colSpan={7} texto={fallo ? 'Sin datos por mostrar.' : 'No hay encuestas respondidas.'} />
               : filas.map(f => <FilaRespondida key={f.id} fila={f} />)}
           </TableBody>
         </Table>
@@ -267,7 +278,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
   );
 };
 
-const Conductores = ({ conductores, cargando }) => {
+const Conductores = ({ conductores, cargando, fallo, onReintentar }) => {
   const [calificando, setCalificando] = useState(null);
   const ejes = useMemo(() => {
     const vistos = new Map();
@@ -278,7 +289,9 @@ const Conductores = ({ conductores, cargando }) => {
 
   return (
     <>
-      <TableContainer sx={{ ...TABLE_CONTAINER_SX, bgcolor: '#fff' }}>
+      {fallo && <CargaFallida que="las calificaciones" hayDatos={conductores.length > 0} cargando={cargando} onReintentar={onReintentar} />}
+
+      <TableContainer fijarUltima sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)' }}>
         <Table size="small">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
@@ -289,13 +302,13 @@ const Conductores = ({ conductores, cargando }) => {
           </TableHead>
           <TableBody>
             {cargando ? <Vacio colSpan={2 + ejes.length} texto={<CircularProgress size={24} />} />
-              : ordenados.length === 0 ? <Vacio colSpan={2 + ejes.length} texto="Todavía no hay operadores calificados." />
+              : ordenados.length === 0 ? <Vacio colSpan={2 + ejes.length} texto={fallo ? 'Sin datos por mostrar.' : 'No hay operadores calificados.'} />
               : ordenados.map(c => (
                 <TableRow key={c.sujeto_id} hover sx={{ cursor: 'pointer' }} onClick={() => setCalificando(c)}>
                   <TableCell sx={CELL_STRONG_SX}>{c.sujeto || `#${c.sujeto_id}`}</TableCell>
                   <TableCell><CalificacionChip calificacion={c.calificacion} evaluaciones={c.evaluaciones} onClick={() => setCalificando(c)} /></TableCell>
                   {ejes.map(e => (
-                    <TableCell key={e.categoria_id} align="center" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>
+                    <TableCell key={e.categoria_id} align="center" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>
                       {formatoCalificacion(c.ejes.find(x => x.categoria_id === e.categoria_id)?.promedio)}
                     </TableCell>
                   ))}
@@ -314,20 +327,26 @@ const Encuestas = () => {
   const [catalogo, setCatalogo] = useState([]);
   const [conductores, setConductores] = useState([]);
   const [cargandoConductores, setCargandoConductores] = useState(true);
+  const [falloConductores, setFalloConductores] = useState(false);
   const [error, setError] = useState(null);
   const [version, setVersion] = useState(0);
 
+  const cargarCatalogo = useCallback(async () => {
+    try { setCatalogo(await obtenerCatalogo()); setError(null); }
+    catch (err) { setError(mensajeDeError(err)); }
+  }, []);
+
   const cargarConductores = useCallback(async () => {
     setCargandoConductores(true);
-    try { setConductores(await obtenerCalificaciones('conductor')); }
-    catch { setConductores([]); }
+    try { setConductores(await obtenerCalificaciones('conductor')); setFalloConductores(false); }
+    catch { setFalloConductores(true); }
     finally { setCargandoConductores(false); }
   }, []);
 
   useEffect(() => {
-    obtenerCatalogo().then(setCatalogo).catch(err => setError(err.message));
+    cargarCatalogo();
     cargarConductores();
-  }, [cargarConductores]);
+  }, [cargarCatalogo, cargarConductores]);
 
   const alResponder = () => { setVersion(v => v + 1); cargarConductores(); };
 
@@ -335,11 +354,10 @@ const Encuestas = () => {
     <Box sx={PAGE_SHELL_SX}>
       <Box sx={{ mb: 3 }}>
         <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Viajes · Encuestas</Typography>
-        <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Encuestas</Typography>
-        <Typography variant="body2" color="#64748b">Calificación de los operadores antes y después de cada viaje.</Typography>
+        <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>Encuestas</Typography>
       </Box>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {error && <CargaFallida que="los tipos de encuesta" hayDatos={catalogo.length > 0} onReintentar={cargarCatalogo} />}
 
       <Box sx={TABS_WRAPPER_SX}>
         <Tabs value={pestana} onChange={(e, v) => setPestana(v)} TabIndicatorProps={{ sx: { display: 'none' } }} sx={{ minHeight: 36 }}>
@@ -351,7 +369,7 @@ const Encuestas = () => {
 
       {pestana === PESTANAS.PENDIENTES && <Pendientes catalogo={catalogo} onRespondida={alResponder} />}
       {pestana === PESTANAS.RESPONDIDAS && <Respondidas catalogo={catalogo} conductores={conductores} version={version} />}
-      {pestana === PESTANAS.CONDUCTORES && <Conductores conductores={conductores} cargando={cargandoConductores} />}
+      {pestana === PESTANAS.CONDUCTORES && <Conductores conductores={conductores} cargando={cargandoConductores} fallo={falloConductores} onReintentar={cargarConductores} />}
     </Box>
   );
 };

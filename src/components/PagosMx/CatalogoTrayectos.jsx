@@ -3,13 +3,13 @@ import {
     Alert, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton,
     InputAdornment, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, TextField,
     Tooltip, Typography
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import CheckIcon from '@mui/icons-material/Check';
-import CloseIcon from '@mui/icons-material/Close';
+} from '@/components/ui/piezas';
+import {
+  Add as AddIcon, EditOutlined as EditOutlinedIcon, Check as CheckIcon, Close as CloseIcon,
+} from '../ui/iconos';
 
 import { guardarTrayecto, pesos } from '../../services/pagosMx';
+import { mensajeDeError } from '../../utils/errores';
 
 const VACIO = { id: '', nombre: '', monto: '', activo: true };
 
@@ -31,7 +31,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
             setEdicion(null);
             await onCambio();
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setGuardando(false);
         }
@@ -66,10 +66,10 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                 />
             </TableCell>
             <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                <IconButton color="success" disabled={!valida || guardando} onClick={() => guardar(edicion)}>
+                <IconButton aria-label="Guardar" color="success" disabled={!valida || guardando} onClick={() => guardar(edicion)}>
                     <CheckIcon />
                 </IconButton>
-                <IconButton disabled={guardando} onClick={() => setEdicion(null)}>
+                <IconButton aria-label="Cerrar" disabled={guardando} onClick={() => setEdicion(null)}>
                     <CloseIcon />
                 </IconButton>
             </TableCell>
@@ -78,10 +78,10 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-            <DialogTitle sx={{ fontWeight: 800 }}>
+            <DialogTitle sx={{ fontWeight: 650 }}>
                 Trayectos de México
                 <Typography variant="body2" color="text.secondary">
-                    Cada viaje mexicano se paga con el monto de su trayecto. Cuando llega un viaje a un destino nuevo, su trayecto se crea solo y sin monto: pónselo aquí.
+                    Los viajes de México se pagan con el monto de su trayecto. Los trayectos nuevos se crean sin monto y requieren captura.
                 </Typography>
             </DialogTitle>
 
@@ -91,9 +91,9 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                 <Table size="small">
                     <TableHead>
                         <TableRow>
-                            <TableCell sx={{ fontWeight: 700 }}>Trayecto</TableCell>
-                            <TableCell sx={{ fontWeight: 700 }}>Monto por viaje</TableCell>
-                            <TableCell sx={{ fontWeight: 700 }} align="center">Activo</TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>Trayecto</TableCell>
+                            <TableCell sx={{ fontWeight: 600 }}>Monto por viaje</TableCell>
+                            <TableCell sx={{ fontWeight: 600 }} align="center">Activo</TableCell>
                             <TableCell sx={{ width: 120 }} />
                         </TableRow>
                     </TableHead>
@@ -103,11 +103,11 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                         ) : (
                             <TableRow key={trayecto.id} sx={{ opacity: trayecto.activo ? 1 : 0.5 }}>
                                 <TableCell>
-                                    <Typography fontWeight={700}>{trayecto.nombre}</Typography>
+                                    <Typography fontWeight={600}>{trayecto.nombre}</Typography>
                                 </TableCell>
                                 <TableCell>
                                     {trayecto.monto > 0
-                                        ? <Typography fontWeight={700} color="success.main">{pesos(trayecto.monto)}</Typography>
+                                        ? <Typography fontWeight={600} color="success.main">{pesos(trayecto.monto)}</Typography>
                                         : <Chip size="small" color="warning" variant="outlined" label="Sin monto" />}
                                 </TableCell>
                                 <TableCell align="center">
@@ -121,7 +121,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                                 <TableCell align="right">
                                     <Tooltip title="Editar">
                                         <span>
-                                            <IconButton size="small" disabled={Boolean(edicion)} onClick={() => empezar(trayecto)}>
+                                            <IconButton aria-label="Editar" size="small" disabled={Boolean(edicion)} onClick={() => empezar(trayecto)}>
                                                 <EditOutlinedIcon fontSize="small" />
                                             </IconButton>
                                         </span>
@@ -135,7 +135,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                         {trayectos.length === 0 && !edicion && (
                             <TableRow>
                                 <TableCell colSpan={4} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                                    Todavía no hay trayectos.
+                                    No hay trayectos.
                                 </TableCell>
                             </TableRow>
                         )}
@@ -144,7 +144,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
             </DialogContent>
 
             <DialogActions sx={{ justifyContent: 'space-between', px: 3 }}>
-                <Button startIcon={<AddIcon />} disabled={Boolean(edicion)} onClick={() => empezar(null)} sx={{ textTransform: 'none', fontWeight: 700 }}>
+                <Button startIcon={<AddIcon />} disabled={Boolean(edicion)} onClick={() => empezar(null)} sx={{ textTransform: 'none', fontWeight: 600 }}>
                     Nuevo trayecto
                 </Button>
                 <Stack direction="row" spacing={1}>

@@ -1,3 +1,4 @@
+import Swal from '@/components/ui/dialogo';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
     Typography,
@@ -15,36 +16,37 @@ import {
     TableRow,
     Paper,
     TablePagination, 
-    CircularProgress,
     Stack,
     Button,
     Chip,
     TableFooter
-} from '@mui/material';
+} from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
 
 import {
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CARD_SX, SECTION_LABEL_SX,
     PAGINATION_BOX_SX, PAGINATION_SX, GHOST_BTN_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX,
 } from '../styles/estilosTabla';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 // **Definición de las categorías para el filtro**
 const CATEGORIES = ['Todas', 'Consumibles', 'Refacciones', 'Herramientas'];
 
-const TONO_NEUTRO = { bg: '#f8fafc', texto: '#475569', borde: '#e2e8f0', acento: '#cbd5e1' };
+const TONO_NEUTRO = { bg: 'var(--surface-2)', texto: 'var(--fg-muted)', borde: 'var(--line)', acento: 'var(--fg-faint)' };
 
 const TONOS_CATEGORIA = {
-    Refacciones: { bg: '#eef2ff', texto: '#4338ca', borde: '#e0e7ff', acento: '#6366f1' },
-    Consumibles: { bg: '#f0fdfa', texto: '#0f766e', borde: '#99f6e4', acento: '#14b8a6' },
-    Herramientas: { bg: '#fffbeb', texto: '#b45309', borde: '#fde68a', acento: '#f59e0b' },
-    Basicos: { bg: '#f5f3ff', texto: '#6d28d9', borde: '#ddd6fe', acento: '#8b5cf6' },
+    Refacciones: { bg: 'var(--indigo-50)', texto: 'var(--indigo-700)', borde: 'var(--indigo-100)', acento: 'var(--indigo-500)' },
+    Consumibles: { bg: 'var(--teal-50)', texto: 'var(--teal-700)', borde: 'var(--teal-200)', acento: 'var(--teal-500)' },
+    Herramientas: { bg: 'var(--amber-50)', texto: 'var(--amber-700)', borde: 'var(--amber-200)', acento: 'var(--amber-500)' },
+    Basicos: { bg: 'var(--violet-50)', texto: 'var(--violet-700)', borde: 'var(--violet-200)', acento: 'var(--violet-500)' },
 };
 
 const tonoCategoria = (nombre) => TONOS_CATEGORIA[nombre] || TONO_NEUTRO;
 
 const tonoStock = (cantidad) => (
     cantidad <= 0
-        ? { bg: '#fef2f2', texto: '#b91c1c', borde: '#fecaca' }
-        : { bg: '#f8fafc', texto: '#334155', borde: '#e2e8f0' }
+        ? { bg: 'var(--red-50)', texto: 'var(--red-700)', borde: 'var(--red-200)' }
+        : { bg: 'var(--surface-2)', texto: 'var(--fg-2)', borde: 'var(--line)' }
 );
 
 
@@ -54,6 +56,7 @@ const StockAdmin = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('Todas');
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(false);
 
     // **Estados de Paginación**
     const [page, setPage] = useState(0); 
@@ -73,10 +76,11 @@ const StockAdmin = () => {
             
             if (result.status === 'success') {
                 setInventoryList(result.data);
-            }
+                setFallo(false);
+            } else setFallo(true);
         } catch (error) {
             console.error("Error al cargar el inventario:", error);
-            alert("No se pudo cargar el inventario.");
+            setFallo(true);
         } finally {
             setLoading(false);
         }
@@ -131,14 +135,10 @@ const StockAdmin = () => {
 
     return (
         <Box>
-            <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-                <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                    Filtros de Búsqueda
-                </Typography>
-
-                <Stack direction="row" spacing={2} sx={{ mt: 1.5 }} alignItems="center" flexWrap="wrap" useFlexGap>
+            <Paper elevation={0} sx={{ ...CARD_SX, mb: 2 }}>
+                <Stack direction="row" spacing={2} alignItems="flex-end" flexWrap="wrap" useFlexGap>
                     <TextField
-                        label="Búsqueda Rápida"
+                        label="Búsqueda rápida"
                         variant="outlined"
                         size="small" 
                         value={searchTerm}
@@ -146,16 +146,16 @@ const StockAdmin = () => {
                             setSearchTerm(e.target.value);
                             setPage(0); 
                         }}
-                        placeholder="Buscar por artículo, categoría..."
+                        placeholder="Buscar por artículo, categoría…"
                         sx={{ width: 300 }}
                     />
 
                     <FormControl sx={{ minWidth: 200 }} size="small"> 
-                        <InputLabel id="category-label">Filtrar por Categoría</InputLabel>
+                        <InputLabel id="category-label">Filtrar por categoría</InputLabel>
                         <Select
                             labelId="category-label"
                             value={categoryFilter}
-                            label="Filtrar por Categoría"
+                            label="Filtrar por categoría"
                             onChange={(e) => {
                                 setCategoryFilter(e.target.value);
                                 setPage(0); 
@@ -179,6 +179,8 @@ const StockAdmin = () => {
                 </Stack>
             </Paper>
 
+            {fallo && <CargaFallida que="los artículos" hayDatos={inventoryList.length > 0} cargando={loading} onReintentar={fetchInventory} />}
+
             <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small">
                     <TableHead>
@@ -192,21 +194,17 @@ const StockAdmin = () => {
 
                     <TableBody>
                         {loading ? (
-                            <TableRow>
-                                <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                                    <CircularProgress size={24} />
-                                </TableCell>
-                            </TableRow>
+                            <FilasCargando columnas={4} />
                         ) : paginatedInventory.length > 0 ? (
                             paginatedInventory.map(item => (
                                 <TableRow key={item.id_articulo} hover>
                                     <TableCell
                                         component="th"
                                         scope="row"
-                                        sx={{ ...CELL_STRONG_SX, borderLeft: `3px solid ${tonoCategoria(item.nombre_categoria).acento}` }}
+                                        sx={CELL_STRONG_SX}
                                     >
                                         {item.nombre_articulo?.trim() || (
-                                            <Box component="span" sx={{ color: '#94a3b8', fontWeight: 500 }}>Sin nombre</Box>
+                                            <Box component="span" sx={{ color: 'var(--fg-subtle)', fontWeight: 500 }}>Sin nombre</Box>
                                         )}
                                     </TableCell>
                                     <TableCell>
@@ -226,8 +224,8 @@ const StockAdmin = () => {
                                         <Box
                                             component="span"
                                             sx={{
-                                                display: 'inline-block', minWidth: 44, py: 0.25, borderRadius: 1.5,
-                                                fontWeight: 700, fontSize: '0.78rem',
+                                                display: 'inline-block', minWidth: 44, py: 0.25, borderRadius: '4px',
+                                                fontWeight: 600, fontSize: '0.78rem',
                                                 bgcolor: tonoStock(Number(item.cantidad_stock) || 0).bg,
                                                 color: tonoStock(Number(item.cantidad_stock) || 0).texto,
                                                 border: `1px solid ${tonoStock(Number(item.cantidad_stock) || 0).borde}`,
@@ -241,12 +239,10 @@ const StockAdmin = () => {
                         ) : (
                             <TableRow>
                                 <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                                    <Typography variant="body2" color="#64748b" fontWeight={600}>
-                                        No se encontraron artículos.
+                                    <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
+                                        {fallo && inventoryList.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron artículos.'}
                                     </Typography>
-                                    <Typography variant="caption" color="#94a3b8">
-                                        Ajusta la búsqueda o el filtro de categoría.
-                                    </Typography>
+                                    {inventoryList.length > 0 && <Typography variant="caption" color="var(--fg-subtle)">Ajusta la búsqueda o el filtro de categoría.</Typography>}
                                 </TableCell>
                             </TableRow>
                         )}
@@ -260,12 +256,12 @@ const StockAdmin = () => {
 
                     {!loading && filteredInventory.length > 0 && (
                         <TableFooter>
-                            <TableRow sx={{ bgcolor: '#f8fafc', '& td': { borderTop: '2px solid #e2e8f0', borderBottom: 'none' } }}>
+                            <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { borderTop: '1px solid var(--line-strong)', borderBottom: 'none' } }}>
                                 <TableCell colSpan={2} sx={{ py: 1.75 }}>
-                                    <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, textTransform: 'uppercase' }}>
+                                    <Typography variant="caption" sx={{ ...SECTION_LABEL_SX }}>
                                         Resumen
                                     </Typography>
-                                    <Typography variant="body2" color="#64748b">
+                                    <Typography variant="body2" color="var(--fg-subtle)">
                                         {filteredInventory.length} artículo{filteredInventory.length === 1 ? '' : 's'}
                                     </Typography>
                                 </TableCell>
@@ -273,7 +269,7 @@ const StockAdmin = () => {
                                     <Chip
                                         size="small"
                                         label={`${agotados} agotado${agotados === 1 ? '' : 's'}`}
-                                        sx={{ ...CHIP_SX, bgcolor: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca' }}
+                                        sx={{ ...CHIP_SX, bgcolor: 'var(--red-50)', color: 'var(--red-700)', border: '1px solid var(--red-200)' }}
                                     />
                                 </TableCell>
                             </TableRow>

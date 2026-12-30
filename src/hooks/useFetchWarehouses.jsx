@@ -1,6 +1,7 @@
 // hooks/useFetchWarehouses.js
 import { useState, useEffect } from 'react';
 import { pedirCatalogo, VIGENCIA_CATALOGO_MS } from '../utils/catalogos';
+import { mensajeDeError } from '../utils/errores';
 
 function useFetchWarehouses() {
   const [activeWarehouses, setActiveWarehouses] = useState([]);
@@ -18,7 +19,7 @@ function useFetchWarehouses() {
         setError(data.message || 'Error al obtener bodegas.');
       }
     } catch (err) {
-      setError(err.message || 'Error de red al cargar bodegas.');
+      setError(mensajeDeError(err, 'Error de red al cargar bodegas.'));
     } finally {
       setLoading(false);
     }

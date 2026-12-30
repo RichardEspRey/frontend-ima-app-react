@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Typography, Button, Grid, Paper, Stack, InputLabel, CircularProgress } from '@mui/material'; 
-import './css/ConductoresScreen.css'; 
+import { Box, Typography, Button, Grid, Paper, Stack, InputLabel, CircularProgress } from '@/components/ui/piezas'; 
+import '@/styles/formularioClasico.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivoEditor.jsx'; 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
+import { avisarFallo } from '../utils/avisarFallo';
 
 
 const ImaScreen = () => {
@@ -66,7 +67,7 @@ const ImaScreen = () => {
           icon: 'success',
           title: 'Success',
           text: `Document ${tipo_documento} updated`,
-          confirmButtonText: 'Accept'
+          confirmButtonText: 'Aceptar'
         });
         
         if (isConfirmed){
@@ -95,7 +96,7 @@ const ImaScreen = () => {
       Swal.fire({
         icon: 'info',
         title: 'No changes detected',
-        text: 'No changes were detected in the documents.'
+        text: 'No se detectaron cambios en los documentos.'
       });
       return;
     }
@@ -105,8 +106,8 @@ const ImaScreen = () => {
       html: `<b>Updates detected:</b><br>${cambios.join('<br>')}`,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: 'Yes, save',
-      cancelButtonText: 'Cancel'
+      confirmButtonText: 'Guardar',
+      cancelButtonText: 'Cancelar'
     });
 
     if (!isConfirmed) return;
@@ -162,9 +163,7 @@ const ImaScreen = () => {
       setOriginalDocumentos(nuevosDocumentos);
 
       }
-    } catch (error) {
-      console.error('Error al obtener los documentos:', error);
-    } finally {
+    } catch (error) { avisarFallo('No se pudieron cargar los documentos', error); } finally {
         setLoading(false);
     }
   }, [apiHost]);
@@ -199,7 +198,7 @@ const ImaScreen = () => {
                     size="small"
                     sx={{ width: 150 }}
                 >
-                    {doc ? 'Reemplazar' : 'Subir Documento'}
+                    {doc ? 'Reemplazar' : 'Subir documento'}
                 </Button>
                 
                 {doc ? (
@@ -211,7 +210,7 @@ const ImaScreen = () => {
                             display: 'flex', 
                             alignItems: 'center', 
                             justifyContent: 'space-between',
-                            bgcolor: '#f5f5f5'
+                            bgcolor: 'var(--surface-3)'
                         }}
                     >
                         <Typography variant="body2" sx={{ mr: 1 }}>
@@ -227,7 +226,7 @@ const ImaScreen = () => {
                         </Button>
                     </Paper>
                 ) : (
-                    <Typography variant="body2" color="text.secondary">Sin Archivo</Typography>
+                    <Typography variant="body2" color="text.secondary">Sin archivo</Typography>
                 )}
             </Stack>
         </Box>
@@ -238,30 +237,30 @@ const ImaScreen = () => {
       return (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}> 
               <CircularProgress /> 
-              <Typography ml={2}>Cargando documentos...</Typography> 
+              <Typography ml={2}>Cargando documentos…</Typography> 
           </Box>
       );
   }
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
-        Document Upload IMA EXPRESS LCC
+    <Box>
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
+        Carga de documentos IMA EXPRESS LLC
       </Typography>
       
       {/* Contenedor principal del formulario */}
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid #ccc' }}>
+      <Paper variant="outlined" sx={{ p: 3 }}>
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
-          <Button variant="outlined" onClick={() => window.location.reload()}>Cancel</Button>
-          <Button variant="contained" color="primary" onClick={handleSubmit}>Save</Button>
+          <Button variant="outlined" onClick={() => window.location.reload()}>Cancelar</Button>
+          <Button variant="contained" color="primary" onClick={handleSubmit}>Guardar</Button>
         </Stack>
 
         <Grid container spacing={4}>
             {/* Columna 1: USA Documents */}
-            <Grid item xs={12} md={6}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+            <Grid size={{ xs: 12, md: 6 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     USA Documents
                 </Typography>
                 
@@ -275,8 +274,8 @@ const ImaScreen = () => {
             </Grid>
 
             {/* Columna 2: MEX Documents */}
-            <Grid item xs={12} md={6}>
-                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+            <Grid size={{ xs: 12, md: 6 }}>
+                <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                     MEX Documents
                 </Typography>
                 

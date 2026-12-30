@@ -1,14 +1,18 @@
 import { useEffect, useState, useCallback } from "react";
-import { Box, Typography, Container, Alert, Paper, Stack, CircularProgress, Button } from "@mui/material";
+import { Box, Typography, Container, Alert, Paper, Stack, Button } from "@/components/ui/piezas";
+import { FormularioCargando } from '@/components/ui/cargando';
 import { useParams, useNavigate } from "react-router-dom";
-import Swal from "sweetalert2";
+import useGuardadoUnico from '../../hooks/useGuardadoUnico';
+import { comprobarGuardado } from '../../utils/comprobarGuardado';
+import Swal from '@/components/ui/dialogo';
 import { parseISO, format } from "date-fns";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { ArrowBack as ArrowBackIcon } from '../../components/ui/iconos';
 
 import TripConfigPanel from "../../components/EditUpcoming/TripConfigPanel";
 import TripFormRenderer from "../../components/EditUpcoming/TripFormRenderer";
 
 import { initialBorderCrossingDocs, NORMAL_TRIP_DOCS_BY_COUNTRY, normalizeDocType } from "../../utils/tripFormConstants";
+import { mensajeDeError } from '../../utils/errores';
 
 const EditUpComing = () => {
     const { tripId } = useParams();
@@ -29,6 +33,7 @@ const EditUpComing = () => {
     const [formKey, setFormKey] = useState(1);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const { guardando, conCandado } = useGuardadoUnico();
     const [initialTripData, setInitialTripData] = useState(null);
 
     const [formData, setFormData] = useState({
@@ -127,8 +132,8 @@ const EditUpComing = () => {
 
                     setEtapas(processedEtapas);
                     if ((trip.country_code || "") === "MX") setActiveForm(0);
-                } else throw new Error(result.message || "Error al cargar viaje");
-            } catch (err) { setError(err.message); Swal.fire("Error", err.message, "error"); } 
+                } else throw new Error(result.message || "No se pudo cargar el viaje");
+            } catch (err) { setError(mensajeDeError(err)); Swal.fire('No se pudo completar la operación', mensajeDeError(err), "error"); } 
             finally { setLoading(false); }
         };
         fetchTripDetails();
@@ -221,14 +226,17 @@ const EditUpComing = () => {
             const res = await fetch(`${apiHost}/new_trips.php`, { method: "POST", body: fd });
             const result = await res.json();
             if (result.status === "success") {
+                let invoicesGuardados = true;
                 try {
                     const invoicesPayload = etapas.map((e) => ({ stage_number: e.stage_number, invoice_number: e.invoice_number }));
                     const fdInv = new FormData(); fdInv.append("op", "update_invoices"); fdInv.append("trip_id", tripId); fdInv.append("invoices", JSON.stringify(invoicesPayload));
-                    await fetch(`${apiHost}/update_invoices.php`, { method: "POST", body: fdInv });
-                } catch (invErr) { console.warn("Error guardando invoices:", invErr); }
-                Swal.fire("Guardado", result.message, "success"); navigate("/admin-trips");
+                    await comprobarGuardado(await fetch(`${apiHost}/update_invoices.php`, { method: "POST", body: fdInv }));
+                } catch (invErr) { invoicesGuardados = false; console.warn("Error guardando invoices:", invErr); }
+                if (invoicesGuardados) Swal.fire('Cambios guardados', result.message, "success");
+                else Swal.fire("Invoices sin guardar", "El viaje se guardó, pero los números de invoice no. Abre el viaje y guárdalo de nuevo.", "warning");
+                navigate("/admin-trips");
             } else throw new Error(result.message);
-        } catch (e) { Swal.fire("Error", e.message, "error"); }
+        } catch (e) { Swal.fire('No se pudo completar la operación', mensajeDeError(e), "error"); }
     };
 
     // Objeto consolidado para pasarlo limpio al renderer
@@ -236,22 +244,17 @@ const EditUpComing = () => {
         key: `tn-${formKey}`, tripNumber, countryCode: pais, tripYear: anio,
         isTransnational: viajeTransnacional, isContinuation, transnationalNumber: selectedTransnational,
         movementNumber, onSuccess: handleFormSuccess, initialTripData, etapas, setEtapas,
-        formData, setFormData, onSaveOverride: handleSaveChanges
+        formData, setFormData, onSaveOverride: () => conCandado(handleSaveChanges), guardando
     };
 
-    if (loading) {
-        return (
-            <Container maxWidth="xl" sx={{ py: 6 }}><Paper sx={{ p: 4, borderRadius: 3 }}><Stack direction="row" spacing={2} alignItems="center"><CircularProgress /><Typography>Cargando viaje...</Typography></Stack></Paper></Container>
-        );
-    }
+    if (loading) return <FormularioCargando />;
 
     return (
-        <Container maxWidth="xl" sx={{ py: 4 }}>
+        <Container maxWidth={false} disableGutters sx={{ pb: 4 }}>
             {/* Header */}
             <Box sx={{ mb: 4, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2 }}>
                 <Box>
-                    <Typography variant="h4" fontWeight={800} color="primary.main" gutterBottom>Editar Viaje (Up Coming)</Typography>
-                    <Typography variant="body1" color="text.secondary">Modifica los parámetros y guarda cambios.</Typography>
+                    <Typography variant="h4" component="h1" fontWeight={650} color="text.primary" gutterBottom>Editar Viaje (Up Coming)</Typography>
                     {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
                 </Box>
 
@@ -264,12 +267,12 @@ const EditUpComing = () => {
                         borderColor: 'divider',
                         fontWeight: 600, 
                         textTransform: 'none',
-                        bgcolor: 'white',
+                        bgcolor: 'var(--surface)',
                         px: 3,
                         boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)',
                         '&:hover': {
-                            bgcolor: '#f5f5f5',
-                            borderColor: '#bdbdbd'
+                            bgcolor: 'var(--surface-3)',
+                            borderColor: 'var(--line-strong)'
                         }
                     }}
                 >

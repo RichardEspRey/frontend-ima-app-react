@@ -1,4 +1,4 @@
-import { Box, Typography, Paper, Button, Stack } from '@mui/material';
+import { Box, Typography, Paper, Button, Stack } from '@/components/ui/piezas';
 import { Tooltip } from 'react-tooltip';
 
 const DocumentCard = ({ docKey, documento, getIconByFecha, abrirModalConDocumento }) => {
@@ -14,20 +14,18 @@ const DocumentCard = ({ docKey, documento, getIconByFecha, abrirModalConDocument
 
     return (
         <Paper 
-            elevation={2} 
+            variant="outlined"
             sx={{ 
                 p: 2, 
                 display: 'flex', 
                 flexDirection: 'column', 
                 height: '100%',
                 justifyContent: 'space-between',
-                minWidth: { xs: '200px', sm: '250px' },
-                borderLeft: doc?.vencimiento ? '4px solid #3C48E1' : '4px solid #ccc',
             }}
         >
             <Box>
                 <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
-                    <Typography variant="body1" fontWeight={700} sx={{ color: '#333' }}>
+                    <Typography variant="body1" fontWeight={600} sx={{ color: 'var(--fg)' }}>
                         {docLabel}
                     </Typography>
                 </Stack>
@@ -43,11 +41,10 @@ const DocumentCard = ({ docKey, documento, getIconByFecha, abrirModalConDocument
                 </Typography>
                 
                 <Button 
-                    variant="contained" 
+                    variant={doc?.vencimiento ? 'outlined' : 'contained'}
                     size="small" 
                     onClick={() => abrirModalConDocumento(docKey)}
-                    color={doc?.vencimiento ? 'info' : 'success'} 
-                    sx={{ ml: 1, minWidth: '80px' }}
+                    sx={{ mt: 1 }}
                 >
                     {doc?.vencimiento ? 'Ver' : 'Subir'}
                 </Button>

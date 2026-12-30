@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { Box, Typography, Stack, CircularProgress } from '@mui/material';
-import { BarChart } from '@mui/x-charts/BarChart';
+import { Box, Typography, Stack, CircularProgress } from '@/components/ui/piezas';
+import { BarChart } from '@/components/ui/piezas/graficas';
 import { montoTotalEnMonedaDelPais, repartirPorTipo } from '../../utils/gastosValores';
 
 const MONTH_LABELS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -8,8 +8,8 @@ const MONTH_LABELS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago',
 // Paleta fija para que cada Expense Type conserve siempre el mismo color entre
 // renders/filtros; se recicla si hay más tipos que colores en la lista.
 const PALETTE = [
-  '#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2',
-  '#db2777', '#65a30d', '#ea580c', '#4f46e5', '#059669', '#b91c1c',
+  'var(--blue-600)', 'var(--green-600)', 'var(--amber-600)', 'var(--red-600)', 'var(--violet-600)', 'var(--cyan-600)',
+  'var(--pink-600)', 'var(--lime-600)', 'var(--orange-600)', 'var(--indigo-600)', 'var(--emerald-600)', 'var(--red-700)',
 ];
 
 const money = (currency) => (v) =>
@@ -33,7 +33,7 @@ const getRollingMonths = () => {
 // Gráfica de barras acumulativa (stacked): eje X = últimos 12 meses (ventana
 // móvil), eje Y = dinero, cada columna se divide por Expense Type (una serie
 // por tipo, todas compartiendo el mismo `stack`). El hover y la leyenda de
-// colores los da @mui/x-charts de forma nativa.
+// colores los da la gráfica.
 export const ExpenseTypeChart = ({ gastos, country, loading }) => {
   const currency = country === 'MX' ? 'MXN' : 'USD';
   const formatMoney = money(currency);

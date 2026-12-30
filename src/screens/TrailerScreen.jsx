@@ -1,11 +1,12 @@
 import React, { useState, useCallback } from 'react';
-import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress } from '@mui/material'; 
+import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress } from '@/components/ui/piezas'; 
 // 🚨 ELIMINAMOS la importación del CSS nativo
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivo.jsx'; 
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 // 🚨 Importamos el componente TruckInput (lo usaremos para Cajas/Trailers)
 import TruckInput from '../components/TruckInput'; 
+import { mensajeDeError } from '../utils/errores';
 
 
 const TrailerScreen = () => {
@@ -67,7 +68,7 @@ const TrailerScreen = () => {
       if (result.status === "success") {
         return result.id;
       } else {
-        throw new Error(`Error al guardar datos básicos: ${result.message || 'Error desconocido'}`);
+        throw new Error(`Error al guardar datos básicos: ${result.message || 'Ocurrió un error inesperado'}`);
       }
     } catch (error) {
       console.error('Error al enviar los datos:', error);
@@ -106,21 +107,13 @@ const TrailerScreen = () => {
   }, [apiHost, documentos]);
   
     const handleSubmit = async () => {
-      let timerInterval;
-      const start = Date.now();
   
       Swal.fire({
         title: 'Procesando…',
-        html: 'Tiempo transcurrido: <b>0</b> ms',
         allowOutsideClick: false,
         didOpen: () => {
           Swal.showLoading();
-          const b = Swal.getPopup().querySelector('b');
-          timerInterval = setInterval(() => {
-            if (b) b.textContent = `${Date.now() - start}`;
-          }, 100);
         },
-        willClose: () => clearInterval(timerInterval),
       });
   
       try {
@@ -133,8 +126,8 @@ const TrailerScreen = () => {
   
         await Swal.fire({
           icon: docsSuccess ? 'success' : 'warning',
-          title: docsSuccess ? 'Éxito' : 'Registro Parcial',
-          text: docsSuccess ? 'Caja dada de alta!' : 'Caja registrada, pero algunos documentos fallaron.',
+          title: docsSuccess ? 'Registro guardado' : 'Documentos incompletos',
+          text: docsSuccess ? 'Caja registrada' : 'Caja registrada, pero algunos documentos fallaron.',
         });
   
         // Limpieza (Reset)
@@ -150,8 +143,8 @@ const TrailerScreen = () => {
         Swal.close();
         Swal.fire({
           icon: 'error',
-          title: 'Error',
-          text: err?.message || 'Ocurrió un problema al guardar.',
+          title: "No se pudo completar la operación",
+          text: mensajeDeError(err, 'No se pudo guardar.'),
         });
       }
     };
@@ -169,19 +162,19 @@ const TrailerScreen = () => {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
 
       {/* Título Principal */}
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom sx={{ mb: 3 }}>
-        Alta de Caja (Trailer)
+      <Typography variant="h4" component="h1" fontWeight={600} gutterBottom sx={{ mb: 3 }}>
+        Alta de caja (Trailer)
       </Typography>
       
       {/* Contenedor principal del formulario */}
-      <Paper elevation={1} sx={{ p: 3, border: '1px solid #ccc' }}>
+      <Paper variant="outlined" sx={{ p: 3 }}>
         
         {/* Botones de acción (Save / Cancel) */}
         <Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mb: 3 }}>
-          <Button variant="outlined" color="error" onClick={cancelar}>Cancelar</Button>
+          <Button variant="outlined" color="inherit" onClick={cancelar}>Cancelar</Button>
           <Button variant="contained" color="primary" onClick={handleSubmit}>Guardar</Button>
         </Stack>
 
@@ -189,20 +182,20 @@ const TrailerScreen = () => {
         <Grid container spacing={4}>
           
           {/* Columna 1: Datos Generales */}
-          <Grid item xs={12} md={6}>
-            <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
-                Registros Generales
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
+                Registros generales
             </Typography>
             
             <TextField label="Número de caja" fullWidth size="small" sx={{ mb: 2 }} value={formData.numero_caja} onChange={(e) => handleInputChange('numero_caja', e.target.value)} />
             <TextField label="Placa" fullWidth size="small" sx={{ mb: 2 }} value={formData.no_placa} onChange={(e) => handleInputChange('no_placa', e.target.value)} />
-            <TextField label="Estado de Placa" fullWidth size="small" sx={{ mb: 2 }} value={formData.estado_placa} onChange={(e) => handleInputChange('estado_placa', e.target.value)} />
+            <TextField label="Estado de placa" fullWidth size="small" sx={{ mb: 2 }} value={formData.estado_placa} onChange={(e) => handleInputChange('estado_placa', e.target.value)} />
             <TextField label="Número de VIN" fullWidth size="small" sx={{ mb: 2 }} value={formData.numero_vin} onChange={(e) => handleInputChange('numero_vin', e.target.value)} />
           </Grid>
               
           {/* Columna 2: Documentos (Unificado) */}
-          <Grid item xs={12} md={6}>
-            <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Typography variant="h5" fontWeight={600} gutterBottom sx={{ borderBottom: '1px solid var(--line)', pb: 1 }}>
                 Documentos de Cumplimiento
             </Typography>
 

@@ -1,0 +1,94 @@
+.trip-screen-container, .card-container { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+.trip-screen-wrapper { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; width: 100%; margin-bottom: 16px; }
+
+.trip-card, .trip-card-edit, .additional-card, .conductores-container {
+  width: 100%;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--surface);
+}
+.etapa-container { padding-top: 20px; border-top: 1px solid var(--line); }
+.trip-card { width: 280px; }
+.trip-container { display: flex; flex-direction: column; }
+
+.titulo { margin-bottom: 20px; font-size: 1.375rem; font-weight: 650; line-height: 1.25; color: var(--fg); }
+.card-label, .card-label-second { display: block; margin-bottom: 16px; font-size: 0.9375rem; font-weight: 650; line-height: 1.4; text-align: left; color: var(--fg); }
+.subsection { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+.input-columns, .form-columns { display: flex; gap: 16px; width: 100%; max-width: none; }
+.column { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.input-columns > .column { margin-bottom: 16px; }
+.column > .column { flex: 0 0 auto; margin-bottom: 16px; }
+.column label:not([class*="Ima"]), .trip-label { margin: 0 0 6px !important; font-size: 0.75rem; font-weight: 550; line-height: 1.4; color: var(--fg-muted); }
+
+.trip-input, .form-input,
+.column :is(input, select, textarea):not([role="combobox"], [type="checkbox"], [type="radio"], [type="file"], [class*="Ima"]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background-color: var(--surface);
+  font-size: 0.8125rem;
+  color: var(--fg);
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+textarea.form-input, .column textarea:not([class*="Ima"]) { min-height: 80px; padding: 8px 12px; line-height: 1.5; }
+.trip-input:hover, .form-input:hover, .column :is(input, select, textarea):not([role="combobox"], [class*="Ima"]):hover { border-color: var(--fg-faint); }
+.trip-input:focus, .form-input:focus,
+.column :is(input, select, textarea):not([role="combobox"], [class*="Ima"]):focus { border-color: var(--marca-texto); box-shadow: 0 0 0 1px var(--marca-texto); outline: none; }
+.trip-input:disabled, .form-input:disabled, .column :is(input, select, textarea):not([class*="Ima"]):disabled { background-color: var(--surface-3); color: var(--fg-subtle); cursor: not-allowed; }
+
+.btnConteiner, .form-actions, .additonal-trip-actions, .add-stage-buttons-container { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 16px; }
+.add-stage-buttons-container { justify-content: flex-start; margin: 16px 0 0; }
+
+.accept-button, .guardar, .additonal-trip-actions button,
+.form-columns .column button:not([class]),
+.cancel-button, .cancelar, .eliminar, .upload-button, .add-stage-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px !important;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background-color: var(--surface);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+:is(.cancel-button, .cancelar, .upload-button, .add-stage-button):hover { background-color: var(--surface-3); }
+.upload-button, .form-columns .column button:not([class]) { align-self: flex-start; }
+.form-columns .column button:not([class]):hover { background-color: var(--surface-3); }
+.form-columns .column > :is(input, button, .react-datepicker-wrapper) { margin-bottom: 16px !important; }
+.column > :is(h2, h3) { margin: 0 0 16px; font-size: 0.9375rem; font-weight: 650; }
+.accept-button, .guardar, .additonal-trip-actions button { border-color: transparent; background-color: var(--accion); color: #ffffff; }
+:is(.accept-button, .guardar, .additonal-trip-actions button):hover { background-color: var(--accion-hover); }
+.eliminar { border-color: var(--red-200); color: var(--red-700); }
+.eliminar:hover { background-color: var(--red-50); }
+:is(.accept-button, .guardar, .cancel-button, .cancelar, .eliminar, .upload-button, .add-stage-button):active { transform: translateY(1px); }
+:is(.accept-button, .guardar, .cancel-button, .cancelar, .eliminar, .upload-button, .add-stage-button):focus-visible,
+:is(.button-container, .trip-mode-selector, .trailer-type-selector) button:focus-visible { outline: 2px solid var(--marca-texto); outline-offset: 2px; }
+:is(.accept-button, .guardar, .cancel-button, .cancelar, .eliminar, .upload-button, .add-stage-button):disabled { background-color: var(--surface-3); border-color: transparent; color: var(--fg-faint); cursor: not-allowed; transform: none; }
+
+.delete-button { border: 0; background-color: transparent; width: 32px; height: 32px; border-radius: 6px; font-size: 1.125rem; line-height: 1; color: var(--fg-muted); cursor: pointer; }
+.delete-button:hover { background-color: var(--red-50); color: var(--red-700); }
+
+.button-container, .trip-mode-selector, .trailer-type-selector { display: inline-flex; align-self: flex-start; gap: 2px; padding: 4px; border-radius: 8px; background-color: var(--surface-3); }
+:is(.button-container, .trip-mode-selector, .trailer-type-selector) button { height: 28px; padding: 0 16px; border: 0; border-radius: 6px; background-color: transparent; font-size: 0.8125rem; font-weight: 600; color: var(--fg-muted); cursor: pointer; }
+:is(.button-container, .trip-mode-selector, .trailer-type-selector) button:hover { color: var(--fg); }
+:is(.button-container button.selected, .trip-mode-selector button.active, .trailer-type-selector button.active) { background-color: var(--surface); color: var(--fg); box-shadow: var(--sombra-1); }
+
+.doc-info { margin-top: 6px; font-size: 0.75rem; color: var(--fg-muted); overflow-wrap: anywhere; }
+.error-text { margin-top: 6px; font-size: 0.75rem; color: var(--red-700); }
+.no-spinners { appearance: textfield; }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { margin: 0; appearance: none; }
+
+@media (max-width: 760px) { .input-columns, .form-columns { flex-direction: column; gap: 0; } }

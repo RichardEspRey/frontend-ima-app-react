@@ -2,8 +2,8 @@ import {
     Modal, Box, Typography, Card, Paper, Grid, 
     Accordion, AccordionSummary, AccordionDetails, 
     Switch, FormControlLabel, Tooltip
-} from '@mui/material';
-import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
+} from '@/components/ui/piezas';
+import { ExpandMore as ExpandMoreIcon } from './ui/iconos';
 
 const style = {
     position: 'absolute',
@@ -42,7 +42,7 @@ const PermissionModal = ({ open, handleClose, user, sectionsToManage, handlePerm
                 <Card variant="outlined" sx={{ p: 2 }}>
                     <Grid container spacing={2}>
                         {sectionsToManage.map(section => (
-                            <Grid item xs={12} sm={6} md={4} key={section.name}>
+                            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={section.name}>
                                 <Paper elevation={1} sx={{ p: 2, backgroundColor: (theme) => theme.palette.grey[50] }}>
                                     
                                     {/* Encabezado de la Sección */}
@@ -51,9 +51,9 @@ const PermissionModal = ({ open, handleClose, user, sectionsToManage, handlePerm
                                             expandIcon={<ExpandMoreIcon />}
                                             aria-controls={`${section.name}-content`}
                                             id={`${section.name}-header`}
-                                            sx={{ p: 0, '& .MuiAccordionSummary-content': { margin: '0 !important' } }}
+                                            sx={{ p: 0, '& .ImaAccordionSummary-content': { margin: '0 !important' } }}
                                         >
-                                            <Typography variant="subtitle1" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
+                                            <Typography variant="subtitle1" sx={{ fontWeight: 650, color: 'primary.main' }}>
                                                 {section.name}
                                             </Typography>
                                         </AccordionSummary>
@@ -76,7 +76,7 @@ const PermissionModal = ({ open, handleClose, user, sectionsToManage, handlePerm
                                                                             color="secondary"
                                                                         />
                                                                     }
-                                                                    label={`${permissionName.substring(0, 15)}${permissionName.length > 15 ? '...' : ''}`}
+                                                                    label={`${permissionName.substring(0, 15)}${permissionName.length > 15 ? '…' : ''}`}
                                                                     sx={{ m: 0, justifyContent: 'space-between', width: '100%', mr: 0 }}
                                                                     labelPlacement="start"
                                                                 />

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import './css/ConductoresScreen.css';
+import '@/styles/formularioClasico.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivo.jsx';
-import Swal from 'sweetalert2';
+import Swal from '@/components/ui/dialogo';
 import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+import { avisarFallo } from '../utils/avisarFallo';
 
 const TruckScreen = () => {
   const navigate = useNavigate();
@@ -65,7 +66,7 @@ const TruckScreen = () => {
       throw new Error('Error al guardar datos');
     } catch (error) {
       console.error('Error:', error);
-      alert('Error al conectar con el servidor');
+      Swal.fire('No se pudo conectar con el servidor', '', 'error');
     }
   };
 
@@ -87,7 +88,7 @@ const TruckScreen = () => {
       try {
         const response = await fetch(`${apiHost}/trucks_docs.php`, { method: 'POST', body: formDataFile });
         const result = await response.json();
-        Swal.fire({ icon: 'success', title: 'Éxito', text: `Documentos actualizados` });
+        Swal.fire({ icon: 'success', title: "Cambios guardados", text: `Documentos actualizados` });
       } catch (error) {
         console.error(`Error al enviar ${tipo_documento}:`, error);
       }
@@ -125,7 +126,7 @@ const TruckScreen = () => {
       html: `<b>Modificaciones detectadas:</b><br>${cambios.join('<br>')}`,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: 'Sí, guardar',
+      confirmButtonText: 'Guardar',
       cancelButtonText: 'Cancelar'
     });
 
@@ -138,7 +139,7 @@ const TruckScreen = () => {
       truckId = resultado;
       const { isConfirmed: confirmedReload } = await Swal.fire({
         icon: 'success',
-        title: 'Éxito',
+        title: "Cambios guardados",
         text: `Datos actualizados`,
         confirmButtonText: 'Aceptar'
       });
@@ -209,9 +210,7 @@ const TruckScreen = () => {
         setDocumentos(nuevosDocumentos);
         setOriginalDocumentos(nuevosDocumentos);
       }
-    } catch (error) {
-      console.error('Error al obtener el camión:', error);
-    }
+    } catch (error) { avisarFallo('No se pudo cargar el camión', error); }
   };
 
   useEffect(() => {

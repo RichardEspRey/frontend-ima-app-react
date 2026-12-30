@@ -1,6 +1,5 @@
-import { TableCell, TableRow, Stack, Tooltip, Chip } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CancelIcon from '@mui/icons-material/Cancel';
+import { TableCell, TableRow, Stack, Tooltip, Chip } from '@/components/ui/piezas';
+import { CheckCircle as CheckCircleIcon, Cancel as CancelIcon } from './ui/iconos';
 import { valorMostrado } from '../utils/margenColumnas';
 
 const money = (v) =>
@@ -39,7 +38,7 @@ export const MargenRow = ({ trip, enMillas = false }) => {
                 ) : (trip.destinoGoingUp || '—')}
             </TableCell>
 
-            <TableCell align="right" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+            <TableCell align="right" sx={{ fontVariantNumeric: 'lining-nums' }}>
                 {trip.millasPracticas > 0 ? millas(trip.millasPracticas) : '—'}
             </TableCell>
 
@@ -54,7 +53,7 @@ export const MargenRow = ({ trip, enMillas = false }) => {
 
             <TableCell align="right">
                 <Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={1}>
-                    <Tooltip title={isDieselOk ? "Información Completa" : "Falta Estado o Fleet One"}>
+                    <Tooltip title={isDieselOk ? "Información completa" : "Falta Estado o Fleet One"}>
                         {isDieselOk ? (
                             <CheckCircleIcon color="success" fontSize="small" />
                         ) : (
@@ -67,7 +66,7 @@ export const MargenRow = ({ trip, enMillas = false }) => {
 
             <TableCell align="right">
                 <Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={1}>
-                    <Tooltip title={isDriverPaid ? "Chofer Pagado" : "Pago Pendiente / Autorizado"}>
+                    <Tooltip title={isDriverPaid ? "Chofer pagado" : "Pago pendiente / autorizado"}>
                         {isDriverPaid ? (
                             <CheckCircleIcon color="success" fontSize="small" />
                         ) : (
@@ -84,13 +83,13 @@ export const MargenRow = ({ trip, enMillas = false }) => {
                     color={isCompleted ? "success" : "warning"}
                     size="small"
                     variant={isCompleted ? "filled" : "outlined"}
-                    sx={{ fontWeight: 700, minWidth: 90 }}
+                    sx={{ fontWeight: 600, minWidth: 90 }}
                 />
             </TableCell>
 
             <TableCell
                 align="right"
-                sx={{ fontWeight: 700, color: isMarginPositive ? '#2e7d32' : '#d32f2f', bgcolor: '#f5f5f5' }}
+                sx={{ fontWeight: 600, color: isMarginPositive ? 'var(--c-2e7d32)' : 'var(--c-d32f2f)', bgcolor: 'var(--surface-3)' }}
             >
                 {monto('totalMargin')}
             </TableCell>

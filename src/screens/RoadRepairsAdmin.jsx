@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import {
     Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer,
-    TableHead, TableRow, IconButton, CircularProgress, Chip, Stack
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
+    TableHead, TableRow, IconButton, Chip, Stack
+} from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
+import { Add as AddIcon, Edit as EditIcon, PictureAsPdf as PictureAsPdfIcon } from '../components/ui/iconos';
 import { fechaCorta } from '../utils/fechas';
-import EditIcon from '@mui/icons-material/Edit';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import RoadRepairModal from '../components/RoadRepairModal';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX,
     TABLE_CONTAINER_SX, DARK_BTN_SX, CHIP_SX, CHIP_DANGER_SX, ICON_BTN_SX,
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../styles/estilosTabla';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -21,6 +21,7 @@ const money = (val) => new Intl.NumberFormat('en-US', { style: 'currency', curre
 const RoadRepairsAdmin = ({ embedded = false }) => {
     const [repairs, setRepairs] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedRepair, setSelectedRepair] = useState(null);
 
@@ -33,10 +34,9 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
             const data = await res.json();
             if (data.status === 'success') {
                 setRepairs(data.data);
-            }
-        } catch (error) {
-            console.error("Error fetching repairs:", error);
-        } finally {
+                setFallo(false);
+            } else setFallo(true);
+        } catch (error) { console.error('Error al cargar las reparaciones:', error); setFallo(true); } finally {
             setLoading(false);
         }
     };
@@ -71,17 +71,16 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
                         Safety · Reparaciones
                     </Typography>
-                    <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-                        Reparaciones en Carretera
-                    </Typography>
-                    <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-                        Reparaciones realizadas fuera de taller durante un viaje.
+                    <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+                        Reparaciones en carretera
                     </Typography>
                 </Box>
                 <Button variant="contained" startIcon={<AddIcon />} onClick={() => handleOpenModal()} sx={DARK_BTN_SX}>
-                    Agregar Reparación
+                    Agregar reparación
                 </Button>
             </Stack>
+
+            {fallo && <CargaFallida que="las reparaciones" hayDatos={repairs.length > 0} cargando={loading} onReintentar={fetchRepairs} />}
 
             <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
                 <Table size="small">
@@ -90,7 +89,7 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                             <TableCell sx={HEADER_CELL_SX}>ID</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Fecha</TableCell>
                             <TableCell sx={HEADER_CELL_SX}>Camión</TableCell>
-                            <TableCell sx={HEADER_CELL_SX}>Viaje Asociado</TableCell>
+                            <TableCell sx={HEADER_CELL_SX}>Viaje asociado</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Costo Rep.</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Costo Ref.</TableCell>
                             <TableCell sx={{ ...HEADER_CELL_SX, textAlign: 'right' }}>Total</TableCell>
@@ -100,19 +99,12 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                     </TableHead>
                     <TableBody>
                         {loading ? (
-                            <TableRow>
-                                <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
-                                    <CircularProgress size={24} />
-                                </TableCell>
-                            </TableRow>
+                            <FilasCargando columnas={9} />
                         ) : repairs.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
-                                    <Typography variant="body2" color="#64748b" fontWeight={600}>
-                                        No hay reparaciones registradas.
-                                    </Typography>
-                                    <Typography variant="caption" color="#94a3b8">
-                                        Agrega la primera con el botón de arriba.
+                                    <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
+                                        {fallo ? 'Sin datos por mostrar.' : 'No hay reparaciones registradas.'}
                                     </Typography>
                                 </TableCell>
                             </TableRow>
@@ -127,15 +119,15 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                                             <Chip
                                                 label={row.formatted_trip}
                                                 size="small"
-                                                sx={{ ...CHIP_SX, bgcolor: '#eef2ff', color: '#4338ca', border: '1px solid #e0e7ff' }}
+                                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
                                             />
                                         ) : (
-                                            <Typography variant="caption" color="#94a3b8">No asociado</Typography>
+                                            <Typography variant="caption" color="var(--fg-subtle)">No asociado</Typography>
                                         )}
                                     </TableCell>
                                     <TableCell align="right" sx={CELL_MUTED_SX}>{money(row.costo_reparacion)}</TableCell>
                                     <TableCell align="right" sx={CELL_MUTED_SX}>{money(row.costo_refacciones)}</TableCell>
-                                    <TableCell align="right" sx={{ fontWeight: 800, color: '#0f172a' }}>
+                                    <TableCell align="right" sx={{ fontWeight: 650, color: 'var(--fg)' }}>
                                         {money(row.total)}
                                     </TableCell>
                                     <TableCell>
@@ -152,16 +144,16 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                                                         rel="noopener noreferrer"
                                                         clickable
                                                         size="small"
-                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .MuiChip-icon': { color: '#b91c1c' } }}
+                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .ImaChip-icon': { color: 'var(--red-700)' } }}
                                                     />
                                                 ))}
                                             </Stack>
                                         ) : (
-                                            <Typography variant="caption" color="#94a3b8">Sin documentos</Typography>
+                                            <Typography variant="caption" color="var(--fg-subtle)">Sin documentos</Typography>
                                         )}
                                     </TableCell>
                                     <TableCell align="center">
-                                        <IconButton size="small" onClick={() => handleOpenModal(row)} sx={ICON_BTN_SX}>
+                                        <IconButton aria-label="Editar" size="small" onClick={() => handleOpenModal(row)} sx={ICON_BTN_SX}>
                                             <EditIcon fontSize="small" />
                                         </IconButton>
                                     </TableCell>

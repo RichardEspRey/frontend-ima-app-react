@@ -3,14 +3,14 @@ import {
     Drawer, Box, Typography, IconButton,
     List, ListItem, ListItemText, ListItemIcon, Switch,
     Avatar, TextField, Chip, Stack, Collapse
-} from '@mui/material';
+} from '@/components/ui/piezas';
 import {
     Close as CloseIcon,
     Search as SearchIcon,
     Security as SecurityIcon,
     SubdirectoryArrowRight as SubIcon,
     ExpandLess, ExpandMore
-} from '@mui/icons-material';
+} from './ui/iconos';
 
 const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePermissionChange }) => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -55,7 +55,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
             <Box sx={{ p: 3, bgcolor: 'primary.main', color: 'white' }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                     <Stack direction="row" spacing={2} alignItems="center">
-                        <Avatar sx={{ bgcolor: 'white', color: 'primary.main', fontWeight: 'bold' }}>
+                        <Avatar sx={{ bgcolor: 'var(--surface)', color: 'primary.main', fontWeight: 650 }}>
                             {getInitials(user.name)}
                         </Avatar>
                         <Box>
@@ -74,7 +74,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
                             </Box>
                         </Box>
                     </Stack>
-                    <IconButton onClick={handleClose} sx={{ color: 'white' }}>
+                    <IconButton aria-label="Cerrar" onClick={handleClose} sx={{ color: 'white' }}>
                         <CloseIcon />
                     </IconButton>
                 </Stack>
@@ -85,7 +85,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
 
                 <TextField
                     fullWidth
-                    placeholder="Buscar permiso..."
+                    placeholder="Buscar permiso…"
                     variant="outlined"
                     size="small"
                     value={searchTerm}
@@ -96,8 +96,8 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
                     sx={{ mb: 2 }}
                 />
 
-                <Typography variant="overline" color="text.secondary" fontWeight="bold">
-                    Configuración de Accesos
+                <Typography variant="overline" color="text.secondary" fontWeight={650}>
+                    Configuración de accesos
                 </Typography>
 
                 <List sx={{ width: '100%', bgcolor: 'background.paper', overflowY: 'auto', flex: 1 }}>
@@ -113,7 +113,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
                                     divider
                                     sx={{
                                         bgcolor: isAllowed ? 'rgba(25, 118, 210, 0.04)' : 'transparent',
-                                        borderLeft: isAllowed ? '4px solid #1976d2' : '4px solid transparent',
+                                        borderLeft: 'none',
                                         transition: 'all 0.2s'
                                     }}
                                 >
@@ -136,6 +136,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
 
                                     {hasSubItems && (
                                         <IconButton
+                                            aria-label={`Mostrar u ocultar ${section.name}`}
                                             onClick={() => toggleSection(section.name)}
                                             size="small"
                                             sx={{ ml: 1 }}
@@ -148,7 +149,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
                                 {/* HIJOS (Subitems / Pestañas) */}
                                 {hasSubItems && (
                                     <Collapse in={expandedSections[section.name] || searchTerm.length > 0} timeout="auto" unmountOnExit>
-                                        <List component="div" disablePadding sx={{ bgcolor: '#fafafa' }}>
+                                        <List component="div" disablePadding sx={{ bgcolor: 'var(--surface-2)' }}>
                                             {section.subItems.map((subItem) => {
                                                 const subKey = subItem.name;
                                                 const isSubAllowed = user.permissions[subKey] !== undefined ? user.permissions[subKey] : false;
@@ -160,7 +161,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
                                                         </ListItemIcon>
                                                         <ListItemText
                                                             primary={subItem.name}
-                                                            secondary={!subItem.route ? "Control de Pestaña/Vista" : "Sub-menú de navegación"}
+                                                            secondary={!subItem.route ? "Control de pestaña/vista" : "Sub-menú de navegación"}
                                                             primaryTypographyProps={{ variant: 'body2' }}
                                                             secondaryTypographyProps={{ variant: 'caption', color: !subItem.route ? 'secondary' : 'textSecondary' }}
                                                         />

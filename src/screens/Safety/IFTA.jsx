@@ -5,14 +5,14 @@ import {
     InputAdornment, CircularProgress, Stack, Button, MenuItem, Select,
     FormControl, InputLabel, IconButton, Dialog, DialogTitle,
     DialogContent, DialogActions, Switch
-} from '@mui/material';
-import ListAltIcon from '@mui/icons-material/ListAlt';
-import SearchIcon from '@mui/icons-material/Search';
-import FilterListIcon from '@mui/icons-material/FilterList';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+} from '@/components/ui/piezas';
+import {
+  ListAlt as ListAltIcon, Search as SearchIcon, FilterList as FilterListIcon, Refresh as RefreshIcon,
+  PictureAsPdf as PictureAsPdfIcon,
+} from '../../components/ui/iconos';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { avisarFallo } from '../../utils/avisarFallo';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -42,9 +42,7 @@ export default function IFTA() {
             const res  = await fetch(`${apiHost}/IFTA.php`, { method: 'POST', body: fd });
             const json = await res.json();
             if (json.status === 'success') setTrips(json.data);
-        } catch (err) {
-            console.error('IFTA fetchTrips:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudieron cargar los viajes', err); } finally {
             setLoadingTrips(false);
         }
     };
@@ -101,9 +99,7 @@ export default function IFTA() {
                 setTotals(json.data);
                 return json.data;
             }
-        } catch (err) {
-            console.error('IFTA fetchTotals:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudieron cargar los totales por estado', err); } finally {
             setLoadingTotals(false);
         }
         return null;
@@ -156,9 +152,7 @@ export default function IFTA() {
             const res  = await fetch(`${apiHost}/IFTA.php`, { method: 'POST', body: fd });
             const json = await res.json();
             if (json.status === 'success') setStateTrips(prev => ({ ...prev, [state]: json.data }));
-        } catch (err) {
-            console.error('IFTA fetchStateTrips:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudieron cargar los viajes del estado', err); } finally {
             setLoadingStateTrips(null);
         }
     };
@@ -232,9 +226,7 @@ export default function IFTA() {
             const res  = await fetch(`${apiHost}/IFTA.php`, { method: 'POST', body: fd });
             const json = await res.json();
             if (json.status === 'success') setPeriodos(json.data);
-        } catch (err) {
-            console.error('IFTA fetchPeriodos:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudieron cargar los periodos', err); } finally {
             setLoadingPeriodos(false);
         }
     };
@@ -289,9 +281,7 @@ export default function IFTA() {
             const json = await res.json();
             if (json.status === 'success') setPeriodoTrips(prev => ({ ...prev, [key]: json.data }));
             else console.error('IFTA galones_ifta_detalle:', json.message);
-        } catch (err) {
-            console.error('IFTA fetchPeriodoTrips:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudo cargar el detalle del periodo', err); } finally {
             setLoadingPeriodoTrips(null);
         }
     };
@@ -324,7 +314,7 @@ export default function IFTA() {
         autoTable(doc, {
             startY: margin + 32,
             margin: { left: margin, right: margin, top: margin, bottom: margin },
-            head: [['Estado', 'Periodo', 'Total Galones']],
+            head: [['Estado', 'Periodo', 'Total galones']],
             body: rows,
             styles: { fontSize: 9, cellPadding: 5 },
             headStyles: { fillColor: [245, 245, 245], textColor: 0, fontStyle: 'bold' },
@@ -374,9 +364,7 @@ export default function IFTA() {
                 setUnidades(json.data);
                 setAjustesUnidades({}); // los ajustes son sobre los datos cargados; se reinician al recargar
             }
-        } catch (err) {
-            console.error('IFTA fetchUnidades:', err);
-        } finally {
+        } catch (err) { avisarFallo('No se pudieron cargar las millas por unidad', err); } finally {
             setLoadingUnidades(false);
         }
     };
@@ -439,7 +427,7 @@ export default function IFTA() {
         autoTable(doc, {
             startY: margin + 32,
             margin: { left: margin, right: margin, top: margin, bottom: margin },
-            head: [['Estado / Unidad', 'Total final']],
+            head: [['Estado / unidad', 'Total final']],
             body: rows,
             styles: { fontSize: 9, cellPadding: 5 },
             headStyles: { fillColor: [245, 245, 245], textColor: 0, fontStyle: 'bold' },
@@ -463,13 +451,13 @@ export default function IFTA() {
 
     // ── Render ────────────────────────────────────────────────────────────────
     return (
-        <Box sx={{ p: 3 }}>
-            <Typography variant="h5" fontWeight={700} mb={2.5}>
+        <Box>
+            <Typography variant="h5" fontWeight={600} mb={2.5}>
                 IFTA — Registros
             </Typography>
 
             <Tabs value={tabValue} onChange={(_, v) => setTabValue(v)} sx={{ mb: 2.5 }}>
-                <Tab label="Por Viaje" />
+                <Tab label="Por viaje" />
                 <Tab label="Millas IFTA" />
                 <Tab label="Galones IFTA" />
                 <Tab label="Millas Unidades" />
@@ -481,7 +469,7 @@ export default function IFTA() {
                     <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
                         <TextField
                             size="small"
-                            placeholder="Buscar por viaje o estado..."
+                            placeholder="Buscar por viaje o estado…"
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             sx={{ width: 300 }}
@@ -500,18 +488,18 @@ export default function IFTA() {
                     {loadingTrips ? (
                         <Box display="flex" alignItems="center" gap={1.5} py={4}>
                             <CircularProgress size={22} />
-                            <Typography color="text.secondary">Cargando viajes IFTA...</Typography>
+                            <Typography color="text.secondary">Cargando viajes IFTA…</Typography>
                         </Box>
                     ) : (
                         <TableContainer component={Paper} variant="outlined">
                             <Table size="small">
                                 <TableHead>
-                                    <TableRow sx={{ bgcolor: '#f5f5f5' }}>
-                                        <TableCell sx={{ fontWeight: 700 }}>Viaje #</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }}>Fecha Carga</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }}>Fecha Entrega</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }}>Estados / Millas</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Total Mi</TableCell>
+                                    <TableRow sx={{ bgcolor: 'var(--surface-3)' }}>
+                                        <TableCell sx={{ fontWeight: 600 }}>Viaje #</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Fecha carga</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Fecha entrega</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Estados / millas</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total Mi</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -560,7 +548,6 @@ export default function IFTA() {
                     <Paper variant="outlined" sx={{ p: 2, mb: 2.5 }}>
                         <Stack direction="row" alignItems="center" gap={1} mb={1.5}>
                             <FilterListIcon fontSize="small" color="action" />
-                            <Typography variant="subtitle2" fontWeight={700}>Filtros</Typography>
                         </Stack>
                         <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-end">
                             <Stack direction="row" alignItems="center" sx={{ height: 40 }}>
@@ -662,17 +649,17 @@ export default function IFTA() {
                     {loadingTotals ? (
                         <Box display="flex" alignItems="center" gap={1.5} py={4}>
                             <CircularProgress size={22} />
-                            <Typography color="text.secondary">Calculando totales...</Typography>
+                            <Typography color="text.secondary">Calculando totales…</Typography>
                         </Box>
                     ) : (
                         <TableContainer component={Paper} variant="outlined">
                             <Table size="small">
                                 <TableHead>
-                                    <TableRow sx={{ bgcolor: '#f5f5f5' }}>
-                                        <TableCell sx={{ fontWeight: 700 }}>Estado</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Total Mi</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Modificar Millas</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Total Final</TableCell>
+                                    <TableRow sx={{ bgcolor: 'var(--surface-3)' }}>
+                                        <TableCell sx={{ fontWeight: 600 }}>Estado</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total Mi</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Modificar millas</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total final</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -692,7 +679,7 @@ export default function IFTA() {
                                                             <IconButton size="small" title="Ver viajes" onClick={() => openStateTrips(row.state)}>
                                                                 <ListAltIcon fontSize="small" />
                                                             </IconButton>
-                                                            <Chip label={row.state} size="small" sx={{ fontWeight: 700, minWidth: 42 }} />
+                                                            <Chip label={row.state} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
                                                         </Stack>
                                                     </TableCell>
                                                     <TableCell align="right">{fmt(row.total)}</TableCell>
@@ -712,11 +699,11 @@ export default function IFTA() {
                                                 </Fragment>
                                             ))}
                                             {/* Totales footer */}
-                                            <TableRow sx={{ bgcolor: '#f5f5f5' }}>
-                                                <TableCell sx={{ fontWeight: 700 }}>TOTAL</TableCell>
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>{fmt(grandTotal)}</TableCell>
+                                            <TableRow sx={{ bgcolor: 'var(--surface-3)' }}>
+                                                <TableCell sx={{ fontWeight: 600 }}>TOTAL</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 600 }}>{fmt(grandTotal)}</TableCell>
                                                 <TableCell />
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>{fmtInt(grandTotalFinal)}</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 600 }}>{fmtInt(grandTotalFinal)}</TableCell>
                                             </TableRow>
                                         </>
                                     )}
@@ -727,12 +714,12 @@ export default function IFTA() {
 
                     {/* Pop up: viajes del estado */}
                     <Dialog open={!!expandedState} onClose={() => setExpandedState(null)} maxWidth="md" fullWidth>
-                        <DialogTitle sx={{ fontWeight: 700 }}>Viajes en {expandedState}</DialogTitle>
+                        <DialogTitle sx={{ fontWeight: 600 }}>Viajes en {expandedState}</DialogTitle>
                         <DialogContent dividers>
                             {loadingStateTrips === expandedState ? (
                                 <Box display="flex" alignItems="center" gap={1.5}>
                                     <CircularProgress size={18} />
-                                    <Typography variant="body2" color="text.secondary">Cargando viajes...</Typography>
+                                    <Typography variant="body2" color="text.secondary">Cargando viajes…</Typography>
                                 </Box>
                             ) : !stateTrips[expandedState]?.length ? (
                                 <Typography variant="body2" color="text.secondary">Sin viajes.</Typography>
@@ -740,10 +727,10 @@ export default function IFTA() {
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
-                                            <TableCell sx={{ fontWeight: 700 }}>Viaje #</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }}>Fecha Carga</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }}>Fecha Entrega</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }} align="right">Mi en {expandedState}</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Viaje #</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Fecha carga</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Fecha entrega</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }} align="right">Mi en {expandedState}</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
@@ -773,7 +760,6 @@ export default function IFTA() {
                     <Paper variant="outlined" sx={{ p: 2, mb: 2.5 }}>
                         <Stack direction="row" alignItems="center" gap={1} mb={1.5}>
                             <FilterListIcon fontSize="small" color="action" />
-                            <Typography variant="subtitle2" fontWeight={700}>Filtros</Typography>
                         </Stack>
                         <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-end">
                             <FormControl size="small" sx={{ width: 140 }}>
@@ -831,16 +817,16 @@ export default function IFTA() {
                     {loadingPeriodos ? (
                         <Box display="flex" alignItems="center" gap={1.5} py={4}>
                             <CircularProgress size={22} />
-                            <Typography color="text.secondary">Cargando galones por periodo...</Typography>
+                            <Typography color="text.secondary">Cargando galones por periodo…</Typography>
                         </Box>
                     ) : (
                         <TableContainer component={Paper} variant="outlined">
                             <Table size="small">
                                 <TableHead>
-                                    <TableRow sx={{ bgcolor: '#f5f5f5' }}>
-                                        <TableCell sx={{ fontWeight: 700 }}>Estado</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }}>Periodo</TableCell>
-                                        <TableCell sx={{ fontWeight: 700,  textAlign: 'right'}}>Total Galones</TableCell>
+                                    <TableRow sx={{ bgcolor: 'var(--surface-3)' }}>
+                                        <TableCell sx={{ fontWeight: 600 }}>Estado</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }}>Periodo</TableCell>
+                                        <TableCell sx={{ fontWeight: 600,  textAlign: 'right'}}>Total galones</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -862,7 +848,7 @@ export default function IFTA() {
                                                             <IconButton size="small" title="Ver detalle" onClick={() => openPeriodoTrips(row)}>
                                                                 <ListAltIcon fontSize="small" />
                                                             </IconButton>
-                                                            <Chip label={row.estado} size="small" sx={{ fontWeight: 700, minWidth: 42 }} />
+                                                            <Chip label={row.estado} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
                                                         </Stack>
                                                     </TableCell>
                                                     <TableCell>
@@ -873,9 +859,9 @@ export default function IFTA() {
                                                 </Fragment>
                                                 );
                                             })}
-                                            <TableRow sx={{ bgcolor: '#f5f5f5' }}>
-                                                <TableCell sx={{ fontWeight: 700,  textAlign: 'right' }} colSpan={2}>TOTAL</TableCell>
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>{fmtInt(grandTotalPeriodos)}</TableCell>
+                                            <TableRow sx={{ bgcolor: 'var(--surface-3)' }}>
+                                                <TableCell sx={{ fontWeight: 600,  textAlign: 'right' }} colSpan={2}>TOTAL</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 600 }}>{fmtInt(grandTotalPeriodos)}</TableCell>
                                             </TableRow>
                                         </>
                                     )}
@@ -886,7 +872,7 @@ export default function IFTA() {
 
                     {/* Pop up: detalle de galones del estado + periodo */}
                     <Dialog open={!!expandedPeriodo} onClose={() => setExpandedPeriodo(null)} maxWidth="sm" fullWidth>
-                        <DialogTitle sx={{ fontWeight: 700 }}>
+                        <DialogTitle sx={{ fontWeight: 600 }}>
                             {expandedPeriodo && (() => {
                                 const [estado, periodo] = expandedPeriodo.split('|');
                                 return `Galones en ${estado} — ${fmtPeriodo(periodo)}`;
@@ -896,7 +882,7 @@ export default function IFTA() {
                             {loadingPeriodoTrips === expandedPeriodo ? (
                                 <Box display="flex" alignItems="center" gap={1.5}>
                                     <CircularProgress size={18} />
-                                    <Typography variant="body2" color="text.secondary">Cargando viajes...</Typography>
+                                    <Typography variant="body2" color="text.secondary">Cargando viajes…</Typography>
                                 </Box>
                             ) : !periodoTrips[expandedPeriodo]?.length ? (
                                 <Typography variant="body2" color="text.secondary">Sin viajes.</Typography>
@@ -904,8 +890,8 @@ export default function IFTA() {
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
-                                            <TableCell sx={{ fontWeight: 700 }}>Viaje #</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }} align="right">Galones</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }}>Viaje #</TableCell>
+                                            <TableCell sx={{ fontWeight: 600 }} align="right">Galones</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
@@ -934,7 +920,6 @@ export default function IFTA() {
                     <Paper variant="outlined" sx={{ p: 2, mb: 2.5 }}>
                         <Stack direction="row" alignItems="center" gap={1} mb={1.5}>
                             <FilterListIcon fontSize="small" color="action" />
-                            <Typography variant="subtitle2" fontWeight={700}>Filtros</Typography>
                         </Stack>
                         <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-end">
                             <TextField
@@ -996,17 +981,17 @@ export default function IFTA() {
                     {loadingUnidades ? (
                         <Box display="flex" alignItems="center" gap={1.5} py={4}>
                             <CircularProgress size={22} />
-                            <Typography color="text.secondary">Cargando millas por unidad...</Typography>
+                            <Typography color="text.secondary">Cargando millas por unidad…</Typography>
                         </Box>
                     ) : (
                         <TableContainer component={Paper} variant="outlined">
                             <Table size="small">
                                 <TableHead>
-                                    <TableRow sx={{ bgcolor: '#f5f5f5' }}>
-                                        <TableCell sx={{ fontWeight: 700 }}>Estado / Unidad</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Millas</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="center">Modificar millas</TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }} align="right">Total final</TableCell>
+                                    <TableRow sx={{ bgcolor: 'var(--surface-3)' }}>
+                                        <TableCell sx={{ fontWeight: 600 }}>Estado / unidad</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Millas</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="center">Modificar millas</TableCell>
+                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total final</TableCell>
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
@@ -1021,15 +1006,15 @@ export default function IFTA() {
                                             {unidadesPorEstado.map(s => (
                                                 <Fragment key={s.state}>
                                                     {/* Estado con su total */}
-                                                    <TableRow sx={{ bgcolor: '#fafafa' }}>
+                                                    <TableRow sx={{ bgcolor: 'var(--surface-2)' }}>
                                                         <TableCell>
-                                                            <Chip label={s.state} size="small" sx={{ fontWeight: 700, minWidth: 42 }} />
+                                                            <Chip label={s.state} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
                                                         </TableCell>
-                                                        <TableCell align="right" sx={{ fontWeight: 700 }}>{fmt(s.total)}</TableCell>
-                                                        <TableCell align="center" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+                                                        <TableCell align="right" sx={{ fontWeight: 600 }}>{fmt(s.total)}</TableCell>
+                                                        <TableCell align="center" sx={{ fontWeight: 600, color: 'text.secondary' }}>
                                                             {ajusteEstado(s) !== 0 ? fmtAjuste(ajusteEstado(s)) : '—'}
                                                         </TableCell>
-                                                        <TableCell align="right" sx={{ fontWeight: 700 }}>{fmtInt(s.total + ajusteEstado(s))}</TableCell>
+                                                        <TableCell align="right" sx={{ fontWeight: 600 }}>{fmtInt(s.total + ajusteEstado(s))}</TableCell>
                                                     </TableRow>
                                                     {/* Unidades que recorrieron ese estado */}
                                                     {s.trucks.map(t => {
@@ -1057,13 +1042,13 @@ export default function IFTA() {
                                                     })}
                                                 </Fragment>
                                             ))}
-                                            <TableRow sx={{ bgcolor: '#f5f5f5' }}>
-                                                <TableCell sx={{ fontWeight: 700 }}>TOTAL</TableCell>
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>{fmt(grandTotalUnidades)}</TableCell>
-                                                <TableCell align="center" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+                                            <TableRow sx={{ bgcolor: 'var(--surface-3)' }}>
+                                                <TableCell sx={{ fontWeight: 600 }}>TOTAL</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 600 }}>{fmt(grandTotalUnidades)}</TableCell>
+                                                <TableCell align="center" sx={{ fontWeight: 600, color: 'text.secondary' }}>
                                                     {grandAjusteUnidades !== 0 ? fmtAjuste(grandAjusteUnidades) : '—'}
                                                 </TableCell>
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>{fmtInt(grandTotalUnidades + grandAjusteUnidades)}</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 600 }}>{fmtInt(grandTotalUnidades + grandAjusteUnidades)}</TableCell>
                                             </TableRow>
                                         </>
                                     )}

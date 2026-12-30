@@ -2,10 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
     Divider, FormControlLabel, Paper, Stack, TextField, Typography
-} from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import SaveIcon from '@mui/icons-material/Save';
-import CloseIcon from '@mui/icons-material/Close';
+} from '@/components/ui/piezas';
+import { Add as AddIcon, Save as SaveIcon, Close as CloseIcon } from '../ui/iconos';
 
 import ServicioOrden from './ServicioOrden';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -17,6 +15,7 @@ import {
     CARD_SX, DARK_BTN_SX, DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX,
     DIALOG_TITLE_SX, SECTION_LABEL_SX,
 } from '../../styles/estilosTabla';
+import { mensajeDeError } from '../../utils/errores';
 
 const servicioDesdePunto = (punto, inspeccion) => ({
     clave: `punto-${punto.clave}`,
@@ -166,7 +165,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
             const gastosCreados = servicate.reduce((suma, s) => suma + s.gastos.length, 0);
             onCreada(resultado.id_orden, gastosCreados);
         } catch (err) {
-            setError(err.message);
+            setError(mensajeDeError(err));
         } finally {
             setGuardando(false);
         }
@@ -174,14 +173,14 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
 
     return (
         <Dialog open onClose={guardando ? undefined : onCerrar} maxWidth="lg" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
-            <DialogTitle sx={DIALOG_TITLE_SX}>
+            <DialogTitle sx={{ ...DIALOG_TITLE_SX, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}>
                 <Box>
                     <Typography variant="overline" sx={SECTION_LABEL_SX}>
                         Mantenimiento · {lado === UNIDAD.CAJA ? 'Caja' : 'Camión'} {etiquetaUnidad}
                     </Typography>
-                    <Typography variant="h5" fontWeight={800} color="#0f172a">Nueva Orden de Servicio</Typography>
-                    <Typography variant="body2" color="#64748b">
-                        Un servicio por cada reparación.
+                    <Typography variant="h5" fontWeight={650} color="var(--fg)">Nueva orden de servicio</Typography>
+                    <Typography variant="body2" color="var(--fg-subtle)">
+                        Agrega un servicio por cada reparación.
                         {inspeccion?.nomenclatura || inspeccion?.trip_number
                             ? ` Del viaje ${inspeccion.nomenclatura || inspeccion.trip_number}.`
                             : ' De las reparaciones pendientes.'}
@@ -197,7 +196,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
 
                 <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems="flex-start">
                     <Box sx={{ flex: '1 1 auto', minWidth: 0, width: '100%' }}>
-                        <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', mb: 2 }}>
+                        <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', mb: 2 }}>
                             <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos generales</Typography>
                             <Stack direction="row" spacing={2} sx={{ mt: 1.5 }} flexWrap="wrap" useFlexGap>
                                 <TextField
@@ -217,13 +216,13 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
 
                         {previos.length > 0 && (
                             <Alert severity="warning" sx={{ mb: 2 }}>
-                                <Typography fontWeight={700} sx={{ mb: 1 }}>
-                                    {lado === UNIDAD.CAJA ? 'Esta caja' : 'Este camión'} trae {previos.length} reparación(es) pendiente(s). Marca las que entran a esta orden.
+                                <Typography fontWeight={600} sx={{ mb: 1 }}>
+                                    {lado === UNIDAD.CAJA ? 'Esta caja' : 'Este camión'} trae {previos.length} reparación(es) pendiente(s). Selecciona las que se incluirán en la orden.
                                 </Typography>
                                 {previos.map(pendiente => (
                                     <FormControlLabel
                                         key={pendiente.id}
-                                        sx={{ display: 'block', ml: 0 }}
+                                        sx={{ display: 'flex', ml: 0 }}
                                         control={
                                             <Checkbox
                                                 size="small"
@@ -253,27 +252,27 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                         <Button
                             startIcon={<AddIcon />}
                             onClick={() => setServicios(prev => [...prev, servicioEnBlanco()])}
-                            sx={{ textTransform: 'none', fontWeight: 700 }}
+                            sx={{ textTransform: 'none', fontWeight: 600 }}
                         >
                             Agregar otro servicio
                         </Button>
                     </Box>
 
-                    <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'white', width: { xs: '100%', md: 320 }, flexShrink: 0, position: { md: 'sticky' }, top: 16 }}>
+                    <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', width: { xs: '100%', md: 320 }, flexShrink: 0, position: { md: 'sticky' }, top: 16 }}>
                         <Typography variant="overline" sx={SECTION_LABEL_SX}>Detalle de orden</Typography>
 
                         <Stack spacing={1} sx={{ mt: 1.5, mb: 2 }}>
                             {servicios.length === 0 && (
-                                <Typography variant="body2" sx={{ fontStyle: 'italic', color: '#94a3b8' }}>
+                                <Typography variant="body2" sx={{ fontStyle: 'italic', color: 'var(--fg-subtle)' }}>
                                     No hay servicios en la orden.
                                 </Typography>
                             )}
                             {servicios.map((servicio, indice) => (
                                 <Stack key={servicio.clave} direction="row" justifyContent="space-between" spacing={1}>
-                                    <Typography variant="body2" color="#334155" noWrap sx={{ maxWidth: 180 }}>
+                                    <Typography variant="body2" color="var(--fg-2)" noWrap sx={{ maxWidth: 180 }}>
                                         {indice + 1}. {servicio.tipo_reparacion || 'Sin descripción'}
                                     </Typography>
-                                    <Chip size="small" label={servicio.gastos.length ? `${servicio.gastos.length} gasto(s)` : 'MO'} sx={{ height: 18, fontSize: '0.65rem' }} />
+                                    <Chip size="small" label={servicio.gastos.length ? `${servicio.gastos.length} gasto(s)` : 'MO'} sx={{ height: 18, fontSize: '0.72rem' }} />
                                 </Stack>
                             ))}
                         </Stack>
@@ -281,8 +280,8 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                         <Divider />
 
                         <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mt: 2 }}>
-                            <Typography variant="body2" color="#64748b">Total</Typography>
-                            <Typography variant="h5" fontWeight={800} color="#0f172a">${total.toFixed(2)}</Typography>
+                            <Typography variant="body2" color="var(--fg-subtle)">Total</Typography>
+                            <Typography variant="h5" fontWeight={650} color="var(--fg)">${total.toFixed(2)}</Typography>
                         </Stack>
                     </Paper>
                 </Stack>

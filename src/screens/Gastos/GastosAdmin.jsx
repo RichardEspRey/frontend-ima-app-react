@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
     Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-    TextField, Button, Stack, CircularProgress, Tabs, Tab, InputAdornment, Grid, Chip
-} from '@mui/material'; 
+    TextField, Button, Stack, Tabs, Tab, InputAdornment, Grid, Chip
+} from '@/components/ui/piezas'; 
+import { PantallaCargando } from '@/components/ui/cargando';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import SearchIcon from '@mui/icons-material/Search';
+import Swal from '@/components/ui/dialogo';
+import { Visibility as VisibilityIcon, Search as SearchIcon } from '../../components/ui/iconos';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 import BotonActualizar from '../../components/BotonActualizar';
 import {
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, TABS_WRAPPER_SX, TAB_SX, CARD_SX, SECTION_LABEL_SX,
@@ -14,7 +15,7 @@ import {
     GHOST_BTN_SX, INPUT_SX,
 } from '../../styles/estilosTabla';
 
-const PILDORAS_SX = { minHeight: 0, '& .MuiTabs-flexContainer': { gap: 0.5 } };
+const PILDORAS_SX = { minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } };
 const VER_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 
 const money = (v) => {
@@ -36,6 +37,7 @@ const GastosAdmin = () => {
 
   const [countryFilter, setCountryFilter] = useState('All');
   const [search, setSearch] = useState('');
+  const [fallo, setFallo] = useState(false);
 
   // ** LÓGICA DE FETCH **
   const fetchGastos = useCallback(async () => {
@@ -59,9 +61,11 @@ const GastosAdmin = () => {
           nombre: t.nombre
         }));
         setRegistros(formatted);
-      }
+        setFallo(false);
+      } else setFallo(true);
     } catch (error) {
       console.error('Error al obtener gastos de viaje:', error);
+      setFallo(true);
     } finally {
         setLoading(false);
     }
@@ -92,24 +96,15 @@ const GastosAdmin = () => {
     navigate(`/detalle-gastos/${tripId}`); 
   };
 
-  if (loading) {
-      return (
-          <Box sx={{ ...PAGE_SHELL_SX, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <CircularProgress size={28} />
-          </Box>
-      );
-  }
+  if (loading && registros.length === 0) return <PantallaCargando />;
 
   return (
     <Box sx={PAGE_SHELL_SX}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Gastos · Viajes</Typography>
-          <Typography variant="h4" fontWeight={800} color="#0f172a" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-            Travel Expense Manager
-          </Typography>
-          <Typography variant="body2" color="#64748b" sx={{ mt: 0.5 }}>
-            Gastos que registran los operadores en cada viaje.
+          <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
+            Gastos de viajes
           </Typography>
         </Box>
         <BotonActualizar onActualizar={fetchGastos} />
@@ -124,22 +119,21 @@ const GastosAdmin = () => {
       </Box>
 
       <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>Filtros de Búsqueda</Typography>
-        <Grid container spacing={2} sx={{ mt: 0.5 }}>
+        <Grid container spacing={2} alignItems="flex-end">
           <Grid size={{ xs: 12, sm: 8, md: 4 }}>
             <TextField
               fullWidth
               size="small"
-              placeholder="Buscar por Trip# o Driver"
+              placeholder="Buscar por Trip # o driver"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              sx={{ bgcolor: 'white' }}
+              sx={{ bgcolor: 'var(--surface)' }}
               slotProps={{
                 input: {
                   sx: INPUT_SX,
                   startAdornment: (
                     <InputAdornment position="start">
-                      <SearchIcon sx={{ fontSize: 18, color: '#94a3b8' }} />
+                      <SearchIcon sx={{ fontSize: 18, color: 'var(--fg-subtle)' }} />
                     </InputAdornment>
                   ),
                 },
@@ -149,23 +143,25 @@ const GastosAdmin = () => {
         </Grid>
       </Paper>
 
-      <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
-        <Table size="small" aria-label="Travel expenses table">
+      {fallo && <CargaFallida que="los gastos de viaje" hayDatos={registros.length > 0} cargando={loading} onReintentar={fetchGastos} />}
+
+      <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
+        <Table size="small" aria-label="Gastos de viajes">
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
               <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Trip #</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Last Update</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'right' }}>No of records</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'right' }}>Total Cost</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Last Driver</TableCell>
-              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center', width: 120 }}>Actions</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Actualizado</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'right' }}>Registros</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'right' }}>Costo total</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap' }}>Último driver</TableCell>
+              <TableCell sx={{ ...HEADER_CELL_SX, whiteSpace: 'nowrap', textAlign: 'center', width: 120 }}>Acciones</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {filteredRegistros.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
-                  <Typography color="#94a3b8" variant="body2">No se encontraron registros de gastos de viaje.</Typography>
+                  <Typography color="var(--fg-subtle)" variant="body2">{fallo && registros.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron registros de gastos de viaje.'}</Typography>
                 </TableCell>
               </TableRow>
             ) : (
@@ -174,17 +170,17 @@ const GastosAdmin = () => {
                   <TableCell component="th" scope="row" sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>
                     {row.nomenclatura || row.trip_number}
                   </TableCell>
-                  <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
+                  <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
                   <TableCell align="right">
                     <Chip size="small" label={row.registros} sx={{ ...CHIP_NEUTRO_SX, minWidth: 32 }} />
                   </TableCell>
-                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>
                     {money(row.monto)}
                   </TableCell>
                   <TableCell sx={CELL_SX}>{row.nombre}</TableCell>
                   <TableCell align="center">
                     <Button variant="outlined" size="small" startIcon={<VisibilityIcon sx={{ fontSize: 16 }} />} onClick={() => handleVer(row.trip_id)} sx={VER_BTN_SX}>
-                      View
+                      Ver
                     </Button>
                   </TableCell>
                 </TableRow>

@@ -1,18 +1,16 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
-  TablePagination, TextField, Box, Typography, CircularProgress, Button, Badge, 
+  TablePagination, TextField, Box, Typography, Button, Badge, 
   Tooltip, Stack, MenuItem, Tabs, Tab, Grid, Divider,
   Autocomplete, TableFooter
-} from '@mui/material';
-import SaveIcon from '@mui/icons-material/Save';
-import FilterListIcon from '@mui/icons-material/FilterList';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import SearchIcon from '@mui/icons-material/Search';
-import ReceiptIcon from '@mui/icons-material/Receipt'; 
-import BusinessIcon from '@mui/icons-material/Business';
-import Swal from 'sweetalert2';
+} from '@/components/ui/piezas';
+import { FilasCargando } from '@/components/ui/cargando';
+import {
+  Save as SaveIcon, FilterList as FilterListIcon, AccessTime as AccessTimeIcon,
+  CheckCircle as CheckCircleIcon, Search as SearchIcon, Receipt as ReceiptIcon, Business as BusinessIcon,
+} from '../components/ui/iconos';
+import Swal from '@/components/ui/dialogo';
 
 import { TripFinanceRow } from '../components/TripFinanceRow';
 import { AlertSummaryCards } from '../components/AlertSummaryCards';
@@ -21,13 +19,24 @@ import { STATUS_OPTIONS } from '../constants/finances';
 import { coincideViaje } from '../utils/buscarViaje';
 import { recortarViaje, totalesDeVentas, pideFechaDePago, fechaPagoFinalLocal, tieneEstatus } from '../utils/ventas';
 import { DialogoFechaDePago } from '../components/DialogoFechaDePago';
+import { avisarFallo } from '../utils/avisarFallo';
+import { mensajeDeError } from '../utils/errores';
+import { contar } from '@/utils/plural';
+import { CargaFallida } from '@/components/ui/cargaFallida';
+import { useAvisoSinGuardar } from '../hooks/useAvisoSinGuardar';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 const STATUS_PAID = 3;
 
+const BARRA_SX = {
+  position: 'sticky', top: { xs: -20, lg: -24 }, zIndex: 20, mx: -1, px: 1, py: 1.5,
+  bgcolor: 'var(--bg)', borderBottom: '1px solid transparent',
+};
+
 const Finanzas = () => {
   const [trips, setTrips] = useState([]);
+  const [fallo, setFallo] = useState(false);
   const [loading, setLoading] = useState(true);
   
   const [search, setSearch] = useState('');
@@ -55,9 +64,7 @@ const Finanzas = () => {
         if (json.status === 'success') {
             setCompaniesList(json.data);
         }
-    } catch (e) {
-        console.error("Error fetching companies", e);
-    }
+    } catch (e) { avisarFallo('No se pudieron cargar las compañías', e); }
   }, []);
 
   const fetchFinanzas = useCallback(async () => {
@@ -104,12 +111,13 @@ const Finanzas = () => {
             };
         });
         setTrips(norm);
+        setFallo(false);
       } else {
-        setTrips([]);
+        setFallo(true);
       }
     } catch (e) {
       console.error('Error cargando finanzas:', e);
-      setTrips([]);
+      setFallo(true);
     } finally {
       setLoading(false);
     }
@@ -161,6 +169,8 @@ const Finanzas = () => {
   const hayFiltros = Boolean(search.trim() || invoiceSearch.trim() || (companySearch || '').trim() || fechaDesde || fechaHasta || statusFilter !== 'All');
   const totales = useMemo(() => totalesDeVentas(filteredAndSorted), [filteredAndSorted]);
   const dirtyCount = useMemo(() => collectDirtyStages(trips).length, [trips]);
+
+  useAvisoSinGuardar(dirtyCount);
 
   const globalAlertCounts = useMemo(() => {
       const totals = { 0: { count: 0, totalAmount: 0 }, 1: { count: 0, totalAmount: 0 }, 2: { count: 0, totalAmount: 0 } };
@@ -216,14 +226,15 @@ const Finanzas = () => {
     const confirm = await Swal.fire({
       icon: 'question',
       title: 'Confirmar guardado',
-      text: `Se guardarán ${dirty.length} cambio(s).`,
+      text: `Por guardar: ${contar(dirty.length, 'cambio')}.`,
       showCancelButton: true,
-      confirmButtonText: 'Guardar'
+      confirmButtonText: 'Guardar',
+      cancelButtonText: 'Cancelar',
     });
     if (!confirm.isConfirmed) return;
 
     setSaving(true);
-    Swal.fire({ title: 'Guardando...', didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: 'Guardando…', didOpen: () => Swal.showLoading() });
 
     try {
       const fd = new FormData();
@@ -234,83 +245,87 @@ const Finanzas = () => {
       const json = await res.json();
       
       if (json.status === 'success') {
-        Swal.fire('Guardado', `Se actualizaron ${dirty.length} registros`, 'success');
+        Swal.fire(`Se actualizaron ${dirty.length} registros`, '', 'success');
+        setTrips(prev => prev.map(t => ({ ...t, stages: t.stages.map(s => (s._dirty ? { ...s, _dirty: false, status_original: Number(s.status) } : s)) })));
         await fetchFinanzas();
       } else {
         throw new Error(json.message);
       }
     } catch (e) {
-      Swal.fire('Error', e.message || 'Error de conexión', 'error');
+      Swal.fire('No se pudo completar la operación', mensajeDeError(e, 'No se pudo conectar con el servidor'), 'error');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Paper sx={{ m: 2, p: 3, minHeight: '85vh' }}>
+    <Box>
       
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" fontWeight={800} color="text.primary">Administrador de Finanzas</Typography>
-        <Typography variant="body2" color="text.secondary">Gestión de cobros y pagos de viajes</Typography>
+      <Stack
+        direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2}
+        sx={{ ...BARRA_SX, ...(dirtyCount > 0 && { borderBottomColor: 'var(--line)' }) }}
+      >
+        <Typography variant="h4" component="h1" fontWeight={650} color="text.primary">Administrador de finanzas</Typography>
+        <Stack direction="row" alignItems="center" spacing={1.5}>
+          {dirtyCount > 0 && <Typography variant="body2" color="var(--fg-muted)">{contar(dirtyCount, 'cambio')} sin guardar</Typography>}
+          <Button variant="contained" startIcon={<SaveIcon />} disabled={saving || !dirtyCount} onClick={saveAll}>
+            {saving ? 'Guardando…' : 'Guardar'}
+          </Button>
+        </Stack>
+      </Stack>
+
+      <Box sx={{ mb: 3, borderBottom: '1px solid var(--line)' }}>
+        <Tabs value={tabValue} onChange={handleTabChange}>
+            <Tab icon={<AccessTimeIcon />} label="Pendientes de cobrar" iconPosition="start" />
+            <Tab icon={<CheckCircleIcon />} label="Pagados / histórico" iconPosition="start" />
+        </Tabs>
       </Box>
 
-      <Paper elevation={0} variant="outlined" sx={{ mb: 4, borderRadius: 2, overflow: 'hidden' }}>
-        <Tabs 
-            value={tabValue} 
-            onChange={handleTabChange} 
-            variant="fullWidth" 
-            indicatorColor="primary"
-            textColor="primary"
-            sx={{ bgcolor: '#f8f9fa' }}
-        >
-            <Tab icon={<AccessTimeIcon />} label="Pendientes de Cobrar" iconPosition="start" sx={{ fontWeight: 600, py: 3 }} />
-            <Tab icon={<CheckCircleIcon />} label="Pagados / Histórico" iconPosition="start" sx={{ fontWeight: 600, py: 3 }} />
-        </Tabs>
-      </Paper>
+      {fallo && <CargaFallida que="las ventas" hayDatos={trips.length > 0} cargando={loading} onReintentar={fetchFinanzas} />}
 
-      {!loading && tabValue === 0 && (
+      {!loading && tabValue === 0 && !(fallo && trips.length === 0) && (
         <Box sx={{ mb: 4 }}>
-             <Typography variant="subtitle2" textTransform="uppercase" fontWeight={700} color="text.secondary" mb={2}>
-                Resumen de Pendientes
+             <Typography variant="subtitle1" fontWeight={600} color="text.primary" mb={1.5}>
+                Resumen de pendientes
              </Typography>
              <AlertSummaryCards globalCounts={globalAlertCounts} />
         </Box>
       )}
 
-      <Paper elevation={0} sx={{ p: 2, mb: 3, bgcolor: '#f5f5f5', borderRadius: 2, border: '1px solid #e0e0e0' }}>
+      <Paper elevation={0} sx={{ p: 2, mb: 3, bgcolor: 'var(--surface)', borderRadius: 2, border: '1px solid var(--line)' }}>
         <Grid container spacing={2} alignItems="center">
             
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField 
                     fullWidth
                     size="small" 
                     label="Buscar Trip #"
-                    placeholder="Ej. 1 encuentra el 001"
+                    placeholder="Ej. 001"
                     value={search} 
                     onChange={(e) => { setSearch(e.target.value); setPage(0); }} 
                     InputProps={{
                         startAdornment: <SearchIcon fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} />,
-                        sx: { bgcolor: 'white' }
+                        sx: { bgcolor: 'var(--surface)' }
                     }}
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField 
                     fullWidth
                     size="small" 
-                    label="Buscar Invoice"
+                    label="Buscar invoice"
                     placeholder="Ej. INV-2023" 
                     value={invoiceSearch} 
                     onChange={(e) => { setInvoiceSearch(e.target.value); setPage(0); }} 
                     InputProps={{
                         startAdornment: <ReceiptIcon fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} />,
-                        sx: { bgcolor: 'white' }
+                        sx: { bgcolor: 'var(--surface)' }
                     }}
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <Autocomplete
                     fullWidth
                     options={companiesList}
@@ -322,10 +337,10 @@ const Finanzas = () => {
                     renderInput={(params) => (
                         <TextField 
                             {...params} 
-                            label="Buscar Compañía" 
-                            placeholder="Seleccionar..." 
+                            label="Buscar compañía" 
+                            placeholder="Seleccionar…" 
                             size="small"
-                            sx={{ bgcolor: 'white' }}
+                            sx={{ bgcolor: 'var(--surface)' }}
                             InputProps={{
                                 ...params.InputProps,
                                 startAdornment: (
@@ -341,17 +356,17 @@ const Finanzas = () => {
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField
                     select
                     fullWidth
                     size="small"
-                    label="Filtrar por Estatus"
+                    label="Filtrar por estatus"
                     value={statusFilter}
                     onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
                     InputProps={{
                         startAdornment: <FilterListIcon fontSize="small" sx={{ mr: 1, color: 'action.active' }} />,
-                        sx: { bgcolor: 'white' }
+                        sx: { bgcolor: 'var(--surface)' }
                     }}
                 >
                     <MenuItem value="All">Todos los estatus</MenuItem>
@@ -366,27 +381,7 @@ const Finanzas = () => {
                 </TextField>
             </Grid>
 
-            {/* Botón Guardar */}
-            <Grid size={{ xs: 12, md: 2 }} display="flex" justifyContent="flex-end">
-                <Tooltip title={dirtyCount ? `Guardar ${dirtyCount} cambios` : 'No hay cambios pendientes'}>
-                    <span>
-                        <Badge badgeContent={dirtyCount} color="error" overlap="circular">
-                        <Button 
-                            variant="contained" 
-                            startIcon={<SaveIcon />} 
-                            disabled={saving || !dirtyCount} 
-                            onClick={saveAll}
-                            size="large"
-                            sx={{ px: 4, fontWeight: 700, boxShadow: 2 }}
-                        >
-                            Guardar
-                        </Button>
-                        </Badge>
-                    </span>
-                </Tooltip>
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField
                     fullWidth
                     size="small"
@@ -395,11 +390,11 @@ const Finanzas = () => {
                     value={fechaDesde}
                     onChange={(e) => { setFechaDesde(e.target.value); setPage(0); }}
                     slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: fechaHasta || undefined } }}
-                    sx={{ bgcolor: 'white' }}
+                    sx={{ bgcolor: 'var(--surface)' }}
                 />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                 <TextField
                     fullWidth
                     size="small"
@@ -408,12 +403,12 @@ const Finanzas = () => {
                     value={fechaHasta}
                     onChange={(e) => { setFechaHasta(e.target.value); setPage(0); }}
                     slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: fechaDesde || undefined } }}
-                    sx={{ bgcolor: 'white' }}
+                    sx={{ bgcolor: 'var(--surface)' }}
                 />
             </Grid>
 
             {(fechaDesde || fechaHasta) && (
-                <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
                     <Button
                         size="small"
                         onClick={() => { setFechaDesde(''); setFechaHasta(''); setPage(0); }}
@@ -430,25 +425,25 @@ const Finanzas = () => {
         <Table stickyHeader size="small">
           <TableHead>
             <TableRow>
-              <TableCell width={50} sx={{ bgcolor: '#fff' }} />
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff' }}>Trip Number</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff' }}>Stages</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff', textAlign: 'right' }}>Total Rate</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff', textAlign: 'right' }}>Total Pagado</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff', whiteSpace: 'nowrap' }}>Finalización</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff' }}>Estatus General</TableCell>
-              <TableCell sx={{ fontWeight: 700, fontSize: '0.9rem', bgcolor: '#fff', textAlign: 'center' }}>Alertas</TableCell>
+              <TableCell width={50} />
+              <TableCell>Trip Number</TableCell>
+              <TableCell>Etapas</TableCell>
+              <TableCell align="right">Tarifa total</TableCell>
+              <TableCell align="right">Total pagado</TableCell>
+              <TableCell>Finalización</TableCell>
+              <TableCell>Estatus general</TableCell>
+              <TableCell align="center">Alertas</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={8} align="center" sx={{ py: 10 }}><CircularProgress /></TableCell></TableRow>
+              <FilasCargando columnas={8} />
             ) : pageTrips.length === 0 ? (
               <TableRow>
                   <TableCell colSpan={8} align="center" sx={{ py: 5 }}>
                     <Typography color="text.secondary" variant="body1">
-                        {tabValue === 0 
-                            ? "¡Todo al día! No hay viajes pendientes de cobrar." 
+                        {fallo && trips.length === 0 ? 'Sin datos por mostrar.' : tabValue === 0 
+                            ? "No hay viajes pendientes de cobrar." 
                             : "No se encontraron viajes en el histórico."}
                     </Typography>
                   </TableCell>
@@ -468,20 +463,20 @@ const Finanzas = () => {
 
           {hayFiltros && !loading && filteredAndSorted.length > 0 && (
             <TableFooter>
-              <TableRow sx={{ bgcolor: '#f8fafc', '& td': { borderTop: '2px solid #e2e8f0', borderBottom: 'none' } }}>
+              <TableRow sx={{ bgcolor: 'var(--surface-2)', '& td': { borderTop: '1px solid var(--line-strong)', borderBottom: 'none' } }}>
                 <TableCell colSpan={3} sx={{ py: 1.75 }}>
-                  <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                  <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: 'var(--fg-subtle)' }}>
                     Total filtrado
                   </Typography>
-                  <Typography variant="body2" color="#64748b">
+                  <Typography variant="body2" color="var(--fg-subtle)">
                     {totales.viajes} viaje{totales.viajes === 1 ? '' : 's'} · {totales.etapas} etapa{totales.etapas === 1 ? '' : 's'}
                   </Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={800} color="#0f172a">{money(totales.tarifa)}</Typography>
+                  <Typography variant="body2" fontWeight={650} color="var(--fg)">{money(totales.tarifa)}</Typography>
                 </TableCell>
                 <TableCell align="right" sx={{ py: 1.75 }}>
-                  <Typography variant="body2" fontWeight={800} color="#0f172a">{money(totales.pagada)}</Typography>
+                  <Typography variant="body2" fontWeight={650} color="var(--fg)">{money(totales.pagada)}</Typography>
                 </TableCell>
                 <TableCell colSpan={3} />
               </TableRow>
@@ -498,10 +493,9 @@ const Finanzas = () => {
         page={page}
         onPageChange={(e, p) => setPage(p)}
         onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); }}
-        labelRowsPerPage="Filas:"
-      />
+              />
       <DialogoFechaDePago etapa={porPagar?.etapa ?? null} onConfirmar={confirmarFechaDePago} onCancelar={() => setPorPagar(null)} />
-    </Paper>
+    </Box>
   );
 };
 
