@@ -171,6 +171,7 @@ const PaymentDrivers = () => {
                 const fd = new FormData();
                 fd.append("op", "update_ticket_pago");
                 fd.append("trip_id", tripId);
+                fd.append("driver_id", driverId);
 
                 const res = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fd });
                 const json = await res.json();
