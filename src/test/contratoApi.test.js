@@ -7,7 +7,7 @@ import { guardarEmpleado } from "../entities/personal"
 import { TIPO_UNIDAD, guardarUnidad } from "../entities/unit"
 import { guardarCotizacion } from "../entities/quote"
 import { actualizarGasto, capturarGasto } from "../entities/expense"
-import { avisarAConductor, autorizarTicketPago, guardarTarifasConductor, registrarCobrosEtapas } from "../entities/finance"
+import { avisarAConductor, marcarTicketPagado, autorizarTicketPago, guardarTarifasConductor, registrarCobrosEtapas } from "../entities/finance"
 import * as inspeccion from "../entities/inspection"
 import * as reparacion from "../entities/roadside-repair"
 import { crearOrdenServicio } from "../entities/service-order"
@@ -162,6 +162,11 @@ describe("finanzas", () => {
     expect(enviado().campos).toEqual({
       op: "send_ticket_pago", trip_id: "5", amount: "100", ajustes: '{"1":3}', comentarios: "",
     })
+  })
+
+  it("marca como pagado solo al operador elegido", async () => {
+    await marcarTicketPagado({ tripId: 5, conductorId: 8 })
+    expect(enviado().campos).toEqual({ op: "update_ticket_pago", trip_id: "5", driver_id: "8" })
   })
 
   it("el aviso al conductor lleva título y mensaje", async () => {

@@ -13,15 +13,17 @@ export function obtenerPagosConductores() {
 }
 
 /**
- * Marca como pagado el ticket de un viaje.
+ * Marca como pagado el ticket de un operador en un viaje. En un viaje en equipo el otro sigue igual.
  *
  * @endpoint POST formularios.php · op=update_ticket_pago
- * @param {string} tripId El viaje.
+ * @param {object} pago Lo que se paga.
+ * @param {(string|number)} pago.tripId El viaje.
+ * @param {(string|number)} pago.conductorId El operador.
  * @returns {Promise.<object>} La respuesta de la API.
  * @throws {ApiError} Si la API rechaza la operación.
  */
-export function marcarTicketPagado(tripId) {
-  return postExito(ENDPOINTS.formularios, "update_ticket_pago", { trip_id: tripId })
+export function marcarTicketPagado({ tripId, conductorId }) {
+  return postExito(ENDPOINTS.formularios, "update_ticket_pago", { trip_id: tripId, driver_id: conductorId })
 }
 
 /**

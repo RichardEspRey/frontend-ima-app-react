@@ -163,7 +163,7 @@ const PagosConductoresPage = () => {
     }).then(async (confirmado) => {
         if (confirmado) {
             try {
-                await marcarTicketPagado(tripId);
+                await marcarTicketPagado({ tripId, conductorId: driverId });
                 avisarAConductor({
                   conductorId: driverId,
                   titulo: "Pago realizado",
