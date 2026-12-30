@@ -1,12 +1,16 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useNavigate } from 'react-router-dom';
+import { puedeVerRuta } from '../utils/accesoRutas';
+import { esAdmin } from '../utils/bajaUsuarios';
+import { useAuthStore } from '../store/useAuthStore';
 import {
   Box, Paper, Typography, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, Chip, Stack, Tooltip,
+  TableContainer, TableHead, TableRow, Button, Chip, Stack, Tooltip,
 } from "@/components/ui/piezas";
-import { InfoOutlined as InfoOutlinedIcon } from '../components/ui/iconos';
+import { ArrowBack as ArrowBackIcon, InfoOutlined as InfoOutlinedIcon } from '../components/ui/iconos';
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX,
-  CELL_STRONG_SX, CHIP_OK_SX, CHIP_WARN_SX, CHIP_DANGER_SX, CHIP_NEUTRO_SX,
+  CELL_STRONG_SX, CHIP_OK_SX, CHIP_WARN_SX, CHIP_DANGER_SX, CHIP_NEUTRO_SX, GHOST_BTN_SX,
 } from '../styles/estilosTabla';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { usePaginacion } from '@/hooks/usePaginacion';
@@ -33,6 +37,9 @@ const rendimientoDe = (mpg) => {
 };
 
 export default function Autonomia() {
+  const navigate = useNavigate();
+  const { user, userPermissions } = useAuthStore();
+  const vePreventivos = puedeVerRuta('/afinaciones', { esAdmin: esAdmin(user), permisos: userPermissions });
   const [trucks, setTrucks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fallo, setFallo] = useState(false);
@@ -67,7 +74,7 @@ export default function Autonomia() {
     <Box sx={PAGE_SHELL_SX}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Autonomías</Typography>
+          <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimientos · Preventivos</Typography>
           <Stack direction="row" alignItems="center" spacing={1} sx={PAGE_TITLE_SX}>
             <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
               Autonomía (MPG)
@@ -85,6 +92,11 @@ export default function Autonomia() {
           <Estado forma="error">{'< 4.5 bajo'}</Estado>
           <Estado forma="alerta">4.5 – 5.5 regular</Estado>
           <Estado forma="bien">{'> 5.5 bueno'}</Estado>
+          {vePreventivos && (
+            <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/afinaciones')} sx={GHOST_BTN_SX}>
+              Volver a preventivos
+            </Button>
+          )}
         </Stack>
       </Stack>
 

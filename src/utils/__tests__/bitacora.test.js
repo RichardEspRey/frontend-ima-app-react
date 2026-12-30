@@ -43,7 +43,7 @@ describe('textos de la bitácora', () => {
   });
 
   it('nombra el módulo por el archivo', () => {
-    expect(moduloDe('mtto.php')).toBe('Reparaciones');
+    expect(moduloDe('mtto.php')).toBe('Correctivos');
     expect(moduloDe('nuevo.php')).toBe('nuevo');
   });
 });

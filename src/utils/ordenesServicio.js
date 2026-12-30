@@ -43,3 +43,20 @@ export const recortarPorReparacion = (orden, buscado) => {
   if (coinciden.length === 0) return null;
   return { ...orden, servicios: coinciden, servicios_totales: servicios.length };
 };
+
+export const totalDeGastos = (gastos) => (gastos ?? []).reduce((suma, gasto) => suma + gasto.conceptos.reduce(
+  (sub, c) => sub + (Number(c.precio_unitario) || 0) * (Number(c.cantidad) || 0), 0), 0);
+
+export const gastoIncompleto = (gasto) => !gasto.pais
+  || gasto.conceptos.length === 0
+  || gasto.conceptos.some((c) => !c.categoria || !c.descripcion.trim() || !(Number(c.cantidad) > 0));
+
+export const detallesDeGastos = (gastos, categorias) => (gastos ?? []).flatMap((gasto) => gasto.conceptos.map((c) => ({
+  id_articulo: null,
+  tipo_detalle: 'Gasto',
+  descripcion: c.descripcion.trim(),
+  cantidad: Number(c.cantidad) || 0,
+  costo: Number(c.precio_unitario) || 0,
+  categoria: categorias.find((una) => String(una.value) === String(c.categoria))?.label ?? null,
+  id_gasto: gasto.id_gasto,
+})));

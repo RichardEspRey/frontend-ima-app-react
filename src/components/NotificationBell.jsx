@@ -254,7 +254,11 @@ const NotificationBell = () => {
       created_at: n.created_at,
       leida: seenIds.has(String(n.id)),
     }));
-    useAvisosStore.getState().publicar(presentadas, (aviso) => abrir(aviso, aviso.destino));
+    useAvisosStore.getState().publicar(
+      presentadas,
+      (aviso) => abrir(aviso, aviso.destino),
+      () => marcarLeidas(todas.map((n) => n.id))
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [todas, seenIds, nomenclaturas]);
 

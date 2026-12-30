@@ -137,7 +137,7 @@ const SECCIONES = [
   },
   {
     id: "reparaciones",
-    nombre: "Reparaciones",
+    nombre: "Correctivos",
     categorias: [
       {
         id: "inspecciones",

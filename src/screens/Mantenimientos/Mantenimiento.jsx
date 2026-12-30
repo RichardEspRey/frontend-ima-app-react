@@ -28,7 +28,7 @@ const Mantenimiento = () => {
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimientos</Typography>
                     <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
-                        Reparaciones
+                        Correctivos
                     </Typography>
                 </Box>
             </Stack>

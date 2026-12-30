@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { conOrigenes, ordenTieneOrigen, ordenTieneReparacion, reparacionesDeOrdenes } from '../ordenesServicio';
+import { conOrigenes, ordenTieneOrigen, ordenTieneReparacion, reparacionesDeOrdenes, detallesDeGastos, gastoIncompleto, totalDeGastos
+} from '../ordenesServicio';
 
 const ordenes = [
   { servicios: [{ tipo_reparacion: 'Ajuste de frenos generales' }, { tipo_reparacion: 'Lavado de unidad' }] },
@@ -95,5 +96,33 @@ describe('recortarPorReparacion', () => {
 
   it('sin búsqueda deja la orden igual', () => {
     expect(recortarPorReparacion(orden, '  ')).toBe(orden);
+  });
+});
+
+describe('gastos agregados a una orden', () => {
+  const gasto = {
+    pais: 'US',
+    id_gasto: '900',
+    conceptos: [{ categoria: '4', descripcion: ' Balatas ', precio_unitario: '50.5', cantidad: '2' }],
+  };
+
+  it('suma los conceptos', () => {
+    expect(totalDeGastos([gasto, gasto])).toBe(202);
+    expect(totalDeGastos(undefined)).toBe(0);
+  });
+
+  it('pide país, categoría, descripción y cantidad', () => {
+    expect(gastoIncompleto(gasto)).toBe(false);
+    expect(gastoIncompleto({ ...gasto, pais: '' })).toBe(true);
+    expect(gastoIncompleto({ ...gasto, conceptos: [] })).toBe(true);
+    for (const cambio of [{ categoria: '' }, { descripcion: '  ' }, { cantidad: 0 }]) {
+      expect(gastoIncompleto({ ...gasto, conceptos: [{ ...gasto.conceptos[0], ...cambio }] })).toBe(true);
+    }
+  });
+
+  it('cada concepto conserva su gasto y no toca el inventario', () => {
+    expect(detallesDeGastos([gasto], [{ value: 4, label: 'Refacciones' }])).toEqual([{
+      id_articulo: null, tipo_detalle: 'Gasto', descripcion: 'Balatas', cantidad: 2, costo: 50.5, categoria: 'Refacciones', id_gasto: '900',
+    }]);
   });
 });

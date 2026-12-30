@@ -97,7 +97,7 @@ export default function AfinacionesHistory() {
     <Box sx={PAGE_SHELL_SX}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Afinaciones</Typography>
+          <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimientos · Preventivos</Typography>
           <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Historial de afinaciones
           </Typography>

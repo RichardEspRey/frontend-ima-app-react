@@ -17,6 +17,7 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { nuevaClaveEnvio } from '../../utils/claveEnvio';
+import { gastoIncompleto, totalDeGastos } from '../../utils/ordenesServicio';
 import { problemaDeFechas } from '../../utils/fechas';
 import { ListaViva } from '@/components/ui/listaViva';
 import { palomear } from '@/components/ui/animar';
@@ -114,19 +115,14 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
         prev.map(s => (s.clave === clave ? actualizado : s)));
 
     const total = useMemo(() => servicios.reduce((suma, servicio) => {
-        const gastos = servicio.gastos.reduce((sub, gasto) => sub + gasto.conceptos.reduce(
-            (sub2, c) => sub2 + (Number(c.precio_unitario) || 0) * (Number(c.cantidad) || 0), 0), 0);
-        return suma + (Number(servicio.costo_mano_obra) || 0) + gastos;
+        return suma + (Number(servicio.costo_mano_obra) || 0) + totalDeGastos(servicio.gastos);
     }, 0), [servicios]);
 
     const sinReparacion = servicios.some(s => !s.tipo_reparacion.trim());
 
     // El gasto no se puede dar de alta a medias: sin país no hay moneda ni tipo de
     // cambio, y sin categoría el Expense Manager no lo puede filtrar.
-    const gastoIncompleto = servicios.some(servicio => servicio.gastos.some(gasto =>
-        !gasto.pais
-        || gasto.conceptos.length === 0
-        || gasto.conceptos.some(c => !c.categoria || !c.descripcion.trim() || !(Number(c.cantidad) > 0))));
+    const faltaEnGastos = servicios.some(servicio => servicio.gastos.some(gastoIncompleto));
 
     const guardar = async () => {
         const problema = problemaDeFechas([
@@ -314,7 +310,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                     variant="contained"
                     startIcon={<SaveIcon />}
                     onClick={guardar}
-                    loading={guardando} disabled={servicios.length === 0 || sinReparacion || gastoIncompleto}
+                    loading={guardando} disabled={servicios.length === 0 || sinReparacion || faltaEnGastos}
                     sx={DARK_BTN_SX}
                 >
                     Guardar orden

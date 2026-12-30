@@ -9,5 +9,6 @@ import { create } from "zustand";
 export const useAvisosStore = create((set) => ({
   avisos: [],
   abrir: null,
-  publicar: (avisos, abrir) => set({ avisos, abrir }),
+  marcarTodas: null,
+  publicar: (avisos, abrir, marcarTodas) => set({ avisos, abrir, marcarTodas }),
 }));

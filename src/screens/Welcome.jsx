@@ -5,6 +5,7 @@ import { ArrowRightIcon } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { BellIcon } from '@phosphor-icons/react/dist/csr/Bell';
 import { BookOpenTextIcon } from '@phosphor-icons/react/dist/csr/BookOpenText';
 import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
+import { ChecksIcon } from '@phosphor-icons/react/dist/csr/Checks';
 import { ChartLineUpIcon } from '@phosphor-icons/react/dist/csr/ChartLineUp';
 import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { useAvisosStore } from '../store/useAvisosStore';
@@ -152,13 +153,24 @@ const FamiliaAvisos = ({ familia, abrir }) => {
 const ResumenAvisos = () => {
   const avisos = useAvisosStore((e) => e.avisos);
   const abrir = useAvisosStore((e) => e.abrir);
+  const marcarTodas = useAvisosStore((e) => e.marcarTodas);
 
   const familias = useMemo(() => agruparAvisosPorFamilia(avisos), [avisos]);
   const sinLeer = familias.reduce((suma, f) => suma + f.sinLeer, 0);
 
   return (
     <div className="min-w-0">
-      <TituloSeccion nota={sinLeer > 0 && `${sinLeer} sin leer en total`}>Notificaciones</TituloSeccion>
+      <div className="mb-3 flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="text-lg font-semibold text-fg">Notificaciones</h2>
+        {familias.length > 0 && (
+          <div className="flex items-center gap-3">
+            {sinLeer > 0 && <p className="text-xs text-fg-subtle">{sinLeer} sin leer en total</p>}
+            <Button size="sm" variant="contorno" disabled={sinLeer === 0} onClick={() => marcarTodas?.()}>
+              <ChecksIcon />Marcar todo como leído
+            </Button>
+          </div>
+        )}
+      </div>
       {familias.length === 0 ? (
         <Vacio
           icono={<BellIcon />}
