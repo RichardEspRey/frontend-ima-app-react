@@ -207,7 +207,7 @@ const Sidebar = () => {
       { valor: porAtender.caja, color: '#a855f7', titulo: 'Inspecciones de caja' },
     ];
     setNotificaciones(prev => ({ ...prev, 'Mantenimientos': { insignias } }));
-    setSubnotificaciones(prev => ({ ...prev, 'Reparaciones': { insignias } }));
+    setSubnotificaciones(prev => ({ ...prev, 'Correctivos': { insignias } }));
   }, [porAtender.camion, porAtender.caja]);
 
   useEffect(() => {

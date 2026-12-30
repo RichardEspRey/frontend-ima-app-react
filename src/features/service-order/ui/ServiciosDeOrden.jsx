@@ -61,10 +61,9 @@ export function EstadoOrden({ estatus }) {
  *
  * @param {object} props Propiedades del componente.
  * @param {Array.<object>} props.detalles Los conceptos, sin la mano de obra.
- * @param {Function} [props.onQuitar] Recibe el `uid` del concepto; sin él no se pueden quitar.
  * @returns {object} La lista renderizada.
  */
-export function ConceptosDeServicio({ detalles, onQuitar }) {
+export function ConceptosDeServicio({ detalles }) {
   return (
     <Stack divider={<Box sx={{ borderTop: `1px dashed ${COLOR.BORDE}` }} />}>
       {detalles.map((detalle) => (
@@ -90,16 +89,9 @@ export function ConceptosDeServicio({ detalles, onQuitar }) {
               {detalle.categoria ? ` · ${detalle.categoria}` : ""} · {detalle.cantidad} × {moneda(detalle.costo)}
             </Typography>
           </Box>
-          <Stack direction="row" spacing={0.5} alignItems="center">
-            <Typography variant="body2" fontWeight={600} color={COLOR.TINTA} sx={NUMERO_SX}>
-              {moneda(importe(detalle))}
-            </Typography>
-            {onQuitar ? (
-              <IconButton aria-label="Eliminar" size="small" color="error" onClick={() => onQuitar(detalle.uid)}>
-                <DeleteOutlineIcon fontSize="small" />
-              </IconButton>
-            ) : null}
-          </Stack>
+          <Typography variant="body2" fontWeight={600} color={COLOR.TINTA} sx={NUMERO_SX}>
+            {moneda(importe(detalle))}
+          </Typography>
         </Stack>
       ))}
     </Stack>
@@ -111,16 +103,19 @@ export function ConceptosDeServicio({ detalles, onQuitar }) {
  *
  * Cada servicio dice de dónde salió —la inspección y su viaje, o la pendiente
  * levantada a mano— y enseña sus conceptos con la categoría y el gasto que los
- * pagó. Los conceptos no se editan aquí: vienen de un gasto que ya existe. Se
- * ve igual que el armado de una orden nueva en Reparaciones.
+ * pagó. Los conceptos no se editan aquí: vienen de un gasto que ya existe. Los
+ * gastos nuevos los pone la página con `pieDe`, porque capturarlos es de otro
+ * módulo. Se ve igual que el armado de una orden nueva en Correctivos.
  *
  * @param {object} props Propiedades del componente.
  * @param {Array.<object>} props.servicios Los servicios, con `id_local`, `origen` y `detalles`.
  * @param {Function} props.onCambiar Recibe `(idLocal, cambios)`.
  * @param {Function} props.onQuitar Recibe el `idLocal` del servicio a quitar.
+ * @param {Function} [props.pieDe] Recibe el servicio y entrega lo que va debajo de sus conceptos.
+ * @param {Function} [props.totalExtraDe] Recibe el servicio y entrega lo que suma ese pie.
  * @returns {object} Las tarjetas renderizadas.
  */
-export function ServiciosDeOrden({ servicios, onCambiar, onQuitar }) {
+export function ServiciosDeOrden({ servicios, onCambiar, onQuitar, pieDe, totalExtraDe }) {
   if (servicios.length === 0) {
     return (
       <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: COLOR.BLANCO, mb: 2, textAlign: "center", borderStyle: "dashed" }}>
@@ -132,7 +127,7 @@ export function ServiciosDeOrden({ servicios, onCambiar, onQuitar }) {
   }
 
   return servicios.map((servicio, indice) => {
-    const totalConceptos = totalDeConceptos(servicio.detalles)
+    const totalConceptos = totalDeConceptos(servicio.detalles) + (totalExtraDe?.(servicio) ?? 0)
     const manoDeObra = servicio.costo_mano_obra || 0
 
     return (
@@ -211,6 +206,13 @@ export function ServiciosDeOrden({ servicios, onCambiar, onQuitar }) {
               Conceptos ({servicio.detalles.length})
             </Typography>
             <ConceptosDeServicio detalles={servicio.detalles} />
+          </>
+        ) : null}
+
+        {pieDe ? (
+          <>
+            <Divider sx={{ my: 2 }} />
+            {pieDe(servicio)}
           </>
         ) : null}
 

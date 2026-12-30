@@ -41,7 +41,7 @@ export const MODULOS = {
   "estatus_unidades.php": "Estatus de unidades",
   "formularios.php": "Gastos, diesel y pagos",
   "inspecciones.php": "Inspecciones",
-  "mtto.php": "Reparaciones",
+  "mtto.php": "Correctivos",
   "new_trips.php": "Viajes",
   "new_tripsv2.php": "Viajes",
   "trips.php": "Viajes",
@@ -59,7 +59,7 @@ export const MODULOS = {
   "trucks_docs.php": "Documentos de camiones",
   "update_invoices.php": "Facturas",
   "warehouses.php": "Bodegas",
-  "afinaciones.php": "Afinaciones",
+  "afinaciones.php": "Preventivos",
   "encuestas.php": "Encuestas",
   "kpis.php": "KPIs",
   "solicitudes_gastos.php": "Solicitudes de gastos",
@@ -245,7 +245,7 @@ const VERBOS = [
  * El módulo de un archivo de la API, como lo conoce la oficina.
  *
  * @param {string} archivo Por ejemplo `mtto.php`.
- * @returns {string} Por ejemplo `Reparaciones`; el nombre del archivo si no se conoce.
+ * @returns {string} Por ejemplo `Correctivos`; el nombre del archivo si no se conoce.
  */
 export const moduloDe = (archivo) => MODULOS[archivo] || String(archivo || "").replace(/\.php$/i, "")
 

@@ -90,7 +90,7 @@ export const SECCIONES_DE_AVISO = [
   },
   {
     id: "reparaciones",
-    nombre: "Reparaciones",
+    nombre: "Correctivos",
     categorias: [
       {
         id: "inspecciones",

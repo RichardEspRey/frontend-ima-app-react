@@ -17,7 +17,6 @@ import {
   KeyboardArrowUp as KeyboardArrowUpIcon,
   DeleteOutline as DeleteOutlineIcon,
   EditOutlined as EditOutlinedIcon,
-  VisibilityOutlined as VisibilityOutlinedIcon,
 } from '../../../shared/ui/iconos';
 import {
     CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, SECTION_LABEL_SX,
@@ -202,7 +201,6 @@ export const FilaOrden = ({ order, onEdit, onDelete }) => {
     const [open, setOpen] = useState(false);
     const servicios = useMemo(() => order?.servicios ?? [], [order]);
     const tipoCambio = Number(order?.tipo_cambio ?? 0) || 0;
-    const completada = String(order?.estatus).toLowerCase() === 'completado';
 
     const totalsOrder = useMemo(() => {
         const { mo, items } = servicios.reduce((acc, s) => {
@@ -273,10 +271,10 @@ export const FilaOrden = ({ order, onEdit, onDelete }) => {
                         <Button
                             size="small"
                             variant="outlined"
-                            startIcon={completada ? <VisibilityOutlinedIcon sx={{ fontSize: 16 }} /> : <EditOutlinedIcon sx={{ fontSize: 16 }} />}
+                            startIcon={<EditOutlinedIcon sx={{ fontSize: 16 }} />}
                             onClick={() => onEdit(order.id_orden)}
                         >
-                            {completada ? 'Ver' : 'Editar'}
+                            Editar
                         </Button>
                         <Tooltip title="Eliminar orden">
                             <IconButton size="small" onClick={() => onDelete(order)} sx={BORRAR_BTN_SX}>

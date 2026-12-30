@@ -1,7 +1,5 @@
 import {
   Box,
-  Button,
-  Chip,
   Divider,
   IconButton,
   MenuItem,
@@ -10,11 +8,10 @@ import {
   TextField,
   Typography,
 } from "../../../shared/ui/piezas"
-import { DeleteOutline as DeleteOutlineIcon, Add as AddIcon } from "../../../shared/ui/iconos"
+import { DeleteOutline as DeleteOutlineIcon } from "../../../shared/ui/iconos"
 import { CARD_SX, COLOR, SECTION_LABEL_SX } from "../../../shared/ui"
-import { gastoEnBlanco, totalDeGasto } from "../model/orden"
-import { GastoServicio } from "./GastoServicio"
-import { ListaViva } from "../../../shared/ui/ListaViva"
+import { totalDeGastos } from "../model/orden"
+import { GastosServicio } from "./GastosServicio"
 import { Suelto } from "../../../shared/ui/Estado"
 
 const TIPOS_MANTENIMIENTO = ["Correctivo", "Preventivo"]
@@ -48,7 +45,7 @@ export function ServicioOrden({
 }) {
   const cambiar = (campo, valor) => onCambiar({ ...servicio, [campo]: valor })
 
-  const totalGastos = servicio.gastos.reduce((suma, gasto) => suma + totalDeGasto(gasto), 0)
+  const totalGastos = totalDeGastos(servicio.gastos)
   const total = (Number(servicio.costo_mano_obra) || 0) + totalGastos
 
   const etiquetaOrigen =
@@ -124,42 +121,12 @@ export function ServicioOrden({
 
       <Divider sx={{ my: 1.5 }} />
 
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-        <Typography variant="overline" sx={SECTION_LABEL_SX}>
-          Gastos
-        </Typography>
-        <Button
-          size="small"
-          startIcon={<AddIcon />}
-          sx={{ textTransform: "none" }}
-          onClick={() => cambiar("gastos", [...servicio.gastos, gastoEnBlanco(fecha)])}
-        >
-          Agregar gasto
-        </Button>
-      </Stack>
-
-      <ListaViva>
-        {servicio.gastos.map((gasto, i) => (
-          <GastoServicio
-            key={gasto.clave}
-            gasto={gasto}
-            indice={i}
-            categorias={categorias}
-            onCambiar={(actualizado) =>
-              cambiar(
-                "gastos",
-                servicio.gastos.map((otro, j) => (j === i ? actualizado : otro)),
-              )
-            }
-            onEliminar={() =>
-              cambiar(
-                "gastos",
-                servicio.gastos.filter((_, j) => j !== i),
-              )
-            }
-          />
-        ))}
-      </ListaViva>
+      <GastosServicio
+        gastos={servicio.gastos}
+        fecha={fecha}
+        categorias={categorias}
+        onCambiar={(gastos) => cambiar("gastos", gastos)}
+      />
 
       <Stack direction="row" alignItems="baseline" sx={{ mt: 1 }}>
         <Box sx={{ flexGrow: 1 }} />

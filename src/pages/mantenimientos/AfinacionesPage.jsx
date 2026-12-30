@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { Box, Button } from "../../shared/ui/piezas";
-import { History as HistoryIcon } from "../../shared/ui/iconos";
+import { Box, Button, Stack } from "../../shared/ui/piezas";
+import { History as HistoryIcon, Speed as SpeedIcon } from "../../shared/ui/iconos";
 import { useNavigate } from "react-router-dom"; 
 
 import { AfinacionesTable } from "../../features/afinaciones/ui/AfinacionesTable";
@@ -9,6 +9,7 @@ import {
     CorrectOdometerModal, HistoryModal, PhotoModal 
 } from "../../features/afinaciones/ui/AfinacionesModals";
 import { AvisoCarga, GHOST_BTN_SX, PAGE_SHELL_SX, PageHeader, PantallaEsqueleto, notify } from "../../shared/ui";
+import { PERMISOS, usePermisos } from "../../shared/auth";
 import { mensajeDeError } from '../../shared/api'
 import { nuevaClaveEnvio } from '../../shared/lib/claveEnvio';
 import {
@@ -16,7 +17,7 @@ import {
 } from '../../entities/tuning'
 
 /**
- * Estado de afinación de la flota.
+ * Preventivos: el estado de afinación de la flota. Desde aquí se abren las autonomías.
  *
  * Muestra cuántas millas lleva cada camión desde su última afinación y permite
  * registrarla, cambiar el límite de millas o corregir una lectura de odómetro
@@ -25,7 +26,8 @@ import {
  * @returns {object} La pantalla.
  */
 export default function AfinacionesPage() {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
+  const { can } = usePermisos();
   const [trucksStatus, setTrucksStatus] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fallo, setFallo] = useState(null);
@@ -90,11 +92,18 @@ export default function AfinacionesPage() {
   return (
     <Box sx={PAGE_SHELL_SX}>
       <PageHeader
-        titulo="Control de afinaciones"
+        titulo="Preventivos"
         acciones={
-          <Button variant="outlined" startIcon={<HistoryIcon />} onClick={() => navigate('/registros-afinaciones')} sx={GHOST_BTN_SX}>
-            Ver historial
-          </Button>
+          <Stack direction="row" spacing={1}>
+            {can(PERMISOS.MANT_AUTONOMIAS) && (
+              <Button variant="outlined" startIcon={<SpeedIcon />} onClick={() => navigate('/autonomia')} sx={GHOST_BTN_SX}>
+                Autonomías
+              </Button>
+            )}
+            <Button variant="outlined" startIcon={<HistoryIcon />} onClick={() => navigate('/registros-afinaciones')} sx={GHOST_BTN_SX}>
+              Ver historial
+            </Button>
+          </Stack>
         }
       />
 

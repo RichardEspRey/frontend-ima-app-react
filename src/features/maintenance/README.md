@@ -1,12 +1,13 @@
 # features/maintenance
 
-La pantalla Reparaciones: inspecciones por lado, reparaciones pendientes por unidad y la orden de servicio que se arma desde ellas.
+La pantalla Correctivos (antes Reparaciones): inspecciones por lado, reparaciones pendientes por unidad y la orden de servicio que se arma desde ellas.
 
 ## Contenido
 
 - `model/filtros.js` — `SIN_FILTROS_INSPECCION`, `SIN_FILTROS_PENDIENTE`, `ORIGENES`, `hayFiltros`, `deLaPestana`, `filtrarInspecciones`… (7)
 - `model/orden.js` — `conceptoEnBlanco`, `gastoEnBlanco`, `servicioDesdePunto`, `servicioDesdePendiente`, `servicioEnBlanco`… (9)
 - `model/useConstructorOrden.js` — `useConstructorOrden`
+- `model/useGastosDeOrden.js` — `useGastosDeOrden`: da de alta los gastos que se agregan a una orden que ya existe
 - `model/usePanelInspecciones.js` — `usePanelInspecciones`
 - `model/usePanelPendientes.js` — `usePanelPendientes`
 - `ui/BarraFiltros.jsx` — `BarraFiltros`
@@ -14,6 +15,7 @@ La pantalla Reparaciones: inspecciones por lado, reparaciones pendientes por uni
 - `ui/FilaInspeccion.jsx` — `FilaInspeccion`
 - `ui/FilaUnidadPendiente.jsx` — `FilaUnidadPendiente`
 - `ui/GastoServicio.jsx` — `GastoServicio`
+- `ui/GastosServicio.jsx` — `GastosServicio`
 - `ui/ModalPendienteManual.jsx` — `ModalPendienteManual`
 - `ui/PanelInspecciones.jsx` — `PanelInspecciones`
 - `ui/PanelPendientes.jsx` — `PanelPendientes`

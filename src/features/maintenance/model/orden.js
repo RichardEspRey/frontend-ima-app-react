@@ -106,6 +106,14 @@ export const totalDeGasto = (gasto) =>
   )
 
 /**
+ * Lo que suman varios gastos.
+ *
+ * @param {Array.<object>} [gastos] Los gastos.
+ * @returns {number} Su total.
+ */
+export const totalDeGastos = (gastos = []) => gastos.reduce((suma, gasto) => suma + totalDeGasto(gasto), 0)
+
+/**
  * Lo que suma la orden: mano de obra más gastos de cada servicio.
  *
  * @param {Array.<object>} servicios Los servicios de la orden.
@@ -116,7 +124,7 @@ export const totalDeOrden = (servicios = []) =>
     (suma, servicio) =>
       suma +
       (Number(servicio.costo_mano_obra) || 0) +
-      servicio.gastos.reduce((sub, gasto) => sub + totalDeGasto(gasto), 0),
+      totalDeGastos(servicio.gastos),
     0,
   )
 
@@ -140,6 +148,29 @@ export const gastoIncompleto = (gasto) =>
       !concepto.categoria ||
       !concepto.descripcion.trim() ||
       !(Number(concepto.cantidad) > 0),
+  )
+
+/**
+ * Convierte los gastos ya dados de alta en conceptos de un servicio que se está editando.
+ *
+ * Van sin artículo, para no tocar el inventario, y con `id_gasto`, para poder ir de la
+ * orden al gasto.
+ *
+ * @param {Array.<object>} gastos Los gastos, con su `id_gasto`.
+ * @param {Array.<object>} categorias Las categorías de mantenimiento, `{value, label}`.
+ * @returns {Array.<object>} Los conceptos.
+ */
+export const conceptosDeGastos = (gastos, categorias) =>
+  gastos.flatMap((gasto) =>
+    gasto.conceptos.map((concepto) => ({
+      id_articulo: null,
+      tipo_detalle: "Gasto",
+      descripcion: concepto.descripcion.trim(),
+      cantidad: Number(concepto.cantidad) || 0,
+      costo: Number(concepto.precio_unitario) || 0,
+      categoria: categorias.find((una) => String(una.value) === String(concepto.categoria))?.label ?? null,
+      id_gasto: gasto.id_gasto,
+    })),
   )
 
 /**

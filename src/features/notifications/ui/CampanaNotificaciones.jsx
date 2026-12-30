@@ -199,9 +199,9 @@ export function CampanaNotificaciones() {
     useAvisosPublicados.getState().publicar(presentadas, (aviso) => {
       marcarLeida(aviso)
       if (aviso.destino) irADestino(aviso.destino)
-    })
+    }, marcarTodasLeidas)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notificaciones, estaLeida, viajeDe, marcarLeida])
+  }, [notificaciones, estaLeida, viajeDe, marcarLeida, marcarTodasLeidas])
 
   const cerrar = () => setAbierta(false)
 

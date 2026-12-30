@@ -105,7 +105,7 @@ describe("filtro de módulo", () => {
     expect(opcionesDeModulo().map((o) => o.etiqueta)).toEqual([
       "Todos · 19",
       "Viajes · 5",
-      "Reparaciones · 3",
+      "Correctivos · 3",
       "Gastos · 2",
       "Diesel · 3",
       "Safety · 3",

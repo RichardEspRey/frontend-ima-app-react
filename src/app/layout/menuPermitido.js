@@ -61,9 +61,9 @@ const TAMBIEN = {
   '/admin-gastos-generales': 'expenses nuevo gasto facturas tickets',
   '/admin-diesel': 'combustible fleet one galones',
   '/admin-gastos': 'casetas comida peaje viaticos',
-  '/mantenimiento': 'inspecciones fallas ordenes de servicio taller',
+  '/mantenimiento': 'reparaciones inspecciones fallas ordenes de servicio taller',
   '/autonomia': 'mpg rendimiento diesel',
-  '/afinaciones': 'aceite millas odometro',
+  '/afinaciones': 'afinaciones aceite millas odometro',
   '/cotizador': 'cotizacion tarifa rate millas',
   '/admin-trips': 'trips despacho en ruta finalizados up coming programacion',
   '/safety': 'documentacion cumplimiento inspecciones',
@@ -94,6 +94,10 @@ export const pantallasPara = (acceso) => {
       ...(acceso?.esAdmin || acceso?.permisos?.viajes_crear ? [{ nombre: 'Crear viaje', seccion: 'Viajes', ruta: '/CrearViaje' }] : []),
       { nombre: 'Estatus de cajas', seccion: 'Viajes', ruta: '/estatus-cajas' }
     );
+  }
+  if (acceso?.esAdmin || acceso?.permisos?.mant_autonomias) {
+    const preventivos = pantallas.findIndex((p) => p.ruta === '/afinaciones');
+    pantallas.splice(preventivos >= 0 ? preventivos + 1 : pantallas.length, 0, { nombre: 'Autonomías', seccion: 'Mantenimientos', ruta: '/autonomia' });
   }
   return [...pantallas, { nombre: 'Mi perfil', seccion: null, ruta: '/perfil' }]
     .filter((p) => p.ruta);

@@ -47,7 +47,7 @@ const MantenimientoPage = () => {
         color={COLOR.TINTA}
         sx={PAGE_TITLE_SX}
       >
-        Reparaciones
+        Correctivos
       </Typography>
 
       <Pestanas

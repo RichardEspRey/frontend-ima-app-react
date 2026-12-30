@@ -1,17 +1,22 @@
-import { Box, Chip, Stack } from "../../shared/ui/piezas"
+import { useNavigate } from "react-router-dom"
+import { Box, Button, Stack } from "../../shared/ui/piezas"
+import { ArrowBack as ArrowBackIcon } from "../../shared/ui/iconos"
+import { PERMISOS, usePermisos } from "../../shared/auth"
 
 import { TablaAutonomia, useAutonomiaFlota } from "../../features/autonomia"
 import { NIVEL_RENDIMIENTO, REGISTROS_POR_CAMION } from "../../entities/autonomy"
 import { FORMA_NIVEL } from "../../features/autonomia/ui/coloresRendimiento"
-import { BotonActualizar, PAGE_SHELL_SX, PageHeader } from "../../shared/ui"
+import { BotonActualizar, GHOST_BTN_SX, PAGE_SHELL_SX, PageHeader } from "../../shared/ui"
 import { Estado } from "../../shared/ui/Estado"
 
 /**
- * Rendimiento de la flota: millas por galón de cada camión.
+ * Rendimiento de la flota: millas por galón de cada camión. Se abre desde Preventivos.
  *
  * @returns {object} La pantalla.
  */
 export default function AutonomiaPage() {
+  const navigate = useNavigate()
+  const { can } = usePermisos()
   const flota = useAutonomiaFlota()
 
   return (
@@ -25,6 +30,11 @@ export default function AutonomiaPage() {
             <Estado forma={FORMA_NIVEL[NIVEL_RENDIMIENTO.REGULAR]}>4.5 – 5.5 regular</Estado>
             <Estado forma={FORMA_NIVEL[NIVEL_RENDIMIENTO.BUENO]}>{"> 5.5 bueno"}</Estado>
             <BotonActualizar onActualizar={() => flota.recargar()} actualizando={flota.recargando} />
+            {can(PERMISOS.MANT_AFINACIONES) && (
+              <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate("/afinaciones")} sx={GHOST_BTN_SX}>
+                Volver a preventivos
+              </Button>
+            )}
           </Stack>
         }
       />
