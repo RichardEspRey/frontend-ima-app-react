@@ -56,7 +56,17 @@ const iconMap = {
 const ADMIN_TYPES = new Set(["admin"]);
 
 const FOCO = 'focus-visible:ring-2 focus-visible:ring-sidebar-marca focus-visible:ring-inset';
+const RITMO = 'duration-[240ms] ease-[cubic-bezier(0.4,0,0.2,1)]';
 const FILA = `relative flex w-full items-center overflow-hidden rounded-md text-sm font-medium transition-colors duration-150 ${FOCO}`;
+
+const Etiqueta = ({ visible, children }) => (
+    <span
+        aria-hidden={!visible}
+        className={cn('flex w-[172px] shrink-0 items-center gap-2 text-left transition-opacity', RITMO, !visible && 'pointer-events-none opacity-0')}
+    >
+        {children}
+    </span>
+);
 
 const insigniasVisibles = (counts) =>
     (counts?.insignias ?? [
@@ -97,12 +107,12 @@ const InsigniaResumida = ({ counts }) => {
     );
 };
 
-const PuntoAviso = ({ counts }) => {
+const PuntoAviso = ({ counts, visible }) => {
     const insignias = insigniasVisibles(counts);
     if (insignias.length === 0) return null;
     return (
         <span
-            className="absolute top-1.5 right-2.5 size-2 rounded-full ring-2 ring-sidebar"
+            className={cn('absolute top-1.5 left-[25px] size-2 rounded-full ring-2 ring-sidebar transition-opacity', RITMO, !visible && 'opacity-0')}
             style={{ backgroundColor: insignias[0].color }}
         />
     );
@@ -151,7 +161,7 @@ const Sidebar = () => {
 
   useEffect(() => {
     mostrarActual();
-  }, [mostrarActual, rutaActual, seccionActual, seccionAbierta, isVisuallyExpanded]);
+  }, [mostrarActual, rutaActual, seccionActual, seccionAbierta]);
 
   const fetchdocs = useCallback(async () => {
     try {
@@ -222,19 +232,20 @@ const Sidebar = () => {
   const flotante = !isPinnedExpanded && isHovered;
 
   return (
-    <div className="relative h-screen shrink-0 transition-[width] duration-200 ease-salida" style={{ width: railWidth }}>
+    <div className={cn('relative h-screen shrink-0 transition-[width]', RITMO)} style={{ width: railWidth }}>
       <aside
         onPointerDown={pintarOnda}
         onMouseEnter={() => !isPinnedExpanded && setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         className={cn(
-          'absolute inset-y-0 left-0 flex flex-col overflow-hidden border-r border-sidebar-line bg-sidebar text-sidebar-fg transition-[width,box-shadow] duration-200 ease-salida',
+          'absolute inset-y-0 left-0 flex flex-col overflow-hidden border-r border-sidebar-line bg-sidebar text-sidebar-fg transition-[width,box-shadow,z-index]',
+          RITMO,
           flotante ? 'z-[1200] shadow-3' : 'z-20'
         )}
         style={{ width: isVisuallyExpanded ? SIDEBAR_WIDTH_EXPANDED : SIDEBAR_WIDTH_COLLAPSED }}
       >
-        <div className={cn('flex h-[72px] shrink-0 items-center', isVisuallyExpanded ? 'px-5' : 'justify-center px-2')}>
-          <img src={logo} alt="IMA Express" className={cn('object-contain', isVisuallyExpanded ? 'h-10' : 'w-10')} />
+        <div className={cn('flex h-[72px] shrink-0 items-center transition-[padding]', RITMO, isVisuallyExpanded ? 'pl-5' : 'pl-3')}>
+          <img src={logo} alt="IMA Express" className={cn('h-auto max-w-none shrink-0 transition-[width]', RITMO, isVisuallyExpanded ? 'w-[73px]' : 'w-10')} />
         </div>
 
         <nav
@@ -260,8 +271,7 @@ const Sidebar = () => {
                   aria-expanded={hasSubs ? isOpen && isVisuallyExpanded : undefined}
                   aria-label={isVisuallyExpanded ? undefined : item.name}
                   className={cn(
-                    FILA, 'relative h-9 gap-2',
-                    isVisuallyExpanded ? 'px-2.5' : 'justify-center',
+                    FILA, 'h-9 gap-3 px-3',
                     resaltado
                       ? 'bg-sidebar-3 text-sidebar-fg-fuerte'
                       : 'hover:bg-sidebar-2 hover:text-sidebar-fg-fuerte',
@@ -270,39 +280,36 @@ const Sidebar = () => {
                 >
                   <Icono
                     weight={isActive || contieneActual ? 'fill' : 'regular'}
-                    className={cn('size-[19px] shrink-0', isVisuallyExpanded && 'mr-1', (isActive || contieneActual) && 'text-sidebar-marca')}
+                    className={cn('size-[19px] shrink-0', (isActive || contieneActual) && 'text-sidebar-marca')}
                   />
-                  {isVisuallyExpanded ? (
-                    <>
-                      <span className="truncate">{item.name}</span>
-                      {!(hasSubs && isOpen) && <InsigniaResumida counts={notificaciones[item.name]} />}
-                      {hasSubs && (
-                        <CaretDownIcon
-                          className={cn(
-                            'size-3 shrink-0 text-sidebar-fg-tenue transition-transform duration-200 ease-salida',
-                            (isOpen || insigniasVisibles(notificaciones[item.name]).length === 0) && 'ml-auto',
-                            isOpen && 'rotate-180'
-                          )}
-                        />
-                      )}
-                    </>
-                  ) : (
-                    <PuntoAviso counts={notificaciones[item.name]} />
-                  )}
+                  <Etiqueta visible={isVisuallyExpanded}>
+                    <span className="truncate">{item.name}</span>
+                    {!(hasSubs && isOpen) && <InsigniaResumida counts={notificaciones[item.name]} />}
+                    {hasSubs && (
+                      <CaretDownIcon
+                        className={cn(
+                          'size-3 shrink-0 text-sidebar-fg-tenue transition-transform duration-200 ease-salida',
+                          (isOpen || insigniasVisibles(notificaciones[item.name]).length === 0) && 'ml-auto',
+                          isOpen && 'rotate-180'
+                        )}
+                      />
+                    )}
+                  </Etiqueta>
+                  <PuntoAviso counts={notificaciones[item.name]} visible={!isVisuallyExpanded} />
                 </button>
               );
 
               return (
                 <li key={item.name}>
-                  {isVisuallyExpanded ? boton : <Tooltip texto={item.name} lado="right">{boton}</Tooltip>}
+                  <Tooltip texto={item.name} lado="right" apagado={isVisuallyExpanded}>{boton}</Tooltip>
 
-                  {hasSubs && isVisuallyExpanded && (
+                  {hasSubs && (
                     <Collapse
-                      in={isOpen}
-                      onTransitionEnd={(e) => { if (isOpen && contieneActual && e.target === e.currentTarget) mostrarActual(); }}
+                      in={isOpen && isVisuallyExpanded}
+                      onTransitionEnd={(e) => { if (isOpen && isVisuallyExpanded && contieneActual && e.target === e.currentTarget) mostrarActual(); }}
                       className="duration-[240ms]! ease-[cubic-bezier(0.4,0,0.2,1)]! [&>*]:overflow-clip!"
                     >
-                      <ul className="mt-0.5 mb-1.5 ml-[19px] flex list-none flex-col gap-px border-l border-sidebar-line pl-3">
+                      <ul className="mt-0.5 mb-1.5 ml-[21px] flex w-[206px] list-none flex-col gap-px border-l border-sidebar-line pl-3">
                         {item.subItems.map((subItem) => {
                           const isSubActive = rutaActual === subItem.route;
                           return (
@@ -336,7 +343,7 @@ const Sidebar = () => {
 
         <div className="flex shrink-0 flex-col gap-0.5 border-t border-sidebar-line p-2.5">
           {hayActualizacion(actualizacion) && (
-            <Tooltip texto={isVisuallyExpanded ? '' : textoActualizar} lado="right">
+            <Tooltip texto={textoActualizar} lado="right" apagado={isVisuallyExpanded}>
               <button
                 type="button"
                 data-slot="menu-lateral"
@@ -344,44 +351,43 @@ const Sidebar = () => {
                 disabled={descargando}
                 aria-label={textoActualizar}
                 className={cn(
-                  FILA, 'mb-1 h-9 gap-3 bg-[#16803c] font-semibold text-white hover:bg-[#12692f] disabled:cursor-progress disabled:bg-sidebar-3 disabled:text-sidebar-fg',
-                  isVisuallyExpanded ? 'px-2.5' : 'justify-center'
+                  FILA, 'mb-1 h-9 gap-3 px-3 bg-[#16803c] font-semibold text-white hover:bg-[#12692f] disabled:cursor-progress disabled:bg-sidebar-3 disabled:text-sidebar-fg'
                 )}
               >
                 <DownloadSimpleIcon className="size-[19px] shrink-0" />
-                {isVisuallyExpanded && textoActualizar}
+                <Etiqueta visible={isVisuallyExpanded}>{textoActualizar}</Etiqueta>
               </button>
             </Tooltip>
           )}
-          {descargando && isVisuallyExpanded && (
+          {descargando && (
             <div className="mb-1 h-1 overflow-hidden rounded-full bg-sidebar-3">
               <div className="h-full rounded-full bg-[#22c55e] transition-[width]" style={{ width: `${actualizacion.porcentaje}%` }} />
             </div>
           )}
 
-          <Tooltip texto={isVisuallyExpanded ? '' : 'Dejar el menú abierto'} lado="right">
+          <Tooltip texto="Dejar el menú abierto" lado="right" apagado={isVisuallyExpanded}>
             <button
               type="button"
               data-slot="menu-lateral"
               onClick={() => { setMode(isPinnedExpanded ? 'collapsed' : 'expanded'); setIsHovered(false); }}
               aria-label={isPinnedExpanded ? 'Mostrar solo íconos' : 'Dejar el menú abierto'}
-              className={cn(FILA, 'h-9 gap-3 hover:bg-sidebar-2 hover:text-sidebar-fg-fuerte', isVisuallyExpanded ? 'px-2.5' : 'justify-center')}
+              className={cn(FILA, 'h-9 gap-3 px-3 hover:bg-sidebar-2 hover:text-sidebar-fg-fuerte')}
             >
               {isPinnedExpanded ? <ArrowLineLeftIcon className="size-[19px] shrink-0" /> : <ArrowLineRightIcon className="size-[19px] shrink-0" />}
-              {isVisuallyExpanded && <span className="truncate">{isPinnedExpanded ? 'Solo íconos' : 'Dejar abierto'}</span>}
+              <Etiqueta visible={isVisuallyExpanded}>{isPinnedExpanded ? 'Solo íconos' : 'Dejar abierto'}</Etiqueta>
             </button>
           </Tooltip>
 
-          <Tooltip texto={isVisuallyExpanded ? '' : 'Cerrar sesión'} lado="right">
+          <Tooltip texto="Cerrar sesión" lado="right" apagado={isVisuallyExpanded}>
             <button
               type="button"
               data-slot="menu-lateral"
               onClick={logout}
               aria-label="Cerrar sesión"
-              className={cn(FILA, 'h-9 gap-3 hover:bg-[#3a1a22] hover:text-[#ffb3ae]', isVisuallyExpanded ? 'px-2.5' : 'justify-center')}
+              className={cn(FILA, 'h-9 gap-3 px-3 hover:bg-[#3a1a22] hover:text-[#ffb3ae]')}
             >
               <SignOutIcon className="size-[19px] shrink-0" />
-              {isVisuallyExpanded && <span className="truncate">Cerrar sesión</span>}
+              <Etiqueta visible={isVisuallyExpanded}>Cerrar sesión</Etiqueta>
             </button>
           </Tooltip>
         </div>
