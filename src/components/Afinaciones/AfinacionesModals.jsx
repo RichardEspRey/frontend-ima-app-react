@@ -102,20 +102,35 @@ export const LimitModal = ({ open, onClose, onConfirm, saving, truck }) => {
     );
 };
 
+// Evidencia y corrección de la captura en un solo modal: si el registro tiene
+// foto del tablero se muestra arriba; abajo, la lectura registrada, editable.
 export const CorrectOdometerModal = ({ open, onClose, onConfirm, saving, truck }) => {
     const [correctMiles, setCorrectMiles] = useState('');
     useEffect(() => { if (open) setCorrectMiles(truck?.ultimo_odometro_registrado || truck?.odometro || ''); }, [open, truck]);
+
+    const imageUrl = resolvePhotoUrl(truck?.ticket_url);
+    const registrado = truck?.ultimo_odometro_registrado || truck?.odometro;
 
     return (
         <Dialogo
             open={open}
             onClose={onClose}
-            titulo="Corregir lectura"
+            maxWidth={imageUrl ? 'sm' : 'xs'}
+            titulo={imageUrl ? 'Evidencia de odómetro' : 'Corregir lectura'}
             subtitulo={truck?.unidad ? `Camión ${truck.unidad}` : null}
             acciones={<Acciones onClose={onClose} onConfirm={() => onConfirm(correctMiles)} saving={saving} icono={<VerifiedUserIcon />} texto="Aplicar corrección" />}
         >
-            <Typography variant="body2" color="var(--fg-muted)">Ingresa la lectura correcta del odómetro.</Typography>
-            <TextField autoFocus label="Odómetro correcto (mi)" type="number" fullWidth value={correctMiles} onChange={(e) => setCorrectMiles(e.target.value)} disabled={saving} sx={CAMPO_SX} />
+            {imageUrl && (
+                <a href={imageUrl} target="_blank" rel="noreferrer" style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+                    <img src={imageUrl} alt="Foto del tablero" style={{ maxWidth: '100%', maxHeight: '50vh', borderRadius: 8, border: '1px solid var(--line)' }} />
+                </a>
+            )}
+            <Typography variant="body2" color="var(--fg-muted)">
+                {registrado
+                    ? <>Lectura registrada: <strong style={NUMERO_SX}>{numberFmt(registrado)} mi</strong>. Si no coincide con el tablero, corrígela aquí.</>
+                    : 'Ingresa la lectura correcta del odómetro.'}
+            </Typography>
+            <TextField autoFocus={!imageUrl} label="Odómetro correcto (mi)" type="number" fullWidth value={correctMiles} onChange={(e) => setCorrectMiles(e.target.value)} disabled={saving} sx={CAMPO_SX} />
         </Dialogo>
     );
 };
@@ -166,7 +181,7 @@ export const HistoryModal = ({ open, onClose, truck, onOpenPhoto, onOpenCorrect 
                                 </TableCell>
                                 <TableCell align="center">
                                     <Tooltip title="Corregir lectura">
-                                        <IconButton size="small" onClick={() => onOpenCorrect({ unidad: truck.unidad, id_diesel: rec.id_diesel, odometro: rec.odometro })} sx={{ ...ICON_BTN_SX, borderRadius: 2 }}>
+                                        <IconButton size="small" onClick={() => onOpenCorrect({ unidad: truck.unidad, id_diesel: rec.id_diesel, odometro: rec.odometro, ticket_url: rec.ticket_url })} sx={{ ...ICON_BTN_SX, borderRadius: 2 }}>
                                             <EditOutlinedIcon sx={{ fontSize: 18 }} />
                                         </IconButton>
                                     </Tooltip>

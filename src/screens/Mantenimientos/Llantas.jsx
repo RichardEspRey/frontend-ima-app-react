@@ -1,20 +1,23 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Box, Stack, Typography, Tabs, Tab, Table, TableBody, TableCell, TableContainer,
+  Box, Typography, Tabs, Tab, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Paper, Button, Chip,
-} from '@mui/material';
-import TireRepairIcon from '@mui/icons-material/TireRepair';
+} from '@/components/ui/piezas';
+import { TireRepairOutlined as TireRepairIcon } from '@/components/ui/iconos';
+import { PantallaCargando } from '@/components/ui/cargando';
+import { CargaFallida } from '@/components/ui/cargaFallida';
 
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, TABS_WRAPPER_SX, TAB_SX,
   HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX,
-  GHOST_BTN_SX, CHIP_OK_SX, CHIP_WARN_SX, CHIP_DANGER_SX, SECTION_TITLE_SX,
+  GHOST_BTN_SX, CHIP_OK_SX, CHIP_WARN_SX, CHIP_DANGER_SX, CHIP_NEUTRO_SX, SECTION_TITLE_SX,
 } from '../../styles/estilosTabla';
 import {
-  CAMIONES_DUMMY, CAJAS_DUMMY, cambioMasAntiguo, estadoLlanta, diasDeUso,
-  formatoFecha, formatoMillas, fechaHoy,
+  cambioMasAntiguo, estadoLlanta, diasDeUso, formatoFecha, formatoMillas, posicionesSinRegistro,
 } from '../../components/Mantenimientos/Llantas/llantasData';
 import { EsquemaLlantasModal } from '../../components/Mantenimientos/Llantas/EsquemaLlantasModal';
+import { obtenerLlantas, registrarCambioLlantas } from '../../services/llantas';
+import { useAuthStore } from '../../store/useAuthStore';
 
 const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 const BOTON_FILA_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
@@ -23,13 +26,20 @@ const CHIP_ESTADO = {
   ok: { sx: CHIP_OK_SX, label: 'En rango' },
   alerta: { sx: CHIP_WARN_SX, label: 'Próxima' },
   critico: { sx: CHIP_DANGER_SX, label: 'Revisar' },
+  sinMillas: { sx: CHIP_NEUTRO_SX, label: 'Sin millas' },
+  sinRegistro: { sx: CHIP_NEUTRO_SX, label: 'Sin registro' },
 };
 
+const TITULOS = { camion: 'Lista de llantas en camiones', caja: 'Lista de llantas en cajas' };
+const VACIO = '—';
+
 const TablaLlantas = ({ titulo, unidades, onVerEsquema }) => {
+  // Primero las unidades con llantas sin registro y luego por el cambio más antiguo.
   const filas = useMemo(
     () => unidades
-      .map((u) => ({ unidad: u, antiguo: cambioMasAntiguo(u) }))
-      .sort((a, b) => a.antiguo.fecha.localeCompare(b.antiguo.fecha)),
+      .map((u) => ({ unidad: u, antiguo: cambioMasAntiguo(u), faltan: posicionesSinRegistro(u).length }))
+      .sort((a, b) => (b.faltan > 0) - (a.faltan > 0)
+        || (a.antiguo?.fecha ?? '').localeCompare(b.antiguo?.fecha ?? '')),
     [unidades],
   );
 
@@ -37,7 +47,7 @@ const TablaLlantas = ({ titulo, unidades, onVerEsquema }) => {
     <Box>
       <Typography variant="subtitle1" sx={{ ...SECTION_TITLE_SX, mb: 1.5 }}>{titulo}</Typography>
       <TableContainer component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
-        <Table size="small" sx={{ minWidth: 820 }}>
+        <Table size="small" sx={{ minWidth: 860 }}>
           <TableHead>
             <TableRow sx={HEADER_ROW_SX}>
               <TableCell sx={HEADER_CELL_SX}>Unidad</TableCell>
@@ -50,15 +60,25 @@ const TablaLlantas = ({ titulo, unidades, onVerEsquema }) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {filas.map(({ unidad, antiguo }) => {
-              const estado = CHIP_ESTADO[estadoLlanta(antiguo.millas)];
+            {filas.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} sx={{ ...CELL_MUTED_SX, textAlign: 'center', py: 4 }}>No hay unidades activas.</TableCell>
+              </TableRow>
+            )}
+            {filas.map(({ unidad, antiguo, faltan }) => {
+              const estado = CHIP_ESTADO[estadoLlanta(antiguo)];
               return (
                 <TableRow key={unidad.id} hover>
                   <TableCell sx={{ ...CELL_STRONG_SX, fontWeight: 700 }}>{unidad.unidad}</TableCell>
-                  <TableCell sx={CELL_SX}>Llanta L{antiguo.posicion}</TableCell>
-                  <TableCell sx={{ ...CELL_MUTED_SX, ...NUMERO_SX }}>{formatoFecha(antiguo.fecha)}</TableCell>
-                  <TableCell sx={{ ...CELL_MUTED_SX, ...NUMERO_SX, textAlign: 'right' }}>{diasDeUso(antiguo.fecha)}</TableCell>
-                  <TableCell sx={{ ...CELL_STRONG_SX, ...NUMERO_SX, textAlign: 'right' }}>{formatoMillas(antiguo.millas)}</TableCell>
+                  <TableCell sx={CELL_SX}>
+                    {antiguo ? `Llanta L${antiguo.posicion}` : VACIO}
+                    {faltan > 0 && (
+                      <Chip label={`${faltan} sin registro`} sx={{ ...CHIP_NEUTRO_SX, ml: 1 }} />
+                    )}
+                  </TableCell>
+                  <TableCell sx={{ ...CELL_MUTED_SX, ...NUMERO_SX }}>{antiguo ? formatoFecha(antiguo.fecha) : VACIO}</TableCell>
+                  <TableCell sx={{ ...CELL_MUTED_SX, ...NUMERO_SX, textAlign: 'right' }}>{antiguo ? diasDeUso(antiguo.fecha) : VACIO}</TableCell>
+                  <TableCell sx={{ ...CELL_STRONG_SX, ...NUMERO_SX, textAlign: 'right' }}>{antiguo ? formatoMillas(antiguo.millas) : VACIO}</TableCell>
                   <TableCell><Chip label={estado.label} sx={estado.sx} /></TableCell>
                   <TableCell sx={{ textAlign: 'center' }}>
                     <Button variant="outlined" startIcon={<TireRepairIcon fontSize="small" />} onClick={() => onVerEsquema(unidad)} sx={BOTON_FILA_SX}>
@@ -76,24 +96,36 @@ const TablaLlantas = ({ titulo, unidades, onVerEsquema }) => {
 };
 
 export default function Llantas() {
-  const [tab, setTab] = useState('camiones');
-  const [camiones, setCamiones] = useState(CAMIONES_DUMMY);
-  const [cajas, setCajas] = useState(CAJAS_DUMMY);
+  const { user } = useAuthStore();
+  const [tab, setTab] = useState('camion');
+  const [datos, setDatos] = useState({ camion: null, caja: null });
+  const [cargando, setCargando] = useState(false);
+  const [fallo, setFallo] = useState(false);
   const [seleccionId, setSeleccionId] = useState(null);
 
-  const unidades = tab === 'camiones' ? camiones : cajas;
-  const unidadAbierta = [...camiones, ...cajas].find((u) => u.id === seleccionId) ?? null;
+  const cargar = useCallback(async (tipo) => {
+    setCargando(true);
+    try {
+      const lista = await obtenerLlantas(tipo);
+      setDatos((d) => ({ ...d, [tipo]: lista }));
+      setFallo(false);
+    } catch (e) {
+      console.error('Error al cargar las llantas:', e);
+      setFallo(true);
+    } finally {
+      setCargando(false);
+    }
+  }, []);
 
-  // Dummy: el cambio solo vive en el estado local hasta que exista el endpoint.
-  const registrarCambio = (unidad, posiciones) => {
-    const setter = unidad.tipo === 'camion' ? setCamiones : setCajas;
-    const hoy = fechaHoy();
-    setter((lista) => lista.map((u) => {
-      if (u.id !== unidad.id) return u;
-      const llantas = { ...u.llantas };
-      posiciones.forEach((p) => { llantas[p] = { fecha: hoy, millas: 0 }; });
-      return { ...u, llantas };
-    }));
+  useEffect(() => { cargar(tab); }, [tab, cargar]);
+
+  const unidades = datos[tab];
+  const unidadAbierta = unidades?.find((u) => u.id === seleccionId) ?? null;
+
+  // Lanza el error para que el modal lo muestre y conserve la selección.
+  const registrarCambio = async (cambio) => {
+    await registrarCambioLlantas({ ...cambio, usuarioId: user?.id });
+    await cargar(cambio.unidad.tipo);
   };
 
   return (
@@ -110,16 +142,20 @@ export default function Llantas() {
 
       <Box sx={TABS_WRAPPER_SX}>
         <Tabs value={tab} onChange={(_, v) => setTab(v)} TabIndicatorProps={{ style: { display: 'none' } }} sx={{ minHeight: 36 }}>
-          <Tab value="camiones" label="Camiones" sx={TAB_SX} />
-          <Tab value="cajas" label="Cajas" sx={TAB_SX} />
+          <Tab value="camion" label="Camiones" sx={TAB_SX} />
+          <Tab value="caja" label="Cajas" sx={TAB_SX} />
         </Tabs>
       </Box>
 
-      <TablaLlantas
-        titulo={tab === 'camiones' ? 'Lista de llantas en camiones' : 'Lista de llantas en cajas'}
-        unidades={unidades}
-        onVerEsquema={(u) => setSeleccionId(u.id)}
-      />
+      {fallo && (
+        <CargaFallida que="las llantas" hayDatos={Boolean(unidades?.length)} cargando={cargando} onReintentar={() => cargar(tab)} />
+      )}
+
+      {!unidades && cargando ? (
+        <PantallaCargando />
+      ) : unidades ? (
+        <TablaLlantas titulo={TITULOS[tab]} unidades={unidades} onVerEsquema={(u) => setSeleccionId(u.id)} />
+      ) : null}
 
       <EsquemaLlantasModal
         open={Boolean(unidadAbierta)}

@@ -1,10 +1,11 @@
-// Datos de prueba (dummy) para la sección de Llantas. Cuando exista el endpoint,
-// este archivo se sustituye por la llamada a la API; la forma de los datos se
-// mantiene: { id, unidad, tipo, llantas: { [posicion]: { fecha, millas } } }.
+// Esquema de ejes y utilidades de la sección de Llantas. La forma de cada unidad
+// que llega de la API (llantas.php, op get_llantas) es:
+//   { id, unidad_id, unidad, tipo, llantas: { [posicion]: { fecha, millas, marca, proveedor } } }
+// Una posición sin cambio registrado no viene en `llantas`.
 
-// Esquema de ejes. En cada lado las posiciones van de afuera hacia adentro en
-// el lado del conductor (izq) y de adentro hacia afuera en el del copiloto (der),
-// igual que se ven en el dibujo.
+// En cada lado las posiciones van de afuera hacia adentro en el lado del
+// conductor (izq) y de adentro hacia afuera en el del copiloto (der), igual que
+// se ven en el dibujo. Debe coincidir con ESQUEMA_LLANTAS de llantas.php.
 export const ESQUEMAS = {
   camion: {
     totalLlantas: 10,
@@ -34,29 +35,51 @@ export const ESQUEMAS = {
   },
 };
 
+export const TIPOS_CAMBIO = [
+  { valor: 'llanta', etiqueta: 'Una llanta', ayuda: 'Toca la llanta que se cambió.' },
+  { valor: 'yoyo', etiqueta: 'Yoyo', ayuda: 'Toca una llanta: se marca su par (yoyo).' },
+  { valor: 'eje', etiqueta: 'Eje completo', ayuda: 'Toca una llanta: se marca toda la línea del eje.' },
+];
+
+// Las posiciones que se marcan al tocar una llanta según el tipo de cambio.
+//   llanta: solo esa.
+//   yoyo:   el par del mismo lado (L3+L4). En el eje de dirección, con una sola
+//           llanta por lado, el yoyo es L1+L2, igual que el eje.
+//   eje:    toda la línea (L3-L6).
+export const grupoDeLlanta = (tipoUnidad, tipoCambio, posicion) => {
+  if (tipoCambio === 'llanta') return [posicion];
+  const ejes = ESQUEMAS[tipoUnidad].segmentos.flatMap((s) => s.ejes);
+  const eje = ejes.find((e) => e.izq.includes(posicion) || e.der.includes(posicion));
+  if (!eje) return [posicion];
+  const todo = [...eje.izq, ...eje.der].sort((a, b) => a - b);
+  if (tipoCambio === 'eje' || eje.izq.length === 1) return todo;
+  return eje.izq.includes(posicion) ? [...eje.izq] : [...eje.der];
+};
+
 export const UMBRAL_MILLAS = { alerta: 60000, critico: 90000 };
 
-export const estadoLlanta = (millas) => {
-  if (millas >= UMBRAL_MILLAS.critico) return 'critico';
-  if (millas >= UMBRAL_MILLAS.alerta) return 'alerta';
+// 'sinRegistro': la posición no tiene cambios; 'sinMillas': hay cambio pero no
+// se pudieron calcular las millas (camión sin registros de odómetro).
+export const estadoLlanta = (llanta) => {
+  if (!llanta) return 'sinRegistro';
+  if (llanta.millas === null || llanta.millas === undefined) return 'sinMillas';
+  if (llanta.millas >= UMBRAL_MILLAS.critico) return 'critico';
+  if (llanta.millas >= UMBRAL_MILLAS.alerta) return 'alerta';
   return 'ok';
 };
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
-const hoyISO = () => {
+export const fechaHoy = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-export const fechaHoy = hoyISO;
-
 export const diasDeUso = (fechaISO) => {
   const [y, m, d] = fechaISO.split('-').map(Number);
-  const inicio = new Date(y, m - 1, d);
   const hoy = new Date();
   hoy.setHours(0, 0, 0, 0);
-  return Math.max(0, Math.round((hoy - inicio) / DIA_MS));
+  return Math.max(0, Math.round((hoy - new Date(y, m - 1, d)) / DIA_MS));
 };
 
 export const formatoFecha = (fechaISO) => {
@@ -64,60 +87,20 @@ export const formatoFecha = (fechaISO) => {
   return new Date(y, m - 1, d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
-export const formatoMillas = (n) => `${new Intl.NumberFormat('en-US').format(Math.round(n))} mi`;
+export const formatoMillas = (n) => (n === null || n === undefined
+  ? 'Sin millas'
+  : `${new Intl.NumberFormat('en-US').format(Math.round(n))} mi`);
 
-// Generador pseudoaleatorio con semilla: los datos dummy no cambian entre recargas.
-const aleatorio = (semilla) => {
-  let a = semilla;
-  return () => {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+export const posicionesSinRegistro = (unidad) => {
+  const total = ESQUEMAS[unidad.tipo].totalLlantas;
+  return Array.from({ length: total }, (_, i) => i + 1).filter((p) => !unidad.llantas[p]);
 };
 
-const restarDias = (dias) => {
-  const d = new Date();
-  d.setDate(d.getDate() - dias);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
-const generarLlantas = (total, rnd) => {
-  const llantas = {};
-  for (let p = 1; p <= total; p += 1) {
-    const dias = 8 + Math.floor(rnd() * 290);
-    const millasPorDia = 220 + rnd() * 180;
-    llantas[p] = { fecha: restarDias(dias), millas: Math.round((dias * millasPorDia) / 10) * 10 };
-  }
-  return llantas;
-};
-
-const generarUnidades = (tipo, nombres, semilla) => {
-  const rnd = aleatorio(semilla);
-  return nombres.map((unidad, i) => ({
-    id: `${tipo}-${i + 1}`,
-    unidad,
-    tipo,
-    llantas: generarLlantas(ESQUEMAS[tipo].totalLlantas, rnd),
-  }));
-};
-
-export const CAMIONES_DUMMY = generarUnidades(
-  'camion',
-  ['101', '102', '103', '105', '108', '110', '112', '115', '118', '120'],
-  20261215,
-);
-
-export const CAJAS_DUMMY = generarUnidades(
-  'caja',
-  ['C-201', 'C-202', 'C-204', 'C-207', 'C-209', 'C-211', 'C-214', 'C-216'],
-  1215,
-);
-
-// La llanta con el cambio más antiguo (fecha menor) de una unidad.
+// La llanta con el cambio más antiguo (fecha menor) de una unidad, o null si no
+// tiene ningún cambio registrado.
 export const cambioMasAntiguo = (unidad) => {
-  const [posicion, llanta] = Object.entries(unidad.llantas)
-    .sort(([, a], [, b]) => a.fecha.localeCompare(b.fecha))[0];
+  const registros = Object.entries(unidad.llantas);
+  if (!registros.length) return null;
+  const [posicion, llanta] = registros.sort(([, a], [, b]) => a.fecha.localeCompare(b.fecha))[0];
   return { posicion: Number(posicion), ...llanta };
 };

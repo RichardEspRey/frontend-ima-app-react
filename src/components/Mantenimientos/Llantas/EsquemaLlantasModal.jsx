@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions, Box, Stack, Typography,
-  Button, Checkbox, Tooltip, IconButton, Chip,
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
-import Swal from 'sweetalert2';
+  Button, Checkbox, Tooltip, IconButton, Chip, TextField, ToggleButtonGroup, ToggleButton,
+} from '@/components/ui/piezas';
+import { Close as CloseIcon, SwapHoriz as SwapHorizIcon } from '@/components/ui/iconos';
+import Swal from '@/components/ui/dialogo';
 
 import {
   DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
   DARK_BTN_SX, GHOST_BTN_SX, PAGE_OVERLINE_SX, ICON_BTN_SX, CHIP_SX,
 } from '../../../styles/estilosTabla';
 import {
-  ESQUEMAS, UMBRAL_MILLAS, estadoLlanta, diasDeUso, formatoFecha, formatoMillas,
+  ESQUEMAS, UMBRAL_MILLAS, TIPOS_CAMBIO, estadoLlanta, grupoDeLlanta, diasDeUso,
+  formatoFecha, formatoMillas, fechaHoy,
 } from './llantasData';
 
 const CHASIS_W = 210;
@@ -20,9 +20,11 @@ const TARJETA_W = 116;
 const FILA_H = 118;
 
 const COLORES = {
-  ok: { llanta: '#1e293b', borde: '#e2e8f0', texto: '#15803d', fondo: '#f0fdf4' },
-  alerta: { llanta: '#92400e', borde: '#fde68a', texto: '#b45309', fondo: '#fffbeb' },
-  critico: { llanta: '#991b1b', borde: '#fecaca', texto: '#b91c1c', fondo: '#fef2f2' },
+  ok: { llanta: '#1e293b', borde: '#e2e8f0', texto: '#15803d' },
+  alerta: { llanta: '#92400e', borde: '#fde68a', texto: '#b45309' },
+  critico: { llanta: '#991b1b', borde: '#fecaca', texto: '#b91c1c' },
+  sinMillas: { llanta: '#475569', borde: '#e2e8f0', texto: '#64748b' },
+  sinRegistro: { llanta: '#94a3b8', borde: '#e2e8f0', texto: '#94a3b8' },
 };
 
 const FORMA_SX = {
@@ -31,8 +33,11 @@ const FORMA_SX = {
   caja: { borderRadius: '8px' },
 };
 
+const ETIQUETA_TIPO = { llanta: 'Una llanta', yoyo: 'Yoyo', eje: 'Eje completo' };
+
 const Llanta = ({ posicion, datos, modoCambio, seleccionada, onToggle }) => {
-  const color = COLORES[estadoLlanta(datos.millas)];
+  const color = COLORES[estadoLlanta(datos)];
+  const detalle = datos ? `${formatoMillas(datos.millas)} · ${formatoFecha(datos.fecha)}` : 'Sin registro';
   return (
     <Stack alignItems="center" spacing={0.25}>
       <Box sx={{ height: 28, display: 'flex', alignItems: 'center' }}>
@@ -41,11 +46,11 @@ const Llanta = ({ posicion, datos, modoCambio, seleccionada, onToggle }) => {
             size="small"
             checked={seleccionada}
             onChange={() => onToggle(posicion)}
-            sx={{ p: 0.25, color: '#64748b', '&.Mui-checked': { color: '#0f172a' } }}
+            sx={{ p: 0.25 }}
           />
         )}
       </Box>
-      <Tooltip title={`L${posicion} · ${formatoMillas(datos.millas)} · ${formatoFecha(datos.fecha)}`}>
+      <Tooltip title={`L${posicion} · ${detalle}`}>
         <Box
           onClick={modoCambio ? () => onToggle(posicion) : undefined}
           sx={{
@@ -55,7 +60,6 @@ const Llanta = ({ posicion, datos, modoCambio, seleccionada, onToggle }) => {
             cursor: modoCambio ? 'pointer' : 'default',
             outline: seleccionada ? '3px solid #3b82f6' : 'none', outlineOffset: 2,
             backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.08) 0 3px, transparent 3px 7px)',
-            transition: 'outline 0.1s',
           }}
         >
           {posicion}
@@ -66,7 +70,7 @@ const Llanta = ({ posicion, datos, modoCambio, seleccionada, onToggle }) => {
 };
 
 const TarjetaLlanta = ({ posicion, datos, seleccionada }) => {
-  const estado = estadoLlanta(datos.millas);
+  const estado = estadoLlanta(datos);
   const color = COLORES[estado];
   return (
     <Box
@@ -78,15 +82,24 @@ const TarjetaLlanta = ({ posicion, datos, seleccionada }) => {
     >
       <Stack direction="row" justifyContent="space-between" alignItems="center" mb={0.5}>
         <Typography sx={{ fontWeight: 800, fontSize: '0.8rem', color: '#0f172a' }}>L{posicion}</Typography>
-        {estado !== 'ok' && (
+        {(estado === 'alerta' || estado === 'critico') && (
           <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: color.texto }} />
         )}
       </Stack>
-      <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: color.texto, fontVariantNumeric: 'tabular-nums' }}>
-        {formatoMillas(datos.millas)}
-      </Typography>
-      <Typography sx={{ fontSize: '0.7rem', color: '#475569' }}>{formatoFecha(datos.fecha)}</Typography>
-      <Typography sx={{ fontSize: '0.7rem', color: '#94a3b8' }}>{diasDeUso(datos.fecha)} días de uso</Typography>
+      {datos ? (
+        <>
+          <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: color.texto, fontVariantNumeric: 'tabular-nums' }}>
+            {formatoMillas(datos.millas)}
+          </Typography>
+          <Typography sx={{ fontSize: '0.7rem', color: '#475569' }}>{formatoFecha(datos.fecha)}</Typography>
+          <Typography sx={{ fontSize: '0.7rem', color: '#94a3b8' }}>{diasDeUso(datos.fecha)} días de uso</Typography>
+          {datos.marca && (
+            <Typography noWrap title={datos.marca} sx={{ fontSize: '0.68rem', color: '#94a3b8' }}>{datos.marca}</Typography>
+          )}
+        </>
+      ) : (
+        <Typography sx={{ fontSize: '0.72rem', color: '#94a3b8' }}>Sin registro</Typography>
+      )}
     </Box>
   );
 };
@@ -106,7 +119,7 @@ const Segmento = ({ segmento, unidad, modoCambio, seleccion, onToggle }) => {
   return (
     <Box
       sx={{
-        display: 'grid', columnGap: 2,
+        display: 'grid', columnGap: '16px',
         gridTemplateColumns: `1fr ${CHASIS_W}px 1fr`, gridTemplateRows: filas.join(' '),
       }}
     >
@@ -156,6 +169,7 @@ const Leyenda = () => (
       ['ok', `Menos de ${formatoMillas(UMBRAL_MILLAS.alerta)}`],
       ['alerta', `${formatoMillas(UMBRAL_MILLAS.alerta)} o más`],
       ['critico', `${formatoMillas(UMBRAL_MILLAS.critico)} o más`],
+      ['sinRegistro', 'Sin registro'],
     ].map(([estado, texto]) => (
       <Stack key={estado} direction="row" spacing={0.75} alignItems="center">
         <Box sx={{ width: 10, height: 18, borderRadius: 0.75, bgcolor: COLORES[estado].llanta }} />
@@ -165,110 +179,215 @@ const Leyenda = () => (
   </Stack>
 );
 
-export const EsquemaLlantasModal = ({ open, unidad, onClose, onRegistrarCambio }) => {
-  const [modoCambio, setModoCambio] = useState(false);
-  const [seleccion, setSeleccion] = useState([]);
+const FORMULARIO_VACIO = { fecha: '', marca: '', proveedor: '', comentarios: '' };
+
+// Datos del cambio: fecha (hoy por omisión, editable), número de llantas
+// (automático), marca, proveedor y comentarios.
+const FormularioCambio = ({ open, unidad, tipoCambio, posiciones, guardando, onCancelar, onGuardar }) => {
+  const [form, setForm] = useState(FORMULARIO_VACIO);
+  const [intentado, setIntentado] = useState(false);
 
   useEffect(() => {
-    if (!open) { setModoCambio(false); setSeleccion([]); }
+    if (open) { setForm({ ...FORMULARIO_VACIO, fecha: fechaHoy() }); setIntentado(false); }
   }, [open]);
+
+  const cambiar = (campo) => (e) => setForm((f) => ({ ...f, [campo]: e.target.value }));
+  const hoy = fechaHoy();
+  const errores = {
+    fecha: !form.fecha ? 'Indica la fecha' : form.fecha > hoy ? 'No puede ser una fecha futura' : '',
+    marca: !form.marca.trim() ? 'Escribe la marca' : '',
+    proveedor: !form.proveedor.trim() ? 'Escribe el proveedor' : '',
+  };
+  const valido = !Object.values(errores).some(Boolean);
+
+  const guardar = () => {
+    setIntentado(true);
+    if (valido) onGuardar({ ...form, marca: form.marca.trim(), proveedor: form.proveedor.trim(), comentarios: form.comentarios.trim() });
+  };
+
+  return (
+    <Dialog open={open} onClose={guardando ? undefined : onCancelar} maxWidth="sm" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
+      <DialogTitle sx={DIALOG_TITLE_SX}>
+        <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Registrar cambio · Unidad {unidad?.unidad}</Typography>
+        <Typography variant="h6" fontWeight={800} color="#0f172a">{ETIQUETA_TIPO[tipoCambio]}</Typography>
+      </DialogTitle>
+      <DialogContent sx={DIALOG_CONTENT_SX}>
+        <Stack spacing={2.5}>
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            {posiciones.map((p) => (
+              <Chip key={p} label={`L${p}`} sx={{ ...CHIP_SX, bgcolor: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe' }} />
+            ))}
+          </Stack>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField
+              label="Fecha del cambio" type="date" value={form.fecha} onChange={cambiar('fecha')}
+              inputProps={{ max: hoy }} fullWidth size="small" required
+              error={intentado && Boolean(errores.fecha)} helperText={intentado ? errores.fecha : ''}
+            />
+            <TextField
+              label="Número de llantas" value={posiciones.length} fullWidth size="small"
+              InputProps={{ readOnly: true }} helperText="Automático según la selección"
+            />
+          </Stack>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField
+              label="Marca" value={form.marca} onChange={cambiar('marca')} fullWidth size="small" required
+              inputProps={{ maxLength: 100 }} autoFocus
+              error={intentado && Boolean(errores.marca)} helperText={intentado ? errores.marca : ''}
+            />
+            <TextField
+              label="Proveedor" value={form.proveedor} onChange={cambiar('proveedor')} fullWidth size="small" required
+              inputProps={{ maxLength: 150 }}
+              error={intentado && Boolean(errores.proveedor)} helperText={intentado ? errores.proveedor : ''}
+            />
+          </Stack>
+          <TextField
+            label="Comentarios" value={form.comentarios} onChange={cambiar('comentarios')}
+            fullWidth size="small" multiline minRows={3}
+          />
+        </Stack>
+      </DialogContent>
+      <DialogActions sx={DIALOG_ACTIONS_SX}>
+        <Button variant="outlined" onClick={onCancelar} disabled={guardando} sx={GHOST_BTN_SX}>Cancelar</Button>
+        <Button variant="contained" onClick={guardar} disabled={guardando} sx={DARK_BTN_SX}>
+          {guardando ? 'Guardando…' : 'Guardar cambio'}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
+export const EsquemaLlantasModal = ({ open, unidad, onClose, onRegistrarCambio }) => {
+  const [modoCambio, setModoCambio] = useState(false);
+  const [tipoCambio, setTipoCambio] = useState('llanta');
+  const [seleccion, setSeleccion] = useState([]);
+  const [formAbierto, setFormAbierto] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+
+  const reiniciar = () => { setModoCambio(false); setTipoCambio('llanta'); setSeleccion([]); setFormAbierto(false); };
+
+  useEffect(() => { if (!open) reiniciar(); }, [open]);
 
   if (!unidad) return null;
 
   const esquema = ESQUEMAS[unidad.tipo];
   const esCamion = unidad.tipo === 'camion';
+  const ayuda = TIPOS_CAMBIO.find((t) => t.valor === tipoCambio)?.ayuda;
 
-  const toggle = (p) => setSeleccion((s) => (s.includes(p) ? s.filter((x) => x !== p) : [...s, p].sort((a, b) => a - b)));
+  // Un cambio es una sola llanta, un solo yoyo o un solo eje: tocar otra llanta
+  // reemplaza la selección; tocar una ya marcada la quita.
+  const toggle = (p) => {
+    const grupo = grupoDeLlanta(unidad.tipo, tipoCambio, p);
+    setSeleccion((s) => (s.includes(p) ? [] : grupo));
+  };
 
-  const cancelarCambio = () => { setModoCambio(false); setSeleccion([]); };
+  const elegirTipo = (_, valor) => {
+    if (!valor) return;
+    setTipoCambio(valor);
+    setSeleccion([]);
+  };
 
-  const confirmarCambio = async () => {
-    const { isConfirmed } = await Swal.fire({
-      title: '¿Registrar cambio de llantas?',
-      html: `Unidad <b>${unidad.unidad}</b><br/>Posiciones: <b>${seleccion.map((p) => `L${p}`).join(', ')}</b><br/><br/>Se reinician las millas y la fecha queda como hoy.`,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'Registrar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#0f172a',
-    });
-    if (!isConfirmed) return;
-    onRegistrarCambio(unidad, seleccion);
-    cancelarCambio();
-    Swal.fire({ title: 'Cambio registrado', icon: 'success', timer: 1400, showConfirmButton: false });
+  const guardar = async (datos) => {
+    setGuardando(true);
+    try {
+      await onRegistrarCambio({ unidad, tipoCambio, posiciones: seleccion, ...datos });
+      reiniciar();
+      Swal.fire({ title: 'Cambio registrado', icon: 'success', timer: 1400, showConfirmButton: false });
+    } catch (e) {
+      Swal.fire('No se pudo registrar el cambio', e.message, 'error');
+    } finally {
+      setGuardando(false);
+    }
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
-      <DialogTitle sx={DIALOG_TITLE_SX}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Box>
-            <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
-              Esquema de llantas · {esCamion ? 'Camión' : 'Caja'}
-            </Typography>
-            <Typography variant="h6" fontWeight={800} color="#0f172a">Unidad {unidad.unidad}</Typography>
-          </Box>
-          <IconButton onClick={onClose} size="small" sx={ICON_BTN_SX}><CloseIcon fontSize="small" /></IconButton>
-        </Stack>
-      </DialogTitle>
-
-      <DialogContent sx={{ ...DIALOG_CONTENT_SX, overflowX: 'auto' }}>
-        <Box sx={{ minWidth: CHASIS_W + TARJETA_W * 4 + 80, pt: 2 }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1.5}>
-            <Box sx={{ bgcolor: '#fef08a', px: 1.25, py: 0.4, borderRadius: 1 }}>
-              <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: '#713f12' }}>Lado del conductor</Typography>
-            </Box>
-            <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              ▲ Frente
-            </Typography>
-            <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: '#94a3b8' }}>Lado del copiloto</Typography>
-          </Stack>
-
-          <Stack spacing={2.5}>
-            {esquema.segmentos.map((segmento, i) => (
-              <Segmento
-                key={i}
-                segmento={segmento}
-                unidad={unidad}
-                modoCambio={modoCambio}
-                seleccion={seleccion}
-                onToggle={toggle}
-              />
-            ))}
-          </Stack>
-
-          <Box mt={3}><Leyenda /></Box>
-        </Box>
-      </DialogContent>
-
-      <DialogActions sx={{ ...DIALOG_ACTIONS_SX, justifyContent: 'space-between' }}>
-        <Box>
-          {modoCambio && (
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Typography sx={{ fontSize: '0.8rem', color: '#475569' }}>
-                Marca las llantas que se cambiaron
+    <>
+      <Dialog open={open} onClose={guardando ? undefined : onClose} maxWidth="md" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
+        <DialogTitle sx={DIALOG_TITLE_SX}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center">
+            <Box>
+              <Typography variant="overline" sx={PAGE_OVERLINE_SX}>
+                Esquema de llantas · {esCamion ? 'Camión' : 'Caja'}
               </Typography>
-              {seleccion.length > 0 && (
-                <Chip label={`${seleccion.length} seleccionada${seleccion.length === 1 ? '' : 's'}`} sx={{ ...CHIP_SX, bgcolor: '#eff6ff', color: '#1d4ed8' }} />
-              )}
+              <Typography variant="h6" fontWeight={800} color="#0f172a">Unidad {unidad.unidad}</Typography>
+            </Box>
+            <IconButton onClick={onClose} size="small" sx={ICON_BTN_SX}><CloseIcon fontSize="small" /></IconButton>
+          </Stack>
+        </DialogTitle>
+
+        <DialogContent sx={{ ...DIALOG_CONTENT_SX, overflowX: 'auto' }}>
+          {modoCambio && (
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }} mb={2}>
+              <ToggleButtonGroup value={tipoCambio} exclusive onChange={elegirTipo} size="small">
+                {TIPOS_CAMBIO.map((t) => <ToggleButton key={t.valor} value={t.valor}>{t.etiqueta}</ToggleButton>)}
+              </ToggleButtonGroup>
+              <Typography sx={{ fontSize: '0.8rem', color: '#475569' }}>{ayuda}</Typography>
             </Stack>
           )}
-        </Box>
-        <Stack direction="row" spacing={1}>
-          {modoCambio ? (
-            <>
-              <Button variant="outlined" onClick={cancelarCambio} sx={GHOST_BTN_SX}>Cancelar</Button>
-              <Button variant="contained" disabled={seleccion.length === 0} onClick={confirmarCambio} sx={DARK_BTN_SX}>
-                Registrar cambio
+
+          <Box sx={{ minWidth: CHASIS_W + TARJETA_W * 4 + 80, pt: 1 }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1.5}>
+              <Box sx={{ bgcolor: '#fef08a', px: 1.25, py: 0.4, borderRadius: 1 }}>
+                <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: '#713f12' }}>Lado del conductor</Typography>
+              </Box>
+              <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                ▲ Frente
+              </Typography>
+              <Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: '#94a3b8' }}>Lado del copiloto</Typography>
+            </Stack>
+
+            <Stack spacing={2.5}>
+              {esquema.segmentos.map((segmento, i) => (
+                <Segmento
+                  key={i}
+                  segmento={segmento}
+                  unidad={unidad}
+                  modoCambio={modoCambio}
+                  seleccion={seleccion}
+                  onToggle={toggle}
+                />
+              ))}
+            </Stack>
+
+            <Box mt={3}><Leyenda /></Box>
+          </Box>
+        </DialogContent>
+
+        <DialogActions sx={{ ...DIALOG_ACTIONS_SX, justifyContent: 'space-between' }}>
+          <Box>
+            {modoCambio && seleccion.length > 0 && (
+              <Chip
+                label={`${ETIQUETA_TIPO[tipoCambio]}: ${seleccion.map((p) => `L${p}`).join(', ')}`}
+                sx={{ ...CHIP_SX, bgcolor: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe' }}
+              />
+            )}
+          </Box>
+          <Stack direction="row" spacing={1}>
+            {modoCambio ? (
+              <>
+                <Button variant="outlined" onClick={reiniciar} sx={GHOST_BTN_SX}>Cancelar</Button>
+                <Button variant="contained" disabled={seleccion.length === 0} onClick={() => setFormAbierto(true)} sx={DARK_BTN_SX}>
+                  Continuar
+                </Button>
+              </>
+            ) : (
+              <Button variant="contained" startIcon={<SwapHorizIcon />} onClick={() => setModoCambio(true)} sx={DARK_BTN_SX}>
+                Cambiar
               </Button>
-            </>
-          ) : (
-            <Button variant="contained" startIcon={<SwapHorizIcon />} onClick={() => setModoCambio(true)} sx={DARK_BTN_SX}>
-              Cambiar
-            </Button>
-          )}
-        </Stack>
-      </DialogActions>
-    </Dialog>
+            )}
+          </Stack>
+        </DialogActions>
+      </Dialog>
+
+      <FormularioCambio
+        open={formAbierto}
+        unidad={unidad}
+        tipoCambio={tipoCambio}
+        posiciones={seleccion}
+        guardando={guardando}
+        onCancelar={() => setFormAbierto(false)}
+        onGuardar={guardar}
+      />
+    </>
   );
 };
