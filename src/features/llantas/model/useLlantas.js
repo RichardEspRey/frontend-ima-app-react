@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 
+import { useAuthStore } from "../../../entities/session"
 import {
-  SON_DATOS_DE_EJEMPLO,
   filasDeLlantas,
   useRegistrarCambioDeLlantas,
   useUnidadesConLlantas,
@@ -14,10 +14,11 @@ const SIN_UNIDADES = []
 /**
  * Todo el estado y los efectos del control de llantas.
  *
- * @returns {object} `{tipo, setTipo, filas, hayDatos, cargando, error, recargar, esEjemplo,
+ * @returns {object} `{tipo, setTipo, filas, hayDatos, cargando, error, recargar,
  *   abierta, abrir, cerrar, guardando, registrar}`.
  */
 export function useLlantas() {
+  const usuarioId = useAuthStore((estado) => estado.user?.id)
   const consulta = useUnidadesConLlantas()
   const { mutateAsync } = useRegistrarCambioDeLlantas()
   const { guardando, conCandado } = useGuardadoUnico()
@@ -27,12 +28,11 @@ export function useLlantas() {
   const unidades = consulta.data ?? SIN_UNIDADES
   const filas = useMemo(() => filasDeLlantas(unidades.filter((unidad) => unidad.tipo === tipo)), [unidades, tipo])
 
-  const registrar = (unidad, posiciones) =>
+  const registrar = (cambio) =>
     conCandado(async () => {
       try {
-        await mutateAsync({ unidad, posiciones })
-        if (SON_DATOS_DE_EJEMPLO) notify.aviso("Se ve en la pantalla, pero no se guardó.", "Cambio de ejemplo")
-        else notify.exito("Cambio registrado")
+        await mutateAsync({ ...cambio, usuarioId })
+        notify.exito("Cambio registrado")
         return true
       } catch (fallo) {
         notify.error(fallo, "No se pudo registrar el cambio")
@@ -48,7 +48,6 @@ export function useLlantas() {
     cargando: consulta.isLoading,
     error: consulta.error,
     recargar: consulta.refetch,
-    esEjemplo: SON_DATOS_DE_EJEMPLO,
     abierta: unidades.find((unidad) => unidad.id === abiertaId) ?? null,
     abrir: setAbiertaId,
     cerrar: () => setAbiertaId(null),

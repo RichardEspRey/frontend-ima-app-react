@@ -1,21 +1,21 @@
 export {
   ESQUEMAS,
   ESTADO_LLANTA,
+  TIPOS_CAMBIO,
   UMBRAL_MILLAS,
   cambioMasAntiguo,
-  conCambio,
   diasDeUso,
   estadoLlanta,
   estadoUnidad,
   filasDeLlantas,
   formatoFechaCambio,
   formatoMillas,
+  grupoDeLlanta,
   posicionesDe,
 } from "./model/llanta"
 
 export {
   LLAVE_LLANTAS,
-  SON_DATOS_DE_EJEMPLO,
   obtenerUnidadesConLlantas,
   registrarCambioDeLlantas,
   useRegistrarCambioDeLlantas,

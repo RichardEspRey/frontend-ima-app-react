@@ -26,6 +26,7 @@ export const ENDPOINTS = {
   driversV2: "drivers_v2.php",
   encuestas: "encuestas.php",
   kpis: "kpis.php",
+  llantas: "llantas.php",
   estatusUnidades: "estatus_unidades.php",
   features: "features.php",
   formularios: "formularios.php",

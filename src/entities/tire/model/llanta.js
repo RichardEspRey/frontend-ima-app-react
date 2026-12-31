@@ -15,6 +15,7 @@ import { diasHasta, leerFecha } from "../../../shared/lib/fechas"
  * @typedef {object} Llanta
  * @property {string} [fecha] Día del último cambio, `AAAA-MM-DD`.
  * @property {number} [millas] Millas recorridas desde ese cambio.
+ * @property {string} [marca] La marca que se puso.
  */
 
 /**
@@ -22,6 +23,7 @@ import { diasHasta, leerFecha } from "../../../shared/lib/fechas"
  *
  * @typedef {object} UnidadConLlantas
  * @property {string} id Identificador de la unidad.
+ * @property {number} unidad_id El camión o la caja en la base.
  * @property {string} unidad Número económico.
  * @property {string} tipo Una llave de `ESQUEMAS`: `camion` o `caja`.
  * @property {object} llantas Un {@link Llanta} por número de posición.
@@ -29,6 +31,7 @@ import { diasHasta, leerFecha } from "../../../shared/lib/fechas"
 
 /**
  * Cómo van acomodadas las llantas de cada tipo de unidad, del frente hacia atrás.
+ * El servidor tiene el mismo esquema para revisar cada cambio: si uno cambia, el otro también.
  *
  * @readonly
  */
@@ -190,17 +193,33 @@ export const filasDeLlantas = (unidades) =>
     .sort((a, b) => (a.antiguo?.fecha ?? "").localeCompare(b.antiguo?.fecha ?? ""))
 
 /**
- * La unidad con las posiciones elegidas recién cambiadas: cero millas y fecha nueva.
+ * Qué se puede cambiar de una vez, con lo que se le dice a quien lo registra.
  *
- * @param {UnidadConLlantas} unidad La unidad; no se modifica.
- * @param {Array.<number>} posiciones Las que se cambiaron.
- * @param {string} fecha Día del cambio, `AAAA-MM-DD`.
- * @returns {UnidadConLlantas} Una copia con el cambio aplicado.
+ * @readonly
  */
-export const conCambio = (unidad, posiciones, fecha) => ({
-  ...unidad,
-  llantas: {
-    ...unidad.llantas,
-    ...Object.fromEntries(posiciones.map((posicion) => [posicion, { fecha, millas: 0 }])),
-  },
-})
+export const TIPOS_CAMBIO = [
+  { valor: "llanta", etiqueta: "Una llanta", ayuda: "Toca la llanta que se cambió." },
+  { valor: "yoyo", etiqueta: "Yoyo", ayuda: "Toca una llanta: se marca su par (yoyo)." },
+  { valor: "eje", etiqueta: "Eje completo", ayuda: "Toca una llanta: se marca toda la línea del eje." },
+]
+
+/**
+ * Las posiciones que se marcan al tocar una llanta.
+ *
+ * El yoyo es el par del mismo lado. En el eje de dirección hay una sola llanta por
+ * lado, y ahí el yoyo es L1 y L2, igual que el eje.
+ *
+ * @param {string} tipoUnidad Una llave de `ESQUEMAS`.
+ * @param {string} tipoCambio El `valor` de uno de `TIPOS_CAMBIO`.
+ * @param {number} posicion La llanta que se tocó.
+ * @returns {Array.<number>} Las posiciones, en orden.
+ */
+export function grupoDeLlanta(tipoUnidad, tipoCambio, posicion) {
+  if (tipoCambio === "llanta") return [posicion]
+  const eje = (ESQUEMAS[tipoUnidad]?.segmentos ?? [])
+    .flatMap((segmento) => segmento.ejes)
+    .find((uno) => uno.izq.includes(posicion) || uno.der.includes(posicion))
+  if (!eje) return [posicion]
+  if (tipoCambio === "eje" || eje.izq.length === 1) return [...eje.izq, ...eje.der].sort((a, b) => a - b)
+  return eje.izq.includes(posicion) ? [...eje.izq] : [...eje.der]
+}

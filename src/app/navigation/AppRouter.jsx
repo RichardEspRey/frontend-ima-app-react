@@ -40,6 +40,7 @@ const TarifasConductorPage = pantalla(() => import('../../pages/finanzas/Tarifas
 const TicketPagoPage = pantalla(() => import('../../pages/finanzas/TicketPagoPage.jsx'));
 const AutonomiaPage = pantalla(() => import('../../pages/mantenimientos/AutonomiaPage.jsx'));
 const TableroCombustiblePage = pantalla(() => import('../../pages/unidades/TableroCombustiblePage.jsx'));
+const LlantasPage = pantalla(() => import('../../pages/mantenimientos/LlantasPage.jsx'));
 const AfinacionesPage = pantalla(() => import('../../pages/mantenimientos/AfinacionesPage.jsx'));
 const AfinacionesHistorialPage = pantalla(() => import('../../pages/mantenimientos/AfinacionesHistorialPage.jsx'));
 const CrearViajePage = pantalla(() => import('../../pages/dispatch/CrearViajePage.jsx'));
@@ -132,6 +133,7 @@ const Rutas = () => {
           <Route path='/ticketPayment/:trip_id' element ={<TicketPagoPage/>} />
           <Route path="/autonomia" element={<AutonomiaPage />} />
           <Route path="/afinaciones" element={<AfinacionesPage />} />
+          <Route path="/llantas" element={<LlantasPage />} />
           <Route path="/registros-afinaciones" element={<AfinacionesHistorialPage />} />
           <Route path="/estatus-unidades" element={<TableroCombustiblePage />} />
           <Route path="/CrearViaje" element={<CrearViajePage />} />

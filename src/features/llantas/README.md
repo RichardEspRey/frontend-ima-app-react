@@ -13,7 +13,7 @@ El control de llantas: la tabla de unidades, el dibujo de sus ejes y el registro
 
 - `useLlantas` es el controlador: la consulta, el registro, la pestaña y la unidad abierta.
 - El registro pasa por `useGuardadoUnico`: un doble clic no manda dos cambios.
-- Los datos son de ejemplo hasta que exista el endpoint; ver `entities/tire`.
+- El modal tiene dos pasos: elegir en el dibujo qué se cambió y luego la fecha, marca y proveedor.
 
 ## Quién lo usa
 

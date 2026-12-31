@@ -1,6 +1,6 @@
 import { ModalEsquemaLlantas, TablaLlantas, useLlantas } from "../../features/llantas"
 import { AvisoCarga, PAGE_SHELL_SX, PageHeader, Pestanas } from "../../shared/ui"
-import { Alert, Box } from "../../shared/ui/piezas"
+import { Box } from "../../shared/ui/piezas"
 
 const PESTANAS = [
   { id: "camion", etiqueta: "Camiones" },
@@ -22,11 +22,6 @@ export default function LlantasPage() {
         descripcion="Fecha y millas recorridas desde el último cambio de cada llanta."
       />
 
-      {llantas.esEjemplo && (
-        <Alert severity="warning" sx={{ mb: 2 }}>
-          Datos de ejemplo. Las unidades, fechas y millas no son reales, y los cambios que registres aquí no se guardan.
-        </Alert>
-      )}
       <AvisoCarga error={llantas.error} que="las llantas" hayDatos={llantas.hayDatos} onReintentar={llantas.recargar} />
 
       <Pestanas valor={llantas.tipo} onChange={llantas.setTipo} pestanas={PESTANAS} />
@@ -41,7 +36,6 @@ export default function LlantasPage() {
       <ModalEsquemaLlantas
         unidad={llantas.abierta}
         guardando={llantas.guardando}
-        ejemplo={llantas.esEjemplo}
         onCerrar={llantas.cerrar}
         onRegistrar={llantas.registrar}
       />

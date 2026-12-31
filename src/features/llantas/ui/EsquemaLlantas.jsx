@@ -67,7 +67,8 @@ const TarjetaLlanta = ({ posicion, datos, marcada }) => {
       <Typography sx={{ fontWeight: 600, fontSize: "0.8125rem", color: COLOR.TINTA }}>L{posicion}</Typography>
       <Typography sx={{ ...NUMERO_SX, fontSize: "0.8125rem", fontWeight: 600, color: color.texto }}>{formatoMillas(datos?.millas)}</Typography>
       <Typography sx={{ ...NUMERO_SX, fontSize: "0.75rem", color: COLOR.TEXTO_SUAVE }}>{formatoFechaCambio(datos?.fecha)}</Typography>
-      <Typography sx={{ ...NUMERO_SX, fontSize: "0.75rem", color: COLOR.APAGADO }}>{dias === null ? "Sin fecha" : `${contar(dias, "día")} de uso`}</Typography>
+      <Typography sx={{ ...NUMERO_SX, fontSize: "0.75rem", color: COLOR.APAGADO }}>{dias === null ? "Sin registro" : `${contar(dias, "día")} de uso`}</Typography>
+      {datos?.marca && <Typography noWrap title={datos.marca} sx={{ fontSize: "0.75rem", color: COLOR.APAGADO }}>{datos.marca}</Typography>}
     </Box>
   )
 }
@@ -113,6 +114,7 @@ const LEYENDA = [
   [ESTADO_LLANTA.EN_RANGO, `Menos de ${formatoMillas(UMBRAL_MILLAS.ALERTA)}`],
   [ESTADO_LLANTA.PROXIMA, `Desde ${formatoMillas(UMBRAL_MILLAS.ALERTA)}`],
   [ESTADO_LLANTA.POR_CAMBIAR, `Desde ${formatoMillas(UMBRAL_MILLAS.CRITICO)}`],
+  [ESTADO_LLANTA.SIN_REGISTRO, "Sin registro"],
 ]
 
 /**

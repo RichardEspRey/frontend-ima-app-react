@@ -64,6 +64,7 @@ const TAMBIEN = {
   '/mantenimiento': 'reparaciones inspecciones fallas ordenes de servicio taller',
   '/autonomia': 'mpg rendimiento diesel',
   '/afinaciones': 'afinaciones aceite millas odometro',
+  '/llantas': 'neumaticos tires ejes yoyos desgaste cambio',
   '/cotizador': 'cotizacion tarifa rate millas',
   '/admin-trips': 'trips despacho en ruta finalizados up coming programacion',
   '/safety': 'documentacion cumplimiento inspecciones',

@@ -149,18 +149,11 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal }) => {
                                             {truck.ultimo_odometro_registrado ? `${numberFmt(truck.ultimo_odometro_registrado)} mi` : '—'}
                                         </Typography>
                                         <Stack direction="row" spacing={1} mt={0.75} justifyContent="center">
-                                            <Tooltip title="Ver foto del tablero">
-                                                <span>
-                                                    <IconButton aria-label="Ver foto del tablero" size="small" onClick={() => onOpenModal('photo', truck.ticket_url)} disabled={!truck.ticket_url} sx={ICONO_SX}>
-                                                        <Badge color="error" variant="dot" invisible={!alarmaActiva}>
-                                                            <PhotoCameraOutlinedIcon sx={{ fontSize: 16 }} />
-                                                        </Badge>
-                                                    </IconButton>
-                                                </span>
-                                            </Tooltip>
-                                            <Tooltip title="Corregir captura">
-                                                <IconButton size="small" onClick={() => onOpenModal('correct', truck)} sx={ICONO_SX}>
-                                                    <EditOutlinedIcon sx={{ fontSize: 16 }} />
+                                            <Tooltip title={truck.ticket_url ? 'Ver foto y corregir captura' : 'Corregir captura (sin foto)'}>
+                                                <IconButton aria-label="Ver foto y corregir captura" size="small" onClick={() => onOpenModal('correct', truck)} sx={ICONO_SX}>
+                                                    <Badge color="error" variant="dot" invisible={!alarmaActiva}>
+                                                        <PhotoCameraOutlinedIcon sx={{ fontSize: 16 }} />
+                                                    </Badge>
                                                 </IconButton>
                                             </Tooltip>
                                         </Stack>

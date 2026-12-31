@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { unidadesDeEjemplo } from "../api/ejemplo"
 import {
-  cambioMasAntiguo, conCambio, diasDeUso, estadoLlanta, estadoUnidad, filasDeLlantas,
-  formatoFechaCambio, formatoMillas, posicionesDe,
+  cambioMasAntiguo, diasDeUso, estadoLlanta, estadoUnidad, filasDeLlantas,
+  formatoFechaCambio, formatoMillas, grupoDeLlanta, posicionesDe,
 } from ".."
 
 const caja = (llantas) => ({ id: "c", tipo: "caja", unidad: "C-1", llantas })
@@ -41,15 +40,17 @@ describe("llantas", () => {
     expect(diasDeUso("2026-12-23", new Date(2026, 11, 23, 23, 59))).toBe(0)
   })
 
-  it("registrar un cambio reinicia solo las posiciones elegidas y no altera la original", () => {
-    const antes = caja(todas(95000))
-    const despues = conCambio(antes, [2, 5], "2026-12-23")
-    expect(despues.llantas[2]).toEqual({ fecha: "2026-12-23", millas: 0 })
-    expect(despues.llantas[1].millas).toBe(95000)
-    expect(antes.llantas[2].millas).toBe(95000)
+  it("una llanta marca solo esa; yoyo, su par del mismo lado; eje, toda la línea", () => {
+    expect(grupoDeLlanta("camion", "llanta", 7)).toEqual([7])
+    expect(grupoDeLlanta("camion", "yoyo", 4)).toEqual([3, 4])
+    expect(grupoDeLlanta("camion", "yoyo", 6)).toEqual([5, 6])
+    expect(grupoDeLlanta("camion", "eje", 9)).toEqual([7, 8, 9, 10])
+    expect(grupoDeLlanta("caja", "yoyo", 3)).toEqual([3, 4])
+    expect(grupoDeLlanta("caja", "eje", 6)).toEqual([5, 6, 7, 8])
   })
 
-  it("los ejemplos no cambian entre recargas", () => {
-    expect(unidadesDeEjemplo()).toEqual(unidadesDeEjemplo())
+  it("en el eje de dirección el yoyo y el eje son L1 y L2", () => {
+    expect(grupoDeLlanta("camion", "yoyo", 2)).toEqual([1, 2])
+    expect(grupoDeLlanta("camion", "eje", 1)).toEqual([1, 2])
   })
 })
