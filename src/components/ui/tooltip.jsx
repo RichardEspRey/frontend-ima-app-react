@@ -4,12 +4,12 @@ export const ProveedorTooltip = ({ children }) => (
   <Radix.Provider delayDuration={250} skipDelayDuration={150}>{children}</Radix.Provider>
 );
 
-export const Tooltip = ({ texto, lado = 'top', apagado = false, children }) => {
+export const Tooltip = ({ texto, lado = 'top', children }) => {
   if (!texto) return children;
   return (
     <Radix.Root>
       <Radix.Trigger asChild>{children}</Radix.Trigger>
-      {!apagado && <Radix.Portal>
+      <Radix.Portal>
         <Radix.Content
           side={lado}
           sideOffset={6}
@@ -18,7 +18,7 @@ export const Tooltip = ({ texto, lado = 'top', apagado = false, children }) => {
         >
           {texto}
         </Radix.Content>
-      </Radix.Portal>}
+      </Radix.Portal>
     </Radix.Root>
   );
 };
