@@ -17,15 +17,16 @@ export const ProveedorTooltip = ({ children }) => (
  * @param {object} props Propiedades de la pieza.
  * @param {object} [props.texto] Texto.
  * @param {string} [props.lado] Lado en el que aparece.
+ * @param {boolean} [props.apagado] No la enseña, sin volver a montar el contenido.
  * @param {object} props.children Contenido.
  * @returns {object} La pieza.
  */
-export const Tooltip = ({ texto, lado = 'top', children }) => {
+export const Tooltip = ({ texto, lado = 'top', apagado = false, children }) => {
   if (!texto) return children;
   return (
     <Radix.Root>
       <Radix.Trigger asChild>{children}</Radix.Trigger>
-      <Radix.Portal>
+      {!apagado && <Radix.Portal>
         <Radix.Content
           side={lado}
           sideOffset={6}
@@ -34,7 +35,7 @@ export const Tooltip = ({ texto, lado = 'top', children }) => {
         >
           {texto}
         </Radix.Content>
-      </Radix.Portal>
+      </Radix.Portal>}
     </Radix.Root>
   );
 };
