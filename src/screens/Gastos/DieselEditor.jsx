@@ -9,6 +9,10 @@ import { useEvidenciasEditables } from '../../hooks/useEvidenciasEditables';
 import { INPUT_SX } from '../../styles/estilosTabla';
 import { avisarFallo } from '../../utils/avisarFallo';
 import { mensajeDeError } from '../../utils/errores';
+import { REGLAS_DIESEL, erroresDeRegistro } from '../../utils/erroresDeRegistro';
+import { valorNumerico } from '../../utils/numeros';
+import { useRevision } from '../../hooks/useRevision';
+import { CampoNumero } from '../../components/ui/campoNumero';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -46,43 +50,16 @@ const DieselEditor = () => {
     periodo: ''
   });
 
+  const { contenedor, errores, faltan, hayErrores } = useRevision(erroresDeRegistro(REGLAS_DIESEL, formData));
+
   const handleInputChange = (name, value) => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   // ** LÓGICA DE ACTUALIZACIÓN **
   const actualizar = async () => {
+    if (hayErrores()) return;
     try {
-      const required = ["odometro", "galones", "monto"];
-      const vacios = required.filter(
-        k => String(formData[k] ?? "").trim() === ""
-      );
-      if (vacios.length) {
-        Swal.fire({
-          icon: "warning",
-          title: "Campos vacíos",
-          text: `Faltan: ${vacios.join(", ")}`,
-        });
-        return;
-      }
-
-      const odometroNum = Number(formData.odometro);
-      const galonesNum = Number(formData.galones);
-      const montoNum = Number(formData.monto);
-
-      if (!Number.isFinite(odometroNum) || odometroNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Odómetro inválido", text: "Ingresa un número mayor a 0." });
-        return;
-      }
-      if (!Number.isFinite(galonesNum) || galonesNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Galones inválidos", text: "Ingresa un número mayor a 0." });
-        return;
-      }
-      if (!Number.isFinite(montoNum) || montoNum <= 0) {
-        Swal.fire({ icon: "warning", title: "Monto inválido", text: "Ingresa un número mayor a 0." });
-        return;
-      }
-
       // 3) Construcción del payload
       const formDataToSend = new FormData();
       formDataToSend.append("op", "edit_diesel");
@@ -94,9 +71,9 @@ const DieselEditor = () => {
       formDataToSend.append("fleetone", formData.fleetone);
 
 
-      formDataToSend.append("odometro", String(odometroNum));
-      formDataToSend.append("galones", String(galonesNum));
-      formDataToSend.append("monto", String(montoNum));
+      formDataToSend.append("odometro", String(valorNumerico(formData.odometro)));
+      formDataToSend.append("galones", String(valorNumerico(formData.galones)));
+      formDataToSend.append("monto", String(valorNumerico(formData.monto)));
       formDataToSend.append("periodo", formData.periodo);
 
       const response = await fetch(`${apiHost}/formularios.php`, {
@@ -250,6 +227,8 @@ const DieselEditor = () => {
       onCancelar={cancelar}
       onEliminar={eliminar}
       onGuardar={actualizar}
+      faltan={faltan}
+      contenedor={contenedor}
     >
       <ResumenRegistro
         datos={[
@@ -274,42 +253,46 @@ const DieselEditor = () => {
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
+                <CampoNumero
                   {...campo}
                   label="Fleet One ($)"
-                  type="number"
                   value={formData.fleetone}
-                  onChange={(e) => handleInputChange('fleetone', e.target.value)}
+                  onChange={(valor) => handleInputChange('fleetone', valor)}
+                  decimales={2}
+                  error={errores?.campos.fleetone}
                   placeholder="0.00"
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
+                <CampoNumero
                   {...campo}
                   label="Odómetro"
-                  type="number"
                   value={formData.odometro}
-                  onChange={(e) => handleInputChange('odometro', e.target.value)}
+                  onChange={(valor) => handleInputChange('odometro', valor)}
+                  decimales={0}
+                  error={errores?.campos.odometro}
                   InputProps={{ ...campo.InputProps, endAdornment: <InputAdornment position="end">mi</InputAdornment> }}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
+                <CampoNumero
                   {...campo}
                   label="Galones"
-                  type="number"
                   value={formData.galones}
-                  onChange={(e) => handleInputChange('galones', e.target.value)}
+                  onChange={(valor) => handleInputChange('galones', valor)}
+                  decimales={0}
+                  error={errores?.campos.galones}
                   InputProps={{ ...campo.InputProps, endAdornment: <InputAdornment position="end">gal</InputAdornment> }}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
+                <CampoNumero
                   {...campo}
                   label="Costo total"
-                  type="number"
                   value={formData.monto}
-                  onChange={(e) => handleInputChange('monto', e.target.value)}
+                  onChange={(valor) => handleInputChange('monto', valor)}
+                  decimales={2}
+                  error={errores?.campos.monto}
                   InputProps={{ ...campo.InputProps, startAdornment: <InputAdornment position="start">$</InputAdornment> }}
                 />
               </Grid>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
     Button, TextField, MenuItem, Grid, Typography, Box, Paper, Chip, Stack, InputAdornment, Autocomplete, CircularProgress, IconButton, Tooltip
@@ -9,13 +9,14 @@ import {
 } from './ui/iconos';
 import Swal from '@/components/ui/dialogo';
 import FieldLabel from './Gastos/FieldLabel';
-import {
+import { CHIP_ARCHIVO_SX,
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
     CARD_SX, SECTION_LABEL_SX, PAGE_OVERLINE_SX, INPUT_SX,
     GHOST_BTN_SX, DARK_BTN_SX, CHIP_SX,
 } from '../styles/estilosTabla';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -29,6 +30,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
     });
     
     const [files, setFiles] = useState([]);
+    const claveEnvio = useRef(nuevaClaveEnvio());
     // id_doc del documento guardado que se está eliminando (para el spinner del chip)
     const [deletingDocId, setDeletingDocId] = useState(null);
 
@@ -62,6 +64,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 });
                 setTripOptions(initialTrip ? [{ trip_id: initialTrip.trip_id, formatted_trip: initialTrip.formatted_trip }] : []);
             }
+            claveEnvio.current = nuevaClaveEnvio();
             setFiles([]);
             setDeletingDocId(null);
         }
@@ -167,6 +170,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
         const fd = new FormData();
         fd.append('op', 'save');
         Object.keys(formData).forEach(key => fd.append(key, formData[key]));
+        if (!editData) fd.append('clave_envio', claveEnvio.current);
         files.forEach(file => fd.append('invoices[]', file));
 
         try {
@@ -202,7 +206,7 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             <Chip
                                 label={`Viaje: ${formData.formatted_trip || formData.trip_id}`}
                                 size="small"
-                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
+                                sx={CHIP_ARCHIVO_SX}
                                 onDelete={initialTrip ? undefined : () => setEditingTrip(true)}
                                 deleteIcon={initialTrip ? undefined : <EditIcon sx={{ fontSize: 15 }} />}
                             />
@@ -382,7 +386,6 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         clickable
-                                                        color="success"
                                                         variant="outlined"
                                                         size="small"
                                                         disabled={isDeleting}
@@ -444,7 +447,6 @@ const RoadRepairModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                 icon={<PictureAsPdfIcon />} 
                                                 label={file.name} 
                                                 onDelete={() => removeFile(index)} 
-                                                color="error" 
                                                 variant="outlined" 
                                                 size="small" 
                                             />

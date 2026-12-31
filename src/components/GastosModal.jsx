@@ -10,10 +10,12 @@ import {
   TableRow,
   TableCell,
   TableBody,
-  CircularProgress,
 } from "@/components/ui/piezas";
 import { Close as CloseIcon } from './ui/iconos';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
+import { LineasCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -70,6 +72,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
     if (open) fetchGastos();
   }, [open, fetchGastos]);
 
+  const paginas = usePaginacion(gastos);
   return (
     <Modal open={open} onClose={onClose}>
       <Box sx={modalStyle}>
@@ -87,14 +90,13 @@ const GastosModal = ({ open, onClose, tripId }) => {
 
         {/* Contenido */}
         {loading ? (
-          <Box sx={{ textAlign: "center", py: 3 }}>
-            <CircularProgress />
-          </Box>
+          <LineasCargando />
         ) : fallo ? (
           <CargaFallida que="los gastos" onReintentar={fetchGastos} />
         ) : gastos.length === 0 ? (
           <Typography>No hay registros de gastos.</Typography>
         ) : (
+          <>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -105,7 +107,7 @@ const GastosModal = ({ open, onClose, tripId }) => {
             </TableHead>
 
             <TableBody>
-              {gastos.map((g) => (
+              {paginas.visibles.map((g) => (
                 <TableRow key={g.id}>
                   <TableCell>{g.tipo_gasto}</TableCell>
                   <TableCell>${g.monto}</TableCell>
@@ -114,6 +116,8 @@ const GastosModal = ({ open, onClose, tripId }) => {
               ))}
             </TableBody>
           </Table>
+          <Paginacion {...paginas.props} sinMarco />
+          </>
         )}
 
         {/* Footer */}

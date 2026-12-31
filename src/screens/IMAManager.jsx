@@ -16,6 +16,7 @@ import ConfigRequirementModal from '../components/ImaManager/ConfigRequirementMo
 import EditValueModal from '../components/ImaManager/EditValueModal';
 import { mensajeDeError } from '../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -29,6 +30,7 @@ const ImaManager = () => {
   const [newField, setNewField] = useState({ label: '', region: 'USA', tipo: 'file', tiene_vencimiento: true });
 
   const [openEditModal, setOpenEditModal] = useState(false);
+  const [guardando, setGuardando] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [editData, setEditData] = useState({ valor_texto: '', fecha_vencimiento: null, file: null, currentUrl: null });
 
@@ -103,24 +105,26 @@ const ImaManager = () => {
     if (editItem.tiene_vencimiento == 1 && editData.fecha_vencimiento) fd.append('fecha_vencimiento', fechaISOLocal(editData.fecha_vencimiento));
     if (editData.file) fd.append('documento', editData.file);
 
+    setGuardando(true);
     try {
       await comprobarGuardado(await fetch(`${apiHost}/IMA_Docsv2.php`, { method: 'POST', body: fd }));
       setOpenEditModal(false);
       fetchData();
       Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Cambios guardados', showConfirmButton: false, timer: 2000 });
     } catch (e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); }
+    finally { setGuardando(false); }
   };
 
   const getCardTheme = (req) => {
     const val = valores[req.key_name];
-    if (!val || (!val.url_pdf && !val.valor_texto)) return { status: 'Faltante', color: 'var(--fg-subtle)', bg: 'var(--surface-2)', border: 'var(--line)', icon: <HelpOutlineIcon sx={{ color: 'var(--fg-subtle)' }} /> };
+    if (!val || (!val.url_pdf && !val.valor_texto)) return { status: 'Faltante', forma: 'espera', color: 'var(--fg-subtle)', bg: 'var(--surface-2)', border: 'var(--line)', icon: <HelpOutlineIcon sx={{ color: 'var(--fg-subtle)' }} /> };
     if (req.tiene_vencimiento == 1 && val.fecha_vencimiento) {
         const diff = Math.floor((new Date(val.fecha_vencimiento) - new Date()) / (1000 * 60 * 60 * 24));
-        if (diff < 0) return { status: 'Vencido', color: 'var(--red-500)', bg: 'var(--red-50)', border: 'var(--red-300)', icon: <ErrorOutlineIcon sx={{ color: 'var(--red-500)' }} />, dateText: val.fecha_vencimiento };
-        if (diff <= 30) return { status: 'Por Vencer', color: 'var(--amber-500)', bg: 'var(--amber-50)', border: 'var(--amber-300)', icon: <WarningAmberIcon sx={{ color: 'var(--amber-500)' }} />, dateText: val.fecha_vencimiento };
-        return { status: 'Vigente', color: 'var(--emerald-500)', bg: 'var(--green-50)', border: 'var(--emerald-300)', icon: <CheckCircleIcon sx={{ color: 'var(--emerald-500)' }} />, dateText: val.fecha_vencimiento };
+        if (diff < 0) return { status: 'Vencido', forma: 'error', color: 'var(--red-500)', bg: 'var(--red-50)', border: 'var(--red-300)', icon: <ErrorOutlineIcon sx={{ color: 'var(--red-500)' }} />, dateText: val.fecha_vencimiento };
+        if (diff <= 30) return { status: 'Por Vencer', forma: 'alerta', color: 'var(--amber-500)', bg: 'var(--amber-50)', border: 'var(--amber-300)', icon: <WarningAmberIcon sx={{ color: 'var(--amber-500)' }} />, dateText: val.fecha_vencimiento };
+        return { status: 'Vigente', forma: 'bien', color: 'var(--emerald-500)', bg: 'var(--green-50)', border: 'var(--emerald-300)', icon: <CheckCircleIcon sx={{ color: 'var(--emerald-500)' }} />, dateText: val.fecha_vencimiento };
     }
-    return { status: 'Completado', color: 'var(--blue-500)', bg: 'var(--blue-50)', border: 'var(--blue-300)', icon: <CheckCircleIcon sx={{ color: 'var(--blue-500)' }} /> };
+    return { status: 'Completado', forma: 'listo', color: 'var(--emerald-500)', bg: 'var(--green-50)', border: 'var(--emerald-300)', icon: <CheckCircleIcon sx={{ color: 'var(--emerald-500)' }} /> };
   };
 
   if (loading) return <PantallaCargando />;
@@ -144,7 +148,7 @@ const ImaManager = () => {
       <Stack spacing={5}>
           <Box>
               <Typography variant="h6" fontWeight={600} color="var(--fg)" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  Requisitos USA <Chip label={usaReqs.length} size="small" sx={{ bgcolor: 'var(--surface-4)', fontWeight: 600 }} />
+                  Requisitos USA <Suelto tenue className="font-normal">{usaReqs.length}</Suelto>
               </Typography>
               <Grid container spacing={3}>
                   {usaReqs.map((req, i) => (
@@ -162,7 +166,7 @@ const ImaManager = () => {
 
           <Box>
               <Typography variant="h6" fontWeight={600} color="var(--fg)" sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  Requisitos MEX <Chip label={mexReqs.length} size="small" sx={{ bgcolor: 'var(--surface-4)', fontWeight: 600 }} />
+                  Requisitos MEX <Suelto tenue className="font-normal">{mexReqs.length}</Suelto>
               </Typography>
               <Grid container spacing={3}>
                   {mexReqs.map((req, i) => (
@@ -185,7 +189,7 @@ const ImaManager = () => {
       <EditValueModal 
           open={openEditModal} onClose={() => setOpenEditModal(false)}
           editItem={editItem} editData={editData} setEditData={setEditData}
-          onSave={handleSaveValue} onDelete={() => { setOpenEditModal(false); handleDeleteField(editItem?.key_name, editItem?.label); }}
+          onSave={handleSaveValue} guardando={guardando} onDelete={() => { setOpenEditModal(false); handleDeleteField(editItem?.key_name, editItem?.label); }}
       />
     </Box>
   );

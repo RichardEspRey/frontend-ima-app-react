@@ -17,6 +17,7 @@ import {
 } from '../utils/avisos';
 import { obtenerInspeccionesSinFallas, obtenerViajesSinInspeccion } from './mantenimiento';
 
+import { pedirCatalogo, VIGENCIA_UNIDADES_MS } from '../utils/catalogos';
 import { listarSolicitudes, misSolicitudes } from './solicitudesGastos';
 import { avisosDeMisSolicitudes, avisosDeSolicitudesPendientes } from '../utils/solicitudesGastos';
 
@@ -53,6 +54,24 @@ const pedirAvisos = (op, campos = {}) => pedir('Notifications.php', { op, ...cam
 export const obtenerMisCategorias = async (usuarioId) => {
   const data = await pedirAvisos('getMisCategorias', { user_id: usuarioId });
   return Array.isArray(data.categorias) ? data.categorias : [];
+};
+
+export const obtenerMisAvisos = async (usuarioId, firma) => {
+  const data = await pedirAvisos('getMisAvisos', { user_id: usuarioId, firma });
+  if (!data.sin_cambios && ![data.categorias, data.al_dia, data.avisos].every(Array.isArray)) {
+    throw new Error('Los avisos llegaron incompletos');
+  }
+  return data;
+};
+
+const llaveDeDocumentos = (usuarioId) => `avisos_documentos_${usuarioId}`;
+
+export const olvidarDocumentosVistos = (usuarioId) => {
+  try {
+    localStorage.removeItem(llaveDeDocumentos(usuarioId));
+  } catch {
+    return;
+  }
 };
 
 export const suscriptoresDe = (categoria) => ({
@@ -97,12 +116,22 @@ export const crearConsultaDeDocumentos = crearConsultaDiaria(async (corte) => {
   ];
 });
 
+const nombresDeOperadoresActivos = async () => {
+  try {
+    const data = await pedirCatalogo('drivers.php', 'getDriversActivosComplete', { vigenciaMs: VIGENCIA_UNIDADES_MS });
+    return (data.drivers ?? []).map((d) => d.nombre);
+  } catch {
+    return null;
+  }
+};
+
 export const consultarAvisosDeMantenimiento = async () => {
-  const [sinFallas, sinInspeccion] = await Promise.all([
+  const [sinFallas, sinInspeccion, activos] = await Promise.all([
     obtenerInspeccionesSinFallas(),
     obtenerViajesSinInspeccion(),
+    nombresDeOperadoresActivos(),
   ]);
-  return [...avisosSinFallas(sinFallas, new Date()), ...avisosSinInspeccion(sinInspeccion)];
+  return [...avisosSinFallas(sinFallas, new Date()), ...avisosSinInspeccion(sinInspeccion, activos)];
 };
 
 export const consultarAvisosDeProgramacion = async (usuarioId) => {
@@ -114,7 +143,7 @@ export const consultarAvisosDeProgramacion = async (usuarioId) => {
 };
 
 export const consultarAvisosDeDespacho = async (usuario) => {
-  const llave = `avisos_documentos_${usuario.id}`;
+  const llave = llaveDeDocumentos(usuario.id);
   const data = await pedir('new_tripsv2.php', {
     op: 'getPaginated',
     page: 0,

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
   Box, Paper, Typography, Stack,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Chip, Tabs, Tab, TextField, InputAdornment, TablePagination
+  Chip, Tabs, Tab, ToggleButton, ToggleButtonGroup, TextField, InputAdornment, TablePagination
 } from "@/components/ui/piezas";
 import { FilasCargando } from '@/components/ui/cargando';
 
@@ -20,6 +20,7 @@ import {
 import RoadRepairsAdmin from "../RoadRepairsAdmin.jsx";
 import InspectionsAdmin from "../InspectionsAdmin.jsx";
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -34,6 +35,7 @@ export default function Safety() {
   const [loading, setLoading] = useState(true);
   const [fallo, setFallo] = useState(false);
   const [tabValue, setTabValue] = useState(0);
+  const [completos, setCompletos] = useState(false);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
@@ -91,10 +93,10 @@ export default function Safety() {
     });
 
     return {
-      filteredTrips: tabValue === 0 ? pendientes : completados,
+      filteredTrips: completos ? completados : pendientes,
       missingCounts: counts
     };
-  }, [trips, search, tabValue]);
+  }, [trips, search, completos]);
 
   const triggerFileUpload = (tripId, docType) => {
     setUploadContext({ tripId, docType });
@@ -193,15 +195,26 @@ export default function Safety() {
           TabIndicatorProps={{ sx: { display: 'none' } }}
           sx={{ minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } }}
         >
-          <Tab label="Pendientes de documentación" disableRipple sx={TAB_SX} />
-          <Tab label="Cumplimiento completo" disableRipple sx={TAB_SX} />
+          <Tab label="Documentación" disableRipple sx={TAB_SX} />
           <Tab label="Reparaciones en ruta" disableRipple sx={TAB_SX} />
           <Tab label="Inspecciones operativas" disableRipple sx={TAB_SX} />
         </Tabs>
       </Box>
 
-      {(tabValue === 0 || tabValue === 1) && (
+      {tabValue === 0 && (
         <>
+          <Box sx={{ mb: 2 }}>
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={completos ? 'completos' : 'pendientes'}
+              onChange={(_evento, valor) => { if (valor) { setCompletos(valor === 'completos'); setPage(0); } }}
+            >
+              <ToggleButton value="pendientes">Pendientes</ToggleButton>
+              <ToggleButton value="completos">Completos</ToggleButton>
+            </ToggleButtonGroup>
+          </Box>
+
           <Paper elevation={0} sx={{ ...CARD_SX, mb: 3 }}>
             <Box>
               <TextField
@@ -232,20 +245,20 @@ export default function Safety() {
                     <TableCell sx={{ ...HEADER_CELL_SX, width: '15%' }}>Trip #</TableCell>
                     <TableCell sx={HEADER_CELL_SX}>
                       Libro electrónico
-                      {tabValue === 0 && missingCounts.libro > 0 && (
-                        <Chip size="small" label={`${missingCounts.libro} faltan`} sx={{ ...CHIP_DANGER_SX, ml: 1 }} />
+                      {!completos && missingCounts.libro > 0 && (
+                        <Suelto className="ml-2 text-(--estatus-cancelled-texto)">{missingCounts.libro} faltan</Suelto>
                       )}
                     </TableCell>
                     <TableCell sx={HEADER_CELL_SX}>
                       Reporte Diesel
-                      {tabValue === 0 && missingCounts.diesel > 0 && (
-                        <Chip size="small" label={`${missingCounts.diesel} faltan`} sx={{ ...CHIP_DANGER_SX, ml: 1 }} />
+                      {!completos && missingCounts.diesel > 0 && (
+                        <Suelto className="ml-2 text-(--estatus-cancelled-texto)">{missingCounts.diesel} faltan</Suelto>
                       )}
                     </TableCell>
                     <TableCell sx={HEADER_CELL_SX}>
                       Reporte PC Miller
-                      {tabValue === 0 && missingCounts.pcmiller > 0 && (
-                        <Chip size="small" label={`${missingCounts.pcmiller} faltan`} sx={{ ...CHIP_DANGER_SX, ml: 1 }} />
+                      {!completos && missingCounts.pcmiller > 0 && (
+                        <Suelto className="ml-2 text-(--estatus-cancelled-texto)">{missingCounts.pcmiller} faltan</Suelto>
                       )}
                     </TableCell>
                   </TableRow>
@@ -260,7 +273,7 @@ export default function Safety() {
                         <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>
                           {fallo && trips.length === 0 ? 'Sin datos por mostrar.' : 'No se encontraron viajes.'}
                         </Typography>
-                        {!(fallo && trips.length === 0) && <Typography variant="caption" color="var(--fg-subtle)">Ajusta la búsqueda o revisa otra pestaña.</Typography>}
+                        {!(fallo && trips.length === 0) && <Typography variant="caption" color="var(--fg-subtle)">Ajusta la búsqueda o cambia entre Pendientes y Completos.</Typography>}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -326,9 +339,9 @@ export default function Safety() {
         </>
       )}
 
-      {tabValue === 2 && <RoadRepairsAdmin embedded />}
+      {tabValue === 1 && <RoadRepairsAdmin embedded />}
 
-      {tabValue === 3 && <InspectionsAdmin embedded />}
+      {tabValue === 2 && <InspectionsAdmin embedded />}
     </Box>
   );
 }

@@ -1,9 +1,11 @@
 // src/components/InspeccionRow.jsx (Nuevo Archivo)
 import React from 'react';
 import {
-    Button, TableCell, TableRow, IconButton, Collapse, Box, Typography, CircularProgress, Chip, Grid, Divider
+    Button, TableCell, TableRow, IconButton, Collapse, Box, Typography, Chip, Grid, Divider
 } from '@/components/ui/piezas';
 import { KeyboardArrowDown, KeyboardArrowUp } from './ui/iconos';
+import { LineasCargando } from '@/components/ui/cargando';
+import { Estado } from '@/components/ui/estado';
 
 function Categoria({ titulo, items = [] }) {
   return (
@@ -31,10 +33,6 @@ function Categoria({ titulo, items = [] }) {
 export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, handleFinalizar }) => {
     const viajeId = row.viaje_id;
     const completed = Number(row.status) === 1;
-
-    // Colores para el chip de estado
-    const statusColor = completed ? 'success' : 'warning';
-    const statusLabel = completed ? 'Completado' : 'Pendiente';
 
     return (
         <React.Fragment>
@@ -68,7 +66,7 @@ export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, h
                 
                 {/* Status Chip */}
                 <TableCell sx={{ whiteSpace: 'nowrap', textAlign: 'center' }}>
-                    <Chip label={statusLabel} color={statusColor} size="small" sx={{ fontWeight: 600 }} />
+                    <Estado forma={completed ? 'listo' : 'espera'} tono={completed ? undefined : 'ambar'}>{completed ? 'Completado' : 'Pendiente'}</Estado>
                 </TableCell>
                 
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
@@ -95,11 +93,7 @@ export const InspeccionRow = ({ row, abierto, loading, error, det, toggleOpen, h
                     <Collapse in={abierto} timeout="auto" unmountOnExit>
                         <Box sx={{ m: 2 }}>
                             <Divider sx={{ mb: 2 }} />
-                            {loading && (
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <CircularProgress size={20} /> <Typography>Cargando detalle…</Typography>
-                                </Box>
-                            )}
+                            {loading && <LineasCargando filas={3} />}
 
                             {!!error && (
                                 <Typography color="error" sx={{ mb: 1 }}>Error al cargar: {error}</Typography>

@@ -100,6 +100,15 @@ export const fechaUtcLocal = (fechaUtc, zona = ZONA_ENCUESTAS) => {
 export const indicePorSujeto = (calificaciones = []) =>
   new Map(calificaciones.map(c => [Number(c.sujeto_id), c]));
 
+export const operadoresParaFiltro = (conductores = []) =>
+  conductores
+    .map(c => {
+      const nombre = String(c.nombre ?? '').trim() || `#${c.driver_id}`;
+      const baja = (c.estado || 'Activo') === 'Baja';
+      return { sujeto_id: Number(c.driver_id), sujeto: baja ? `${nombre} (baja)` : nombre, baja };
+    })
+    .sort((a, b) => Number(a.baja) - Number(b.baja) || a.sujeto.localeCompare(b.sujeto, 'es'));
+
 export const encuestaParaPendiente = (catalogo = [], pendiente) => {
   const encuesta = catalogo.find(e => e.id === pendiente.encuesta_id);
   if (!encuesta) return null;

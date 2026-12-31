@@ -1,5 +1,6 @@
 import ModalArchivo from '../ModalArchivo';
 import { TIPOS_DOCUMENTO_VIAJE } from '../../utils/tripFormConstants';
+import { nombreDocumento } from '../../utils/documentosViaje';
 import ModalCajaExterna from '../ModalCajaExterna';
 import ModalGastoDtops from '../BorderCrossingFormNew2/ModalGastoDtops';
 
@@ -15,7 +16,7 @@ const ModalsContainer = ({
                     isOpen={modalAbierto}
                     onClose={() => { setModalAbierto(false); setModalTarget({ stageIndex: null, docType: null, stopIndex: null }); }}
                     onSave={handleGuardarDocumento}
-                    nombreCampo={modalTarget.docType}
+                    title={nombreDocumento(modalTarget.docType)}
                     valorActual={getCurrentDocValueForModal()}
                     mostrarFechaVencimiento={mostrarFechaVencimientoModal}
                     accept={TIPOS_DOCUMENTO_VIAJE}

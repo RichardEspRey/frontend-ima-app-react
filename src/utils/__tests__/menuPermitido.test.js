@@ -31,6 +31,13 @@ describe('menuPara', () => {
   });
 });
 
+describe('llantas', () => {
+  it('se ve con su permiso y se encuentra también como neumáticos', () => {
+    expect(nombres(menuPara({ permisos: { mant_llantas: true } })[0].subItems)).toEqual(['Llantas']);
+    expect(nombres(buscarPantallas(pantallasPara({ esAdmin: true, permisos: {} }), 'neumáticos'))).toEqual(['Llantas']);
+  });
+});
+
 describe('rutaDeMenu', () => {
   it('un detalle marca la pantalla de la que cuelga', () => {
     expect(rutaDeMenu('/edit-trip/12')).toBe('/admin-trips');

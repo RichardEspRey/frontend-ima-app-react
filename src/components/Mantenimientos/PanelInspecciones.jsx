@@ -1,11 +1,11 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-    Alert, Box, Button, Chip, CircularProgress, Collapse, IconButton, Paper, Stack, Tab,
+    Alert, Box, Button, Chip, Collapse, IconButton, Paper, Stack, Tab,
     Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Tabs,
     TextField, ToggleButton, ToggleButtonGroup, Typography
 } from '@/components/ui/piezas';
-import { FilasCargando } from '@/components/ui/cargando';
+import { FilasCargando, LineasCargando } from '@/components/ui/cargando';
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
   BuildOutlined as BuildOutlinedIcon, ScheduleOutlined as ScheduleOutlinedIcon,
@@ -29,6 +29,8 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { contar } from '@/utils/plural';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
+import { Suelto } from '@/components/ui/estado';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camión' },
@@ -36,6 +38,8 @@ const LADOS = [
 ];
 
 const SIN_FILTROS = { viaje: '', operador: '', unidad: '', desde: '', hasta: '' };
+
+const SIN_FILAS = [];
 
 /**
  * Las inspecciones que llegan del móvil, trabajadas por lado.
@@ -50,9 +54,12 @@ const PanelInspecciones = () => {
     const [lado, setLado] = useState(ladoPedido || UNIDAD.CAMION);
     const subPedida = ['sin-fallas', 'sin-inspeccion'].includes(parametros.get('sub')) ? parametros.get('sub') : null;
     const [pestana, setPestana] = useState(subPedida || 'pendientes');
-    const [filas, setFilas] = useState([]);
-    const [cargando, setCargando] = useState(true);
-    const [error, setError] = useState(null);
+    const { datos, cargando, error: fallo, recargar: cargar, ajustar } = useListaGuardada(
+        `inspecciones-${lado}-${usuario?.id ?? ''}`, () => obtenerInspeccionesDeLado(lado),
+    );
+    const filas = datos ?? SIN_FILAS;
+    const [errorDetalle, setErrorDetalle] = useState(null);
+    const error = errorDetalle || (fallo && `${mensajeDeError(fallo)}${datos ? ' Lo que ves puede estar atrasado.' : ''}`);
 
     const [abierta, setAbierta] = useState(null);
     const [detalles, setDetalles] = useState({});
@@ -63,20 +70,6 @@ const PanelInspecciones = () => {
     const [filtros, setFiltros] = useState(SIN_FILTROS);
     const [pagina, setPagina] = useState(0);
     const [porPagina, setPorPagina] = useState(10);
-
-    const cargar = useCallback(async () => {
-        setCargando(true);
-        setError(null);
-        try {
-            setFilas(await obtenerInspeccionesDeLado(lado));
-        } catch (err) {
-            setError(mensajeDeError(err));
-        } finally {
-            setCargando(false);
-        }
-    }, [lado]);
-
-    useEffect(() => { cargar(); }, [cargar]);
 
     useEffect(() => {
         if (!ladoPedido) return;
@@ -146,11 +139,12 @@ const PanelInspecciones = () => {
         setSeleccionados([]);
 
         setCargandoDetalle(true);
+        setErrorDetalle(null);
         try {
             const puntos = await obtenerPuntos(viajeId, lado);
             setDetalles(prev => ({ ...prev, [viajeId]: puntos }));
         } catch (err) {
-            setError(mensajeDeError(err));
+            setErrorDetalle(mensajeDeError(err));
         } finally {
             setCargandoDetalle(false);
         }
@@ -221,6 +215,7 @@ const PanelInspecciones = () => {
                 usuarioId: usuario?.id,
             });
             setAbierta(null);
+            ajustar(previas => previas?.map(fila => fila.viaje_id === abierta ? { ...fila, estatus_lado: 'completada' } : fila));
             cargar();
         } catch (err) {
             Swal.fire('Falta resolver puntos', mensajeDeError(err), 'warning');
@@ -240,7 +235,7 @@ const PanelInspecciones = () => {
                     size="small"
                     value={lado}
                     onChange={(_evento, valor) => {
-                        if (valor) { setLado(valor); setSeleccionados([]); setPagina(0); setAbierta(null); }
+                        if (valor) { setLado(valor); setSeleccionados([]); setErrorDetalle(null); setPagina(0); setAbierta(null); }
                     }}
                 >
                     {LADOS.map(l => (
@@ -273,7 +268,7 @@ const PanelInspecciones = () => {
             {pestana === 'sin-inspeccion' && <PanelSinInspeccion />}
 
             {!otraVista && (<>
-            {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button onClick={cargar}>Reintentar</Button>}>{error}</Alert>}
+            {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button onClick={() => { setErrorDetalle(null); cargar(); }}>Reintentar</Button>}>{error}</Alert>}
 
             <BarraFiltros
                 hayFiltros={hayFiltros}
@@ -361,11 +356,7 @@ const PanelInspecciones = () => {
                                         </Typography>
                                     </TableCell>
                                     <TableCell align="center">
-                                        <Chip
-                                            size="small"
-                                            label={fila.por_atender}
-                                            sx={{ height: 22, fontWeight: 600, bgcolor: 'var(--blue-50)', color: 'var(--blue-700)', border: '1px solid var(--blue-200)' }}
-                                        />
+                                        <Suelto className="font-semibold">{fila.por_atender}</Suelto>
                                     </TableCell>
                                 </TableRow>
 
@@ -373,7 +364,7 @@ const PanelInspecciones = () => {
                                     <TableCell colSpan={6} sx={{ p: 0, borderBottom: abierta === fila.viaje_id ? '1px solid var(--line)' : 'none' }}>
                                         <Collapse in={abierta === fila.viaje_id} timeout="auto" unmountOnExit>
                                             <Box sx={{ pl: 7, pr: 3, py: 2.5, bgcolor: 'var(--surface-2)', borderTop: '1px solid var(--line)' }}>
-                                                {cargandoDetalle && <CircularProgress size={22} />}
+                                                {cargandoDetalle && <LineasCargando filas={3} />}
 
                                                 {!cargandoDetalle && (
                                                     <>

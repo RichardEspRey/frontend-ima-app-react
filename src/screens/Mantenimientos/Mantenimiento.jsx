@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Box, Stack, Tab, Tabs, Typography } from '@/components/ui/piezas';
+import NuevaOrdenManual from '../../components/Mantenimientos/NuevaOrdenManual';
 import PanelInspecciones from '../../components/Mantenimientos/PanelInspecciones';
 import PanelPendientes from '../../components/Mantenimientos/PanelPendientes';
 import ServiceOrderAdmin from '../ServiceOrderAdmin.jsx';
@@ -20,6 +22,7 @@ const PESTANAS = [
 const Mantenimiento = () => {
     const [parametros, setParametros] = useSearchParams();
     const pestana = PESTANAS.some(p => p.id === parametros.get('pestana')) ? parametros.get('pestana') : 'inspecciones';
+    const [version, setVersion] = useState(0);
     const setPestana = (valor) => setParametros({ pestana: valor }, { replace: true });
 
     return (
@@ -28,9 +31,10 @@ const Mantenimiento = () => {
                 <Box>
                     <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimientos</Typography>
                     <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" sx={PAGE_TITLE_SX}>
-                        Reparaciones
+                        Correctivos
                     </Typography>
                 </Box>
+                {pestana === 'ordenes' && <NuevaOrdenManual onCreada={() => setVersion(v => v + 1)} />}
             </Stack>
 
             <Box sx={{ ...TABS_WRAPPER_SX, mb: 3 }}>
@@ -45,7 +49,7 @@ const Mantenimiento = () => {
 
             {pestana === 'pendientes' && <PanelPendientes />}
 
-            {pestana === 'ordenes' && <ServiceOrderAdmin />}
+            {pestana === 'ordenes' && <ServiceOrderAdmin version={version} />}
         </Box>
     );
 };

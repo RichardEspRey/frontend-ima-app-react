@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box, Grid, Paper, Typography, TextField, Button,
-  Stack, Divider, IconButton, CircularProgress, Chip, Tooltip
+  Stack, Divider, IconButton, Chip, Tooltip
 } from '@/components/ui/piezas';
 import { FormularioCargando } from '@/components/ui/cargando';
 import {
@@ -10,14 +10,14 @@ import {
   InsertDriveFileOutlined as InsertDriveFileOutlinedIcon, Add as AddIcon, ArrowBack as ArrowBackIcon,
   ReceiptLongOutlined as ReceiptLongOutlinedIcon,
 } from '../../components/ui/iconos';
-import Select from 'react-select';
+import { Select } from '@/components/ui/listaDesplegable';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import Swal from '@/components/ui/dialogo';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
 import 'react-photo-view/dist/react-photo-view.css';
 
-import { fechaISOLocal } from '../../utils/fechas';
+import { fechaCorta, fechaISOLocal } from '../../utils/fechas';
 import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategories';
 import useFetchCategories from '../../hooks/expense_hooks/useFetchCategories';
 import useFetchExpenseTypes from '../../hooks/expense_hooks/useFetchExpenseTypes';
@@ -29,6 +29,13 @@ import {
   customSelectStyles, DATEPICKER_CSS, money,
 } from './estilosGastos';
 import { mensajeDeError } from '../../utils/errores';
+import { erroresDeEdicion } from '../../utils/erroresDeCaptura';
+import { valorNumerico } from '../../utils/numeros';
+import { useRevision } from '../../hooks/useRevision';
+import { CampoNumero } from '@/components/ui/campoNumero';
+import { AvisoFaltan, CampoValidado } from '@/components/ui/campoValidado';
+import { ListaViva } from '@/components/ui/listaViva';
+import { Suelto } from '@/components/ui/estado';
 
 // La app móvil puede subir el "ticket" como PDF escaneado en vez de imagen
 // (ej. archivos "scan_*.pdf"), no solo JPG/PNG. Un <img> no puede mostrar un PDF.
@@ -171,7 +178,7 @@ const ExpenseEdit = () => {
 
   const esMXN = country?.value === 'MX';
 
-  const tasaValida = parseFloat(exchangeRate) > 0;
+  const tasaValida = valorNumerico(exchangeRate) > 0;
   const faltaTasa = esMXN && !tasaValida;
   const fechaISO = expenseDate instanceof Date && !isNaN(expenseDate)
     ? `${expenseDate.getFullYear()}-${String(expenseDate.getMonth() + 1).padStart(2, '0')}-${String(expenseDate.getDate()).padStart(2, '0')}`
@@ -180,14 +187,14 @@ const ExpenseEdit = () => {
 
   const handleCountryChange = (opt) => {
     setCountry(opt);
-    if (opt?.value === 'MX' && !(parseFloat(exchangeRate) > 0)) fetchExchangeRate(fechaISO);
+    if (opt?.value === 'MX' && !tasaValida) fetchExchangeRate(fechaISO);
   };
 
   useEffect(() => {
-    const amount = parseFloat(originalAmount);
+    const amount = valorNumerico(originalAmount);
     if (!amount) return;
     if (esMXN) {
-      const rate = parseFloat(exchangeRate) || 0;
+      const rate = valorNumerico(exchangeRate);
       if (!rate) return;
       setTotalAmount((amount / rate).toFixed(2));
     } else {
@@ -196,20 +203,17 @@ const ExpenseEdit = () => {
   }, [originalAmount, exchangeRate, esMXN]);
 
   const detailsSum = useMemo(() => expenseDetails.reduce((acc, d) => {
-      const p = parseFloat(d.price) || 0;
-      const q = parseFloat(d.quantity) || 0;
+      const p = valorNumerico(d.price);
+      const q = valorNumerico(d.quantity);
       return acc + p * q;
   }, 0), [expenseDetails]);
 
+  const { contenedor, errores, faltan, hayErrores } = useRevision(erroresDeEdicion({
+    pais: country?.value, fecha: expenseDate, montoOriginal: originalAmount, tipoCambio: exchangeRate, total: totalAmount, renglones: expenseDetails,
+  }));
+
   const handleSubmit = async () => {
-      if (!fechaISO) return Swal.fire('Falta la fecha', 'Selecciona la fecha del gasto.', 'warning');
-      if (faltaTasa) {
-        return Swal.fire(
-          'Falta el tipo de cambio',
-          'Los gastos en pesos requieren un tipo de cambio mayor a cero para calcular el total en USD.',
-          'warning',
-        );
-      }
+      if (hayErrores()) return;
       setSaving(true);
       try {
         const fd = new FormData();
@@ -260,7 +264,7 @@ const ExpenseEdit = () => {
   if (loading) return <FormularioCargando />;
 
   return (
-    <Box sx={{ p: 0 }}>
+    <Box sx={{ p: 0 }} ref={contenedor}>
       <style>{DATEPICKER_CSS}</style>
 
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
@@ -272,31 +276,23 @@ const ExpenseEdit = () => {
             <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
               Gasto #{id_gasto}
             </Typography>
-            <Chip
-              size="small"
-              label={esMXN ? 'MXN' : 'USD'}
-              sx={{
-                height: 22, fontWeight: 600, fontSize: '0.7rem', 
-                bgcolor: esMXN ? 'var(--teal-50)' : 'var(--indigo-50)',
-                color: esMXN ? 'var(--teal-700)' : 'var(--indigo-700)',
-                border: `1px solid ${esMXN ? '#99f6e4' : '#e0e7ff'}`,
-              }}
-            />
+            <Suelto className="font-semibold">{esMXN ? 'MXN' : 'USD'}</Suelto>
           </Stack>
         </Box>
 
-        <Stack direction="row" spacing={1.5}>
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <AvisoFaltan total={faltan} />
           <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)} sx={GHOST_BTN_SX}>
             Cancelar
           </Button>
           <Button
             variant="contained"
             onClick={handleSubmit}
-            disabled={saving}
-            startIcon={saving ? <CircularProgress size={18} sx={{ color: '#fff' }} /> : <SaveIcon />}
+            loading={saving}
+            startIcon={<SaveIcon />}
             sx={DARK_BTN_SX}
           >
-            {saving ? 'Guardando…' : 'Guardar cambios'}
+            Guardar cambios
           </Button>
         </Stack>
       </Stack>
@@ -329,15 +325,17 @@ const ExpenseEdit = () => {
                   sm: 6,
                   md: 3
                 }}>
-                <FieldLabel>Fecha del gasto</FieldLabel>
-                <DatePicker
+                <CampoValidado etiqueta="Fecha del gasto" error={errores?.campos.fecha}>
+                  <DatePicker
                   selected={expenseDate}
                   onChange={setExpenseDate}
                   dateFormat="dd/MM/yyyy"
                   className="expense-datepicker"
                   wrapperClassName="expense-datepicker-wrapper"
                   popperClassName="expense-datepicker-popper"
-                />
+                    ariaInvalid={errores?.campos.fecha ? 'true' : undefined}
+                  />
+                </CampoValidado>
               </Grid>
               <Grid
                 size={{
@@ -345,10 +343,9 @@ const ExpenseEdit = () => {
                   sm: 6,
                   md: 3
                 }}>
-                <FieldLabel>Monto original ({esMXN ? 'MXN' : 'USD'})</FieldLabel>
-                <TextField
-                  fullWidth size="small" type="number" value={originalAmount}
-                  onChange={e => setOriginalAmount(e.target.value)}
+                <CampoNumero
+                  etiqueta={`Monto original (${esMXN ? 'MXN' : 'USD'})`} value={originalAmount} decimales={2}
+                  onChange={setOriginalAmount}
                   placeholder="Sin registrar"
                   InputProps={{ sx: { borderRadius: 2 } }}
                 />
@@ -360,12 +357,10 @@ const ExpenseEdit = () => {
                     sm: 6,
                     md: 3
                   }}>
-                  <FieldLabel>Tipo de cambio</FieldLabel>
-                  <TextField
-                    fullWidth size="small" type="number" value={exchangeRate}
-                    onChange={e => setExchangeRate(e.target.value)}
-                    error={faltaTasa}
-                    helperText={faltaTasa ? 'Requerido para convertir a dólares' : ''}
+                  <CampoNumero
+                    etiqueta="Tipo de cambio" value={exchangeRate}
+                    onChange={setExchangeRate}
+                    error={faltaTasa ? 'Requerido para convertir a dólares' : null}
                     InputProps={{
                       sx: { borderRadius: 2 },
                       endAdornment: (
@@ -389,10 +384,9 @@ const ExpenseEdit = () => {
                   sm: 6,
                   md: 3
                 }}>
-                <FieldLabel>Total (USD)</FieldLabel>
-                <TextField
-                  fullWidth size="small" type="number" value={totalAmount}
-                  onChange={e => setTotalAmount(e.target.value)}
+                <CampoNumero
+                  etiqueta="Total (USD)" value={totalAmount} decimales={2}
+                  onChange={setTotalAmount}
                   InputProps={{ sx: { borderRadius: 2 } }}
                 />
               </Grid>
@@ -435,151 +429,151 @@ const ExpenseEdit = () => {
               </Box>
             ) : (
               <Stack spacing={2}>
-                {expenseDetails.map((detail, index) => {
-                  const relevantCategories = maintenanceCategories.filter(c => String(c.id_tipo_gasto) === String(detail.expenseType));
-                  const hasCategories = relevantCategories.length > 0;
+                <ListaViva>
+                  {expenseDetails.map((detail, index) => {
+                    const relevantCategories = maintenanceCategories.filter(c => String(c.id_tipo_gasto) === String(detail.expenseType));
+                    const hasCategories = relevantCategories.length > 0;
 
-                  const relevantSubs = subcategories.filter(s => String(s.id_categoria) === String(detail.category));
-                  const hasSubcategories = relevantSubs.length > 0;
+                    const relevantSubs = subcategories.filter(s => String(s.id_categoria) === String(detail.category));
+                    const hasSubcategories = relevantSubs.length > 0;
 
-                  let mdSelectSize = 12;
-                  if (hasCategories && hasSubcategories) mdSelectSize = 4;
-                  else if (hasCategories) mdSelectSize = 6;
+                    let mdSelectSize = 12;
+                    if (hasCategories && hasSubcategories) mdSelectSize = 4;
+                    else if (hasCategories) mdSelectSize = 6;
 
-                  const lineTotal = (parseFloat(detail.price) || 0) * (parseFloat(detail.quantity) || 0);
+                    const lineTotal = valorNumerico(detail.price) * valorNumerico(detail.quantity);
 
-                  return (
-                    <Paper
-                      key={detail.id}
-                      elevation={0}
-                      sx={{ p: 2.5, borderRadius: 2, border: '1px solid var(--line)', bgcolor: 'var(--surface-2)' }}
-                    >
-                      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-                        <Stack direction="row" alignItems="center" spacing={1}>
-                          <Box sx={{
-                            width: 22, height: 22, borderRadius: '50%', bgcolor: 'var(--accion)', color: '#fff',
-                            fontSize: '0.7rem', fontWeight: 600,
-                            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                          }}>
-                            {index + 1}
-                          </Box>
-                          <Typography variant="caption" sx={SECTION_LABEL_SX}>Concepto</Typography>
+                    return (
+                      <Paper
+                        key={detail.id}
+                        elevation={0}
+                        sx={{ p: 2.5, borderRadius: 2, border: '1px solid var(--line)', bgcolor: 'var(--surface-2)' }}
+                      >
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                          <Stack direction="row" alignItems="center" spacing={1}>
+                            <Box sx={{
+                              width: 22, height: 22, borderRadius: '50%', bgcolor: 'var(--accion)', color: '#fff',
+                              fontSize: '0.7rem', fontWeight: 600,
+                              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                            }}>
+                              {index + 1}
+                            </Box>
+                            <Typography variant="caption" sx={SECTION_LABEL_SX}>Concepto</Typography>
+                          </Stack>
+                          <Stack direction="row" alignItems="center" spacing={1}>
+                            <Typography variant="body2" fontWeight={600} color="var(--fg)">
+                              {money(lineTotal)}
+                            </Typography>
+                            <Tooltip title="Eliminar concepto">
+                              <IconButton
+                                size="small"
+                                onClick={() => handleRemoveDetail(detail.id)}
+                                sx={{ color: 'var(--fg-subtle)', '&:hover': { color: 'var(--red-600)', bgcolor: 'var(--red-50)' } }}
+                              >
+                                <DeleteOutlineIcon fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          </Stack>
                         </Stack>
-                        <Stack direction="row" alignItems="center" spacing={1}>
-                          <Typography variant="body2" fontWeight={600} color="var(--fg)">
-                            {money(lineTotal)}
-                          </Typography>
-                          <Tooltip title="Eliminar concepto">
-                            <IconButton
-                              size="small"
-                              onClick={() => handleRemoveDetail(detail.id)}
-                              sx={{ color: 'var(--fg-subtle)', '&:hover': { color: 'var(--red-600)', bgcolor: 'var(--red-50)' } }}
-                            >
-                              <DeleteOutlineIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        </Stack>
-                      </Stack>
 
-                      <Divider sx={{ borderColor: 'var(--line)', mb: 2 }} />
+                        <Divider sx={{ borderColor: 'var(--line)', mb: 2 }} />
 
-                      <Grid container spacing={2}>
-                        <Grid
-                          size={{
-                            xs: 12,
-                            md: mdSelectSize
-                          }}>
-                          <FieldLabel>Tipo de gasto</FieldLabel>
-                          <Select 
-                            options={expenseTypes} 
-                            value={expenseTypes.find(t => String(t.value) === String(detail.expenseType)) || null}
-                            onChange={opt => handleDetailChange(detail.id, 'expenseType', opt?.value)}
-                            styles={customSelectStyles}
-                            isLoading={typesLoading}
-                            placeholder="Seleccionar…"
-                          />
-                        </Grid>
+                        <Grid container spacing={2}>
+                          <Grid
+                            size={{
+                              xs: 12,
+                              md: mdSelectSize
+                            }}>
+                            <FieldLabel>Tipo de gasto</FieldLabel>
+                            <Select 
+                              options={expenseTypes} 
+                              value={expenseTypes.find(t => String(t.value) === String(detail.expenseType)) || null}
+                              onChange={opt => handleDetailChange(detail.id, 'expenseType', opt?.value)}
+                              styles={customSelectStyles}
+                              isLoading={typesLoading}
+                              placeholder="Seleccionar…"
+                            />
+                          </Grid>
                         
-                        {hasCategories && (
+                          {hasCategories && (
+                            <Grid
+                              size={{
+                                xs: 12,
+                                md: mdSelectSize
+                              }}>
+                              <FieldLabel>Categoría</FieldLabel>
+                              <Select 
+                                options={relevantCategories}
+                                value={relevantCategories.find(c => c.value === detail.category) || null}
+                                onChange={opt => handleDetailChange(detail.id, 'category', opt?.value)}
+                                styles={customSelectStyles}
+                                isLoading={catLoading}
+                                placeholder="Seleccionar…"
+                              />
+                            </Grid>
+                          )}
+
+                          {hasSubcategories && (
+                            <Grid
+                              size={{
+                                xs: 12,
+                                md: mdSelectSize
+                              }}>
+                              <FieldLabel>Subcategoría</FieldLabel>
+                              <Select 
+                                options={relevantSubs}
+                                value={relevantSubs.find(s => s.value === detail.subcategory) || null}
+                                onChange={opt => handleDetailChange(detail.id, 'subcategory', opt?.value)}
+                                styles={customSelectStyles}
+                                isDisabled={!detail.category}
+                                isLoading={subLoading}
+                                placeholder="Seleccionar…"
+                              />
+                            </Grid>
+                          )}
+
                           <Grid
                             size={{
                               xs: 12,
-                              md: mdSelectSize
+                              md: 8
                             }}>
-                            <FieldLabel>Categoría</FieldLabel>
-                            <Select 
-                              options={relevantCategories}
-                              value={relevantCategories.find(c => c.value === detail.category) || null}
-                              onChange={opt => handleDetailChange(detail.id, 'category', opt?.value)}
-                              styles={customSelectStyles}
-                              isLoading={catLoading}
-                              placeholder="Seleccionar…"
+                            <FieldLabel>Descripción</FieldLabel>
+                            <TextField
+                              fullWidth size="small" placeholder="Descripción del artículo o servicio"
+                              value={detail.itemDescription}
+                              onChange={e => handleDetailChange(detail.id, 'itemDescription', e.target.value)}
+                              InputProps={{ sx: { borderRadius: 2, bgcolor: 'var(--surface)' } }}
                             />
                           </Grid>
-                        )}
-
-                        {hasSubcategories && (
                           <Grid
                             size={{
-                              xs: 12,
-                              md: mdSelectSize
+                              xs: 6,
+                              md: 2
                             }}>
-                            <FieldLabel>Subcategoría</FieldLabel>
-                            <Select 
-                              options={relevantSubs}
-                              value={relevantSubs.find(s => s.value === detail.subcategory) || null}
-                              onChange={opt => handleDetailChange(detail.id, 'subcategory', opt?.value)}
-                              styles={customSelectStyles}
-                              isDisabled={!detail.category}
-                              isLoading={subLoading}
-                              placeholder="Seleccionar…"
+                            <CampoNumero
+                              etiqueta="Precio" decimales={2}
+                              value={detail.price}
+                              onChange={valor => handleDetailChange(detail.id, 'price', valor)}
+                              InputProps={{ sx: { borderRadius: 2, bgcolor: 'var(--surface)' } }}
                             />
                           </Grid>
-                        )}
-
-                        <Grid
-                          size={{
-                            xs: 12,
-                            md: 8
-                          }}>
-                          <FieldLabel>Descripción</FieldLabel>
-                          <TextField
-                            fullWidth size="small" placeholder="Descripción del artículo o servicio"
-                            value={detail.itemDescription}
-                            onChange={e => handleDetailChange(detail.id, 'itemDescription', e.target.value)}
-                            InputProps={{ sx: { borderRadius: 2, bgcolor: 'var(--surface)' } }}
-                          />
+                          <Grid
+                            size={{
+                              xs: 6,
+                              md: 2
+                            }}>
+                            <CampoNumero
+                              etiqueta="Cantidad" decimales={0}
+                              value={detail.quantity}
+                              onChange={valor => handleDetailChange(detail.id, 'quantity', valor)}
+                              InputProps={{ sx: { borderRadius: 2, bgcolor: 'var(--surface)' } }}
+                            />
+                          </Grid>
                         </Grid>
-                        <Grid
-                          size={{
-                            xs: 6,
-                            md: 2
-                          }}>
-                          <FieldLabel>Precio</FieldLabel>
-                          <TextField
-                            fullWidth size="small" type="number"
-                            value={detail.price}
-                            onChange={e => handleDetailChange(detail.id, 'price', e.target.value)}
-                            InputProps={{ sx: { borderRadius: 2, bgcolor: 'var(--surface)' } }}
-                          />
-                        </Grid>
-                        <Grid
-                          size={{
-                            xs: 6,
-                            md: 2
-                          }}>
-                          <FieldLabel>Cantidad</FieldLabel>
-                          <TextField
-                            fullWidth size="small" type="number"
-                            value={detail.quantity}
-                            onChange={e => handleDetailChange(detail.id, 'quantity', e.target.value)}
-                            InputProps={{ sx: { borderRadius: 2, bgcolor: 'var(--surface)' } }}
-                          />
-                        </Grid>
-                      </Grid>
-                    </Paper>
-                  );
-                })}
+                      </Paper>
+                    );
+                  })}
+                </ListaViva>
               </Stack>
             )}
           </Paper>
@@ -608,7 +602,7 @@ const ExpenseEdit = () => {
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
                   <Typography variant="body2" color="var(--fg-subtle)">Fecha del gasto</Typography>
-                  <Typography variant="body2" fontWeight={600} color="var(--fg)">{expenseDate.toLocaleDateString()}</Typography>
+                  <Typography variant="body2" fontWeight={600} color="var(--fg)">{fechaCorta(fechaISOLocal(expenseDate))}</Typography>
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
                   <Typography variant="body2" color="var(--fg-subtle)">Monto original</Typography>

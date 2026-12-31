@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Box, Typography, Button, Stack } from "@/components/ui/piezas";
 import { PantallaCargando } from '@/components/ui/cargando';
-import { History as HistoryIcon } from '../components/ui/iconos';
+import { History as HistoryIcon, Speed as SpeedIcon } from '../components/ui/iconos';
 import Swal from '@/components/ui/dialogo';
 import { useNavigate } from "react-router-dom"; 
 
@@ -12,12 +12,19 @@ import {
     CorrectOdometerModal, HistoryModal, PhotoModal 
 } from "../components/Afinaciones/AfinacionesModals";
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+
+import { puedeVerRuta } from '../utils/accesoRutas';
+import { esAdmin } from '../utils/bajaUsuarios';
+import { useAuthStore } from '../store/useAuthStore';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
 export default function Afinaciones() {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
+  const { user, userPermissions } = useAuthStore();
+  const veAutonomias = puedeVerRuta('/autonomia', { esAdmin: esAdmin(user), permisos: userPermissions });
   const [trucksStatus, setTrucksStatus] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fallo, setFallo] = useState(false);
@@ -26,7 +33,11 @@ export default function Afinaciones() {
   const [modalConfig, setModalConfig] = useState({ type: null, truck: null });
 
   const closeModal = () => !saving && setModalConfig({ type: null, truck: null });
-  const openModal = (type, truck) => setModalConfig({ type, truck });
+  const claveEnvio = useRef('');
+  const openModal = (type, truck) => {
+    claveEnvio.current = nuevaClaveEnvio();
+    setModalConfig({ type, truck });
+  };
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -71,7 +82,7 @@ export default function Afinaciones() {
 
   const onConfirmReset = (oilPercentage) => {
       if (!oilPercentage || isNaN(oilPercentage) || oilPercentage < 0 || oilPercentage > 100) return Swal.fire('Ingresa un porcentaje de 0 a 100', '', 'warning');
-      handleApiRequest('reset_counter', { truck_id: modalConfig.truck.truck_id, millas_acumuladas: modalConfig.truck.millas_acumuladas, porcentaje_aceite: oilPercentage }, 'El contador se ha reiniciado.');
+      handleApiRequest('reset_counter', { truck_id: modalConfig.truck.truck_id, millas_acumuladas: modalConfig.truck.millas_acumuladas, porcentaje_aceite: oilPercentage, clave_envio: claveEnvio.current }, 'El contador se ha reiniciado.');
   };
 
   const onConfirmManual = (manualMiles) => {
@@ -96,14 +107,21 @@ export default function Afinaciones() {
     <Box sx={PAGE_SHELL_SX}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Afinaciones</Typography>
+          <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimientos</Typography>
           <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
-            Control de afinaciones
+            Preventivos
           </Typography>
         </Box>
-        <Button variant="outlined" startIcon={<HistoryIcon />} onClick={() => navigate('/registros-afinaciones')} sx={GHOST_BTN_SX}>
-          Ver historial
-        </Button>
+        <Stack direction="row" spacing={1}>
+          {veAutonomias && (
+            <Button variant="outlined" startIcon={<SpeedIcon />} onClick={() => navigate('/autonomia')} sx={GHOST_BTN_SX}>
+              Autonomías
+            </Button>
+          )}
+          <Button variant="outlined" startIcon={<HistoryIcon />} onClick={() => navigate('/registros-afinaciones')} sx={GHOST_BTN_SX}>
+            Ver historial
+          </Button>
+        </Stack>
       </Stack>
 
       {fallo && <CargaFallida que="las afinaciones" hayDatos={trucksStatus.length > 0} cargando={loading} onReintentar={fetchData} />}

@@ -29,6 +29,7 @@ import {
 import { avisarFallo } from '../../utils/avisarFallo';
 import { mensajeDeError } from '../../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { Estado, EstadoViaje, Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -39,30 +40,18 @@ const money = (v) =>
     minimumFractionDigits: 2,
   }).format(Number(v || 0));
 
-const CHIP_AVISO_SX = { ...CHIP_SX, bgcolor: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)' };
-const CHIP_INFO_SX = { ...CHIP_SX, bgcolor: 'var(--blue-50)', color: 'var(--blue-700)', border: '1px solid var(--blue-200)' };
-const CHIP_NEUTRO_SX = { ...CHIP_SX, bgcolor: 'var(--surface-2)', color: 'var(--fg-muted)', border: '1px solid var(--line)' };
-
 const ESTATUS_PAGO = {
-  0: { label: 'Pendiente de autorización', sx: CHIP_AVISO_SX },
-  1: { label: 'Pagado', sx: CHIP_OK_SX },
-  2: { label: 'Autorizado · por pagar', sx: CHIP_INFO_SX },
+  0: { texto: 'Pendiente de autorización', forma: 'espera', tono: 'ambar' },
+  1: { texto: 'Pagado', forma: 'listo' },
+  2: { texto: 'Autorizado · por pagar', forma: 'casi' },
 };
 
 const PaymentStatusChip = ({ value }) => {
-  const estatus = ESTATUS_PAGO[String(value)] || { label: 'Desconocido', sx: CHIP_NEUTRO_SX };
-  return <Chip label={estatus.label} size="small" sx={estatus.sx} />;
+  const estatus = ESTATUS_PAGO[String(value)] || { texto: 'Desconocido', forma: 'espera' };
+  return <Estado forma={estatus.forma} tono={estatus.tono}>{estatus.texto}</Estado>;
 };
 
-const ESTATUS_VIAJE = {
-  Completed: CHIP_OK_SX,
-  'Almost Over': CHIP_INFO_SX,
-  'In Transit': CHIP_AVISO_SX,
-};
-
-const StatusTrip = ({ value }) => (
-  <Chip label={value || 'Desconocido'} size="small" sx={ESTATUS_VIAJE[String(value)] || CHIP_NEUTRO_SX} />
-);
+const StatusTrip = ({ value }) => <EstadoViaje estatus={value} />;
 
 const ACCION_BTN_SX = { textTransform: 'none', borderRadius: 2, px: 2, py: 0.5, minWidth: 96, fontSize: '0.75rem', fontWeight: 600, boxShadow: 'none' };
 
@@ -182,6 +171,7 @@ const PaymentDrivers = () => {
                 const fd = new FormData();
                 fd.append("op", "update_ticket_pago");
                 fd.append("trip_id", tripId);
+                fd.append("driver_id", driverId);
 
                 const res = await fetch(`${apiHost}/formularios.php`, { method: "POST", body: fd });
                 const json = await res.json();
@@ -455,7 +445,7 @@ const PaymentDrivers = () => {
                         </Stack>
                     </TableCell>
                     <TableCell align="center">
-                        <Chip label={t.stages_count} size="small" sx={CHIP_NEUTRO_SX} />
+                        <Suelto>{t.stages_count}</Suelto>
                     </TableCell>
                     {esMx ? (
                       <>

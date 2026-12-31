@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
-import { Box, Typography, Stack, CircularProgress } from '@/components/ui/piezas';
+import { Box, Typography, Stack } from '@/components/ui/piezas';
 import { BarChart } from '@/components/ui/piezas/graficas';
 import { montoTotalEnMonedaDelPais, repartirPorTipo } from '../../utils/gastosValores';
+import { GraficaCargando } from '@/components/ui/cargando';
 
 const MONTH_LABELS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
@@ -93,7 +94,7 @@ export const ExpenseTypeChart = ({ gastos, country, loading }) => {
   const hasData = series.length > 0 && dataset.some(row => series.some(s => row[s.dataKey] > 0));
 
   if (loading) {
-    return <Stack alignItems="center" justifyContent="center" height={340}><CircularProgress size={28} /></Stack>;
+    return <GraficaCargando alto={340} />;
   }
 
   if (!hasData) {

@@ -9,6 +9,7 @@ import {
   Add as AddIcon, Delete as DeleteIcon, Save as SaveIcon, CloudUpload as CloudUploadIcon,
 } from './ui/iconos';
 import * as pdfjsLib from 'pdfjs-dist';
+import { palomear } from '@/components/ui/animar';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs';
 
@@ -230,6 +231,7 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                 return;
             }
 
+            await palomear();
             onSave?.();
             onClose();
         } catch {
@@ -374,8 +376,8 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                     variant="outlined"
                     color="error"
                     onClick={handleDelete}
-                    disabled={saving || deleting || loading}
-                    startIcon={deleting ? <CircularProgress size={16} color="inherit" /> : <DeleteIcon />}
+                    loading={deleting} textoCargando="Eliminando…" disabled={saving || loading}
+                    startIcon={<DeleteIcon />}
                 >
                     {deleting ? 'Eliminando…' : pendingFile ? 'Cancelar reemplazo' : 'Eliminar'}
                 </Button>
@@ -411,10 +413,10 @@ export const PCMillerModal = ({ open, onClose, tripId, file, filename, onSave, o
                     <Button
                         variant="contained"
                         onClick={handleSave}
-                        disabled={saving || loading}
-                        startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
+                        loading={saving} disabled={loading}
+                        startIcon={<SaveIcon />}
                     >
-                        {saving ? 'Guardando…' : activeFile && filename ? 'Reemplazar y guardar' : 'Guardar'}
+                        {activeFile && filename ? 'Reemplazar y guardar' : 'Guardar'}
                     </Button>
                 </Box>
             </DialogActions>

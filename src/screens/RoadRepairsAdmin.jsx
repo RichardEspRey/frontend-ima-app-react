@@ -7,12 +7,15 @@ import { FilasCargando } from '@/components/ui/cargando';
 import { Add as AddIcon, Edit as EditIcon, PictureAsPdf as PictureAsPdfIcon } from '../components/ui/iconos';
 import { fechaCorta } from '../utils/fechas';
 import RoadRepairModal from '../components/RoadRepairModal';
-import {
+import { CHIP_ARCHIVO_SX,
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, HEADER_ROW_SX, HEADER_CELL_SX,
     TABLE_CONTAINER_SX, DARK_BTN_SX, CHIP_SX, CHIP_DANGER_SX, ICON_BTN_SX,
     CELL_STRONG_SX, CELL_MUTED_SX,
 } from '../styles/estilosTabla';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -60,6 +63,7 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
         fetchRepairs(); 
     };
 
+    const paginas = usePaginacion(repairs);
     return (
         <Box sx={embedded ? undefined : PAGE_SHELL_SX}>
             <style>{`.swal2-container { z-index: 2000 !important; }`}</style>
@@ -109,18 +113,14 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            repairs.map((row) => (
+                            paginas.visibles.map((row) => (
                                 <TableRow key={row.id_reparacion} hover>
                                     <TableCell sx={CELL_MUTED_SX}>{row.id_reparacion}</TableCell>
                                     <TableCell sx={CELL_MUTED_SX}>{fechaCorta(row.fecha_suceso)}</TableCell>
                                     <TableCell sx={CELL_STRONG_SX}>{row.nombre_camion}</TableCell>
                                     <TableCell>
                                         {row.formatted_trip ? (
-                                            <Chip
-                                                label={row.formatted_trip}
-                                                size="small"
-                                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
-                                            />
+                                            <Suelto className="font-semibold">{row.formatted_trip}</Suelto>
                                         ) : (
                                             <Typography variant="caption" color="var(--fg-subtle)">No asociado</Typography>
                                         )}
@@ -144,7 +144,7 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                                                         rel="noopener noreferrer"
                                                         clickable
                                                         size="small"
-                                                        sx={{ ...CHIP_DANGER_SX, maxWidth: 160, '& .ImaChip-icon': { color: 'var(--red-700)' } }}
+                                                        sx={{ ...CHIP_ARCHIVO_SX, maxWidth: 160 }}
                                                     />
                                                 ))}
                                             </Stack>
@@ -163,6 +163,7 @@ const RoadRepairsAdmin = ({ embedded = false }) => {
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Paginacion {...paginas.props} />
 
             <RoadRepairModal
                 open={modalOpen}

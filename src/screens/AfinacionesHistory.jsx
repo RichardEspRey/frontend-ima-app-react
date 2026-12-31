@@ -20,6 +20,7 @@ import dayjs from 'dayjs';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
@@ -96,7 +97,7 @@ export default function AfinacionesHistory() {
     <Box sx={PAGE_SHELL_SX}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
         <Box>
-          <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimiento · Afinaciones</Typography>
+          <Typography variant="overline" sx={PAGE_OVERLINE_SX}>Mantenimientos · Preventivos</Typography>
           <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em" sx={PAGE_TITLE_SX}>
             Historial de afinaciones
           </Typography>
@@ -180,12 +181,7 @@ export default function AfinacionesHistory() {
                                         {numberFmt(reg.millas_acumuladas)} mi
                                     </TableCell>
                                     <TableCell align="right">
-                                        <Chip
-                                            icon={<OpacityIcon style={{ fontSize: 14 }} />}
-                                            label={`${reg.porcentaje_aceite}%`}
-                                            size="small"
-                                            sx={Number(reg.porcentaje_aceite) < 20 ? CHIP_DANGER_SX : CHIP_NEUTRO_SX}
-                                        />
+                                        {Number(reg.porcentaje_aceite) < 20 ? <Estado forma="error">{reg.porcentaje_aceite}%</Estado> : <Suelto>{reg.porcentaje_aceite}%</Suelto>}
                                     </TableCell>
                                 </TableRow>
                             ))

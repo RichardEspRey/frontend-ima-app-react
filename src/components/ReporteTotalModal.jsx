@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions, Button, Box,
-    Table, TableBody, TableCell, TableRow, Typography, Stack, TextField,
-    CircularProgress, Alert,
+    Table, TableBody, TableCell, TableRow, Typography, Stack, TextField, Alert,
 } from '@/components/ui/piezas';
 import {
   Search as SearchIcon, ArrowBack as ArrowBackIcon, KeyboardArrowRight as KeyboardArrowRightIcon,
@@ -244,9 +243,9 @@ export default function ReporteTotalModal({ open, onClose }) {
                     <Button onClick={cerrar}>Cancelar</Button>
                     <Button
                         variant="contained"
-                        startIcon={cargando ? <CircularProgress size={16} color="inherit" /> : <SearchIcon />}
+                        startIcon={<SearchIcon />}
                         onClick={consultar}
-                        disabled={rangoInvalido || cargando}
+                        loading={cargando} textoCargando="Buscando…" disabled={rangoInvalido}
                     >
                         {cargando ? 'Consultando…' : 'Consultar'}
                     </Button>

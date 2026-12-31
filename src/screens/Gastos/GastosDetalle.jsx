@@ -12,6 +12,8 @@ import {
     CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, GHOST_BTN_SX,
 } from '../../styles/estilosTabla';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
 
 const EDITAR_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 
@@ -75,6 +77,7 @@ const GastosDetalle = () => {
     navigate(`/admin-gastos`);
   }
 
+  const paginas = usePaginacion(registros);
   if (loading) return <PantallaCargando />;
 
   const total = registros.reduce((suma, row) => suma + Number(row.monto || 0), 0);
@@ -127,9 +130,9 @@ const GastosDetalle = () => {
                     </TableCell>
                 </TableRow>
             ) : (
-                registros.map((row, idx) => (
+                paginas.visibles.map((row, idx) => (
                 <TableRow key={row.id} hover>
-                    <TableCell sx={CELL_MUTED_SX}>{idx + 1}</TableCell>
+                    <TableCell sx={CELL_MUTED_SX}>{paginas.desde + idx + 1}</TableCell>
                     <TableCell sx={CELL_STRONG_SX}>{row.trip_number}</TableCell>
                     <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
                     <TableCell sx={CELL_SX}>{row.tipo}</TableCell>
@@ -148,6 +151,7 @@ const GastosDetalle = () => {
           </TableBody>
         </Table>
       </TableContainer>
+      <Paginacion {...paginas.props} />
     </Box>
   );
 };

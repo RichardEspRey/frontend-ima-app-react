@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
     Alert, Box, Button, Chip, Paper, Stack, Table, TableBody, TableCell,
     TableContainer, TableHead, TablePagination, TableRow, TextField, Typography
@@ -14,34 +14,27 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { contar } from '@/utils/plural';
+import { useAuthStore } from '../../store/useAuthStore';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
 
 const SIN_FILTROS = { viaje: '', operador: '', camion: '', desde: '', hasta: '' };
 
 const COLUMNAS = 6;
 
+const SIN_FILAS = [];
+
 const operadoresDe = (fila) => [fila.operador, fila.operador_2].filter(Boolean);
 
 const PanelSinInspeccion = () => {
-    const [filas, setFilas] = useState([]);
-    const [cargando, setCargando] = useState(true);
-    const [error, setError] = useState(null);
+    const usuario = useAuthStore(estado => estado.user);
+    const { datos, cargando, error: fallo, recargar: cargar } = useListaGuardada(
+        `viajes-sin-inspeccion-${usuario?.id ?? ''}`, obtenerViajesSinInspeccion,
+    );
+    const filas = datos ?? SIN_FILAS;
+    const error = fallo && `${mensajeDeError(fallo)}${datos ? ' Lo que ves puede estar atrasado.' : ''}`;
     const [filtros, setFiltros] = useState(SIN_FILTROS);
     const [pagina, setPagina] = useState(0);
     const [porPagina, setPorPagina] = useState(10);
-
-    const cargar = useCallback(async () => {
-        setCargando(true);
-        setError(null);
-        try {
-            setFilas(await obtenerViajesSinInspeccion());
-        } catch (err) {
-            setError(mensajeDeError(err));
-        } finally {
-            setCargando(false);
-        }
-    }, []);
-
-    useEffect(() => { cargar(); }, [cargar]);
 
     const filtradas = useMemo(() => filas.filter(fila => {
         const viaje = `${fila.nomenclatura || ''} ${fila.trip_number || ''}`.toLowerCase();

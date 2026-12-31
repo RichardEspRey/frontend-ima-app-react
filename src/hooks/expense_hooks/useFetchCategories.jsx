@@ -1,51 +1,26 @@
-import { useState, useEffect, useCallback } from 'react';
-
 import { postConReintento } from '../../utils/peticionConReintento';
+import { useListaGuardada } from '../useListaGuardada';
 
-// SUGERENCIA: Renombrar la función para que sea más descriptiva
+const VACIO = [];
+
+const pedirCategorias = async () => {
+  const formData = new FormData();
+  formData.append('op', 'getCategories');
+  const data = await postConReintento(`${import.meta.env.VITE_API_HOST}/save_expense.php`, formData);
+  if (data.status !== 'success' || !Array.isArray(data.data)) {
+    throw new Error(data.message || 'Error al obtener las categorías de mantenimiento');
+  }
+  return data.data.map(({ value, label, id_tipo_gasto }) => ({ value, label, id_tipo_gasto }));
+};
+
 function useFetchCategories() {
-  const apiHost = import.meta.env.VITE_API_HOST;
-  const [maintenanceCategories, setMaintenanceCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const fetchCategories = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const formData = new FormData();
-      formData.append('op', 'getCategories');
-
-      const data = await postConReintento(`${apiHost}/save_expense.php`, formData);
-
-      
-      if (data.status === 'success' && Array.isArray(data.data)) {
-        
-      
-        const formattedCategories = data.data.map(category => ({
-          value: category.value, 
-          label: category.label,      
-          id_tipo_gasto: category.id_tipo_gasto 
-        }));
-        setMaintenanceCategories(formattedCategories);
-
-      } else {
-        setError(data.message || 'Error al obtener las categorías de mantenimiento');
-      }
-    } catch (err) {
-      console.error("Fetch error:", err);
-      setError('Error de red al obtener las categorías');
-    } finally {
-      setLoading(false);
-    }
-  }, [apiHost]); 
-
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]); 
-
-  return { maintenanceCategories, loading, error, refetch: fetchCategories };
+  const { datos, cargando, error, recargar } = useListaGuardada('catalogo-categorias-gasto', pedirCategorias);
+  return {
+    maintenanceCategories: datos ?? VACIO,
+    loading: cargando,
+    error: error && 'Error de red al obtener las categorías',
+    refetch: recargar,
+  };
 }
 
-// SUGERENCIA: Exportar con el nuevo nombre
 export default useFetchCategories;

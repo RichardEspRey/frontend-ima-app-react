@@ -1,3 +1,5 @@
+import { pedirCatalogo, VIGENCIA_UNIDADES_MS } from '../utils/catalogos';
+
 const apiHost = import.meta.env.VITE_API_HOST;
 
 export class ErrorEncuestas extends Error {
@@ -44,3 +46,9 @@ export const obtenerCatalogo = async () => (await pedir('catalogo')).encuestas ?
 
 export const obtenerPerfil = async (sujetoId, sujetoTipo = 'conductor') =>
   pedir('perfil', { sujeto_id: sujetoId, sujeto_tipo: sujetoTipo });
+
+export const obtenerConductores = async () => {
+  const json = await pedirCatalogo('drivers_v2.php', 'getInitData', { vigenciaMs: VIGENCIA_UNIDADES_MS });
+  if (json?.status !== 'success') throw new ErrorEncuestas(json?.message || 'No se pudo cargar la lista de operadores.');
+  return json.drivers ?? [];
+};

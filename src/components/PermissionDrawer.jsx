@@ -137,6 +137,7 @@ const PermissionDrawer = ({ open, handleClose, user, sectionsToManage, handlePer
                                     {hasSubItems && (
                                         <IconButton
                                             aria-label={`Mostrar u ocultar ${section.name}`}
+                                            aria-expanded={Boolean(expandedSections[section.name] || searchTerm)}
                                             onClick={() => toggleSection(section.name)}
                                             size="small"
                                             sx={{ ml: 1 }}

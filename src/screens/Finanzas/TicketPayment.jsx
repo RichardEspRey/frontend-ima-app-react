@@ -16,6 +16,8 @@ import TicketSummary from "../../components/TicketPayment/TicketSummary";
 import GastosModal from "../../components/GastosModal";
 import PantallaDeError from "../../components/PantallaDeError";
 import { avisarFallo } from '../../utils/avisarFallo';
+import { PantallaCargando } from '@/components/ui/cargando';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -292,7 +294,7 @@ const TicketPayment = () => {
     doc.save(`Ticket_Pago_${info?.trip_number || trip_id}.pdf`);
   };
 
-  if (loading) return <Box p={5} textAlign="center"><Typography>Cargando información del ticket…</Typography></Box>;
+  if (loading) return <PantallaCargando />;
 
   if (!info) {
     return (
@@ -323,8 +325,8 @@ const TicketPayment = () => {
                 <Typography variant="body2" color="text.secondary">ID transacción: {trip_id}</Typography>
             </Box>
             <Stack direction="row" spacing={1} flexWrap="wrap" justifyContent="flex-end">
-                <Chip icon={<RouteIcon />} label={`Trip #${info.trip_number}`} color="primary" variant="outlined" sx={{ fontWeight: 650, fontSize: '0.8125rem' }} />
-                <Chip label={`Caja: ${info.caja || 'N/A'}`} color="default" sx={{ fontWeight: 650, fontSize: '0.8125rem' }} />
+                <Suelto className="font-semibold">Trip #{info.trip_number}</Suelto>
+                <Suelto tenue>Caja: {info.caja || 'N/A'}</Suelto>
             </Stack>
         </Stack>
 

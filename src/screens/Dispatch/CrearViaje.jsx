@@ -21,6 +21,7 @@ import BorderCrossingFormNew2 from "../../components/BorderCrossingFormNew2";
 import useFetchCompanies from "../../hooks/useFetchCompanies";
 import useFetchWarehouses from "../../hooks/useFetchWarehouses";
 import { avisarFallo } from '../../utils/avisarFallo';
+import { guardarUltimo, leerUltimo } from '@/utils/recientes';
 
 const CrearViaje = () => {
   const navigate = useNavigate();
@@ -67,7 +68,8 @@ const CrearViaje = () => {
   } : undefined;
 
   // Estados base
-  const [pais, setPais] = useState("");
+  const [pais, setPais] = useState(() => (presetTrip ? "" : leerUltimo("pais_viaje", ["MX", "US"]) ?? ""));
+  const [paisSugerido, setPaisSugerido] = useState(Boolean(pais));
   const [anio, setAnio] = useState(currentYear);
   const [tripNumber, setTripNumber] = useState("");
   
@@ -118,7 +120,7 @@ const CrearViaje = () => {
         setTripNumber(data.status === "success" ? data.next_trip_number : "");
       })
       .catch(() => setTripNumber(""));
-  }, [apiHost, pais, anio, tripYear2Digits]);
+  }, [apiHost, pais, anio, tripYear2Digits, formKey]);
 
   // Obtener viajes transnacionales
   useEffect(() => {
@@ -153,6 +155,7 @@ const CrearViaje = () => {
       setPresetTrip(null);
     }
 
+    guardarUltimo("pais_viaje", pais);
     setTripNumber("");
     setViajeTransnacional(false);
     setIsContinuation(false);
@@ -160,7 +163,7 @@ const CrearViaje = () => {
     setMovementNumber("");
     setSelectedTeam("");
     setFormKey((prev) => prev + 1);
-  }, [presetTrip, apiHost]);
+  }, [presetTrip, apiHost, pais]);
 
   const handleTransnationalChange = (e) => {
     const checked = e.target.checked;
@@ -238,7 +241,7 @@ const CrearViaje = () => {
         <Grid container spacing={3} alignItems="flex-start">
           
           <Grid size={{ xs: 12, md: 3 }}>
-            <TextField select label="País base" value={pais} onChange={(e) => setPais(e.target.value)} fullWidth size="small" InputProps={{ startAdornment: <LanguageIcon fontSize="small" sx={{ mr: 1 }} /> }}>
+            <TextField select label="País base" value={pais} onChange={(e) => { setPais(e.target.value); setPaisSugerido(false); }} helperText={paisSugerido ? "El mismo de tu último viaje. Cámbialo si no corresponde." : undefined} fullWidth size="small" InputProps={{ startAdornment: <LanguageIcon fontSize="small" sx={{ mr: 1 }} /> }}>
               <MenuItem value="MX">México (MX)</MenuItem>
               <MenuItem value="US">Estados Unidos (US)</MenuItem>
             </TextField>

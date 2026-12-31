@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Typography, Button, Grid, Paper, Stack, InputLabel, CircularProgress } from '@/components/ui/piezas'; 
+import { Box, Typography, Button, Grid, Paper, Stack, InputLabel } from '@/components/ui/piezas'; 
 import '@/styles/formularioClasico.css';
 import 'react-datepicker/dist/react-datepicker.css';
 import ModalArchivo from '../components/ModalArchivoEditor.jsx'; 
 import Swal from '@/components/ui/dialogo';
 import { avisarFallo } from '../utils/avisarFallo';
+import { TarjetasCargando } from '@/components/ui/cargando';
 
 
 const ImaScreen = () => {
@@ -235,10 +236,7 @@ const ImaScreen = () => {
 
   if (loading) {
       return (
-          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}> 
-              <CircularProgress /> 
-              <Typography ml={2}>Cargando documentos…</Typography> 
-          </Box>
+          <TarjetasCargando />
       );
   }
 

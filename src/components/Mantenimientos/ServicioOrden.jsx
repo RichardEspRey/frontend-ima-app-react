@@ -1,22 +1,12 @@
 import {
-    Box, Button, Chip, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography
+    Box, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography
 } from '@/components/ui/piezas';
-import { DeleteOutline as DeleteOutlineIcon, Add as AddIcon } from '../ui/iconos';
+import { DeleteOutline as DeleteOutlineIcon } from '../ui/iconos';
 
-import GastoServicio from './GastoServicio';
-import { hoy } from '../../services/mantenimiento';
+import GastosServicio from './GastosServicio';
+import { totalDeGastos } from '../../utils/ordenesServicio';
 import { CARD_SX, SECTION_LABEL_SX } from '../../styles/estilosTabla';
-
-const gastoEnBlanco = () => ({
-    pais: '',
-    fecha_ticket: hoy(),
-    fecha_gasto: hoy(),
-    cantidad_original: '',
-    tipo_cambio: '',
-    factura: null,
-    ticket: null,
-    conceptos: [{ categoria: '', descripcion: '', precio_unitario: '', cantidad: 1 }],
-});
+import { Suelto } from '@/components/ui/estado';
 
 /**
  * Un servicio de la orden: una reparación, su mano de obra y los conceptos de gasto
@@ -26,8 +16,7 @@ const gastoEnBlanco = () => ({
 const ServicioOrden = ({ servicio, indice, categorias, onCambiar, onEliminar }) => {
     const cambiar = (campo, valor) => onCambiar({ ...servicio, [campo]: valor });
 
-    const totalGastos = servicio.gastos.reduce((suma, gasto) => suma + gasto.conceptos.reduce(
-        (sub, c) => sub + (Number(c.precio_unitario) || 0) * (Number(c.cantidad) || 0), 0), 0);
+    const totalGastos = totalDeGastos(servicio.gastos);
     const total = (Number(servicio.costo_mano_obra) || 0) + totalGastos;
 
     return (
@@ -36,10 +25,10 @@ const ServicioOrden = ({ servicio, indice, categorias, onCambiar, onEliminar }) 
                 <Stack direction="row" spacing={1} alignItems="center">
                     <Typography variant="overline" sx={SECTION_LABEL_SX}>Servicio {indice + 1}</Typography>
                     {servicio.origen === 'inspeccion' && (
-                        <Chip size="small" label={servicio.categoria || 'Inspección'} sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' }} />
+                        <Suelto tenue>{servicio.categoria || 'Inspección'}</Suelto>
                     )}
                     {servicio.origen === 'pendiente' && (
-                        <Chip size="small" label="Pendiente previo" sx={{ height: 20, fontSize: '0.72rem', bgcolor: 'var(--orange-50)', color: 'var(--orange-700)' }} />
+                        <Suelto tenue>Pendiente previo</Suelto>
                     )}
                 </Stack>
 
@@ -87,39 +76,12 @@ const ServicioOrden = ({ servicio, indice, categorias, onCambiar, onEliminar }) 
 
             <Divider sx={{ my: 2 }} />
 
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-                <Typography variant="overline" sx={SECTION_LABEL_SX}>
-                    Gastos {servicio.gastos.length > 0 && `(${servicio.gastos.length})`}
-                </Typography>
-                <Button
-                    size="small"
-                    startIcon={<AddIcon />}
-                    onClick={() => onCambiar({ ...servicio, gastos: [...servicio.gastos, gastoEnBlanco()] })}
-                    sx={{ textTransform: 'none' }}
-                >
-                    Agregar gasto
-                </Button>
-            </Stack>
-
-            {servicio.gastos.length === 0 && (
-                <Typography variant="body2" sx={{ fontStyle: 'italic', color: 'var(--fg-subtle)', mb: 1 }}>
-                    Sin refacciones, herramienta ni consumibles. Los conceptos agregados se registran como gasto y no se descuentan del inventario.
-                </Typography>
-            )}
-
-            {servicio.gastos.map((gasto, i) => (
-                <GastoServicio
-                    key={i}
-                    gasto={gasto}
-                    indice={i}
-                    categorias={categorias}
-                    onCambiar={(actualizado) => onCambiar({
-                        ...servicio,
-                        gastos: servicio.gastos.map((g, j) => (j === i ? actualizado : g)),
-                    })}
-                    onEliminar={() => onCambiar({ ...servicio, gastos: servicio.gastos.filter((_, j) => j !== i) })}
-                />
-            ))}
+            <GastosServicio
+                gastos={servicio.gastos}
+                categorias={categorias}
+                onCambiar={(gastos) => cambiar('gastos', gastos)}
+                vacio="Sin refacciones, herramienta ni consumibles. Los conceptos agregados se registran como gasto y no se descuentan del inventario."
+            />
 
             <Box sx={{ textAlign: 'right', mt: 1.5 }}>
                 <Typography variant="caption" color="var(--fg-subtle)">

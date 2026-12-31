@@ -24,6 +24,7 @@ import { mensajeDeError } from '../utils/errores';
 import { contar } from '@/utils/plural';
 import { CargaFallida } from '@/components/ui/cargaFallida';
 import { useAvisoSinGuardar } from '../hooks/useAvisoSinGuardar';
+import { Estado } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -268,8 +269,8 @@ const Finanzas = () => {
         <Typography variant="h4" component="h1" fontWeight={650} color="text.primary">Administrador de finanzas</Typography>
         <Stack direction="row" alignItems="center" spacing={1.5}>
           {dirtyCount > 0 && <Typography variant="body2" color="var(--fg-muted)">{contar(dirtyCount, 'cambio')} sin guardar</Typography>}
-          <Button variant="contained" startIcon={<SaveIcon />} disabled={saving || !dirtyCount} onClick={saveAll}>
-            {saving ? 'Guardando…' : 'Guardar'}
+          <Button variant="contained" startIcon={<SaveIcon />} loading={saving} disabled={!dirtyCount} onClick={saveAll}>
+            Guardar
           </Button>
         </Stack>
       </Stack>
@@ -372,10 +373,7 @@ const Finanzas = () => {
                     <MenuItem value="All">Todos los estatus</MenuItem>
                     {STATUS_OPTIONS.filter((opt) => opt.value !== null).map((opt) => (
                         <MenuItem key={opt.value} value={opt.value}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: opt.color }} />
-                                {opt.label}
-                            </Box>
+                            <Estado forma={opt.forma} tono={opt.tono}>{opt.label}</Estado>
                         </MenuItem>
                     ))}
                 </TextField>

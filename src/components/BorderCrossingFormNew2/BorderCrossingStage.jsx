@@ -2,9 +2,11 @@ import React from 'react';
 import { Grid, Typography, Paper, Stack, TextField, Divider, Box, Autocomplete } from '@/components/ui/piezas';
 import { Flag as FlagIcon, Place as PlaceIcon } from '../ui/iconos';
 import { format } from 'date-fns';
+import { marcaDeError } from '../../utils/primerError';
 import SelectWrapper from '../SelectWrapper'; 
 import StopsSection from './StopsSection';
-import DocButton from './DocButton';
+import { ListaDocumentos } from '../documentos/ListaDocumentos';
+import { nombreDocumento } from '../../utils/documentosViaje';
 
 const BorderCrossingStage = ({ 
     etapa, index, updateStage, handleEtapaChange, 
@@ -12,7 +14,7 @@ const BorderCrossingStage = ({
     handleCreateCompany, handleCreateWarehouse, 
     loadingStates, 
     addStop, removeStop, updateStop, openDocModal,
-    origenes // 🚨 NUEVA PROP: Recibe el catálogo desde el padre
+    origenes, errores
 }) => {
     return (
         <Grid container spacing={3}>
@@ -24,9 +26,9 @@ const BorderCrossingStage = ({
                     value={companyOptions.find(c => c.value === etapa.company_id) || null}
                     onChange={(selected) => handleEtapaChange(index, 'company_id', selected ? selected.value : '')}
                     onCreateOption={(inputValue) => handleCreateCompany(inputValue, index)}
-                    options={companyOptions} placeholder="Seleccionar o crear compañía"
+                    recientes="companias" options={companyOptions} placeholder="Seleccionar o crear compañía"
                     isLoading={loadingStates.companies || loadingStates.creatingCompany}
-                    formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`}
+                    formatCreateLabel={(inputValue) => `Crear compañía: "${inputValue}"`} error={errores?.company_id}
                 />
             </Grid>
 
@@ -100,13 +102,13 @@ const BorderCrossingStage = ({
                                 value={warehouseOptions.find(w => w.value === etapa.warehouse_destination_id) || null}
                                 onChange={(selected) => handleEtapaChange(index, 'warehouse_destination_id', selected ? selected.value : '')}
                                 onCreateOption={(inputValue) => handleCreateWarehouse(inputValue, index, 'warehouse_destination_id')}
-                                options={warehouseOptions} placeholder="Seleccionar o crear bodega destino"
+                                recientes="bodegas" options={warehouseOptions} placeholder="Seleccionar o crear bodega destino"
                                 isLoading={loadingStates.warehouses || loadingStates.creatingWarehouse}
-                                formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`}
+                                formatCreateLabel={(inputValue) => `Crear bodega: "${inputValue}"`} error={errores?.warehouse_destination_id}
                             />
                         </Box>
                         <Stack direction="row" spacing={1}>
-                            <TextField label="Ciudad" fullWidth size="small" value={etapa.destination} onChange={e => updateStage(index, 'destination', e.target.value)} />
+                            <TextField label="Ciudad" fullWidth size="small" value={etapa.destination} onChange={e => updateStage(index, 'destination', e.target.value)} {...marcaDeError(errores?.destination)} />
                             <TextField label="Zip" size="small" sx={{ width: 100 }} value={etapa.zip_code_destination} onChange={e => updateStage(index, 'zip_code_destination', e.target.value)} />
                         </Stack>
                         
@@ -125,14 +127,11 @@ const BorderCrossingStage = ({
             <Grid size={{ xs: 12 }}><Divider /></Grid>
             
             <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle2" fontWeight={600}>Documentación aduanal</Typography>
-                <Grid container spacing={2} sx={{ mt: 1 }}>
-                    {['doda', 'entry', 'manifiesto', 'bl', 'orden_retiro', 'DTOPS', 'avc', 'qr_manifesto'].map(docKey => (
-                        <Grid size={{ xs: 6, sm: 4, md: 2 }} key={docKey}>
-                            <DocButton label={docKey.toUpperCase().replace(/_/g, ' ')} doc={etapa.documentos[docKey]} onClick={() => openDocModal(index, docKey)} />
-                        </Grid>
-                    ))}
-                </Grid>
+                <ListaDocumentos
+                    titulo="Documentación aduanal"
+                    documentos={['doda', 'entry', 'manifiesto', 'bl', 'orden_retiro', 'DTOPS', 'avc', 'qr_manifesto'].map((id) => ({ id, etiqueta: nombreDocumento(id), doc: etapa.documentos[id] }))}
+                    onSubir={(docKey) => openDocModal(index, docKey)}
+                />
             </Grid>
         </Grid>
     );

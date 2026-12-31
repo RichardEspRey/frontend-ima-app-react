@@ -18,12 +18,13 @@ const estilosInsignia = cva(
   }
 );
 
-export const Badge = ({ className, tono, href, ...props }) => {
+export const Badge = ({ className, tono, href, onClick, ...props }) => {
   const clases = cn(
     estilosInsignia({ tono }),
-    href && 'transition-colors duration-150 hover:border-current focus-visible:ring-[3px] focus-visible:ring-anillo',
+    (href || onClick) && 'cursor-pointer transition-colors duration-150 hover:border-current focus-visible:ring-[3px] focus-visible:ring-anillo',
     className
   );
   if (href) return <a data-slot="badge" href={href} target="_blank" rel="noreferrer" className={clases} {...props} />;
+  if (onClick) return <button type="button" data-slot="badge" onClick={onClick} className={clases} {...props} />;
   return <span data-slot="badge" className={clases} {...props} />;
 };

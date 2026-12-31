@@ -187,7 +187,7 @@ const Sidebar = () => {
       ];
 
       setNotificaciones(prev => ({ ...prev, 'Mantenimientos': { insignias } }));
-      setSubnotificaciones(prev => ({ ...prev, 'Reparaciones': { insignias } }));
+      setSubnotificaciones(prev => ({ ...prev, 'Correctivos': { insignias } }));
     } catch (error) { console.error("Error cargando inspecciones:", error); }
   }, []);
 

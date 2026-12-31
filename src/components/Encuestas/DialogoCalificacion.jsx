@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Stack, Box, Chip, Alert,
-  CircularProgress, Table, TableHead, TableBody, TableRow, TableCell, Grid,
+  Table, TableHead, TableBody, TableRow, TableCell, Grid,
 } from '@/components/ui/piezas';
 import { ArrowBack as ArrowBackIcon } from '../ui/iconos';
 
@@ -14,6 +14,8 @@ import {
   HEADER_ROW_SX, HEADER_CELL_SX, CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, CHIP_NEUTRO_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { LineasCargando } from '@/components/ui/cargando';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 const ListaEvaluaciones = ({ perfil }) => (
   <Table size="small">
@@ -33,9 +35,7 @@ const ListaEvaluaciones = ({ perfil }) => (
             <Typography variant="caption" sx={CELL_MUTED_SX}>{fechaUtcLocal(e.fecha)}</Typography>
           </TableCell>
           <TableCell>
-            <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-              {e.encuestas.map(n => <Chip key={n} size="small" label={n} sx={CHIP_NEUTRO_SX} />)}
-            </Stack>
+            <Suelto className="whitespace-normal">{e.encuestas.join(', ')}</Suelto>
           </TableCell>
           <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' }}>
             {formatoCalificacion(e.obtenidos)} / {formatoCalificacion(e.posibles)}
@@ -108,13 +108,11 @@ const ListaIncompletas = ({ incompletas }) => (
                 <Typography variant="caption" sx={CELL_MUTED_SX}>{fechaUtcLocal(e.fecha)}</Typography>
               </TableCell>
               <TableCell>
-                <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                  {e.encuestas.map(n => <Chip key={n} size="small" label={n} sx={CHIP_NEUTRO_SX} />)}
-                </Stack>
+                <Suelto className="whitespace-normal">{e.encuestas.join(', ')}</Suelto>
               </TableCell>
               <TableCell>
                 <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                  {e.faltan.map(n => <Chip key={n} size="small" label={n} variant="outlined" color="warning" />)}
+                  {e.faltan.map(n => <Estado key={n} forma="alerta">{n}</Estado>)}
                 </Stack>
               </TableCell>
               <TableCell align="right" sx={{ ...CELL_MUTED_SX, fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' }}>
@@ -169,7 +167,7 @@ const DialogoCalificacion = ({ sujetoId, nombre, onClose }) => {
 
       <DialogContent sx={DIALOG_CONTENT_SX}>
         {error && <Alert severity="error">{error}</Alert>}
-        {!perfil && !error && <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress /></Box>}
+        {!perfil && !error && <LineasCargando filas={6} />}
         {perfil && perfil.evaluaciones.length === 0 && (
           <Alert severity="info">
             {incompletas.length > 0 ? 'El operador no tiene viajes con ambas encuestas contestadas.' : 'El operador no tiene encuestas contestadas.'}

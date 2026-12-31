@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Dialog } from '@/components/ui/piezas';
+import { Collapse, Dialog } from '@/components/ui/piezas';
 import { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft';
 import { ArrowRightIcon } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { BellIcon } from '@phosphor-icons/react/dist/csr/Bell';
 import { BookOpenTextIcon } from '@phosphor-icons/react/dist/csr/BookOpenText';
 import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
+import { ChecksIcon } from '@phosphor-icons/react/dist/csr/Checks';
 import { ChartLineUpIcon } from '@phosphor-icons/react/dist/csr/ChartLineUp';
 import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { useAvisosStore } from '../store/useAvisosStore';
@@ -18,6 +19,8 @@ import { Pestanas } from '../components/ui/pestanas';
 import { MESES_EN_INICIO } from '../utils/kpis';
 import { cn } from '@/lib/utils';
 import { mensajeDeError } from '../utils/errores';
+import { Cifra } from '@/components/ui/palomita';
+import { Suelto } from '@/components/ui/estado';
 
 const AVISOS_POR_TARJETA = 4;
 const FOCO = 'focus-visible:ring-[3px] focus-visible:ring-anillo';
@@ -108,17 +111,17 @@ const SeccionAvisos = ({ grupo, abierta, onAlternar, abrir }) => {
       >
         <Icono sx={{ fontSize: 20, color: aspecto.color }} />
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg-2">{grupo.titulo}</span>
-        <span className="text-xs text-fg-subtle">{total} {total === 1 ? 'aviso' : 'avisos'}</span>
+        <span className="text-xs text-fg-subtle"><Cifra>{total}</Cifra> {total === 1 ? 'aviso' : 'avisos'}</span>
         <span className="flex w-14 justify-end">
           {sinLeer > 0 ? (
-            <span title={`${sinLeer} sin leer`} className="flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-accion px-1.5 text-xs font-semibold text-white">{sinLeer}</span>
+            <span key={sinLeer} title={`${sinLeer} sin leer`} className="brota flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-accion px-1.5 text-xs font-semibold text-white">{sinLeer}</span>
           ) : (
             <span className="text-xs text-fg-subtle">Al día</span>
           )}
         </span>
         <CaretDownIcon className={cn('size-3.5 shrink-0 text-fg-subtle transition-transform duration-200 ease-salida', abierta && 'rotate-180')} />
       </button>
-      {abierta && <ListaAvisos avisos={grupo.avisos} abrir={abrir} />}
+      <Collapse in={abierta} unmountOnExit><ListaAvisos avisos={grupo.avisos} abrir={abrir} /></Collapse>
     </li>
   );
 };
@@ -130,9 +133,7 @@ const FamiliaAvisos = ({ familia, abrir }) => {
     <section className="rounded-lg border border-line bg-surface">
       <header className="flex h-12 items-center justify-between gap-3 px-4">
         <h3 className="truncate text-base font-semibold text-fg">{familia.nombre}</h3>
-        <Badge tono={familia.sinLeer > 0 ? 'marca' : 'neutro'}>
-          {familia.sinLeer > 0 ? `${familia.sinLeer} sin leer` : 'Todo leído'}
-        </Badge>
+        {familia.sinLeer > 0 ? <Badge tono="marca">{familia.sinLeer} sin leer</Badge> : <Suelto tenue className="text-sm">Todo leído</Suelto>}
       </header>
       <ul className="list-none">
         {familia.grupos.map((g) => (
@@ -152,13 +153,24 @@ const FamiliaAvisos = ({ familia, abrir }) => {
 const ResumenAvisos = () => {
   const avisos = useAvisosStore((e) => e.avisos);
   const abrir = useAvisosStore((e) => e.abrir);
+  const marcarTodas = useAvisosStore((e) => e.marcarTodas);
 
   const familias = useMemo(() => agruparAvisosPorFamilia(avisos), [avisos]);
   const sinLeer = familias.reduce((suma, f) => suma + f.sinLeer, 0);
 
   return (
     <div className="min-w-0">
-      <TituloSeccion nota={sinLeer > 0 && `${sinLeer} sin leer en total`}>Notificaciones</TituloSeccion>
+      <div className="mb-3 flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="text-lg font-semibold text-fg">Notificaciones</h2>
+        {familias.length > 0 && (
+          <div className="flex items-center gap-3">
+            {sinLeer > 0 && <p className="text-xs text-fg-subtle">{sinLeer} sin leer en total</p>}
+            <Button size="sm" variant="contorno" disabled={sinLeer === 0} onClick={() => marcarTodas?.()}>
+              <ChecksIcon />Marcar todo como leído
+            </Button>
+          </div>
+        )}
+      </div>
       {familias.length === 0 ? (
         <Vacio
           icono={<BellIcon />}
@@ -175,10 +187,10 @@ const ResumenAvisos = () => {
 };
 
 const CargandoKpi = () => (
-  <div aria-hidden="true" className="rounded-lg border border-line bg-surface p-5">
-    <div className="h-4 w-40 animate-[latido_1.4s_ease-in-out_infinite] rounded bg-surface-4" />
-    <div className="mt-5 h-8 w-24 animate-[latido_1.4s_ease-in-out_infinite] rounded bg-surface-4" />
-    <div className="mt-5 h-24 animate-[latido_1.4s_ease-in-out_infinite] rounded bg-surface-3" />
+  <div aria-hidden="true" className="latido rounded-lg border border-line bg-surface p-5">
+    <div className="h-4 w-40 rounded bg-surface-4" />
+    <div className="mt-5 h-8 w-24 rounded bg-surface-4" />
+    <div className="mt-5 h-24 rounded bg-surface-3" />
   </div>
 );
 

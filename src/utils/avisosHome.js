@@ -18,7 +18,7 @@ export const TIPOS_AVISO = {
 
 export const FAMILIAS_AVISO = [
   { id: 'viajes', nombre: 'Viajes', tipos: ['bl', 'programacion', 'despacho', 'documentos', 'comentario'] },
-  { id: 'reparaciones', nombre: 'Reparaciones', tipos: ['inspeccion', 'mantenimiento'] },
+  { id: 'reparaciones', nombre: 'Correctivos', tipos: ['inspeccion', 'mantenimiento'] },
   { id: 'gastos', nombre: 'Gastos', tipos: ['solicitud_eliminacion', 'solicitud_resuelta'] },
   { id: 'diesel', nombre: 'Diesel', tipos: ['diesel', 'sin_diesel'] },
   { id: 'safety', nombre: 'Safety', tipos: ['safety'] },

@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import {
     Alert, Box, Button, Chip, Collapse, IconButton, Paper, Stack, Table,
     TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography
@@ -13,33 +13,27 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { contar } from '@/utils/plural';
+import { useAuthStore } from '../../store/useAuthStore';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
+import { Suelto } from '@/components/ui/estado';
 
 const SIN_FILTROS = { viaje: '', operador: '', camion: '', caja: '', desde: '', hasta: '' };
 
 const COLUMNAS = 6;
 
+const SIN_FILAS = [];
+
 const PanelSinFallas = () => {
-    const [filas, setFilas] = useState([]);
-    const [cargando, setCargando] = useState(true);
-    const [error, setError] = useState(null);
+    const usuario = useAuthStore(estado => estado.user);
+    const { datos, cargando, error: fallo, recargar: cargar } = useListaGuardada(
+        `inspecciones-sin-fallas-${usuario?.id ?? ''}`, obtenerInspeccionesSinFallas,
+    );
+    const filas = datos ?? SIN_FILAS;
+    const error = fallo && `${mensajeDeError(fallo)}${datos ? ' Lo que ves puede estar atrasado.' : ''}`;
     const [abierta, setAbierta] = useState(null);
     const [filtros, setFiltros] = useState(SIN_FILTROS);
     const [pagina, setPagina] = useState(0);
     const [porPagina, setPorPagina] = useState(10);
-
-    const cargar = useCallback(async () => {
-        setCargando(true);
-        setError(null);
-        try {
-            setFilas(await obtenerInspeccionesSinFallas());
-        } catch (err) {
-            setError(mensajeDeError(err));
-        } finally {
-            setCargando(false);
-        }
-    }, []);
-
-    useEffect(() => { cargar(); }, [cargar]);
 
     const filtradas = useMemo(() => filas.filter(fila => {
         const viaje = `${fila.nomenclatura || ''} ${fila.trip_number || ''}`.toLowerCase();
@@ -194,15 +188,7 @@ const PanelSinFallas = () => {
                                                     <Stack spacing={0.75}>
                                                         {fila.reporte.map((renglon, indice) => (
                                                             <Stack key={indice} direction="row" spacing={1.5} alignItems="center">
-                                                                <Chip
-                                                                    size="small"
-                                                                    label={renglon.categoria}
-                                                                    sx={{
-                                                                        minWidth: 96, height: 22, fontWeight: 600, bgcolor: 'var(--surface)',
-                                                                        color: COLOR_INSPECCION[renglon.unidad_tipo] || COLOR_INSPECCION[UNIDAD.CAMION],
-                                                                        border: `1px solid ${COLOR_INSPECCION[renglon.unidad_tipo] || COLOR_INSPECCION[UNIDAD.CAMION]}`,
-                                                                    }}
-                                                                />
+                                                                <Suelto className="min-w-24 font-semibold">{renglon.categoria}</Suelto>
                                                                 <Typography variant="body2" color="var(--fg-2)">
                                                                     {renglon.texto || <em style={{ color: 'var(--fg-subtle)' }}>(vacío)</em>}
                                                                 </Typography>

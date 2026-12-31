@@ -188,12 +188,14 @@ const llaveDeOperador = (nombre) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-export const avisosSinInspeccion = (viajes) => {
+export const avisosSinInspeccion = (viajes, operadoresActivos = null) => {
+  const activos = operadoresActivos?.length ? new Set(operadoresActivos.map((o) => llaveDeOperador(String(o)))) : null;
   const porOperador = new Map();
   viajes.forEach((viaje) => {
     const operador = String(viaje.operador || '').trim();
     if (!operador) return;
     const llave = llaveDeOperador(operador);
+    if (activos && !activos.has(llave)) return;
     const grupo = porOperador.get(llave) || { operador, viajes: [] };
     grupo.viajes.push(viaje);
     porOperador.set(llave, grupo);
@@ -202,16 +204,16 @@ export const avisosSinInspeccion = (viajes) => {
   return [...porOperador.entries()]
     .filter(([, grupo]) => grupo.viajes.length > 1)
     .map(([llave, grupo]) => {
-      const fechas = grupo.viajes.map((v) => String(v.creation_date || '')).sort();
+      const ultimo = grupo.viajes.reduce((a, b) => (String(b.creation_date || '') > String(a.creation_date || '') ? b : a));
       const nomenclaturas = grupo.viajes.map((v) => v.nomenclatura).filter(Boolean);
       return {
-        id: `sin-inspeccion-${llave}-${grupo.viajes.length}`,
+        id: `sin-inspeccion-${llave}-v${ultimo.viaje_id ?? ultimo.nomenclatura ?? ''}`,
         categoria: CATEGORIA.SIN_INSPECCION,
         tipo: 'mantenimiento',
         titulo: 'Viajes sin inspección',
         subtitulo: `${grupo.operador} · ${grupo.viajes.length} viajes`,
         detalle: resumirLista(nomenclaturas),
-        created_at: fechas[fechas.length - 1],
+        created_at: ultimo.creation_date,
         destino: { ruta: '/mantenimiento?pestana=inspecciones&sub=sin-inspeccion' },
       };
     });
@@ -329,6 +331,35 @@ export const fechaUtcALocal = (fechaUtc, zona = ZONA_AVISOS) => {
   const r = relojEnZona(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])), zona);
   return `${r.anio}-${dosDigitos(r.mes)}-${dosDigitos(r.dia)} ${dosDigitos(r.hora)}:${dosDigitos(r.minuto)}:${dosDigitos(r.segundo)}`;
 };
+
+export const HORAS_DEL_SERVIDOR = -7;
+
+export const fechaServidorALocal = (fecha, zona = ZONA_AVISOS) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(String(fecha || ''));
+  if (!m) return String(fecha || '');
+  const utc = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - HORAS_DEL_SERVIDOR, +m[5], +m[6]));
+  return fechaUtcALocal(utc.toISOString().slice(0, 19), zona);
+};
+
+const agruparPorViaje = (notificaciones) => {
+  const grupos = new Map();
+  notificaciones.forEach((n) => {
+    const llave = n.trip_id ? `viaje-${n.trip_id}` : `aviso-${n.id}`;
+    grupos.set(llave, [...(grupos.get(llave) ?? []), n]);
+  });
+  return [...grupos.values()];
+};
+
+export const avisosDeBL = (notificaciones) =>
+  agruparPorViaje(notificaciones).map((grupo) => {
+    const ultimo = grupo.reduce((a, b) => (Number(b.id) > Number(a.id) ? b : a));
+    return { ...ultimo, documentos: grupo.length, created_at: fechaServidorALocal(ultimo.created_at) };
+  });
+
+export const anunciosDeBL = (notificaciones) =>
+  agruparPorViaje(notificaciones).map((grupo) =>
+    grupo.length === 1 ? grupo[0].Mensaje : `${grupo[0].Mensaje} (${grupo.length} archivos)`
+  );
 
 const recortar = (texto, largo) => (texto.length > largo ? `${texto.slice(0, largo - 1).trimEnd()}…` : texto);
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
     Divider, FormControlLabel, Paper, Stack, TextField, Typography
@@ -16,6 +16,12 @@ import {
     DIALOG_TITLE_SX, SECTION_LABEL_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
+import { gastoIncompleto, totalDeGastos } from '../../utils/ordenesServicio';
+import { problemaDeFechas } from '../../utils/fechas';
+import { ListaViva } from '@/components/ui/listaViva';
+import { palomear } from '@/components/ui/animar';
+import { Suelto } from '@/components/ui/estado';
 
 const servicioDesdePunto = (punto, inspeccion) => ({
     clave: `punto-${punto.clave}`,
@@ -71,15 +77,17 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
         () => (maintenanceCategories || []).filter(c => String(c.id_tipo_gasto) === TIPO_GASTO_MANTENIMIENTO),
         [maintenanceCategories],
     );
-    const { inspeccion, lado, puntos = [], pendientes = [], unidadId, etiquetaUnidad } = apertura;
+    const { inspeccion, lado, puntos = [], pendientes = [], unidadId, etiquetaUnidad, manual = false } = apertura;
 
     const [fecha, setFecha] = useState(hoy());
     const [tipoCambio, setTipoCambio] = useState('');
     const [servicios, setServicios] = useState(() => [
         ...puntos.map(punto => servicioDesdePunto(punto, inspeccion)),
         ...pendientes.map(servicioDesdePendiente),
+        ...(manual ? [servicioEnBlanco()] : []),
     ]);
     const [previos, setPrevios] = useState([]);
+    const claveEnvio = useRef(nuevaClaveEnvio());
     const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState(null);
 
@@ -108,21 +116,27 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
         prev.map(s => (s.clave === clave ? actualizado : s)));
 
     const total = useMemo(() => servicios.reduce((suma, servicio) => {
-        const gastos = servicio.gastos.reduce((sub, gasto) => sub + gasto.conceptos.reduce(
-            (sub2, c) => sub2 + (Number(c.precio_unitario) || 0) * (Number(c.cantidad) || 0), 0), 0);
-        return suma + (Number(servicio.costo_mano_obra) || 0) + gastos;
+        return suma + (Number(servicio.costo_mano_obra) || 0) + totalDeGastos(servicio.gastos);
     }, 0), [servicios]);
 
     const sinReparacion = servicios.some(s => !s.tipo_reparacion.trim());
 
     // El gasto no se puede dar de alta a medias: sin país no hay moneda ni tipo de
     // cambio, y sin categoría el Expense Manager no lo puede filtrar.
-    const gastoIncompleto = servicios.some(servicio => servicio.gastos.some(gasto =>
-        !gasto.pais
-        || gasto.conceptos.length === 0
-        || gasto.conceptos.some(c => !c.categoria || !c.descripcion.trim() || !(Number(c.cantidad) > 0))));
+    const faltaEnGastos = servicios.some(servicio => servicio.gastos.some(gastoIncompleto));
 
     const guardar = async () => {
+        const problema = problemaDeFechas([
+            { etiqueta: 'fecha de la orden', fecha },
+            ...servicios.flatMap(servicio => servicio.gastos.flatMap(gasto => [
+                { etiqueta: 'fecha del ticket', fecha: gasto.fecha_ticket },
+                { etiqueta: 'fecha contable', fecha: gasto.fecha_gasto },
+            ])),
+        ]);
+        if (problema) {
+            setError(problema.texto);
+            return;
+        }
         setGuardando(true);
         setError(null);
         try {
@@ -160,9 +174,11 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                     })),
                 })),
                 usuarioId: usuario?.id,
+                claveEnvio: claveEnvio.current,
             });
 
             const gastosCreados = servicate.reduce((suma, s) => suma + s.gastos.length, 0);
+            await palomear();
             onCreada(resultado.id_orden, gastosCreados);
         } catch (err) {
             setError(mensajeDeError(err));
@@ -183,7 +199,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                         Agrega un servicio por cada reparación.
                         {inspeccion?.nomenclatura || inspeccion?.trip_number
                             ? ` Del viaje ${inspeccion.nomenclatura || inspeccion.trip_number}.`
-                            : ' De las reparaciones pendientes.'}
+                            : !manual && ' De las reparaciones pendientes.'}
                     </Typography>
                 </Box>
                 <Button onClick={onCerrar} disabled={guardando} startIcon={<CloseIcon />} color="inherit" sx={{ textTransform: 'none' }}>
@@ -238,16 +254,18 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                             </Alert>
                         )}
 
-                        {servicios.map((servicio, indice) => (
-                            <ServicioOrden
-                                key={servicio.clave}
-                                servicio={servicio}
-                                indice={indice}
-                                categorias={categorias}
-                                onCambiar={(actualizado) => cambiarServicio(servicio.clave, actualizado)}
-                                onEliminar={() => quitarServicio(servicio.clave)}
-                            />
-                        ))}
+                        <ListaViva>
+                            {servicios.map((servicio, indice) => (
+                                <ServicioOrden
+                                    key={servicio.clave}
+                                    servicio={servicio}
+                                    indice={indice}
+                                    categorias={categorias}
+                                    onCambiar={(actualizado) => cambiarServicio(servicio.clave, actualizado)}
+                                    onEliminar={() => quitarServicio(servicio.clave)}
+                                />
+                            ))}
+                        </ListaViva>
 
                         <Button
                             startIcon={<AddIcon />}
@@ -258,7 +276,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                         </Button>
                     </Box>
 
-                    <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', width: { xs: '100%', md: 320 }, flexShrink: 0, position: { md: 'sticky' }, top: 16 }}>
+                    <Paper elevation={0} sx={{ ...CARD_SX, bgcolor: 'var(--surface)', width: { xs: '100%', md: 320 }, flexShrink: 0, position: { md: 'sticky' }, top: 0 }}>
                         <Typography variant="overline" sx={SECTION_LABEL_SX}>Detalle de orden</Typography>
 
                         <Stack spacing={1} sx={{ mt: 1.5, mb: 2 }}>
@@ -272,7 +290,7 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                                     <Typography variant="body2" color="var(--fg-2)" noWrap sx={{ maxWidth: 180 }}>
                                         {indice + 1}. {servicio.tipo_reparacion || 'Sin descripción'}
                                     </Typography>
-                                    <Chip size="small" label={servicio.gastos.length ? `${servicio.gastos.length} gasto(s)` : 'MO'} sx={{ height: 18, fontSize: '0.72rem' }} />
+                                    <Suelto tenue className="text-xs">{servicio.gastos.length ? `${servicio.gastos.length} gasto(s)` : 'MO'}</Suelto>
                                 </Stack>
                             ))}
                         </Stack>
@@ -293,10 +311,10 @@ const ConstructorOrden = ({ apertura, onCerrar, onCreada }) => {
                     variant="contained"
                     startIcon={<SaveIcon />}
                     onClick={guardar}
-                    disabled={guardando || servicios.length === 0 || sinReparacion || gastoIncompleto}
+                    loading={guardando} disabled={servicios.length === 0 || sinReparacion || faltaEnGastos}
                     sx={DARK_BTN_SX}
                 >
-                    {guardando ? 'Guardando…' : 'Guardar orden'}
+                    Guardar orden
                 </Button>
             </DialogActions>
         </Dialog>

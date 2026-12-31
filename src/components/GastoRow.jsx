@@ -6,7 +6,7 @@ import {
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon, Edit as EditIcon,
   DeleteOutline as DeleteOutlineIcon, DeleteSweepOutlined as DeleteSweepOutlinedIcon,
-  HourglassTop as HourglassTopIcon, History as HistoryIcon,
+  HourglassTop as HourglassTopIcon, History as HistoryIcon, Build as BuildIcon,
   InsertDriveFileOutlined as InsertDriveFileOutlinedIcon,
 } from './ui/iconos';
 import { PhotoProvider, PhotoView } from 'react-photo-view';
@@ -17,6 +17,7 @@ import Swal from '@/components/ui/dialogo';
 import { useAuthStore } from '../store/useAuthStore';
 import { eliminarGasto as eliminarGastoEnServidor } from '../services/solicitudesGastos';
 import { mensajeDeError } from '../utils/errores';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 const isImageUrl = (url = '') => /\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(url);
 const fileName = (path = '') => path.split('/').pop() || '';
@@ -30,7 +31,7 @@ const MICRO_LABEL_SX = {
   color: 'var(--fg-subtle)', fontWeight: 600, fontSize: '0.72rem',
 };
 
-const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado, puedeSolicitar = false, solicitudPendiente = false, onSolicitar, onHistorial }) => {
+const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado, puedeSolicitar = false, solicitudPendiente = false, onSolicitar, onHistorial, ordenes = [], onCrearOrden }) => {
   const [open, setOpen] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const { user } = useAuthStore();
@@ -54,7 +55,8 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
   const eliminarGasto = async () => {
     const confirmacion = await Swal.fire({
       title: `¿Eliminar el gasto #${gasto.id_gasto}?`,
-      html: 'El gasto dejará de aparecer en la lista y se revertirá el stock que haya sumado al inventario.',
+      html: 'El gasto dejará de aparecer en la lista y se revertirá el stock que haya sumado al inventario.'
+        + (ordenes.length > 0 ? `<br/>${ordenes.length === 1 ? 'La orden' : 'Las órdenes'} ${ordenes.map((id) => `#${id}`).join(', ')} no se ${ordenes.length === 1 ? 'elimina' : 'eliminan'}.` : ''),
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Eliminar',
@@ -93,6 +95,16 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
           {detalles.length > 1 && (
             <Typography variant="caption" color="var(--fg-subtle)">{detalles.length} conceptos</Typography>
           )}
+          {ordenes.map((idOrden) => (
+            <Chip
+              key={idOrden}
+              size="small"
+              clickable
+              label={`Orden #${idOrden}`}
+              onClick={() => navigate(`/editar-orden/${idOrden}`)}
+              sx={{ display: 'flex', width: 'fit-content', mt: 0.5, height: 20, px: 0, fontSize: '0.75rem', fontWeight: 600, bgcolor: 'transparent', color: 'var(--marca-texto)', '&:hover': { borderColor: 'transparent', textDecoration: 'underline' } }}
+            />
+          ))}
         </TableCell>
 
         <TableCell>
@@ -105,27 +117,13 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
           {gasto.fecha_gasto}
           {solicitudPendiente && (
             <Tooltip title="Solicitud de eliminación en revisión.">
-              <Chip
-                size="small"
-                icon={<HourglassTopIcon sx={{ fontSize: 14 }} />}
-                label="Eliminación solicitada"
-                sx={{ display: 'flex', width: 'fit-content', mt: 0.5, height: 20, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--amber-50)', color: 'var(--amber-700)', border: '1px solid var(--amber-200)', '& .ImaChip-icon': { color: 'var(--amber-700)' } }}
-              />
+              <Estado forma="alerta" className="mt-0.5 flex w-fit text-xs">Eliminación solicitada</Estado>
             </Tooltip>
           )}
         </TableCell>
 
         <TableCell>
-          <Chip
-            size="small"
-            label={gasto.pais || '—'}
-            sx={{
-              height: 22, fontSize: '0.7rem', fontWeight: 600, 
-              bgcolor: esMXN ? 'var(--teal-50)' : 'var(--indigo-50)',
-              color: esMXN ? 'var(--teal-700)' : 'var(--indigo-700)',
-              border: `1px solid ${esMXN ? 'var(--teal-200)' : 'var(--indigo-100)'}`,
-            }}
-          />
+          <Suelto>{gasto.pais || '—'}</Suelto>
         </TableCell>
 
         <TableCell align="right">
@@ -167,6 +165,14 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
               <EditIcon fontSize="small" />
             </IconButton>
           </Tooltip>
+
+          {onCrearOrden && (
+            <Tooltip title="Crear orden de servicio">
+              <IconButton size="small" onClick={() => onCrearOrden(gasto)} aria-label="Crear orden de servicio">
+                <BuildIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
 
           {onHistorial && (
             <Tooltip title="Historial">
@@ -263,11 +269,7 @@ const GastoRow = ({ gasto, navigate, mxnRate, puedeEliminar = false, onEliminado
 
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
                 <Typography variant="overline" sx={MICRO_LABEL_SX}>Documentos</Typography>
-                <Chip
-                  size="small"
-                  label={tickets.length}
-                  sx={{ height: 18, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--surface-4)', color: 'var(--fg-muted)' }}
-                />
+                <Suelto tenue>{tickets.length}</Suelto>
               </Stack>
 
               {tickets.length === 0 ? (

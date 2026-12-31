@@ -7,6 +7,7 @@ import { LARGO_MAXIMO_MOTIVO, MOTIVOS_SUGERIDOS, validarMotivo } from '../../uti
 import { solicitarEliminacion } from '../../services/solicitudesGastos';
 import { DIALOG_ACTIONS_SX, DIALOG_CONTENT_SX, DIALOG_PAPER_SX, DIALOG_TITLE_SX, GHOST_BTN_SX } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { palomear } from '@/components/ui/animar';
 
 const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
   const [motivo, setMotivo] = useState('');
@@ -27,6 +28,7 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
     setEnviando(true);
     try {
       await solicitarEliminacion(gasto.id_gasto, validado.motivo);
+      await palomear();
       toast.success('Solicitud enviada a revisión.');
       onEnviada?.(gasto.id_gasto);
       onClose();
@@ -80,10 +82,10 @@ const SolicitarEliminacionDialog = ({ gasto, onClose, onEnviada }) => {
         <Button
           variant="contained"
           onClick={enviar}
-          disabled={enviando}
+          loading={enviando} textoCargando="Enviando…"
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 2, bgcolor: '#b45309', boxShadow: 'none', '&:hover': { bgcolor: '#92400e', boxShadow: 'none' } }}
         >
-          {enviando ? 'Enviando…' : 'Enviar solicitud'}
+          Enviar solicitud
         </Button>
       </DialogActions>
     </Dialog>

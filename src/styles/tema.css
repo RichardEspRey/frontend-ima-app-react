@@ -521,14 +521,45 @@
 @keyframes aparecer-panel {
   from {
     opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@keyframes cerrar-panel {
+  to {
+    opacity: 0;
     transform: translateY(-4px) scale(0.985);
   }
+}
+
+.panel-suave {
+  animation: aparecer-panel 0.2s var(--ease-salida);
+}
+
+.panel-suave[data-state="closed"] {
+  pointer-events: none;
+  animation: cerrar-panel 0.13s ease-in forwards;
+}
+
+[class^="css-"][class$="-menu"],
+.react-datepicker-popper .react-datepicker {
+  animation: aparecer-panel 0.2s var(--ease-salida);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-timing-function: ease-in-out;
 }
 
 @keyframes latido {
   50% {
     opacity: 0.45;
   }
+}
+
+.latido {
+  animation: latido 1.4s ease-in-out infinite;
 }
 
 .swal2-container {
@@ -775,6 +806,10 @@ div.swal2-popup.swal2-toast {
   box-shadow: 0 0 0 3px var(--anillo) !important;
 }
 
+[class*="-control"][class^="css-"]:has([aria-invalid="true"]):not(:focus-within) {
+  border-color: var(--red-600) !important;
+}
+
 [class^="css-"][class$="-singleValue"],
 [class^="css-"][class*="-Input"] {
   color: var(--fg) !important;
@@ -786,10 +821,6 @@ div.swal2-popup.swal2-toast {
 
 [class^="css-"][class$="-indicatorSeparator"] {
   background-color: var(--line) !important;
-}
-
-[class^="css-"][class$="-option"]:not([aria-selected="true"]) {
-  color: var(--fg-2) !important;
 }
 
 [class*="css-"][class*="-control"] {

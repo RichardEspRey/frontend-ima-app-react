@@ -1,6 +1,7 @@
 import { Box, Checkbox, Chip, FormControlLabel, Paper, Stack, Typography } from '@/components/ui/piezas';
 
 import { ESTATUS_PUNTO, ETIQUETA_ESTATUS, agruparPorRubro } from '../../services/mantenimiento';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 const CARD_RUBRO_SX = {
     p: 2,
@@ -11,10 +12,10 @@ const CARD_RUBRO_SX = {
     flex: '1 1 300px',
 };
 
-const COLOR_ESTATUS = {
-    [ESTATUS_PUNTO.EN_PENDIENTES]: { bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' },
-    [ESTATUS_PUNTO.CON_ORDEN]: { bgcolor: 'var(--emerald-50)', color: 'var(--emerald-700)' },
-    [ESTATUS_PUNTO.DESCARTADO]: { bgcolor: 'var(--red-50)', color: 'var(--red-700)' },
+const FORMA_ESTATUS = {
+    [ESTATUS_PUNTO.EN_PENDIENTES]: { forma: 'espera', tono: 'azul' },
+    [ESTATUS_PUNTO.CON_ORDEN]: { forma: 'bien' },
+    [ESTATUS_PUNTO.DESCARTADO]: { forma: 'cancelado', tono: 'gris' },
 };
 
 const estaResuelto = (punto) => punto.estatus && punto.estatus !== ESTATUS_PUNTO.SIN_RESOLVER;
@@ -56,11 +57,7 @@ const RubrosInspeccion = ({ puntos, seleccionados, onAlternar, onAlternarRubro }
                                 />
                                 <Typography fontWeight={650} color="var(--fg)">{rubro.etiqueta}</Typography>
                             </Stack>
-                            <Chip
-                                size="small"
-                                label={abiertos.length > 0 ? abiertos.length : '✓'}
-                                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 600, bgcolor: 'var(--surface-3)', color: 'var(--fg-muted)' }}
-                            />
+                            <Suelto tenue>{abiertos.length > 0 ? abiertos.length : '✓'}</Suelto>
                         </Stack>
 
                         <Box sx={{ pl: 0.5 }}>
@@ -93,16 +90,11 @@ const RubrosInspeccion = ({ puntos, seleccionados, onAlternar, onAlternarRubro }
                                                     {punto.texto}
                                                 </Typography>
                                                 {resuelto && (
-                                                    <Chip
-                                                        size="small"
-                                                        label={punto.estatus === ESTATUS_PUNTO.CON_ORDEN && punto.id_orden
+                                                    <Estado {...FORMA_ESTATUS[punto.estatus]} className="ml-2 text-xs">
+                                                        {punto.estatus === ESTATUS_PUNTO.CON_ORDEN && punto.id_orden
                                                             ? `Orden #${punto.id_orden}`
                                                             : ETIQUETA_ESTATUS[punto.estatus]}
-                                                        sx={{
-                                                            ml: 1, height: 18, fontSize: '0.72rem', fontWeight: 600,
-                                                            ...COLOR_ESTATUS[punto.estatus],
-                                                        }}
-                                                    />
+                                                    </Estado>
                                                 )}
                                             </Box>
                                         }

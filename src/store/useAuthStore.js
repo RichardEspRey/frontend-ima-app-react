@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { conTransicion } from "../utils/transicion";
 import { persist, createJSONStorage } from "zustand/middleware";
 import Swal from '@/components/ui/dialogo';
 import { MENSAJE_CUENTA_DADA_DE_BAJA, sesionDadaDeBaja } from "../utils/bajaUsuarios";
@@ -6,21 +7,25 @@ import { MENSAJE_CUENTA_DADA_DE_BAJA, sesionDadaDeBaja } from "../utils/bajaUsua
 const apiHost = import.meta.env.VITE_API_HOST;
 const ADMIN_TYPES = new Set(["admin"]);
 
+export const mismosPermisos = (a, b) => {
+  const claves = Object.keys(b ?? {});
+  return claves.length === Object.keys(a ?? {}).length && claves.every((clave) => a[clave] === b[clave]);
+};
+
 export const useAuthStore = create(
   persist(
     (set, get) => ({
       user: null,
       userPermissions: {},
-      loading: false,
 
       login: async (id, name, type, username) => {
         const userData = { id, name, tipo_usuario: type, username };
-        set({ user: userData, loading: true });
         await get().fetchPermissions(id);
+        await conTransicion(() => set({ user: userData }));
       },
 
       logout: () => {
-        set({ user: null, userPermissions: {}, loading: false });
+        conTransicion(() => set({ user: null, userPermissions: {} }));
       },
 
       fetchPermissions: async (userId) => {
@@ -56,12 +61,10 @@ export const useAuthStore = create(
                 f.enabled === 1 || f.enabled === "1",
               ]),
             );
-            set({ userPermissions: permissions });
+            if (!mismosPermisos(get().userPermissions, permissions)) set({ userPermissions: permissions });
           }
         } catch (error) {
           console.error("Error fetching permissions:", error);
-        } finally {
-          set({ loading: false });
         }
       },
 

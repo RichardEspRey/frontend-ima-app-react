@@ -1,12 +1,15 @@
-import { useState, useEffect } from 'react';
-import { Box, Typography, Stack, Button, Paper, CircularProgress } from '@/components/ui/piezas';
+import { useState, useEffect, useRef } from 'react';
+import { Box, Typography, Stack, Button, Paper } from '@/components/ui/piezas';
 import { AddCircleOutline as AddCircleOutlineIcon, Save as SaveIcon } from './ui/iconos';
 import Swal from '@/components/ui/dialogo';
+import { abrirGuardando, avisarSubida } from '@/components/ui/avisoGuardando';
+import { seguirSubida } from '@/utils/avanceDeSubida';
 import { format } from 'date-fns';
 
 import TripResources from './TripFormUSA/TripResources';
 import TripStageItem from './TripFormUSA/TripStageItem';
-import ModalArchivo from './ModalArchivo'; 
+import ModalArchivo from './ModalArchivo';
+import { nombreDocumento } from '../utils/documentosViaje'; 
 import ModalCajaExterna from './ModalCajaExterna'; 
 
 import useFetchActiveDrivers from '../hooks/useFetchActiveDrivers';
@@ -17,6 +20,12 @@ import useFetchCompanies from '../hooks/useFetchCompanies';
 import useFetchWarehouses from '../hooks/useFetchWarehouses';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
+import { erroresDeViaje } from '../utils/erroresDeViaje';
+import { useRevision } from '../hooks/useRevision';
+import { AvisoFaltan } from './ui/campoValidado';
+import { ListaViva } from '@/components/ui/listaViva';
+import { useLlaves } from '@/hooks/useLlaves';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -45,6 +54,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
     const etapas = etapasProp ?? etapasLocal;
     const setEtapas = setEtapasProp ?? setEtapasLocal;
     const [loadingSave, setLoadingSave] = useState(false);
+    const claveEnvio = useRef(nuevaClaveEnvio());
     const enviando = loadingSave || guardando;
     const [tripMode, setTripMode] = useState(() => formDataProp?.driver_id_second ? 'team' : 'individual');
     
@@ -90,8 +100,10 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
 
     // Handlers Etapas
     const addStage = (type) => setEtapas(p => [...p, { ...initialEtapaStateBase, stage_number: p.length + 1, stageType: type }]);
+    const llaves = useLlaves(etapas.length);
     const removeStage = (i) => {
         if (etapas.length === 1) return Swal.fire("Agrega al menos una etapa", '', "info");
+        llaves.quitar(i);
         setEtapas(p => p.filter((_, index) => index !== i).map((e, index) => ({ ...e, stage_number: index + 1 })));
     };
     const updateStage = (i, f, v) => setEtapas(p => { const c = [...p]; c[i] = { ...c[i], [f]: v }; return c; });
@@ -190,24 +202,19 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
     const handleTripModeChange = (mode) => { setTripMode(mode); if (mode === 'individual') setForm('driver_id_second', ''); };
     const handleTrailerTypeChange = (type) => { setTrailerType(type); if (type === 'interna') setForm('caja_externa_id', ''); else setForm('caja_id', ''); };
 
+    const { contenedor, errores, faltan, hayErrores } = useRevision(erroresDeViaje({ datos: formData, etapas }, onSaveOverride ? {} : { carga: true }));
+
     const handleSubmit = async (e) => {
         e?.preventDefault();
+        if (hayErrores()) return;
         if (onSaveOverride) { onSaveOverride(); return; }
 
-        for (let i = 0; i < etapas.length; i++) {
-            const etapa = etapas[i];
-            
-            if (etapa.stageType !== 'emptyMileage') {
-                if (!etapa.company_id || !etapa.destination || !etapa.warehouse_destination_id) {
-                    return Swal.fire('Incompletos', `Complete compañía y destino en la etapa de carga #${i + 1}`, 'warning');
-                }
-            }
-        }
-        Swal.fire({ title: 'Guardando…', didOpen: () => Swal.showLoading() });
+        abrirGuardando();
         setLoadingSave(true);
 
         const fd = new FormData();
         fd.append('op', 'Alta');
+        fd.append('clave_envio', claveEnvio.current);
         fd.append('team_id', teamId || '');
         fd.append('trip_number', formData.trip_number);
         fd.append('driver_id', formData.driver_id || null);
@@ -240,15 +247,19 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
         });
 
         try {
-            const res = await fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: fd });
+            const res = await fetch(`${apiHost}/new_tripsv2.php`, { method: 'POST', body: fd, ...seguirSubida(fd, avisarSubida) });
             const result = await res.json();
-            if (res.ok && result.status === 'success') { Swal.fire('Viaje guardado', '', 'success'); onSuccess?.(); } 
+            if (res.ok && result.status === 'success') {
+                claveEnvio.current = nuevaClaveEnvio();
+                Swal.fire(result.ya_existia ? 'El viaje ya estaba guardado; no se duplicó' : 'Viaje guardado', '', 'success');
+                onSuccess?.();
+            } 
             else throw new Error(result.message);
         } catch (err) { Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error'); } finally { setLoadingSave(false); }
     };
 
     return (
-        <Box pb={10}>
+        <Box pb={10} ref={contenedor}>
             
             {/* 1. SECCIÓN DE RECURSOS */}
             <TripResources 
@@ -295,26 +306,29 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
                 </Stack>
             </Paper>
             <Stack spacing={3}>
-                {etapas.map((etapa, index) => (
-                    <TripStageItem 
-                        key={index}
-                        etapa={etapa} 
-                        index={index} 
-                        removeStage={removeStage} 
-                        updateStage={updateStage}
-                        handleEtapaChange={handleEtapaChange}
-                        addStop={addStop} 
-                        removeStop={removeStop} 
-                        updateStop={updateStop}
-                        openDocModal={openDocModal}
-                        companyOptions={companyOptions}
-                        warehouseOptions={warehouseOptions}
-                        handleCreateCompany={handleCreateCompany}
-                        handleCreateWarehouse={handleCreateWarehouse}
-                        loadingStates={{ companies: loadingCompanies, creatingCompany: isCreatingCompany, warehouses: loadingWarehouses, creatingWarehouse: isCreatingWarehouse }}
-                        origenes={origenes}
-                    />
-                ))}
+                <ListaViva>
+                    {etapas.map((etapa, index) => (
+                        <TripStageItem 
+                            key={llaves.llave(index)}
+                            etapa={etapa} 
+                            index={index} 
+                            errores={errores?.etapas[index]}
+                            removeStage={removeStage} 
+                            updateStage={updateStage}
+                            handleEtapaChange={handleEtapaChange}
+                            addStop={addStop} 
+                            removeStop={removeStop} 
+                            updateStop={updateStop}
+                            openDocModal={openDocModal}
+                            companyOptions={companyOptions}
+                            warehouseOptions={warehouseOptions}
+                            handleCreateCompany={handleCreateCompany}
+                            handleCreateWarehouse={handleCreateWarehouse}
+                            loadingStates={{ companies: loadingCompanies, creatingCompany: isCreatingCompany, warehouses: loadingWarehouses, creatingWarehouse: isCreatingWarehouse }}
+                            origenes={origenes}
+                        />
+                    ))}
+                </ListaViva>
             </Stack>
 
             {/* 3. BOTONES DE ACCIÓN */}
@@ -325,9 +339,10 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
 
             {/* 4. FOOTER FLOTANTE */}
             <Paper elevation={10} sx={{ position: 'fixed', bottom: 0, left: '250px', right: 0, p: 2, zIndex: 1000, textAlign: 'right', bgcolor: 'var(--surface)' }}>
-                <Box sx={{ maxWidth: '1600px', mx: 'auto' }}>
-                    <Button variant="contained" size="large" color="success" startIcon={enviando ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />} onClick={onSaveOverride ?? handleSubmit} disabled={enviando} sx={{ px: 6 }}>
-                        {enviando ? "Guardando…" : "GUARDAR VIAJE"}
+                <Box sx={{ maxWidth: '1600px', mx: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
+                    <AvisoFaltan total={faltan} />
+                    <Button variant="contained" size="large" color="success" startIcon={<SaveIcon />} onClick={handleSubmit} loading={enviando} sx={{ px: 6 }}>
+                        GUARDAR VIAJE
                     </Button>
                 </Box>
             </Paper>
@@ -338,7 +353,7 @@ const TripFormUSA = ({ teamId, tripNumber, countryCode, tripYear, isTransnationa
                     isOpen={modalAbierto}
                     onClose={() => { setModalAbierto(false); setModalTarget({ stageIndex: null, docType: null }); }}
                     onSave={handleGuardarDocumentoEtapa}
-                    nombreCampo={modalTarget.docType}
+                    title={nombreDocumento(modalTarget.docType)}
                     valorActual={getDocValue()}
                     mostrarFechaVencimiento={mostrarFechaVencimientoModal} 
                 />

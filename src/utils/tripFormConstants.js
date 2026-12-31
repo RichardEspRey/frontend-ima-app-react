@@ -65,11 +65,11 @@ const EXTENSIONES_IMAGEN = /\.(jpe?g|png|gif|webp|bmp)(\?|$)/i;
 export const esImagen = (nombreOUrl) => EXTENSIONES_IMAGEN.test(String(nombreOUrl || ""));
 
 export const selectStyles = {
-  control: (provided) => ({
+  control: (provided, state) => ({
     ...provided,
     padding: "2px",
     borderRadius: "4px",
-    border: "1px solid var(--line-strong)",
+    border: `1px solid ${state.selectProps["aria-invalid"] ? "var(--red-600)" : "var(--line-strong)"}`,
     fontSize: "0.8125rem",
     minHeight: "40px",
     backgroundColor: "var(--surface)",

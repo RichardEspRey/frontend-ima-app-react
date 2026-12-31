@@ -1,6 +1,8 @@
 import { Box, Chip, Paper, Stack, Tooltip, Typography } from '@/components/ui/piezas';
 import { ESTADO_MES, SENTIDO, conUltimosMeses, formatoValor, mesCorto, mesLargo, resumenKpi, textoMeta, textoSinFecha } from '../../utils/kpis';
 import { COLORES_ESTADO as COLORES } from './coloresKpi';
+import { Cifra } from '@/components/ui/palomita';
+import { Estado } from '@/components/ui/estado';
 
 const ALTO_GRAFICA = 88;
 
@@ -96,18 +98,14 @@ const TarjetaKpi = ({ kpi: completo, meses: cuantos }) => {
             </Typography>
             <Stack direction="row" alignItems="baseline" spacing={0.75}>
               <Typography sx={{ fontSize: '2rem', fontWeight: 600, color: colorActual.texto, lineHeight: 1, letterSpacing: '-0.01em', fontVariantNumeric: 'proportional-nums' }}>
-                {formatoValor(actual.valor, kpi.decimales)}
+                <Cifra>{formatoValor(actual.valor, kpi.decimales)}</Cifra>
               </Typography>
               <Typography variant="body2" color="var(--fg-subtle)" fontWeight={600}>{kpi.unidad}</Typography>
             </Stack>
           </Box>
           <Box sx={{ flexGrow: 1 }} />
           <Stack alignItems="flex-end" spacing={0.5}>
-            <Chip
-              size="small"
-              label={colorActual.etiqueta}
-              sx={{ fontWeight: 600, fontSize: '0.72rem', bgcolor: colorActual.fondo, color: colorActual.texto }}
-            />
+            <Estado forma={colorActual.forma} tono={colorActual.tono} className="text-xs">{colorActual.etiqueta}</Estado>
             {anterior && (
               <Typography variant="caption" color="var(--fg-subtle)" whiteSpace="nowrap">
                 {mesCorto(anterior.mes)}:{' '}

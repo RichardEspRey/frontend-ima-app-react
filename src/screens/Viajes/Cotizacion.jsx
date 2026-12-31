@@ -15,6 +15,10 @@ import {
 } from '../../components/ui/iconos';
 import { avisarFallo } from '../../utils/avisarFallo';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
+import { LineasCargando } from '@/components/ui/cargando';
+import { ListaViva } from '@/components/ui/listaViva';
+import { useLlaves } from '@/hooks/useLlaves';
 
 // ── API base ────────────────────────────────────────────────────────────────
 
@@ -177,6 +181,7 @@ function LocationAutocomplete({ label, placeholder, value, onChange, startIcon }
 
       {open && (
         <Paper
+          className="panel-suave"
           elevation={6}
           sx={{
             position: "absolute",
@@ -262,6 +267,7 @@ export default function Cotizacion() {
   const [historialOpen, setHistorialOpen] = useState(false);
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
+  const claveEnvio = useRef("");
   const [previewQuote, setPreviewQuote] = useState(null);
   const [historialLoading, setHistorialLoading] = useState(false);
   const [historialError, setHistorialError] = useState("");
@@ -300,7 +306,11 @@ export default function Cotizacion() {
 
   // ── Stops management ──────────────────────────────────────────────────────
   const addStop = () => setStops((prev) => [...prev, { ...EMPTY_LOC }]);
-  const removeStop = (i) => setStops((prev) => prev.filter((_, idx) => idx !== i));
+  const llaves = useLlaves(stops.length);
+  const removeStop = (i) => {
+    llaves.quitar(i);
+    setStops((prev) => prev.filter((_, idx) => idx !== i));
+  };
   const updateStop = (i, loc) =>
     setStops((prev) => prev.map((s, idx) => (idx === i ? loc : s)));
 
@@ -397,6 +407,7 @@ export default function Cotizacion() {
     fd.append("tarifa",               tarifa        ?? "");
     fd.append("rate",                 rate          ?? "");
     fd.append("paradas_json",         paradasJson);
+    fd.append("clave_envio",          claveEnvio.current);
 
     try {
       const res  = await fetch(`${apiHost}/Cotizaciones.php?op=guardar`, { method: "POST", body: fd });
@@ -504,7 +515,7 @@ export default function Cotizacion() {
           <Button
             variant="contained"
             startIcon={<SaveIcon />}
-            onClick={() => setSaveModalOpen(true)}
+            onClick={() => { claveEnvio.current = nuevaClaveEnvio(); setSaveModalOpen(true); }}
             disableElevation
             sx={{ textTransform: "none", fontWeight: 600, borderRadius: '4px' }}
           >
@@ -534,26 +545,28 @@ export default function Cotizacion() {
               startIcon={<FmdGoodIcon sx={{ mr: 1, color: "success.main", fontSize: 18 }} />}
             />
 
-            {stops.map((stop, i) => (
-              <Stack key={i} direction="row" spacing={0.5} alignItems="flex-start">
-                <Box sx={{ flex: 1 }}>
-                  <LocationAutocomplete
-                    label={`Parada ${i + 1}`}
-                    placeholder="Ciudad o código postal"
-                    value={stop}
-                    onChange={(loc) => updateStop(i, loc)}
-                    startIcon={<PlaceIcon sx={{ mr: 1, color: "var(--amber-500)", fontSize: 18 }} />}
-                  />
-                </Box>
-                <IconButton aria-label="Eliminar"
-                  size="small"
-                  onClick={() => removeStop(i)}
-                  sx={{ color: "error.light", mt: 0.5, flexShrink: 0 }}
-                >
-                  <DeleteOutlineIcon fontSize="small" />
-                </IconButton>
-              </Stack>
-            ))}
+            <ListaViva>
+              {stops.map((stop, i) => (
+                <Stack key={llaves.llave(i)} direction="row" spacing={0.5} alignItems="flex-start">
+                  <Box sx={{ flex: 1 }}>
+                    <LocationAutocomplete
+                      label={`Parada ${i + 1}`}
+                      placeholder="Ciudad o código postal"
+                      value={stop}
+                      onChange={(loc) => updateStop(i, loc)}
+                      startIcon={<PlaceIcon sx={{ mr: 1, color: "var(--amber-500)", fontSize: 18 }} />}
+                    />
+                  </Box>
+                  <IconButton aria-label="Eliminar"
+                    size="small"
+                    onClick={() => removeStop(i)}
+                    sx={{ color: "error.light", mt: 0.5, flexShrink: 0 }}
+                  >
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
+                </Stack>
+              ))}
+            </ListaViva>
 
             <Button
               size="small"
@@ -586,9 +599,10 @@ export default function Cotizacion() {
 
             <Button
               variant="contained"
-              startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <SearchIcon />}
+              startIcon={<SearchIcon />}
               onClick={buscar}
-              disabled={loading}
+              loading={loading}
+              textoCargando="Calculando…"
               disableElevation
               sx={{ textTransform: "none", fontWeight: 600, borderRadius: '4px' }}
             >
@@ -890,7 +904,7 @@ export default function Cotizacion() {
 
             {previewMapLoading && (
               <Stack alignItems="center" justifyContent="center"
-                sx={{ position: "absolute", inset: 0, zIndex: 1000, bgcolor: "rgba(255,255,255,0.7)" }}>
+                sx={{ position: "absolute", inset: 0, zIndex: 1000, bgcolor: "color-mix(in srgb, var(--surface) 75%, transparent)" }}>
                 <CircularProgress size={32} />
                 <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
                   Calculando ruta…
@@ -992,9 +1006,7 @@ export default function Cotizacion() {
         <DialogTitle>Historial de cotizaciones</DialogTitle>
         <DialogContent dividers sx={{ p: 0 }}>
           {historialLoading ? (
-            <Stack alignItems="center" sx={{ p: 3 }}>
-              <CircularProgress size={24} />
-            </Stack>
+            <div className="px-6"><LineasCargando filas={5} /></div>
           ) : historialError ? (
             <Typography variant="body2" color="error" sx={{ p: 3 }}>{historialError}</Typography>
           ) : historial.length === 0 ? (

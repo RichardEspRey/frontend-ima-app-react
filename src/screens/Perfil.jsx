@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Avatar, Box, Button, Chip, CircularProgress, IconButton, Paper, Stack, Tooltip, Typography,
+  Avatar, Box, Button, Chip, IconButton, Paper, Stack, Tooltip, Typography,
 } from '@/components/ui/piezas';
 import {
   BadgeOutlined as BadgeOutlinedIcon, VisibilityOutlined as VisibilityOutlinedIcon,
@@ -18,6 +18,10 @@ import { DialogoNovedades } from '../components/DialogoNovedades';
 import {
   CARD_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, DARK_BTN_SX, GHOST_BTN_SX, PAGE_OVERLINE_SX, PAGE_SHELL_SX, SECTION_LABEL_SX,
 } from '../styles/estilosTabla';
+import { LineasCargando } from '@/components/ui/cargando';
+import { Palomita } from '@/components/ui/palomita';
+import { useCopiar } from '@/hooks/useCopiar';
+import { Suelto } from '@/components/ui/estado';
 
 const ICONO_SX = {
   width: 36, height: 36, borderRadius: 2, display: 'grid', placeItems: 'center', flexShrink: 0,
@@ -77,11 +81,12 @@ const Valor = ({ children, vacio }) => (
 
 const Contrasena = ({ valor }) => {
   const [visible, setVisible] = useState(false);
+  const [copiado, copiar] = useCopiar();
   if (!valor) return <Valor vacio>No disponible</Valor>;
 
-  const copiar = async () => {
+  const copiarValor = async () => {
     try {
-      await navigator.clipboard.writeText(valor);
+      await copiar(valor);
       toast.success('Contraseña copiada.');
     } catch {
       toast.error('No se pudo copiar.');
@@ -103,8 +108,8 @@ const Contrasena = ({ valor }) => {
       </Tooltip>
       {visible && (
         <Tooltip title="Copiar">
-          <IconButton size="small" onClick={copiar} aria-label="Copiar contraseña">
-            <ContentCopyIcon sx={{ fontSize: 16 }} />
+          <IconButton size="small" onClick={copiarValor} aria-label="Copiar contraseña">
+            {copiado ? <Palomita className="se-dibuja text-(--green-700)" /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
           </IconButton>
         </Tooltip>
       )}
@@ -141,7 +146,7 @@ const DatosCuenta = ({ user, rol }) => {
       subtitulo="El correo y la fecha de entrada se administran en el Gestor de accesos"
     >
       {perfil === null ? (
-        <CircularProgress size={20} sx={{ alignSelf: 'center', my: 2 }} />
+        <LineasCargando filas={3} />
       ) : (
         <Box>
           <Renglon etiqueta="Nombre"><Valor>{perfil.name || user?.name || 'Sin nombre'}</Valor></Renglon>
@@ -268,8 +273,8 @@ const Perfil = () => {
             {user?.name || 'Sin nombre'}
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
-            <Chip size="small" label={rol} sx={CHIP_INFO_SX} />
-            {user?.id && <Chip size="small" label={`ID ${user.id}`} sx={CHIP_NEUTRO_SX} />}
+            <Suelto>{rol}</Suelto>
+            {user?.id && <Suelto tenue>ID {user.id}</Suelto>}
           </Stack>
         </Box>
         <Button

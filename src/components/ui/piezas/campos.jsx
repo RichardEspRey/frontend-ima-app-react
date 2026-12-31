@@ -1,10 +1,10 @@
 import { Children, Fragment, cloneElement, isValidElement, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Popover } from 'radix-ui';
 import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
-import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check';
 import { MinusIcon } from '@phosphor-icons/react/dist/csr/Minus';
 import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 import { cn } from '@/lib/utils';
+import { Palomita } from '../palomita';
 import { Pieza } from './base';
 import { MenuItem, PanelOpciones } from './capas';
 import { CampoContexto, ListaOpciones } from './contextos';
@@ -237,6 +237,9 @@ export const Autocomplete = ({
   }, [options, texto, escribio, filterOptions]);
 
   const mostrar = abierto && !disabled && (visibles.length > 0 || (!freeSolo) || loading);
+  const enPantalla = useRef(visibles);
+  if (mostrar) enPantalla.current = visibles;
+  const lista = enPantalla.current;
   const elegida = (o) => actual !== null && actual !== undefined && actual !== '' && isOptionEqualToValue(o, actual);
 
   useEffect(() => {
@@ -342,14 +345,14 @@ export const Autocomplete = ({
           sideOffset={4}
           collisionPadding={8}
           align="start"
-          className="ImaMenu-paper ancho-del-campo"
+          className="ImaMenu-paper ancho-del-campo panel-suave"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => e.stopPropagation()}
         >
-          {visibles.length === 0 && <div className="ImaAutocomplete-noOptions">{loading ? loadingText : noOptionsText}</div>}
-          {visibles.map((o, i) => {
+          {lista.length === 0 && <div className="ImaAutocomplete-noOptions">{loading ? loadingText : noOptionsText}</div>}
+          {lista.map((o, i) => {
             const propsOpcion = {
               id: `${baseId}-op-${i}`,
               role: 'option',
@@ -398,7 +401,7 @@ export const Switch = (props) => <Interruptor clase="ImaSwitch-root" {...props}>
 
 export const Checkbox = (props) => (
   <Interruptor clase="ImaCheckbox-root" {...props}>
-    <span className="ImaCheckbox-caja">{props.indeterminate ? <MinusIcon weight="bold" /> : <CheckIcon weight="bold" />}</span>
+    <span className="ImaCheckbox-caja">{props.indeterminate ? <MinusIcon weight="bold" /> : <Palomita />}</span>
   </Interruptor>
 );
 

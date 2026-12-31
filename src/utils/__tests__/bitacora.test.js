@@ -8,13 +8,42 @@ describe('textos de la bitácora', () => {
     expect(accionDe('save_expense.php', 'deleteExpense')).toBe('Borró un gasto');
   });
 
+  it('da un texto propio a cada acción de la app móvil', () => {
+    const delMovil = [
+      ['Auth.php', 'login_operadores'],
+      ['Auth.php', 'save_push_token'],
+      ['Mobile.php', 'I_odometer'],
+      ['Mobile.php', 'upload_stage_doc'],
+      ['odometro_fotos.php', 'I_fotos'],
+      ['avisos_movil.php', 'enviarPendientes'],
+      ['formularios.php', 'I_CL_Final'],
+      ['formularios.php', 'I_CL'],
+      ['formularios.php', 'I_inspeccion_camion'],
+      ['formularios.php', 'I_revision_caja'],
+      ['formularios.php', 'I_diesel'],
+      ['formularios.php', 'I_gastos_viaje'],
+      ['formularios.php', 'tickets'],
+      ['formularios.php', 'delete_ticket'],
+      ['new_trips.php', 'Update'],
+      ['new_trips.php', 'UpdateUpcoming'],
+      ['new_trips.php', 'Update_complete'],
+      ['new_tripsv2.php', 'add_stage'],
+    ];
+    delMovil.forEach(([archivo, op]) => {
+      expect(accionDe(archivo, op)).not.toContain(op);
+      expect(accionDe(archivo, op)).not.toContain(moduloDe(archivo));
+    });
+    expect(accionDe('formularios.php', 'I_diesel')).toBe('Registró una carga de diesel');
+    expect(moduloDe('odometro_fotos.php')).toBe('Odómetro');
+  });
+
   it('a una operación nueva le da un texto por su verbo, sin esconder su nombre', () => {
     expect(accionDe('trucks.php', 'deleteTruck')).toBe('Borró en Camiones (deleteTruck)');
     expect(accionDe('raro.php', 'hacerAlgo')).toBe('hacerAlgo en raro');
   });
 
   it('nombra el módulo por el archivo', () => {
-    expect(moduloDe('mtto.php')).toBe('Reparaciones');
+    expect(moduloDe('mtto.php')).toBe('Correctivos');
     expect(moduloDe('nuevo.php')).toBe('nuevo');
   });
 });
@@ -60,9 +89,9 @@ describe('leerDatos', () => {
 
 describe('textoDeApp', () => {
   it('con versión la muestra; sin versión dice que la app no está actualizada', () => {
-    expect(textoDeApp({ app: 'Desktop', app_version: '1.6.2' })).toBe('Desktop 1.6.2');
-    expect(textoDeApp({ app: 'Movil', app_version: null })).toBe('Movil · sin actualizar');
-    expect(textoDeApp({ app: 'Desktop' })).toBe('Desktop · sin actualizar');
+    expect(textoDeApp({ app: 'Desktop', app_version: '1.6.2' })).toBe('Escritorio 1.6.2');
+    expect(textoDeApp({ app: 'Movil', app_version: null })).toBe('Móvil · versión anterior');
+    expect(textoDeApp({ app: 'Desktop' })).toBe('Escritorio · versión anterior');
   });
 
   it('lo que no es una de las apps se muestra tal cual, y sin dato queda el respaldo', () => {

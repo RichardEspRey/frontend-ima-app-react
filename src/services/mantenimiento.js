@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { conCache, crearCompletador } from '../utils/conCache';
+import { mapaDeOrdenes, serviciosDeOrden } from '../utils/ordenDesdeGasto';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -215,7 +216,7 @@ export const obtenerOrigenesServicio = async () => {
 export const eliminarOrden = ({ idOrden, usuarioId }) =>
     pedirMtto('eliminarOrden', { id_orden: idOrden, id_usuario: usuarioId });
 
-export const crearPendienteManual = ({ unidadTipo, unidadId, descripcion, driverId, fechaReporte, usuarioId }) =>
+export const crearPendienteManual = ({ unidadTipo, unidadId, descripcion, driverId, fechaReporte, usuarioId, claveEnvio }) =>
     pedirMtto('crearPendiente', {
         unidad_tipo: unidadTipo,
         unidad_id: unidadId,
@@ -223,6 +224,7 @@ export const crearPendienteManual = ({ unidadTipo, unidadId, descripcion, driver
         driver_id: driverId || '',
         fecha_reporte: fechaReporte || '',
         id_usuario: usuarioId,
+        clave_envio: claveEnvio,
     });
 
 export const actualizarPendiente = ({ id, driverId, fechaReporte, usuarioId }) =>
@@ -233,7 +235,7 @@ export const actualizarPendiente = ({ id, driverId, fechaReporte, usuarioId }) =
         id_usuario: usuarioId,
     });
 
-export const crearOrden = ({ unidadTipo, unidadId, fecha, tipoCambio, servicios, usuarioId }) =>
+export const crearOrden = ({ unidadTipo, unidadId, fecha, tipoCambio, servicios, usuarioId, claveEnvio }) =>
     pedirMtto('crearOrden', {
         unidad_tipo: unidadTipo,
         unidad_id: unidadId,
@@ -241,7 +243,29 @@ export const crearOrden = ({ unidadTipo, unidadId, fecha, tipoCambio, servicios,
         tipo_cambio: tipoCambio || '',
         servicios: JSON.stringify(servicios),
         id_usuario: usuarioId,
+        clave_envio: claveEnvio,
     });
+
+export const crearOrdenDeGasto = ({ orden, conceptos, idGasto, usuarioId }) =>
+    pedirMtto('crearOrden', {
+        unidad_tipo: orden.unidadTipo,
+        unidad_id: orden.unidadId,
+        fecha: orden.fecha,
+        tipo_cambio: '',
+        servicios: JSON.stringify(serviciosDeOrden(orden, conceptos, idGasto)),
+        id_gasto_origen: idGasto,
+        clave_envio: orden.clave,
+        id_usuario: usuarioId,
+    });
+
+export const obtenerOrdenesDeGastos = async () => {
+    try {
+        const result = await pedirMtto('getOrdenesDeGastos');
+        return { disponible: Array.isArray(result.ligas), ordenes: mapaDeOrdenes(result.ligas) };
+    } catch {
+        return { disponible: false, ordenes: new Map() };
+    }
+};
 
 export const ligarGastos = (ligas) => pedirMtto('ligarGasto', { ligas: JSON.stringify(ligas) });
 
@@ -289,6 +313,7 @@ export const crearGasto = async ({ gasto, usuarioId }) => {
     // La orden ya no consume del inventario, así que su gasto tampoco lo alimenta: sin
     // esto, cada refacción comprada entraría como stock que nada vuelve a descontar.
     fd.append('omitir_inventario', '1');
+    if (gasto.clave) fd.append('clave_envio', gasto.clave);
     fd.append('op', 'Alta');
 
     const res = await fetch(`${apiHost}/save_expense.php`, { method: 'POST', body: fd });

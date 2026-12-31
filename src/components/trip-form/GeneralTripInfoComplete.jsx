@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Paper, Typography, Grid, ToggleButton, ToggleButtonGroup, TextField, Button, MenuItem, Checkbox, FormControlLabel, Stack } from '@/components/ui/piezas';
-import Select from 'react-select';
+import { Select } from '@/components/ui/listaDesplegable';
+import { MensajeDeCampo } from '@/components/ui/campoValidado';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { selectStyles } from '../../utils/tripFormConstants'; 
@@ -20,7 +21,8 @@ const GeneralTripInfoComplete = ({
     isContinuation,
     isExistingTransnationalTrip = false,
     onTransnationalChange,
-    onContinuationChange
+    onContinuationChange,
+    errores
 }) => {
     const oppositeCountry = formData.country_code === 'MX' ? 'US' : formData.country_code === 'US' ? 'MX' : '';
     const currentTransnationalPresent = transnationalTrips.some(
@@ -117,7 +119,7 @@ const GeneralTripInfoComplete = ({
                     </div>
                 </Grid>
 
-                <Grid size={{ xs: 12, md: 4 }}>
+                <Grid size={{ xs: 12, md: 4 }} data-error={errores?.driver_id ? '' : undefined}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Driver principal
                     </Typography>
@@ -128,13 +130,15 @@ const GeneralTripInfoComplete = ({
                             const detail = options.drivers.find(d => d.driver_id === sel?.value);
                             handleFormChange('driver_nombre', detail?.nombre || '');
                         }}
-                        options={options.drivers}
+                        recientes="operadores" options={options.drivers}
                         isLoading={loadingStates.drivers}
                         styles={selectStyles}
                         isDisabled={isFormDisabled}
                         placeholder="Seleccionar…"
                         isClearable
+                        aria-invalid={Boolean(errores?.driver_id)}
                     />
+                    <MensajeDeCampo error={errores?.driver_id} />
                 </Grid>
 
                 {tripMode === 'team' && (
@@ -148,7 +152,7 @@ const GeneralTripInfoComplete = ({
                                 handleFormChange('driver_id_second', sel?.value || '');
                                 handleFormChange('driver_second_nombre', sel?.label || '');
                             }}
-                            options={options.drivers.filter(d => d.value !== formData.driver_id)}
+                            recientes="operadores" options={options.drivers.filter(d => d.value !== formData.driver_id)}
                             isLoading={loadingStates.drivers}
                             styles={selectStyles}
                             isDisabled={isFormDisabled}
@@ -158,7 +162,7 @@ const GeneralTripInfoComplete = ({
                     </Grid>
                 )}
 
-                <Grid size={{ xs: 12, md: 4 }}>
+                <Grid size={{ xs: 12, md: 4 }} data-error={errores?.truck_id ? '' : undefined}>
                     <Typography variant="caption" display="block" color="textSecondary" mb={0.5}>
                         Camión (Truck)
                     </Typography>
@@ -169,13 +173,15 @@ const GeneralTripInfoComplete = ({
                             const detail = options.trucks.find(t => t.truck_id === sel?.value);
                             handleFormChange('truck_unidad', detail?.unidad || '');
                         }}
-                        options={options.trucks}
+                        recientes="camiones" options={options.trucks}
                         isLoading={loadingStates.trucks}
                         styles={selectStyles}
                         isDisabled={isFormDisabled}
                         placeholder="Seleccionar…"
                         isClearable
+                        aria-invalid={Boolean(errores?.truck_id)}
                     />
+                    <MensajeDeCampo error={errores?.truck_id} />
                 </Grid>
 
                 {isExistingTransnationalTrip && (
@@ -220,7 +226,7 @@ const GeneralTripInfoComplete = ({
                                     handleFormChange('caja_id', sel?.value || '');
                                     handleFormChange('caja_no_caja', sel?.label || '');
                                 }}
-                                options={options.trailers}
+                                recientes="cajas" options={options.trailers}
                                 isLoading={loadingStates.trailers}
                                 styles={selectStyles}
                                 isDisabled={isFormDisabled}
@@ -236,7 +242,7 @@ const GeneralTripInfoComplete = ({
                                             handleFormChange('caja_externa_id', sel?.value || '');
                                             handleFormChange('caja_externa_no_caja', sel?.label || '');
                                         }}
-                                        options={options.externalTrailers}
+                                        recientes="cajas_externas" options={options.externalTrailers}
                                         isLoading={loadingStates.externalTrailers}
                                         styles={selectStyles}
                                         isDisabled={isFormDisabled}

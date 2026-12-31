@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
     Alert, Box, Button, Checkbox, Chip, FormControlLabel, MenuItem, Paper,
     Stack, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow,
@@ -25,7 +25,11 @@ import {
     PAGINATION_BOX_SX, PAGINATION_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { contar } from '@/utils/plural';
+import { palomear } from '@/components/ui/animar';
+import { Estado, Suelto } from '@/components/ui/estado';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
 
 const LADOS = [
     { id: UNIDAD.CAMION, etiqueta: 'Camiones', columna: 'Camión' },
@@ -39,6 +43,8 @@ const ORIGENES = [
 ];
 
 const SIN_FILTROS = { unidad: '', texto: '', origen: '' };
+
+const SIN_FILAS = [];
 
 const esDescartada = (reparacion) => reparacion.estatus === ESTATUS_PUNTO.DESCARTADO;
 
@@ -74,32 +80,20 @@ const PanelPendientes = () => {
     const usuario = useAuthStore(estado => estado.user);
 
     const [lado, setLado] = useState(UNIDAD.CAMION);
-    const [pendientes, setPendientes] = useState([]);
-    const [cargando, setCargando] = useState(true);
-    const [error, setError] = useState(null);
+    const { datos, cargando, error: fallo, recargar: cargar, ajustar } = useListaGuardada(
+        `reparaciones-pendientes-${lado}-${usuario?.id ?? ''}`, () => obtenerPendientes(lado),
+    );
+    const pendientes = datos ?? SIN_FILAS;
+    const error = fallo && `${mensajeDeError(fallo)}${datos ? ' Lo que ves puede estar atrasado.' : ''}`;
     const [elegidos, setElegidos] = useState([]);
     const [apertura, setApertura] = useState(null);
     const [altaAbierta, setAltaAbierta] = useState(false);
+    const claveEnvio = useRef('');
     const [enEdicion, setEnEdicion] = useState(null);
 
     const [filtros, setFiltros] = useState(SIN_FILTROS);
     const [pagina, setPagina] = useState(0);
     const [porPagina, setPorPagina] = useState(10);
-
-    const cargar = useCallback(async () => {
-        setCargando(true);
-        setError(null);
-        try {
-            setPendientes(await obtenerPendientes(lado));
-            setElegidos([]);
-        } catch (err) {
-            setError(mensajeDeError(err));
-        } finally {
-            setCargando(false);
-        }
-    }, [lado]);
-
-    useEffect(() => { cargar(); }, [cargar]);
 
     const filtrados = useMemo(() => pendientes.filter(pendiente => {
         const unidad = String((lado === UNIDAD.CAJA ? pendiente.no_caja : pendiente.no_camion) || '');
@@ -145,7 +139,7 @@ const PanelPendientes = () => {
             : prev.filter(id => !ids.includes(id)));
     };
 
-    const elegidosDe = (unidad) => unidad.reparaciones.filter(r => elegidos.includes(r.id));
+    const elegidosDe = (unidad) => unidad.reparaciones.filter(r => elegidos.includes(r.id) && !esDescartada(r));
 
     const descartar = async (unidad) => {
         const seleccion = elegidosDe(unidad);
@@ -161,17 +155,27 @@ const PanelPendientes = () => {
 
         try {
             await descartarPendientes({ ids: seleccion.map(r => r.id), usuarioId: usuario?.id });
+            const descartadas = new Set(seleccion.map(r => r.id));
+            ajustar(previas => previas?.map(r => descartadas.has(r.id) ? { ...r, estatus: ESTATUS_PUNTO.DESCARTADO } : r));
+            setElegidos([]);
             cargar();
         } catch (err) {
             Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
         }
     };
 
+    const abrirAlta = () => {
+        claveEnvio.current = nuevaClaveEnvio();
+        setAltaAbierta(true);
+    };
+
     const levantar = async (datos) => {
         try {
-            await crearPendienteManual({ ...datos, usuarioId: usuario?.id });
+            await crearPendienteManual({ ...datos, usuarioId: usuario?.id, claveEnvio: claveEnvio.current });
+            await palomear();
             setAltaAbierta(false);
             setLado(datos.unidadTipo);
+            setElegidos([]);
             cargar();
         } catch (err) {
             Swal.fire('No se pudo completar la operación', mensajeDeError(err), 'error');
@@ -181,6 +185,7 @@ const PanelPendientes = () => {
     const guardarDatos = async (datos) => {
         try {
             await actualizarPendiente({ ...datos, usuarioId: usuario?.id });
+            await palomear();
             setEnEdicion(null);
             cargar();
         } catch (err) {
@@ -195,7 +200,7 @@ const PanelPendientes = () => {
             <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} sx={{ mb: 2 }}>
                 <ToggleButtonGroup
                     exclusive size="small" value={lado}
-                    onChange={(_evento, valor) => { if (valor) { setLado(valor); setPagina(0); } }}
+                    onChange={(_evento, valor) => { if (valor) { setLado(valor); setElegidos([]); setPagina(0); } }}
                 >
                     {LADOS.map(l => (
                         <ToggleButton
@@ -206,7 +211,7 @@ const PanelPendientes = () => {
                     ))}
                 </ToggleButtonGroup>
 
-                <Button variant="contained" startIcon={<AddIcon />} onClick={() => setAltaAbierta(true)} sx={DARK_BTN_SX}>
+                <Button variant="contained" startIcon={<AddIcon />} onClick={abrirAlta} sx={DARK_BTN_SX}>
                     Levantar pendiente
                 </Button>
             </Stack>
@@ -307,13 +312,13 @@ const PanelPendientes = () => {
                                                         {indice + 1}. {reparacion.descripcion}
                                                     </Typography>
                                                     {esDescartada(reparacion) && (
-                                                        <Chip size="small" label={ETIQUETA_ESTATUS[ESTATUS_PUNTO.DESCARTADO]} sx={{ ml: 1, height: 18, fontSize: '0.72rem', fontWeight: 600, bgcolor: 'var(--red-50)', color: 'var(--red-700)' }} />
+                                                        <Estado forma="cancelado" tono="gris" className="ml-2 text-xs">{ETIQUETA_ESTATUS[ESTATUS_PUNTO.DESCARTADO]}</Estado>
                                                     )}
                                                     {reparacion.categoria && (
-                                                        <Chip size="small" label={reparacion.categoria} sx={{ ml: 1, height: 18, fontSize: '0.72rem', bgcolor: 'var(--surface-3)', color: 'var(--fg-muted)' }} />
+                                                        <Suelto tenue className="ml-2 text-xs">{reparacion.categoria}</Suelto>
                                                     )}
                                                     {reparacion.origen === 'manual' && (
-                                                        <Chip size="small" label="Manual" sx={{ ml: 0.5, height: 18, fontSize: '0.72rem', bgcolor: 'var(--blue-50)', color: 'var(--blue-700)' }} />
+                                                        <Suelto tenue className="ml-2 text-xs">Manual</Suelto>
                                                     )}
                                                     {(reparacion.nomenclatura || reparacion.trip_number) && (
                                                         <Typography variant="caption" color="var(--fg-subtle)" sx={{ ml: 1 }}>
@@ -392,7 +397,10 @@ const PanelPendientes = () => {
                     apertura={apertura}
                     onCerrar={() => setApertura(null)}
                     onCreada={(idOrden, gastos) => {
+                        const usadas = new Set(apertura.pendientes.map(r => r.id));
                         setApertura(null);
+                        ajustar(previas => previas?.filter(r => !usadas.has(r.id)));
+                        setElegidos([]);
                         cargar();
                         Swal.fire(
                             'Orden creada',

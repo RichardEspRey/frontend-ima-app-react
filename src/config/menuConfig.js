@@ -96,12 +96,12 @@ export const menuItemsConfig = [
     rolesPermitidos: ["admin", "Angeles", "Candy"],
     subItems: [
       {
-        name: "Reparaciones",
+        name: "Correctivos",
         featureKey: "mant_inspeccion_final",
         route: "/mantenimiento",
         rolesPermitidos: ["admin", "Angeles", "Candy"],
       },
-      // Las dos pantallas que "Reparaciones" sustituye. Se ocultan del menú, no se
+      // Las dos pantallas que "Correctivos" sustituye. Se ocultan del menú, no se
       // borran: sus rutas siguen vivas por si hay que volver a ellas mientras la
       // nueva se asienta.
       {
@@ -130,10 +130,11 @@ export const menuItemsConfig = [
         name: "Autonomías",
         featureKey: "mant_autonomias",
         route: "/autonomia",
+        hideInSidebar: true,
         rolesPermitidos: ["admin", "dev", "Angeles", "Candy"],
       },
       {
-        name: "Afinaciones",
+        name: "Preventivos",
         featureKey: "mant_afinaciones",
         route: "/afinaciones",
         rolesPermitidos: ["admin", "dev", "Angeles", "Candy"],

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-    Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent,
+    Alert, Box, Button, Dialog, DialogActions, DialogContent,
     DialogTitle, Divider, Stack, TextField, Typography
 } from '@/components/ui/piezas';
 import { ReceiptLongOutlined as ReceiptLongOutlinedIcon } from '../ui/iconos';
@@ -13,7 +13,10 @@ import useFetchSubcategories from '../../hooks/expense_hooks/useFetchSubcategori
 import { useAuthStore } from '../../store/useAuthStore';
 import { MONTOS_DTOPS, formatearMontoDtops, montoDtopsValido, resolverClasificacionDtops } from '../../utils/gastoDtops';
 import { crearGastoDtops } from '../../services/gastoDtops';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { mensajeDeError } from '../../utils/errores';
+import { problemaDeFechas } from '../../utils/fechas';
+import { palomear } from '@/components/ui/animar';
 
 const ResumenFila = ({ etiqueta, valor }) => (
     <Stack direction="row" justifyContent="space-between" spacing={2}>
@@ -35,6 +38,7 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
     const [montoManual, setMontoManual] = useState('');
     const [fecha, setFecha] = useState(format(new Date(), 'yyyy-MM-dd'));
     const [guardando, setGuardando] = useState(false);
+    const [claveEnvio] = useState(nuevaClaveEnvio);
 
     const cargandoCatalogos = cargandoTipos || cargandoCategorias || cargandoSubcategorias;
 
@@ -45,9 +49,11 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
 
     const monto = montoPredeterminado === null ? montoManual : montoPredeterminado;
     const montoValido = montoDtopsValido(monto);
-    const puedeGuardar = montoValido && !!fecha && !!tripNumber && !!clasificacion && !guardando;
+    const puedeGuardar = montoValido && !!tripNumber && !!clasificacion && !guardando;
 
     const guardar = async () => {
+        const problema = problemaDeFechas([{ etiqueta: 'fecha de pago', fecha }]);
+        if (problema) return Swal.fire(problema.titulo, problema.texto, 'warning');
         setGuardando(true);
         try {
             await crearGastoDtops({
@@ -57,7 +63,9 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                 archivo,
                 usuarioId: user?.id,
                 clasificacion,
+                claveEnvio,
             });
+            await palomear();
             Swal.fire({
                 toast: true, position: 'bottom-end', icon: 'success',
                 title: `Gasto del DTOPS registrado (${formatearMontoDtops(monto)})`,
@@ -175,10 +183,9 @@ const ModalGastoDtops = ({ open, onClose, archivo, tripNumber, yaExistia = false
                 <Button
                     variant="contained"
                     onClick={guardar}
-                    disabled={!puedeGuardar}
-                    startIcon={guardando ? <CircularProgress size={18} color="inherit" /> : null}
+                    loading={guardando} textoCargando="Registrando…" disabled={!puedeGuardar}
                 >
-                    {guardando ? 'Registrando…' : 'Registrar gasto'}
+                    Registrar gasto
                 </Button>
             </DialogActions>
         </Dialog>

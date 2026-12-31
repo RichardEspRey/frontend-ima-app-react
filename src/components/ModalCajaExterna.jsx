@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Swal from '@/components/ui/dialogo';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import './css/ModalCajaExterna.css';
 
 const ModalCajaExterna = ({ isOpen, onClose, onSave }) => {
@@ -9,15 +10,18 @@ const ModalCajaExterna = ({ isOpen, onClose, onSave }) => {
     const [anio, setAnio] = useState('');
     const [placas, setPlacas] = useState('');
     const [estado, setEstado] = useState('');
-    
+    const claveEnvio = useRef('');
 
+    useEffect(() => {
+        if (isOpen) claveEnvio.current = nuevaClaveEnvio();
+    }, [isOpen]);
 
     const handleSave = () => {
         if (!noCaja.trim() || !noVin.trim()) {
             Swal.fire('Campos obligatorios', 'El número de caja y el VIN son obligatorios.', 'warning');
             return;
         }
-        onSave({ no_caja: noCaja, no_vin: noVin, modelo, anio, placas, estado });
+        onSave({ no_caja: noCaja, no_vin: noVin, modelo, anio, placas, estado, clave_envio: claveEnvio.current });
     };
 
     if (!isOpen) {

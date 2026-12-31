@@ -1,5 +1,5 @@
 import React from 'react';
-import { createHashRouter, RouterProvider, Routes, Route, Navigate, useRouteError } from 'react-router-dom';
+import { createHashRouter, RouterProvider, Routes, Route, Navigate, useLocation, useRouteError } from 'react-router-dom';
 
 import { useAuthStore } from '../store/useAuthStore'; 
 
@@ -12,16 +12,20 @@ import { Welcome } from '../screens/Welcome.jsx';
 import * as Pantalla from './pantallas';
 
 const Rutas = () => {
-  const { user } = useAuthStore();
+  const user = useAuthStore((estado) => estado.user);
+  const { pathname } = useLocation();
+
+  if (!user) {
+    return (
+      <>
+        {pathname !== '/login' && <Navigate to="/login" replace />}
+        <LoginScreen />
+      </>
+    );
+  }
 
   return (
     <Routes>
-      {!user ? (
-        <>
-          <Route path="*" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<LoginScreen />} />
-        </>
-      ) : (
         <Route path="/" element={<DashboardLayout />}> 
           <Route index element={<Navigate to="/home" replace />} /> 
           <Route path="/home" element={<Welcome/>} />
@@ -77,8 +81,8 @@ const Rutas = () => {
           <Route path='/ticketPayment/:trip_id' element={<Pantalla.TicketPayment />} />
           <Route path="/autonomia" element={<Pantalla.Autonomia />} />
           <Route path="/afinaciones" element={<Pantalla.Afinaciones />} />
-          <Route path="/llantas" element={<Pantalla.Llantas />} />
           <Route path="/registros-afinaciones" element={<Pantalla.AfinacionesHistory />} />
+          <Route path="/llantas" element={<Pantalla.Llantas />} />
           <Route path="/estatus-unidades" element={<Pantalla.EstatusUnidades />} />
           <Route path="/CrearViaje" element={<Pantalla.CrearViaje />} />
           <Route path="/nomina" element={<Pantalla.Nomina />} />
@@ -90,7 +94,6 @@ const Rutas = () => {
           <Route path="/ima-manager" element={<Pantalla.ImaManager />} />
           <Route path="/inspecciones" element={<Pantalla.InspectionsAdmin />} />
         </Route>
-      )}
     </Routes>
   );
 };
@@ -99,16 +102,10 @@ const Relanzar = () => { throw useRouteError(); };
 
 const enrutador = createHashRouter([{ path: '*', element: <Rutas />, errorElement: <Relanzar /> }]);
 
-const AppRouter = () => {
-  const { loading } = useAuthStore();
-
-  if (loading) return null;
-
-  return (
-    <Provider store={store}>
-      <RouterProvider router={enrutador} />
-    </Provider>
-  );
-};
+const AppRouter = () => (
+  <Provider store={store}>
+    <RouterProvider router={enrutador} />
+  </Provider>
+);
 
 export default AppRouter;

@@ -10,6 +10,9 @@ import {
 
 import { guardarTrayecto, pesos } from '../../services/pagosMx';
 import { mensajeDeError } from '../../utils/errores';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
+import { Estado } from '@/components/ui/estado';
 
 const VACIO = { id: '', nombre: '', monto: '', activo: true };
 
@@ -76,6 +79,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
         </TableRow>
     );
 
+    const paginas = usePaginacion(trayectos);
     return (
         <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
             <DialogTitle sx={{ fontWeight: 650 }}>
@@ -98,7 +102,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {trayectos.map(trayecto => (edicion?.id === trayecto.id ? (
+                        {paginas.visibles.map(trayecto => (edicion?.id === trayecto.id ? (
                             <Fragment key={trayecto.id}>{filaEdicion}</Fragment>
                         ) : (
                             <TableRow key={trayecto.id} sx={{ opacity: trayecto.activo ? 1 : 0.5 }}>
@@ -108,15 +112,10 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                                 <TableCell>
                                     {trayecto.monto > 0
                                         ? <Typography fontWeight={600} color="success.main">{pesos(trayecto.monto)}</Typography>
-                                        : <Chip size="small" color="warning" variant="outlined" label="Sin monto" />}
+                                        : <Estado forma="alerta">Sin monto</Estado>}
                                 </TableCell>
                                 <TableCell align="center">
-                                    <Chip
-                                        size="small"
-                                        label={trayecto.activo ? 'Activo' : 'Inactivo'}
-                                        color={trayecto.activo ? 'success' : 'default'}
-                                        variant="outlined"
-                                    />
+                                    <Estado forma={trayecto.activo ? 'bien' : 'cancelado'} tono="gris">{trayecto.activo ? 'Activo' : 'Inactivo'}</Estado>
                                 </TableCell>
                                 <TableCell align="right">
                                     <Tooltip title="Editar">
@@ -141,6 +140,7 @@ const CatalogoTrayectos = ({ open, onClose, trayectos, onCambio }) => {
                         )}
                     </TableBody>
                 </Table>
+                <Paginacion {...paginas.props} sinMarco />
             </DialogContent>
 
             <DialogActions sx={{ justifyContent: 'space-between', px: 3 }}>

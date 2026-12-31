@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Stack, Box,
-  ToggleButtonGroup, ToggleButton, TextField, Paper, Alert, CircularProgress,
+  ToggleButtonGroup, ToggleButton, TextField, Paper, Alert,
 } from '@/components/ui/piezas';
 import { PersonOutline as PersonOutlineIcon } from '../ui/iconos';
 import Swal from '@/components/ui/dialogo';
@@ -14,6 +14,7 @@ import {
   DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, PAGE_OVERLINE_SX, CARD_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { palomear } from '@/components/ui/animar';
 
 const COLOR_POR_VALOR = { 1: 'var(--red-700)', 2: 'var(--orange-600)', 3: 'var(--yellow-600)', 4: 'var(--green-600)', 5: 'var(--green-700)' };
 
@@ -57,6 +58,7 @@ const EncuestaDialog = ({ open, encuestas = [], contextoId, titulo, textoConfirm
           if (err.codigo !== 409) throw err;
         }
       }
+      await palomear();
       onGuardado();
     } catch (err) {
       Swal.fire('No se guardó la encuesta', mensajeDeError(err), 'error');
@@ -125,8 +127,7 @@ const EncuestaDialog = ({ open, encuestas = [], contextoId, titulo, textoConfirm
           variant="contained"
           disableElevation
           onClick={guardar}
-          disabled={porContestar > 0 || guardando}
-          startIcon={guardando ? <CircularProgress size={16} color="inherit" /> : null}
+          loading={guardando} disabled={porContestar > 0}
           sx={{ bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' }, fontWeight: 600, textTransform: 'none' }}
         >
           {textoConfirmar}

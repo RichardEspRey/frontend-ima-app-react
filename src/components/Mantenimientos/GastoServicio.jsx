@@ -4,6 +4,8 @@ import {
 import { DeleteOutline as DeleteOutlineIcon, Add as AddIcon, AttachFile as AttachFileIcon } from '../ui/iconos';
 
 import { SECTION_LABEL_SX } from '../../styles/estilosTabla';
+import { ListaViva } from '@/components/ui/listaViva';
+import { useLlaves } from '@/hooks/useLlaves';
 
 const PAISES = [
     { valor: 'MX', etiqueta: 'México' },
@@ -25,6 +27,12 @@ const GastoServicio = ({ gasto, indice, categorias, onCambiar, onEliminar }) => 
         ...gasto,
         conceptos: gasto.conceptos.map((concepto, j) => (j === i ? { ...concepto, ...cambios } : concepto)),
     });
+
+    const llaves = useLlaves(gasto.conceptos.length);
+    const quitarConcepto = (i) => {
+        llaves.quitar(i);
+        onCambiar({ ...gasto, conceptos: gasto.conceptos.filter((_, j) => j !== i) });
+    };
 
     const total = gasto.conceptos.reduce(
         (suma, c) => suma + (Number(c.precio_unitario) || 0) * (Number(c.cantidad) || 0), 0);
@@ -94,38 +102,40 @@ const GastoServicio = ({ gasto, indice, categorias, onCambiar, onEliminar }) => 
                 </Button>
             </Stack>
 
-            {gasto.conceptos.map((concepto, i) => (
-                <Stack key={i} direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }} flexWrap="wrap" useFlexGap>
-                    <TextField
-                        select size="small" label="Categoría" required sx={{ width: 160 }}
-                        value={concepto.categoria}
-                        onChange={(evento) => cambiarConcepto(i, { categoria: evento.target.value })}
-                    >
-                        {categorias.map(c => <MenuItem key={c.value} value={c.value}>{c.label}</MenuItem>)}
-                    </TextField>
-                    <TextField
-                        size="small" label="Descripción" sx={{ flex: '1 1 180px' }}
-                        value={concepto.descripcion}
-                        onChange={(evento) => cambiarConcepto(i, { descripcion: evento.target.value })}
-                    />
-                    <TextField
-                        size="small" label="Precio Unit." type="number" sx={{ width: 120 }}
-                        value={concepto.precio_unitario}
-                        onChange={(evento) => cambiarConcepto(i, { precio_unitario: evento.target.value })}
-                    />
-                    <TextField
-                        size="small" label="Cant." type="number" sx={{ width: 90 }}
-                        value={concepto.cantidad}
-                        onChange={(evento) => cambiarConcepto(i, { cantidad: evento.target.value })}
-                    />
-                    <IconButton aria-label="Eliminar"
-                        size="small" color="error"
-                        onClick={() => onCambiar({ ...gasto, conceptos: gasto.conceptos.filter((_, j) => j !== i) })}
-                    >
-                        <DeleteOutlineIcon fontSize="small" />
-                    </IconButton>
-                </Stack>
-            ))}
+            <ListaViva>
+                {gasto.conceptos.map((concepto, i) => (
+                    <Stack key={llaves.llave(i)} direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }} flexWrap="wrap" useFlexGap>
+                        <TextField
+                            select size="small" label="Categoría" required sx={{ width: 160 }}
+                            value={concepto.categoria}
+                            onChange={(evento) => cambiarConcepto(i, { categoria: evento.target.value })}
+                        >
+                            {categorias.map(c => <MenuItem key={c.value} value={c.value}>{c.label}</MenuItem>)}
+                        </TextField>
+                        <TextField
+                            size="small" label="Descripción" sx={{ flex: '1 1 180px' }}
+                            value={concepto.descripcion}
+                            onChange={(evento) => cambiarConcepto(i, { descripcion: evento.target.value })}
+                        />
+                        <TextField
+                            size="small" label="Precio Unit." type="number" sx={{ width: 120 }}
+                            value={concepto.precio_unitario}
+                            onChange={(evento) => cambiarConcepto(i, { precio_unitario: evento.target.value })}
+                        />
+                        <TextField
+                            size="small" label="Cant." type="number" sx={{ width: 90 }}
+                            value={concepto.cantidad}
+                            onChange={(evento) => cambiarConcepto(i, { cantidad: evento.target.value })}
+                        />
+                        <IconButton aria-label="Eliminar"
+                            size="small" color="error"
+                            onClick={() => quitarConcepto(i)}
+                        >
+                            <DeleteOutlineIcon fontSize="small" />
+                        </IconButton>
+                    </Stack>
+                ))}
+            </ListaViva>
 
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1.5 }} flexWrap="wrap" useFlexGap>
                 <Button component="label" size="small" startIcon={<AttachFileIcon />} sx={{ textTransform: 'none' }}>

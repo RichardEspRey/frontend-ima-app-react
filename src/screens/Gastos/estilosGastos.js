@@ -18,7 +18,7 @@ export const customSelectStyles = {
     borderRadius: 8,
     fontSize: '0.9rem',
     backgroundColor: 'var(--surface)',
-    borderColor: state.isFocused ? 'var(--marca-texto)' : 'var(--line-strong)',
+    borderColor: state.isFocused ? 'var(--marca-texto)' : state.selectProps['aria-invalid'] ? 'var(--red-600)' : 'var(--line-strong)',
     boxShadow: state.isFocused ? '0 0 0 1px var(--marca-texto)' : 'none',
     '&:hover': { borderColor: state.isFocused ? 'var(--marca-texto)' : 'var(--line-strong)' },
   }),
@@ -45,6 +45,7 @@ export const DATEPICKER_CSS = `
     background: var(--surface);
     transition: border-color .15s, box-shadow .15s;
   }
+  .expense-datepicker[aria-invalid="true"] { border-color: var(--red-600); }
   .expense-datepicker:focus {
     border-color: var(--marca-texto);
     box-shadow: 0 0 0 1px var(--marca-texto);

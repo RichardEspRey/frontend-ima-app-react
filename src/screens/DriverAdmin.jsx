@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { Box, Typography, TextField, Button, Stack, Paper, Tabs, Tab, Dialog, DialogTitle, DialogContent, DialogActions, Alert } from '@/components/ui/piezas';
 import { PantallaCargando } from '@/components/ui/cargando';
 import { Add as AddIcon, Settings as SettingsIcon, ViewColumn as ViewColumnIcon } from '../components/ui/iconos';
@@ -17,19 +17,30 @@ import { obtenerCalificaciones } from '../services/encuestas';
 import DialogoCalificacion from '../components/Encuestas/DialogoCalificacion';
 import { indicePorSujeto } from '../utils/encuestas';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
 import { CampoBusqueda } from '@/components/ui/campoBusqueda';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 const API_ENDPOINT = 'drivers_v2.php';
+const SIN_CONDUCTORES = [];
+const SIN_REQUISITOS = [];
+
+const pedirCalificaciones = () => obtenerCalificaciones('conductor');
+
+const pedirConductores = async () => {
+  const fd = new FormData();
+  fd.append('op', 'getInitData');
+  const res = await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.status !== 'success') throw new Error(data.message || 'No se pudieron cargar los conductores.');
+  return { requisitos: data.requisitos || [], drivers: data.drivers || [] };
+};
 
 const DriverAdmin = () => {
   // Estados Globales
-  const [loading, setLoading] = useState(true);
-  const [fallo, setFallo] = useState(false);
-  const [drivers, setDrivers] = useState([]);
-  const [configFields, setConfigFields] = useState([]);
-  const [calificaciones, setCalificaciones] = useState(() => new Map());
+  const [guardando, setGuardando] = useState(false);
   const [calificando, setCalificando] = useState(null);
   const [historialOperador, setHistorialOperador] = useState(null);
   const [search, setSearch] = useState('');
@@ -49,6 +60,7 @@ const DriverAdmin = () => {
   // Control de Modales
   const [openConfigModal, setOpenConfigModal] = useState(false);
   const [openDriverModal, setOpenDriverModal] = useState(false);
+  const claveEnvio = useRef('');
   const [openColumnModal, setOpenColumnModal] = useState(false); 
   
   // Datos Activos
@@ -60,32 +72,15 @@ const DriverAdmin = () => {
   const veHistorial = userPermissions?.[PERMISO_HISTORIAL] === true;
   const isAdmin = user?.tipo_usuario?.toLowerCase() === 'admin';
 
-  // ==========================================
-  // FETCH DE DATOS
-  // ==========================================
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-        const fd = new FormData();
-        fd.append('op', 'getInitData');
-        const res = await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
-        const data = await res.json();
-        if (data.status === 'success') {
-            setConfigFields(data.requisitos);
-            setDrivers(data.drivers);
-            setFallo(false);
-        } else setFallo(true);
-    } catch (error) { console.error('Error al cargar los conductores:', error); setFallo(true); }
-    finally { setLoading(false); }
-  }, []);
+  const {
+    datos, cargando: loading, error, recargar: fetchData, ajustar,
+  } = useListaGuardada(`conductores-${user?.id ?? ''}`, pedirConductores);
+  const drivers = datos?.drivers ?? SIN_CONDUCTORES;
+  const configFields = datos?.requisitos ?? SIN_REQUISITOS;
+  const fallo = Boolean(error);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
-
-  useEffect(() => {
-    obtenerCalificaciones('conductor')
-      .then(lista => setCalificaciones(indicePorSujeto(lista)))
-      .catch(() => setCalificaciones(new Map()));
-  }, []);
+  const { datos: listaDeCalificaciones } = useListaGuardada(`calificaciones-conductor-${user?.id ?? ''}`, pedirCalificaciones);
+  const calificaciones = useMemo(() => indicePorSujeto(listaDeCalificaciones ?? []), [listaDeCalificaciones]);
 
   // ==========================================
   // LÓGICA DE NEGOCIO (Controladores)
@@ -106,7 +101,11 @@ const DriverAdmin = () => {
           const res = await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd });
           const result = await res.json();
           if (result.status !== 'success') throw new Error(result.message || 'No se pudo actualizar la columna.');
-          setConfigFields(prev => prev.map(f => f.key_name === key_name ? { ...f, oculto_en_tabla: nextOculto } : f));
+          ajustar(previos => previos && {
+              ...previos,
+              requisitos: previos.requisitos.map(f => f.key_name === key_name ? { ...f, oculto_en_tabla: nextOculto } : f),
+          });
+          fetchData();
       } catch (e) {
           Swal.fire('No se pudo completar la operación', mensajeDeError(e), 'error');
       }
@@ -148,14 +147,16 @@ const DriverAdmin = () => {
           setDriverData({ nombre: '', curp: '', rfc: '', phone_mex: '', phone_usa: '', fecha_nacimiento: '', fecha_ingreso: '', docs: {} });
           setDriverDocs({});
       }
+      claveEnvio.current = nuevaClaveEnvio();
       setOpenDriverModal(true);
   };
 
   const handleSaveDriver = async () => {
       if (!driverData.nombre) return Swal.fire('Falta el nombre', 'El nombre es obligatorio.', 'warning');
-      setLoading(true);
+      setGuardando(true);
 
       const fd = new FormData(); fd.append('op', 'saveDriver');
+      if (!driverData.driver_id) fd.append('clave_envio', claveEnvio.current);
       ['driver_id', 'nombre', 'fecha_nacimiento', 'fecha_ingreso', 'curp', 'rfc', 'phone_mex', 'phone_usa'].forEach(k => {
           if (driverData[k]) fd.append(k, driverData[k]);
       });
@@ -173,7 +174,8 @@ const DriverAdmin = () => {
           await comprobarGuardado(await fetch(`${apiHost}/${API_ENDPOINT}`, { method: 'POST', body: fd }));
           setOpenDriverModal(false); fetchData();
           Swal.fire('Conductor actualizado', '', 'success');
-      } catch(e) { Swal.fire('No se guardó', mensajeDeError(e), 'error'); setLoading(false); }
+      } catch(e) { Swal.fire('No se guardó', mensajeDeError(e), 'error');
+      } finally { setGuardando(false); }
   };
 
   const handleOpenBaja = (driver) => {
@@ -352,7 +354,7 @@ const DriverAdmin = () => {
       <DriverMasterFormModal 
           open={openDriverModal} onClose={() => setOpenDriverModal(false)}
           driverData={driverData} setDriverData={setDriverData} driverDocs={driverDocs} setDriverDocs={setDriverDocs}
-          configFields={configFields} categories={categories} handleSaveDriver={handleSaveDriver} loading={loading}
+          configFields={configFields} categories={categories} handleSaveDriver={handleSaveDriver} loading={guardando}
       />
     </Box>
   );

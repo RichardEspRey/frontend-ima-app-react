@@ -3,7 +3,7 @@ import {
     Drawer, Box, Typography, IconButton,
     List, ListItem, ListItemText, ListItemIcon, Switch,
     Avatar, TextField, Chip, Stack,
-    Tabs, Tab, CircularProgress, Collapse,
+    Tabs, Tab, Collapse,
     Button, FormControl, InputLabel, Select, MenuItem, Divider,
     InputAdornment, Autocomplete
 } from '@/components/ui/piezas';
@@ -25,6 +25,8 @@ import {
     ExpandLess, ExpandMore,
     Search as SearchIcon
 } from './ui/iconos';
+import { LineasCargando } from '@/components/ui/cargando';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 // A partir de cuántos permisos "hoja" seguidos se usa la cuadrícula compacta en vez de filas.
 const COMPACT_GRID_THRESHOLD = 5;
@@ -379,14 +381,10 @@ const AccessDrawer = ({
                             <Typography variant="caption" sx={{ opacity: 0.8 }}>
                                 {user.user}
                             </Typography>
-                            <Stack direction="row" spacing={0.75} mt={0.5}>
-                                <Chip
-                                    label={nombreDeRol(user.type)}
-                                    size="small"
-                                    sx={{ bgcolor: 'var(--surface-3)', color: 'var(--fg-2)', border: 'none' }}
-                                />
+                            <Stack direction="row" spacing={1.5} mt={0.5}>
+                                <Suelto tenue className="text-sm">{nombreDeRol(user.type)}</Suelto>
                                 {!estaActivo(user) && (
-                                    <Chip label="Dado de baja" size="small" sx={{ bgcolor: 'var(--red-200)', color: 'var(--red-800)', fontWeight: 600, border: 'none' }} />
+                                    <Estado forma="cancelado" className="text-sm">Dado de baja</Estado>
                                 )}
                             </Stack>
                         </Box>
@@ -455,7 +453,7 @@ const AccessDrawer = ({
                 )}
 
                 {pestana === 'desktop' && (
-                    featuresLoading ? <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}><CircularProgress /></Box> : (
+                    featuresLoading ? <div className="px-4"><LineasCargando filas={8} /></div> : (
                         <Box sx={{ p: 2 }}>
                             <TextField
                                 fullWidth placeholder="Buscar permiso…" variant="outlined" size="small"
@@ -481,7 +479,7 @@ const AccessDrawer = ({
 
                 {pestana === 'mobile' && (
                     featuresLoading
-                        ? <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}><CircularProgress /></Box>
+                        ? <div className="px-4"><LineasCargando filas={8} /></div>
                         : mobileSections.length === 0 ? (
                             <Box sx={{ p: 4, textAlign: 'center' }}>
                                 <Typography color="text.secondary" variant="body2">No hay funcionalidades disponibles.</Typography>

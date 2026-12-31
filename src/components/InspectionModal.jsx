@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Grid,
     MenuItem, CircularProgress, Autocomplete, Typography, Box, Stack, Paper, Chip, InputAdornment, IconButton, Tooltip
@@ -12,13 +12,17 @@ import {
 
 import Swal from '@/components/ui/dialogo';
 import FieldLabel from './Gastos/FieldLabel';
-import {
+import { CHIP_ARCHIVO_SX,
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX,
     CARD_SX, SECTION_LABEL_SX, PAGE_OVERLINE_SX, INPUT_SX,
     GHOST_BTN_SX, DARK_BTN_SX, CHIP_SX,
 } from '../styles/estilosTabla';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
+import { LineasCargando } from '@/components/ui/cargando';
+import { palomear } from '@/components/ui/animar';
+import { Estado } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -38,6 +42,7 @@ const initialForm = {
 const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDocumentsChanged }) => {
     const [formData, setFormData] = useState(initialForm);
     const [files, setFiles] = useState([]);
+    const claveEnvio = useRef(nuevaClaveEnvio());
     // id_doc del documento guardado que se está eliminando (para el spinner del chip)
     const [deletingDocId, setDeletingDocId] = useState(null);
     const [trucks, setTrucks] = useState([]);
@@ -93,6 +98,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 setReportesList([]);
                 setCurrentReport({ tipo_violacion: '', descripcion: '', comentarios: '' });
             }
+            claveEnvio.current = nuevaClaveEnvio();
             setFiles([]);
             setDeletingDocId(null);
             setTripsOptions(initialTrip ? [initialTrip] : []);
@@ -267,6 +273,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
 
         const dataToSend = new FormData();
         dataToSend.append('op', 'save');
+        if (!editData) dataToSend.append('clave_envio', claveEnvio.current);
         Object.entries(formData).forEach(([key, value]) => {
             if (key !== 'trip_number_search') {
                 dataToSend.append(key, value === null || value === undefined ? '' : value);
@@ -285,6 +292,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             const result = await res.json();
 
             if (result.status === 'success') {
+                await palomear();
                 Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Cambios guardados', showConfirmButton: false, timer: 2000 });
                 onSuccess();
             } else {
@@ -316,7 +324,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                             <Chip
                                 label={`Viaje: ${formData.trip_number_search || formData.trip_id}`}
                                 size="small"
-                                sx={{ ...CHIP_SX, bgcolor: 'var(--indigo-50)', color: 'var(--indigo-700)', border: '1px solid var(--indigo-100)' }}
+                                sx={CHIP_ARCHIVO_SX}
                                 onDelete={initialTrip ? undefined : () => setEditingTrip(true)}
                                 deleteIcon={initialTrip ? undefined : <EditIcon sx={{ fontSize: 15 }} />}
                             />
@@ -367,7 +375,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
             
             <DialogContent sx={DIALOG_CONTENT_SX}>
                 {loading ? (
-                    <Box display="flex" justifyContent="center" py={5}><CircularProgress /></Box>
+                    <LineasCargando filas={8} />
                 ) : (
                     <Box component="form" id="inspectionForm" onSubmit={handleSubmit} sx={{ mt: 1 }}>
                         <Stack spacing={3}>
@@ -489,12 +497,7 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                 <Paper key={index} variant="outlined" sx={{ p: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: 'var(--surface-2)', borderColor: 'var(--line)' }}>
                                                     <Box sx={{ width: '100%' }}>
                                                         <Box display="flex" alignItems="center" gap={1} mb={0.5}>
-                                                            <Chip 
-                                                                label={reporte.tipo_violacion} 
-                                                                size="small" 
-                                                                color={reporte.tipo_violacion === 'Warning' ? 'warning' : 'error'} 
-                                                                sx={{ height: 22, fontSize: '0.7rem', fontWeight: 650 }} 
-                                                            />
+                                                            <Estado forma={reporte.tipo_violacion === 'Warning' ? 'alerta' : 'error'}>{reporte.tipo_violacion}</Estado>
                                                             <Typography variant="body2" fontWeight={600}>
                                                                 {reporte.descripcion}
                                                             </Typography>
@@ -557,7 +560,6 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
                                                                 clickable
-                                                                color="success"
                                                                 variant="outlined"
                                                                 size="small"
                                                                 disabled={isDeleting}
@@ -611,7 +613,6 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                                                         icon={<InsertDriveFileIcon />} 
                                                         label={file.name} 
                                                         onDelete={() => removeFile(index)} 
-                                                        color="error" 
                                                         variant="outlined" 
                                                         size="small"
                                                     />
@@ -631,8 +632,8 @@ const InspectionModal = ({ open, onClose, onSuccess, editData, initialTrip, onDo
                 <Button variant="outlined" onClick={onClose} disabled={saving} sx={GHOST_BTN_SX}>
                     Cancelar
                 </Button>
-                <Button type="submit" form="inspectionForm" variant="contained" disabled={saving || loading} sx={DARK_BTN_SX}>
-                    {saving ? 'Guardando…' : 'Guardar inspección'}
+                <Button type="submit" form="inspectionForm" variant="contained" loading={saving} disabled={loading} sx={DARK_BTN_SX}>
+                    Guardar inspección
                 </Button>
             </DialogActions>
         </Dialog>

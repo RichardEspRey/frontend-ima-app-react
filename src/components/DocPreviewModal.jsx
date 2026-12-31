@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
-    Button, Box, Typography, CircularProgress, Alert
+    Button, Box, Typography, Alert
 } from '@/components/ui/piezas';
 import { CloudUpload as CloudUploadIcon, Delete as DeleteIcon } from './ui/iconos';
+import { palomear } from '@/components/ui/animar';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -68,6 +69,7 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
             const res = await fetch(`${apiHost}/safety.php`, { method: 'POST', body: fd });
             const json = await res.json();
             if (json.status === 'success') {
+                await palomear();
                 onUploadSuccess?.();
                 onClose();
             } else {
@@ -155,8 +157,8 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                     variant="outlined"
                     color="error"
                     onClick={handleDelete}
-                    disabled={uploading || deleting}
-                    startIcon={deleting ? <CircularProgress size={16} color="inherit" /> : <DeleteIcon />}
+                    loading={deleting} textoCargando="Eliminando…" disabled={uploading}
+                    startIcon={<DeleteIcon />}
                 >
                     {deleting ? 'Eliminando…' : 'Eliminar'}
                 </Button>
@@ -192,10 +194,10 @@ export const DocPreviewModal = ({ open, onClose, file, filename, tripId, docType
                         <Button
                             variant="contained"
                             onClick={handleUpload}
-                            disabled={uploading}
-                            startIcon={uploading ? <CircularProgress size={16} color="inherit" /> : <CloudUploadIcon />}
+                            loading={uploading} textoCargando="Subiendo…"
+                            startIcon={<CloudUploadIcon />}
                         >
-                            {uploading ? 'Subiendo…' : filename ? 'Reemplazar documento' : 'Subir documento'}
+                            {filename ? 'Reemplazar documento' : 'Subir documento'}
                         </Button>
                     )}
                 </Box>

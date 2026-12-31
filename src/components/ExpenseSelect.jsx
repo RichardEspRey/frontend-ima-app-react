@@ -1,5 +1,4 @@
-import Select from 'react-select';
-import CreatableSelect from 'react-select/creatable';
+import { Select, CreatableSelect } from '@/components/ui/listaDesplegable';
 import { Box, InputLabel } from '@/components/ui/piezas';
 
 const customSelectStyles = {

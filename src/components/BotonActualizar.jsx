@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowsClockwiseIcon } from '@phosphor-icons/react/dist/csr/ArrowsClockwise';
 import { Button } from './ui/button';
 
-const BotonActualizar = ({ onActualizar, etiqueta = 'Actualizar' }) => {
+const BotonActualizar = ({ onActualizar, etiqueta = 'Actualizar', ocupado = false }) => {
     const [actualizando, setActualizando] = useState(false);
 
     const actualizar = async () => {
@@ -15,9 +15,9 @@ const BotonActualizar = ({ onActualizar, etiqueta = 'Actualizar' }) => {
     };
 
     return (
-        <Button variant="contorno" onClick={actualizar} cargando={actualizando}>
-            {!actualizando && <ArrowsClockwiseIcon />}
-            {actualizando ? 'Actualizando…' : etiqueta}
+        <Button variant="contorno" onClick={actualizar} cargando={actualizando || ocupado} textoCargando="Actualizando…">
+            <ArrowsClockwiseIcon />
+            {etiqueta}
         </Button>
     );
 };

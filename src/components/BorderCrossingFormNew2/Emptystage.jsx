@@ -2,8 +2,10 @@ import React from 'react';
 import { Grid, TextField, Paper, Typography, Stack, Autocomplete } from '@/components/ui/piezas';
 import { Place as PlaceIcon, Flag as FlagIcon } from '../ui/iconos';
 import { format } from 'date-fns';
+import { CampoNumero } from '@/components/ui/campoNumero';
+import { marcaDeError } from '../../utils/primerError';
 
-const EmptyStage = ({ etapa, index, updateStage, origenes }) => {
+const EmptyStage = ({ etapa, index, updateStage, origenes, errores }) => {
     return (
         <Grid container spacing={3}>
             {/* ORIGEN (MOVIMIENTO VACÍO) */}
@@ -28,7 +30,7 @@ const EmptyStage = ({ etapa, index, updateStage, origenes }) => {
                                 }
                             }}
                             renderInput={(params) => (
-                                <TextField {...params} label="Ciudad origen" size="small" fullWidth onChange={(e) => updateStage(index, 'origin', e.target.value)} />
+                                <TextField {...params} label="Ciudad origen" size="small" fullWidth onChange={(e) => updateStage(index, 'origin', e.target.value)} {...marcaDeError(errores?.origin)} />
                             )}
                         />
 
@@ -51,7 +53,7 @@ const EmptyStage = ({ etapa, index, updateStage, origenes }) => {
                         <FlagIcon fontSize="small" /> DESTINO (MOVIMIENTO VACÍO)
                     </Typography>
                     <Stack spacing={2}>
-                        <TextField label="Ciudad destino" fullWidth size="small" value={etapa.destination || ''} onChange={e => updateStage(index, 'destination', e.target.value)} />
+                        <TextField label="Ciudad destino" fullWidth size="small" value={etapa.destination || ''} onChange={e => updateStage(index, 'destination', e.target.value)} {...marcaDeError(errores?.destination)} />
                         <Stack direction="row" spacing={1}>
                             <TextField label="Zip Destino" size="small" sx={{ width: 110 }} value={etapa.zip_code_destination || ''} onChange={e => updateStage(index, 'zip_code_destination', e.target.value)} />
                             <TextField 
@@ -68,10 +70,10 @@ const EmptyStage = ({ etapa, index, updateStage, origenes }) => {
             <Grid size={{ xs: 12 }}>
                 <Grid container spacing={2}>
                     <Grid size={{ xs: 12, sm: 4 }}>
-                        <TextField fullWidth size="small" label="Millas PC*Miler" type="number" value={etapa.millas_pcmiller || ''} onChange={e => updateStage(index, 'millas_pcmiller', e.target.value)} />
+                        <CampoNumero label="Millas PC*Miler" value={etapa.millas_pcmiller || ''} onChange={(valor) => updateStage(index, 'millas_pcmiller', valor)} error={errores?.millas_pcmiller} />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 4 }}>
-                        <TextField fullWidth size="small" label="Millas prácticas" type="number" value={etapa.millas_pcmiller_practicas || ''} onChange={e => updateStage(index, 'millas_pcmiller_practicas', e.target.value)} />
+                        <CampoNumero label="Millas prácticas" value={etapa.millas_pcmiller_practicas || ''} onChange={(valor) => updateStage(index, 'millas_pcmiller_practicas', valor)} error={errores?.millas_pcmiller_practicas} />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 4 }}>
                         <TextField fullWidth size="small" label="Comentarios" value={etapa.comments || ''} onChange={e => updateStage(index, 'comments', e.target.value)} />

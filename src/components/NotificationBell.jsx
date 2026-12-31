@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Popover } from "radix-ui";
+import { conservarFoco } from "../utils/foco";
 import { BellIcon } from "@phosphor-icons/react/dist/csr/Bell";
 import { BroomIcon } from "@phosphor-icons/react/dist/csr/Broom";
 import { ChecksIcon } from "@phosphor-icons/react/dist/csr/Checks";
@@ -23,6 +24,7 @@ import { guardarNomenclaturas, leerNomenclaturas } from "../utils/nomenclaturasG
 import { useViajesFiltrosStore } from "../store/useViajesFiltrosStore";
 import { useAvisosStore } from "../store/useAvisosStore";
 import { useEstadoAvisos } from "../hooks/useEstadoAvisos";
+import { avisosDeBL } from "../utils/avisos";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Pestanas } from "./ui/pestanas";
@@ -108,7 +110,7 @@ const NotificationBell = () => {
       const res = await fetch(`${apiHost}/Notifications.php`, { method: "POST", body: formData });
       const data = await res.json();
       if (data.status === "success" && Array.isArray(data.notifications)) {
-        setNotifications(data.notifications);
+        setNotifications(avisosDeBL(data.notifications));
       }
     } catch (err) {
       console.error("[NotificationBell] Error al obtener notificaciones:", err);
@@ -149,9 +151,11 @@ const NotificationBell = () => {
       return;
     }
 
+    let vigente = true;
     const consultar = async () => {
       try {
         const avisos = await obtenerAvisosDeInspecciones();
+        if (!vigente) return;
         if (conocidas.current) {
           const nuevas = avisos.filter((a) => !conocidas.current.has(a.id));
           nuevas.forEach((a) => toast.info(`Nueva inspección ${a.nomenclatura} · ${a.operador}`, { position: "bottom-right" }));
@@ -164,7 +168,11 @@ const NotificationBell = () => {
       }
     };
 
-    return sondear(consultar, { visibleMs: INSPECCIONES_MS, ocultoMs: INSPECCIONES_OCULTA_MS });
+    const detener = sondear(consultar, { visibleMs: INSPECCIONES_MS, ocultoMs: INSPECCIONES_OCULTA_MS });
+    return () => {
+      vigente = false;
+      detener();
+    };
   }, [user?.id, recibeInspecciones]);
 
   const derivados = useAvisosDerivados({ recibeInspecciones });
@@ -192,7 +200,7 @@ const NotificationBell = () => {
     return {
       aspecto: ASPECTO.bl,
       titulo: "BL firmado",
-      subtitulo: nomenclaturas[String(n.trip_id)] || "Viaje",
+      subtitulo: [nomenclaturas[String(n.trip_id)] || "Viaje", n.documentos > 1 ? `${n.documentos} documentos` : ""].filter(Boolean).join(" · "),
       destino: { ruta: `/edit-trip/${n.trip_id}` },
     };
   };
@@ -246,7 +254,11 @@ const NotificationBell = () => {
       created_at: n.created_at,
       leida: seenIds.has(String(n.id)),
     }));
-    useAvisosStore.getState().publicar(presentadas, (aviso) => abrir(aviso, aviso.destino));
+    useAvisosStore.getState().publicar(
+      presentadas,
+      (aviso) => abrir(aviso, aviso.destino),
+      () => marcarLeidas(todas.map((n) => n.id))
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [todas, seenIds, nomenclaturas]);
 
@@ -324,7 +336,7 @@ const NotificationBell = () => {
         >
           <BellIcon />
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 left-[19px] flex h-[17px] min-w-[17px] items-center justify-center rounded-[5px] bg-accion px-1 text-2xs font-semibold text-white ring-2 ring-surface">
+            <span key={unreadCount} className="brota absolute -top-0.5 left-[19px] flex h-[17px] min-w-[17px] items-center justify-center rounded-[5px] bg-accion px-1 text-2xs font-semibold text-white ring-2 ring-surface">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
@@ -333,11 +345,12 @@ const NotificationBell = () => {
 
       <Popover.Portal>
         <Popover.Content
+          onCloseAutoFocus={conservarFoco}
           align="end"
           sideOffset={6}
           collisionPadding={12}
           aria-label="Notificaciones"
-          className="z-[1400] flex max-h-[min(600px,var(--radix-popover-content-available-height))] w-[420px] animate-[aparecer-panel_.16s_var(--ease-salida)] flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-3 outline-none"
+          className="z-[1400] flex max-h-[min(600px,var(--radix-popover-content-available-height))] w-[420px] origin-(--radix-popover-content-transform-origin) panel-suave flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-3 outline-none"
         >
           <div className="flex h-12 shrink-0 items-center justify-between pr-2 pl-4">
             <h2 className="text-base font-semibold text-fg">Notice Board</h2>

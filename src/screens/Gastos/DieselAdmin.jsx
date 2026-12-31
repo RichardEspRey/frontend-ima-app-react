@@ -14,15 +14,16 @@ import {
     HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, PAGINATION_BOX_SX, PAGINATION_SX, CHIP_DANGER_SX,
     CHIP_WARN_SX, CHIP_NEUTRO_SX, CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, GHOST_BTN_SX, INPUT_SX,
 } from '../../styles/estilosTabla';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 const PILDORAS_SX = { minHeight: 0, '& .ImaTabs-flexContainer': { gap: 0.5 } };
 const SIN_INDICADOR = { sx: { display: 'none' } };
 const VER_BTN_SX = { ...GHOST_BTN_SX, px: 1.5, py: 0.4, fontSize: '0.78rem' };
 
-const Contador = ({ valor, titulo, sx }) => (
+const Contador = ({ valor, titulo, forma }) => (
     valor > 0 ? (
         <Tooltip title={titulo}>
-            <Chip label={valor} size="small" sx={{ ...sx, minWidth: 32, justifyContent: 'center' }} />
+            <span>{forma ? <Estado forma={forma}>{valor}</Estado> : <Suelto>{valor}</Suelto>}</span>
         </Tooltip>
     ) : (
         <Typography variant="caption" color="var(--fg-subtle)">—</Typography>
@@ -261,13 +262,13 @@ const DieselAdmin = () => {
                   <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{money(row.total_monto)}</TableCell>
                   <TableCell sx={CELL_SX}>{row.nombre}</TableCell>
                   <TableCell align="center">
-                    <Contador valor={row.state_pending_count} titulo={`Faltan ${row.state_pending_count} estados`} sx={CHIP_DANGER_SX} />
+                    <Contador valor={row.state_pending_count} titulo={`Faltan ${row.state_pending_count} estados`} forma="error" />
                   </TableCell>
                   <TableCell align="center">
-                    <Contador valor={row.fleetone_pending_count} titulo={`Faltan ${row.fleetone_pending_count} Fleet One`} sx={CHIP_WARN_SX} />
+                    <Contador valor={row.fleetone_pending_count} titulo={`Faltan ${row.fleetone_pending_count} Fleet One`} forma="alerta" />
                   </TableCell>
                   <TableCell align="center">
-                    <Contador valor={row.manual_count} titulo={`${row.manual_count} registros manuales`} sx={CHIP_NEUTRO_SX} />
+                    <Contador valor={row.manual_count} titulo={`${row.manual_count} registros manuales`} />
                   </TableCell>
                   <TableCell align="center" sx={{ ...CELL_SX, whiteSpace: 'nowrap' }}>{textoDePeriodos(row.periodo)}</TableCell>
                   <TableCell align="center">

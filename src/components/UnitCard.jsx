@@ -4,6 +4,7 @@ import {
 } from "@/components/ui/piezas";
 import { LocalGasStation as LocalGasStationIcon, Settings as SettingsIcon } from './ui/iconos';
 import FuelGauge from "./FuelGauge";
+import { EstadoViaje, Suelto } from '@/components/ui/estado';
 
 const UnitCard = ({ truck, onUpdate, onConfig }) => {
     const [fuel, setFuel] = useState(truck.current_fuel);
@@ -12,15 +13,6 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
     useEffect(() => {
         setFuel(truck.current_fuel);
     }, [truck.current_fuel]);
-
-    const getStatusColor = (status) => {
-        const s = (status || '').toLowerCase();
-        if (s === 'completed') return 'default';
-        if (s === 'almost over') return 'info';
-        if (s === 'in transit') return 'success';
-        if (s === 'up coming') return 'warning';
-        return 'primary';
-    };
 
     const handleSliderChange = (e, newValue) => {
         setFuel(newValue);
@@ -43,7 +35,7 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
                     <Typography variant="h6" fontWeight={650} sx={{ lineHeight: 1.2 }}>
                         Unidad {truck.unidad}
                     </Typography>
-                    <Chip label={truck.Placa_MEX} size="small" variant="outlined" sx={{ mt: 0.5, height: 20, fontSize: '0.72rem', fontWeight: 600 }} />
+                    <Suelto tenue className="text-xs">{truck.Placa_MEX}</Suelto>
                 </Box>
                 <IconButton aria-label="Configurar" size="small" onClick={() => onConfig(truck)}>
                     <SettingsIcon fontSize="small" />
@@ -60,7 +52,7 @@ const UnitCard = ({ truck, onUpdate, onConfig }) => {
                         {truck.trip_number ? `Viaje #${truck.trip_number}` : 'Sin viaje activo'}
                     </Typography>
                     {truck.trip_number && (
-                        <Chip label={truck.status || 'Activo'} size="small" color={getStatusColor(truck.status)} sx={{ height: 18, fontSize: '0.72rem' }} />
+                        <EstadoViaje estatus={truck.status} vacio="Activo" className="text-xs" />
                     )}
                 </Box>
             </Box>

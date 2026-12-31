@@ -33,14 +33,38 @@ import { SECTION_LABEL_SX, HEADER_ROW_SX, HEADER_CELL_SX, DARK_BTN_SX, money, mo
 import BotonActualizar from '../../components/BotonActualizar';
 import SolicitarEliminacionDialog from '../../components/Gastos/SolicitarEliminacionDialog';
 import SolicitudesEliminacion from '../../components/Gastos/SolicitudesEliminacion';
+import CrearOrdenDeGastoDialog from '../../components/Gastos/CrearOrdenDeGastoDialog';
+import { obtenerOrdenesDeGastos } from '../../services/mantenimiento';
+import { esGastoDeMantenimiento } from '../../utils/ordenDesdeGasto';
 import { obtenerIdsConSolicitud } from '../../services/solicitudesGastos';
 import { PESTANA_SOLICITUDES, puedeEliminarGastos } from '../../utils/solicitudesGastos';
 import { TABS_WRAPPER_SX, TAB_SX } from '../../styles/estilosTabla';
 import HistorialDialog from '../../components/HistorialDialog';
 import { ENTIDAD_HISTORIAL, PERMISO_HISTORIAL } from '../../utils/historial';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
+import { empezarConsulta, esReciente, listaRecordada, recordarLista } from '../../utils/listasGuardadas';
 
 const apiHost = import.meta.env.VITE_API_HOST;
+const CLAVE_TASA = 'tasa-usd-mxn';
+const SIN_GASTOS = [];
+const SIN_SOLICITUDES = new Set();
+const SIN_LIGAS = { disponible: false, ordenes: new Map() };
+
+const pedirGastos = async () => {
+  const fd = new FormData();
+  fd.append('op', 'getAllGastos');
+  const res = await fetch(`${apiHost}/save_expense.php`, { method: 'POST', body: fd });
+  const json = await res.json();
+  if (json.status !== 'success' || !Array.isArray(json.data)) throw new Error(json.message || 'No se pudieron cargar los gastos.');
+  return json.data;
+};
+
+const pedirLigas = async () => {
+  const ligas = await obtenerOrdenesDeGastos();
+  if (!ligas.disponible) throw new Error('Las órdenes de los gastos no están disponibles.');
+  return ligas;
+};
 
 
 const TOOLTIP_SIGUIENTE = { asc: 'Ordenar descendente', desc: 'Quitar orden' };
@@ -83,25 +107,26 @@ const AdminGastos = () => {
   const { user, userPermissions } = useAuthStore();
   const puedeEliminar = puedeEliminarGastos({ tipoUsuario: user?.tipo_usuario, permisos: userPermissions });
   const [pestana, setPestana] = useState(location.state?.pestana === PESTANA_SOLICITUDES ? PESTANA_SOLICITUDES : 'gastos');
-  const [idsConSolicitud, setIdsConSolicitud] = useState(() => new Set());
   const [gastoASolicitar, setGastoASolicitar] = useState(null);
   const [historialGasto, setHistorialGasto] = useState(null);
+  const [gastoParaOrden, setGastoParaOrden] = useState(null);
   const veHistorial = userPermissions?.[PERMISO_HISTORIAL] === true;
 
-  const cargarSolicitudes = async () => {
-    try {
-      setIdsConSolicitud(await obtenerIdsConSolicitud());
-    } catch {
-      setIdsConSolicitud(new Set());
-    }
-  };
+  const { datos: idsGuardados, recargar: cargarSolicitudes, ajustar: ajustarSolicitudes } =
+    useListaGuardada(`gastos-solicitudes-${user?.id ?? ''}`, obtenerIdsConSolicitud);
+  const idsConSolicitud = idsGuardados ?? SIN_SOLICITUDES;
+
+  const { datos: ligasGuardadas, recargar: cargarLigas } = useListaGuardada(`gastos-ordenes-${user?.id ?? ''}`, pedirLigas);
+  const ligas = ligasGuardadas ?? SIN_LIGAS;
 
   useEffect(() => {
     if (location.state?.pestana === PESTANA_SOLICITUDES) setPestana(PESTANA_SOLICITUDES);
   }, [location.state]);
-  const [gastos, setGastos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [fallo, setFallo] = useState(false);
+  const {
+    datos: gastosGuardados, cargando: loading, actualizando, error: errorGastos, recargar: fetchGastos,
+  } = useListaGuardada(`gastos-${user?.id ?? ''}`, pedirGastos);
+  const gastos = gastosGuardados ?? SIN_GASTOS;
+  const fallo = Boolean(errorGastos);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showChart, setShowChart] = useState(false);
 
@@ -114,8 +139,10 @@ const AdminGastos = () => {
 
   // Tasa USD -> MXN del día (misma fuente que usa el formulario de gastos en México)
   // para convertir en pantalla los gastos registrados en USD a su equivalente en pesos.
-  const { exchangeRate: mxnRate, fetchExchangeRate: fetchMxnRate } = useFetchExchangeRate();
-  useEffect(() => { fetchMxnRate(); }, [fetchMxnRate]);
+  const { exchangeRate, fetchExchangeRate: fetchMxnRate } = useFetchExchangeRate();
+  const mxnRate = exchangeRate || listaRecordada(CLAVE_TASA) || '';
+  useEffect(() => { if (!esReciente(CLAVE_TASA)) fetchMxnRate(); }, [fetchMxnRate]);
+  useEffect(() => { if (exchangeRate) recordarLista(CLAVE_TASA, exchangeRate, empezarConsulta()); }, [exchangeRate]);
 
   const { expenseTypes, refetch: refetchTipos } = useFetchExpenseTypes();
   const { maintenanceCategories, refetch: refetchCategorias } = useFetchCategories();
@@ -158,28 +185,11 @@ const AdminGastos = () => {
 
   const haySubcategorias = uniqueSubcategories.length > 0;
 
-  const fetchGastos = async () => {
-    setLoading(true);
-    try {
-      const fd = new FormData();
-      fd.append('op', 'getAllGastos');
-      const res = await fetch(`${apiHost}/save_expense.php`, { method: 'POST', body: fd });
-      const json = await res.json();
-      if (json.status === 'success' && Array.isArray(json.data)) {
-        setGastos(json.data);
-        setFallo(false);
-      }
-      else setFallo(true);
-    } catch (e) { console.error(e); setFallo(true); } 
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { fetchGastos(); cargarSolicitudes(); }, []);
-
   const actualizarPantalla = async () => {
     await Promise.all([
       fetchGastos(),
       cargarSolicitudes(),
+      cargarLigas(),
       fetchMxnRate(),
       refetchTipos(),
       refetchCategorias(),
@@ -284,7 +294,7 @@ const AdminGastos = () => {
   };
 
   useEffect(() => {
-    if (expenseTypes.length === 0) return;
+    if (expenseTypes.length === 0 || maintenanceCategories.length === 0 || subcategories.length === 0) return;
     if (filterType !== 'All' && !uniqueTypes.includes(filterType)) {
       setEstado({ filterType: 'All', filterCategory: 'All', filterSubcategory: 'All', page: 0 });
     } else if (filterCategory !== 'All' && !uniqueCategories.includes(filterCategory)) {
@@ -292,7 +302,7 @@ const AdminGastos = () => {
     } else if (filterSubcategory !== 'All' && !uniqueSubcategories.includes(filterSubcategory)) {
       setEstado({ filterSubcategory: 'All', page: 0 });
     }
-  }, [expenseTypes.length, uniqueTypes, uniqueCategories, uniqueSubcategories,
+  }, [expenseTypes.length, maintenanceCategories.length, subcategories.length, uniqueTypes, uniqueCategories, uniqueSubcategories,
       filterType, filterCategory, filterSubcategory, setEstado]);
 
   const clearFilters = () => limpiarFiltros();
@@ -300,6 +310,7 @@ const AdminGastos = () => {
   const handleSuccess = () => {
       setIsModalOpen(false);
       fetchGastos();
+      cargarLigas();
   };
 
   return (
@@ -313,12 +324,13 @@ const AdminGastos = () => {
         </Box>
 
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <BotonActualizar onActualizar={actualizarPantalla} />
+          <BotonActualizar onActualizar={actualizarPantalla} ocupado={actualizando} />
 
           <Button
             variant="outlined"
             startIcon={<InsertChartOutlinedIcon />}
             endIcon={showChart ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+            aria-expanded={showChart}
             onClick={() => setShowChart(p => !p)}
             sx={{
               bgcolor: 'var(--surface)', borderColor: 'var(--line-strong)', color: 'var(--fg-2)',
@@ -491,6 +503,8 @@ const AdminGastos = () => {
                   puedeSolicitar
                   solicitudPendiente={idsConSolicitud.has(String(g.id_gasto))}
                   onSolicitar={setGastoASolicitar}
+                  ordenes={ligas.ordenes.get(String(g.id_gasto))}
+                  onCrearOrden={ligas.disponible && esGastoDeMantenimiento(g) ? setGastoParaOrden : undefined}
                   onHistorial={veHistorial ? setHistorialGasto : undefined}
                 />
               ))
@@ -521,14 +535,24 @@ const AdminGastos = () => {
       <SolicitarEliminacionDialog
         gasto={gastoASolicitar}
         onClose={() => setGastoASolicitar(null)}
-        onEnviada={(id) => setIdsConSolicitud((prev) => new Set(prev).add(String(id)))}
+        onEnviada={(id) => ajustarSolicitudes((previas) => new Set(previas).add(String(id)))}
       />
 
       <ExpenseModal 
           open={isModalOpen} 
           onClose={() => setIsModalOpen(false)} 
           onSuccess={handleSuccess} 
+          puedeSeguirPendiente={ligas.disponible}
       />
+
+      {gastoParaOrden && (
+        <CrearOrdenDeGastoDialog
+          gasto={gastoParaOrden}
+          ordenes={ligas.ordenes.get(String(gastoParaOrden.id_gasto))}
+          onClose={() => setGastoParaOrden(null)}
+          onCreada={() => { setGastoParaOrden(null); cargarLigas(); }}
+        />
+      )}
 
     </Box>
   );

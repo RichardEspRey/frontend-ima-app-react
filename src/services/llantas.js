@@ -15,7 +15,13 @@ const pedir = async (op, campos = {}) => {
 // tipo: 'camion' | 'caja'
 export const obtenerLlantas = async (tipo) => (await pedir('get_llantas', { tipo_unidad: tipo })).data;
 
-export const registrarCambioLlantas = ({ unidad, tipoCambio, posiciones, fecha, marca, proveedor, comentarios, usuarioId }) =>
+// Camiones y cajas juntos; cada unidad trae su `tipo`.
+export const obtenerUnidadesConLlantas = async () => {
+  const [camiones, cajas] = await Promise.all([obtenerLlantas('camion'), obtenerLlantas('caja')]);
+  return [...camiones, ...cajas];
+};
+
+export const registrarCambioDeLlantas = ({ unidad, tipoCambio, posiciones, fecha, marca, proveedor, comentarios, usuarioId }) =>
   pedir('registrar_cambio', {
     tipo_unidad: unidad.tipo,
     unidad_id: unidad.unidad_id,

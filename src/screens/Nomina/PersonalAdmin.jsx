@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
     Paper, Typography, Button, Table, TableHead, TableRow, TableCell,
     TableBody, Stack, IconButton, Dialog, DialogTitle, DialogContent, TextField,
-    MenuItem, DialogActions, Box, TableContainer, Chip, Grid, Tooltip, CircularProgress,
+    MenuItem, DialogActions, Box, TableContainer, Chip, Grid, Tooltip,
 } from '@/components/ui/piezas';
 import {
   EditOutlined as EditOutlinedIcon, DeleteOutline as DeleteOutlineIcon, Add as AddIcon,
@@ -18,7 +18,12 @@ import {
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, SECTION_TITLE_SX,
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
+import { FilasCargando } from '@/components/ui/cargando';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -43,6 +48,7 @@ export default function PersonalAdmin() {
     const [fallo, setFallo] = useState(false);
     const [open, setOpen] = useState(false);
     const [form, setForm] = useState(FORM_VACIO);
+    const claveEnvio = useRef('');
 
     const fetchPersonal = async () => {
         try {
@@ -69,6 +75,7 @@ export default function PersonalAdmin() {
         const fd = new FormData();
         fd.append('op', form.id ? 'update' : 'add');
         Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+        if (!form.id) fd.append('clave_envio', claveEnvio.current);
 
         try {
             await comprobarGuardado(await fetch(`${apiHost}/personal_admin.php`, { method: 'POST', body: fd }));
@@ -92,10 +99,12 @@ export default function PersonalAdmin() {
     };
 
     const openModal = (data = null) => {
+        claveEnvio.current = nuevaClaveEnvio();
         setForm(data || FORM_VACIO);
         setOpen(true);
     };
 
+    const paginas = usePaginacion(personal);
     return (
         <Box sx={PAGE_SHELL_SX}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
@@ -130,7 +139,7 @@ export default function PersonalAdmin() {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {personal.map(p => {
+                        {paginas.visibles.map(p => {
                             const mx = p.tipo_nomina === 'MX';
                             return (
                                 <TableRow key={p.id} hover>
@@ -139,9 +148,9 @@ export default function PersonalAdmin() {
                                     <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 600, color: 'var(--fg)' }}>
                                         {monto(p.sueldo, mx)}
                                     </TableCell>
-                                    <TableCell><Chip size="small" label={p.frecuencia_pago} sx={CHIP_NEUTRO_SX} /></TableCell>
+                                    <TableCell><Suelto>{p.frecuencia_pago}</Suelto></TableCell>
                                     <TableCell align="center">
-                                        <Chip size="small" label={mx ? 'Pesos (MXN)' : 'Dólares (USD)'} sx={mx ? CHIP_OK_SX : CHIP_INFO_SX} />
+                                        <Suelto>{mx ? 'Pesos (MXN)' : 'Dólares (USD)'}</Suelto>
                                     </TableCell>
                                     <TableCell align="center">
                                         <Stack direction="row" spacing={1} justifyContent="center">
@@ -160,18 +169,17 @@ export default function PersonalAdmin() {
                                 </TableRow>
                             );
                         })}
-                        {personal.length === 0 && (
+                        {personal.length === 0 && (cargando ? <FilasCargando columnas={6} /> : (
                             <TableRow>
                                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
-                                    {cargando
-                                        ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay personal registrado activo.'}</Typography>}
+                                    <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay personal registrado activo.'}</Typography>
                                 </TableCell>
                             </TableRow>
-                        )}
+                        ))}
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Paginacion {...paginas.props} />
 
             <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: DIALOG_PAPER_SX }}>
                 <DialogTitle sx={DIALOG_TITLE_SX}>

@@ -6,7 +6,7 @@ import { StageNormalCard } from './StageNormalCard';
 import { StageUpcomingCard } from './StageUpcomingCard';
 
 export const TripExpandedDetails = ({
-  trip, isUpcomingTab, isDespachoTab, onAlmostOver, onFinalize, getDocumentUrl,
+  trip, isUpcomingTab, isDespachoTab, onAlmostOver, onFinalize,
 }) => {
   const isCompleted = trip.status === 'Completed';
   const antesDeSalir = isUpcomingTab || isDespachoTab;
@@ -36,8 +36,8 @@ export const TripExpandedDetails = ({
           {etapas.map((etapa, i) => {
             const key = etapa.trip_stage_id || etapa.id || i;
             if (etapa.stageType === 'emptyMileage') return <StageEmptyCard key={key} etapa={etapa} />;
-            if (antesDeSalir) return <StageUpcomingCard key={key} etapa={etapa} getDocumentUrl={getDocumentUrl} />;
-            return <StageNormalCard key={key} etapa={etapa} getDocumentUrl={getDocumentUrl} isCompleted={isCompleted} />;
+            if (antesDeSalir) return <StageUpcomingCard key={key} etapa={etapa} />;
+            return <StageNormalCard key={key} etapa={etapa} isCompleted={isCompleted} />;
           })}
         </div>
       ) : (

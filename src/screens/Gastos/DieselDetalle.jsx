@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
@@ -15,7 +15,7 @@ import {
   InsertDriveFile as InsertDriveFileIcon, EditOutlined as EditOutlinedIcon,
 } from '../../components/ui/iconos';
 import { ResumenRegistro } from '../../components/EditorRegistro';
-import {
+import { CHIP_ARCHIVO_SX,
     PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, CARD_SX, SECTION_LABEL_SX, HEADER_ROW_SX, HEADER_CELL_SX,
     TABLE_CONTAINER_SX, CHIP_WARN_SX, CHIP_INFO_SX, CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, GHOST_BTN_SX, DARK_BTN_SX,
     DIALOG_PAPER_SX, DIALOG_TITLE_SX, DIALOG_CONTENT_SX, DIALOG_ACTIONS_SX, INPUT_SX,
@@ -29,7 +29,15 @@ import dayjs from 'dayjs';
 
 import { useAuthStore } from '../../store/useAuthStore';
 import { mensajeDeError } from '../../utils/errores';
+import { nuevaClaveEnvio } from '../../utils/claveEnvio';
+import { REGLAS_DIESEL, erroresDeRegistro } from '../../utils/erroresDeRegistro';
+import { useRevision } from '../../hooks/useRevision';
+import { CampoNumero } from '@/components/ui/campoNumero';
+import { AvisoFaltan } from '@/components/ui/campoValidado';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -60,6 +68,7 @@ const DieselDetalle = () => {
 
   const [openAddModal, setOpenAddModal] = useState(false);
   const [manualFiles, setManualFiles] = useState([]);
+  const claveEnvio = useRef(nuevaClaveEnvio());
   
   // 🚨 Estado para guardar todo lo del formulario manual (incluyendo periodo y fecha)
   const [manualForm, setManualForm] = useState({
@@ -136,6 +145,10 @@ const DieselDetalle = () => {
     navigate(`/admin-diesel`, { state: location.state });
   }
 
+  const { contenedor, errores, faltan, hayErrores, reiniciar } = useRevision(erroresDeRegistro(REGLAS_DIESEL, manualForm, { permiteCero: true }));
+
+  const cambiarManual = (campo, valor) => setManualForm(prev => ({ ...prev, [campo]: valor }));
+
   const handleManualFormChange = (e) => {
       setManualForm({ ...manualForm, [e.target.name]: e.target.value });
   };
@@ -151,22 +164,22 @@ const DieselDetalle = () => {
 
   const handleCloseModal = () => {
       setOpenAddModal(false);
+      claveEnvio.current = nuevaClaveEnvio();
+      reiniciar();
       setManualFiles([]); 
       // Reiniciamos con la fecha y hora de este momento
       setManualForm({ odometro: '', galones: '', monto: '', estado: '', fleetone: '', periodo: '', fecha: dayjs().format('YYYY-MM-DDTHH:mm') });
   };
 
   const handleSaveManual = async () => {
-      if (!manualForm.odometro || !manualForm.galones || !manualForm.monto) {
-          return Swal.fire('Campos obligatorios', 'Odómetro, galones y monto son obligatorios.', 'warning');
-      }
+      if (hayErrores()) return;
 
-      handleCloseModal();
       Swal.fire({ title: 'Guardando registro…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
       try {
           const fd = new FormData();
           fd.append('op', 'add_manual_diesel');
+          fd.append('clave_envio', claveEnvio.current);
           fd.append('trip_id', tripId);
           fd.append('odometro', manualForm.odometro);
           fd.append('galones', manualForm.galones);
@@ -185,7 +198,8 @@ const DieselDetalle = () => {
           Swal.close();
 
           if (result.status === 'success') {
-              Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Registro manual añadido', showConfirmButton: false, timer: 2000 });
+              handleCloseModal();
+              Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: result.ya_existia ? 'La carga ya estaba guardada; no se duplicó' : 'Registro manual añadido', showConfirmButton: false, timer: 2000 });
               fetchDiesel();
           } else {
               throw new Error(result.message);
@@ -195,6 +209,7 @@ const DieselDetalle = () => {
       }
   };
 
+  const paginas = usePaginacion(registros);
   if (loading) return <PantallaCargando />;
 
   const totalMonto = registros.reduce((suma, row) => suma + Number(row.monto || 0), 0);
@@ -258,14 +273,14 @@ const DieselDetalle = () => {
                         </TableCell>
                     </TableRow>
                 ) : (
-                    registros.map((row, idx) => (
+                    paginas.visibles.map((row, idx) => (
                     <TableRow key={row.id} hover sx={{ bgcolor: row.is_manual ? 'var(--surface-2)' : 'inherit' }}>
-                        <TableCell sx={CELL_MUTED_SX}>{idx + 1}</TableCell>
+                        <TableCell sx={CELL_MUTED_SX}>{paginas.desde + idx + 1}</TableCell>
                         <TableCell>
                             {row.is_manual ? (
-                                <Chip size="small" icon={<AdminPanelSettingsIcon sx={{ fontSize: 14 }} />} label={`Manual: ${row.created_by || 'Admin'}`} sx={{ ...CHIP_WARN_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
+                                <Suelto><AdminPanelSettingsIcon />Manual: {row.created_by || 'Admin'}</Suelto>
                             ) : (
-                                <Chip size="small" icon={<PersonIcon sx={{ fontSize: 14 }} />} label="App móvil" sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }} />
+                                <Suelto tenue><PersonIcon />App móvil</Suelto>
                             )}
                         </TableCell>
                         <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
@@ -308,6 +323,7 @@ const DieselDetalle = () => {
               </TableBody>
             </Table>
           </TableContainer>
+          <Paginacion {...paginas.props} />
 
           <Dialog open={openAddModal} onClose={handleCloseModal} maxWidth="md" fullWidth scroll="paper" PaperProps={{ sx: DIALOG_PAPER_SX }}>
               <DialogTitle sx={DIALOG_TITLE_SX}>
@@ -317,7 +333,7 @@ const DieselDetalle = () => {
                   </Typography>
               </DialogTitle>
               <DialogContent sx={DIALOG_CONTENT_SX}>
-                  <Grid container spacing={3}>
+                  <Grid container spacing={3} ref={contenedor}>
                       <Grid size={{ xs: 12, md: 6 }}>
                           <Paper elevation={0} sx={{ ...CARD_SX, height: '100%' }}>
                               <Typography variant="overline" sx={SECTION_LABEL_SX}>Datos del ticket</Typography>
@@ -329,19 +345,19 @@ const DieselDetalle = () => {
                                       <TextField {...CAMPO} fullWidth size="small" label="Fecha y hora" type="datetime-local" name="fecha" value={manualForm.fecha} onChange={handleManualFormChange} />
                                   </Grid>
                                   <Grid size={{ xs: 12, sm: 6 }}>
-                                      <TextField {...CAMPO} fullWidth size="small" label="Odómetro *" name="odometro" type="number" value={manualForm.odometro} onChange={handleManualFormChange} InputProps={{ sx: INPUT_SX, endAdornment: <InputAdornment position="end">mi</InputAdornment> }} />
+                                      <CampoNumero label="Odómetro *" value={manualForm.odometro} onChange={(valor) => cambiarManual('odometro', valor)} decimales={0} error={errores?.campos.odometro} InputProps={{ sx: INPUT_SX, endAdornment: <InputAdornment position="end">mi</InputAdornment> }} />
                                   </Grid>
                                   <Grid size={{ xs: 12, sm: 6 }}>
-                                      <TextField {...CAMPO} fullWidth size="small" label="Galones *" name="galones" type="number" value={manualForm.galones} onChange={handleManualFormChange} InputProps={{ sx: INPUT_SX, endAdornment: <InputAdornment position="end">gal</InputAdornment> }} />
+                                      <CampoNumero label="Galones *" value={manualForm.galones} onChange={(valor) => cambiarManual('galones', valor)} decimales={0} error={errores?.campos.galones} InputProps={{ sx: INPUT_SX, endAdornment: <InputAdornment position="end">gal</InputAdornment> }} />
                                   </Grid>
                                   <Grid size={12}>
-                                      <TextField {...CAMPO} fullWidth size="small" label="Monto total *" name="monto" type="number" value={manualForm.monto} onChange={handleManualFormChange} InputProps={{ sx: INPUT_SX, startAdornment: <InputAdornment position="start">$</InputAdornment> }} />
+                                      <CampoNumero label="Monto total *" value={manualForm.monto} onChange={(valor) => cambiarManual('monto', valor)} decimales={2} error={errores?.campos.monto} InputProps={{ sx: INPUT_SX, startAdornment: <InputAdornment position="start">$</InputAdornment> }} />
                                   </Grid>
                                   <Grid size={{ xs: 12, sm: 6 }}>
                                       <TextField {...CAMPO} fullWidth size="small" label="Estado (State)" name="estado" value={manualForm.estado} onChange={handleManualFormChange} placeholder="Ej. TX" />
                                   </Grid>
                                   <Grid size={{ xs: 12, sm: 6 }}>
-                                      <TextField {...CAMPO} fullWidth size="small" label="Fleet One" name="fleetone" type="number" value={manualForm.fleetone} onChange={handleManualFormChange} InputProps={{ sx: INPUT_SX, startAdornment: <InputAdornment position="start">$</InputAdornment> }} />
+                                      <CampoNumero label="Fleet One" value={manualForm.fleetone} onChange={(valor) => cambiarManual('fleetone', valor)} decimales={2} error={errores?.campos.fleetone} InputProps={{ sx: INPUT_SX, startAdornment: <InputAdornment position="start">$</InputAdornment> }} />
                                   </Grid>
                                   <Grid size={12}>
                                       <TextField {...CAMPO} fullWidth size="small" label="Periodo" name="periodo" value={manualForm.periodo} onChange={handleManualFormChange} placeholder="Ej. Q2" />
@@ -383,7 +399,7 @@ const DieselDetalle = () => {
                                                   label={file.name}
                                                   onDelete={() => removeManualFile(index)}
                                                   size="small"
-                                                  sx={{ ...CHIP_INFO_SX, '& .ImaChip-icon': { color: 'inherit' } }}
+                                                  sx={CHIP_ARCHIVO_SX}
                                               />
                                           ))}
                                       </Stack>
@@ -394,6 +410,7 @@ const DieselDetalle = () => {
                   </Grid>
               </DialogContent>
               <DialogActions sx={DIALOG_ACTIONS_SX}>
+                  <div className="mr-auto"><AvisoFaltan total={faltan} /></div>
                   <Button onClick={handleCloseModal} variant="outlined" sx={GHOST_BTN_SX}>Cancelar</Button>
                   <Button onClick={handleSaveManual} variant="contained" disableElevation sx={DARK_BTN_SX}>
                       Guardar registro

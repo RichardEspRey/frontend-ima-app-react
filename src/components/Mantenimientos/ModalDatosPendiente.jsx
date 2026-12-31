@@ -55,8 +55,8 @@ const ModalDatosPendiente = ({ reparacion, onCancelar, onGuardar }) => {
 
             <DialogActions sx={{ px: 3, py: 2 }}>
                 <Button onClick={onCancelar} color="inherit" disabled={guardando}>Cancelar</Button>
-                <Button variant="contained" onClick={guardar} disabled={guardando}>
-                    {guardando ? 'Guardando…' : 'Guardar'}
+                <Button variant="contained" onClick={guardar} loading={guardando}>
+                    Guardar
                 </Button>
             </DialogActions>
         </Dialog>

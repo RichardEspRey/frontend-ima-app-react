@@ -16,11 +16,15 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
+import { palomear } from '@/components/ui/animar';
+import { Estado } from '@/components/ui/estado';
 
 const ESTADO = {
-  pendiente: { label: 'Pendiente', sx: CHIP_WARN_SX },
-  aprobada: { label: 'Aprobada · eliminado', sx: CHIP_OK_SX },
-  rechazada: { label: 'Rechazada', sx: CHIP_NEUTRO_SX },
+  pendiente: { texto: 'Pendiente', forma: 'espera', tono: 'ambar' },
+  aprobada: { texto: 'Aprobada · eliminado', forma: 'listo' },
+  rechazada: { texto: 'Rechazada', forma: 'cancelado', tono: 'gris' },
 };
 
 const PESTANAS = [
@@ -53,6 +57,7 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
     try {
       if (aprobar) await aprobarSolicitud(solicitud, usuarioId, nota);
       else await resolverSolicitud(solicitud.id, 'rechazar', nota);
+      await palomear();
       toast.success(aprobar ? `Gasto #${solicitud.id_gasto} eliminado.` : 'Solicitud rechazada.');
       onClose();
     } catch (err) {
@@ -98,10 +103,10 @@ const Decision = ({ solicitud, decision, onClose, onHecho, usuarioId }) => {
         <Button
           variant="contained"
           onClick={confirmar}
-          disabled={guardando}
+          loading={guardando}
           sx={aprobar ? { ...BTN_PELIGRO_SX, py: 1.1, px: 3 } : { ...BTN_PELIGRO_SX, py: 1.1, px: 3, bgcolor: 'var(--accion)', '&:hover': { bgcolor: 'var(--accion-hover)' } }}
         >
-          {guardando ? 'Guardando…' : aprobar ? 'Eliminar' : 'Rechazar'}
+          {aprobar ? 'Eliminar' : 'Rechazar'}
         </Button>
       </DialogActions>
     </Dialog>
@@ -131,6 +136,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
   const esPendiente = pestana === 'pendiente';
   const columnas = 7;
 
+  const paginas = usePaginacion(lista, { reiniciarCon: pestana });
   return (
     <Box>
       <Box sx={TABS_WRAPPER_SX}>
@@ -177,7 +183,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
                 </TableCell>
               </TableRow>
             ) : (
-              lista.map((s) => {
+              paginas.visibles.map((s) => {
                 const estado = ESTADO[s.estado] || ESTADO.pendiente;
                 return (
                   <TableRow key={s.id} hover sx={{ verticalAlign: 'top' }}>
@@ -190,7 +196,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
                         {s.gasto?.proveedor || s.gasto?.descripcion || '—'}
                       </Typography>
                       {esPendiente && s.gasto?.eliminado && (
-                        <Chip size="small" label="Ya no está en la lista" sx={{ ...CHIP_DANGER_SX, mt: 0.5 }} />
+                        <Estado forma="alerta" className="mt-1 text-xs">Ya no está en la lista</Estado>
                       )}
                     </TableCell>
                     <TableCell align="right">
@@ -204,7 +210,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
                       <Typography variant="caption" sx={CELL_MUTED_SX}>{horaCorta(s.solicitado_en)}</Typography>
                     </TableCell>
                     <TableCell>
-                      <Chip size="small" label={estado.label} sx={estado.sx} />
+                      <Estado forma={estado.forma} tono={estado.tono}>{estado.texto}</Estado>
                       {!esPendiente && s.nota_revision && (
                         <Tooltip title={s.nota_revision}>
                           <Typography variant="caption" sx={{ ...CELL_MUTED_SX, display: 'block', mt: 0.5, maxWidth: 200 }} noWrap>
@@ -249,6 +255,7 @@ const SolicitudesEliminacion = ({ usuarioId, onCambio }) => {
           </TableBody>
         </Table>
       </TableContainer>
+      <Paginacion {...paginas.props} />
 
       <Decision
         solicitud={decidiendo.solicitud}

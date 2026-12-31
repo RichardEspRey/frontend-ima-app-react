@@ -13,6 +13,9 @@ import {
   HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, CELL_STRONG_SX,
   GHOST_BTN_SX, DARK_BTN_SX, ICON_BTN_SX, CHIP_DANGER_SX,
 } from '../../styles/estilosTabla';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
+import { Estado } from '@/components/ui/estado';
 
 const numberFmt = (n) => new Intl.NumberFormat('en-US').format(Number(n).toFixed(0));
 
@@ -35,7 +38,9 @@ const progreso = (value) => {
 };
 
 export const AfinacionesTable = ({ trucksStatus, onOpenModal, fallo = false }) => {
+    const paginas = usePaginacion(trucksStatus);
     return (
+        <>
         <TableContainer fijarUltima component={Paper} elevation={0} sx={TABLE_CONTAINER_SX}>
             <style>
                 {`
@@ -56,7 +61,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal, fallo = false }) =
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {trucksStatus.map((truck) => {
+                    {paginas.visibles.map((truck) => {
                         const millas = Number(truck.millas_acumuladas);
                         const limite = Number(truck.limite_afinacion) || 15000;
                         const progress = Math.min((millas / limite) * 100, 100);
@@ -83,7 +88,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal, fallo = false }) =
                                             {numberFmt(millas)} <Typography component="span" variant="body2" color="var(--fg-subtle)">/ {numberFmt(limite)} mi</Typography>
                                         </Typography>
                                         <Stack direction="row" alignItems="center" spacing={1}>
-                                            {isCritical && <Chip size="small" label="Requiere mantenimiento" sx={CHIP_DANGER_SX} />}
+                                            {isCritical && <Estado forma="error">Requiere mantenimiento</Estado>}
                                             <Tooltip title="Cambiar límite de afinación">
                                                 <IconButton size="small" onClick={() => onOpenModal('limit', truck)} sx={{ p: 0.5, color: 'var(--fg-subtle)' }}>
                                                     <EditOutlinedIcon sx={{ fontSize: 16 }} />
@@ -153,5 +158,7 @@ export const AfinacionesTable = ({ trucksStatus, onOpenModal, fallo = false }) =
                 </TableBody>
             </Table>
         </TableContainer>
+        <Paginacion {...paginas.props} />
+        </>
     );
 };

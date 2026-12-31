@@ -28,27 +28,10 @@ import {
     PAGINATION_BOX_SX, PAGINATION_SX, GHOST_BTN_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX,
 } from '../styles/estilosTabla';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 // **Definición de las categorías para el filtro**
 const CATEGORIES = ['Todas', 'Consumibles', 'Refacciones', 'Herramientas'];
-
-const TONO_NEUTRO = { bg: 'var(--surface-2)', texto: 'var(--fg-muted)', borde: 'var(--line)', acento: 'var(--fg-faint)' };
-
-const TONOS_CATEGORIA = {
-    Refacciones: { bg: 'var(--indigo-50)', texto: 'var(--indigo-700)', borde: 'var(--indigo-100)', acento: 'var(--indigo-500)' },
-    Consumibles: { bg: 'var(--teal-50)', texto: 'var(--teal-700)', borde: 'var(--teal-200)', acento: 'var(--teal-500)' },
-    Herramientas: { bg: 'var(--amber-50)', texto: 'var(--amber-700)', borde: 'var(--amber-200)', acento: 'var(--amber-500)' },
-    Basicos: { bg: 'var(--violet-50)', texto: 'var(--violet-700)', borde: 'var(--violet-200)', acento: 'var(--violet-500)' },
-};
-
-const tonoCategoria = (nombre) => TONOS_CATEGORIA[nombre] || TONO_NEUTRO;
-
-const tonoStock = (cantidad) => (
-    cantidad <= 0
-        ? { bg: 'var(--red-50)', texto: 'var(--red-700)', borde: 'var(--red-200)' }
-        : { bg: 'var(--surface-2)', texto: 'var(--fg-2)', borde: 'var(--line)' }
-);
-
 
 const StockAdmin = () => {
     const [inventoryList, setInventoryList] = useState([]);
@@ -208,31 +191,11 @@ const StockAdmin = () => {
                                         )}
                                     </TableCell>
                                     <TableCell>
-                                        <Chip
-                                            size="small"
-                                            label={item.nombre_categoria || '—'}
-                                            sx={{
-                                                ...CHIP_SX,
-                                                bgcolor: tonoCategoria(item.nombre_categoria).bg,
-                                                color: tonoCategoria(item.nombre_categoria).texto,
-                                                border: `1px solid ${tonoCategoria(item.nombre_categoria).borde}`,
-                                            }}
-                                        />
+                                        <Suelto>{item.nombre_categoria || '—'}</Suelto>
                                     </TableCell>
                                     <TableCell sx={CELL_MUTED_SX}>{item.nombre_subcategoria || '—'}</TableCell>
                                     <TableCell align="center">
-                                        <Box
-                                            component="span"
-                                            sx={{
-                                                display: 'inline-block', minWidth: 44, py: 0.25, borderRadius: '4px',
-                                                fontWeight: 600, fontSize: '0.78rem',
-                                                bgcolor: tonoStock(Number(item.cantidad_stock) || 0).bg,
-                                                color: tonoStock(Number(item.cantidad_stock) || 0).texto,
-                                                border: `1px solid ${tonoStock(Number(item.cantidad_stock) || 0).borde}`,
-                                            }}
-                                        >
-                                            {item.cantidad_stock}
-                                        </Box>
+                                        {Number(item.cantidad_stock) > 0 ? <Suelto>{item.cantidad_stock}</Suelto> : <Estado forma="error">{item.cantidad_stock}</Estado>}
                                     </TableCell>
                                 </TableRow>
                             ))
@@ -266,11 +229,7 @@ const StockAdmin = () => {
                                     </Typography>
                                 </TableCell>
                                 <TableCell colSpan={2} align="right" sx={{ py: 1.75 }}>
-                                    <Chip
-                                        size="small"
-                                        label={`${agotados} agotado${agotados === 1 ? '' : 's'}`}
-                                        sx={{ ...CHIP_SX, bgcolor: 'var(--red-50)', color: 'var(--red-700)', border: '1px solid var(--red-200)' }}
-                                    />
+                                    <Estado forma={agotados > 0 ? 'error' : 'bien'}>{`${agotados} agotado${agotados === 1 ? '' : 's'}`}</Estado>
                                 </TableCell>
                             </TableRow>
                         </TableFooter>

@@ -9,6 +9,7 @@ import InvoicePreview from './InvoicePreview';
 import { invalidarCatalogo } from '../utils/catalogos';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -181,7 +182,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                 <Typography variant="h6" fontWeight="bold">
                     {viewMode === 'form' ? `Datos del invoice - etapa ${stageData?.stage_number}` : 'Vista previa del documento'}
                 </Typography>
-                {tripData?.trip_number && <Chip size="small" label={`Viaje #${tripData.trip_number}`} />}
+                {tripData?.trip_number && <Suelto tenue className="text-sm">Viaje #{tripData.trip_number}</Suelto>}
             </DialogTitle>
             
             <DialogContent dividers sx={{ bgcolor: 'var(--surface-2)', p: viewMode === 'form' ? 3 : 0 }}>
@@ -190,7 +191,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                 {viewMode === 'form' && (
                     <Grid container spacing={3}>
                         <Grid size={{ xs: 12 }}>
-                            <Paper elevation={0} sx={{ p: 2, border: '1px solid #e2e8f0' }}>
+                            <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)' }}>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
                                         <TextField fullWidth size="small" label="Número de invoice" name="pdf_number" value={invoiceForm.pdf_number} onChange={handleChange} />
@@ -203,7 +204,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                         </Grid>
 
                         <Grid size={{ xs: 12 }}>
-                            <Paper elevation={0} sx={{ p: 2, border: '1px solid #e2e8f0' }}>
+                            <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)' }}>
                                 <Typography variant="caption" fontWeight={700} color="textSecondary" mb={1} display="block">DATOS DEL CLIENTE</Typography>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
@@ -250,7 +251,7 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                         </Grid>
 
                         <Grid size={{ xs: 12 }}>
-                            <Paper elevation={0} sx={{ p: 2, border: '1px solid #e2e8f0' }}>
+                            <Paper elevation={0} sx={{ p: 2, border: '1px solid var(--line)' }}>
                                 <Typography variant="caption" fontWeight={700} color="textSecondary" mb={1} display="block">DATOS DEL FLETE</Typography>
                                 <Grid container spacing={2}>
                                     <Grid size={{ xs: 12, sm: 6 }}>
@@ -309,8 +310,8 @@ const InvoiceModal = ({ isOpen, onClose, stageData, tripData, onSaveInvoice }) =
                         <Button onClick={() => setViewMode('form')} color="inherit" startIcon={<ArrowBackIcon />} sx={{ fontWeight: 600 }}>
                             Regresar a editar
                         </Button>
-                        <Button variant="contained" color="success" startIcon={<SaveIcon />} onClick={handleSave} sx={{ fontWeight: 700, px: 3 }} disabled={!isFormValid || saving}>
-                            {saving ? 'Guardando…' : 'Generar invoice'}
+                        <Button variant="contained" color="success" startIcon={<SaveIcon />} onClick={handleSave} sx={{ fontWeight: 700, px: 3 }} loading={saving} disabled={!isFormValid}>
+                            Generar invoice
                         </Button>
                     </>
                 )}

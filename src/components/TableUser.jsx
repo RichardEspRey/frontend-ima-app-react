@@ -9,6 +9,7 @@ import { HEADER_CELL_SX, PAGINATION_SX, CELL_STRONG_SX, CELL_MUTED_SX, CHIP_SX, 
 import { isDriver } from '../utils/usuarios';
 import { nombreDeRol } from '../utils/perfil';
 import { estaActivo, fechaDeBaja } from '../utils/bajaUsuarios';
+import { Suelto } from '@/components/ui/estado';
 
 const rolDe = (u) => nombreDeRol(u.type);
 
@@ -159,7 +160,7 @@ const TableUser = ({ users, onEditUser, soloDrivers = false, fallo = false }) =>
                             <TableRow key={user.id} hover sx={{ '&:last-child td': { borderBottom: 'none' } }}>
                                 <TableCell><Persona user={user} /></TableCell>
                                 <TableCell>
-                                    <Chip label={rolDe(user)} size="small" variant="outlined" sx={CHIP_SX} />
+                                    <Suelto>{rolDe(user)}</Suelto>
                                 </TableCell>
                                 {verBajas ? (
                                     <>

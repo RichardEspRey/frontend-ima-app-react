@@ -24,6 +24,9 @@ import {
   avisosDeComentarios,
   fechaUtcALocal,
   avisosSinDiesel,
+  avisosDeBL,
+  anunciosDeBL,
+  fechaServidorALocal,
 } from '../avisos';
 
 describe('corteDiario', () => {
@@ -117,7 +120,7 @@ describe('avisosSinInspeccion', () => {
       { operador: 'Alejandro Zablah Ruiz', nomenclatura: '251-US-26', creation_date: '2026-10-30 13:07:53' },
     ]);
     expect(avisos).toHaveLength(1);
-    expect(avisos[0].id).toBe('sin-inspeccion-cesar-fierro-santamaria-2');
+    expect(avisos[0].id).toBe('sin-inspeccion-cesar-fierro-santamaria-v106-MX-96T1-26');
     expect(avisos[0].subtitulo).toBe('Cesar Fierro Santamaría · 2 viajes');
     expect(avisos[0].detalle).toBe('106-MX-96T1-26, 105-MX-95T1-26');
     expect(avisos[0].created_at).toBe('2026-11-06 10:28:27');
@@ -133,6 +136,20 @@ describe('avisosSinInspeccion', () => {
     const dos = avisosSinInspeccion([viaje(1), viaje(2)]);
     const tres = avisosSinInspeccion([viaje(1), viaje(2), viaje(3)]);
     expect(dos[0].id).not.toBe(tres[0].id);
+  });
+
+  it('conserva el id cuando se inspecciona un viaje anterior y la cuenta baja', () => {
+    const viaje = (n) => ({ viaje_id: String(n), operador: 'Ana', creation_date: `2026-11-0${n} 08:00:00` });
+    const tres = avisosSinInspeccion([viaje(1), viaje(2), viaje(3)]);
+    const dos = avisosSinInspeccion([viaje(2), viaje(3)]);
+    expect(dos[0].id).toBe(tres[0].id);
+  });
+
+  it('no avisa de operadores que ya no están activos', () => {
+    const viajes = ['César Peña', 'César Peña ', 'Óscar', 'Óscar'].map((operador, i) => ({ viaje_id: i, operador }));
+    expect(avisosSinInspeccion(viajes, ['Cesar Pena']).map((a) => a.subtitulo)).toEqual(['César Peña · 2 viajes']);
+    expect(avisosSinInspeccion(viajes, null)).toHaveLength(2);
+    expect(avisosSinInspeccion(viajes, [])).toHaveLength(2);
   });
 });
 
@@ -521,5 +538,24 @@ describe('avisos de viajes sin diesel', () => {
 
   it('lo recibe por omisión quien entra a Gastos diesel', () => {
     expect(categoriasPorDefecto({ puede: (p) => p === 'gastos_diesel', recibeInspecciones: false }).has(CATEGORIA.VIAJE_SIN_DIESEL)).toBe(true);
+  });
+});
+
+describe('BL firmados', () => {
+  const bl = (id, trip_id, created_at = '2026-12-14 08:11:24') => ({ id: String(id), trip_id, created_at, Mensaje: `BL ${trip_id}` });
+
+  it('junta los archivos del mismo viaje en un aviso con el id más nuevo', () => {
+    const avisos = avisosDeBL([bl(66, '646', '2026-12-14 08:11:42'), bl(68, '659'), bl(64, '646'), bl(65, '646')]);
+    expect(avisos.map((a) => [a.id, a.documentos])).toEqual([['66', 3], ['68', 1]]);
+    expect(avisos[0].created_at).toBe('2026-12-14 09:11:42');
+  });
+
+  it('anuncia una sola vez cada viaje', () => {
+    expect(anunciosDeBL([bl(1, '646'), bl(2, '646'), bl(3, '659')])).toEqual(['BL 646 (2 archivos)', 'BL 659']);
+  });
+
+  it('pasa la hora del servidor a la de la oficina, también al cambiar de día', () => {
+    expect(fechaServidorALocal('2026-12-31 23:30:00')).toBe('2027-01-01 00:30:00');
+    expect(fechaServidorALocal('')).toBe('');
   });
 });

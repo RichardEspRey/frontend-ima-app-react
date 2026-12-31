@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
     Paper, Typography, Table, TableHead, TableRow, TableCell,
-    TableBody, Stack, Button, Chip, Box, TableContainer, CircularProgress,
+    TableBody, Stack, Button, Chip, Box, TableContainer,
 } from '@/components/ui/piezas';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowBack as ArrowBackIcon } from '../../components/ui/iconos';
@@ -12,6 +12,10 @@ import {
     CHIP_NEUTRO_SX, CHIP_OK_SX, CHIP_INFO_SX, CHIP_WARN_SX,
 } from '../../styles/estilosTabla';
 import { contar } from '@/utils/plural';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
+import { FilasCargando } from '@/components/ui/cargando';
+import { Estado, Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -53,6 +57,7 @@ export default function DetallePago() {
         </Button>
     );
 
+    const paginas = usePaginacion(detalles);
     if (!weekData) {
         return (
             <Box sx={PAGE_SHELL_SX}>
@@ -77,7 +82,7 @@ export default function DetallePago() {
                         <Typography variant="h4" component="h1" fontWeight={650} color="var(--fg)" letterSpacing="-0.02em">
                             Semana {weekData.semana} · {weekData.anio}
                         </Typography>
-                        <Chip size="small" label={weekData.estado} sx={autorizado ? CHIP_NEUTRO_SX : CHIP_WARN_SX} />
+                        <Estado forma={autorizado ? 'listo' : 'espera'} tono={autorizado ? undefined : 'ambar'}>{weekData.estado}</Estado>
                     </Stack>
                     <Typography variant="body2" color="var(--fg-subtle)" sx={{ mt: 0.5, ...NUMERO_SX }}>
                         Desglose por empleado · corte al {weekData.fecha_corte}
@@ -111,32 +116,31 @@ export default function DetallePago() {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {detalles.map((d, i) => {
+                        {paginas.visibles.map((d, i) => {
                             const mx = d.tipo_nomina === 'MX';
                             return (
                                 <TableRow key={i} hover>
                                     <TableCell sx={CELL_STRONG_SX}>{d.nombre}</TableCell>
                                     <TableCell sx={CELL_MUTED_SX}>{d.puesto || '—'}</TableCell>
-                                    <TableCell><Chip size="small" label={d.frecuencia_pago} sx={CHIP_NEUTRO_SX} /></TableCell>
-                                    <TableCell><Chip size="small" label={mx ? 'MXN' : 'USD'} sx={mx ? CHIP_OK_SX : CHIP_INFO_SX} /></TableCell>
+                                    <TableCell><Suelto>{d.frecuencia_pago}</Suelto></TableCell>
+                                    <TableCell><Suelto>{mx ? 'MXN' : 'USD'}</Suelto></TableCell>
                                     <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 650, color: 'var(--fg)' }}>
                                         {mx ? pesos(d.sueldo) : dolares(d.sueldo)}
                                     </TableCell>
                                 </TableRow>
                             );
                         })}
-                        {detalles.length === 0 && (
+                        {detalles.length === 0 && (cargando ? <FilasCargando columnas={5} /> : (
                             <TableRow>
                                 <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
-                                    {cargando
-                                        ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="var(--fg-subtle)">No hubo empleados activos antes de la fecha de corte.</Typography>}
+                                    <Typography variant="body2" color="var(--fg-subtle)">No hubo empleados activos antes de la fecha de corte.</Typography>
                                 </TableCell>
                             </TableRow>
-                        )}
+                        ))}
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Paginacion {...paginas.props} />
         </Box>
     );
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
     Button, TablePagination, TextField, Box, Typography, 
@@ -7,7 +7,7 @@ import {
 import { FilasCargando } from '@/components/ui/cargando';
 import { useNavigate } from 'react-router-dom';
 import Swal from '@/components/ui/dialogo';
-import { Refresh as RefreshIcon, DeleteSweep as DeleteSweepIcon } from '../components/ui/iconos';
+import { DeleteSweep as DeleteSweepIcon } from '../components/ui/iconos';
 
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -28,20 +28,45 @@ import {
 import { mensajeDeError } from '../utils/errores';
 import { contar } from '@/utils/plural';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { useListaGuardada } from '@/hooks/useListaGuardada';
+import BotonActualizar from '../components/BotonActualizar';
 
 dayjs.extend(isSameOrAfter);
 dayjs.extend(isSameOrBefore);
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
-const ServiceOrderAdmin = () => {
+const SIN_ORDENES = [];
+
+const pedirOrdenes = async () => {
+    const formData = new FormData();
+    formData.append('op', 'getAllOrdersWithDetails');
+    const [response, origenes] = await Promise.all([
+        fetch(`${apiHost}/service_order.php`, { method: 'POST', body: formData }),
+        obtenerOrigenesServicio().catch((error) => {
+            console.error('Error al cargar el mantenimiento realizado:', error);
+            return new Map();
+        }),
+    ]);
+    const result = await response.json();
+    if (result.status !== 'success' || !Array.isArray(result.data)) {
+        throw new Error(result.message || 'No se pudieron cargar las órdenes de servicio.');
+    }
+    return conOrigenes(result.data, origenes);
+};
+
+const ServiceOrderAdmin = ({ version = 0 }) => {
     const navigate = useNavigate();
     const usuario = useAuthStore(estado => estado.user);
     
     // --- ESTADOS DE DATOS ---
-    const [orders, setOrders] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [fallo, setFallo] = useState(false);
+    const {
+        datos, cargando: loading, actualizando, error: errorOrdenes, recargar: fetchOrders, ajustar,
+    } = useListaGuardada(`ordenes-servicio-${usuario?.id ?? ''}`, pedirOrdenes);
+    const orders = datos ?? SIN_ORDENES;
+    const fallo = Boolean(errorOrdenes);
+
+    useEffect(() => { if (version > 0) fetchOrders(); }, [version, fetchOrders]);
 
     // --- ESTADOS DE FILTROS ---
     const [filterId, setFilterId] = useState(''); // <--- NUEVO
@@ -58,37 +83,6 @@ const ServiceOrderAdmin = () => {
 
     const reparaciones = useMemo(() => reparacionesDeOrdenes(orders), [orders]);
 
-    // --- FETCH ---
-    const fetchOrders = useCallback(async () => {
-        setLoading(true);
-        const formData = new FormData();
-        formData.append('op', 'getAllOrdersWithDetails');
-        try {
-            const [response, origenes] = await Promise.all([
-                fetch(`${apiHost}/service_order.php`, { method: 'POST', body: formData }),
-                obtenerOrigenesServicio().catch((error) => {
-                    console.error('Error al cargar el mantenimiento realizado:', error);
-                    return new Map();
-                }),
-            ]);
-            const result = await response.json();
-            if (result.status === 'success' && Array.isArray(result.data)) {
-                setOrders(conOrigenes(result.data, origenes));
-                setFallo(false);
-            } else {
-                setFallo(true);
-            }
-        } catch (error) {
-            console.error('Error al cargar las órdenes de servicio:', error);
-            setFallo(true);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        fetchOrders();
-    }, [fetchOrders]);
     
     const handleDeleteOrder = async (order) => {
         const unidad = order.nombre_camion || (order.nombre_caja ? `caja ${order.nombre_caja}` : 'sin unidad');
@@ -107,6 +101,7 @@ const ServiceOrderAdmin = () => {
         try {
             await eliminarOrden({ idOrden: order.id_orden, usuarioId: usuario?.id });
             Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: `Orden #${order.id_orden} eliminada`, showConfirmButton: false, timer: 2000 });
+            ajustar((previas) => previas?.filter((o) => o.id_orden !== order.id_orden));
             fetchOrders();
         } catch (error) {
             Swal.fire('No se pudo completar la operación', mensajeDeError(error), 'error');
@@ -274,13 +269,7 @@ const ServiceOrderAdmin = () => {
 
                     <Grid size={{ xs: 12, md: 'grow' }} display="flex" justifyContent="flex-end" gap={1}>
                         <Button onClick={clearFilters}>Limpiar</Button>
-                        <Button
-                            variant="outlined"
-                            onClick={fetchOrders}
-                            startIcon={<RefreshIcon />}
-                        >
-                            Refrescar
-                        </Button>
+                        <BotonActualizar onActualizar={fetchOrders} etiqueta="Refrescar" ocupado={actualizando} />
                     </Grid>
 
                 </Grid>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
     Paper, Typography, Button, Table, TableHead, TableRow,
-    TableCell, TableBody, Stack, Chip, Box, TableContainer, CircularProgress,
+    TableCell, TableBody, Stack, Chip, Box, TableContainer,
 } from '@/components/ui/piezas';
 import { useNavigate } from 'react-router-dom';
 import { comprobarGuardado } from '../../utils/comprobarGuardado';
@@ -16,6 +16,10 @@ import {
 } from '../../styles/estilosTabla';
 import { mensajeDeError } from '../../utils/errores';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
+import { FilasCargando } from '@/components/ui/cargando';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -85,6 +89,7 @@ export default function PagosAdministrativos() {
         }
     };
 
+    const paginas = usePaginacion(weeks);
     return (
         <Box sx={PAGE_SHELL_SX}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-end" mb={4} flexWrap="wrap" gap={2}>
@@ -115,7 +120,7 @@ export default function PagosAdministrativos() {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {weeks.map(w => {
+                        {paginas.visibles.map(w => {
                             const pendiente = w.estado === 'Pendiente';
                             return (
                                 <TableRow key={w.period_id} hover>
@@ -126,13 +131,13 @@ export default function PagosAdministrativos() {
                                         </Typography>
                                     </TableCell>
                                     <TableCell align="center">
-                                        <Chip size="small" label={`${w.emps_mx} personas`} sx={CHIP_OK_SX} />
+                                        <Suelto>{w.emps_mx} personas</Suelto>
                                     </TableCell>
                                     <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 600, color: 'var(--fg)' }}>
                                         {pesos(w.total_mx)} <Typography component="span" variant="caption" color="var(--fg-subtle)">MXN</Typography>
                                     </TableCell>
                                     <TableCell align="center">
-                                        <Chip size="small" label={`${w.emps_us} personas`} sx={CHIP_INFO_SX} />
+                                        <Suelto>{w.emps_us} personas</Suelto>
                                     </TableCell>
                                     <TableCell align="right" sx={{ ...NUMERO_SX, fontWeight: 600, color: 'var(--fg)' }}>
                                         {dolares(w.total_us)} <Typography component="span" variant="caption" color="var(--fg-subtle)">USD</Typography>
@@ -143,7 +148,7 @@ export default function PagosAdministrativos() {
                                                 Autorizar pago
                                             </Button>
                                         ) : (
-                                            <Chip size="small" icon={<LockOutlinedIcon sx={{ fontSize: 14 }} />} label="Cerrado" sx={CHIP_NEUTRO_SX} />
+                                            <Suelto tenue><LockOutlinedIcon />Cerrado</Suelto>
                                         )}
                                     </TableCell>
                                     <TableCell align="center">
@@ -160,18 +165,17 @@ export default function PagosAdministrativos() {
                                 </TableRow>
                             );
                         })}
-                        {weeks.length === 0 && (
+                        {weeks.length === 0 && (cargando ? <FilasCargando columnas={7} /> : (
                             <TableRow>
                                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                                    {cargando
-                                        ? <CircularProgress size={24} />
-                                        : <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay semanas registradas.'}</Typography>}
+                                    <Typography variant="body2" color="var(--fg-subtle)">{fallo ? 'Sin datos por mostrar.' : 'No hay semanas registradas.'}</Typography>
                                 </TableCell>
                             </TableRow>
-                        )}
+                        ))}
                     </TableBody>
                 </Table>
             </TableContainer>
+            <Paginacion {...paginas.props} />
         </Box>
     );
 }

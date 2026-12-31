@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom'; 
-import { Box, Paper, Typography, Grid, Stack, TextField, Button, CircularProgress, Chip } from '@/components/ui/piezas'; 
+import { Box, Paper, Typography, Grid, Stack, TextField, Button, Chip } from '@/components/ui/piezas'; 
 import { CloudUpload as CloudUploadIcon, OpenInNew as OpenInNewIcon } from '../components/ui/iconos';
 import Swal from '@/components/ui/dialogo';
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { FormularioCargando } from '@/components/ui/cargando';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -117,7 +118,7 @@ const DriverProfile = () => {
       }
   };
 
-  if (loading) return <Box p={5} display="flex" justifyContent="center"><CircularProgress /></Box>;
+  if (loading) return <FormularioCargando />;
 
   // Agrupar campos dinámicos
   const reqsPersonales = requisitos.filter(r => r.categoria === 'Personales');

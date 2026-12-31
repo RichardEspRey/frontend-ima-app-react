@@ -5,28 +5,18 @@ import {
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
   DeleteOutline as DeleteOutlineIcon, EditOutlined as EditOutlinedIcon,
-  VisibilityOutlined as VisibilityOutlinedIcon,
 } from './ui/iconos';
 import {
     CELL_STRONG_SX, CELL_SX, CELL_MUTED_SX, SECTION_LABEL_SX,
     CHIP_OK_SX, CHIP_WARN_SX, CHIP_INFO_SX, CHIP_NEUTRO_SX, CHIP_SX,
 } from '../styles/estilosTabla';
+import { EstadoOrden, Suelto } from '@/components/ui/estado';
 
 const money = (v) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, currencyDisplay: 'symbol' })
     .format(Number(v || 0));
 
 const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
-
-const ESTATUS = {
-    abierta: { chip: CHIP_WARN_SX },
-    pendiente: { chip: CHIP_INFO_SX },
-    completado: { chip: CHIP_OK_SX },
-};
-
-const CHIP_EXTERNO_SX = { ...CHIP_SX, bgcolor: 'var(--violet-50)', color: 'var(--violet-700)', border: '1px solid var(--violet-200)' };
-
-const MANTENIMIENTO_CHIP = { correctivo: CHIP_WARN_SX, preventivo: CHIP_INFO_SX };
 
 const BORRAR_BTN_SX = { '&:hover': { bgcolor: 'var(--red-50)', color: 'var(--red-700)' } };
 
@@ -50,8 +40,6 @@ const etiquetaServicios = (visibles, totales) => {
     return `${visibles} servicio${visibles > 1 ? 's' : ''}`;
 };
 
-const estatusDe = (valor) => ESTATUS[String(valor || '').toLowerCase()];
-
 const Dato = ({ etiqueta, children }) => (
     <Box sx={{ minWidth: 0 }}>
         <Typography variant="caption" sx={{ ...SECTION_LABEL_SX, display: 'block' }}>
@@ -64,7 +52,6 @@ const Dato = ({ etiqueta, children }) => (
 const TarjetaServicio = ({ servicio, indice }) => {
     const detalles = servicio?.detalles ?? [];
     const totales = totalesDe(detalles);
-    const estatus = estatusDe(servicio.estatus);
     const origen = servicio.origen_servicio;
 
     return (
@@ -77,7 +64,7 @@ const TarjetaServicio = ({ servicio, indice }) => {
                     <Typography variant="overline" sx={{ ...SECTION_LABEL_SX, lineHeight: 1.4 }}>
                         Servicio {indice + 1}
                     </Typography>
-                    {servicio.estatus && <Chip size="small" label={servicio.estatus} sx={estatus?.chip || CHIP_NEUTRO_SX} />}
+                    {servicio.estatus && <EstadoOrden estatus={servicio.estatus} />}
                 </Stack>
                 <Typography variant="body2" fontWeight={600} color="var(--fg)" sx={{ mb: 1.5 }}>
                     {servicio.tipo_reparacion || 'Sin reparación indicada'}
@@ -85,12 +72,12 @@ const TarjetaServicio = ({ servicio, indice }) => {
                 <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap>
                     <Dato etiqueta="Mantenimiento">
                         {servicio.tipo_mantenimiento
-                            ? <Chip size="small" label={servicio.tipo_mantenimiento} sx={MANTENIMIENTO_CHIP[servicio.tipo_mantenimiento.toLowerCase()] || CHIP_NEUTRO_SX} />
+                            ? <Suelto>{servicio.tipo_mantenimiento}</Suelto>
                             : <Typography variant="body2" color="var(--fg-subtle)">—</Typography>}
                     </Dato>
                     <Dato etiqueta="Mantenimiento realizado">
                         {origen
-                            ? <Chip size="small" label={origen} sx={origen.toLowerCase() === 'externo' ? CHIP_EXTERNO_SX : CHIP_NEUTRO_SX} />
+                            ? <Suelto>{origen}</Suelto>
                             : <Typography variant="body2" color="var(--fg-subtle)">—</Typography>}
                     </Dato>
                     {servicio.fecha_termino && (
@@ -145,8 +132,6 @@ export const OrderRow = ({ order, onEdit, onDelete }) => {
     const [open, setOpen] = useState(false);
     const servicios = useMemo(() => order?.servicios ?? [], [order]);
     const tipoCambio = Number(order?.tipo_cambio ?? 0) || 0;
-    const estatus = estatusDe(order?.estatus);
-    const completada = String(order?.estatus).toLowerCase() === 'completado';
 
     const totalsOrder = useMemo(() => {
         const { mo, items } = servicios.reduce((acc, s) => {
@@ -168,7 +153,7 @@ export const OrderRow = ({ order, onEdit, onDelete }) => {
         <>
             <TableRow hover sx={{ '& > *': { borderBottom: open ? 'none' : undefined } }}>
                 <TableCell padding="checkbox">
-                    <IconButton size="small" onClick={() => setOpen(!open)} aria-label="Ver servicios">
+                    <IconButton size="small" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Ocultar servicios' : 'Ver servicios'}>
                         {open ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
                     </IconButton>
                 </TableCell>
@@ -179,15 +164,11 @@ export const OrderRow = ({ order, onEdit, onDelete }) => {
                 </TableCell>
                 <TableCell>
                     {order.estatus
-                        ? <Chip size="small" label={order.estatus} sx={estatus?.chip || CHIP_NEUTRO_SX} />
+                        ? <EstadoOrden estatus={order.estatus} />
                         : '—'}
                 </TableCell>
                 <TableCell>
-                    <Chip
-                        size="small"
-                        label={etiquetaServicios(servicios.length, order.servicios_totales)}
-                        sx={CHIP_NEUTRO_SX}
-                    />
+                    <Suelto tenue>{etiquetaServicios(servicios.length, order.servicios_totales)}</Suelto>
                 </TableCell>
                 <TableCell sx={{ minWidth: 220, maxWidth: 340 }}>
                     {servicios.length === 0 ? (
@@ -221,10 +202,10 @@ export const OrderRow = ({ order, onEdit, onDelete }) => {
                         <Button
                             size="small"
                             variant="outlined"
-                            startIcon={completada ? <VisibilityOutlinedIcon sx={{ fontSize: 16 }} /> : <EditOutlinedIcon sx={{ fontSize: 16 }} />}
+                            startIcon={<EditOutlinedIcon sx={{ fontSize: 16 }} />}
                             onClick={() => onEdit(order.id_orden)}
                         >
-                            {completada ? 'Ver' : 'Editar'}
+                            Editar
                         </Button>
                         <Tooltip title="Eliminar orden">
                             <IconButton size="small" onClick={() => onDelete(order)} sx={BORRAR_BTN_SX}>

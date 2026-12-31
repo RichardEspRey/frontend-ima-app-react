@@ -20,13 +20,16 @@ import localizedFormat from 'dayjs/plugin/localizedFormat';
 import Swal from '@/components/ui/dialogo';
 
 import { TripExpandedDetails } from './TripRow/TripExpandedDetails';
-import { StatusIndicator } from './TripStatusIndicator';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
+import { Collapse } from '@/components/ui/piezas';
 import { Menu, MenuContenido, MenuDisparador, MenuOpcion, MenuSeparador } from './ui/menu';
 import { Td, Tr } from './ui/tabla';
 import { Tooltip } from './ui/tooltip';
 import { cn } from '@/lib/utils';
+import { Palomita } from '@/components/ui/palomita';
+import { useCopiar } from '@/hooks/useCopiar';
+import { Estado, EstadoViaje, Suelto } from '@/components/ui/estado';
 
 dayjs.extend(updateLocale);
 dayjs.extend(isSameOrAfter);
@@ -51,7 +54,7 @@ const FichaTooltip = ({ titulo, datos }) => (
 const CON_FICHA = 'w-fit whitespace-nowrap cursor-help underline decoration-line-strong decoration-dotted underline-offset-4';
 
 export const TripRow = ({
-  trip, isCompletedTab, onEdit, onFinalize, onAlmostOver, onReactivate, onSpecialEdit, isAdmin, canSpecialEdit, canManageInvoice, getDocumentUrl,
+  trip, isCompletedTab, onEdit, onFinalize, onAlmostOver, onReactivate, onSpecialEdit, isAdmin, canSpecialEdit, canManageInvoice,
   showDocsColumn = false, isDespachoTab = false, documentosFaltantes = 0, documentosFaltantesLista = [],
   onSalida, colSpanOverride, isUpcomingTab = false, isEnRutaTab = false, onDelete, onSummary, onHistorial,
   onOpenRoadRepair, onOpenInspection,
@@ -119,6 +122,7 @@ export const TripRow = ({
     </div>
   );
 
+  const [copiado, copiar] = useCopiar();
   const handleCopyToClipboard = () => {
       const textToCopy = `
 === DETALLES DEL VIAJE ===
@@ -143,7 +147,7 @@ ${trip.caja_externa_id ? `Tipo: Externo\nNúmero de Caja: ${trip.caja_externa_no
 ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
       `.trim();
 
-      navigator.clipboard.writeText(textToCopy).then(() => {
+      copiar(textToCopy).then(() => {
           Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Información copiada al portapapeles', showConfirmButton: false, timer: 2000 });
       }).catch(err => {
           console.error('Error copiando al portapapeles:', err);
@@ -175,7 +179,7 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           <div className="flex items-center gap-2 font-semibold whitespace-nowrap text-fg">
             {trip.trip_number}
             {trip.etapas?.[0]?.stageType === 'emptyMileage' && (
-              <Tooltip texto="Inicia vacío"><Badge className="h-5 px-1.5 text-2xs">In. V.</Badge></Tooltip>
+              <Tooltip texto="Inicia vacío"><Suelto tenue className="cursor-help text-xs font-normal">In. V.</Suelto></Tooltip>
             )}
           </div>
         </Td>
@@ -209,19 +213,15 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           <Td>
             {documentosFaltantes > 0 ? (
               <Tooltip texto={documentosFaltantesLista.join(', ')}>
-                <span className="inline-flex cursor-help items-center gap-1.5 font-semibold text-(--estatus-cancelled-texto)">
-                  <WarningIcon weight="fill" className="size-4" />{documentosFaltantes}
-                </span>
+                <Estado forma="error" className="cursor-help tabular-nums">{documentosFaltantes}</Estado>
               </Tooltip>
             ) : (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-(--estatus-completed-texto)">
-                <CheckCircleIcon className="size-4" />0
-              </span>
+              <Estado forma="bien" className="tabular-nums">0</Estado>
             )}
           </Td>
         )}
 
-        <Td><StatusIndicator status={trip.status} /></Td>
+        <Td><EstadoViaje estatus={trip.status || 'In Transit'} /></Td>
 
         {!showDocsColumn && <Td className="whitespace-nowrap" title={returnDateTitle}>{returnDateForDisplay}</Td>}
 
@@ -229,7 +229,7 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           <div className="flex items-center justify-end gap-1">
             {isEnRutaTab && (
               <Tooltip texto="Copiar información de ruta">
-                <Button variant="discreto" size="icono-sm" aria-label="Copiar información de ruta" onClick={handleCopyToClipboard}><CopyIcon /></Button>
+                <Button variant="discreto" size="icono-sm" aria-label="Copiar información de ruta" onClick={handleCopyToClipboard}>{copiado ? <Palomita className="se-dibuja text-(--green-700)" /> : <CopyIcon />}</Button>
               </Tooltip>
             )}
             {showViewButtonCompleted && <Button size="sm" variant="contorno" onClick={() => onEdit(trip.trip_id)}>Ver</Button>}
@@ -268,20 +268,21 @@ ${(!trip.caja_id && !trip.caja_externa_id) ? 'Sin tráiler asignado' : ''}
           </div>
         </Td>
       </Tr>
-      {open && (
-        <tr id={idDetalle}>
-          <td colSpan={collapseColSpan} className="border-b border-line bg-surface-2">
-            <TripExpandedDetails
-              trip={trip}
-              isUpcomingTab={isUpcomingTab}
-              isDespachoTab={isDespachoTab}
-              onAlmostOver={onAlmostOver}
-              onFinalize={onFinalize}
-              getDocumentUrl={getDocumentUrl}
-            />
-          </td>
-        </tr>
-      )}
+      <tr id={idDetalle}>
+        <td colSpan={collapseColSpan} className="p-0">
+          <Collapse in={open} unmountOnExit>
+            <div className="border-b border-line bg-surface-2">
+              <TripExpandedDetails
+                trip={trip}
+                isUpcomingTab={isUpcomingTab}
+                isDespachoTab={isDespachoTab}
+                onAlmostOver={onAlmostOver}
+                onFinalize={onFinalize}
+              />
+            </div>
+          </Collapse>
+        </td>
+      </tr>
     </>
   );
 };

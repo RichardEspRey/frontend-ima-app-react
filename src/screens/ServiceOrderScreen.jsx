@@ -2,20 +2,21 @@ import React, { useMemo, useRef, useState, useEffect } from "react";
 import { 
   Box, Container, Grid, Paper, Typography, TextField, Button, 
   MenuItem, Divider, FormControlLabel, Switch, IconButton, 
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip,
-  CircularProgress, Stack, InputAdornment
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, Stack, InputAdornment
 } from "@/components/ui/piezas";
 import { Delete as DeleteIcon, Save as SaveIcon, AddCircle as AddCircleIcon } from '../components/ui/iconos';
 import { fechaISOLocal } from '../utils/fechas';
 import Swal from '@/components/ui/dialogo';
 import { useNavigate } from "react-router-dom";
-import Select from "react-select";
-import CreatableSelect from "react-select/creatable";
+import { Select, CreatableSelect } from '@/components/ui/listaDesplegable';
 
 import useFetchInventoryItems from "../hooks/expense_hooks/useFetchInventoryItems";
 import useFetchRepairTypes from "../hooks/service_order/useFetchRepairTypes";
 import { avisarFallo } from '../utils/avisarFallo';
 import { mensajeDeError } from '../utils/errores';
+import { nuevaClaveEnvio } from '../utils/claveEnvio';
+import { ListaViva } from '@/components/ui/listaViva';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -25,6 +26,7 @@ const money = (v) => new Intl.NumberFormat("es-MX", { style: "currency", currenc
 
 export default function ServiceOrderScreen() {
     const navigate = useNavigate();
+    const claveEnvio = useRef(nuevaClaveEnvio());
 
     // --- Hooks ---
     const { inventoryItems, loading: itemsLoading } = useFetchInventoryItems();
@@ -132,6 +134,7 @@ export default function ServiceOrderScreen() {
 
         const fd = new FormData();
         fd.append("op", "AltaOrden");
+        fd.append("clave_envio", claveEnvio.current);
         fd.append("truck_id", payload.truck_id);
         fd.append("fecha", payload.fecha);
         if(payload.tipo_cambio) fd.append("tipo_cambio", payload.tipo_cambio);
@@ -141,7 +144,7 @@ export default function ServiceOrderScreen() {
             const res = await fetch(`${apiHost}/service_order.php`, { method: "POST", body: fd });
             const json = await res.json();
             if (json.status === "success") {
-                Swal.fire("Orden creada", `Folio: ${json.id_orden}`, "success");
+                Swal.fire(json.ya_existia ? "La orden ya estaba guardada; no se duplicó" : "Orden creada", `Folio: ${json.id_orden}`, "success");
                 navigate('/admin-service-order');
             } else {
                 throw new Error(json.message);
@@ -173,7 +176,7 @@ export default function ServiceOrderScreen() {
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography variant="caption" component="span" sx={{ display: 'block', mb: 0.75, fontWeight: 550, color: 'var(--fg-muted)' }}>Camión</Typography>
                                 <Select 
-                                    options={truckOptions} 
+                                    recientes="camiones" options={truckOptions} 
                                     value={selectedTruck} 
                                     onChange={setSelectedTruck} 
                                     placeholder="Seleccionar…" 
@@ -298,7 +301,7 @@ export default function ServiceOrderScreen() {
                                                 {pendItems.map(it => (
                                                     <TableRow key={it.uid}>
                                                         <TableCell>{it.descripcion}</TableCell>
-                                                        <TableCell><Chip label={it.tipo} size="small" /></TableCell>
+                                                        <TableCell><Suelto>{it.tipo}</Suelto></TableCell>
                                                         <TableCell align="right">{it.cantidad}</TableCell>
                                                         <TableCell align="right">{money(it.subtotal)}</TableCell>
                                                         <TableCell align="center">
@@ -338,39 +341,41 @@ export default function ServiceOrderScreen() {
                                 </Typography>
                             ) : (
                                 <Stack spacing={2}>
-                                    {services.map((s, idx) => (
-                                        <Paper key={s.id} variant="outlined" sx={{ p: 2, position: 'relative', bgcolor: 'var(--surface-2)' }}>
-                                            <IconButton aria-label="Eliminar" 
-                                                size="small" 
-                                                color="error" 
-                                                sx={{ position: 'absolute', top: 5, right: 5 }} 
-                                                onClick={() => setServices(prev => prev.filter(x => x.id !== s.id))}
-                                            >
-                                                <DeleteIcon fontSize="small" />
-                                            </IconButton>
+                                    <ListaViva>
+                                        {services.map((s, idx) => (
+                                            <Paper key={s.id} variant="outlined" sx={{ p: 2, position: 'relative', bgcolor: 'var(--surface-2)' }}>
+                                                <IconButton aria-label="Eliminar" 
+                                                    size="small" 
+                                                    color="error" 
+                                                    sx={{ position: 'absolute', top: 5, right: 5 }} 
+                                                    onClick={() => setServices(prev => prev.filter(x => x.id !== s.id))}
+                                                >
+                                                    <DeleteIcon fontSize="small" />
+                                                </IconButton>
                                             
-                                            <Typography variant="subtitle2" fontWeight={600}>Servicio #{idx + 1}</Typography>
-                                            <Typography variant="body2" sx={{ mt: 0.5 }}>
-                                                {s.tipo_mantenimiento} — <b>{s.origen_servicio}</b>
-                                            </Typography>
-                                            <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                                                {s.tipo_reparacion_label}
-                                            </Typography>
+                                                <Typography variant="subtitle2" fontWeight={600}>Servicio #{idx + 1}</Typography>
+                                                <Typography variant="body2" sx={{ mt: 0.5 }}>
+                                                    {s.tipo_mantenimiento} — <b>{s.origen_servicio}</b>
+                                                </Typography>
+                                                <Typography variant="body2" color="text.secondary" fontWeight={500}>
+                                                    {s.tipo_reparacion_label}
+                                                </Typography>
                                             
-                                            <Stack direction="row" justifyContent="space-between" mt={1}>
-                                                <Typography variant="caption">Mano de obra:</Typography>
-                                                <Typography variant="caption" fontWeight={600}>{money(s.costo_mano_obra)}</Typography>
-                                            </Stack>
+                                                <Stack direction="row" justifyContent="space-between" mt={1}>
+                                                    <Typography variant="caption">Mano de obra:</Typography>
+                                                    <Typography variant="caption" fontWeight={600}>{money(s.costo_mano_obra)}</Typography>
+                                                </Stack>
                                             
-                                            {s.items.length > 0 && (
-                                                <Box mt={1} pt={1} borderTop="1px dashed var(--line-strong)">
-                                                    <Typography variant="caption" color="text.secondary">
-                                                        {s.items.length} Refacciones/Consumibles
-                                                    </Typography>
-                                                </Box>
-                                            )}
-                                        </Paper>
-                                    ))}
+                                                {s.items.length > 0 && (
+                                                    <Box mt={1} pt={1} borderTop="1px dashed var(--line-strong)">
+                                                        <Typography variant="caption" color="text.secondary">
+                                                            {s.items.length} Refacciones/Consumibles
+                                                        </Typography>
+                                                    </Box>
+                                                )}
+                                            </Paper>
+                                        ))}
+                                    </ListaViva>
                                 </Stack>
                             )}
                         </Box>
@@ -388,11 +393,11 @@ export default function ServiceOrderScreen() {
                             fullWidth 
                             variant="contained" 
                             sx={{ mt: 2 }}
-                            disabled={saving || services.length === 0}
+                            loading={saving} disabled={services.length === 0}
                             onClick={enviarOrden}
-                            startIcon={saving ? <CircularProgress size={24} color="inherit" /> : <SaveIcon />}
+                            startIcon={<SaveIcon />}
                         >
-                            {saving ? "Guardando…" : "Guardar orden"}
+                            Guardar orden
                         </Button>
                     </Paper>
                 </Grid>

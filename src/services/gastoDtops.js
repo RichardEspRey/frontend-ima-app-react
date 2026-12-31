@@ -1,10 +1,11 @@
 const apiHost = import.meta.env.VITE_API_HOST;
 
-export const crearGastoDtops = async ({ monto, fecha, tripNumber, archivo, usuarioId, clasificacion }) => {
+export const crearGastoDtops = async ({ monto, fecha, tripNumber, archivo, usuarioId, clasificacion, claveEnvio }) => {
     const montoTexto = Number(monto).toFixed(2);
 
     const fd = new FormData();
     fd.append('op', 'Alta');
+    if (claveEnvio) fd.append('clave_envio', claveEnvio);
 
     fd.append('generalData', JSON.stringify({
         fecha_gasto: fecha,

@@ -27,6 +27,8 @@ export const esCancelacion = (error) => error?.name === 'AbortError';
 const esFalloDeRed = (error) =>
   error?.name === 'TypeError' && /fetch|network|load failed/i.test(error.message ?? '');
 
+export const esFaltaDeConexion = (error) => error?.causa === CAUSA.CONEXION || error?.name === 'TimeoutError' || esFalloDeRed(error);
+
 const esDeCodigo = (error) => ERRORES_DE_CODIGO.has(error?.name);
 
 export const mensajeDeError = (error, general = MENSAJE_GENERAL) => {

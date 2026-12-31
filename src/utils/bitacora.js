@@ -11,6 +11,8 @@ export const MODULOS = {
   'IMA_Docs.php': 'Documentos IMA',
   'IMA_Docsv2.php': 'Documentos IMA',
   'Mobile.php': 'App móvil',
+  'odometro_fotos.php': 'Odómetro',
+  'avisos_movil.php': 'Avisos en el teléfono',
   'Notifications.php': 'Notificaciones',
   'Programacion_viajes.php': 'Programación de viajes',
   'caja_externa.php': 'Cajas externas',
@@ -25,7 +27,7 @@ export const MODULOS = {
   'estatus_unidades.php': 'Estatus de unidades',
   'formularios.php': 'Gastos, diesel y pagos',
   'inspecciones.php': 'Inspecciones',
-  'mtto.php': 'Reparaciones',
+  'mtto.php': 'Correctivos',
   'new_trips.php': 'Viajes',
   'new_tripsv2.php': 'Viajes',
   'trips.php': 'Viajes',
@@ -43,6 +45,10 @@ export const MODULOS = {
   'trucks_docs.php': 'Documentos de camiones',
   'update_invoices.php': 'Facturas',
   'warehouses.php': 'Bodegas',
+  'afinaciones.php': 'Preventivos',
+  'encuestas.php': 'Encuestas',
+  'kpis.php': 'KPIs',
+  'solicitudes_gastos.php': 'Solicitudes de gastos',
 };
 
 const ACCIONES = {
@@ -55,6 +61,12 @@ const ACCIONES = {
   'IFTA.php#insert_ifta': 'Capturó IFTA',
   'IMA_Docs.php#Alta': 'Subió un documento de IMA',
   'Mobile.php#send_push': 'Mandó un aviso al teléfono de un operador',
+  'Auth.php#login_operadores': 'Inició sesión en la app móvil',
+  'Auth.php#save_push_token': 'Actualizó su teléfono para recibir avisos',
+  'Mobile.php#I_odometer': 'Registró el odómetro de un viaje',
+  'Mobile.php#upload_stage_doc': 'Subió un documento de una etapa',
+  'odometro_fotos.php#I_fotos': 'Subió fotos del odómetro',
+  'avisos_movil.php#enviarPendientes': 'Pidió mandar los avisos pendientes',
   'Notifications.php#subscribe': 'Dio de alta a alguien en los avisos de BL',
   'Notifications.php#unsubscribe': 'Quitó a alguien de los avisos de BL',
   'Notifications.php#suscribir': 'Dio de alta a alguien en un aviso',
@@ -80,6 +92,14 @@ const ACCIONES = {
   'formularios.php#I_pago_stage_bulk': 'Guardó cobros de etapas en Ventas',
   'formularios.php#I_update_millasDriverBulk': 'Cambió las tarifas por milla de conductores',
   'formularios.php#U_CL_Final': 'Editó una inspección final',
+  'formularios.php#I_CL_Final': 'Envió una inspección final',
+  'formularios.php#I_CL': 'Reportó una falla en la inspección final',
+  'formularios.php#I_inspeccion_camion': 'Envió la revisión de un camión',
+  'formularios.php#I_revision_caja': 'Envió la revisión de una caja',
+  'formularios.php#I_diesel': 'Registró una carga de diesel',
+  'formularios.php#I_gastos_viaje': 'Registró un gasto de viaje',
+  'formularios.php#tickets': 'Subió fotos de un ticket o de la caja',
+  'formularios.php#delete_ticket': 'Borró la foto de un ticket',
   'formularios.php#add_manual_diesel': 'Capturó diesel manualmente',
   'formularios.php#delete_diesel': 'Borró una carga de diesel',
   'formularios.php#delete_gasto': 'Borró un gasto de viaje',
@@ -105,6 +125,10 @@ const ACCIONES = {
   'new_trips.php#activate_trip': 'Reactivó un viaje',
   'new_trips.php#delete_trip': 'Borró un viaje',
   'new_trips.php#update_invoices': 'Actualizó las facturas de un viaje',
+  'new_trips.php#Update': 'Editó un viaje',
+  'new_trips.php#UpdateUpcoming': 'Editó un viaje en Up Coming',
+  'new_trips.php#Update_complete': 'Editó un viaje finalizado',
+  'new_tripsv2.php#add_stage': 'Agregó una etapa a un viaje',
   'new_tripsv2.php#salida_trip': 'Dio salida a un viaje',
   'new_tripsv2.php#add_status_caja_trips': 'Registró el estatus de la caja de un viaje',
   'pagos_admin.php#authorize': 'Autorizó una nómina',
@@ -130,7 +154,71 @@ const ACCIONES = {
   'trucks_docs.php#Alta': 'Subió un documento de camión',
   'update_invoices.php#update_invoices': 'Actualizó facturas',
   'warehouses.php#CreateWarehouse': 'Dio de alta una bodega',
+  'afinaciones.php#correct_odometer': 'Corrigió el odómetro de una carga de diesel',
+  'afinaciones.php#reset_counter': 'Registró una afinación',
+  'afinaciones.php#update_limit': 'Cambió el límite de millas para afinación',
+  'afinaciones.php#update_manual_mileage': 'Corrigió el odómetro de un camión',
+  'IMA_Docsv2.php#Alta': 'Guardó un documento de IMA',
+  'IMA_Docsv2.php#addConfig': 'Agregó un requisito de documentos de IMA',
+  'IMA_Docsv2.php#deleteConfig': 'Quitó un requisito de documentos de IMA',
+  'Mobile.php#photo_odometer': 'Subió una foto del odómetro',
+  'cajas.php#Baja': 'Dio de baja una caja',
+  'cajas_v2.php#saveTrailer': 'Guardó una caja',
+  'cajas_v2.php#deleteTrailer': 'Dio de baja una caja',
+  'cajas_v2.php#addConfig': 'Agregó un campo a las cajas',
+  'cajas_v2.php#deleteConfig': 'Quitó un campo de las cajas',
+  'drivers.php#Baja': 'Dio de baja un conductor',
+  'drivers_v2.php#saveDriver': 'Guardó un conductor',
+  'drivers_v2.php#deleteDriver': 'Dio de baja un conductor',
+  'drivers_v2.php#darDeBajaDriver': 'Dio de baja un conductor',
+  'drivers_v2.php#addConfig': 'Agregó un campo a los conductores',
+  'drivers_v2.php#deleteConfig': 'Quitó un campo de los conductores',
+  'drivers_v2.php#updateColumnVisibility': 'Cambió las columnas visibles de conductores',
+  'trucks.php#Baja': 'Dio de baja un camión',
+  'trucks_v2.php#saveTruck': 'Guardó un camión',
+  'trucks_v2.php#deleteTruck': 'Dio de baja un camión',
+  'trucks_v2.php#addConfig': 'Agregó un campo a los camiones',
+  'trucks_v2.php#deleteConfig': 'Quitó un campo de los camiones',
+  'trucks_v2.php#updateColumnVisibility': 'Cambió las columnas visibles de camiones',
+  'encuestas.php#guardar': 'Respondió una encuesta',
+  'features.php#dar_de_baja': 'Dio de baja a un usuario',
+  'features.php#reactivar_usuario': 'Reactivó a un usuario',
+  'features.php#mi_perfil': 'Consultó su perfil',
+  'kpis.php#suscribir': 'Dio de alta a alguien en los avisos de KPIs',
+  'kpis.php#desuscribir': 'Quitó a alguien de los avisos de KPIs',
+  'kpis.php#guardar_meta': 'Guardó la meta de un KPI',
+  'new_trips.php#Alta': 'Creó un viaje',
+  'new_tripsv2.php#Alta': 'Creó un viaje',
+  'new_tripsv2.php#Update': 'Editó un viaje',
+  'new_tripsv2.php#AlmostOverTrip': 'Marcó un viaje como Almost Over',
+  'new_tripsv2.php#FinalizeTrip': 'Finalizó un viaje',
+  'new_tripsv2.php#activate_trip': 'Reactivó un viaje',
+  'new_tripsv2.php#add_origen': 'Agregó un origen al catálogo',
+  'new_tripsv2.php#save_stage_invoice': 'Generó el invoice de una etapa',
+  'personal_admin.php#update': 'Editó personal',
+  'save_expense.php#updateExpense': 'Editó un gasto',
+  'save_expense.php#createInventoryItem': 'Agregó un artículo al inventario',
+  'service_order.php#createRepairType': 'Agregó un tipo de reparación',
+  'solicitudes_gastos.php#crear': 'Solicitó eliminar un gasto',
+  'solicitudes_gastos.php#resolver': 'Resolvió una solicitud para eliminar un gasto',
+  'trips_docs.php#Alta': 'Subió un documento de viaje',
+  'solicitudes_gastos.php#mias': 'Consultó sus solicitudes de gastos',
+  'solicitudes_gastos.php#pendientes_ids': 'Consultó las solicitudes pendientes',
+  'kpis.php#mios': 'Consultó sus KPIs',
+  'kpis.php#catalogo': 'Consultó los KPIs',
+  'kpis.php#suscriptores': 'Consultó quién recibe avisos de KPIs',
+  'encuestas.php#calificaciones': 'Consultó las calificaciones',
+  'encuestas.php#pendientes': 'Consultó las encuestas pendientes',
+  'encuestas.php#catalogo': 'Consultó las preguntas de las encuestas',
+  'encuestas.php#paraEvento': 'Consultó si había una encuesta por responder',
+  'encuestas.php#respondidas': 'Consultó las encuestas respondidas',
+  'encuestas.php#perfil': 'Consultó las calificaciones de una persona',
+  'IFTA.php#galones_ifta': 'Consultó los galones de IFTA',
+  'IFTA.php#galones_ifta_detalle': 'Consultó el detalle de galones de IFTA',
+  'IFTA.php#millas_unidades': 'Consultó las millas de las unidades',
 };
+
+const APPS = { Desktop: 'Escritorio', Movil: 'Móvil', Otro: 'Otro programa' };
 
 const VERBOS = [
   [/^(delete|eliminar|borrar|remove|quitar|desuscribir|unsubscribe)/i, 'Borró'],
@@ -146,6 +234,14 @@ export const accionDe = (archivo, op) => {
   if (conocida) return conocida;
   const verbo = VERBOS.find(([patron]) => patron.test(op || ''));
   return verbo ? `${verbo[1]} en ${moduloDe(archivo)} (${op})` : `${op} en ${moduloDe(archivo)}`;
+};
+
+export const accionDeFila = (fila) => {
+  const esEntrada = fila.archivo === 'Auth.php' && ['login', 'new_login', 'login_operadores'].includes(fila.op);
+  if (esEntrada && fila.resultado === 'error') {
+    return fila.op === 'login_operadores' ? 'Intentó entrar a la app móvil' : 'Intentó iniciar sesión';
+  }
+  return accionDe(fila.archivo, fila.op);
 };
 
 const dosDigitos = (n) => String(n).padStart(2, '0');
@@ -209,6 +305,7 @@ export const leerDatos = (texto) => {
 
 export const textoDeApp = (fila, vacio = '—') => {
   if (!fila?.app) return vacio;
-  if (fila.app_version) return `${fila.app} ${fila.app_version}`;
-  return ['Desktop', 'Movil'].includes(fila.app) ? `${fila.app} · sin actualizar` : fila.app;
+  const app = APPS[fila.app] || fila.app;
+  if (fila.app_version) return `${app} ${fila.app_version}`;
+  return ['Desktop', 'Movil'].includes(fila.app) ? `${app} · versión anterior` : app;
 };

@@ -1,16 +1,16 @@
 import React from 'react';
-import Select from 'react-select';
-import CreatableSelect from 'react-select/creatable';
-import { InputLabel, Box, Typography } from '@/components/ui/piezas';
+import { Select, CreatableSelect } from '@/components/ui/listaDesplegable';
+import { InputLabel, Box } from '@/components/ui/piezas';
+import { MensajeDeCampo } from '@/components/ui/campoValidado';
 
 const selectStyles = {
     dropdownIndicator: (base) => ({ ...base, padding: 7 }),
     clearIndicator: (base) => ({ ...base, padding: 7 }),
-    control: (provided) => ({
+    control: (provided, state) => ({
         ...provided,
         padding: 0,
         borderRadius: '6px',
-        border: '1px solid var(--line-strong)',
+        border: `1px solid ${state.selectProps['aria-invalid'] ? 'var(--red-600)' : 'var(--line-strong)'}`,
         fontSize: '0.8125rem',
         minHeight: 36,
     }),
@@ -27,11 +27,11 @@ const selectStyles = {
     }),
 };
 
-const SelectWrapper = ({ label, isCreatable, value, onChange, onCreateOption, options, isLoading, isDisabled, placeholder, formatCreateLabel = (v) => `Crear: "${v}"` }) => {
+const SelectWrapper = ({ label, isCreatable, value, onChange, onCreateOption, options, isLoading, isDisabled, placeholder, error, recientes, formatCreateLabel = (v) => `Crear: "${v}"` }) => {
     const Component = isCreatable ? CreatableSelect : Select;
 
     return (
-        <Box sx={{ mb: 2 }}>
+        <Box sx={{ mb: 2 }} data-error={error ? '' : undefined}>
             <InputLabel sx={{ fontWeight: 600, mb: 0.5, fontSize: '0.75rem', color: 'text.secondary' }}>{label}</InputLabel>
             <Component
                 value={value}
@@ -41,9 +41,12 @@ const SelectWrapper = ({ label, isCreatable, value, onChange, onCreateOption, op
                 isDisabled={isDisabled}
                 placeholder={placeholder}
                 styles={selectStyles}
+                recientes={recientes}
                 isClearable
+                aria-invalid={Boolean(error)}
                 {...(isCreatable && { onCreateOption: onCreateOption, formatCreateLabel: formatCreateLabel })}
             />
+            <MensajeDeCampo error={error} />
         </Box>
     );
 };

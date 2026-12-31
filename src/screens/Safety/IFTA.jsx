@@ -13,6 +13,9 @@ import {
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { avisarFallo } from '../../utils/avisarFallo';
+import { usePaginacion } from '@/hooks/usePaginacion';
+import { Paginacion } from '@/components/ui/paginacion';
+import { Suelto } from '@/components/ui/estado';
 
 const apiHost = import.meta.env.VITE_API_HOST;
 
@@ -450,6 +453,12 @@ export default function IFTA() {
     };
 
     // ── Render ────────────────────────────────────────────────────────────────
+    const pagUnidades = usePaginacion(unidadesPorEstado, { tamanos: [10, 25, 50] });
+    const pagCargas = usePaginacion(periodoTrips[expandedPeriodo], { reiniciarCon: expandedPeriodo });
+    const pagPeriodos = usePaginacion(filteredPeriodos, { reiniciarCon: `${filterPeriodo}|${filterPeriodoEstado}` });
+    const pagViajesEstado = usePaginacion(stateTrips[expandedState], { reiniciarCon: expandedState });
+    const pagEstados = usePaginacion(totals);
+    const pagViajes = usePaginacion(filteredTrips, { reiniciarCon: search });
     return (
         <Box>
             <Typography variant="h5" fontWeight={600} mb={2.5}>
@@ -509,7 +518,7 @@ export default function IFTA() {
                                                 {search ? 'Sin resultados para la búsqueda.' : 'No hay registros IFTA aún.'}
                                             </TableCell>
                                         </TableRow>
-                                    ) : filteredTrips.map(trip => (
+                                    ) : pagViajes.visibles.map(trip => (
                                         <TableRow key={trip.trip_id} hover>
                                             <TableCell sx={{ fontWeight: 600 }}>
                                                 {trip.trip_number}
@@ -519,13 +528,7 @@ export default function IFTA() {
                                             <TableCell>
                                                 <Stack direction="row" gap={0.5} flexWrap="wrap">
                                                     {trip.states?.map(st => (
-                                                        <Chip
-                                                            key={st.state}
-                                                            label={`${st.state} · ${fmt(st.total)}`}
-                                                            size="small"
-                                                            variant="outlined"
-                                                            sx={{ fontSize: '0.72rem', height: 22 }}
-                                                        />
+                                                        <Suelto key={st.state}><b className="font-semibold">{st.state}</b>{fmt(st.total)}</Suelto>
                                                     ))}
                                                 </Stack>
                                             </TableCell>
@@ -536,6 +539,7 @@ export default function IFTA() {
                                     ))}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagViajes.props} sinMarco />
                         </TableContainer>
                     )}
                 </Box>
@@ -671,7 +675,7 @@ export default function IFTA() {
                                         </TableRow>
                                     ) : (
                                         <>
-                                            {totals.map(row => (
+                                            {pagEstados.visibles.map(row => (
                                                 <Fragment key={row.state}>
                                                 <TableRow hover>
                                                     <TableCell>
@@ -679,7 +683,7 @@ export default function IFTA() {
                                                             <IconButton size="small" title="Ver viajes" onClick={() => openStateTrips(row.state)}>
                                                                 <ListAltIcon fontSize="small" />
                                                             </IconButton>
-                                                            <Chip label={row.state} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
+                                                            <Suelto className="font-semibold">{row.state}</Suelto>
                                                         </Stack>
                                                     </TableCell>
                                                     <TableCell align="right">{fmt(row.total)}</TableCell>
@@ -709,6 +713,7 @@ export default function IFTA() {
                                     )}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagEstados.props} sinMarco />
                         </TableContainer>
                     )}
 
@@ -724,6 +729,7 @@ export default function IFTA() {
                             ) : !stateTrips[expandedState]?.length ? (
                                 <Typography variant="body2" color="text.secondary">Sin viajes.</Typography>
                             ) : (
+                                <>
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
@@ -734,7 +740,7 @@ export default function IFTA() {
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
-                                        {stateTrips[expandedState].map(trip => (
+                                        {pagViajesEstado.visibles.map(trip => (
                                             <TableRow key={trip.trip_id}>
                                                 <TableCell sx={{ fontWeight: 600 }}>{trip.trip_number}</TableCell>
                                                 <TableCell>{fmtDate(trip.creation_date)}</TableCell>
@@ -744,6 +750,8 @@ export default function IFTA() {
                                         ))}
                                     </TableBody>
                                 </Table>
+                                <Paginacion {...pagViajesEstado.props} sinMarco />
+                                </>
                             )}
                         </DialogContent>
                         <DialogActions>
@@ -838,7 +846,7 @@ export default function IFTA() {
                                         </TableRow>
                                     ) : (
                                         <>
-                                            {filteredPeriodos.map((row, i) => {
+                                            {pagPeriodos.visibles.map((row, i) => {
                                                 const key = periodoKey(row);
                                                 return (
                                                 <Fragment key={`${key}-${i}`}>
@@ -848,11 +856,11 @@ export default function IFTA() {
                                                             <IconButton size="small" title="Ver detalle" onClick={() => openPeriodoTrips(row)}>
                                                                 <ListAltIcon fontSize="small" />
                                                             </IconButton>
-                                                            <Chip label={row.estado} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
+                                                            <Suelto className="font-semibold">{row.estado}</Suelto>
                                                         </Stack>
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Chip label={fmtPeriodo(row.periodo)} size="small" variant="outlined" color={row.periodo ? 'primary' : 'default'} sx={{ fontWeight: 600 }} />
+                                                        <Suelto tenue={!row.periodo}>{fmtPeriodo(row.periodo)}</Suelto>
                                                     </TableCell>
                                                     <TableCell align="right">{fmtInt(row.total_galones)}</TableCell>
                                                 </TableRow>
@@ -867,6 +875,7 @@ export default function IFTA() {
                                     )}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagPeriodos.props} sinMarco />
                         </TableContainer>
                     )}
 
@@ -887,6 +896,7 @@ export default function IFTA() {
                             ) : !periodoTrips[expandedPeriodo]?.length ? (
                                 <Typography variant="body2" color="text.secondary">Sin viajes.</Typography>
                             ) : (
+                                <>
                                 <Table size="small">
                                     <TableHead>
                                         <TableRow>
@@ -896,7 +906,7 @@ export default function IFTA() {
                                     </TableHead>
                                     <TableBody>
                                         {/* Un viaje puede tener varias cargas de diesel, por eso la key usa el índice */}
-                                        {periodoTrips[expandedPeriodo].map((d, i) => (
+                                        {pagCargas.visibles.map((d, i) => (
                                             <TableRow key={`${d.trip_number}-${i}`}>
                                                 <TableCell sx={{ fontWeight: 600 }}>{d.trip_number}</TableCell>
                                                 <TableCell align="right">{fmtInt(d.galones)}</TableCell>
@@ -904,6 +914,8 @@ export default function IFTA() {
                                         ))}
                                     </TableBody>
                                 </Table>
+                                <Paginacion {...pagCargas.props} sinMarco />
+                                </>
                             )}
                         </DialogContent>
                         <DialogActions>
@@ -1003,12 +1015,12 @@ export default function IFTA() {
                                         </TableRow>
                                     ) : (
                                         <>
-                                            {unidadesPorEstado.map(s => (
+                                            {pagUnidades.visibles.map(s => (
                                                 <Fragment key={s.state}>
                                                     {/* Estado con su total */}
                                                     <TableRow sx={{ bgcolor: 'var(--surface-2)' }}>
                                                         <TableCell>
-                                                            <Chip label={s.state} size="small" sx={{ fontWeight: 600, minWidth: 42 }} />
+                                                            <Suelto className="font-semibold">{s.state}</Suelto>
                                                         </TableCell>
                                                         <TableCell align="right" sx={{ fontWeight: 600 }}>{fmt(s.total)}</TableCell>
                                                         <TableCell align="center" sx={{ fontWeight: 600, color: 'text.secondary' }}>
@@ -1054,6 +1066,7 @@ export default function IFTA() {
                                     )}
                                 </TableBody>
                             </Table>
+                            <Paginacion {...pagUnidades.props} sinMarco />
                         </TableContainer>
                     )}
                 </Box>

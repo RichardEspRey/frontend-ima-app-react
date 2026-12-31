@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Box, Typography, Stack, Tabs, Tab, Table, TableHead, TableRow, TableCell, TableBody, TableContainer,
-  TablePagination, Button, Chip, Autocomplete, TextField, IconButton, Collapse, CircularProgress, Alert, Tooltip,
+  TablePagination, Button, Chip, Autocomplete, TextField, IconButton, Collapse, Alert, Tooltip,
 } from '@/components/ui/piezas';
 import {
   KeyboardArrowDown as KeyboardArrowDownIcon, KeyboardArrowUp as KeyboardArrowUpIcon,
@@ -13,9 +13,9 @@ import EncuestaDialog from '../components/Encuestas/EncuestaDialog';
 import CalificacionChip from '../components/Encuestas/CalificacionChip';
 import DialogoCalificacion from '../components/Encuestas/DialogoCalificacion';
 import {
-  obtenerPendientes, obtenerRespondidas, obtenerDetalle, obtenerCalificaciones, obtenerCatalogo,
+  obtenerPendientes, obtenerRespondidas, obtenerDetalle, obtenerCalificaciones, obtenerCatalogo, obtenerConductores,
 } from '../services/encuestas';
-import { encuestaParaPendiente, fechaUtcLocal, formatoCalificacion, generaPendientes } from '../utils/encuestas';
+import { encuestaParaPendiente, fechaUtcLocal, formatoCalificacion, generaPendientes, operadoresParaFiltro } from '../utils/encuestas';
 import {
   PAGE_SHELL_SX, PAGE_OVERLINE_SX, PAGE_TITLE_SX, TABS_WRAPPER_SX, TAB_SX,
   HEADER_ROW_SX, HEADER_CELL_SX, TABLE_CONTAINER_SX, PAGINATION_BOX_SX, PAGINATION_SX,
@@ -24,12 +24,10 @@ import {
 import { mensajeDeError } from '../utils/errores';
 import { contar } from '@/utils/plural';
 import { CargaFallida } from '@/components/ui/cargaFallida';
+import { FilasCargando, LineasCargando } from '@/components/ui/cargando';
+import { Estado, EstadoViaje } from '@/components/ui/estado';
 
 const PESTANAS = { PENDIENTES: 0, RESPONDIDAS: 1, CONDUCTORES: 2 };
-
-const ChipEstatus = ({ estatus }) => (
-  <Chip size="small" label={estatus || '—'} sx={estatus === 'Completed' ? CHIP_NEUTRO_SX : estatus === 'Almost Over' ? CHIP_INFO_SX : CHIP_WARN_SX} />
-);
 
 const Vacio = ({ colSpan, texto }) => (
   <TableRow>
@@ -94,7 +92,7 @@ const Pendientes = ({ catalogo, onRespondida }) => {
           </TableHead>
           <TableBody>
             {cargando ? (
-              <Vacio colSpan={6} texto={<CircularProgress size={24} />} />
+              <FilasCargando columnas={6} />
             ) : visibles.length === 0 ? (
               <Vacio colSpan={6} texto={fallo && filas.length === 0 ? 'Sin datos por mostrar.' : 'No hay encuestas pendientes.'} />
             ) : visibles.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map(f => (
@@ -102,7 +100,7 @@ const Pendientes = ({ catalogo, onRespondida }) => {
                 <TableCell sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>{f.contexto}</TableCell>
                 <TableCell sx={CELL_SX}>{f.sujeto}</TableCell>
                 <TableCell sx={CELL_SX}>{f.encuesta}</TableCell>
-                <TableCell><ChipEstatus estatus={f.estatus} /></TableCell>
+                <TableCell><EstadoViaje estatus={f.estatus} vacio="—" /></TableCell>
                 <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap' }}>{String(f.creado || '').slice(0, 10)}</TableCell>
                 <TableCell align="right">
                   {f.puede_responder ? (
@@ -171,7 +169,7 @@ const FilaRespondida = ({ fila }) => {
             <CalificacionChip calificacion={fila.calificacion} />
             {fila.completa === false && (
               <Tooltip arrow title={`Falta: ${fila.faltan.join(', ')}. El viaje no se incluye en la calificación hasta contar con ambas encuestas.`}>
-                <Chip size="small" label="Incompleto" sx={CHIP_WARN_SX} />
+                <Estado forma="alerta">Incompleto</Estado>
               </Tooltip>
             )}
           </Stack>
@@ -183,7 +181,7 @@ const FilaRespondida = ({ fila }) => {
         <TableCell colSpan={7} sx={{ py: 0, borderBottom: abierta ? undefined : 'none' }}>
           <Collapse in={abierta} unmountOnExit>
             <Box sx={{ py: 2, px: 1 }}>
-              {valores === null ? <CircularProgress size={20} /> : (
+              {valores === null ? <LineasCargando filas={3} /> : (
                 <Stack spacing={1}>
                   {valores.map(v => (
                     <Stack key={v.pregunta_id} direction="row" spacing={2} alignItems="baseline">
@@ -206,7 +204,9 @@ const FilaRespondida = ({ fila }) => {
   );
 };
 
-const Respondidas = ({ catalogo, conductores, version }) => {
+const Respondidas = ({ catalogo, version }) => {
+  const [operadores, setOperadores] = useState([]);
+  const [falloOperadores, setFalloOperadores] = useState(false);
   const [filas, setFilas] = useState([]);
   const [total, setTotal] = useState(0);
   const [cargando, setCargando] = useState(true);
@@ -217,6 +217,13 @@ const Respondidas = ({ catalogo, conductores, version }) => {
   const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const [intento, setIntento] = useState(0);
+
+  const cargarOperadores = useCallback(async () => {
+    try { setOperadores(operadoresParaFiltro(await obtenerConductores())); setFalloOperadores(false); }
+    catch (err) { console.error('Error al cargar los operadores del filtro:', err); setFalloOperadores(true); }
+  }, []);
+
+  useEffect(() => { cargarOperadores(); }, [cargarOperadores]);
 
   useEffect(() => {
     let vigente = true;
@@ -237,13 +244,14 @@ const Respondidas = ({ catalogo, conductores, version }) => {
           renderInput={(params) => <TextField {...params} label="Encuesta" placeholder="Todas" />} sx={{ width: 240 }}
         />
         <Autocomplete
-          size="small" options={conductores} getOptionLabel={(c) => c.sujeto || `#${c.sujeto_id}`} value={filtroConductor}
+          size="small" options={operadores} getOptionLabel={(c) => c.sujeto || `#${c.sujeto_id}`} value={filtroConductor}
           isOptionEqualToValue={(a, b) => a.sujeto_id === b.sujeto_id}
           onChange={(e, v) => { setFiltroConductor(v); setPage(0); }}
-          renderInput={(params) => <TextField {...params} label="Operador" />} sx={{ width: 280 }}
+          renderInput={(params) => <TextField {...params} label="Operador" placeholder="Todos" />} sx={{ width: 280 }}
         />
       </Stack>
 
+      {falloOperadores && <CargaFallida que="los operadores del filtro" onReintentar={cargarOperadores} />}
       {fallo && <CargaFallida que="las encuestas respondidas" cargando={cargando} onReintentar={() => setIntento((n) => n + 1)} />}
 
       <TableContainer fijarUltima sx={{ ...TABLE_CONTAINER_SX, bgcolor: 'var(--surface)', borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
@@ -260,7 +268,7 @@ const Respondidas = ({ catalogo, conductores, version }) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {cargando ? <Vacio colSpan={7} texto={<CircularProgress size={24} />} />
+            {cargando ? <FilasCargando columnas={7} />
               : filas.length === 0 ? <Vacio colSpan={7} texto={fallo ? 'Sin datos por mostrar.' : 'No hay encuestas respondidas.'} />
               : filas.map(f => <FilaRespondida key={f.id} fila={f} />)}
           </TableBody>
@@ -301,7 +309,7 @@ const Conductores = ({ conductores, cargando, fallo, onReintentar }) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {cargando ? <Vacio colSpan={2 + ejes.length} texto={<CircularProgress size={24} />} />
+            {cargando ? <FilasCargando columnas={2 + ejes.length} />
               : ordenados.length === 0 ? <Vacio colSpan={2 + ejes.length} texto={fallo ? 'Sin datos por mostrar.' : 'No hay operadores calificados.'} />
               : ordenados.map(c => (
                 <TableRow key={c.sujeto_id} hover sx={{ cursor: 'pointer' }} onClick={() => setCalificando(c)}>
@@ -368,7 +376,7 @@ const Encuestas = () => {
       </Box>
 
       {pestana === PESTANAS.PENDIENTES && <Pendientes catalogo={catalogo} onRespondida={alResponder} />}
-      {pestana === PESTANAS.RESPONDIDAS && <Respondidas catalogo={catalogo} conductores={conductores} version={version} />}
+      {pestana === PESTANAS.RESPONDIDAS && <Respondidas catalogo={catalogo} version={version} />}
       {pestana === PESTANAS.CONDUCTORES && <Conductores conductores={conductores} cargando={cargandoConductores} fallo={falloConductores} onReintentar={cargarConductores} />}
     </Box>
   );
