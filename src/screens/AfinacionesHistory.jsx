@@ -29,7 +29,7 @@ const apiHost = import.meta.env.VITE_API_HOST;
 
 const numberFmt = (n) => new Intl.NumberFormat('en-US').format(Number(n).toFixed(0));
 
-const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
+const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 
 export default function AfinacionesHistory() {
   const navigate = useNavigate();

@@ -283,10 +283,10 @@ const DieselDetalle = () => {
                                 <Suelto tenue><PersonIcon />App móvil</Suelto>
                             )}
                         </TableCell>
-                        <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.odometro}{'\u00a0'}mi</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>{row.galones}{'\u00a0'}gal</TableCell>
-                        <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>
+                        <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{row.odometro}{'\u00a0'}mi</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>{row.galones}{'\u00a0'}gal</TableCell>
+                        <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                             {money(row.monto)}
                         </TableCell>
                         <TableCell>

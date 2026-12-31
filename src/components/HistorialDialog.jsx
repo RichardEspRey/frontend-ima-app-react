@@ -25,7 +25,7 @@ const Entrada = ({ e }) => {
   const elimino = e.titulo.startsWith('Eliminó');
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: '52px minmax(0, 1fr)', gap: 1.5, py: 1.5, borderTop: '1px solid var(--line)', '&:first-of-type': { borderTop: 'none' } }}>
-      <Typography variant="caption" color="var(--fg-subtle)" fontWeight={600} sx={{ pt: 0.25, fontVariantNumeric: 'lining-nums' }}>{e.hora}</Typography>
+      <Typography variant="caption" color="var(--fg-subtle)" fontWeight={600} sx={{ pt: 0.25, fontVariantNumeric: 'tabular-nums' }}>{e.hora}</Typography>
       <Box sx={{ minWidth: 0 }}>
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
           {elimino || e.operacion === 'D'

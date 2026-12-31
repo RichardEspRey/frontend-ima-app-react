@@ -211,7 +211,7 @@ export default function ResumenTrip() {
 
                     {!isEmpty ? (
                       <Box sx={{ display: 'inline-block', bgcolor: 'var(--green-50)', border: '1px solid var(--green-200)', borderRadius: 1, px: 1.2, py: 0.5 }}>
-                        <Typography variant="body2" fontWeight={650} color="var(--green-600)" sx={{ fontVariantNumeric: 'lining-nums' }}>
+                        <Typography variant="body2" fontWeight={650} color="var(--green-600)" sx={{ fontVariantNumeric: 'tabular-nums' }}>
                           Rate: {money(s.rate_tarifa || 0, 'USD')}
                         </Typography>
                       </Box>
@@ -252,7 +252,7 @@ export default function ResumenTrip() {
                   <TableCell>{fmtDate(r.fecha)}</TableCell>
                   <TableCell>{r.odometro || '—'}</TableCell>
                   <TableCell>{Number(r.galones ?? 0).toFixed(2)} gal</TableCell>
-                  <TableCell sx={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>{money(r.monto || 0, 'USD')}</TableCell>
+                  <TableCell sx={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{money(r.monto || 0, 'USD')}</TableCell>
                   <TableCell>{r.nombre || '—'}</TableCell>
                 </TableRow>
               ))}
@@ -284,7 +284,7 @@ export default function ResumenTrip() {
                   <TableCell>{header.trip_number || '—'}</TableCell>
                   <TableCell>{fmtDate(r.fecha)}</TableCell>
                   <TableCell>{r.tipo_gasto || '—'}</TableCell>
-                  <TableCell sx={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>{money(r.monto || 0, 'USD')}</TableCell>
+                  <TableCell sx={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{money(r.monto || 0, 'USD')}</TableCell>
                   <TableCell>{r.nombre || '—'}</TableCell>
                 </TableRow>
               ))}
@@ -304,24 +304,24 @@ export default function ResumenTrip() {
                 <TableCell sx={{ ...summaryRowSx, fontWeight: 600, width: 360, color: 'var(--fg)' }}>
                   Total invoice (suma de las tarifas de las etapas)
                 </TableCell>
-                <TableCell sx={{ ...summaryRowSx, fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'lining-nums' }}>
+                <TableCell sx={{ ...summaryRowSx, fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'tabular-nums' }}>
                   {money(totals.invoice, 'USD')}
                 </TableCell>
               </TableRow>
 
               <TableRow>
                 <TableCell sx={{ ...summaryRowSx, fontWeight: 600, color: 'var(--fg)' }}>Diesel (suma de las cargas del viaje)</TableCell>
-                <TableCell sx={{ ...summaryRowSx, fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'lining-nums' }}>{money(totals.diesel, 'USD')}</TableCell>
+                <TableCell sx={{ ...summaryRowSx, fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'tabular-nums' }}>{money(totals.diesel, 'USD')}</TableCell>
               </TableRow>
 
               <TableRow>
                 <TableCell sx={{ ...summaryRowSx, fontWeight: 600, color: 'var(--fg)' }}>Pago al operador (autorizado)</TableCell>
-                <TableCell sx={{ ...summaryRowSx, fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'lining-nums' }}>{money(totals.driverPay, 'USD')}</TableCell>
+                <TableCell sx={{ ...summaryRowSx, fontWeight: 650, color: 'var(--fg)', fontVariantNumeric: 'tabular-nums' }}>{money(totals.driverPay, 'USD')}</TableCell>
               </TableRow>
 
               <TableRow>
                 <TableCell sx={{ fontWeight: 600, color: 'var(--fg)', border: 'none', py: 1.2 }}>Gastos del viaje</TableCell>
-                <TableCell sx={{ fontWeight: 650, color: 'var(--fg)', border: 'none', py: 1.2, fontVariantNumeric: 'lining-nums' }}>{money(totals.expenses, 'USD')}</TableCell>
+                <TableCell sx={{ fontWeight: 650, color: 'var(--fg)', border: 'none', py: 1.2, fontVariantNumeric: 'tabular-nums' }}>{money(totals.expenses, 'USD')}</TableCell>
               </TableRow>
 
               {/* <TableRow sx={{ bgcolor: 'var(--c-f1f8e9)' }}>

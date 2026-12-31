@@ -9,7 +9,7 @@ import { hoyLocal, fechaDePagoValida, fechaDeFinalizacion, fechaCorta, diasEntre
 import { money } from '../utils/financeHelpers';
 import { Estado, Suelto } from '@/components/ui/estado';
 
-const NUMERO_SX = { fontVariantNumeric: 'lining-nums' };
+const NUMERO_SX = { fontVariantNumeric: 'tabular-nums' };
 
 const Dato = ({ etiqueta, children }) => (
   <Box sx={{ minWidth: 0 }}>

@@ -316,7 +316,7 @@ const Conductores = ({ conductores, cargando, fallo, onReintentar }) => {
                   <TableCell sx={CELL_STRONG_SX}>{c.sujeto || `#${c.sujeto_id}`}</TableCell>
                   <TableCell><CalificacionChip calificacion={c.calificacion} evaluaciones={c.evaluaciones} onClick={() => setCalificando(c)} /></TableCell>
                   {ejes.map(e => (
-                    <TableCell key={e.categoria_id} align="center" sx={{ ...CELL_SX, fontVariantNumeric: 'lining-nums' }}>
+                    <TableCell key={e.categoria_id} align="center" sx={{ ...CELL_SX, fontVariantNumeric: 'tabular-nums' }}>
                       {formatoCalificacion(c.ejes.find(x => x.categoria_id === e.categoria_id)?.promedio)}
                     </TableCell>
                   ))}

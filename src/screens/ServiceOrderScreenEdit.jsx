@@ -33,7 +33,7 @@ const RUTA_GASTOS = '/admin-gastos-generales';
 
 const money = (v) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(v || 0));
 
-const NUMERO_SX = { fontVariantNumeric: 'lining-nums', whiteSpace: 'nowrap' };
+const NUMERO_SX = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 
 const subtotal = (d) => d.subtotal ?? d.cantidad * d.costo;
 

@@ -174,11 +174,11 @@ const GastosAdmin = () => {
                   <TableCell component="th" scope="row" sx={{ ...CELL_STRONG_SX, whiteSpace: 'nowrap' }}>
                     {row.nomenclatura || row.trip_number}
                   </TableCell>
-                  <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'lining-nums' }}>{row.fecha}</TableCell>
+                  <TableCell sx={{ ...CELL_MUTED_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{row.fecha}</TableCell>
                   <TableCell align="right">
                     <Suelto>{row.registros}</Suelto>
                   </TableCell>
-                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'lining-nums' }}>
+                  <TableCell align="right" sx={{ ...CELL_STRONG_SX, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                     {money(row.monto)}
                   </TableCell>
                   <TableCell sx={CELL_SX}>{row.nombre}</TableCell>

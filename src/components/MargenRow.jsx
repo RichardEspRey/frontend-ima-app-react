@@ -41,7 +41,7 @@ export const MargenRow = ({ trip, enMillas = false }) => {
                 ) : (trip.destinoGoingUp || '—')}
             </TableCell>
 
-            <TableCell align="right" sx={{ fontVariantNumeric: 'lining-nums' }}>
+            <TableCell align="right" sx={{ fontVariantNumeric: 'tabular-nums' }}>
                 {trip.millasPracticas > 0 ? millas(trip.millasPracticas) : '—'}
             </TableCell>
 
