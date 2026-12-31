@@ -322,7 +322,7 @@ const Sidebar = () => {
 
               return (
                 <li key={item.name}>
-                  <Tooltip texto={item.name} lado="right" apagado={isVisuallyExpanded}>{boton}</Tooltip>
+                  {boton}
 
                   {hasSubs && (
                     <Collapse
@@ -364,21 +364,19 @@ const Sidebar = () => {
 
         <div className="flex shrink-0 flex-col gap-0.5 border-t border-sidebar-line p-2.5">
           {hayActualizacion(actualizacion) && (
-            <Tooltip texto={textoActualizar} lado="right" apagado={isVisuallyExpanded}>
-              <button
-                type="button"
-                data-slot="menu-lateral"
-                onClick={() => ejecutarActualizacion(botonActualizar.accion)}
-                disabled={descargando}
-                aria-label={textoActualizar}
-                className={cn(
-                  FILA, 'mb-1 h-9 gap-3 px-3 bg-[#16803c] font-semibold text-white hover:bg-[#12692f] disabled:cursor-progress disabled:bg-sidebar-3 disabled:text-sidebar-fg'
-                )}
-              >
-                <DownloadSimpleIcon className="size-[19px] shrink-0" />
-                <Etiqueta visible={isVisuallyExpanded}>{textoActualizar}</Etiqueta>
-              </button>
-            </Tooltip>
+            <button
+              type="button"
+              data-slot="menu-lateral"
+              onClick={() => ejecutarActualizacion(botonActualizar.accion)}
+              disabled={descargando}
+              aria-label={textoActualizar}
+              className={cn(
+                FILA, 'mb-1 h-9 gap-3 px-3 bg-[#16803c] font-semibold text-white hover:bg-[#12692f] disabled:cursor-progress disabled:bg-sidebar-3 disabled:text-sidebar-fg'
+              )}
+            >
+              <DownloadSimpleIcon className="size-[19px] shrink-0" />
+              <Etiqueta visible={isVisuallyExpanded}>{textoActualizar}</Etiqueta>
+            </button>
           )}
           {descargando && (
             <div className="mb-1 h-1 overflow-hidden rounded-full bg-sidebar-3">
@@ -386,31 +384,27 @@ const Sidebar = () => {
             </div>
           )}
 
-          <Tooltip texto="Dejar el menú abierto" lado="right" apagado={isVisuallyExpanded}>
-            <button
-              type="button"
-              data-slot="menu-lateral"
-              onClick={() => { setMode(isPinnedExpanded ? 'collapsed' : 'expanded'); setIsHovered(false); }}
-              aria-label={isPinnedExpanded ? 'Mostrar solo íconos' : 'Dejar el menú abierto'}
-              className={cn(FILA, 'h-9 gap-3 px-3 hover:bg-sidebar-2 hover:text-sidebar-fg-fuerte')}
-            >
-              {isPinnedExpanded ? <ArrowLineLeftIcon className="size-[19px] shrink-0" /> : <ArrowLineRightIcon className="size-[19px] shrink-0" />}
-              <Etiqueta visible={isVisuallyExpanded}>{isPinnedExpanded ? 'Solo íconos' : 'Dejar abierto'}</Etiqueta>
-            </button>
-          </Tooltip>
+          <button
+            type="button"
+            data-slot="menu-lateral"
+            onClick={() => { setMode(isPinnedExpanded ? 'collapsed' : 'expanded'); setIsHovered(false); }}
+            aria-label={isPinnedExpanded ? 'Mostrar solo íconos' : 'Dejar el menú abierto'}
+            className={cn(FILA, 'h-9 gap-3 px-3 hover:bg-sidebar-2 hover:text-sidebar-fg-fuerte')}
+          >
+            {isPinnedExpanded ? <ArrowLineLeftIcon className="size-[19px] shrink-0" /> : <ArrowLineRightIcon className="size-[19px] shrink-0" />}
+            <Etiqueta visible={isVisuallyExpanded}>{isPinnedExpanded ? 'Solo íconos' : 'Dejar abierto'}</Etiqueta>
+          </button>
 
-          <Tooltip texto="Cerrar sesión" lado="right" apagado={isVisuallyExpanded}>
-            <button
-              type="button"
-              data-slot="menu-lateral"
-              onClick={logout}
-              aria-label="Cerrar sesión"
-              className={cn(FILA, 'h-9 gap-3 px-3 hover:bg-[#3a1a22] hover:text-[#ffb3ae]')}
-            >
-              <SignOutIcon className="size-[19px] shrink-0" />
-              <Etiqueta visible={isVisuallyExpanded}>Cerrar sesión</Etiqueta>
-            </button>
-          </Tooltip>
+          <button
+            type="button"
+            data-slot="menu-lateral"
+            onClick={logout}
+            aria-label="Cerrar sesión"
+            className={cn(FILA, 'h-9 gap-3 px-3 hover:bg-[#3a1a22] hover:text-[#ffb3ae]')}
+          >
+            <SignOutIcon className="size-[19px] shrink-0" />
+            <Etiqueta visible={isVisuallyExpanded}>Cerrar sesión</Etiqueta>
+          </button>
         </div>
       </aside>
     </div>
