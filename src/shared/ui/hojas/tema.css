@@ -481,6 +481,7 @@
     color: var(--fg);
     font-family: "IMA Publica", "Segoe UI", system-ui, sans-serif;
     font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -491,6 +492,7 @@
   select,
   textarea {
     font-family: inherit;
+    font-variant-numeric: inherit;
   }
 
   [data-slot] {
