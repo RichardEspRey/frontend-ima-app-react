@@ -35,7 +35,7 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",
     "leaflet": "^1.9.4",
-    "pdfjs-dist": "4.4.168",
+    "pdfjs-dist": "4.10.38",
     "radix-ui": "^1.9.1",
     "react": "^19.0.0",
     "react-datepicker": "^8.2.1",
